@@ -157,6 +157,36 @@ func low_wheel_approach(room: OrdinaryRoomSession) -> void:
 	room.controller.router.request_action(&"jump_release")
 	room.controller.router.set_move_axis(0)
 	check(tread.carries_player() and room.services.ledger().gold==coins,"a plain jump from safe grass boards the low tread without collecting anything")
+	if not tread.carries_player(): return
+	for frame in 300:
+		await physics_frame
+		if tread.position.x>drive.position.x+drive.radius*.92 and tread.position.y<=drive.position.y+2: break
+	room.controller.router.set_move_axis(1)
+	room.controller.router.request_action(&"jump")
+	for frame in 75:
+		await physics_frame
+		if room.player.position.x>=1278: break
+	room.controller.router.set_move_axis(0)
+	room.controller.router.request_action(&"jump_release")
+	await frames(80)
+	var lamp := nodes.landing_lamp as WorldLocalLight
+	var plate := nodes.survey_tread as WorldPressurePlate
+	check(not lamp.active and room.player.is_on_floor() and absf(room.player.position.y-282)<2,"the supported western lip overlooks the unlit signal")
+	room.touch_controls.set_enabled(true)
+	room.controller.router.set_move_axis(1)
+	for frame in 55:
+		await physics_frame
+		if room.player.position.x>=plate.position.x: break
+	room.controller.router.set_move_axis(0)
+	await frames(65)
+	var lens:=room.player.get_canvas_transform()
+	var signal_frame:=lens*Rect2(lamp.global_position-Vector2(32,32),Vector2(64,64))
+	var viewport:=room.get_viewport_rect()
+	var controls:=room.touch_controls
+	var jump_clearance:=controls.jump_center.distance_to(controls.jump_center.clamp(signal_frame.position,signal_frame.end))-controls.jump_radius
+	check(plate.occupied and lamp.active and viewport.encloses(signal_frame) and jump_clearance>=32,"the full illuminated signal clears the mobile jump button by at least 32 display pixels")
+	var mark:=FixedWorldProvider.point(WorldRoomDocument.read(P01).sites.east_landing.at)
+	check(viewport.has_point(lens*mark) and mark.y-lamp.global_position.y>100,"the same lookout frame shows the raised signal and its landing on the meadow")
 
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()

@@ -81,6 +81,22 @@ def field_works():
     draw.line([(x,y-1) for x,y in points],fill="#ab9261",width=1)
     save(landing,"p01_survey_platform")
 
+    # Put the working local-light sprite on a dark-backed field signal. The
+    # lamp itself supplies the lit/unlit pixels; every support meets the fence.
+    signal = Image.new("RGBA",(116,199))
+    socket = Image.open(PLAINS/"mill_post_segment.png").convert("RGBA")
+    foot = native(PLAINS/"orchard_post_foot.png",37)
+    beam = Image.open(PLAINS/"mill_beam_segment.png").convert("RGBA")
+    board = ImageEnhance.Color(socket).enhance(.55)
+    board = ImageEnhance.Brightness(board).enhance(.62)
+    signal.alpha_composite(socket.resize((14,135),Image.Resampling.LANCZOS),(45,55))
+    signal.alpha_composite(board.resize((46,45),Image.Resampling.LANCZOS),(34,16))
+    signal.alpha_composite(beam.resize((49,7),Image.Resampling.LANCZOS),(32,13))
+    signal.alpha_composite(beam.resize((47,7),Image.Resampling.LANCZOS),(33,60))
+    signal.alpha_composite(foot,(33,signal.height-foot.height))
+    signal.alpha_composite(ImageOps.mirror(native(PLAINS/"orchard_fence.png",83)),(32,161))
+    save(signal,"p01_fence_signal")
+
 
 def build():
     OUT.mkdir(parents=True,exist_ok=True)
