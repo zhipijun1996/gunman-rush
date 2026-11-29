@@ -4,7 +4,7 @@ extends RefCounted
 const REVISIONS := {
 	"P04":{
 		"from":"1336b8355bbac100958d565a7650c1160dd0afb2a02fe48be146fbd443784606",
-		"to":"71c71be7eeff1e2c167f68879fa269c6d1dc158b9ece6672d87c6a779214126b",
+		"to":"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6",
 		"arrival":"d003",
 		"untagged_visits":true,
 		"enemies":{"road_grub":"enemy.patrol", "bridge_scout":"enemy.charger"}
@@ -12,8 +12,9 @@ const REVISIONS := {
 }
 
 static func accepts_visit(room_id: String, visit: Dictionary, current: String) -> bool:
+	if not REVISIONS.has(room_id): return true
 	if visit.has("content_version"): return visit.content_version == current
-	var change: Dictionary = REVISIONS.get(room_id, {})
+	var change: Dictionary = REVISIONS[room_id]
 	return visit.is_empty() or not change.get("untagged_visits", false) or change.from == current
 
 static func restore(saved: Dictionary, document: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
