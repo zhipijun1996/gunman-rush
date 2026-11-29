@@ -1,9 +1,9 @@
-"""Fit P04's survey frame, bank and recessed earth face to the production collision."""
+"""Fit P04's timber walks, field verge and recessed earth face to the production collision."""
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -25,58 +25,129 @@ def rect(name):
     return ROOM["entities"][name]["properties"]["rect"]
 
 
-def survey():
-    # Bind three actual shelves to their timber seats in the source painting. Each
-    # pair describes the two ends of the same horizontal plank in the two spaces.
-    top, relay, low = (rect(k) for k in ("relic_overlook","turnback_bent","rail_runup"))
-    source = Image.open(HERE/"survey_frame_master.webp").convert("RGBA")
-    # The top and western stations use a common vertical scale. Preserve the
-    # straight load-bearing uprights even when the low run-up deck changes height.
-    width,height = 630,560
-    xx=np.arange(width)+980
-    world=[relay[0]-17,relay[0],relay[0]+relay[2],top[0],top[0]+top[2],top[0]+top[2]+17]
-    srcx=np.interp(xx,world,[0,57,523,667,1170,1227])
-    sy_scale=(525-top[1])/(1268-100)
-    painting=np.asarray(source).copy()
-    # Remove the old low seat from the painting, retaining the right column.
-    # The replacement plank and its supporting knee land on the real gameplay shelf.
-    original=np.asarray(source)
-    new_seat_y=round(100+(low[1]-top[1])/sy_scale)
-    painting[935:new_seat_y,613:1067,3]=0
-    painting[940:1028,1167:,3]=0
-    painting[960:1020,1067:1167]=painting[1020:1080,1067:1167]
-    # Restore the upward diagonal from an untouched section of that very beam:
-    # the old seat previously crossed in front of it. The downward knee is kept
-    # only below its new joint so that both ends meet loaded timbers.
-    for sy in range(935,1032):
-        center=round(774-(sy-850)*1.13)
-        left=max(613,center-24)
-        right=center+24
-        if right>left:
-            painting[sy,left:right]=original[sy-95,left+107:right+107]
-    image=Image.new("RGBA",(width,height))
-    for row in range(height):
-        y=row+525-height
-        sy=int(100+(y-top[1])/sy_scale)
-        if sy<0 or sy>=1268: continue
-        last=min(1269,int(100+(y+1-top[1])/sy_scale))
-        band=Image.fromarray(painting[sy:max(sy+1,last)])
-        band=resize(band,(band.width,1))
-        arr=np.asarray(band)[0,np.minimum(1226,srcx.astype(int))].copy()
-        arr[(xx<world[0])|(xx>world[-1]),3]=0
-        image.alpha_composite(Image.fromarray(arr[None,:,:]),(0,row))
-    seat=source.crop((672,966,1218,1023))
-    seat=resize(seat,(low[2],16))
-    timber=Image.open(NATIVE/"mill_timber_bent.png").convert("RGBA").crop((83,52,299,76))
-    knee=resize(timber,(59,6)).rotate(52,Image.Resampling.BICUBIC,expand=True)
-    image.alpha_composite(knee,(low[0]+111-980,low[1]+10+height-525))
-    image.alpha_composite(seat,(low[0]-980,low[1]+height-525))
-    # Tint weathered oak towards the established plains palette so the bright gear
-    # remains readable against the upper brace.
-    colour=ImageEnhance.Color(image.convert("RGB")).enhance(.79)
-    colour=ImageEnhance.Brightness(colour).enhance(.91).convert("RGBA")
-    colour.putalpha(image.getchannel("A").point(lambda v:0 if v<37 else v))
-    save(colour,"survey_derrick")
+def darken(image, factor):
+    result=ImageEnhance.Brightness(image).enhance(factor)
+    result.putalpha(image.getchannel("A"))
+    return result
+
+
+def field_walks():
+    # Native oak and iron from the same plains mill pack that supplies P01's loft
+    # and P04's stream crossing. Keep the world scale of the wood grain and joins.
+    bent=Image.open(NATIVE/"mill_timber_bent.png").convert("RGBA")
+    bent=bent.crop(bent.getbbox())
+    elbow=Image.open(NATIVE/"orchard_frame_brace.png").convert("RGBA")
+    elbow=elbow.crop(elbow.getbbox())
+    shaft=bent.crop((24,110,70,392))
+    shoe=bent.crop((0,393,97,448))
+    beam=bent.crop((72,50,324,85))
+
+    def pier(panel, axis, top, ground, width):
+        # One scarf joint at the natural stock length rather than stretching
+        # a short post texture along a four-hundred-unit support.
+        stock=resize(shaft,(width,round(shaft.height*width/shaft.width)))
+        y=ground-8
+        count=0
+        while y>top:
+            length=min(y-top,stock.height)
+            plank=stock if count%2==0 else ImageOps.mirror(stock)
+            panel.alpha_composite(plank.crop((0,0,width,length)),(axis-width//2,y-length))
+            y-=length
+            count+=1
+        socket=resize(shoe,(width+14,13))
+        panel.alpha_composite(socket,(axis-socket.width//2,ground-socket.height))
+
+    def branch_saddle(panel, axis, top, length, width):
+        # A short oak saddle and an iron strap between the walking plank and
+        # the bearing branch. The bottom tapers into the branch instead of a
+        # stone shoe hanging in the canopy.
+        peg=resize(shaft.crop((0,0,shaft.width,round(length*shaft.width/width))),(width,length))
+        panel.alpha_composite(peg,(axis-width//2,top))
+        ferrule=resize(bent.crop((20,253,72,265)),(width+5,4))
+        panel.alpha_composite(ferrule,(axis-(width+5)//2,top+length-7))
+
+    def soffit(panel, x, y, width):
+        # The registered collision already renders the walking board.
+        panel.alpha_composite(resize(beam,(width,7)),(x,y-2))
+
+    def bracket(panel, x, y, left, size):
+        part=resize(elbow,(size,round(size*elbow.height/elbow.width)))
+        if left: part=ImageOps.mirror(part)
+        panel.alpha_composite(part,(x-part.width if left else x,y))
+
+    road_y=rect("patrol_road")[1]
+    relay=rect("turnback_bent")
+    upper=rect("relic_overlook")
+    low=rect("rail_runup")
+    # Each image is a separately replaceable, bottom-centred assembly fitting the
+    # original game platforms. The west end is on the existing incline.
+    west=Image.new("RGBA",(relay[2],road_y-relay[1]))
+    soffit(west,0,relay[3]-1,relay[2])
+    profile=ROOM["entities"]["east_bridge_bank"]["properties"]["points"][:4]
+    axis=17
+    floor=round(np.interp(relay[0]+axis,[v[0] for v in profile],[v[1] for v in profile]))
+    pier(west,axis,relay[3],floor-relay[1],11)
+    bracket(west,axis,relay[3],False,29)
+    branch_saddle(west,115,relay[3],26,10)
+    bracket(west,115,relay[3],True,26)
+    save(darken(west,.85),"west_field_walk")
+
+    # The upper deck rests between the mature willow and an outside post.
+    # The low stile uses the same outside post, with a short foot at either end.
+    left=upper[0]
+    right=max(upper[0]+upper[2], low[0]+low[2])
+    top=upper[1]-27
+    east=Image.new("RGBA",(right-left,road_y-top))
+    pier(east,upper[0]+123-left,upper[1]+upper[3]-top,road_y-top,14)
+    branch_saddle(east,upper[0]+18-left,upper[1]+upper[3]-top,35,11)
+    pier(east,low[0]+10-left,low[1]+low[3]-top,road_y-top,9)
+    for floor in (upper,low):
+        x,y,w,h=floor
+        soffit(east,x-left,y+h-top-1,w)
+        for axis,flip in [((upper[0]+18 if floor==upper else low[0]+10),False),(upper[0]+123,True)]:
+            bracket(east,axis-left,y+h-top,flip,28 if floor==upper else 20)
+    # Low beam projects a short distance beyond the old posts over the east verge.
+    pier(east,right-left-15,low[1]+low[3]-top,road_y-top,8)
+    fence=Image.open(NATIVE/"orchard_fence.png").convert("RGBA")
+    fence=fence.crop(fence.getbbox())
+    # Keep just the timber gate peg and the little split cross-rail; the field moss
+    # and orchard floor of the source belong at ground level.
+    end=resize(fence.crop((42,1,125,52)),(48,29))
+    east.alpha_composite(end,(8,1))
+    save(darken(east,.84),"upper_road_posts")
+
+
+def windbreak():
+    # This native sheet contains two disjoint painted silhouettes. Flood the tree
+    # component, retaining antialiasing without carrying the adjacent shelter.
+    art=Image.open(ROOT/"assets/visual_development/p1_environment/shelter_tree.png").convert("RGBA")
+    alpha=art.getchannel("A")
+    islands=alpha.point(lambda v:255 if v>=35 else 0)
+    ImageDraw.floodfill(islands,(1090,690),127)
+    mask=Image.fromarray(np.where(np.asarray(islands)==127,np.asarray(alpha),0).astype('uint8'))
+    art.putalpha(mask)
+    art=art.crop(art.getbbox())
+    # The tree is the common bearing: one fork touches the west relay,
+    # the other climbs to the left end of the gear platform.
+    tree=ImageOps.mirror(resize(art,(566,round(566*art.height/art.width))))
+    colour=ImageEnhance.Color(tree.convert("RGB")).enhance(.58)
+    colour=Image.blend(ImageEnhance.Brightness(colour).enhance(.70),Image.new("RGB",tree.size,"#807d66"),.13)
+    colour.putalpha(tree.getchannel("A").point(lambda a:0 if a<27 else a))
+    save(colour,"road_willow")
+
+
+def verge():
+    # A single native waist-low field fence and a ground-hugging clump tie the
+    # footings to the roadside. Neither supplies a floating grass platform.
+    spr=Image.new("RGBA",(173,42))
+    fence=Image.open(NATIVE/"orchard_fence.png").convert("RGBA")
+    fence=fence.crop(fence.getbbox())
+    fence=resize(fence,(88,41))
+    spr.alpha_composite(darken(fence,.84),(78,1))
+    grass=Image.open(ROOT/"art/world-art-v2/assets/pixel/v2/windchime_plains_near_v2.png").convert("RGBA")
+    grass=grass.crop(grass.getbbox())
+    spr.alpha_composite(darken(resize(grass,(84,24)),.76),(0,18))
+    save(spr,"field_verge")
 
 
 def earth():
@@ -95,7 +166,13 @@ def earth():
     reach=np.maximum(xx-20,0)+np.maximum(yy-67,0)*.9
     daylight=.70*np.exp(-reach/53)
     cold_glint=.09*np.exp(-((xx-143)/29)**2-((yy-276)/30)**2)
-    intensity=(daylight+cold_glint)[:,:,None]
+    # Recessed, softly reflected light along the west wall. Its route widens
+    # and loses energy with depth. This separates the native stair caps at
+    # x500 and x545 without lighting the deep shaft along the opposite wall.
+    depth=np.maximum(yy-59,0)
+    bounce=(.15*np.exp(-depth/440)*np.exp(-((xx-(64+.255*depth))/(23+.045*depth))**2)
+            *np.clip((yy-46)/32,0,1)*np.clip((332-yy)/40,0,1))
+    intensity=(daylight+cold_glint+bounce)[:,:,None]
     rgb=shadow + (sample-shadow)*intensity + np.clip((sample-46)*.035,-1.1,2.5)
     face=Image.fromarray(np.uint8(np.clip(rgb,0,255))).convert("RGBA")
     # Fading the ragged edge into daylight avoids a vertical rectangular wallpaper seam.
@@ -105,18 +182,7 @@ def earth():
     save(face,"buried_track")
 
 
-def lip():
-    mater=Image.open(HERE/"earth_section_master.webp").convert("RGBA")
-    root=resize(mater.crop((0,3,277,194)),(63,40))
-    mask=Image.new("L",root.size)
-    outline=[(0,10),(8,9),(16,1),(33,2),(46,0),(61,3),(60,9),(54,13),
-             (47,16),(45,24),(44,15),(39,14),(35,23),(34,29),(32,24),
-             (35,14),(28,16),(21,14),(17,22),(15,38),(14,30),(15,21),
-             (9,15),(4,20),(5,14),(0,15)]
-    ImageDraw.Draw(mask).polygon(outline,fill=255)
-    root.putalpha(mask)
-    save(root,"root_fringe")
-
+def chime():
     # The remnant is tied to the real overhang. Keep one bell and a few loose
     # fibres at actor scale, leaving the lower edge of the side entrance clear.
     chime=Image.open(NATIVE/"hanging_chime.png").convert("RGBA")
@@ -127,30 +193,6 @@ def lip():
     draw.polygon([(6,5),(4,10),(0,14),(5,13),(9,8)],fill="#747257")
     strap.alpha_composite(resize(chime,(10,21)),(5,7))
     save(strap,"root_chime")
-
-
-def path_lips():
-    # Worn strips of exposed clay live exactly at the inward lip, inclined tread
-    # and return ledge. The grassy road on the exterior remains a 47-tile crown.
-    image=Image.new("RGBA",(204,273))
-    material=Image.open(HERE/"earth_section_master.webp").convert("RGB")
-    for left,right,world_y,end_y,light in [(378,452,525,525,1.),(455,484,497,497,.84),
-                                           (485,494,594,594,.63),(494,529,594,623,.58),
-                                           (529,564,735,735,.44)]:
-        stripe=resize(material.crop((156,184,582,236)),(right-left,8))
-        strip=np.asarray(stripe,dtype=float)
-        for i in range(right-left):
-            y=round(world_y+(end_y-world_y)*i/(right-left))-3
-            for dy in range(7):
-                value=strip[dy,i]*light+np.array([10,13,20])
-                alpha=190 if dy<3 else max(0,200-49*(dy-3))
-                if (i<2 or i>right-left-3) and dy<2:alpha//=2
-                image.putpixel((left+i-367,y+dy-480),tuple(np.uint8(np.clip(value,0,174)))+(alpha,))
-    # Twin interrupted grooves on the broad exterior stone end at the turn in.
-    draw=ImageDraw.Draw(image)
-    for a,b,y in [(14,33,43),(36,58,43),(62,77,43),(21,49,45),(57,70,45)]:
-        draw.line((a,y,b,y),fill=(79,72,61,245))
-    save(image,"path_lips")
 
 
 def crossing():
@@ -187,9 +229,10 @@ def middle_distance():
 
 
 if __name__ == "__main__":
-    survey()
+    field_walks()
+    windbreak()
+    verge()
     earth()
-    lip()
-    path_lips()
+    chime()
     crossing()
     middle_distance()
