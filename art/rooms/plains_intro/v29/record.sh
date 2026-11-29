@@ -18,7 +18,7 @@ inputs >"$scratch/$room-sources.json"
 capture() {
   local title=$1
   shift
-  GUNMAN_DATA_HOME="$scratch/profile-$title" bash tools/godot.sh --path production --audio-driver Dummy "$@" >"$scratch/$title.log" 2>&1 || {
+  ROOM_REVIEW_STILLS="$scratch" GUNMAN_DATA_HOME="$scratch/profile-$title" bash tools/godot.sh --path production --audio-driver Dummy "$@" >"$scratch/$title.log" 2>&1 || {
     cat "$scratch/$title.log" >&2
     return 1
   }
@@ -30,7 +30,8 @@ capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.
 python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
 inputs >"$scratch/after.json"
 if ! cmp -s "$scratch/$room-sources.json" "$scratch/after.json"; then
-  echo 'The room or one of its scenery textures changed during recording.' >&2
+  echo 'One or more capture inputs changed while the room was being recorded.' >&2
+  diff -u "$scratch/$room-sources.json" "$scratch/after.json" >&2 || true
   exit 1
 fi
-for suffix in overview.png play.mp4 cover.jpg sources.json; do cp "$scratch/$room-$suffix" "$out/"; done
+for file in "$scratch/$room-"*.png "$scratch/$room-play.mp4" "$scratch/$room-cover.jpg" "$scratch/$room-sources.json"; do cp "$file" "$out/"; done

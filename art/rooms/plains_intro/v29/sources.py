@@ -1,6 +1,7 @@
 """Identify the published world lock, room document and directly authored scenery by content."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,12 +22,54 @@ def resources(value):
             yield from resources(child)
 
 
-files = sorted({room_path, *resources(document)})
+# Room JSON selects these materials by ID. The rendered atlas can change
+# without touching a room document, and a Godot TileSet references an external PNG.
+registry_path = Path("config/terrain_materials.json")
+registry = json.loads((production / registry_path).read_text())
+root = document["root"]["properties"]
+material_ids = {root["terrain_material"]}
+paint = root.get("terrain_paint", {})
+for row in [*paint.get("regions", []), *paint.get("surfaces", [])]:
+    if "material_id" in row:
+        material_ids.add(row["material_id"])
+if any(entity["definition_id"] == "platform.masonry" or
+       entity.get("properties", {}).get("material") == "masonry" for entity in document["entities"].values()):
+    material_ids.add("mill_masonry")
+skin_path = Path("config/world_elements/mechanisms/regions") / (root["region_id"] + ".json")
+skins = json.loads((production / skin_path).read_text())["skins"]
+files = {room_path, registry_path, skin_path, *resources(document)}
+if "midground" in document.get("scenery", {}):
+    files.add(Path("rooms/world/world_backdrop.gd"))
+for entity in document["entities"].values():
+    files.update(resources(skins.get(entity["definition_id"], {})))
+for key in material_ids:
+    material = registry["materials"][key]
+    if material.get("runtime_native_atlas"):
+        files.update(resources(material["authoring_tileset"]))
+        files.add(Path("terrain47/manifest.json"))
+    else:
+        files.update(resources(material))
+for tileset in tuple(path for path in files if path.suffix == ".tres"):
+    for reference in re.findall(r'^\[ext_resource [^\n]*?path="res://([^"]+)"', (production / tileset).read_text(), re.M):
+        files.add(Path(reference))
+files = sorted(files)
+render_files = [
+    Path("game/presentation/world/terrain/native_terrain_atlas.gd"),
+    Path("game/presentation/world/terrain/terrain_composer.gd"),
+    Path("game/presentation/world/underworld_plains/underworld_terrain.gd"),
+    Path("game/presentation/world/underworld_plains/underworld_polygon_terrain.gd"),
+    Path("shaders/native_atlas_boundary.gdshader"),
+]
+
+
+def fingerprints(paths):
+    return {str(path): hashlib.sha256((production / path).read_bytes()).hexdigest() for path in paths}
+
+
 print(json.dumps({
     "room": sys.argv[1],
     "world_bundle": lock["bundle_sha256"],
     "content_version": lock["content_version"],
-    "authored_inputs_sha256": {
-        str(path): hashlib.sha256((production / path).read_bytes()).hexdigest() for path in files
-    },
+    "authored_inputs_sha256": fingerprints(files),
+    "terrain_renderer_sha256": fingerprints(render_files),
 }, ensure_ascii=False, indent=2))

@@ -16,9 +16,9 @@ if f"V29_PLAY {args.room} failures=0" not in text or "Done recording movie" not 
     parser.error("The room route or recording did not finish")
 marks = {name: int(frame) for name, frame in re.findall(r"^V29_FRAME (\w+) (\d+) ", text, re.M)}
 start_name, cover_name, end_name = {
-    "P01": ("wake", "loft", "chest"),
-    "P02": ("field", "bell", "grass"),
-    "P03": ("ravine", "turn", "old_road"),
+    "P01": ("wake", "wheel_ride", "east_field"),
+    "P02": ("field", "bell", "well_return"),
+    "P03": ("ravine", "hoist", "old_road"),
 }[args.room]
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
 raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -31,9 +31,9 @@ if not 0 <= start < cover < end:
     parser.error(f"Unexpected frame order: {start}, {cover}, {end}")
 # trim rather than seek in the player. Both streams have the same source timebase.
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
-# Limit bandwidth in the longer vertical-climb review for the mobile player.
+# Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room == "P03":
+if args.room in {"P01", "P03"}:
     rate_control += ["-maxrate", "1550k", "-bufsize", "1800k"]
 subprocess.run(base + ["-vf", f"trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS",
                        "-af", f"atrim=start={start/fps}:end={end/fps},asetpts=PTS-STARTPTS",
