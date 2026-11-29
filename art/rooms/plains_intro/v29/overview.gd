@@ -8,7 +8,7 @@ func _initialize() -> void:
 
 func capture() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] not in ["P01","P02","P03"]:
+	if args.size() != 2:
 		printerr("Expected a room ID and output PNG path.")
 		quit(1)
 		return
@@ -23,7 +23,8 @@ func capture() -> void:
 	var host: WorldGameHost = WORLD.instantiate()
 	viewport.add_child(host)
 	if is_instance_valid(host.active) and id != host.active.room.room_id:
-		host.enter_room(id,"d001" if id == "P02" else "d002")
+		var east_entries := {"P02":"d001","P03":"d002","P04":"d003"}
+		host.enter_room(id,east_entries.get(id,""))
 	if not is_instance_valid(host.active) or host.active.room.room_id != id or not host.last_error.is_empty():
 		printerr("Failed to open ",id,": ",host.last_error)
 		surface.free()

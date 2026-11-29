@@ -6,27 +6,36 @@ import subprocess
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("room", choices=["P01", "P02", "P03"])
+parser.add_argument("room", choices=["P01", "P02", "P03", "P04"])
 parser.add_argument("movie", type=Path)
 parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--low", action="store_true", help="export the separate P01 first-visit drainage route")
+parser.add_argument("--niche", action="store_true", help="take the P04 bridge cellar and return trip")
 args = parser.parse_args()
+if args.niche and args.room != "P04":
+    parser.error("The old road niche is in P04")
 if args.low and args.room != "P01":
     parser.error("The lower route starts in P01")
 text = args.log.read_text()
-if f"V29_PLAY {args.room} failures=0" not in text or "Done recording movie" not in text:
+success = "P04_REVIEW failures=0" if args.room == "P04" else f"V29_PLAY {args.room} failures=0"
+if success not in text or "Done recording movie" not in text:
     parser.error("The room route or recording did not finish")
 marks = {name: int(frame) for name, frame in re.findall(r"^V29_FRAME (\w+) (\d+) ", text, re.M)}
 start_name, cover_name, end_name = {
     "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
     "P03": ("ravine", "hoist", "old_road"),
+    "P04": ("arrival", "guardrail", "west_arrival"),
 }[args.room]
 if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
+if args.niche:
+    start_name, cover_name, end_name = "awning", "cloth_closed", "return_road"
+    movie_name = "P04-niche"
+    cover_name_out = "P04-niche-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
 raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                "stream=r_frame_rate,nb_frames", "-of", "json", str(args.movie)])
@@ -40,7 +49,7 @@ if not 0 <= start < cover < end:
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
 # Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room in {"P01", "P03"}:
+if args.room in {"P01", "P03", "P04"}:
     rate_control += ["-maxrate", "1550k", "-bufsize", "1800k"]
 subprocess.run(base + ["-vf", f"trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS",
                        "-af", f"atrim=start={start/fps}:end={end/fps},asetpts=PTS-STARTPTS",

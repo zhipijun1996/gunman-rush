@@ -41,6 +41,11 @@ files = {room_path, registry_path, skin_path, *resources(document)}
 if sys.argv[1] == "P01":
     # Both first-visit takes end after physically crossing d001 into P02.
     files.add(Path("rooms/world/P02.json"))
+if sys.argv[1] == "P04":
+    for neighbour in ("P03", "receivers/P05", "receivers/P17"):
+        files.add(Path(f"rooms/world/{neighbour}.json"))
+    files.update({Path("game/world/elements/perception/foreground_cover.gd"),
+                  Path("game/world/elements/perception/foreground_cover.gdshader")})
 if "midground" in document.get("scenery", {}):
     files.add(Path("rooms/world/world_backdrop.gd"))
 for entity in document["entities"].values():

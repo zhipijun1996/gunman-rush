@@ -251,14 +251,7 @@ func p03() -> void:
 	await wait_ticks(16)
 	mark("old_road")
 
-func run() -> void:
-	var args := OS.get_cmdline_user_args()
-	var low_route := args == PackedStringArray(["P01","low"])
-	if not low_route and (args.size()!=1 or args[0] not in ["P01","P02","P03"]):
-		printerr("Expected P01, P02 or P03")
-		quit(1)
-		return
-	var id := args[0]
+func start_title() -> bool:
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	shell = scene.instantiate()
 	root.add_child(shell)
@@ -269,8 +262,7 @@ func run() -> void:
 		shell.queue_free()
 		await process_frame
 		await process_frame
-		quit(1)
-		return
+		return false
 	var pos := begin.get_global_rect().get_center()
 	touch.viewport = root
 	touch.finger(Touch.USE,pos,true)
@@ -283,10 +275,22 @@ func run() -> void:
 		shell.queue_free()
 		await process_frame
 		await process_frame
-		quit(1)
-		return
+		return false
 	host.room_changed.connect(session_changed)
 	session_changed("P01")
+	return true
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var low_route := args == PackedStringArray(["P01","low"])
+	if not low_route and (args.size()!=1 or args[0] not in ["P01","P02","P03"]):
+		printerr("Expected P01, P02 or P03")
+		quit(1)
+		return
+	var id := args[0]
+	if not await start_title():
+		quit(1)
+		return
 	if await collect_weapon():
 		if id!="P01":
 			host.enter_room(id,"d001" if id=="P02" else "d002")
