@@ -94,32 +94,7 @@
       "start_point": [
         60,
         413.8593
-      ],
-      "terrain_paint": {
-        "version": 1,
-        "regions": [
-          {
-            "id": "west_shaft_coping",
-            "material_id": "mill_masonry",
-            "bounds": [
-              880,
-              648,
-              32,
-              198
-            ]
-          },
-          {
-            "id": "east_shaft_coping",
-            "material_id": "mill_masonry",
-            "bounds": [
-              1008,
-              648,
-              32,
-              198
-            ]
-          }
-        ]
-      }
+      ]
     }
   },
   "lesson": {
@@ -228,61 +203,12 @@
     "pieces": [
       {
         "at": [
-          258,
-          852
-        ],
-        "texture": "res://assets/scenery/p02/p02_root_throat.png",
-        "z_index": -3
-      },
-      {
-        "at": [
-          230,
-          646
-        ],
-        "texture": "res://assets/scenery/p02/p02_grass_bank.png",
-        "z_index": -3
-      },
-      {
-        "at": [
-          101,
-          633
-        ],
-        "texture": "res://assets/scenery/p02/p02_footwall.png",
-        "z_index": 5
-      },
-      {
-        "at": [
           727,
           432
         ],
         "texture": "res://assets/scenery/p02/windchime_plains_v2_chime_span.png",
         "z_index": -3,
         "name": "TerraceBell"
-      },
-      {
-        "at": [
-          941,
-          845.8593
-        ],
-        "texture": "res://assets/scenery/p02/p02_well_lining.png",
-        "z_index": -3
-      },
-      {
-        "at": [
-          155,
-          626
-        ],
-        "texture": "res://assets/scenery/p02/p02_slope_grass.png",
-        "z_index": -3
-      },
-      {
-        "name": "LayeredFieldBanks",
-        "at": [
-          825,
-          846
-        ],
-        "texture": "res://assets/scenery/p02/p02_terrace_strata.webp",
-        "z_index": 0
       },
       {
         "name": "CanalReeds",
@@ -377,7 +303,7 @@
           120,
           626,
           46,
-          159.8593
+          219.8593
         ]
       }
     },
@@ -432,7 +358,7 @@
           325,
           594,
           323,
-          71.8593
+          251.8593
         ]
       }
     },
@@ -445,7 +371,7 @@
           648,
           431.8593,
           117,
-          234
+          414.0
         ]
       }
     },
@@ -685,7 +611,7 @@
           128,
           562,
           224,
-          256
+          284
         ],
         "texture_path": "res://assets/scenery/p02/p02_grass_cutaway.png",
         "reveal_radius": 84,
@@ -772,11 +698,11 @@
           ],
           [
             120,
-            560.8593
+            845.8593
           ],
           [
             0,
-            560.8593
+            845.8593
           ]
         ],
         "material": "ground"
@@ -791,7 +717,7 @@
           1200,
           467.8593,
           84,
-          198
+          378.0
         ]
       }
     },
@@ -804,7 +730,7 @@
           1284,
           443.8593,
           366,
-          222
+          402.0
         ]
       }
     },
@@ -818,6 +744,32 @@
           845.8593,
           40,
           20
+        ]
+      }
+    },
+    "west_shaft_subsoil": {
+      "id": "west_shaft_subsoil",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          120,
+          803,
+          72,
+          42.8593
+        ]
+      }
+    },
+    "east_shaft_subsoil": {
+      "id": "east_shaft_subsoil",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          288,
+          804,
+          38,
+          41.8593
         ]
       }
     }

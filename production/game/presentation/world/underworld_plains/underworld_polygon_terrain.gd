@@ -96,7 +96,10 @@ static func _piece(node: Node2D, points: PackedVector2Array, all_faces: PackedVe
 		var a := Vector2(edge.x, edge.y)
 		var b := Vector2(edge.z, edge.w)
 		if box.grow(16.1).intersects(Rect2(a.min(b), a.max(b)-a.min(b)).grow(0.01)): faces.append(edge)
-	if faces.size() > 64 and depth < 16:
+	var corners := PackedVector4Array()
+	for corner: Vector4 in appearance.get("corners",[]):
+		if box.grow(16.1).has_point(Vector2(corner.x,corner.y)): corners.append(corner)
+	if (faces.size() > 64 or corners.size() > 64) and depth < 16:
 		var first := box
 		var second := box
 		if box.size.x >= box.size.y:
@@ -112,7 +115,10 @@ static func _piece(node: Node2D, points: PackedVector2Array, all_faces: PackedVe
 				if clipped.size() >= 3: _piece(node, clockwise(clipped), all_faces, spec, texture, shader, depth+1, appearance)
 		return
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = NativeTerrainAtlas.EDGE_SHADER if appearance.has("atlas_edges") else shader
+	if appearance.has("atlas_edges"):
+		material.set_shader_parameter("atlas_edges",appearance.atlas_edges)
+		material.set_shader_parameter("crown_only",appearance.get("crown_only",false))
 	material.set_shader_parameter("surface_trim", float(appearance.get("surface_y", 0)))
 	material.set_shader_parameter("variant_seed", int(appearance.get("seed", 0)))
 	material.set_shader_parameter("bare_surface", bool(appearance.get("bare", false)))
@@ -123,8 +129,7 @@ static func _piece(node: Node2D, points: PackedVector2Array, all_faces: PackedVe
 	material.set_shader_parameter("face_count", mini(faces.size(), 64))
 	faces.resize(64)
 	material.set_shader_parameter("faces", faces)
-	material.set_shader_parameter("corner_count", 0)
-	var corners := PackedVector4Array()
+	material.set_shader_parameter("corner_count", mini(corners.size(),64))
 	corners.resize(64)
 	material.set_shader_parameter("corners", corners)
 	var surface := Polygon2D.new()

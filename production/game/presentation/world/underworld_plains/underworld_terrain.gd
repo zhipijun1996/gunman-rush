@@ -83,7 +83,7 @@ static func build(solids: Array[Rect2], shared: Dictionary = {}, appearance: Dic
 			safe = false
 		# Surface alignment samples the outer edge without translating the solid.
 		# Those cells use the exact adapter; internal cells remain batched.
-		if not appearance.is_empty() and (bool(appearance.get("bare", false)) or float(appearance.get("surface_y", 0)) != 0.0):
+		if not appearance.is_empty() and (bool(appearance.get("bare", false)) or (not appearance.has("atlas_cells") and float(appearance.get("surface_y", 0)) != 0.0)):
 			if Blob47Rules.occupancy_mask(full, key) != 255: safe = false
 		if safe: node.core_cells[key]=true
 	node.core_layer=TileMapLayer.new()
@@ -93,9 +93,12 @@ static func build(solids: Array[Rect2], shared: Dictionary = {}, appearance: Dic
 	node.core_layer.scale=Vector2.ONE*float(cell)/int(spec.tile_px)
 	var core_material:=ShaderMaterial.new()
 	core_material.shader=CORE_SHADER
-	node.core_layer.material=core_material
+	node.core_layer.material=appearance.get("core_material",core_material)
 	for key: Vector2i in node.core_cells:
 		var mask:=Blob47Rules.occupancy_mask(full,key)
+		if appearance.has("atlas_cells"):
+			node.core_layer.set_cell(key,0,appearance.atlas_cells[mask])
+			continue
 		var atlas: Array = spec.mask_to_atlas[str(mask)]
 		var variant:=posmod(key.x+int(appearance.get("seed",0)),int(spec.variant_count))
 		node.core_layer.set_cell(key,0,Vector2i(int(atlas[0])+variant*int(spec.variant_atlas_stride),int(atlas[1])))
@@ -118,6 +121,13 @@ static func build(solids: Array[Rect2], shared: Dictionary = {}, appearance: Dic
 				cursor=x_end
 			if cursor>run_start: node.boundary_pieces.append(Rect2(run_start,ys[row],cursor-run_start,ys[row+1]-ys[row]))
 	var texture: Texture2D = appearance.get("texture", source_texture())
+	if appearance.has("atlas_edges"):
+		# Keep subpixel seams on shared mesh vertices. Independent Control rects
+		# round their translation and size separately at non-integer camera zoom.
+		for rect: Rect2 in node.boundary_pieces:
+			var points := UnderworldPolygonTerrain.rectangle_points(rect)
+			UnderworldPolygonTerrain._piece(node,points,node.union_edges,spec,texture,SHADER,0,appearance)
+		return node
 	var pending: Array[Rect2] = node.boundary_pieces.duplicate()
 	while not pending.is_empty():
 		var rect: Rect2 = pending.pop_back()
@@ -137,7 +147,7 @@ static func build(solids: Array[Rect2], shared: Dictionary = {}, appearance: Dic
 			pending.append(Rect2(rect.position+Vector2(half.x,0) if rect.size.x>=rect.size.y else rect.position+Vector2(0,half.y),half))
 			continue
 		var material:=ShaderMaterial.new()
-		material.shader=SHADER
+		material.shader = SHADER
 		material.set_shader_parameter("surface_trim",float(appearance.get("surface_y",0)))
 		material.set_shader_parameter("variant_seed",int(appearance.get("seed",0)))
 		material.set_shader_parameter("bare_surface",bool(appearance.get("bare",false)))

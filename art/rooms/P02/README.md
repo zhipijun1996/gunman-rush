@@ -13,12 +13,11 @@
 
 ## 原生美术
 
-地平线使用本房的田渠远景，主铃架、根洞和石井保留各自的 1:1 像素挂件。[分层岸土](../../../production/assets/scenery/p02/p02_terrace_strata.webp)从本房的[原生土层](bank_subsoil.png)烘焙，在平台草冠下面接入岩层与底部阴影，两条井的中央裸露空间都保持畅通。草幕使用原生 224 × 256 图，左上角为 (128, 562)。
+实体由登记的风铃平原 47 邻接 TileSet 绘制。草冠、边墙、井唇、岩台底面和内凹角均取自同一张 32 px 图集，站立面和两井净空由关卡碰撞决定。三铃架、芦苇、篱笆位于平台后方。草幕为单独的 G34 前景机关，尺寸 224 × 284，左上角 (128, 562)。[平原 TileSet](../../../production/terrain47/windchime_plains.tres) · [独立景件制作源](build_scenery.py)
 
-在仓库根目录运行以下命令可复建岸土及检查实机控制。整房原图和正常速度的正式机位录像采用[三房录制入口](../plains_intro/v29/README.md)。
+在仓库根目录运行以下命令检查实机控制。整房原图和正式机位录像采用[三房录制入口](../plains_intro/v29/README.md)。
 
 ```sh
-python3 art/rooms/P02/bake_terrace_strata.py
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p02_terrace.gd
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/p02_connections.gd
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/p02_death_recovery.gd
