@@ -33,7 +33,7 @@ if args.low:
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
 if args.niche:
-    start_name, cover_name, end_name = "mouth", "mouth_seen", "return_road"
+    start_name, cover_name, end_name = "grass_distant", "grass_open", "return_road"
     movie_name = "P04-niche"
     cover_name_out = "P04-niche-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]

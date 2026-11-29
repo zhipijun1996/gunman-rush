@@ -21,6 +21,14 @@ func shoot_at(id: String) -> bool:
 		await wait_ticks(28)
 	return check(enemy.health.terminal,"defeat the approaching "+id)
 
+func check_grass(revealed: bool) -> bool:
+	var cover := host.active.room.element_runtime.nodes.get("grass_screen") as WorldForegroundCover
+	if not check(cover != null,"the room contains its authored foreground grass"): return false
+	for tile: Dictionary in cover.chunks.values():
+		if tile.open:
+			return check(revealed,"the grass stays closed outside the passage")
+	return check(not revealed,"the grass opens beside the player")
+
 func show_old_road() -> void:
 	host.enter_room("P03","d003")
 	await wait_ticks(16)
@@ -32,6 +40,9 @@ func show_old_road() -> void:
 	if not await shoot_at("road_grub"): return
 	if not await walk_to(1460) or not await shoot_at("bridge_scout"): return
 	if not await walk_to(1384) or not await land(507): return
+	await wait_ticks(22)
+	still("roadside")
+	await wait_ticks(4)
 	touch.jump(true)
 	await wait_ticks(18)
 	touch.jump(false)
@@ -67,16 +78,25 @@ func show_old_road() -> void:
 	mark("west_arrival")
 	await wait_ticks(20)
 	if not await cross_to("P04",1,"d004"): return
+	if not await walk_to(312) or not await land(381): return
+	await wait_ticks(14)
+	still("grass_distant")
 	if not await walk_to(396) or not await land(507): return
 	await wait_ticks(22)
-	still("mouth")
-	await wait_ticks(15)
-	mark("mouth_seen")
-	if not check(not host.active.state.has(DISCOVERY),"standing in the outdoor hollow reveals no route"): return
-	if not await walk_to(440) or not await vault(474,479,Vector2.ZERO,3): return
+	if not check_grass(false): return
+	still("grass_closed")
+	await wait_ticks(16)
+	if not await walk_to(440): return
+	if not check_grass(false) or not check(not host.active.state.has(DISCOVERY),"standing against the grass reveals no route"): return
+	if not await vault(484,479,Vector2.ZERO,3): return
 	await wait_ticks(14)
-	if not check(host.active.state.has(DISCOVERY),"cross the side lip and enter the real earth cavity"): return
-	still("under_bridge")
+	if not check(host.active.state.has(DISCOVERY),"cross the grass and discover the side path"): return
+	if not check_grass(true): return
+	still("grass_open")
+	await wait_ticks(12)
+	if not await walk_to(516) or not await land(585): return
+	await wait_ticks(16)
+	still("tile_path")
 	await wait_ticks(12)
 	if not await walk_to(544) or not await land(717): return
 	if not await walk_to(602) or not await cross_to("P17",0,"d010"): return
@@ -100,10 +120,14 @@ func show_old_road() -> void:
 	touch.jump(false)
 	await wait_ticks(22)
 	still("return_sill")
-	if not await vault(512,581,Vector2.ZERO,3): return
+	if not await vault(512,585,Vector2.ZERO,3): return
+	await wait_ticks(16)
+	still("return_path")
+	await wait_ticks(4)
 	if not await vault(471,479,Vector2.ZERO,3): return
 	if not await walk_to(397) or not await land(507): return
-	await wait_ticks(15)
+	await wait_ticks(32)
+	if not check_grass(false) or not check(host.active.state.has(DISCOVERY),"leave the grass with the discovery recorded"): return
 	mark("return_road")
 
 func run() -> void:
