@@ -45,7 +45,9 @@ raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0
 stream = json.loads(raw)["streams"][0]
 num, denom = map(int, stream["r_frame_rate"].split("/"))
 fps = num / denom
-end = min(int(stream["nb_frames"]), end + round(fps * .60))
+# P04 has a six-frame settled hold before the next real doorway or shell shutdown.
+last_hold = .20 if args.room == "P04" else .60
+end = min(int(stream["nb_frames"]), end + round(fps * last_hold))
 if not 0 <= start < cover < end:
     parser.error(f"Unexpected frame order: {start}, {cover}, {end}")
 # trim rather than seek in the player. Both streams have the same source timebase.
