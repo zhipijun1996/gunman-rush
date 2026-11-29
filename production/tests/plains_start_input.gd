@@ -21,3 +21,25 @@ static func take_ground_gun(pilot: WorldGameHost) -> bool:
 		await pilot.get_tree().physics_frame
 		if room.state.has("gun") and room.controller.shoot_ability.enabled: return true
 	return false
+
+## Downstream P02 rehearsals begin on the east bank after a grounded, ordinary
+## jump. They can then hold their own keys through the real d001 handoff.
+static func climb_east_bank(pilot: WorldGameHost) -> bool:
+	if not is_instance_valid(pilot.active) or pilot.active.room.room_id != "P01": return false
+	var room := pilot.active
+	var crown := FixedWorldProvider.rect(pilot.active_doc.entities.east_crest.properties.rect)
+	var launch_x := crown.position.x-70
+	var jumped := false
+	var landed := false
+	room.controller.router.set_move_axis(1)
+	for frame in 420:
+		await pilot.get_tree().physics_frame
+		if not jumped and room.player.position.x>=launch_x and room.player.is_on_floor():
+			room.controller.router.request_action(&"jump")
+			jumped = true
+		elif jumped and room.player.position.x>crown.position.x+14 and room.player.is_on_floor():
+			landed = true
+			break
+	room.controller.router.request_action(&"jump_release")
+	room.controller.router.set_move_axis(0)
+	return landed

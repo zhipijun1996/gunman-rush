@@ -27,6 +27,7 @@ func frames(count: int) -> void:
 	for tick in count: await physics_frame
 
 func enter_field() -> bool:
+	if not await preload("plains_start_input.gd").climb_east_bank(pilot): return false
 	pilot.active.controller.router.set_move_axis(1)
 	for tick in 360:
 		await physics_frame

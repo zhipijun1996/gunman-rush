@@ -142,6 +142,7 @@ func run() -> void:
 	fresh.storage.blocked = true
 	check(not fresh.save(candidate) and not AudioServer.is_bus_mute(0) and fresh.revision == 3, "failed persistence leaves current sound and controls intact")
 	page_host.queue_free()
+	check(await session.audio_service.shutdown(), "active room feedback has left the audio mixer")
 	session.queue_free()
 	for index in 12: await process_frame
 	for suffix: String in ["", ".tmp", ".backup", ".corrupt"]: DirAccess.remove_absolute(path + suffix)

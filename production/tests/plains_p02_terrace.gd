@@ -130,6 +130,7 @@ func refused_and_held_input() -> void:
 	host = broken
 	root.add_child(host)
 	check(await preload("res://tests/plains_start_input.gd").take_ground_gun(host),"prepare the live west road by picking up the P01 gun")
+	check(await preload("plains_start_input.gd").climb_east_bank(host),"reach the east bank before testing rejected door input")
 	var original := host.active
 	var revision := original.state.revision
 	broken.bad_support=true
@@ -240,6 +241,7 @@ func run() -> void:
 	host.room_changed.connect(connect_shots)
 	connect_shots(host.active.room.room_id)
 	check(await preload("res://tests/plains_start_input.gd").take_ground_gun(host),"take the gun from the P01 starting ground")
+	check(await preload("plains_start_input.gd").climb_east_bank(host),"jump out of the low P01 furrow before reaching the field")
 	check(await cross("P02",1) and await stand(float(host.active_doc.exits.d001.spawn[1])),"walk from the birthplace into the west field")
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--overview="):

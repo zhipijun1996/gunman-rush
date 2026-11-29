@@ -78,6 +78,8 @@ def run():
             (["--path", str(PROJECT), "--export-pack", "Android", str(path)], None),
             (packed + [str(PROJECT / "tests/android_foundation.gd"), "--", "--packed"],
              r"^ANDROID FOUNDATION checks=\d+ failures=0$"),
+            (packed + [str(PROJECT / "tests/plains_opening_passage.gd")],
+             r"^PLAINS OPENING PASSAGE failures=0$"),
             (packed + [str(PROJECT / "tests/plains_terrain_identity.gd")],
              r"^PLAINS TERRAIN IDENTITY failures=0$"),
         ]
