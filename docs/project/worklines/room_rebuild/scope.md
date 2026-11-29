@@ -9,7 +9,7 @@
 | P03 | 840 × 1710 | 从西墙下层入谷。在装货岸召来货台，乘到对岸后经过哨位，再从侧面进入上升气流。可提早退出到背风台，或乘风升到上层向西去 P04。旧路台底与西岸连成实体。中段东龛和 TG02 保留壁攀回访，并通往 P13。 |
 | P04 | 2070 × 795 | 自 P03 上层向西折返。宽台上可以站射或借反冲越过路敌；沿路在护栏后近取 TG01。棚下拖痕通向 P17，继续沿旧路往西进入 P05。 |
 
-[逐房整图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/) · [从正式工程重新录制](../../../../art/rooms/plains_intro/v29/README.md)
+[逐房整图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/#P04) · [P04 构图与复录入口](../../../../art/rooms/P04/README.md) · [开场三房复录入口](../../../../art/rooms/plains_intro/v29/README.md)
 
 ## 沿玩家路线接续风铃平原
 

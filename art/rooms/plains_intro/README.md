@@ -19,6 +19,8 @@ d223 两侧共用栅门。四根错高立木及两根横档来自平原风铃门
 
 [门桩](../../../production/rooms/world/p02_connections/forest_gate_post.png) · [门扇](../../../production/rooms/world/p02_connections/forest_gate_leaf.png) · [绘制、互动与碰撞](../../../production/rooms/world/world_shortcut_gate.gd)
 
+P04 桥面、护栏与桥腹支路的原画来源和两条触控录像见[折返旧路](../P04/README.md)。
+
 ## v29 实机评审
 
 P01、P02、P03 的整图按正式世界单位逐像素输出。触控短片分别记录起身拾枪与高台宝箱、钟台与草间隐径、上下折返的真实路线。[三房成片与构图复现](v29/README.md)
