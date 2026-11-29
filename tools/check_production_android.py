@@ -73,14 +73,20 @@ def run():
         env = {**environment(), "XDG_DATA_HOME": directory}
         path = Path(directory) / "world.pck"
         command = [str(verified_engine()["binary"]), "--headless"]
-        for args in (["--path", str(PROJECT), "--export-pack", "Android", str(path)],
-                     ["--path", directory, "--main-pack", str(path), "--fixed-fps", "60", "--script",
-                      str(PROJECT / "tests/android_foundation.gd"), "--", "--packed"]):
+        packed = ["--path", directory, "--main-pack", str(path), "--fixed-fps", "60", "--script"]
+        checks = [
+            (["--path", str(PROJECT), "--export-pack", "Android", str(path)], None),
+            (packed + [str(PROJECT / "tests/android_foundation.gd"), "--", "--packed"],
+             r"^ANDROID FOUNDATION checks=\d+ failures=0$"),
+            (packed + [str(PROJECT / "tests/plains_terrain_identity.gd")],
+             r"^PLAINS TERRAIN IDENTITY failures=0$"),
+        ]
+        for args, marker in checks:
             result = subprocess.run(command + args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=240)
             log = result.stdout + result.stderr
             if result.returncode or re.search(r"^(?:SCRIPT ERROR|ERROR|FAIL)\b", log, re.MULTILINE):
-                raise RuntimeError(log[-12000:])
-            if "--script" in args and not re.search(r"^ANDROID FOUNDATION checks=\d+ failures=0$", log, re.MULTILINE):
+                raise RuntimeError(log if len(log) <= 12000 else log[:6000] + "\n…\n" + log[-6000:])
+            if marker and not re.search(marker, log, re.MULTILINE):
                 raise RuntimeError(log[-4000:])
         rooms, aprons = validate_pack(path)
         print(f"ANDROID PCK rooms={rooms} aprons={aprons} failures=0")

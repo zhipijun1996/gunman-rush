@@ -17,6 +17,7 @@ class Host extends WorldGameHost:
 		return super.read_destination(id)
 	func startup_destination() -> Dictionary: return {"ok":true,"room":"G12"}
 
+var outgoing_audio: Array[WeakRef] = []
 var host: Host
 var slot := Store.new()
 var checks := 0
@@ -45,6 +46,8 @@ func hit_again(id: String) -> bool:
 	return s.policy.submit(q)
 
 func run() -> void:
+	node_removed.connect(func(node: Node):
+		if node is GameAudio or node is GameAmbience: outgoing_audio.append_array(node._playbacks))
 	host=Host.new()
 	host.storage=slot
 	root.add_child(host)
@@ -130,5 +133,11 @@ func run() -> void:
 	host.free()
 	await process_frame
 	check(not paused,"exiting the application scene during concealment releases the pause it owned")
+	# The host has already left mid-concealment. Let the independent audio
+	# thread consume its stop requests before terminating the test process.
+	var deadline := Time.get_ticks_msec()+2000
+	while outgoing_audio.any(func(track: WeakRef) -> bool: return track.get_ref()!=null) and Time.get_ticks_msec()<deadline:
+		await process_frame
+	check(not outgoing_audio.any(func(track: WeakRef) -> bool: return track.get_ref()!=null),"the mixer releases every playback from the two discarded rooms")
 	print("WORLD TERRAIN RETURN failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

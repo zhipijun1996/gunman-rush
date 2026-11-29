@@ -142,6 +142,8 @@ if __name__ == "__main__":
             "world_seam_travel": "WORLD SEAM TRAVEL",
             "world_room_passages": "WORLD ROOM PASSAGES",
             "authored_world_rooms": "AUTHORED WORLD",
+            "plains_terrain_identity": "PLAINS TERRAIN IDENTITY",
+            "native_terrain_atlas": "NATIVE TERRAIN ATLAS",
             "world_persistence": "WORLD PERSISTENCE",
             "world_save_compatibility": "WORLD SAVE COMPATIBILITY",
             "world_station_travel": "WORLD STATION travel",
