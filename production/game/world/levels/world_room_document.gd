@@ -53,6 +53,8 @@ static func authored_defaults(kind: String) -> Dictionary:
 static func view(source: Dictionary) -> Dictionary:
 	if source.get("schema")!=SCHEMA: return {"error":"document_version_unsupported"}
 	if not source.get("root") is Dictionary or not source.root.get("properties") is Dictionary or not source.get("entities") is Dictionary: return {"error":"document_shape_invalid"}
+	if source.has("save_layout_version") and (not WorldRoomValidation.number(source.save_layout_version) or source.save_layout_version != 1):
+		return {"error":"room_save_layout_version_invalid"}
 	for key: Variant in source.entities:
 		var row: Variant = source.entities[key]
 		if not row is Dictionary or row.get("id")!=key or not row.get("properties") is Dictionary: return {"error":"entity_shape_invalid"}
@@ -427,7 +429,21 @@ static func instantiate(document: Dictionary) -> Dictionary:
 	return {"room":room}
 
 static func save_identity(document: Dictionary, bundle_sha: String) -> String:
-	var identity := JSON.stringify(document)
+	var layout := document
+	if document.get("save_layout_version") == 1:
+		# Keep unknown fields and interaction consumers such as terrace_lesson.
+		# Only presentation fields with no effect on a saved placement are omitted.
+		layout = document.duplicate(true)
+		var scenery: Dictionary = layout.get("scenery", {})
+		for key: String in ["backdrop", "midground", "wall", "pieces", "camera_landmark"]:
+			scenery.erase(key)
+		if scenery.is_empty(): layout.erase("scenery")
+		layout.root.properties.erase("terrain_paint")
+		if layout.get("lesson") is Dictionary:
+			for key: String in ["introduce", "practice", "check", "retry"]:
+				if layout.lesson.get(key) is String: layout.lesson.erase(key)
+			if layout.lesson.is_empty(): layout.erase("lesson")
+	var identity := JSON.stringify(layout)
 	if not bundle_sha.is_empty(): identity += ":"+bundle_sha
 	return identity.sha256_text()
 

@@ -1,10 +1,13 @@
 extends RefCounted
-## Reviewed same-slot changes. Source and target include the complete room
-## document and locked world bundle; unlisted active layouts remain incompatible.
+## Each record identifies the released layouts that can share a safe relocation,
+## the verified destination layout, and the identities retained on that terrain.
 const REVISIONS := {
 	"P04":{
-		"from":"1336b8355bbac100958d565a7650c1160dd0afb2a02fe48be146fbd443784606",
-		"to":"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6",
+		"from":[
+			"1336b8355bbac100958d565a7650c1160dd0afb2a02fe48be146fbd443784606",
+			"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6"
+		],
+		"to":"5e5925f1e1511d517ba2334995c45270a42a387645dcba248e36a7d2c8e71106",
 		"arrival":"d003",
 		"untagged_visits":true,
 		"enemies":{"road_grub":"enemy.patrol", "bridge_scout":"enemy.charger"}
@@ -15,7 +18,7 @@ static func accepts_visit(room_id: String, visit: Dictionary, current: String) -
 	if not REVISIONS.has(room_id): return true
 	if visit.has("content_version"): return visit.content_version == current
 	var change: Dictionary = REVISIONS[room_id]
-	return visit.is_empty() or not change.get("untagged_visits", false) or change.from == current
+	return visit.is_empty() or not change.get("untagged_visits", false) or current in change.from
 
 static func restore(saved: Dictionary, document: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted", false) or saved.get("payload", {}).is_empty(): return saved
@@ -34,12 +37,12 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 	var in_room: bool = old.room == room_id
 	var rebuilt := document
 	if in_room:
-		if old.content_version != change.from or current != change.to: return saved
+		if old.content_version not in change.from or current != change.to: return saved
 		if not old.entry.is_empty() and not rebuilt.exits.has(old.entry): return saved
 	else:
 		if old.content_version != current or not visits.has(room_id): return saved
 		# Original v34 visits did not record a per-room fingerprint.
-		if past.get("content_version", "") != change.from and (past.has("content_version") or not change.untagged_visits): return saved
+		if past.get("content_version", "") not in change.from and (past.has("content_version") or not change.untagged_visits): return saved
 		var binding := catalog.room_document(room_id)
 		if not binding.ok: return saved
 		rebuilt = WorldRoomDocument.read(binding.path)
@@ -54,7 +57,7 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 		next.content_version = current
 		if next.has("services"): EquipmentRuntime.clear_room_effects(next.services.effects)
 	if visits.has(room_id):
-		if past.has("content_version") and past.content_version not in [change.from, change.to]: return {"accepted":false}
+		if past.has("content_version") and past.content_version not in change.from and past.content_version != change.to: return {"accepted":false}
 		if not past.get("enemies", {}) is Dictionary: return {"accepted":false}
 		next.visited_states[room_id] = {"content_version":change.to, "enemies":defeated_at_new_placements(past.get("enemies", {}), rebuilt, change.enemies), "mechanisms":{}}
 	if next.rest.room == room_id:

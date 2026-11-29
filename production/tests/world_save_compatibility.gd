@@ -67,19 +67,19 @@ func legacy_import(original: Dictionary, room_id: String, signature: String) -> 
 			if FileAccess.file_exists(base+suffix): DirAccess.remove_absolute(base+suffix)
 	DirAccess.remove_absolute(folder)
 
-# This is the native PR169 save after the real opening, two road enemy defeats
-# and collecting TG01. The scout's coin had yet to be picked up.
-func reviewed_old_road(room_id: String, entry: String) -> void:
+# Both fixtures came from the published room through the real opening, both
+# road enemies and TG01. The first player still had an uncollected scout coin.
+func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> void:
 	var in_road := room_id == "P04"
 	var slot := PlayableWorldSave.new()
 	slot.configure_world("user://review_road_%d_%s_%s.json" % [OS.get_process_id(),room_id,entry], false)
-	var fixture := FileAccess.get_file_as_bytes("res://tests/fixtures/old_road_review_save.json")
+	var fixture := FileAccess.get_file_as_bytes("res://tests/fixtures/"+fixture_name)
 	var writer := FileAccess.open(slot.path, FileAccess.WRITE)
 	writer.store_buffer(fixture)
 	writer.close()
 	var saved := slot.load_profile()
 	if not saved.accepted:
-		check(false, "read the native PR169 gear pickup save")
+		check(false, "read the native gear pickup save "+fixture_name)
 		return
 	var original: Dictionary = saved.payload.duplicate(true)
 	var road := WorldRoomDocument.read(catalog.room_document("P04").path)
@@ -96,6 +96,8 @@ func reviewed_old_road(room_id: String, entry: String) -> void:
 		# saved on the far side of the shaft after claiming the gear.
 		var old: Dictionary = original.duplicate(true)
 		old.visited_states.P04 = {"enemies":old.enemies, "mechanisms":old.mechanisms}
+		if fixture_name=="old_road_derrick_save.json":
+			old.visited_states.P04.content_version = original.content_version
 		old.enemies = {}
 		old.mechanisms = {}
 		old.room = room_id
@@ -145,14 +147,27 @@ func reviewed_old_road(room_id: String, entry: String) -> void:
 	if is_instance_valid(session): session.free()
 	if in_road:
 		var rejected := document.duplicate(true)
-		rejected.lesson.check += " (unreleased)"
+		# A single collision vertex moves while every door, backdrop and reward stays put.
+		rejected.entities.valley_apron.properties.points[0][0] += 1
 		writer = FileAccess.open(slot.path, FileAccess.WRITE)
 		writer.store_buffer(fixture)
 		writer.close()
 		session = OrdinaryRoomSession.new()
 		root.add_child(session)
-		check(session.open(rejected, slot, null, catalog)=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==fixture, "an unknown replacement cannot adopt the published save")
+		check(session.open(rejected, slot, null, catalog)=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==fixture, "moving an actual terrain vertex rejects an unaudited changed layout")
 		session.free()
+		var art_revision := document.duplicate(true)
+		art_revision.scenery.pieces = []
+		art_revision.root.properties.erase("terrain_paint")
+		art_revision.lesson.check = "新的文字排版"
+		check(WorldRoomDocument.save_identity(art_revision,catalog.bundle_sha256)==expected_version, "changing static scenery and text retains the opted-in layout identity")
+		session = OrdinaryRoomSession.new()
+		root.add_child(session)
+		check(session.open(art_revision, slot, null, catalog).is_empty() and session.state.value.receipts==original.receipts, "the published save opens through the normal room after an art-only change")
+		if session.room != null: await session.audio_service.shutdown()
+		session.free()
+		art_revision.scenery["terrace_lesson"] = {"event":"verify_interaction"}
+		check(WorldRoomDocument.save_identity(art_revision,catalog.bundle_sha256)!=expected_version, "a gameplay consumer nested in scenery still affects the layout identity")
 	for suffix: String in ["",".backup",".tmp",".corrupt"]:
 		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
@@ -164,6 +179,10 @@ func run() -> void:
 	slot.configure_world(path,false,"test")
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
+	check(WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)==(JSON.stringify(doc)+":"+catalog.bundle_sha256).sha256_text(), "existing rooms keep their published full-document identity")
+	var future_mode := doc.duplicate(true)
+	future_mode.save_layout_version = 2
+	check(WorldRoomDocument.view(future_mode).get("error")=="room_save_layout_version_invalid", "an unknown fingerprint mode cannot silently change a room's save contract")
 	check(session.open(doc,slot,null,catalog).is_empty(),"open current room")
 	check(session.checkpoint(),"save current room")
 	await session.audio_service.shutdown()
@@ -178,9 +197,10 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	await legacy_import(saved.payload,"P16","93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701")
 	await legacy_import(saved.payload,"P04","a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b")
-	await reviewed_old_road("P04","d003")
-	await reviewed_old_road("P04","d010")
-	await reviewed_old_road("P17","d010")
+	for fixture: String in ["old_road_review_save.json","old_road_derrick_save.json"]:
+		await reviewed_old_road(fixture,"P04","d003")
+		await reviewed_old_road(fixture,"P04","d010")
+		await reviewed_old_road(fixture,"P17","d010")
 	var old: Dictionary = saved.payload.duplicate(true)
 	old.content_version = "different map and room geometry".sha256_text()
 	slot.content_version = old.content_version
