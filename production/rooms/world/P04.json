@@ -1,0 +1,427 @@
+{
+  "schema": 3,
+  "room_id": "P04",
+  "bounds": [
+    0,
+    0,
+    2070,
+    795
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        1990,
+        555
+      ]
+    }
+  },
+  "entities": {
+    "valley_apron": {
+      "id": "valley_apron",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1776,
+            525
+          ],
+          [
+            1872,
+            573
+          ],
+          [
+            2118,
+            573
+          ],
+          [
+            2118,
+            835
+          ],
+          [
+            1776,
+            835
+          ]
+        ]
+      }
+    },
+    "patrol_road": {
+      "id": "patrol_road",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          808,
+          525,
+          968,
+          310
+        ]
+      }
+    },
+    "relic_overlook": {
+      "id": "relic_overlook",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1312,
+          437,
+          176,
+          8
+        ]
+      }
+    },
+    "old_bridge": {
+      "id": "old_bridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          416,
+          425,
+          640,
+          12
+        ]
+      }
+    },
+    "north_approach": {
+      "id": "north_approach",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -48,
+          273,
+          292,
+          562
+        ]
+      }
+    },
+    "bridge_approach": {
+      "id": "bridge_approach",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          244,
+          350,
+          172,
+          485
+        ]
+      }
+    },
+    "west_abutment": {
+      "id": "west_abutment",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          416,
+          425,
+          64,
+          410
+        ]
+      }
+    },
+    "awning_step": {
+      "id": "awning_step",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          744,
+          593,
+          64,
+          242
+        ]
+      }
+    },
+    "stone_turn": {
+      "id": "stone_turn",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          688,
+          661,
+          56,
+          174
+        ]
+      }
+    },
+    "return_sill": {
+      "id": "return_sill",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          642,
+          735,
+          46,
+          100
+        ]
+      }
+    },
+    "road_grub": {
+      "id": "road_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1584,
+          509
+        ]
+      }
+    },
+    "bridge_scout": {
+      "id": "bridge_scout",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1176,
+          509
+        ]
+      }
+    },
+    "awning_screen": {
+      "id": "awning_screen",
+      "definition_id": "zone.foreground_cover",
+      "definition_version": 1,
+      "properties": {
+        "texture_path": "res://assets/scenery/p04/road_awning.png",
+        "bounds": [
+          787,
+          437,
+          208,
+          88
+        ],
+        "reveal_radius": 86,
+        "revealed_alpha": 0.13,
+        "fade_out_s": 0.2,
+        "restore_s": 0.35,
+        "approach_bounds": [
+          476,
+          470,
+          581,
+          360
+        ]
+      }
+    },
+    "stair_cutaway": {
+      "id": "stair_cutaway",
+      "definition_id": "zone.foreground_cover",
+      "definition_version": 1,
+      "properties": {
+        "texture_path": "res://assets/scenery/p04/cutaway_abutment.png",
+        "bounds": [
+          448,
+          448,
+          400,
+          352
+        ],
+        "approach_bounds": [
+          476,
+          470,
+          581,
+          360
+        ],
+        "reveal_radius": 122,
+        "revealed_alpha": 0.035,
+        "fade_out_s": 0.16,
+        "restore_s": 0.32
+      }
+    },
+    "west_drain_stone": {
+      "id": "west_drain_stone",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          480,
+          694,
+          84,
+          141
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d003": {
+      "point": [
+        2070,
+        555
+      ],
+      "spawn": [
+        1990,
+        555
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        435,
+        675
+      ]
+    },
+    "d004": {
+      "point": [
+        0,
+        255
+      ],
+      "spawn": [
+        72,
+        255
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        135,
+        375
+      ]
+    },
+    "d010": {
+      "point": [
+        600,
+        795
+      ],
+      "spawn": [
+        662,
+        717
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        480,
+        720
+      ]
+    }
+  },
+  "sites": {
+    "wr_TG01": {
+      "at": [
+        1384,
+        419
+      ]
+    },
+    "discover_p04_old_road_niche": {
+      "at": [
+        876,
+        507
+      ],
+      "approach_radius": 27,
+      "passage_rect": [
+        481,
+        559,
+        330,
+        239
+      ]
+    }
+  },
+  "actions": [
+    {
+      "id": "discover_p04_old_road_niche",
+      "room_id": "P04",
+      "type": "discovery",
+      "grants": [
+        "discover_p04_old_road_niche"
+      ]
+    }
+  ],
+  "camera": {
+    "zoom": 1.4
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
+    "midground": {
+      "texture": "res://assets/scenery/p04/road_watermeadow.webp",
+      "at": [
+        970,
+        938
+      ]
+    },
+    "pieces": [
+      {
+        "name": "StairRevetment",
+        "texture": "res://assets/scenery/p04/stair_revetment.png",
+        "at": [
+          650,
+          800
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "BridgeBents",
+        "texture": "res://assets/scenery/p04/bridge_bents.png",
+        "at": [
+          736,
+          662
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "UnderDeckChime",
+        "texture": "res://assets/scenery/p04/bridge_chime.png",
+        "at": [
+          1007,
+          478
+        ],
+        "z_index": -2
+      },
+      {
+        "name": "DraggedPaving",
+        "texture": "res://assets/scenery/p04/worn_paving.png",
+        "at": [
+          924,
+          528
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "WatchRailBents",
+        "texture": "res://assets/scenery/p04/guardrail_bents.png",
+        "at": [
+          1400,
+          525
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "BrokenRoadRail",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          1431,
+          438
+        ],
+        "z_index": -3
+      }
+    ]
+  },
+  "lesson": {
+    "introduce": "从沟谷上层向西走出，先站在开阔的旧路入口，能观察巡虫与路肩护栏。",
+    "practice": "宽路容许后撤射击，也可跳起朝身后开枪，越过路敌落在同一段稳固石路上。",
+    "check": "护栏上的反光、桥顶向西的高路、桥腹棚下的拖痕分别指向齿轮、林缘与可回头的支龛。",
+    "retry": "失足回到低路；桥腹的短石台可以原路跳回，护栏藏处和棚下入口各自记录。"
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "road_grub": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "bridge_scout": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
+      }
+    }
+  }
+}

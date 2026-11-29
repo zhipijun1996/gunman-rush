@@ -1,0 +1,161 @@
+{
+  "schema": 3,
+  "room_id": "P17",
+  "bounds": [
+    0,
+    0,
+    1155,
+    435
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        285,
+        60
+      ]
+    }
+  },
+  "entities": {
+    "mouth_landing": {
+      "id": "mouth_landing",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          220,
+          78,
+          191,
+          152
+        ]
+      }
+    },
+    "cellar_back": {
+      "id": "cellar_back",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          411,
+          -24,
+          30,
+          254
+        ]
+      }
+    },
+    "cellar_ramp": {
+      "id": "cellar_ramp",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            135,
+            129
+          ],
+          [
+            220,
+            78
+          ],
+          [
+            220,
+            230
+          ],
+          [
+            135,
+            230
+          ]
+        ]
+      }
+    },
+    "relic_bed": {
+      "id": "relic_bed",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          48,
+          129,
+          87,
+          101
+        ]
+      }
+    },
+    "west_return": {
+      "id": "west_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          16,
+          -24,
+          32,
+          254
+        ]
+      }
+    },
+    "western_vault": {
+      "id": "western_vault",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          48,
+          -30,
+          201,
+          42
+        ]
+      }
+    },
+    "eastern_vault": {
+      "id": "eastern_vault",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          327,
+          -30,
+          84,
+          42
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d010": {
+      "point": [
+        285,
+        0
+      ],
+      "spawn": [
+        285,
+        60
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        165,
+        405
+      ]
+    }
+  },
+  "sites": {
+    "wr_P17_primary": {
+      "at": [
+        108,
+        111
+      ]
+    }
+  },
+  "actions": [],
+  "reception": true,
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/stone_cellar.webp",
+    "pieces": []
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 3,
+  "room_id": "P05",
+  "bounds": [
+    0,
+    0,
+    1140,
+    855
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        1068,
+        420
+      ]
+    }
+  },
+  "entities": {
+    "forest_landing": {
+      "id": "forest_landing",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          832,
+          438,
+          356,
+          145
+        ]
+      }
+    },
+    "forest_riser": {
+      "id": "forest_riser",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          802,
+          240,
+          30,
+          343
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d004": {
+      "point": [
+        1140,
+        420
+      ],
+      "spawn": [
+        1068,
+        420
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        300,
+        540
+      ]
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "reception": true,
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "texture": "res://assets/scenery/p01/p01_forest_verge.png",
+        "at": [
+          868,
+          440
+        ]
+      }
+    ]
+  }
+}
