@@ -2,78 +2,70 @@
   "room": "P04",
   "terrain": "windchime_plains",
   "generator": "bake_scenery.py",
-  "inputs": {
-    "bridge_timber_and_pavers": {
-      "path": "assets/plains_v07/native/mill_timber_bent.png",
-      "sha256": "220b9fbaba9a20b3409e2c277df2e0acacc7eac2593d4c8ebbc6a7196d9664f3"
+  "native_sources": {
+    "assets/plains_v07/native/mill_timber_bent.png": "220b9fbaba9a20b3409e2c277df2e0acacc7eac2593d4c8ebbc6a7196d9664f3",
+    "assets/plains_v07/native/hanging_chime.png": "26aea5a940cff96a5c6f9d1e042b6020107584277a8870d6b8bac274bfaec687",
+    "assets/plains_v07/native/canal_lowlands.png": "9ab0006990c7bb1efac267ed608d10ea82866e11176dda2ae0180f12965f9846",
+    "production/assets/scenery/p02/irrigation_panorama.webp": "6c9835df89391ea531c207058a25068a2f60bf980c80612469bb126dc95524de",
+    "production/terrain47/windchime_plains.tres": "f3e000114a63bae8faaf8b4d414fd0b6e8a600d759ccdd23f86d5e74a1d5c8e1",
+    "production/terrain47/textures/windchime_plains.png": "d941f808d8bd7f1d60250f7e070da34c31e5be76c1e9af4dcbd28adb3ca881b5",
+    "production/terrain47/manifest.json": "786df7e0d4cab2b7de41bf60aa1cc68872994aa46b9a1f3d74595b8f7afb68b8"
+  },
+  "masters": {
+    "survey_frame_master.webp": {
+      "provenance": "OpenAI ImageGen, commissioned for P04 on 2026-11-29",
+      "brief": "A weathered timber survey derrick shown in side elevation on transparency. Three bent supports and three offset platforms follow survey_layout.png. Open sky gaps and the highest handrail remain legible beside the old timber, iron straps, pulley and stone footings.",
+      "original_png_sha256": "563c6ef15be87b69119841d6e7841a2042e4d34dce06427b82a9c50e50dd92ab",
+      "original_size": [
+        1227,
+        1281
+      ],
+      "master_size": [
+        1227,
+        1281
+      ],
+      "sha256": "29658173dc77ba586164c425883f47fd28f362b4666fca4d756758e1a96747d5"
     },
-    "bell": {
-      "path": "assets/plains_v07/native/hanging_chime.png",
-      "sha256": "26aea5a940cff96a5c6f9d1e042b6020107584277a8870d6b8bac274bfaec687"
-    },
-    "masonry": {
-      "path": "assets/plains_v07/native/longbridge_rearwall.png",
-      "sha256": "236146dbfdef50e27af9253a9daa8a2306fbc87a4178f957e47effe223d5e8d8"
-    },
-    "middle_distance": {
-      "path": "assets/plains_v07/native/canal_lowlands.png",
-      "sha256": "9ab0006990c7bb1efac267ed608d10ea82866e11176dda2ae0180f12965f9846"
-    },
-    "shared_fence": {
-      "path": "production/assets/scenery/plains_trail/orchard_fence.png",
-      "sha256": "c40a38e7a402eecf6453ca1d17b6dd022819a161192806d744d0cd45e2817ab4"
-    },
-    "shared_outdoor_sky": {
-      "path": "production/assets/scenery/p02/irrigation_panorama.webp",
-      "sha256": "6c9835df89391ea531c207058a25068a2f60bf980c80612469bb126dc95524de"
-    },
-    "field_tiles": {
-      "path": "production/terrain47/windchime_plains.tres",
-      "sha256": "f3e000114a63bae8faaf8b4d414fd0b6e8a600d759ccdd23f86d5e74a1d5c8e1"
+    "earth_section_master.webp": {
+      "provenance": "OpenAI ImageGen, commissioned for P04 on 2026-11-29",
+      "brief": "Orthographic cross section of a field bank: irregular blue clay, compacted ochre earth, embedded worn river stones and fine rootlets, softly lit from the west. The fixed rear texture is cropped to the real hollow and converges into the regional native terrain core at depth.",
+      "original_png_sha256": "2b704c0e96a5d915b3d40e6546352cc2254fde92f0753b0f39b1d50c2b68ec64",
+      "original_size": [
+        1536,
+        1024
+      ],
+      "master_size": [
+        900,
+        600
+      ],
+      "sha256": "e007213ba74c699a97b73b716a79205b01a11c5075a875ee72fbe49ad4e20535"
     }
   },
-  "awning": {
-    "provenance": "OpenAI ImageGen, generated for P04 on 2026-11-29",
-    "brief": "Weathered sage-khaki farm bridge canvas in side-view fine pixel art. Isolated on transparency, three flax panels with stitched folds, horizontal hemp rope and an upturned lower right corner. The bridge and earth are separate pieces.",
-    "original_png_sha256": "076558d427f923269f578b7252354d8fa0a793ae3651256e788d861b38739c55",
-    "master": "awning_master.webp",
-    "master_sha256": "dc4e58155015c957d510686c48939d7074619e11dc4e1e2be6397e7c05c1e4cc"
+  "layout_guide": {
+    "path": "survey_layout.png",
+    "sha256": "8848839dc7183f1272b7c03fe3cdf726dac13c37fe6180e63f164039f204880f"
   },
   "outputs": {
-    "bridge_bents.png": {
+    "buried_track.png": {
       "pixel_size": [
-        640,
-        232
+        292,
+        365
       ],
-      "sha256": "c8151438cd6396ed5cd65bd86b3d894fe455df6ef279ca475ee30ce94bcf98c2"
+      "sha256": "b9f450762b791b4d26bb5e363801479900f7e712cab47e222aa19ca944ccb943"
     },
-    "bridge_chime.png": {
+    "creek_span.png": {
       "pixel_size": [
-        17,
-        36
+        236,
+        114
       ],
-      "sha256": "18b5ec38cc76fc0acfeecd91cc1ebc7166229d12171feddb1a6afda1d6f2de2c"
+      "sha256": "6235ef9511c99790f2342ecf7681bcd8d171dbef03aac7fe7d6f721275e83a45"
     },
-    "cutaway_abutment.png": {
+    "path_lips.png": {
       "pixel_size": [
-        400,
-        352
+        204,
+        273
       ],
-      "sha256": "2d1d72a672199557be43d41a0a6611718d0bc8a7f6b27879fb7d5ca6afba7fae"
-    },
-    "guardrail_bents.png": {
-      "pixel_size": [
-        176,
-        84
-      ],
-      "sha256": "1855eb928fbf5c93d3cf0a3123f96fe122d55f9d351c7006a105a8afd43ed3c2"
-    },
-    "road_awning.png": {
-      "pixel_size": [
-        208,
-        88
-      ],
-      "sha256": "7f42fd633626f0681e87091fadaf1409d04dc0cc57f5e49c37276a7e190da3bb"
+      "sha256": "e4aad1b34c7af7d3db65458738c85fbee096caccdb0fb0e58f6aa3752f908496"
     },
     "road_watermeadow.webp": {
       "pixel_size": [
@@ -82,19 +74,26 @@
       ],
       "sha256": "31f925aeed46f0f49837e3c405d2bf1eacc601b3c0638fbb92c800b8b47e12d7"
     },
-    "stair_revetment.png": {
+    "root_chime.png": {
       "pixel_size": [
-        388,
-        267
+        16,
+        30
       ],
-      "sha256": "e9c2e5e58f6b67e08490f8e8bf33e890de36ad58dee19da653ea56e6e7b2791e"
+      "sha256": "60fc9a1994ccda060a237a19407370d08171159d3d5847a58491140cf0a3c0d7"
     },
-    "worn_paving.png": {
+    "root_fringe.png": {
       "pixel_size": [
-        224,
-        11
+        63,
+        40
       ],
-      "sha256": "620568f9bd7efacdc46b06ecbccdcfaa5fc5586a5485da315e1f285f8eac1ede"
+      "sha256": "b9d4d66f18e01bcb840c8914abfacfe6e383789ae670fcce56ea80c305c9fae8"
+    },
+    "survey_derrick.png": {
+      "pixel_size": [
+        630,
+        560
+      ],
+      "sha256": "d4a37320b7ecd085aa8bf4a33ec6f93a12a2100370f5ebf082533e4d005962d6"
     }
   }
 }

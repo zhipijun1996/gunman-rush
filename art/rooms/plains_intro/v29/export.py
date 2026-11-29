@@ -26,17 +26,20 @@ start_name, cover_name, end_name = {
     "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
     "P03": ("ravine", "hoist", "old_road"),
-    "P04": ("arrival", "guardrail", "west_arrival"),
+    "P04": ("arrival", "launch_rail", "west_arrival"),
 }[args.room]
 if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
 if args.niche:
-    start_name, cover_name, end_name = "awning", "cloth_closed", "return_road"
+    start_name, cover_name, end_name = "mouth", "mouth_seen", "return_road"
     movie_name = "P04-niche"
     cover_name_out = "P04-niche-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
+if args.room == "P04" and not args.niche:
+    # Sample the settled pose immediately before the next thumb press.
+    cover -= 2
 raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                "stream=r_frame_rate,nb_frames", "-of", "json", str(args.movie)])
 stream = json.loads(raw)["streams"][0]
@@ -49,13 +52,22 @@ if not 0 <= start < cover < end:
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
 # Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room in {"P01", "P03", "P04"}:
+if args.room == "P04" and not args.niche:
+    rate_control += ["-maxrate", "1170k", "-bufsize", "1250k"]
+elif args.room in {"P01", "P03", "P04"}:
     rate_control += ["-maxrate", "1550k", "-bufsize", "1800k"]
 subprocess.run(base + ["-vf", f"trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS",
                        "-af", f"atrim=start={start/fps}:end={end/fps},asetpts=PTS-STARTPTS",
                        "-threads", "2", "-c:v", "libx264", *rate_control, "-preset", "veryfast",
                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
                        str(args.folder / f"{movie_name}.mp4")], check=True)
-subprocess.run(base + ["-vf", f"select=eq(n\\,{cover})", "-frames:v", "1", "-threads", "1",
-                       "-q:v", "2", str(args.folder / f"{cover_name_out}.jpg")], check=True)
+def save_frame(frame, output, extra):
+    filters = ["-vf", f"select=eq(n\\,{frame})", "-frames:v", "1", "-threads", "1"]
+    subprocess.run(base + filters + extra + [str(output)], check=True)
+
+
+save_frame(cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
+if args.room == "P04" and not args.niche:
+    save_frame(cover, args.folder / "P04-launch_rail.png", [])
+    save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
 print(f"{args.room}: recorded frames {start}..{end}, {(end-start)/fps:.2f}s at {fps:g} frames/s")

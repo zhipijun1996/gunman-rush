@@ -35,39 +35,50 @@ func show_old_road() -> void:
 	touch.jump(true)
 	await wait_ticks(18)
 	touch.jump(false)
-	if not await land(419): return
+	if not await land(438) or not await walk_to(1342): return
 	await wait_ticks(12)
+	still("launch_rail")
+	# A plain jump really misses the western timber and recovers to the road.
+	if not await vault(1192,507,Vector2.ZERO,16): return
+	if not check(not host.active.state.value.receipts.has("wr_TG01"),"a missed jump leaves the gear untouched"): return
+	if not await walk_to(1384) or not await land(507): return
+	touch.jump(true)
+	await wait_ticks(18)
+	touch.jump(false)
+	if not await land(438) or not await walk_to(1342): return
+	if not await vault(1192,227,Vector2(.52,1),14): return
+	await wait_ticks(15)
+	still("relay")
+	if not await walk_to(1226) or not await vault(1377,114): return
+	if not await walk_to(1384): return
+	await wait_ticks(15)
 	still("guardrail")
 	await interact()
-	if not check(host.active.state.value.gear_ids.carried.count("TG01")==1 and not host.active.state.has(DISCOVERY),"collect the independent guardrail gear before the hidden route"): return
-	await wait_ticks(15)
-	if not await walk_to(1115) or not await land(507): return
-	if not await vault(998,407): return
-	if not await walk_to(696) or not await land(407): return
-	await wait_ticks(18)
+	if not check(host.active.state.value.gear_ids.carried.count("TG01")==1 and not host.active.state.has(DISCOVERY),"take the survey gear independently of the buried path"): return
+	await wait_ticks(13)
+	if not await walk_to(1120) or not await walk_to(900) or not await land(407): return
+	if not await walk_to(446) or not await land(407): return
+	await wait_ticks(20)
 	still("bridge_deck")
-	if not await walk_to(468) or not await land(407): return
-	if not check(not host.active.state.has(DISCOVERY),"the upper road remains independent from the awning"): return
-	if not await vault(365,332) or not await walk_to(293) or not await vault(195,255): return
+	if not check(not host.active.state.has(DISCOVERY),"crossing above the hollow reveals no map entrance"): return
+	if not await vault(302,381) or not await walk_to(290) or not await vault(146,255): return
 	if not await cross_to("P05",-1,"d004"): return
 	await wait_ticks(16)
 	mark("west_arrival")
 	await wait_ticks(20)
 	if not await cross_to("P04",1,"d004"): return
-	if not await walk_to(1135) or not await land(507): return
-	touch.move(-1)
-	await wait_ticks(2)
-	touch.move(0)
-	await wait_ticks(28)
-	still("awning")
+	if not await walk_to(396) or not await land(507): return
+	await wait_ticks(22)
+	still("mouth")
 	await wait_ticks(15)
-	mark("cloth_closed")
-	if not await walk_to(876) or not await land(507): return
+	mark("mouth_seen")
+	if not check(not host.active.state.has(DISCOVERY),"standing in the outdoor hollow reveals no route"): return
+	if not await walk_to(440) or not await vault(474,479,Vector2.ZERO,3): return
 	await wait_ticks(14)
-	if not check(host.active.state.has(DISCOVERY),"approach the fabric and discover the stone steps"): return
+	if not check(host.active.state.has(DISCOVERY),"cross the side lip and enter the real earth cavity"): return
 	still("under_bridge")
-	await wait_ticks(16)
-	if not await walk_to(656) or not await land(717): return
+	await wait_ticks(12)
+	if not await walk_to(544) or not await land(717): return
 	if not await walk_to(602) or not await cross_to("P17",0,"d010"): return
 	if not await walk_to(108) or not await land(111): return
 	await wait_ticks(12)
@@ -83,12 +94,15 @@ func show_old_road() -> void:
 		await wait_ticks(6)
 		if not check(not menu.visible_panel(),"touch the reward panel's close button"): return
 	if not await walk_to(285) or not await land(60): return
+	await wait_ticks(12)
 	touch.jump(true)
 	if not await cross_to("P04",0,"d010") or not await land(717): return
 	touch.jump(false)
 	await wait_ticks(22)
 	still("return_sill")
-	if not await vault(714,643) or not await vault(774,575) or not await vault(850,507): return
+	if not await vault(512,581,Vector2.ZERO,3): return
+	if not await vault(471,479,Vector2.ZERO,3): return
+	if not await walk_to(397) or not await land(507): return
 	await wait_ticks(15)
 	mark("return_road")
 
