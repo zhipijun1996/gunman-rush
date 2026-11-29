@@ -8,6 +8,7 @@ var slot_path: String="user://old_road_%d_%d.json" % [OS.get_process_id(),Time.g
 var checks := 0
 var failures := 0
 var shots := 0
+var retired_audio: Array[WeakRef]=[]
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -19,7 +20,8 @@ func check(ok: bool, detail: String) -> bool:
 	checks+=1
 	if not ok:
 		failures+=1
-		printerr("FAIL old road ",detail,"; ",host.active.room.room_id if host.active!=null else "unopened"," ",host.active.player.position if host.active!=null else Vector2.ZERO," ",host.last_error)
+		var where: String=("%s %s %s" % [host.active.room.room_id, host.active.player.position, host.last_error]) if is_instance_valid(host) and host.active!=null else "world closed"
+		printerr("FAIL old road ",detail,"; ",where)
 	return ok
 
 func move(to: float) -> bool:
@@ -197,9 +199,23 @@ func campaign() -> void:
 	if not check(await move(1040) and await through("P03",1,"d003"),"return east to the valley through the original door"): return
 	check(host.active.state.value.gear_ids.carried.count("TG01")==1 and host.active.services.ledger().owned.has("G02") and host.active.state.has(DISCOVERY) and host.active.controller.actor_resources.health.current==hp,"the round trip retains the gear, equipment, discovery and original health")
 
-func reload_journey() -> void:
+func remember_audio(node: Node) -> void:
+	# A preceding room can be removed while AudioServer still owns its last mix.
+	if node is GameAudio or node is GameAmbience:
+		retired_audio.append_array(node._playbacks)
+
+func mixer_released() -> bool:
+	return retired_audio.all(func(playback: WeakRef) -> bool: return playback.get_ref()==null)
+
+func close_world() -> void:
+	if is_instance_valid(host.active):
+		check(await host.active.audio_service.shutdown(),"the active room releases its final sound and ambience")
 	host.free()
-	await tick(4)
+	host=null
+	await tick(3)
+
+func reload_journey() -> void:
+	await close_world()
 	host=saved_host()
 	root.add_child(host)
 	await tick(15)
@@ -240,15 +256,20 @@ func armed_detour() -> void:
 	if not check(not scout.health.terminal and not room.state.has(DISCOVERY) and not room.state.value.gear_ids.carried.has("TG01"),"the eastern encounter requires neither kill receipts nor a collectible to advance"): return
 
 func run() -> void:
+	node_removed.connect(remember_audio)
 	await campaign()
 	if failures==0: await reload_journey()
 	if failures==0:
-		host.free()
-		await tick(4)
+		await close_world()
 		await armed_detour()
 	if host!=null:
-		host.free()
-		await tick(3)
+		await close_world()
+	node_removed.disconnect(remember_audio)
+	var deadline:=Time.get_ticks_msec()+2000
+	while not mixer_released() and Time.get_ticks_msec()<deadline:
+		await process_frame
+	# Retired hosts no longer exist when this assertion runs.
+	check(mixer_released(),"the mixer releases every playback from rooms which have already left the tree")
 	for suffix in ["",".bak",".backup",".tmp"]:
 		if FileAccess.file_exists(slot_path+suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path+suffix))
 	print("PLAINS OLD ROAD failures=",failures," checks=",checks)
