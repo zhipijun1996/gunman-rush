@@ -332,7 +332,7 @@ func forest_shortcut() -> void:
 	require(field.active.state.has(locked_id),"the latch remains open after returning through the gate")
 
 func return_across_field() -> bool:
-	if not require(await cross("P02",-1),"leave the P03 lower road back to P02"): return false
+	if not require(field.active.room.room_id=="P03" and await cross("P02",-1) and field.active.state.value.entry=="d002","leave the P03 lower road through d002 back to P02"): return false
 	if not await go(1580): return false
 	var enemy: EnemyActor=field.active.room.enemies.east_road_grub
 	for i: int in 280:
@@ -434,11 +434,11 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	var hp_before_quay:=field.active.controller.actor_resources.health.current
 	mark("p03_sentry")
 	if not evade_sentry:
-		if not require(await go(241) and await ground(926),"disembark on the broad loading quay"): return false
+		if not require(await go(301) and await ground(926),"take the far edge of the berth before the guard completes its aim"): return false
 		var direction:=field.active.player.position.direction_to(sentry.motor.position+Vector2(0,4))
 		action(&"shoot_release",direction)
 		await tick(31)
-		if not require(sentry.health.terminal and not grub.health.terminal and fired==before_shots+1,"one aimed shot clears the quay independently and the deck catches the gun recoil"): return false
+		if not require(sentry.health.terminal and not grub.health.terminal and fired==before_shots+1 and field.active.controller.actor_resources.health.current==hp_before_quay,"one aimed shot clears the quay independently and the deck catches the gun recoil"): return false
 		mark("p03_sentry_clear")
 		if not require(await go(267) and await ground(926),"stand on the upper quay beside the gallery"): return false
 		mark("p03_look")
@@ -483,6 +483,7 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	return true
 
 func p03_east_return() -> bool:
+	var return_hp:=field.active.controller.actor_resources.health.current
 	if not require(await cross("P03",1),"walk back from P04 through the upper P03 gate"): return false
 	if not await go(214): return false
 	input_axis(1)
@@ -500,7 +501,12 @@ func p03_east_return() -> bool:
 	if not require(await go(355) and haul.carries_player(),"return to the upper landing"): return false
 	await interact()
 	if not require(await wait_for_haul(haul,0) and haul.carries_player(),"lower the occupied carrier for the trip beneath the ridge"): return false
-	if not await switch_drop(505,1424): return false
+	if not await switch_drop(555,1424): return false
+	var grub: EnemyActor=field.active.room.enemies.ravine_floor_grub
+	var direction:=field.active.player.position.direction_to(grub.motor.position+Vector2(0,4))
+	action(&"shoot_release",direction)
+	await tick(31)
+	if not require(grub.health.terminal and field.active.controller.actor_resources.health.current==return_hp,"land beyond the wheel-rut patrol and clear the real return lane with an aimed shot"): return false
 	if not require(await go(630) and await ground(1406),"traverse beneath the backbone to the actual eastern wall foot"): return false
 	var kicks_before:=wall_kicks
 	var apex:=field.active.player.position.y
@@ -531,7 +537,7 @@ func p03_east_return() -> bool:
 	if not await go(379): return false
 	if not await switch_jump(379,350,1352): return false
 	if not await switch_jump(352,288,1272): return false
-	return await switch_drop(141,1368)
+	return await switch_drop(141,1368) and require(field.active.controller.actor_resources.health.current==return_hp and not field.crossing,"return to the lower entrance alive and in control with the eastern approach secured")
 
 func run() -> void:
 	field=SCENE.instantiate()
@@ -556,12 +562,21 @@ func run() -> void:
 		if not require(await preload("res://tests/plains_start_input.gd").take_ground_gun(field),"collect the P01 ground gun before the separate P03 recording"): quit(1); return
 		field.enter_room("P03","d002")
 		await tick(5)
-		if await p03_haul_and_updraft("--p03-direct" in args): await p03_east_return()
+		require(await p03_haul_and_updraft("--p03-direct" in args) and await p03_east_return(),"complete the two-way P03 trip before finishing the take")
 	else:
 		await p01_practice()
 		if failures==0 and "--film-p01" not in args:
-			if await cross_field_east() and await p03_haul_and_updraft() and await p03_east_return() and await return_across_field():
-				await forest_shortcut()
+			var cycle: int=field.active.state.value.cycle
+			if require(await cross_field_east(),"reach P03 from the actual field before checking the return"):
+				var incoming_hp:=field.active.controller.actor_resources.health.current
+				var completed:=await p03_haul_and_updraft() and await p03_east_return() and await return_across_field()
+				var saved:=field.active.state
+				var east_entry: bool=field.active.room.room_id=="P01" and saved.value.entry=="d001"
+				var same_journey: bool=saved.value.cycle==cycle and saved.has("W") and "TG02" in saved.value.gear_ids.carried
+				var alive:=not field.active.controller.actor_resources.health.terminal and field.active.controller.actor_resources.health.current==incoming_hp
+				var standing:=field.active.controller.active and field.active.player.is_on_floor() and not field.crossing
+				if require(completed and east_entry and same_journey and alive and standing,"return through P03, P02 and the real P01 eastern door alive in the original cycle"):
+					await forest_shortcut()
 	print("PLAINS INTRO failures=",failures," checks=",checks)
 	await field.active.audio_service.shutdown()
 	field.free()
