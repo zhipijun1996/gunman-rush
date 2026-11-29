@@ -1,0 +1,336 @@
+{
+  "schema": 3,
+  "room_id": "P01",
+  "camera": {
+    "zoom": 1.4
+  },
+  "bounds": [
+    0,
+    0,
+    1560,
+    825
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        324,
+        510
+      ]
+    }
+  },
+  "entities": {
+    "low_forest_verge": {
+      "id": "low_forest_verge",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -48,
+          570,
+          212,
+          304
+        ]
+      }
+    },
+    "verge_step": {
+      "id": "verge_step",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          164,
+          548,
+          86,
+          326
+        ]
+      }
+    },
+    "windward_field": {
+      "id": "windward_field",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          250,
+          528,
+          498,
+          346
+        ]
+      }
+    },
+    "practice_loft": {
+      "id": "practice_loft",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          584,
+          360,
+          192,
+          8
+        ]
+      }
+    },
+    "practice_notice": {
+      "id": "practice_notice",
+      "definition_id": "interaction.sign",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          500,
+          528
+        ],
+        "text": "风坡试枪台\n跳起，朝脚下开枪。反冲会把你抬上木台。"
+      }
+    },
+    "loft_coin_chest": {
+      "id": "loft_coin_chest",
+      "definition_id": "interaction.action",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          694,
+          342
+        ],
+        "action_id": "p01_loft_coin_chest",
+        "label": "打开木箱",
+        "visual": "chest",
+        "radius": 42
+      }
+    },
+    "dry_furrow": {
+      "id": "dry_furrow",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            748,
+            528
+          ],
+          [
+            756,
+            528
+          ],
+          [
+            816,
+            576
+          ],
+          [
+            968,
+            576
+          ],
+          [
+            968,
+            874
+          ],
+          [
+            748,
+            874
+          ]
+        ]
+      }
+    },
+    "east_crest": {
+      "id": "east_crest",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          968,
+          504,
+          224,
+          370
+        ]
+      }
+    },
+    "downfield_bank": {
+      "id": "downfield_bank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1192,
+            504
+          ],
+          [
+            1216,
+            504
+          ],
+          [
+            1249,
+            517
+          ],
+          [
+            1281,
+            530
+          ],
+          [
+            1304,
+            541
+          ],
+          [
+            1328,
+            551
+          ],
+          [
+            1356,
+            563
+          ],
+          [
+            1388,
+            576
+          ],
+          [
+            1608,
+            576
+          ],
+          [
+            1608,
+            874
+          ],
+          [
+            1192,
+            874
+          ]
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d001": {
+      "point": [
+        1560,
+        558
+      ],
+      "spawn": [
+        1500,
+        558
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        360,
+        600
+      ]
+    },
+    "d223": {
+      "point": [
+        0,
+        552
+      ],
+      "spawn": [
+        96,
+        552
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        375,
+        585
+      ]
+    }
+  },
+  "sites": {
+    "p01_sidearm": {
+      "at": [
+        399,
+        510
+      ]
+    },
+    "east_bank_landing": {
+      "at": [
+        1038,
+        504
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
+    "pieces": [
+      {
+        "texture": "res://assets/scenery/p01/p01_forest_distance.png",
+        "at": [
+          116,
+          605
+        ]
+      },
+      {
+        "texture": "res://assets/scenery/p01/p01_forest_verge.png",
+        "at": [
+          86,
+          571
+        ]
+      },
+      {
+        "texture": "res://assets/scenery/p01/p01_loft_frame.png",
+        "at": [
+          668,
+          530
+        ]
+      },
+      {
+        "texture": "res://assets/scenery/p01/p01_wind_ribbon.png",
+        "at": [
+          754,
+          361
+        ]
+      }
+    ],
+    "camera_landmark": {
+      "site": "east_bank_landing",
+      "bounds": [
+        614,
+        270,
+        164,
+        100
+      ],
+      "approach_width": 125,
+      "framing": 0.46,
+      "ease_seconds": 0.26
+    }
+  },
+  "actions": [
+    {
+      "id": "p01_wake",
+      "room_id": "P01",
+      "grants": [
+        "p01_awake"
+      ]
+    },
+    {
+      "id": "p01_take_sidearm",
+      "room_id": "P01",
+      "requires": [
+        [
+          "p01_awake"
+        ]
+      ],
+      "grants": [
+        "gun"
+      ]
+    },
+    {
+      "id": "p01_loft_coin_chest",
+      "room_id": "P01",
+      "type": "coin_chest",
+      "amount": 5,
+      "support_id": "practice_loft"
+    }
+  ],
+  "lesson": {
+    "introduce": "从林缘草地起身拾枪，先看见田沟西边的木架和架上的箱子。",
+    "practice": "木架下有完整草面。从这里跳起向脚下射击，踝下的草线和木梁让人看清反冲增加的高度。",
+    "check": "在架上开箱拾足五枚金币后，能直接看到沟对岸宽平的土埂；向右普通跳一次即可落上东岸，再顺坡进入 P02。",
+    "retry": "没登架或从架沿走落，会落回宽阔的草沟。沟底普通跳上东岸，就能接回通向 P02 的田埂。西侧林缘回闩由 F08 一侧拨开。"
+  }
+}

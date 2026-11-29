@@ -17,6 +17,7 @@ var content_version := ""
 var source_model_sha256 := ""
 var _bundle: Dictionary = {}
 var _tables: Dictionary = {}
+var _physical_normals: Dictionary = {}
 var _bindings: Dictionary = {}
 var _bindings_path := ""
 var _allow_test_bindings := false
@@ -106,6 +107,7 @@ func load_locked(lock_path: String = DEFAULT_LOCK) -> Dictionary:
 	# previously loaded catalog and bindings intact.
 	_bundle = proposed
 	_tables = checked.tables
+	_physical_normals = checked.physical_normals
 	bundle_sha256 = sha
 	content_version = proposed.content_version
 	source_model_sha256 = proposed.source_model_sha256
@@ -180,14 +182,19 @@ static func _index_bundle(bundle: Dictionary) -> Dictionary:
 	if indexes.rooms.is_empty() or indexes.regions.is_empty() or indexes.flags.is_empty() or not indexes.map_layers.has("world"):
 		return failure("content_world_empty")
 	var zones := {}
+	var outlines := {}
+	var normals := {}
 	for room: Dictionary in indexes.rooms.values():
 		if not indexes.regions.has(room.get("region")) or not indexes.map_layers.has(room.get("map_layer")):
 			return failure("content_room_reference_invalid",room.id)
 		var navigation: Variant = room.get("navigation")
 		if not navigation is Dictionary or not navigation.get("polygon") is Array or navigation.polygon.size() < 3 or not _point(navigation.get("label_anchor")):
 			return failure("content_layout_invalid",room.id)
+		var outline := PackedVector2Array()
 		for point: Variant in navigation.polygon:
 			if not _point(point): return failure("content_layout_point_invalid",room.id)
+			outline.append(Vector2(point[0], point[1]))
+		outlines[room.id] = outline
 		if not room.get("zones") is Array or not room.get("zone_links") is Array: return failure("content_sections_missing",room.id)
 		var local := {}
 		for zone: Variant in room.zones:
@@ -221,6 +228,10 @@ static func _index_bundle(bundle: Dictionary) -> Dictionary:
 			for key: String in ["fixed","start","end"]:
 				if not (mouth.get(key) is int or mouth.get(key) is float) or not is_finite(mouth[key]): return failure("content_door_geometry_invalid",door.id)
 			if mouth.start >= mouth.end: return failure("content_door_geometry_invalid",door.id)
+			var direction := _outward_normal(mouth, outlines[door.a])
+			if direction == Vector2.ZERO or _outward_normal(mouth, outlines[door.b]) != -direction:
+				return failure("content_door_boundary_mismatch", door.id)
+			normals[door.id] = direction
 		else:
 			if door.get("door") != null or indexes.rooms[door.a].map_layer == indexes.rooms[door.b].map_layer or not door.get("entrances") is Dictionary:
 				return failure("content_interior_door_invalid",door.id)
@@ -291,7 +302,7 @@ static func _index_bundle(bundle: Dictionary) -> Dictionary:
 		if seen_bindings.has(key): return failure("content_binding_duplicate",key)
 		seen_bindings[key] = true
 	if seen_bindings.size() != expected_bindings: return failure("content_binding_incomplete")
-	return {"ok":true,"tables":indexes,"counts":counts}
+	return {"ok":true,"tables":indexes,"counts":counts,"physical_normals":normals}
 
 func table(table_name: String) -> Dictionary:
 	if _bundle.is_empty(): return failure("content_not_loaded")
@@ -309,6 +320,55 @@ func lookup(table_name: String, id: String) -> Dictionary:
 	if not _tables[table_name].has(id): return failure("content_id_unknown",table_name+":"+id)
 	return {"ok":true,"row":_tables[table_name][id].duplicate(true)}
 
+## The seam is drawn along the boundary. Its normal points out of this room;
+## the endpoint order and either room's bounding-box center do not define it.
+static func _outward_normal(mouth: Dictionary, outline: PackedVector2Array) -> Vector2:
+	var middle := (float(mouth.start) + float(mouth.end)) * 0.5
+	var horizontal: bool = mouth.axis == "h"
+	var center := Vector2(middle, mouth.fixed) if horizontal else Vector2(mouth.fixed, middle)
+	var normal := Vector2.DOWN if horizontal else Vector2.RIGHT
+	# Sample either side, in planning units, clear of polygon boundary rounding.
+	var probe := normal * minf(0.001, (float(mouth.end) - float(mouth.start)) * 0.01)
+	var positive := Geometry2D.is_point_in_polygon(center + probe, outline)
+	var negative := Geometry2D.is_point_in_polygon(center - probe, outline)
+	if positive == negative: return Vector2.ZERO
+	return normal if negative else -normal
+
+func physical_passage(room_id: String, door_id: String) -> Dictionary:
+	var row: Dictionary = _tables.get("doors", {}).get(door_id, {})
+	if room_id not in [row.get("a"), row.get("b")]: return failure("content_door_not_in_room", room_id + "/" + door_id)
+	if not _physical_normals.has(door_id): return failure("content_door_not_physical", room_id + "/" + door_id)
+	var from_a: bool = room_id == row.a
+	var normal: Vector2 = _physical_normals[door_id]
+	return {"ok":true, "direction":normal if from_a else -normal, "destination":row.b if from_a else row.a, "seam":row.door.duplicate(true)}
+
+## Walking through a held shortcut requires its committed world fact on both
+## sides. Pulling its latch is a separate, side-specific action.
+func passage_access(room_id: String, door_id: String, flags: Array, equipped: Array = []) -> Dictionary:
+	var passage := physical_passage(room_id,door_id)
+	if not passage.ok: return {"ok":false,"matches":false,"error":passage.error}
+	var door: Dictionary = _tables.doors[door_id]
+	var result := condition_match(door,flags,equipped)
+	if not result.ok: return {"ok":false,"matches":false,"error":result.error}
+	var unlock: Variant = door.get("unlock_flag")
+	if unlock != null and unlock not in flags:
+		if unlock not in result.missing: result.missing.append(unlock)
+		result.matches = false
+	return result
+
+func shortcut_candidate(state: FixedWorldState, room_id: String, door_id: String) -> Dictionary:
+	var found := lookup("doors",door_id)
+	if not found.ok or state.value.room != room_id: return {}
+	var door: Dictionary = found.row
+	var unlock: Variant = door.get("unlock_flag")
+	if door.get("one_way_from") != room_id or unlock == null or state.has(unlock): return {}
+	var eligible := condition_match(door,state.value.flags,state.value.services.equipped)
+	if not eligible.ok or not eligible.matches: return {}
+	var candidate := state.candidate()
+	candidate.flags.append(unlock)
+	candidate.receipts[unlock] = {"source":unlock,"source_hash":MetaSaveService.canonical_json(door).sha256_text(),"revision":state.revision+1}
+	return candidate
+
 func connections(room_id: String) -> Dictionary:
 	var checked := lookup("rooms",room_id)
 	if not checked.ok: return checked
@@ -320,7 +380,7 @@ func connections(room_id: String) -> Dictionary:
 func room_context(room_id: String) -> Dictionary:
 	var checked := lookup("rooms",room_id)
 	if not checked.ok: return checked
-	var result := {"ok":true,"room":checked.row,"connections":connections(room_id).rows,"coordinate_system":_bundle.coordinate_system.duplicate(true),"layout_authority":"planning_only","instance_placement_authority":"schema3_room_document","enemy_count_authority":"schema3_room_document","enemy_roster_authority":"schema3_room_document","enemy_gold_authority":"enemy_drop_profiles","bundle_sha256":bundle_sha256,"content_version":content_version}
+	var result := {"ok":true,"room":checked.row,"connections":connections(room_id).rows,"coordinate_system":_bundle.coordinate_system.duplicate(true),"layout_authority":"locked_construction_bounds_and_openings","instance_placement_authority":"schema3_room_document","enemy_count_authority":"schema3_room_document","enemy_roster_authority":"schema3_room_document","enemy_gold_authority":"enemy_drop_profiles","bundle_sha256":bundle_sha256,"content_version":content_version}
 	for table_name: String in ["abilities","rewards","encounters","events","npcs","dialogues","coin_caches","enemy_groups","observer_hints"]:
 		var rows: Array = []
 		for row: Dictionary in _tables[table_name].values():
@@ -445,13 +505,19 @@ static func _check_room_document(binding: Dictionary, room_id: String, allow_tes
 	if not path is String or not (path.begins_with("res://rooms/") or path.begins_with("res://tests/")) or not path.ends_with(".json") or not _relative(path.substr(6)):
 		return failure("room_binding_path_invalid",room_id)
 	var status: Variant = binding.get("status")
-	if status not in ["authored","integration_test"]: return failure("room_binding_status_invalid",room_id)
+	if status not in ["authored","placeholder","integration_test"]: return failure("room_binding_status_invalid",room_id)
 	if status == "integration_test" and not allow_tests: return failure("integration_test_binding_not_playable",room_id)
+	if status == "placeholder" and path != "res://rooms/world/receivers/%s.json" % room_id:
+		return failure("room_reception_path_invalid",room_id)
+	if status == "authored" and path != "res://rooms/world/%s.json" % room_id:
+		return failure("room_authored_path_invalid",room_id)
 	var read_document := _read(path)
 	if not read_document.ok: return read_document
 	var document: Dictionary = read_document.value
 	if document.get("schema") != 3 or document.get("room_id") != room_id or not document.get("root") is Dictionary or not document.get("entities") is Dictionary:
 		return failure("room_binding_document_invalid",room_id)
+	if document.get("reception",false) != (status == "placeholder"):
+		return failure("room_reception_status_mismatch",room_id)
 	return {"ok":true,"path":path,"status":status}
 
 func room_document(room_id: String) -> Dictionary:

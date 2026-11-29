@@ -9,6 +9,7 @@ var seed := 0
 var _source_groups: Array[Dictionary] = []
 var _hazards: Array[Dictionary] = []
 var _origin := Vector2.ZERO
+var _region := ""
 var _layers: Dictionary = {}
 var _signatures: Dictionary = {}
 var _transition_signature := ""
@@ -36,7 +37,7 @@ static func room_plan(room: FixedWorldRoom) -> Dictionary:
 				# Preserve the previous exterior ownership for authored masonry.
 				for part: Rect2 in WorldRoomSpace.exposed_parts([room.platforms[index]],room.boundary_art_rock):
 					TerrainGeometry.paint_rect(partitions,part,"mill_masonry")
-	return {"groups":partitions,"geometry":TerrainGeometry.plan(solids,room.terrain_polygons)}
+	return {"groups":partitions,"region":room.region_id,"geometry":TerrainGeometry.plan(solids,room.terrain_polygons)}
 
 ## Later partitions take precedence where boundaries coincide.
 func material_at(point: Vector2, base_material: String) -> String:
@@ -60,6 +61,9 @@ static func compose(initial: Dictionary, paint: Dictionary = {}, hazards: Array[
 	node.name = "TerrainComposer"
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	node.geometry = initial.geometry
+	node._region = initial.get("region","")
+	if TerrainMaterialRegistry.definition(node._region).get("runtime_native_atlas",false):
+		node.geometry.corners = NativeTerrainAtlas.corners(node.geometry)
 	node._source_groups.assign(initial.groups.duplicate(true))
 	node._hazards = hazards.duplicate(true)
 	node._origin = origin
@@ -89,7 +93,9 @@ func replace_paint(paint: Dictionary) -> String:
 		if _signatures.get(key,"") == signature: continue
 		if _layers.has(key):
 			remove_child(_layers[key]);_layers[key].free();_layers.erase(key)
-		var appearance := TerrainMaterialRegistry.appearance(str(group.material_id))
+		var native_atlas: bool = group.material_id == _region and TerrainMaterialRegistry.definition(_region).get("runtime_native_atlas",false)
+		var appearance := NativeTerrainAtlas.appearance(_region) if native_atlas else TerrainMaterialRegistry.appearance(str(group.material_id))
+		if native_atlas: appearance["corners"] = geometry.corners
 		appearance["seed"] = seed
 		appearance["bare"] = bool(group.bare)
 		var solids: Array[Rect2] = []; solids.assign(group.solids)
@@ -128,9 +134,13 @@ static func compact(partitions: Array[Dictionary]) -> Array[Dictionary]:
 	for key: String in keys: result.append(by_key[key])
 	return result
 
-static func _install_overhang(terrain: UnderworldTerrain, group: Dictionary, shared: Dictionary, appearance: Dictionary) -> void:
+func _install_overhang(terrain: UnderworldTerrain, group: Dictionary, shared: Dictionary, appearance: Dictionary) -> void:
 	var trim := float(appearance.surface_y)
 	if trim <= 0 or group.bare: return
+	if appearance.has("atlas_edges"):
+		var local_edges: PackedVector4Array = shared.edges if groups.size() == 1 else TerrainGeometry.plan(group.solids,group.polygons).edges
+		NativeTerrainAtlas.add_crowns(terrain,local_edges,shared.edges,groups.size()==1,appearance)
+		return
 	var edges: PackedVector4Array = TerrainGeometry.plan(group.solids,group.polygons).edges
 	for edge: Vector4 in edges:
 		if edge.y != edge.w or edge.z <= edge.x: continue

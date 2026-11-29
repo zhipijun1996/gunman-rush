@@ -9,8 +9,32 @@ static func number(value: Variant) -> bool:
 static func vector(value: Variant) -> bool:
 	return value is Array and value.size() == 2 and number(value[0]) and number(value[1])
 
+static func passage_error(exits: Variant) -> String:
+	if not exits is Dictionary: return "room_exits_invalid"
+	for id: Variant in exits:
+		var gate: Variant = exits[id]
+		if not id is String or id.is_empty() or not gate is Dictionary: return "room_exits_invalid"
+		if not vector(gate.get("spawn")): return "room_entry_spawn_required"
+		# Older documents recorded door anchors without opening a physical channel.
+		if not gate.has("span"): continue
+		if not vector(gate.get("point")) or not vector(gate.get("direction")) or not vector(gate.span):
+			return "room_door_geometry_invalid"
+		var direction := FixedWorldProvider.point(gate.direction)
+		if direction not in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN] or gate.span[0] >= gate.span[1]:
+			return "room_door_geometry_invalid"
+	return ""
+
 static func rectangle(value: Variant, allow_empty := false) -> bool:
 	return value is Array and value.size() == 4 and number(value[0]) and number(value[1]) and number(value[2]) and number(value[3]) and (float(value[2]) >= 0.0 if allow_empty else float(value[2]) > 0.0) and (float(value[3]) >= 0.0 if allow_empty else float(value[3]) > 0.0)
+
+static func valid_camera_landmark(landmark: Variant, sites: Variant) -> bool:
+	if not landmark is Dictionary or not sites is Dictionary: return false
+	if not rectangle(landmark.get("bounds")) or not landmark.get("site") is String: return false
+	var target: Variant = sites.get(landmark.site)
+	if not target is Dictionary or not vector(target.get("at")): return false
+	for key: String in ["approach_width","framing","ease_seconds"]:
+		if not number(landmark.get(key)) or landmark[key] <= 0: return false
+	return landmark.framing <= 1 and landmark.approach_width <= landmark.bounds[2]
 
 static func json_error(value: Variant, depth := 0) -> String:
 	if depth > 16: return "data_too_deep"

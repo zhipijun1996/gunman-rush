@@ -38,7 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.echo:
 			return
-		var code: Key = event.physical_keycode
+		# Some desktop drivers report navigation keys only by their logical code.
+		var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 		if code in [KEY_F,KEY_Q,KEY_R]:
 			if event.pressed and not _held.get(code,false) and not _blocked_until_release.has(code):
 				router.activate_device(&"keyboard_mouse")
@@ -147,6 +148,11 @@ func observe_current_key_neutral() -> void:
 			_blocked_until_release.erase(code)
 	if not Input.is_mouse_button_pressed(int(router.profile.values.mouse_shoot_button)):
 		_mouse_blocked = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and is_instance_valid(router):
+		# A modal can consume the release of the very key that opened it.
+		observe_current_key_neutral()
 
 func _hook_edge(pressed: bool, direction: Vector2, source: int = 0) -> void:
 	if _hook_blocked:

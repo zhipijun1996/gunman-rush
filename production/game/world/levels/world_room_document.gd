@@ -63,6 +63,27 @@ static func view(source: Dictionary) -> Dictionary:
 	for field:String in reserved:
 		if source.root.properties.has(field):return {"error":"root_field_owned_by_instance:"+field}
 	if source.has("bounds") and not WorldRoomValidation.rectangle(source.bounds): return {"error":"invalid_room_bounds"}
+	var zones: Variant = source.get("zone_areas",{})
+	if not zones is Dictionary: return {"error":"room_zone_areas_invalid"}
+	for zone: Variant in zones:
+		if not zone is String or zone.is_empty() or not WorldRoomValidation.rectangle(zones[zone]):
+			return {"error":"room_zone_areas_invalid"}
+	if source.has("camera"):
+		var camera_error := preload("res://game/world/levels/room_camera_contract.gd").validate(source.camera,source.get("bounds"),source.get("sites",{}),source.entities)
+		if not camera_error.is_empty(): return {"error":camera_error}
+	var scenery: Variant = source.get("scenery",{})
+	if not scenery is Dictionary: return {"error":"room_scenery_invalid"}
+	if scenery.has("midground"):
+		var mid: Variant = scenery.midground
+		if not mid is Dictionary or not WorldRoomValidation.vector(mid.get("at")):
+			return {"error":"room_midground_invalid"}
+		var texture: Variant = mid.get("texture")
+		if not texture is String or not texture.begins_with("res://") or not ResourceLoader.exists(texture, "Texture2D"):
+			return {"error":"room_midground_invalid"}
+	if scenery.has("camera_landmark") and not WorldRoomValidation.valid_camera_landmark(scenery.camera_landmark,source.get("sites",{})):
+		return {"error":"camera_landmark_invalid"}
+	var passage_error := WorldRoomValidation.passage_error(source.get("exits", {}))
+	if not passage_error.is_empty(): return {"error":passage_error}
 	if source.has("actions") and not source.actions is Array: return {"error":"invalid_room_actions"}
 	if source.has("content_bindings") and not source.content_bindings is Dictionary: return {"error":"invalid_content_bindings"}
 	var document := source.duplicate(true)
@@ -318,7 +339,7 @@ static func apply(room: Node, document: Dictionary) -> String:
 	error = WorldElementCatalog.document_error(document,control_order)
 	if not error.is_empty(): return error
 	var header := {}
-	for key: String in ["bounds", "actions", "content_bindings"]:
+	for key: String in ["bounds", "actions", "content_bindings", "exits", "sites", "lesson", "scenery", "zone_areas", "camera"]:
 		if document.has(key): header[key] = document[key].duplicate(true)
 	room.set_meta("mechanism_control_order",control_order)
 	room.set_meta("editor_room_header",header)

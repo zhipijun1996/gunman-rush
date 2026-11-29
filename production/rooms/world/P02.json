@@ -1,0 +1,799 @@
+{
+  "schema": 3,
+  "room_id": "P02",
+  "camera": {
+    "zoom": 1.4,
+    "zones": [
+      {
+        "id": "terrace",
+        "trigger": [
+          0,
+          0,
+          1650,
+          845.8593
+        ],
+        "display": [
+          0,
+          0,
+          1650,
+          845.8593
+        ]
+      },
+      {
+        "id": "well_shoulder",
+        "trigger": [
+          656,
+          0,
+          392,
+          845.8593
+        ],
+        "display": [
+          0,
+          0,
+          1650,
+          845.8593
+        ],
+        "priority": 1,
+        "offset": [
+          0,
+          94
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": "terrace",
+        "b": "well_shoulder",
+        "band": [
+          602,
+          0,
+          120,
+          845.8593
+        ],
+        "display": [
+          0,
+          0,
+          1650,
+          845.8593
+        ],
+        "axis": "x",
+        "direction": 1
+      },
+      {
+        "a": "well_shoulder",
+        "b": "terrace",
+        "band": [
+          965,
+          0,
+          124,
+          845.8593
+        ],
+        "display": [
+          0,
+          0,
+          1650,
+          845.8593
+        ],
+        "axis": "x",
+        "direction": 1
+      }
+    ]
+  },
+  "bounds": [
+    0,
+    0,
+    1650,
+    845.8593
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "terrain_material": "windchime_plains",
+      "region_id": "windchime_plains",
+      "start_point": [
+        60,
+        413.8593
+      ]
+    }
+  },
+  "lesson": {
+    "introduce": "西田埂草岸面对悬铃的同高落台，断口下方可落到排水田沟。",
+    "practice": "从西岸跑跳，向身后偏下开枪；若陷入田沟，可沿错开的田阶重试。",
+    "check": "从西岸经反冲落稳钟台，铃响一次。右侧的低田容易越过；下方砖井通向较长的田渠。",
+    "retry": "沟底西侧的土壁封住旧田角，附近草叶掩着下通藏物窝的根洞。两座井口均有独立的回程壁龛。"
+  },
+  "exits": {
+    "d001": {
+      "point": [
+        0,
+        413.8593
+      ],
+      "spawn": [
+        60,
+        413.8593
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        215.8593,
+        455.8593
+      ]
+    },
+    "d002": {
+      "point": [
+        1650,
+        425.8593
+      ],
+      "spawn": [
+        1590,
+        425.8593
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        305.8593,
+        545.8593
+      ]
+    },
+    "d009": {
+      "point": [
+        240,
+        785.8593
+      ],
+      "spawn": [
+        304,
+        732
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        120,
+        360
+      ]
+    },
+    "d330": {
+      "point": [
+        960,
+        845.8593
+      ],
+      "spawn": [
+        896,
+        786.8593
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        840,
+        1080
+      ]
+    }
+  },
+  "sites": {
+    "discover_p02_low_slope": {
+      "at": [
+        304,
+        576
+      ],
+      "passage_rect": [
+        192,
+        628,
+        96,
+        157.8593
+      ],
+      "approach_radius": 20,
+      "other_approaches": [
+        [
+          186,
+          622
+        ]
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
+    "pieces": [
+      {
+        "at": [
+          727,
+          432
+        ],
+        "texture": "res://assets/scenery/p02/windchime_plains_v2_chime_span.png",
+        "z_index": -3,
+        "name": "TerraceBell"
+      },
+      {
+        "name": "CanalReeds",
+        "at": [
+          905,
+          664
+        ],
+        "texture": "res://assets/scenery/p02/p02_reed_screen.png",
+        "z_index": -3
+      },
+      {
+        "name": "RoadWindbreak",
+        "at": [
+          1377,
+          444
+        ],
+        "texture": "res://assets/scenery/p01/p01_verge_fence.png",
+        "z_index": -3
+      }
+    ],
+    "terrace_lesson": {
+      "takeoffs": [
+        "west_field",
+        "west_upper_return",
+        "west_lower_return"
+      ],
+      "retry_floor": "retry_basin_floor",
+      "landing": "bell_terrace_pier",
+      "cap": "bell_terrace_cap",
+      "bell": "TerraceBell"
+    }
+  },
+  "entities": {
+    "west_field": {
+      "id": "west_field",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          0,
+          431.8593,
+          360,
+          64
+        ]
+      }
+    },
+    "west_ridge_shoulder": {
+      "id": "west_ridge_shoulder",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          0,
+          495.8593,
+          140,
+          22
+        ]
+      }
+    },
+    "west_upper_return": {
+      "id": "west_upper_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          416,
+          512,
+          38,
+          153.8593
+        ]
+      }
+    },
+    "west_lower_return": {
+      "id": "west_lower_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          454,
+          560,
+          42,
+          105.8593
+        ]
+      }
+    },
+    "west_grass_apron": {
+      "id": "west_grass_apron",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          120,
+          626,
+          46,
+          219.8593
+        ]
+      }
+    },
+    "grass_runoff": {
+      "id": "grass_runoff",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            166,
+            626
+          ],
+          [
+            175,
+            626
+          ],
+          [
+            185,
+            631
+          ],
+          [
+            192,
+            636
+          ],
+          [
+            192,
+            803
+          ],
+          [
+            120,
+            803
+          ],
+          [
+            120,
+            785.8593
+          ],
+          [
+            166,
+            785.8593
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "retry_basin_floor": {
+      "id": "retry_basin_floor",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          325,
+          594,
+          323,
+          251.8593
+        ]
+      }
+    },
+    "bell_terrace_pier": {
+      "id": "bell_terrace_pier",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          648,
+          431.8593,
+          117,
+          414.0
+        ]
+      }
+    },
+    "bell_terrace_cap": {
+      "id": "bell_terrace_cap",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          765,
+          431.8593,
+          25,
+          414
+        ]
+      }
+    },
+    "well_west_lip": {
+      "id": "well_west_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            880,
+            664
+          ],
+          [
+            912,
+            664
+          ],
+          [
+            912,
+            674
+          ],
+          [
+            881,
+            674
+          ],
+          [
+            881,
+            736
+          ],
+          [
+            912,
+            736
+          ],
+          [
+            912,
+            743
+          ],
+          [
+            881,
+            743
+          ],
+          [
+            881,
+            804.8593
+          ],
+          [
+            912,
+            804.8593
+          ],
+          [
+            912,
+            864
+          ],
+          [
+            880,
+            864
+          ]
+        ]
+      }
+    },
+    "east_road_pier": {
+      "id": "east_road_pier",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1008,
+          467.8593,
+          192,
+          378
+        ]
+      }
+    },
+    "east_road_cap": {
+      "id": "east_road_cap",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          976,
+          467.8593,
+          32,
+          44
+        ]
+      }
+    },
+    "drain_upper_return": {
+      "id": "drain_upper_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          790,
+          496,
+          30,
+          349.8593
+        ]
+      }
+    },
+    "drain_lower_return": {
+      "id": "drain_lower_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          850,
+          600,
+          30,
+          245.8593
+        ]
+      }
+    },
+    "drain_middle_return": {
+      "id": "drain_middle_return",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          820,
+          548,
+          30,
+          297.8593
+        ]
+      }
+    },
+    "west_field_seam": {
+      "id": "west_field_seam",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -48,
+          431.8593,
+          48,
+          86
+        ]
+      }
+    },
+    "east_road_seam": {
+      "id": "east_road_seam",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1650,
+          443.8593,
+          48,
+          222
+        ]
+      }
+    },
+    "grass_return_pockets": {
+      "id": "grass_return_pockets",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            288,
+            594
+          ],
+          [
+            326,
+            594
+          ],
+          [
+            326,
+            804
+          ],
+          [
+            288,
+            804
+          ],
+          [
+            288,
+            750
+          ],
+          [
+            323,
+            750
+          ],
+          [
+            323,
+            682
+          ],
+          [
+            295,
+            682
+          ],
+          [
+            288,
+            679
+          ],
+          [
+            288,
+            672
+          ],
+          [
+            323,
+            672
+          ],
+          [
+            323,
+            604
+          ],
+          [
+            298,
+            604
+          ],
+          [
+            288,
+            600
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "grass_cutaway": {
+      "id": "grass_cutaway",
+      "definition_id": "zone.foreground_cover",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          128,
+          562,
+          224,
+          284
+        ],
+        "texture_path": "res://assets/scenery/p02/p02_grass_cutaway.png",
+        "reveal_radius": 84,
+        "revealed_alpha": 0.03,
+        "fade_out_s": 0.12,
+        "restore_s": 0.32
+      }
+    },
+    "grass_verge_grub": {
+      "id": "grass_verge_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          404,
+          578
+        ]
+      }
+    },
+    "east_road_grub": {
+      "id": "east_road_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1432,
+          425.8593
+        ]
+      }
+    },
+    "west_hillside_foot": {
+      "id": "west_hillside_foot",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            0,
+            517.8593
+          ],
+          [
+            140,
+            517.8593
+          ],
+          [
+            140,
+            529
+          ],
+          [
+            131,
+            542
+          ],
+          [
+            128,
+            554
+          ],
+          [
+            125,
+            572
+          ],
+          [
+            128,
+            590
+          ],
+          [
+            135,
+            604
+          ],
+          [
+            145,
+            614
+          ],
+          [
+            156,
+            620
+          ],
+          [
+            162,
+            626
+          ],
+          [
+            120,
+            626
+          ],
+          [
+            120,
+            845.8593
+          ],
+          [
+            0,
+            845.8593
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "road_lower_shelf": {
+      "id": "road_lower_shelf",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1200,
+          467.8593,
+          84,
+          378.0
+        ]
+      }
+    },
+    "road_upper_field": {
+      "id": "road_upper_field",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1284,
+          443.8593,
+          366,
+          402.0
+        ]
+      }
+    },
+    "well_east_seam": {
+      "id": "well_east_seam",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1008,
+          845.8593,
+          40,
+          20
+        ]
+      }
+    },
+    "west_shaft_subsoil": {
+      "id": "west_shaft_subsoil",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          120,
+          803,
+          72,
+          42.8593
+        ]
+      }
+    },
+    "east_shaft_subsoil": {
+      "id": "east_shaft_subsoil",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          288,
+          804,
+          38,
+          41.8593
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "id": "discover_p02_low_slope",
+      "room_id": "P02",
+      "type": "discovery",
+      "grants": [
+        "discover_p02_low_slope"
+      ]
+    }
+  ],
+  "content_bindings": {
+    "enemy_instances": {
+      "grass_verge_grub": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "east_road_grub": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      }
+    }
+  }
+}

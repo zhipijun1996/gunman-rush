@@ -6,14 +6,14 @@
 
 | 内容 | 归属 |
 | --- | --- |
-| 区域、房间身份、连接、能力与事件资格 | 工作台内容包 |
+| 区域、房间身份与范围、共边门洞、能力与事件资格 | 工作台内容包 |
 | 对白、任务步骤、NPC身份、奖励身份 | 工作台内容包 |
 | 商品、目标等级强化价、独立敌人掉落档案、一次性散币 | 工作台内容包 |
 | 实机地形、材质、机关实例、敌人种类、数量与摆放、入口与镜头 | `production/` 的 schema 3 房间 |
 | 内容身份到实机定义、房间文档的绑定 | `production/config/imported_world/bindings.json` |
 | 战斗、拾取、支付、永久进度和保存 | 现有游戏所有者与正式世界宿主 |
 
-地图坐标是规划单位，不能直接作为碰撞或怪物出生点。内容包描述尚未施工的房间是合法的；请求装载该房时必须有明确的实机文档绑定。网页敌群是规划建议，实际布怪种类、数量和位置由 schema 3 房间设计决定，不以建议数作为上限或自动填怪配额，也不要求实机组合属于本房的规划敌群。普通敌群总金币只用于估算，实际游戏按每只死亡生成掉落、实际拾取后入账；`coin_each`由独立的 `enemy_drop_profiles` 提供。网页探索存档不作为游戏存档导入。
+v29 使用每房的 `authoring.construction` 确定局部范围和门洞，每地图单位对应 300 个游戏单位，两轴相同。schema 3 文档的 `bounds` 对齐 `bounds_world`，门面和 `span` 对齐 `opening_world`。平台、怪物和落脚台由房间作者在这个范围内放置。门线的轴标记描述线的走向；真实角色沿垂直于这条线的方向跨房。房间内的碰撞、平台尺寸与怪物出生点使用局部游戏单位。内容包描述尚未施工的房间是合法的；请求装载该房时必须有明确的实机文档绑定。网页敌群是规划建议，实际布怪种类、数量和位置由 schema 3 房间设计决定，不以建议数作为上限或自动填怪配额，也不要求实机组合属于本房的规划敌群。训练钟靶没有普通掉落。仅结算胜利奖励的敌人必须进入本房遭遇的实际波次，并列入 `victory_only`。普通敌群总金币只用于估算，实际游戏按每只死亡生成掉落、实际拾取后入账；`coin_each`由独立的 `enemy_drop_profiles` 提供。网页探索存档不作为游戏存档导入。
 
 ## 固定协议
 
@@ -51,7 +51,7 @@ python3 tools/content_channel/sync.py --package /absolute/path/manifest.json
 python3 tools/content_channel/sync.py --rollback <已导入的内容SHA256>
 ```
 
-导入器仅允许当前工作台的 HTTPS 通道地址，拒绝跨域重定向、路径逃逸、不支持的版本、错误哈希、悬空引用和未声明身份删除。网络失败或校验失败时原锁保持。包先完整写入不可变目录，最后原子替换 `current.lock.json`；重复导入同一个包不重写锁。回退只选择已安装并重新验证的包。
+导入器仅允许当前工作台的 HTTPS 通道地址，拒绝跨域重定向、路径逃逸、不支持的版本、错误哈希、悬空引用和未声明身份删除。网络失败或校验失败时原锁保持。包先完整写入不可变目录，最后原子替换 `current.lock.json`；重复导入同一个包不重写锁。回退时同样会检查登记房间的施工尺度、门线和内容引用。需要游玩 v27 时，从保留旧房与原数据锁的[冻结提交](https://github.com/zhipijun1996/gunman-rush/tree/24e5957206d3e966e7c7a9e98ce4982fb28c2a8b)启动。
 
 导入结果写入：
 
@@ -75,6 +75,7 @@ production/config/imported_world/
 | `table(name)`、`lookup(table, id)` | 返回独立数据副本；未知表或ID拒绝 |
 | `room_context(room_id)` | 房间、连接、当地内容及多地交互事件 |
 | `connections(room_id)` | 保留首开侧、永久旗标、门口分区等字段 |
+| `physical_passage(room_id, door_id)` | 由锁定门线及两侧房间轮廓给出本端向外方向、对端房号和地图门段。室内正面门另读 `entrances` |
 | `condition_match(row, flags, equipped)` | 已知条件的满足情况、缺失与排除项；未知条件拒绝 |
 | `dialogues_for(room, flags, equipped, zone)` | 按位置和状态选取各说话者最高优先级对白；相同优先级采用源顺序中最后匹配的一行 |
 | `quest_status(id, flags)` | 步骤、发现、接受、完成和下一步；普通核心状态不泄露未遇见的地方任务 |
@@ -84,24 +85,24 @@ production/config/imported_world/
 | `load_bindings(path)`、`room_document(room_id)` | 验证游戏侧绑定，未施工房拒绝装载 |
 | `bound_definition(section, id)` | 验证内容身份映射到已登记实机定义 |
 
-`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。
+`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v29 的本地槽为 `user://playable_world_v29.json`，浏览器前缀为 `gunman_rush.rebuild.world.v29.`，v27 保留自己的进度。
 
 ## 实机绑定
 
-绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。初始正式表为空，代表内容已导入但尚未声明实机房间完成。
+绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01、P02、P03 已绑定至各自的正式房间文档。F08、P04、P13、P16、P19 只登记通向三间正式房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
 
 房间绑定示例：
 
 ```json
 {
-  "document_path": "res://rooms/world/P04.json",
-  "status": "authored"
+  "document_path": "res://rooms/world/receivers/P04.json",
+  "status": "placeholder"
 }
 ```
 
-绑定的键为内容房间ID，目标文档必须为 schema 3 且 `room_id` 相同。用于验证的绑定使用 `status: integration_test`，只有显式允许测试绑定时可用。测试房不会自动成为正式地图。
+正式房的登记为 `status: authored`，路径为 `res://rooms/world/<ID>.json`。绑定键、文件房号和 schema 3 文档的 `room_id` 必须一致。导出只收录本次登记的房间及锁定内容包。用于验证的绑定使用 `status: integration_test`，只有显式允许测试绑定时可用。测试房不会自动成为正式地图。
 
-物种绑定使用 `definition_id`，例如 `enemy.patrol`；内容物种身份与显示名称分开。房内具体实例继续由 schema 3 数据摆放，文档的 `content_bindings.enemy_instances` 将实例ID映射为 `{species_id, drop_profile_id}`。接入桥核对实例实机定义、物种身份与掉落档案的物种一致性。该映射不引用规划敌群，不把宏观敌群锚点当成实机出生点。
+田埂小虫的世界物种绑定到 `enemy.patrol`，P02 的房内实例引用该物种及其基础掉落档案。物种身份与显示名称分开。房内具体实例继续由 schema 3 数据摆放，文档的 `content_bindings.enemy_instances` 将实例ID映射为 `{species_id, drop_profile_id}`。接入桥核对实例实机定义、物种身份与掉落档案的物种一致性。该映射不引用规划敌群，不把宏观敌群锚点当成实机出生点。
 
 掉落档案提供稳定的 `id`、`species_id`、`tier` 和 `coin_each`。规划敌群的每个敌人项通过 `drop_profile_id` 引用同一档案，其数量和总收益仍用于设计估算。房间可以使用任意已登记且绑定到正确实机定义的物种及其档案；增加新物种或新经济档位时明确增加内容定义，不从显示名称或金币数临时推断身份。实际布怪数量与估算的差异可以报告给设计者，不作为装载门槛。
 
@@ -113,7 +114,11 @@ production/config/imported_world/
 
 接入内容的房间将同一 catalog 交给 `WorldServices`。强化菜单与实际交易统一使用 `equipment_upgrade_quote(id, target_level)`，从包内读取目标等级价格；报价失败时拒绝操作。没有接入世界内容的独立房继续使用原本的组件验证配置。装备效果、参数和图标仍由实际游戏实现持有。
 
-本轮未接入世界商品购买及奖励授予的完整表现。已接入世界内容的房间拒绝旧 `equipment.reward`／本地 `claim` 路径，避免把网页中需要购买的装备免费授予；后续消费者必须显式绑定世界奖励和商品身份。NPC、事件、任务和房门目前有完整设计查询，实际交互与跨房资格由对应宿主继续接入。
+房间顶层的 `sites` 将世界 ID 绑定到一个真实可站立的位置。每条写 `{"at":[x,y]}`，坐标取站立时身体中心。玩家在现场主动交互，`WorldContentSites` 核对房间、距离、遮挡、当前资格和存档修订，再一起提交事件、物品与收据。能力点使用事件 ID，已有剧情来源的 `wr_*` 随同一事件记录；可单独取得的收藏、装备与钱袋各有自己的来源。二次来访保留已取得能力、余额与购买记录。
+
+NPC 使用世界 NPC ID。任务在给予者处接受、在实际调查点取到任务物品、回到给予者处交付。支线奖励保留独立领取点。商人使用世界报价，购买后进入已拥有装备，休息处可装配。工坊交付之前收集的齿轮身份后，玩家按累计交付量逐档兑奖。
+
+Z08 的 `wr_Z08_primary` 打开当下符合条件的结局列表。选择并确认才写入 `ending:<结局ID>` 收据并展示尾声。关掉尾声可继续探索，回访后可查看已记录的结局，或完成新满足资格的结局。
 
 保存身份包含房间文档和内容包哈希。接入房间拒绝直接恢复不同身份的非空存档，拒绝在跨房过程中混用两个内容包；失败不改写存档。旧内容存档须使用其原包，或由正式世界宿主执行明确迁移。
 
