@@ -1,10 +1,12 @@
 extends SceneTree
 ## Two native processes share one isolated gameplay slot: take the P04
-## roadside gear with the start weapon, then restore and revisit its real shelf.
+## roadside gear with mobile controls, then restore the same reward ledger.
 const GEAR := "TG01"
 const REWARD := "wr_TG01"
 var host := WorldGameHost.new()
 var failures := 0
+var airborne_use := Vector2.INF
+var touch := preload("plains_touch_driver.gd").new()
 
 class TestSlot extends PlayableWorldSave:
 	var reject := false
@@ -25,22 +27,73 @@ func ticks(count: int) -> void:
 func walk(x: float) -> bool:
 	var room:=host.active
 	var direction:=signf(x-room.player.position.x)
-	room.controller.router.set_move_axis(direction)
+	touch.move(direction)
 	for frame in 220:
 		if room!=host.active: return false
 		if direction*(x-room.player.position.x)<=2: break
 		await physics_frame
-	room.controller.router.set_move_axis(0)
+	touch.move(0)
 	return absf(x-room.player.position.x)<9
 
 func interact() -> void:
-	for down: bool in [true,false]:
-		var key:=InputEventKey.new()
-		key.physical_keycode=KEY_UP
-		key.keycode=KEY_UP
-		key.pressed=down
-		root.push_input(key,true)
-		await ticks(2)
+	touch.tap(touch.controls.interact_center)
+	await ticks(4)
+
+func landed(y: float) -> bool:
+	for frame in 100:
+		if host.active.player.is_on_floor() and absf(host.active.player.position.y-y)<2: return true
+		await physics_frame
+	return false
+
+# A left thumb steers; the right thumb leaves jump, drags the aiming pad, then fires.
+# The destination controls horizontal steering, never the body position.
+func jump_to(x: float, shot: Vector2 = Vector2.ZERO, fire_at := 18, use_at := Vector2.INF) -> float:
+	var player:=host.active.player
+	var side:=signf(x-player.position.x) if absf(x-player.position.x)>2 else 0.0
+	touch.move(side)
+	touch.jump(true)
+	var top:=player.position.y
+	var left_floor:=false
+	for frame in 105:
+		if shot!=Vector2.ZERO:
+			if frame==fire_at-6: touch.jump(false)
+			if frame==fire_at-4: touch.finger(touch.AIM,touch.controls.right_center,true)
+			if frame==fire_at-3: touch.drag(touch.AIM,touch.controls.right_center+shot.normalized()*touch.controls.radius)
+			if frame==fire_at: touch.lift(touch.AIM)
+		elif use_at.is_finite() and frame==21:
+			touch.jump(false)
+		await physics_frame
+		top=minf(top,player.position.y)
+		if side*(x-player.position.x)<=2: touch.move(0)
+		if not player.is_on_floor():
+			left_floor=true
+			if use_at.is_finite() and not airborne_use.is_finite() and player.position.distance_to(use_at)<WorldRoomDressing.REACH:
+				airborne_use=player.position
+				touch.tap(touch.controls.interact_center)
+		elif left_floor: break
+	touch.jump(false)
+	touch.move(0)
+	await ticks(4)
+	return top
+
+# Keep jump held for the strongest possible straight boost. This reproduces
+# the original platform skip, including keyboard / three-finger timing.
+func vertical_shot(fire_at: int, test_underside := false) -> float:
+	var player:=host.active.player
+	touch.jump(true)
+	await ticks(fire_at)
+	touch.fire(Vector2.DOWN)
+	var top:=player.position.y
+	for frame in 90:
+		await physics_frame
+		top=minf(top,player.position.y)
+		if test_underside and not player.is_on_floor() and player.get_real_velocity().y>=0.0:
+			touch.tap(touch.controls.interact_center)
+			test_underside=false
+		if player.is_on_floor(): break
+	touch.jump(false)
+	await ticks(4)
+	return top
 
 func identity(payload: Dictionary) -> bool:
 	var receipt: Dictionary=payload.receipts.get(REWARD,{})
@@ -53,7 +106,7 @@ func defeat(enemy: EnemyActor) -> bool:
 	for shot in 10:
 		if enemy.health.terminal: return true
 		var aim:=room.player.position.direction_to(enemy.motor.position)
-		room.controller.router.request_action(&"shoot_release",aim)
+		touch.fire(aim)
 		await ticks(28)
 	return enemy.health.terminal
 
@@ -62,19 +115,54 @@ func at_shelf() -> bool:
 	var site:=room.room_dressing as WorldRoomDressing
 	if not check(site!=null and site.points.has(REWARD),"the bound P04 places the catalog gear"):return false
 	var at: Vector2=site.points[REWARD]
+	var rail:=FixedWorldProvider.rect(host.active_doc.entities.rail_runup.properties.rect)
+	var board:=FixedWorldProvider.rect(host.active_doc.entities.turnback_bent.properties.rect)
+	var rail_y:=rail.position.y-18
+	var board_y:=board.position.y-18
+
 	if not check(await walk(1722),"walk up the short slope onto the patrol road"):return false
 	if not check(await defeat(room.room.enemies.road_grub),"clear the east patrol with the collected sidearm"):return false
 	if not check(await walk(1460) and await defeat(room.room.enemies.bridge_scout),"approach the rail along the normal road"):return false
 	if not check(await walk(at.x),"walk underneath the raised gear"):return false
-	await ticks(12)
-	if not check(room.player.is_on_floor() and room.player.position.y-at.y>WorldRoomDressing.REACH,"standing beneath the raised rail is out of reach"):return false
+	if not check(await landed(507),"stand on the through road under the item"):return false
 	await interact()
-	check(not room.state.value.receipts.has(REWARD),"interacting from the road cannot award the gear")
-	room.controller.router.request_action(&"jump")
-	await ticks(16)
-	room.controller.router.request_action(&"jump_release")
-	await ticks(50)
-	return check(room.player.is_on_floor() and site.in_reach(REWARD),"ordinary jump lands within reach behind the rail")
+	if not check(not room.state.value.receipts.has(REWARD),"interaction from underneath leaves the gear in place"):return false
+	var hp:=room.controller.actor_resources.health.current
+	await jump_to(at.x)
+	if not check(await landed(rail_y),"the former one-jump pickup now reaches only the launch rail"):return false
+	await interact()
+	if not check(not site.in_reach(REWARD) and not room.state.value.receipts.has(REWARD),"one jump and interaction from the original rail cannot collect"):return false
+	if not check(await walk(1422),"reach the old direct-boost takeoff point on the rail"):return false
+	var vertical_apex:=INF
+	for fire_at: int in [18,20,22,25]:
+		vertical_apex=minf(vertical_apex,await vertical_shot(fire_at,true))
+		if not check(await landed(rail_y) and not site.in_reach(REWARD) and not room.state.value.receipts.has(REWARD),"a held jump and straight-down shot at frame %d cannot skip the relay"%fire_at):return false
+	if not check(await walk(1337),"approach the western lip of the launch rail"):return false
+	var normal_apex:=await jump_to(1200)
+	if not check(await landed(507) and normal_apex>board_y,"ordinary cross-gap jump misses the high board and lands on the road"):return false
+	if not check(room.controller.actor_resources.health.current==hp and not room.state.value.receipts.has(REWARD),"the miss preserves health and the unclaimed gear"):return false
+	if not check(await walk(1210) and await landed(507),"stand directly below the western board"):return false
+	for fire_at: int in [18,22,26]:
+		await vertical_shot(fire_at)
+		if not check(await landed(507) and not site.in_reach(REWARD),"the relay beam stops a direct road-floor boost at frame %d"%fire_at):return false
+	if not check(await walk(at.x),"walk back to the rail after missing"):return false
+	for attempt: Dictionary in [{"takeoff_x":1340,"fire_at":14},{"takeoff_x":1364,"fire_at":24}]:
+		var fire_at: int=attempt.fire_at
+		await jump_to(at.x)
+		if not check(await landed(rail_y) and await walk(attempt.takeoff_x),"use the launch rail again after a miss or a retreat"):return false
+		await jump_to(1200,Vector2(.35,1),fire_at)
+		if not check(await landed(board_y),"touch recoil at takeoff frame %d reaches the high western board"%fire_at):return false
+		var foot:=room.player.position
+		await ticks(30)
+		if not check(room.player.is_on_floor() and room.player.position.distance_to(foot)<2,"the relay lets both thumbs rest for half a second before turning"):return false
+		if not check(await walk(1225),"move to the eastern side of the relay"):return false
+		await jump_to(at.x,Vector2.ZERO,0,at)
+		if not check(await landed(at.y) and await walk(at.x) and site.in_reach(REWARD),"reverse direction and land a normal jump on the reward platform"):return false
+		if not check(airborne_use.is_finite() and not room.state.value.receipts.has(REWARD),"interacting inside gear reach in the air did not collect or queue a landing pickup"):return false
+		if fire_at==14:
+			if not check(await walk(1505) and await landed(507) and await walk(at.x),"leave the accessible prize untouched and recover to repeat the route"):return false
+	print("TG01 touch: ordinary apex=",normal_apex," vertical recoil apex=",vertical_apex," airborne use=",airborne_use," reached shelf with release frames 14 and 24")
+	return check(room.controller.router.current_device==&"touch","the successful course used the actual touch overlay")
 
 func collect(slot: TestSlot) -> void:
 	if not check(await preload("plains_start_input.gd").take_ground_gun(host),"begin with the normal P01 acquisition"):return
@@ -82,13 +170,17 @@ func collect(slot: TestSlot) -> void:
 	# Other room regressions cover the ascent to this apron.
 	host.enter_room("P03","d003")
 	await ticks(6)
-	host.active.controller.router.set_move_axis(-1)
+	touch.attach(host.active)
+	touch.move(-1)
 	for frame in 160:
 		await physics_frame
 		if host.active.room.room_id=="P04" and not host.crossing: break
 	var room:=host.active
-	room.controller.router.set_move_axis(0)
+	touch.attach(room)
+	await ticks(2)
+	touch.move(0)
 	if not check(room.room.room_id=="P04" and not host.crossing and room.player.is_on_floor(),"arrive from the actual P03 western gate"):return
+	if not check(room.state.has("gun") and not room.controller.traversal.wall_enabled and not room.controller.traversal.double_enabled and not room.controller.traversal.hook_enabled and not room.recoil_guard.owned,"use only the first-visit sidearm and starting movement"):return
 	if not await at_shelf():return
 	var site:=room.room_dressing as WorldRoomDressing
 	check(site.objects[REWARD].visible and not room.state.value.receipts.has(REWARD) and not room.state.has("discover_p04_old_road_niche"),"gear is visible and independent of the P17 discovery")
