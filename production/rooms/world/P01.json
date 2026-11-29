@@ -57,7 +57,7 @@
         "rect": [
           250,
           528,
-          650,
+          498,
           346
         ]
       }
@@ -70,7 +70,7 @@
         "rect": [
           584,
           360,
-          168,
+          192,
           8
         ]
       }
@@ -84,7 +84,7 @@
           500,
           528
         ],
-        "text": "风坡试枪台\n跳起，朝脚下开枪。反冲会把你抬上木台。\n风车停转时，打一下悬铃。"
+        "text": "风坡试枪台\n跳起，朝脚下开枪。反冲会把你抬上木台。"
       }
     },
     "loft_coin_chest": {
@@ -102,203 +102,102 @@
         "radius": 42
       }
     },
-    "eastern_bank": {
-      "id": "eastern_bank",
+    "dry_furrow": {
+      "id": "dry_furrow",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            900,
+            748,
             528
           ],
           [
-            920,
+            756,
             528
           ],
           [
-            1040,
+            816,
             576
           ],
           [
-            1064,
+            968,
             576
           ],
           [
-            1064,
+            968,
             874
           ],
           [
-            900,
+            748,
             874
           ]
         ]
       }
     },
-    "eastern_field": {
-      "id": "eastern_field",
+    "east_crest": {
+      "id": "east_crest",
       "definition_id": "platform.solid",
       "definition_version": 1,
       "properties": {
         "rect": [
-          1064,
-          576,
-          544,
-          298
+          968,
+          504,
+          224,
+          370
         ]
       }
     },
-    "field_wheel/bell": {
-      "assembly_definition_id": "assembly.windchime_windmill",
-      "assembly_definition_version": 1.0,
-      "assembly_id": "field_wheel",
-      "definition_id": "switch.shot",
-      "definition_version": 1.0,
-      "id": "field_wheel/bell",
-      "properties": {
-        "element_id": "field_wheel/bell",
-        "links": [
-          {
-            "input": "set_active",
-            "output": "active",
-            "target": "field_wheel/drive"
-          }
-        ],
-        "position": [
-          886.0,
-          342.0
-        ],
-        "repeat_enabled": true,
-        "state_scope": "attempt"
-      }
-    },
-    "field_wheel/carrier_0": {
-      "assembly_definition_id": "assembly.windchime_windmill",
-      "assembly_definition_version": 1.0,
-      "assembly_id": "field_wheel",
-      "definition_id": "platform.moving",
-      "definition_version": 1.0,
-      "id": "field_wheel/carrier_0",
-      "properties": {
-        "drive_id": "field_wheel/drive",
-        "element_id": "field_wheel/carrier_0",
-        "platform_size": [
-          92,
-          14
-        ],
-        "position": [
-          982.0,
-          348.0
-        ],
-        "one_way": true
-      }
-    },
-    "field_wheel/carrier_1": {
-      "assembly_definition_id": "assembly.windchime_windmill",
-      "assembly_definition_version": 1.0,
-      "assembly_id": "field_wheel",
-      "definition_id": "platform.moving",
-      "definition_version": 1.0,
-      "id": "field_wheel/carrier_1",
-      "properties": {
-        "drive_id": "field_wheel/drive",
-        "element_id": "field_wheel/carrier_1",
-        "platform_size": [
-          92,
-          14
-        ],
-        "position": [
-          1194.0,
-          348.000030517578
-        ],
-        "one_way": true
-      }
-    },
-    "field_wheel/drive": {
-      "assembly_definition_id": "assembly.windchime_windmill",
-      "assembly_definition_version": 1.0,
-      "assembly_id": "field_wheel",
-      "definition_id": "internal.mechanism_orbit",
-      "definition_version": 1.0,
-      "id": "field_wheel/drive",
-      "properties": {
-        "angle_offsets_deg": {
-          "carrier_0": 0.0,
-          "carrier_1": 180.0
-        },
-        "carrier_ids": {
-          "carrier_0": "field_wheel/carrier_0",
-          "carrier_1": "field_wheel/carrier_1"
-        },
-        "direction": "counterclockwise",
-        "element_id": "field_wheel/drive",
-        "initial_angle_deg": 180,
-        "position": [
-          1088.0,
-          348.0
-        ],
-        "radius": 106
-      }
-    },
-    "windlook_landing": {
-      "definition_id": "platform.timber",
-      "id": "windlook_landing",
+    "downfield_bank": {
+      "id": "downfield_bank",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          1248,
-          300,
-          50,
-          8
-        ]
-      }
-    },
-    "survey_tread": {
-      "id": "survey_tread",
-      "definition_id": "switch.pressure",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          1334,
-          305
-        ],
-        "plate_size": [
-          72,
-          10
-        ],
-        "release_hold_s": 3,
-        "links": [
-          {
-            "output": "active",
-            "target": "landing_lamp",
-            "input": "set_active"
-          }
-        ]
-      }
-    },
-    "landing_lamp": {
-      "id": "landing_lamp",
-      "definition_id": "environment.local_light",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          1442,
-          415
-        ],
-        "initial_active": false,
-        "light_radius": 65
-      }
-    },
-    "windlook_exit": {
-      "id": "windlook_exit",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1370,
-          300,
-          30,
-          8
+        "points": [
+          [
+            1192,
+            504
+          ],
+          [
+            1216,
+            504
+          ],
+          [
+            1249,
+            517
+          ],
+          [
+            1281,
+            530
+          ],
+          [
+            1304,
+            541
+          ],
+          [
+            1328,
+            551
+          ],
+          [
+            1356,
+            563
+          ],
+          [
+            1388,
+            576
+          ],
+          [
+            1608,
+            576
+          ],
+          [
+            1608,
+            874
+          ],
+          [
+            1192,
+            874
+          ]
         ]
       }
     }
@@ -348,10 +247,10 @@
         510
       ]
     },
-    "east_landing": {
+    "east_bank_landing": {
       "at": [
-        1442,
-        555
+        1038,
+        504
       ]
     }
   },
@@ -382,43 +281,22 @@
       {
         "texture": "res://assets/scenery/p01/p01_wind_ribbon.png",
         "at": [
-          734,
+          754,
           361
-        ]
-      },
-      {
-        "texture": "res://assets/scenery/p01/p01_irrigation_drive.png",
-        "at": [
-          998,
-          577
-        ]
-      },
-      {
-        "texture": "res://assets/scenery/p01/p01_survey_platform.png",
-        "at": [
-          1324,
-          577
-        ]
-      },
-      {
-        "texture": "res://assets/scenery/p01/p01_fence_signal.png",
-        "at": [
-          1428,
-          577
         ]
       }
     ],
     "camera_landmark": {
-      "site": "east_landing",
+      "site": "east_bank_landing",
       "bounds": [
-        1230,
-        200,
-        180,
-        140
+        614,
+        270,
+        164,
+        100
       ],
-      "approach_width": 150,
-      "framing": 0.48,
-      "ease_seconds": 0.25
+      "approach_width": 125,
+      "framing": 0.46,
+      "ease_seconds": 0.26
     }
   },
   "actions": [
@@ -450,9 +328,9 @@
     }
   ],
   "lesson": {
-    "introduce": "角色在草地醒来，在出生点右边亲手拾起枪。木架、风旗和架脚的告示给第一次朝下射击提供高度参照。",
-    "practice": "在木台下跳起，瞄准脚下松开射击。反冲将角色推过单向木台，落在风旗旁。",
-    "check": "射响木架以东的悬铃，两块踏台开始公转。从木架起跳或由草地登上低踏台，搭到东侧跳上巡望台。台上踏板点亮东田篱脚的引路灯；在灯下落回主路，前方就是 P02。",
-    "retry": "落空仍是连贯草地；玩家可在低处观察两块踏台的往返，重上低踏台，也可径直步行穿过风车下方。西边的林缘栅门从 F08 内侧开启。"
+    "introduce": "从林缘草地起身拾枪，先看见田沟西边的木架和架上的箱子。",
+    "practice": "木架下有完整草面。从这里跳起向脚下射击，踝下的草线和木梁让人看清反冲增加的高度。",
+    "check": "在架上开箱拾足五枚金币后，能直接看到沟对岸宽平的土埂；向右普通跳一次即可落上东岸，再顺坡进入 P02。",
+    "retry": "没登架或从架沿走落，会落回宽阔的草沟。沟底普通跳上东岸，就能接回通向 P02 的田埂。西侧林缘回闩由 F08 一侧拨开。"
   }
 }

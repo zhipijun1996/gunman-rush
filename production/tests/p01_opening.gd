@@ -125,68 +125,38 @@ func visit_forest_latch(pilot: WorldGameHost) -> void:
 	await frames(28)
 	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with one ordinary jump")
 
-func low_wheel_approach(room: OrdinaryRoomSession) -> void:
-	var nodes:=room.room.element_runtime.nodes
-	var drive: WorldOrbitDrive=nodes["field_wheel/drive"]
-	var bell: WorldElementSwitch=nodes["field_wheel/bell"]
-	var tread: WorldMovingPlatform=nodes["field_wheel/carrier_0"]
-	room.controller.router.set_move_axis(1)
-	for frame in 280:
+func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
+	var direction:=signf(x-room.player.position.x)
+	room.controller.router.set_move_axis(direction)
+	for frame in 350:
 		await physics_frame
-		if room.player.position.x>=936: break
+		if (x-room.player.position.x)*direction<2:
+			room.controller.router.set_move_axis(0)
+			return true
 	room.controller.router.set_move_axis(0)
-	await frames(6)
-	var coins: int=room.services.ledger().gold
-	check(not drive.motion_running and not room.state.value.receipts.has("p01_loft_coin_chest"),"the grass approach leaves both the upper chest and the wheel optional")
-	room.controller.router.request_action(&"shoot_release",room.player.position.direction_to(bell.position))
-	await frames(18)
-	check(bell.is_open and drive.motion_running,"the hanging bell accepts a real uphill shot from the grass")
-	room.controller.router.set_move_axis(1)
-	for frame in 80:
-		await physics_frame
-		if room.player.position.x>=drive.position.x: break
-	room.controller.router.set_move_axis(0)
-	for frame in 500:
-		await physics_frame
-		if tread.position.y>435 and tread.position.x>1041 and tread.position.x<1050: break
+	return false
+
+func jump_onto_bank(room: OrdinaryRoomSession) -> bool:
 	room.controller.router.request_action(&"jump")
-	for frame in 85:
-		await physics_frame
-		if tread.carries_player(): break
-		if frame>=21: room.controller.router.set_move_axis(clampf((tread.position.x-room.player.position.x)/18,-1,1))
+	var passed:=await walk_to(room,1040)
 	room.controller.router.request_action(&"jump_release")
-	room.controller.router.set_move_axis(0)
-	check(tread.carries_player() and room.services.ledger().gold==coins,"a plain jump from safe grass boards the low tread without collecting anything")
-	if not tread.carries_player(): return
-	for frame in 300:
-		await physics_frame
-		if tread.position.x>drive.position.x+drive.radius*.92 and tread.position.y<=drive.position.y+2: break
-	room.controller.router.set_move_axis(1)
+	await frames(60)
+	return passed and room.player.is_on_floor() and absf(room.player.position.y-486)<2
+
+func missed_crossing(room: OrdinaryRoomSession) -> void:
+	var hp:=room.controller.actor_resources.health.current
+	check(await walk_to(room,674),"walk underneath the chest without opening it")
 	room.controller.router.request_action(&"jump")
-	for frame in 75:
-		await physics_frame
-		if room.player.position.x>=1278: break
-	room.controller.router.set_move_axis(0)
-	room.controller.router.request_action(&"jump_release")
-	await frames(80)
-	var lamp := nodes.landing_lamp as WorldLocalLight
-	var plate := nodes.survey_tread as WorldPressurePlate
-	check(not lamp.active and room.player.is_on_floor() and absf(room.player.position.y-282)<2,"the supported western lip overlooks the unlit signal")
-	room.touch_controls.set_enabled(true)
-	room.controller.router.set_move_axis(1)
-	for frame in 55:
-		await physics_frame
-		if room.player.position.x>=plate.position.x: break
-	room.controller.router.set_move_axis(0)
+	await frames(7)
+	room.controller.router.request_action(&"shoot_release",Vector2.DOWN)
 	await frames(65)
-	var lens:=room.player.get_canvas_transform()
-	var signal_frame:=lens*Rect2(lamp.global_position-Vector2(32,32),Vector2(64,64))
-	var viewport:=room.get_viewport_rect()
-	var controls:=room.touch_controls
-	var jump_clearance:=controls.jump_center.distance_to(controls.jump_center.clamp(signal_frame.position,signal_frame.end))-controls.jump_radius
-	check(plate.occupied and lamp.active and viewport.encloses(signal_frame) and jump_clearance>=32,"the full illuminated signal clears the mobile jump button by at least 32 display pixels")
-	var mark:=FixedWorldProvider.point(WorldRoomDocument.read(P01).sites.east_landing.at)
-	check(viewport.has_point(lens*mark) and mark.y-lamp.global_position.y>100,"the same lookout frame shows the raised signal and its landing on the meadow")
+	room.controller.router.request_action(&"jump_release")
+	check(room.player.is_on_floor() and absf(room.player.position.y-342)<2,"the downshot settles the player on the chest loft")
+	check(await walk_to(room,845),"walk off the eastern lip without making the crossing jump")
+	await frames(48)
+	check(room.player.is_on_floor() and absf(room.player.position.y-558)<2 and room.controller.actor_resources.health.current==hp,"a short fall lands unhurt on the real dry grass bed")
+	check(await walk_to(room,902) and await jump_onto_bank(room),"a single ordinary jump from the dry bed rejoins the upper route on the eastern bank")
+	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
 
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()
@@ -194,6 +164,14 @@ func route_and_respawn() -> void:
 	root.add_child(pilot)
 	var source:=pilot.active
 	await frames(110)
+	check(await walk_to(source,895),"an unarmed player reaches the broad level bed from the spawning field")
+	await frames(12)
+	check(source.player.is_on_floor() and absf(source.player.position.y-558)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
+	source.controller.router.set_move_axis(1)
+	await frames(40)
+	source.controller.router.set_move_axis(0)
+	check(source.player.is_on_floor() and source.player.position.x<968 and absf(source.player.position.y-558)<2,"merely holding right stops against the shoulder of the eastern bank")
+	check(await jump_onto_bank(source),"the unarmed player can jump from the foot of the grass bank onto its wide crown")
 	source.controller.router.set_move_axis(1)
 	for i in 460:
 		await physics_frame
@@ -217,7 +195,7 @@ func route_and_respawn() -> void:
 	source.controller.router.request_action(&"interact")
 	await frames(5)
 	check(source.state.has("gun"),"claim ground gun after initially walking past it")
-	await low_wheel_approach(source)
+	await missed_crossing(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
 	lethal.token=source.lifetime.token()

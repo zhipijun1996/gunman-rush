@@ -99,46 +99,37 @@ func jump_toward(x: float, y: float, label: String, recoil := Vector2.ZERO, hold
 	action(&"jump_release")
 	return require(reached and await ground(y),label)
 
-func p01_wheel_route(deck: Rect2) -> bool:
-	var room:=field.active
-	var nodes:=room.room.element_runtime.nodes
-	var bell: WorldElementSwitch=nodes["field_wheel/bell"]
-	var drive: WorldOrbitDrive=nodes["field_wheel/drive"]
-	var paddle: WorldMovingPlatform=nodes["field_wheel/carrier_0"]
-	var tread: WorldPressurePlate=nodes.survey_tread
-	var lamp: WorldLocalLight=nodes.landing_lamp
-	if not require(not drive.motion_running and not lamp.active,"the windwheel and the lookout beacon start at rest"): return false
-	if not require(await go(deck.end.x-20),"approach the loft end facing the windwheel bell"): return false
-	await tick(10)
-	action(&"shoot_release",room.player.position.direction_to(bell.position))
-	await tick(20)
-	if not require(drive.motion_running and bell.is_open,"a real sidearm shot from the chest loft starts the regional windwheel"): return false
-	if not require(await go(deck.end.x-7),"recover from the shot and take off from the loft's eastern lip"): return false
+func p01_ridge_crossing(deck: Rect2) -> bool:
+	var room := field.active
+	var bank := FixedWorldProvider.rect(field.active_doc.entities.east_crest.properties.rect)
+	if not require(await go(deck.end.x-13) and await ground(deck.position.y-18),"stand on the eastern lip of the chest loft"): return false
+	await tick(38)
+	var camera := room.player.get_canvas_transform()
+	var view := root.get_visible_rect()
+	var touchdown := Rect2(bank.position,Vector2(96,8))
+	if not require(view.encloses(camera*touchdown) and view.has_point(camera*room.player.position),"the hero and the first three tiles of the far grass crown are visible before takeoff"): return false
+	if touch!=null:
+		var controls:=room.touch_controls
+		var first_tile:=camera*Rect2(bank.position,Vector2(32,8))
+		for button in [[controls.jump_center,controls.jump_radius],[controls.right_center,controls.radius],[controls.interact_center,controls.interaction_radius]]:
+			var center: Vector2=button[0]
+			if not require(center.distance_to(center.clamp(first_tile.position,first_tile.end))>float(button[1]),"the foreground edge of the landing clears the touch control"): return false
+	mark("p01_overlook")
+	var before := fired
 	input_axis(1)
 	action(&"jump")
-	await tick(12)
-	action(&"shoot_release",Vector2(-1,.50).normalized())
-	for frame in 92:
+	var took_off := false
+	for frame in 100:
 		await tick()
-		if paddle.carries_player(): break
-		input_axis(clampf((paddle.position.x-room.player.position.x)/10,-1,1))
+		if not room.player.is_on_floor():
+			took_off=true
+		elif took_off:
+			break
 	input_axis(0)
 	action(&"jump_release")
-	if not require(paddle.carries_player(),"a horizontal recoil carries the player onto the moving wheel tread"): return false
-	var boarded:=room.player.global_position
-	for frame in 370:
-		await tick()
-		if paddle.position.x>drive.position.x+drive.radius*.92 and paddle.position.y<=drive.position.y+2: break
-	if not require(paddle.carries_player() and room.player.position.x>boarded.x+90 and room.player.position.y<boarded.y-65,"stand without input while the same tread lifts the hero across the bank"): return false
-	if not await jump_toward(1278,282,"jump from the turning tread to the lookout"): return false
-	if not require(await go(tread.position.x),"walk on to the flush lookout plate"): return false
-	await tick(30)
-	if not require(tread.occupied and lamp.active,"weight on the lookout lights the visible eastern landing"): return false
-	var screen:=root.get_visible_rect()
-	var lens:=room.player.get_canvas_transform()
-	if not require(screen.has_point(lens*lamp.global_position) and screen.has_point(lens*room.player.global_position),"the normal camera holds the player and the lit lower meadow in one frame"): return false
-	if not require(await go(lamp.position.x) and await ground(float(field.active_doc.exits.d001.spawn[1])),"step off the open eastern end and land at the fenced light"): return false
-	return require(lamp.active and not tread.occupied,"the landing light holds long enough to guide the descent")
+	mark("p01_far_bank")
+	var feet := room.player.position+Vector2.DOWN*18
+	return require(took_off and room.player.is_on_floor() and absf(feet.y-bank.position.y)<2 and feet.x>=bank.position.x and feet.x<bank.end.x and fired==before,"one ordinary jump from the loft first lands on the broad eastern crown, above the dry furrow")
 
 func p01_practice() -> void:
 	mark("p01_start")
@@ -234,8 +225,8 @@ func p01_practice() -> void:
 	await interact()
 	await tick(16)
 	if not require(field.active.services.ledger().gold==old_gold+5,"the open chest cannot issue a second drop"): return
-	if not await p01_wheel_route(deck): return
-	if not require(field.active.services.ledger().gold==old_gold+5,"the new route adds no second reward"): return
+	if not await p01_ridge_crossing(deck): return
+	if not require(field.active.services.ledger().gold==old_gold+5,"the eastern crossing retains the five chest coins"): return
 	var destination:=field.passage_attempts
 	if not require(await go(east.x) and field.passage_attempts==destination and field.active.controller.actor_resources.health.current==hp,"practice and its fall do not cost health or trigger a distant gate"): return
 	mark("p01_road")
@@ -554,6 +545,7 @@ func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if "--film-p02" in args:
 		if not require(await preload("res://tests/plains_start_input.gd").take_ground_gun(field),"take the ground weapon before the P02 review"): quit(1); return
+		if not require(await preload("res://tests/plains_start_input.gd").climb_east_bank(field),"jump from the dry bed onto the east bank before the P02 review"): quit(1); return
 		if require(await cross("P02",1),"walk through P01's real east gate to begin the field review"):
 			require(await cross_field_east(),"complete the P02 review")
 	elif "--film-p03" in args:
