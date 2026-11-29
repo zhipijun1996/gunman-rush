@@ -3,6 +3,10 @@ extends Node2D
 ## Retain the outgoing crop when the two connected rooms share a backdrop.
 const PARALLAX := Vector2(.26,.12)
 
+const MID_SCROLL := Vector2(0.65, 0.55)
+
+var midground: Sprite2D
+var mid_anchor := Vector2.ZERO
 var panorama: Sprite2D
 var center_native := Vector2.ZERO
 var host: OrdinaryRoomSession
@@ -37,6 +41,15 @@ static func mount(session: OrdinaryRoomSession, doc: Dictionary, sky_state: Dict
 	result.panorama.centered = false
 	result.panorama.z_index = -90
 	result.add_child(result.panorama)
+	var mid: Dictionary = scenery.get("midground", {})
+	if not mid.is_empty():
+		result.midground = Sprite2D.new()
+		result.midground.texture = load(mid.texture)
+		result.midground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		result.midground.offset.y = -result.midground.texture.get_height() * 0.5
+		result.midground.z_index = -80
+		result.mid_anchor = FixedWorldProvider.point(mid.at)
+		result.add_child(result.midground)
 	session.add_child(result)
 	result.refresh()
 	return result
@@ -49,6 +62,8 @@ func refresh() -> void:
 	var camera := get_viewport().get_camera_2d()
 	if camera == null: return
 	var eye := to_local(camera.get_screen_center_position())
+	if midground != null:
+		midground.position = (mid_anchor + (eye - field_center) * (Vector2.ONE - MID_SCROLL)).round()
 	var view := get_viewport_rect().size/camera.zoom
 	var native_size := panorama.texture.get_size()
 	var cover := maxf(1.0,maxf(view.x/native_size.x,view.y/native_size.y))

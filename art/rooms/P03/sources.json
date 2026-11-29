@@ -1,17 +1,14 @@
 {
-  "source": "ravine_master.webp",
-  "sha256": "bcef8dab46fe908210210bef2b460c55dd3488e33e551d461b97debdf300ad13",
-  "origin": "OpenAI ImageGen, upright side-elevation environment plate, 2026-11-27",
-  "prompt": "Weathered temperate prairie limestone ravine in side elevation, horizontal sediment beds, sparse moss and grass roots, recessed cool olive-grey surfaces with fine pixel clusters, shadow beneath the right shoulder, no figures, typography, platforms or skyline.",
-  "process": "bake_switchback.py 从平原石灰岩原画按本房竖向布局构建退后的石壁和露头；根据实际碰撞遮罩烘焙前岩面，并从原生磨坊木架取出低处栈道的框架。",
-  "additional_sources": {
-    "field_light": "production/assets/scenery/p02/irrigation_panorama.webp",
-    "trestle": "production/assets/scenery/plains_trail/mill_timber_bent.png",
-    "wind_grass": "production/rooms/world/p02_connections/seed_stems.png",
-    "boulder": "production/rooms/world/p02_connections/stone.png"
+  "terrain_material": "windchime_plains",
+  "sources": {
+    "shared_sky": "production/assets/scenery/p02/irrigation_panorama.webp",
+    "middle_distance": "assets/underworld_plains/backgrounds/parallax_fine_space_05/ridge_landmarks.png",
+    "cargo_fittings": "production/assets/scenery/plains_trail/longbridge_crane.png",
+    "wind_grass": "production/rooms/world/p02_connections/seed_stems.png"
   },
+  "bake": "bake_scenery.py",
   "game_assets": {
-    "switchback_relief.webp": "f121961ee1a3889eeb8b268ad32f95e213dacc08c8c46e355d470fa232e3c624",
-    "switchback_strata.webp": "5e7f55012ec09ebda11f99385874f9e1deb3b2f809702751a772e3f0165f0df5"
+    "haul_headstock.png": "8d372dd772ab817a71ff6c3afc088f8d70b69388646e7109aab36c828e746386",
+    "windcut_distance.webp": "f4b3f97effa328cf1712924b08b90f6b67af1378172df039446ef6da73bd8649"
   }
 }

@@ -79,10 +79,10 @@
     }
   },
   "lesson": {
-    "introduce": "沿低处草路向东。旧石壁上的数道草冠一高一低，在东肩折回，能看见刚经过的田口。",
-    "practice": "先在宽处站定再反向。中段的巡检机守着西侧台腹，留出靠脊的落点；岩脊另一侧的反光属于低处另一条路。",
-    "check": "在最上层折回向西出谷。另一路要从沟底绕到岩脊背面，取得壁跳后沿岩缝上攀，再向右走到齿轮与东侧出口。",
-    "retry": "侧脚落空可回到下面的草台与石肩。底部的草沟和壁龛回落处均有平地通回入口。"
+    "introduce": "沿运草路入谷。石槽上的散币和叫车绞盘在同一侧，巡虫只占下面的车辙。岸上扳绞盘召车，上车再启动。",
+    "practice": "卸草岸有哨兵看守。实心台腹可遮弹，靠边有空间还击或绕过。站到上沿，能看见东龛反光和岩壁旁扬起的草屑；向东横跳进风，再自己向西脱离。",
+    "check": "半高处的风歇棚和更高的旧路都能停步。顶层向西回望后出谷。东龛从沟底绕到背壁，壁跳上攀才能拿到齿轮。",
+    "retry": "错过绞车可从两岸召回。错过风口落到卸草台或待运岸。风歇棚可以重新入风，背壁旁的沟底通向旧田口。"
   },
   "exits": {
     "d002": {
@@ -157,8 +157,8 @@
   "sites": {
     "scatter22_P03": {
       "at": [
-        262,
-        1322
+        241,
+        1254
       ]
     },
     "wr_TG02": {
@@ -172,39 +172,22 @@
     "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
     "pieces": [
       {
-        "texture": "res://assets/scenery/p03/switchback_relief.webp",
-        "at": [
-          420,
-          1710
-        ],
-        "z_index": -54
-      },
-      {
-        "texture": "res://assets/scenery/p03/switchback_strata.webp",
-        "at": [
-          420,
-          1710
-        ],
-        "z_index": 1
-      },
-      {
-        "name": "sunset_stalks",
+        "name": "lower_gust_grass",
         "texture": "res://rooms/world/p02_connections/seed_stems.png",
         "at": [
-          361,
-          847
+          448,
+          808
         ],
-        "flip": true,
         "z_index": -4
       },
       {
-        "name": "summit_boulder",
-        "texture": "res://rooms/world/p02_connections/stone.png",
+        "name": "shelter_grass",
+        "texture": "res://rooms/world/p02_connections/seed_stems.png",
         "at": [
-          434,
-          342
+          159,
+          504
         ],
-        "flip": false,
+        "flip": true,
         "z_index": -4
       },
       {
@@ -214,7 +197,6 @@
           69,
           169
         ],
-        "flip": true,
         "z_index": -4
       },
       {
@@ -224,21 +206,61 @@
           761,
           889
         ],
-        "flip": true,
         "z_index": -4
+      },
+      {
+        "name": "hay_bay_lower_gantry",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          385,
+          1424
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "upper_rail_headstock",
+        "texture": "res://assets/scenery/p03/haul_headstock.png",
+        "at": [
+          300,
+          1000
+        ],
+        "z_index": 2
+      },
+      {
+        "name": "wind_catch_brace",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "source_rect": [
+          121,
+          12,
+          60,
+          69
+        ],
+        "flip": true,
+        "at": [
+          471,
+          789
+        ],
+        "z_index": -3
       }
     ],
     "camera_landmark": {
       "site": "wr_TG02",
       "bounds": [
-        260,
-        842,
-        245,
-        260
+        105,
+        790,
+        325,
+        180
       ],
-      "approach_width": 180,
-      "framing": 0.55,
+      "approach_width": 170,
+      "framing": 0.49,
       "ease_seconds": 0.22
+    },
+    "midground": {
+      "texture": "res://assets/scenery/p03/windcut_distance.webp",
+      "at": [
+        420,
+        1620
+      ]
     }
   },
   "entities": {
@@ -283,59 +305,6 @@
         ]
       }
     },
-    "west_road_cut": {
-      "id": "west_road_cut",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            0,
-            360
-          ],
-          [
-            105,
-            360
-          ],
-          [
-            114,
-            417
-          ],
-          [
-            106,
-            528
-          ],
-          [
-            105,
-            667
-          ],
-          [
-            96,
-            738
-          ],
-          [
-            109,
-            887
-          ],
-          [
-            102,
-            994
-          ],
-          [
-            111,
-            1083
-          ],
-          [
-            105,
-            1140
-          ],
-          [
-            0,
-            1140
-          ]
-        ]
-      }
-    },
     "limestone_divide": {
       "id": "limestone_divide",
       "definition_id": "terrain.polygon",
@@ -347,12 +316,48 @@
             -24
           ],
           [
-            840,
+            872,
             -24
           ],
           [
-            840,
-            450
+            872,
+            746
+          ],
+          [
+            826,
+            746
+          ],
+          [
+            815,
+            725
+          ],
+          [
+            805,
+            692
+          ],
+          [
+            785,
+            669
+          ],
+          [
+            781,
+            613
+          ],
+          [
+            754,
+            575
+          ],
+          [
+            740,
+            520
+          ],
+          [
+            695,
+            510
+          ],
+          [
+            671,
+            477
           ],
           [
             585,
@@ -381,450 +386,6 @@
           [
             496,
             1204
-          ]
-        ]
-      }
-    },
-    "coin_outcrop": {
-      "id": "coin_outcrop",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            220,
-            1340
-          ],
-          [
-            323,
-            1340
-          ],
-          [
-            317,
-            1354
-          ],
-          [
-            300,
-            1416
-          ],
-          [
-            265,
-            1422
-          ],
-          [
-            234,
-            1361
-          ],
-          [
-            217,
-            1349
-          ]
-        ]
-      }
-    },
-    "rampside_marker": {
-      "id": "rampside_marker",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            328,
-            1240
-          ],
-          [
-            424,
-            1240
-          ],
-          [
-            418,
-            1254
-          ],
-          [
-            401,
-            1280
-          ],
-          [
-            370,
-            1286
-          ],
-          [
-            342,
-            1261
-          ],
-          [
-            325,
-            1249
-          ]
-        ]
-      }
-    },
-    "hawthorn_turn": {
-      "id": "hawthorn_turn",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            399,
-            1136
-          ],
-          [
-            500,
-            1136
-          ],
-          [
-            500,
-            1230
-          ],
-          [
-            464,
-            1223
-          ],
-          [
-            445,
-            1165
-          ],
-          [
-            410,
-            1158
-          ],
-          [
-            396,
-            1144
-          ]
-        ]
-      }
-    },
-    "quarry_crossing": {
-      "id": "quarry_crossing",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            273,
-            1040
-          ],
-          [
-            399,
-            1040
-          ],
-          [
-            393,
-            1054
-          ],
-          [
-            376,
-            1073
-          ],
-          [
-            330,
-            1079
-          ],
-          [
-            287,
-            1061
-          ],
-          [
-            270,
-            1049
-          ]
-        ]
-      }
-    },
-    "low_west_bench": {
-      "id": "low_west_bench",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            102,
-            943
-          ],
-          [
-            316,
-            943
-          ],
-          [
-            319,
-            950
-          ],
-          [
-            307,
-            964
-          ],
-          [
-            277,
-            969
-          ],
-          [
-            265,
-            1010
-          ],
-          [
-            102,
-            1017
-          ]
-        ]
-      }
-    },
-    "lookout_traverse": {
-      "id": "lookout_traverse",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            258,
-            846
-          ],
-          [
-            394,
-            846
-          ],
-          [
-            388,
-            860
-          ],
-          [
-            371,
-            879
-          ],
-          [
-            320,
-            885
-          ],
-          [
-            272,
-            867
-          ],
-          [
-            255,
-            855
-          ]
-        ]
-      }
-    },
-    "east_echo_bench": {
-      "id": "east_echo_bench",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            399,
-            743
-          ],
-          [
-            500,
-            743
-          ],
-          [
-            500,
-            812
-          ],
-          [
-            464,
-            805
-          ],
-          [
-            445,
-            772
-          ],
-          [
-            410,
-            765
-          ],
-          [
-            396,
-            751
-          ]
-        ]
-      }
-    },
-    "windcut_traverse": {
-      "id": "windcut_traverse",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            261,
-            645
-          ],
-          [
-            380,
-            645
-          ],
-          [
-            374,
-            659
-          ],
-          [
-            357,
-            685
-          ],
-          [
-            314,
-            691
-          ],
-          [
-            275,
-            666
-          ],
-          [
-            258,
-            654
-          ]
-        ]
-      }
-    },
-    "old_survey_rest": {
-      "id": "old_survey_rest",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            102,
-            540
-          ],
-          [
-            268,
-            540
-          ],
-          [
-            271,
-            547
-          ],
-          [
-            259,
-            561
-          ],
-          [
-            229,
-            566
-          ],
-          [
-            217,
-            613
-          ],
-          [
-            102,
-            620
-          ]
-        ]
-      }
-    },
-    "upper_crossing": {
-      "id": "upper_crossing",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            265,
-            442
-          ],
-          [
-            380,
-            442
-          ],
-          [
-            374,
-            456
-          ],
-          [
-            357,
-            479
-          ],
-          [
-            316,
-            485
-          ],
-          [
-            279,
-            463
-          ],
-          [
-            262,
-            451
-          ]
-        ]
-      }
-    },
-    "summit_turn": {
-      "id": "summit_turn",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            387,
-            341
-          ],
-          [
-            500,
-            341
-          ],
-          [
-            500,
-            419
-          ],
-          [
-            452,
-            412
-          ],
-          [
-            433,
-            370
-          ],
-          [
-            398,
-            363
-          ],
-          [
-            384,
-            349
-          ]
-        ]
-      }
-    },
-    "upper_grass_tongue": {
-      "id": "upper_grass_tongue",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            244,
-            249
-          ],
-          [
-            371,
-            249
-          ],
-          [
-            365,
-            263
-          ],
-          [
-            348,
-            281
-          ],
-          [
-            301,
-            287
-          ],
-          [
-            258,
-            270
-          ],
-          [
-            241,
-            258
           ]
         ]
       }
@@ -860,95 +421,76 @@
             248
           ],
           [
+            121,
+            249
+          ],
+          [
+            119,
+            276
+          ],
+          [
+            109,
+            312
+          ],
+          [
+            106,
+            349
+          ],
+          [
+            105,
+            360
+          ],
+          [
+            114,
+            417
+          ],
+          [
+            106,
+            528
+          ],
+          [
+            105,
+            667
+          ],
+          [
+            96,
+            738
+          ],
+          [
+            109,
+            887
+          ],
+          [
+            102,
+            994
+          ],
+          [
+            111,
+            1083
+          ],
+          [
+            106,
+            1123
+          ],
+          [
+            80,
+            1151
+          ],
+          [
+            77,
+            1191
+          ],
+          [
+            50,
+            1202
+          ],
+          [
+            42,
+            1217
+          ],
+          [
             -32,
-            255
-          ]
-        ]
-      }
-    },
-    "lower_catch": {
-      "id": "lower_catch",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          234,
-          1158,
-          173,
-          10
-        ]
-      }
-    },
-    "survey_saddle": {
-      "id": "survey_saddle",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            99,
-            761
-          ],
-          [
-            247,
-            761
-          ],
-          [
-            250,
-            768
-          ],
-          [
-            238,
-            782
-          ],
-          [
-            208,
-            787
-          ],
-          [
-            196,
-            840
-          ],
-          [
-            99,
-            847
-          ]
-        ]
-      }
-    },
-    "high_retry_sill": {
-      "id": "high_retry_sill",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            99,
-            358
-          ],
-          [
-            204,
-            358
-          ],
-          [
-            207,
-            365
-          ],
-          [
-            195,
-            379
-          ],
-          [
-            165,
-            384
-          ],
-          [
-            153,
-            426
-          ],
-          [
-            99,
-            433
+            1228
           ]
         ]
       }
@@ -970,8 +512,461 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          143,
-          919
+          154,
+          923
+        ]
+      }
+    },
+    "loading_bank": {
+      "id": "loading_bank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            186,
+            1368
+          ],
+          [
+            186,
+            1322
+          ],
+          [
+            209,
+            1322
+          ],
+          [
+            209,
+            1272
+          ],
+          [
+            319,
+            1272
+          ],
+          [
+            336,
+            1286
+          ],
+          [
+            321,
+            1303
+          ],
+          [
+            313,
+            1378
+          ],
+          [
+            321,
+            1424
+          ],
+          [
+            178,
+            1424
+          ],
+          [
+            178,
+            1368
+          ]
+        ]
+      }
+    },
+    "wheel_rut_step": {
+      "id": "wheel_rut_step",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            318,
+            1352
+          ],
+          [
+            354,
+            1352
+          ],
+          [
+            356,
+            1363
+          ],
+          [
+            345,
+            1374
+          ],
+          [
+            344,
+            1425
+          ],
+          [
+            308,
+            1425
+          ],
+          [
+            307,
+            1370
+          ]
+        ]
+      }
+    },
+    "unloading_quay": {
+      "id": "unloading_quay",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            100,
+            944
+          ],
+          [
+            292,
+            944
+          ],
+          [
+            292,
+            963
+          ],
+          [
+            264,
+            971
+          ],
+          [
+            257,
+            984
+          ],
+          [
+            195,
+            1000
+          ],
+          [
+            161,
+            1023
+          ],
+          [
+            99,
+            1036
+          ]
+        ]
+      }
+    },
+    "watch_gallery": {
+      "id": "watch_gallery",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            98,
+            820
+          ],
+          [
+            244,
+            820
+          ],
+          [
+            248,
+            833
+          ],
+          [
+            222,
+            850
+          ],
+          [
+            186,
+            851
+          ],
+          [
+            154,
+            868
+          ],
+          [
+            104,
+            873
+          ]
+        ]
+      }
+    },
+    "gust_threshold": {
+      "id": "gust_threshold",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            399,
+            808
+          ],
+          [
+            502,
+            808
+          ],
+          [
+            502,
+            886
+          ],
+          [
+            480,
+            873
+          ],
+          [
+            455,
+            861
+          ],
+          [
+            435,
+            835
+          ],
+          [
+            404,
+            825
+          ]
+        ]
+      }
+    },
+    "catch_ledge": {
+      "id": "catch_ledge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            449,
+            1030
+          ],
+          [
+            501,
+            1030
+          ],
+          [
+            501,
+            1095
+          ],
+          [
+            480,
+            1084
+          ],
+          [
+            466,
+            1053
+          ],
+          [
+            449,
+            1042
+          ]
+        ]
+      }
+    },
+    "windbreak_shelf": {
+      "id": "windbreak_shelf",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            100,
+            504
+          ],
+          [
+            323,
+            504
+          ],
+          [
+            330,
+            513
+          ],
+          [
+            319,
+            534
+          ],
+          [
+            289,
+            541
+          ],
+          [
+            249,
+            561
+          ],
+          [
+            181,
+            566
+          ],
+          [
+            143,
+            593
+          ],
+          [
+            102,
+            599
+          ]
+        ]
+      }
+    },
+    "hay_road_overlook": {
+      "id": "hay_road_overlook",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            111,
+            283
+          ],
+          [
+            326,
+            283
+          ],
+          [
+            333,
+            292
+          ],
+          [
+            321,
+            312
+          ],
+          [
+            295,
+            320
+          ],
+          [
+            283,
+            337
+          ],
+          [
+            250,
+            340
+          ],
+          [
+            223,
+            353
+          ],
+          [
+            175,
+            355
+          ],
+          [
+            153,
+            380
+          ],
+          [
+            100,
+            388
+          ]
+        ]
+      }
+    },
+    "field_haul": {
+      "id": "field_haul",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          405,
+          1284
+        ],
+        "platform_size": [
+          128,
+          24
+        ],
+        "motion_mode": "call_dock",
+        "endpoint": [
+          -46,
+          -328
+        ],
+        "period": 4.8,
+        "initial_dock": 1,
+        "call_points": [
+          [
+            -101,
+            -12
+          ],
+          [
+            -141,
+            -340
+          ]
+        ],
+        "call_radius": 54,
+        "section_id": "main"
+      }
+    },
+    "cut_wind": {
+      "id": "cut_wind",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          394,
+          154,
+          98,
+          654
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0,
+          -1
+        ],
+        "wind_acceleration": 3200,
+        "wind_speed_cap": 1100
+      }
+    },
+    "field_haul_notice": {
+      "id": "field_haul_notice",
+      "definition_id": "interaction.sign",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          94,
+          1368
+        ],
+        "text": "运草索车\n岸上操作绞盘叫车，站上车后再操作一次出发。\n风从东面岩缝往上送；朝左离开风带，可在歇风棚停步。"
+      }
+    },
+    "wind_catch_walk": {
+      "id": "wind_catch_walk",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          320,
+          706,
+          193,
+          18
+        ]
+      }
+    },
+    "west_brow": {
+      "id": "west_brow",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -32,
+            -20
+          ],
+          [
+            86,
+            -20
+          ],
+          [
+            75,
+            2
+          ],
+          [
+            57,
+            11
+          ],
+          [
+            38,
+            14
+          ],
+          [
+            29,
+            30
+          ],
+          [
+            -32,
+            30
+          ]
         ]
       }
     }

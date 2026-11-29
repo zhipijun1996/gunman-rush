@@ -73,6 +73,13 @@ static func view(source: Dictionary) -> Dictionary:
 		if not camera_error.is_empty(): return {"error":camera_error}
 	var scenery: Variant = source.get("scenery",{})
 	if not scenery is Dictionary: return {"error":"room_scenery_invalid"}
+	if scenery.has("midground"):
+		var mid: Variant = scenery.midground
+		if not mid is Dictionary or not WorldRoomValidation.vector(mid.get("at")):
+			return {"error":"room_midground_invalid"}
+		var texture: Variant = mid.get("texture")
+		if not texture is String or not texture.begins_with("res://") or not ResourceLoader.exists(texture, "Texture2D"):
+			return {"error":"room_midground_invalid"}
 	if scenery.has("camera_landmark") and not WorldRoomValidation.valid_camera_landmark(scenery.camera_landmark,source.get("sites",{})):
 		return {"error":"camera_landmark_invalid"}
 	var passage_error := WorldRoomValidation.passage_error(source.get("exits", {}))
