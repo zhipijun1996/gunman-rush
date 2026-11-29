@@ -1,6 +1,6 @@
 # 当前开发基线
 
-正式开发使用 [production/project.godot](../../production/project.godot)，标题页提供新游戏、继续、设定与操作说明。新档从 P01 起身拾枪，已有进度从专用存档恢复。冻结平原仍由仓库根工程启动。风铃平原的首访主路从 P01 连至 P04，当前审核房为 P04 折返旧路。其西门通往 P05 的接收段，棚下隐径通往 P17 的接收段。[施工与验证](worklines/room_rebuild/scope.md) · [旧 demo 迁移核对](worklines/room_rebuild/runtime-inheritance.md)
+正式开发使用 [production/project.godot](../../production/project.godot)，标题页提供新游戏、继续、设定与操作说明。新档从 P01 起身拾枪，已有进度从专用存档恢复。冻结平原仍由仓库根工程启动。风铃平原的首访主路从 P01 连至 P04，当前审核房为 P04 折返旧路。其西门通往 P05 的接收段，旧桥侧的隐径通往 P17 的接收段。[施工与验证](worklines/room_rebuild/scope.md) · [旧 demo 迁移核对](worklines/room_rebuild/runtime-inheritance.md)
 
 | 内容 | 在重做版中的状态 |
 | --- | --- |
