@@ -68,9 +68,8 @@ func use() -> void:
 	host.active.controller.router.request_action(&"interact")
 	await tick(5)
 
-func hanging_root_open() -> bool:
-	var cover: WorldForegroundCover=host.active.room.element_runtime.nodes.root_fringe
-	var mark:=Vector2(448,478)
+func grass_exposes(mark: Vector2) -> bool:
+	var cover: WorldForegroundCover=host.active.room.element_runtime.nodes.grass_screen
 	for tile: Dictionary in cover.chunks.values():
 		var area: Rect2=tile.area
 		if not area.has_point(mark): continue
@@ -155,7 +154,7 @@ func campaign() -> void:
 	if not check(await move(1120) and await move(900) and await ground(407),"leave the high timber, climb the broad shoulder and walk onto its short bridge"): return
 	if not check(await move(446) and await ground(407) and not room.state.has(DISCOVERY),"the main route crosses the turf over the hidden cave without discovering it"): return
 	await tick(25)
-	if not check(not hanging_root_open(),"the little fringe on the actual cave lip stays in place when observed from the ridge"): return
+	if not check(not grass_exposes(Vector2(475,478)),"the grass remains at full opacity while the player walks above the opening"): return
 	if not check(await jump(302,381) and await move(290) and await jump(146,255),"jump the shallow cut and climb the western road"): return
 	if not check(await through("P05",-1,"d004") and await through("P04",1,"d004"),"enter the P05 forest approach and return through the same d004 apron"): return
 	room=host.active
@@ -163,15 +162,25 @@ func campaign() -> void:
 	await tick(235)
 	room.controller.router.set_move_axis(0)
 	if not check(room.player.is_on_floor() and room.player.position.distance_to(Vector2(442,507))<5 and not room.state.has(DISCOVERY),"an uninterrupted eastward walk from P05 stops outside the cave, with the map still hidden"): return
+	await tick(24)
+	if not check(not grass_exposes(Vector2(475,478)),"standing against the vegetation does not expose its passage"): return
 	if not check(await move(371) and await jump(493,407),"jump from the receiving gully back onto the main turf shoulder"): return
 	room.controller.router.set_move_axis(-1)
 	await tick(95)
 	room.controller.router.set_move_axis(0)
 	if not check(room.player.is_on_floor() and room.player.position.distance_to(Vector2(364,507))<5 and not room.state.has(DISCOVERY),"walking west off the upper bank also settles in the gully without finding the niche"): return
-	if not check(await move(440) and await jump(474,479),"turn east, step over the real sill and enter the side opening beneath the turf"): return
-	await tick(12)
-	if not check(hanging_root_open() and room.state.has(DISCOVERY) and not room.state.value.receipts.has("wr_P17_primary"),"the interior approach discovers the cellar before crossing or collecting equipment"): return
-	if not check(await move(544) and await ground(717),"take the downward path inside the bank onto the low return sill"): return
+	if not check(await move(440) and await jump(458,479),"turn east and land at the outer edge of the grass sill"): return
+	await tick(24)
+	if not check(not grass_exposes(Vector2(475,478)) and not room.state.has(DISCOVERY),"grazing the leaf tips on the sill leaves both the turf and the map closed"): return
+	if not check(await move(480) and await ground(479),"walk the player into the body of the clump on its ordinary solid tile"): return
+	await tick(24)
+	var lower_tread:=FixedWorldProvider.rect(host.active_doc.entities.niche_tread.properties.rect)
+	var next_landing:=Vector2(lower_tread.get_center().x,lower_tread.position.y)
+	var cover: WorldForegroundCover=room.room.element_runtime.nodes.grass_screen
+	if not check(grass_exposes(Vector2(475,478)) and not cover.bounds.has_point(next_landing) and room.get_viewport_rect().has_point(room.player.get_canvas_transform()*next_landing),"the grass parts at entry and the next ordinary tile is visible at normal scale beyond the fading foliage"): return
+	if not check(room.state.has(DISCOVERY) and not room.state.value.receipts.has("wr_P17_primary"),"the interior approach discovers the cellar before crossing or collecting equipment"): return
+	if not check(await move(515) and await ground(next_landing.y-18),"land on the exposed ordinary tile beneath the grass"): return
+	if not check(await move(544) and await ground(717),"step down from the ordinary tile to the low return sill"): return
 	if not check(await move(602) and await through("P17",0,"d010"),"step through the lower opening and settle inside P17"): return
 	if not check(await move(108) and await ground(111) and not host.active.services.ledger().owned.has("G02"),"follow the short cellar ramp to the independent equipment"): return
 	await use()
@@ -187,15 +196,21 @@ func campaign() -> void:
 		host.active.controller.router.request_action(&"jump")
 		if not check(await through("P04",0,"d010") and await ground(717),"the upward entry from either edge of the shaft settles on the actual return sill"): return
 		await tick(20)
-		if not check(host.active.player.position.distance_to(Vector2(545,717))<5,"the actual rock underfoot receives the returning player"): return
+		var current:=host.active
+		var viewport:=current.get_viewport_rect()
+		var camera_transform:=current.player.get_canvas_transform()
+		if not check(current.player.position.distance_to(Vector2(545,717))<5 and viewport.has_point(camera_transform*next_landing) and viewport.has_point(camera_transform*Vector2(545,735)),"returning from P17 shows both the standing sill and the next permanent tile at the normal camera scale"): return
 		if x==310 and not check(await move(601) and await through("P17",0,"d010"),"step down again before testing the other edge of the throat"): return
 	host.active.controller.router.request_action(&"jump")
-	if not check(await move(512),"jump back from the narrow sill toward the internal ramp"): return
+	if not check(await move(512),"jump back from the narrow sill toward the internal tile step"): return
 	await tick(60)
 	host.active.controller.router.request_action(&"jump_release")
-	if not check(host.active.player.is_on_floor() and host.active.player.position.y>574 and host.active.player.position.y<596,"land above the lower opening on the dry rock ramp"): return
+	if not check(host.active.player.is_on_floor() and host.active.player.position.y>574 and host.active.player.position.y<596,"land above the lower opening on the normal solid tile step"): return
 	await tick(3)
-	if not check(await jump(471,479) and await move(369) and await ground(507) and await jump(478,407),"ordinary jumps leave the internal ramp via its original side mouth, then regain the turf bridge"): return
+	if not check(await jump(471,479) and await move(369) and await ground(507),"ordinary jumps take the player back through the clump to the meadow"): return
+	await tick(30)
+	if not check(not grass_exposes(Vector2(475,478)) and host.active.state.has(DISCOVERY),"leaving the clump closes the route in the scenery and preserves its discovery"): return
+	if not check(await jump(478,407),"regain the turf bridge from below"): return
 	if not check(await move(1040) and await through("P03",1,"d003"),"return east to the valley through the original door"): return
 	check(host.active.state.value.gear_ids.carried.count("TG01")==1 and host.active.services.ledger().owned.has("G02") and host.active.state.has(DISCOVERY) and host.active.controller.actor_resources.health.current==hp,"the round trip retains the gear, equipment, discovery and original health")
 
