@@ -33,23 +33,30 @@ func frames(n: int) -> void:
 func shot_context(actor: EnemyActor, id: String, amount: float) -> Dictionary:
 	return {"event_id":id,"amount":amount,"source_faction":&"player","target_actor_id":actor.damageable.actor_id,"target_epoch":actor.damageable.damage_epoch,"hit_direction":Vector2.RIGHT}
 
-func exercise(room: String, member: String, identity: String) -> void:
+func exercise(encounter_id: String, member: String, identity: String) -> void:
 	var storage := Storage.new()
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
 	var definition_id := "enemy."+identity
 	var definition := EnemyFactory.definition_for_behavior(StringName(identity)) as ArenaBossDefinition
-	var locked := catalog.lookup("encounters","enc_"+room)
+	var locked := catalog.lookup("encounters",encounter_id)
 	if definition == null or not locked.get("ok",false):
-		check(false,room+" registered boss definition and encounter must exist")
+		check(false,encounter_id+" registered boss definition and encounter must exist")
 		session.free()
 		return
-	var document := Fixture.duel(room,"enc_"+room,definition_id,member)
+	var encounter := locked.row as Dictionary
+	var room := str(encounter.room)
+	var document := Fixture.duel(room,encounter_id,definition_id,member)
 	var floor_rect := FixedWorldProvider.rect(document.entities.floor.properties.rect)
 	document.entities[member].properties.point[1] = floor_rect.position.y-definition.floor_offset
-	var encounter := locked.row as Dictionary
-	if encounter.kind != "optional_boss":
-		document.sites["enc_"+room].erase("start_at")
+	if identity=="harbor_warden":
+		# The old victory ID survives the move into the separate tide-gate hall.
+		# Its maintenance landing lets the player retreat before committing.
+		check(room=="R26" and encounter.claim_room=="R25","the harbor fight and the clock repair have independent rooms")
+		var public_bank := Fixture.duel("R20",encounter_id,definition_id,member)
+		check(WorldRoomEncounter.check_sites(public_bank,catalog)=="encounter_room_mismatch:"+encounter_id,"the public harbor cannot host its former fight")
+	elif encounter.kind != "optional_boss":
+		document.sites[encounter_id].erase("start_at")
 	var error := session.open(document,storage,null,catalog)
 	check(error.is_empty(),room+" open "+error)
 	if not error.is_empty():
@@ -62,6 +69,8 @@ func exercise(room: String, member: String, identity: String) -> void:
 	var required: Array = row.get("requires",[]).duplicate()
 	for ability: String in row.get("minimum_abilities",[]):
 		if not ability in required: required.append(ability)
+	if identity=="harbor_warden":
+		check(required==["W"] and fight.awaiting_challenge,"the separate guard hall admits a wall-jump-only player and leaves its landing quiet")
 	for missing: String in required:
 		var partial: Array = required.duplicate()
 		partial.erase(missing)
@@ -219,22 +228,24 @@ func exercise(room: String, member: String, identity: String) -> void:
 	var income: Dictionary = storage.data.receipts.get(receipt,{})
 	check(victory.get("source")==row.completion_flag and income.get("source")==receipt and income.get("revision")==victory.get("revision") and int(income.get("revision",-1))==storage.seq,room+" victory and payout receipts share the saved revision")
 	check(not fight.confirm(),room+" cannot reopen cleared reward")
+	if identity=="harbor_warden":
+		check(not session.state.has("core_R") and not storage.data.receipts.has("wr_R25_primary") and not storage.data.receipts.has("wr_R20_primary") and not storage.data.receipts.has("wr_TG22"),"the guard victory leaves the separate clock repair and both return-cache pickups unclaimed")
 	await session.audio_service.shutdown()
 	session.free()
 	await frames(2)
 
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"locked data")
-	await exercise("G07","inspection_overseer","gear_overseer")
-	await exercise("G19","traction_engine","traction_engine")
-	await exercise("Z06","regulator","clock_regulator")
-	await exercise("M06","stone_curtain_lord","stone_curtain_lord")
-	await exercise("N23","borer_three","borer_three")
-	await exercise("R23","tide_pump_bell","tide_pump_bell")
-	await exercise("E21","ember_molter","ember_molter")
-	await exercise("R20","harbor_warden","harbor_warden")
-	await exercise("E09","thermal_bell_keeper","thermal_bell_keeper")
-	await exercise("A11","broken_wing","island_windbird")
-	await exercise("V08","gatekeeper","star_gatekeeper")
+	await exercise("enc_G07","inspection_overseer","gear_overseer")
+	await exercise("enc_G19","traction_engine","traction_engine")
+	await exercise("enc_Z06","regulator","clock_regulator")
+	await exercise("enc_M06","stone_curtain_lord","stone_curtain_lord")
+	await exercise("enc_N23","borer_three","borer_three")
+	await exercise("enc_R23","tide_pump_bell","tide_pump_bell")
+	await exercise("enc_E21","ember_molter","ember_molter")
+	await exercise("enc_R20","harbor_warden","harbor_warden")
+	await exercise("enc_E09","thermal_bell_keeper","thermal_bell_keeper")
+	await exercise("enc_A11","broken_wing","island_windbird")
+	await exercise("enc_V08","gatekeeper","star_gatekeeper")
 	print("MACHINE BOSSES failures=",failures," checks=",checks)
 	quit(1 if failures else 0)
