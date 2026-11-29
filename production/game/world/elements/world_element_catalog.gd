@@ -83,7 +83,7 @@ static func fields_error(fields: Dictionary, values: Dictionary) -> String:
 				if not WorldRoomValidation.vector(value): return "point_invalid:"+key
 				if spec.has("min_component") and (float(value[0])<float(spec.min_component) or float(value[1])<float(spec.min_component)): return "point_too_small:"+key
 			"rect":
-				if not WorldRoomValidation.rectangle(value): return "rect_invalid:"+key
+				if not WorldRoomValidation.rectangle(value,spec.get("allow_empty",false)): return "rect_invalid:"+key
 			"string":
 				if not value is String: return "string_invalid:"+key
 			"points":

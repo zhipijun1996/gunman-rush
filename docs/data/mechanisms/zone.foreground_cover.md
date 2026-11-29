@@ -4,6 +4,8 @@
 
 房间可在单个 G34 实例的 `texture_path` 指定项目内可加载的 `res://` 纹理，留空时沿用本区皮肤。编辑器保存路径，原生与 Web 使用同一导入纹理。贴图左上角对齐 `bounds` 左上角，一个原生像素占一个世界单位。单张前景的范围取图片原尺寸，更大的范围会平铺。纹理的透明轮廓保留。
 
+对上下重叠的路线，可在前景本地坐标设定 `approach_bounds`，以玩家身体中心进入该矩形作为观察条件。空矩形允许从任意方向靠近。离开观察范围后，遮住的部分按原恢复时长重新合拢。
+
 入房和重置时先显示闭合的前景。进入 `reveal_radius` 后，身体周围的像素按 `fade_out_s` 淡到 `revealed_alpha`，离开后按 `restore_s` 恢复。地图发现由独立探索事件写入存档，已发现的入口在玩家远离时仍会重新被遮住。
 
 [版本与参数](../../../production/config/world_elements/definitions/zone.foreground_cover.json) · [字段和端口](../../../production/config/world_elements/behaviors/WorldForegroundCover.json) · [设计合同](../失序之钟_基本机关库.md#g34)

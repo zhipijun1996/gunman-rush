@@ -16,7 +16,13 @@
     "restore_s": 0.35,
     "section_id": "main",
     "state_scope": "attempt",
-    "texture_path": ""
+    "texture_path": "",
+    "approach_bounds": [
+      0,
+      0,
+      0,
+      0
+    ]
   },
   "time_profile": "incompatible",
   "usable_regions": [
@@ -29,5 +35,8 @@
   "library": "mechanisms",
   "region_skin_fields": {
     "texture": "texture"
-  }
+  },
+  "offset_fields": [
+    "approach_bounds"
+  ]
 }
