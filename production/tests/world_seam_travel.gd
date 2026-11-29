@@ -26,7 +26,14 @@ func boot() -> bool:
 	return host.active != null
 
 func stop_host() -> void:
-	if host.active != null: await host.active.audio_service.shutdown()
+	# A failed crossing can leave a respawn in flight. Its original audio
+	# service is freed on arrival, which would strand a coroutine awaiting it.
+	for frame in 360:
+		if not host.crossing: break
+		await physics_frame
+	check(not host.crossing, "host finished its transition before teardown")
+	if not host.crossing and host.active != null:
+		await host.active.audio_service.shutdown()
 	host.free()
 	await ticks(3)
 
