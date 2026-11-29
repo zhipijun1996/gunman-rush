@@ -67,6 +67,95 @@ func legacy_import(original: Dictionary, room_id: String, signature: String) -> 
 			if FileAccess.file_exists(base+suffix): DirAccess.remove_absolute(base+suffix)
 	DirAccess.remove_absolute(folder)
 
+# This is the native PR169 save after the real opening, two road enemy defeats
+# and collecting TG01. The scout's coin had yet to be picked up.
+func reviewed_old_road(room_id: String, entry: String) -> void:
+	var in_road := room_id == "P04"
+	var slot := PlayableWorldSave.new()
+	slot.configure_world("user://review_road_%d_%s_%s.json" % [OS.get_process_id(),room_id,entry], false)
+	var fixture := FileAccess.get_file_as_bytes("res://tests/fixtures/old_road_review_save.json")
+	var writer := FileAccess.open(slot.path, FileAccess.WRITE)
+	writer.store_buffer(fixture)
+	writer.close()
+	var saved := slot.load_profile()
+	if not saved.accepted:
+		check(false, "read the native PR169 gear pickup save")
+		return
+	var original: Dictionary = saved.payload.duplicate(true)
+	var road := WorldRoomDocument.read(catalog.room_document("P04").path)
+	var document := WorldRoomDocument.read(catalog.room_document(room_id).path)
+	var expected_version := WorldRoomDocument.save_identity(road, catalog.bundle_sha256)
+	if in_road and entry=="d010":
+		# A legal return through the already discovered side passage.
+		original.entry = entry
+		original.flags.append("discover_p04_old_road_niche")
+		slot.content_version = original.content_version
+		check(slot.commit(original, saved.revision+1), "write the reviewed layout's previous shaft return")
+	if not in_road:
+		# This is the original departure snapshot format used when a player
+		# saved on the far side of the shaft after claiming the gear.
+		var old: Dictionary = original.duplicate(true)
+		old.visited_states.P04 = {"enemies":old.enemies, "mechanisms":old.mechanisms}
+		old.enemies = {}
+		old.mechanisms = {}
+		old.room = room_id
+		old.entry = entry
+		old.content_version = WorldRoomDocument.save_identity(document, catalog.bundle_sha256)
+		slot.content_version = old.content_version
+		check(slot.commit(old, saved.revision+1), "save from the old receiving end of the shaft")
+	var before := FileAccess.get_file_as_bytes(slot.path)
+	var session := OrdinaryRoomSession.new()
+	root.add_child(session)
+	var error := session.open(document, slot, null, catalog)
+	check(error.is_empty(), "continue published P04 progress from "+room_id+" "+error)
+	if error.is_empty():
+		var next: Dictionary = session.state.value
+		check(next.room==room_id and next.entry==entry and session.player.position.distance_to(FixedWorldProvider.point(document.exits[entry].spawn))<2, "use the new authored standing pad for the same arrival door")
+		check(next.gear_ids==original.gear_ids and next.receipts==original.receipts and next.inventory==original.inventory and next.services.gold==original.services.gold, "keep the actual TG01 carry state, all receipts, inventory and collected coins")
+		check(next.flags==original.flags and next.cycle==original.cycle and next.hp==original.hp and next.visited_states.P03==original.visited_states.P03, "unrelated progress and the visited ravine survive")
+		var room_enemies: Dictionary = next.enemies if in_road else next.visited_states.P04.enemies
+		if not in_road: check(next.visited_states.P04.get("content_version")==expected_version, "only the old road revisit was updated to its new layout")
+		for id: String in original.enemies:
+			if not road.entities.has(id): continue
+			var placed: Dictionary = road.entities[id]
+			check(room_enemies.has(id) and room_enemies[id].health==0 and room_enemies[id].position==placed.properties.point, "a surviving placement keeps its same-cycle defeat on real geometry: "+id)
+		for id: String in original.services.drops:
+			var pending: Dictionary = next.services.drops[id]
+			var prior: Dictionary = original.services.drops[id]
+			check(pending.id==prior.id and pending.source==prior.source and pending.amount==prior.amount and pending.position==road.entities.bridge_scout.properties.point, "keep each loose coin collectible at a supported point")
+		if in_road:
+			check(not session.room_dressing.objects.wr_TG01.visible, "the old receipt hides the rebuilt gear and prevents a second claim")
+		for frame in 6: await physics_frame
+		check(session.player.is_on_floor() and session.state.value.services.gold==original.services.gold, "land on real terrain without claiming the scout's loose change")
+		check(FileAccess.get_file_as_bytes(slot.path)==before, "migration operates in memory without touching the review save")
+		check(session.checkpoint() and slot.load_profile().payload.content_version==WorldRoomDocument.save_identity(document, catalog.bundle_sha256), "the next successful checkpoint persists a current-domain save")
+		await session.audio_service.shutdown()
+		if not in_road:
+			var arrival := OrdinaryRoomSession.new()
+			root.add_child(arrival)
+			session.state.value.visited_states.P04.content_version = "unrecognized road snapshot".sha256_text()
+			var checkpoint_bytes := FileAccess.get_file_as_bytes(slot.path)
+			check(arrival.open(road, slot, session, catalog, "d010")=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==checkpoint_bytes, "refuse a foreign cached room without altering the current save")
+			session.state.value.visited_states.P04.content_version = expected_version
+			check(arrival.open(road, slot, session, catalog, "d010").is_empty(), "the migrated visit can cross back into the rebuilt road")
+			if arrival.room != null:
+				check(arrival.player.position.distance_to(FixedWorldProvider.point(road.exits.d010.spawn))<2 and not arrival.room_dressing.objects.wr_TG01.visible, "the return from the far side reuses the door pad and its existing gear receipt")
+				await arrival.audio_service.shutdown()
+			arrival.free()
+	if is_instance_valid(session): session.free()
+	if in_road:
+		var rejected := document.duplicate(true)
+		rejected.lesson.check += " (unreleased)"
+		writer = FileAccess.open(slot.path, FileAccess.WRITE)
+		writer.store_buffer(fixture)
+		writer.close()
+		session = OrdinaryRoomSession.new()
+		root.add_child(session)
+		check(session.open(rejected, slot, null, catalog)=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==fixture, "an unknown replacement cannot adopt the published save")
+		session.free()
+	for suffix: String in ["",".backup",".tmp",".corrupt"]:
+		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	var doc := WorldRoomDocument.read(catalog.room_document("P01").path)
@@ -89,6 +178,9 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	await legacy_import(saved.payload,"P16","93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701")
 	await legacy_import(saved.payload,"P04","a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b")
+	await reviewed_old_road("P04","d003")
+	await reviewed_old_road("P04","d010")
+	await reviewed_old_road("P17","d010")
 	var old: Dictionary = saved.payload.duplicate(true)
 	old.content_version = "different map and room geometry".sha256_text()
 	slot.content_version = old.content_version

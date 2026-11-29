@@ -2,6 +2,7 @@ class_name OrdinaryRoomSession
 extends Node2D
 ## Host for one authored room. A world/transition owner can supply storage and
 ## progression; the standalone room never discovers a campaign or an old save.
+const SAVE_REVISIONS := preload("res://game/platform/persistence/world_room_save_revisions.gd")
 @export_file("*.json") var document_path := ""
 @export var profile_slot := ""
 const WORLD_WEAPONS := {"gun":preload("res://resources/weapons/pulse_gun.tres"),"B":preload("res://resources/weapons/recoil_bomb.tres"),"weapon_shuriken":preload("res://resources/weapons/shadow_shuriken.tres")}
@@ -144,6 +145,12 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			room.free()
 			room = null
 			return "room_transition_unavailable"
+		if previous.state.storage is PlayableWorldSave:
+			var visit: Dictionary = previous.state.value.get("visited_states", {}).get(room.room_id, {})
+			if not SAVE_REVISIONS.accepts_visit(room.room_id, visit, content_identity):
+				room.free()
+				room = null
+				return "room_content_save_version_mismatch"
 		storage = previous.state.storage
 	state.storage = storage if storage != null else RoomMemory.new()
 	state.storage.content_version = state.content.data.content_version
@@ -154,7 +161,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		var rooms: Dictionary = next.get("visited_states",{})
 		var departing: Dictionary = rooms.get(previous.room.room_id,{})
 		var remaining := {} if departing.get("refresh_on_leave",false) else previous.room.snapshot()
-		rooms[previous.room.room_id] = {"enemies":remaining,"mechanisms":next.mechanisms}
+		rooms[previous.room.room_id] = {"enemies":remaining,"mechanisms":next.mechanisms,"content_version":previous.state.value.content_version}
 		if respawning:
 			# Advancing the cycle refreshes regular enemies in every visited room.
 			# The dead controller already cleared its summons and combat energy.
@@ -172,13 +179,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		if not entries.is_empty() and room.room_id not in next.explored:
 			next.explored.append(room.room_id)
 		next.content_version = state.content.data.content_version
-		var effects: Dictionary = next.services.effects
-		effects.erase("field")
-		effects.guard_hits = []
-		effects.target = {}
-		effects.marks = {}
-		effects.dots = {}
-		effects.time = {}
+		EquipmentRuntime.clear_room_effects(next.services.effects)
 		if not state.commit(next,state.revision):
 			state.storage.payload_validator = previous.state.valid
 			state.storage.content_version = previous.state.content.data.content_version
@@ -192,6 +193,8 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		previous.queue_free()
 	elif storage != null:
 		var saved := storage.load_profile()
+		if catalog != null and storage is PlayableWorldSave:
+			saved = SAVE_REVISIONS.restore(saved, document, content_identity, catalog)
 		if catalog != null and saved.get("payload") is Dictionary and not saved.payload.is_empty():
 			var saved_version: String=str(saved.payload.get("content_version",""))
 			var current_version: String=state.content.data.content_version
