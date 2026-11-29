@@ -66,15 +66,16 @@ func use() -> void:
 	host.active.controller.router.request_action(&"interact")
 	await tick(5)
 
-func cover_level(at: Vector2, id: String="awning_screen") -> float:
-	var cover: WorldForegroundCover=host.active.room.element_runtime.nodes[id]
+func hanging_root_open() -> bool:
+	var cover: WorldForegroundCover=host.active.room.element_runtime.nodes.root_fringe
+	var mark:=Vector2(448,478)
 	for tile: Dictionary in cover.chunks.values():
 		var area: Rect2=tile.area
-		if not area.has_point(at): continue
+		if not area.has_point(mark): continue
 		var size: Vector2i=tile.image.get_size()
-		var pixel:=Vector2i((at-area.position)/area.size*Vector2(size))
-		return tile.levels[pixel.y*size.x+pixel.x]
-	return 0.0
+		var pixel:=Vector2i((mark-area.position)/area.size*Vector2(size))
+		return tile.levels[pixel.y*size.x+pixel.x]>.9
+	return false
 
 func saved_host() -> WorldGameHost:
 	var slot:=PlayableWorldSave.new()
@@ -100,6 +101,44 @@ func clear_enemy(enemy: EnemyActor) -> bool:
 		await tick(28)
 	return enemy.health.terminal
 
+func turnback_scaffold() -> bool:
+	var room:=host.active
+	var r:=room.controller.router
+	if not check(await move(1384) and await ground(507),"stand below the scaffold with no reward in reach"): return false
+	await tick(72)
+	var gear: WorldSpriteAnimation=room.room_dressing.objects["wr_TG01"].get_child(0)
+	var view:=room.get_viewport_rect().grow(-16)
+	if not check(view.encloses(gear.get_global_transform_with_canvas()*gear.get_rect()) and view.encloses(room.player.get_canvas_transform()*Rect2(room.player.position-Vector2(12,18),Vector2(24,36))),"from the road the normal player camera shows the glint and the grounded hero together"): return false
+	await use()
+	if not check(not room.state.value.gear_ids.carried.has("TG01") and await jump(1384,438),"an ordinary jump mounts the lower runway, leaving the gear up on the high beam"): return false
+	r.request_action(&"jump")
+	await tick(22)
+	r.request_action(&"shoot_release",Vector2.DOWN)
+	await tick(85)
+	r.request_action(&"jump_release")
+	await use()
+	if not check(await ground(438) and not room.state.value.gear_ids.carried.has("TG01"),"even a late maximum-height vertical shot from directly underneath cannot take the high gear through the beam"): return false
+	if not check(await move(1342),"approach the broken west end"): return false
+	r.set_move_axis(-1)
+	r.request_action(&"jump")
+	if not check(await move(1178),"attempt the western catch with a plain jump"): return false
+	r.request_action(&"jump_release")
+	if not check(await ground(507) and not room.state.value.gear_ids.carried.has("TG01"),"an ordinary jump misses the catch and lands on the patrol road"): return false
+	if not check(await move(1360) and await jump(1360,438),"recover from the miss and remount the same low beam"): return false
+	if not check(await move(1342),"face the opposite broken beam from the run-up"): return false
+	var fired_before:=shots
+	r.set_move_axis(-1)
+	r.request_action(&"jump")
+	await tick(14)
+	r.request_action(&"shoot_release",Vector2(.52,1).normalized())
+	if not check(await move(1192) and await ground(227) and shots==fired_before+1,"the diagonal recoil crosses west and the player catches the intermediate beam"): return false
+	r.request_action(&"jump_release")
+	await tick(3)
+	if not check(await move(1226) and await jump(1377,114),"reverse east and jump from the caught beam to the high gear perch"): return false
+	await use()
+	await use()
+	return check(room.state.value.gear_ids.carried.count("TG01")==1 and not room.state.has(DISCOVERY),"the perch awards the gear once, independently of the low passage")
+
 func campaign() -> void:
 	if not await enter_from_valley(true): return
 	var room:=host.active
@@ -110,29 +149,28 @@ func campaign() -> void:
 	if not check(await move(1722) and await ground(507),"walk up from the east apron onto the patrol road"): return
 	if not check(await clear_enemy(grub) and shots>0,"real sidearm fire defeats the approaching patrol"): return
 	if not check(await move(1460) and await clear_enemy(scout),"shoot the charging scout from the broad retreating road"): return
-	if not check(await move(1384) and await ground(507),"stand on the road directly below the rail glint"): return
-	await use()
-	if not check(not room.state.value.gear_ids.carried.has("TG01") and not room.state.has(DISCOVERY),"neither reward nor passage triggers beneath the rail"): return
-	if not check(await jump(1384,419),"jump to the independent rail ledge"): return
-	await use()
-	await use()
-	if not check(room.state.value.gear_ids.carried.count("TG01")==1 and not room.state.has(DISCOVERY),"the railing grants one gear without revealing the cellar"): return
-	if not check(await move(1115) and await ground(507) and await jump(998,407),"head west and take the upper bridge at its eastern lip"): return
-	if not check(await move(876) and await ground(407),"observe the awning from the bridge deck"): return
-	await tick(24)
-	if not check(cover_level(Vector2(876,445))<.05 and cover_level(Vector2(820,457),"stair_cutaway")<.05 and not room.state.has(DISCOVERY),"walking above leaves the cloth over the lower stone tread closed"): return
-	if not check(await move(468) and await ground(407),"cross above the hidden awning without discovering it"): return
-	if not check(not room.state.has(DISCOVERY) and await jump(365,332) and await move(293) and await jump(195,255),"the open western road climbs to the main exit before any secret"): return
+	if not await turnback_scaffold(): return
+	if not check(await move(1120) and await move(900) and await ground(407),"leave the high timber, climb the broad shoulder and walk onto its short bridge"): return
+	if not check(await move(446) and await ground(407) and not room.state.has(DISCOVERY),"the main route crosses the turf over the hidden cave without discovering it"): return
+	await tick(25)
+	if not check(not hanging_root_open(),"the little fringe on the actual cave lip stays in place when observed from the ridge"): return
+	if not check(await jump(302,381) and await move(290) and await jump(146,255),"jump the shallow cut and climb the western road"): return
 	if not check(await through("P05",-1,"d004") and await through("P04",1,"d004"),"enter the P05 forest approach and return through the same d004 apron"): return
 	room=host.active
-	if not check(await move(1100) and await ground(507),"return over the bridge then step off its east end onto the low road"): return
-	if not check(await move(980) and not room.state.has(DISCOVERY),"the shadowed road mouth alone keeps the niche off the map"): return
-	if not check(await move(876) and await ground(507),"follow the awning marks inside the real lower corridor"): return
-	await tick(24)
-	if not check(cover_level(Vector2(876,510))>.9,"approaching the drag marks visibly opens the cloth over the stone tread"): return
-	if not check(room.state.has(DISCOVERY) and not room.state.value.receipts.has("wr_P17_primary"),"the local approach discovers the cellar before crossing or collecting its equipment"): return
-	if not check(await move(656) and await ground(717),"descend the continuous stone treads to the lower opening"): return
-	if not check(await move(602) and await through("P17",0,"d010"),"step out of the lower opening and settle inside the P17 niche"): return
+	room.controller.router.set_move_axis(1)
+	await tick(235)
+	room.controller.router.set_move_axis(0)
+	if not check(room.player.is_on_floor() and room.player.position.distance_to(Vector2(442,507))<5 and not room.state.has(DISCOVERY),"an uninterrupted eastward walk from P05 stops outside the cave, with the map still hidden"): return
+	if not check(await move(371) and await jump(493,407),"jump from the receiving gully back onto the main turf shoulder"): return
+	room.controller.router.set_move_axis(-1)
+	await tick(95)
+	room.controller.router.set_move_axis(0)
+	if not check(room.player.is_on_floor() and room.player.position.distance_to(Vector2(364,507))<5 and not room.state.has(DISCOVERY),"walking west off the upper bank also settles in the gully without finding the niche"): return
+	if not check(await move(440) and await jump(474,479),"turn east, step over the real sill and enter the side opening beneath the turf"): return
+	await tick(12)
+	if not check(hanging_root_open() and room.state.has(DISCOVERY) and not room.state.value.receipts.has("wr_P17_primary"),"the interior approach discovers the cellar before crossing or collecting equipment"): return
+	if not check(await move(544) and await ground(717),"take the downward path inside the bank onto the low return sill"): return
+	if not check(await move(602) and await through("P17",0,"d010"),"step through the lower opening and settle inside P17"): return
 	if not check(await move(108) and await ground(111) and not host.active.services.ledger().owned.has("G02"),"follow the short cellar ramp to the independent equipment"): return
 	await use()
 	if not check(host.active.services.ledger().owned.has("G02"),"active interaction grants the real P17 equipment"): return
@@ -147,10 +185,16 @@ func campaign() -> void:
 		host.active.controller.router.request_action(&"jump")
 		if not check(await through("P04",0,"d010") and await ground(717),"the upward entry from either edge of the shaft settles on the actual return sill"): return
 		await tick(20)
-		if not check(cover_level(Vector2(662,735),"stair_cutaway")>.9,"the cutaway reveals solid footing after returning from below"): return
+		if not check(host.active.player.position.distance_to(Vector2(545,717))<5,"the actual rock underfoot receives the returning player"): return
 		if x==310 and not check(await move(601) and await through("P17",0,"d010"),"step down again before testing the other edge of the throat"): return
-	if not check(await jump(714,643) and await jump(774,575) and await jump(850,507),"ordinary jumps climb all three stone treads out of the discovered passage"): return
-	if not check(await through("P03",1,"d003"),"return east to the valley through the original door"): return
+	host.active.controller.router.request_action(&"jump")
+	if not check(await move(512),"jump back from the narrow sill toward the internal ramp"): return
+	await tick(60)
+	host.active.controller.router.request_action(&"jump_release")
+	if not check(host.active.player.is_on_floor() and host.active.player.position.y>574 and host.active.player.position.y<596,"land above the lower opening on the dry rock ramp"): return
+	await tick(3)
+	if not check(await jump(471,479) and await move(369) and await ground(507) and await jump(478,407),"ordinary jumps leave the internal ramp via its original side mouth, then regain the turf bridge"): return
+	if not check(await move(1040) and await through("P03",1,"d003"),"return east to the valley through the original door"): return
 	check(host.active.state.value.gear_ids.carried.count("TG01")==1 and host.active.services.ledger().owned.has("G02") and host.active.state.has(DISCOVERY) and host.active.controller.actor_resources.health.current==hp,"the round trip retains the gear, equipment, discovery and original health")
 
 func reload_journey() -> void:
@@ -161,7 +205,7 @@ func reload_journey() -> void:
 	await tick(15)
 	if not check(host.active!=null and host.active.room.room_id=="P03" and host.active.state.has(DISCOVERY) and host.active.state.value.gear_ids.carried==["TG01"] and host.active.services.ledger().owned.has("G02"),"a new shipping host reloads the recorded discovery and both independent pickups from disk"): return
 	if not check(await through("P04",-1,"d003"),"the resumed return passage to P04 is still traversable"): return
-	check(host.active.state.has(DISCOVERY) and cover_level(Vector2(876,510))<.05,"from the far road the fabric closes again while the recorded map discovery remains")
+	check(host.active.state.has(DISCOVERY) and host.active.state.value.receipts.has("wr_P17_primary"),"the returning player retains permanent knowledge of the side mouth and its equipment")
 
 func armed_detour() -> void:
 	if not await enter_from_valley(): return
