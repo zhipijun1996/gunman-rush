@@ -2,7 +2,7 @@
 
 连续世界使用[独立存档](../../production/game/platform/persistence/playable_world_save.gd)。首次从 P01 开始，继续游戏读取保存的房号与进度；有效备份与重新开局分别由存档服务及宿主处理。房间服务按下列状态寿命提交，实际可使用的服务取决于[房间绑定](../../production/config/imported_world/bindings.json)及该房的实体。
 
-v29 使用独立的本地槽和浏览器键。新开局从 P01 起身；继续游戏核对地图包与房间摘要。旧几何的进度留在原槽，可从对应历史版本复玩。[存档回归](../../production/tests/world_save_compatibility.gd)
+v34 使用独立的本地槽和浏览器键。若本版槽为空，继续游戏会核对 v29 存档的校验和及房间身份。兼容房间沿用原进度；停在旧 P04 接收段的角色从原来的 d003 门台进入重做后的旧路。之后的保存写入 v34，旧槽保留。新开局仍从 P01 起身。[存档回归](../../production/tests/world_save_compatibility.gd)
 
 小站和地区安全区承载NPC、休息、交通与装配。交通抵达、进入安全房、对话、购物、锻造、强化、交付与自动保存均不是休息。重做版房间按[装备制作](../project/item_authoring.md)放置服务。
 

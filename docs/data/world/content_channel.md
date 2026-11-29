@@ -13,7 +13,7 @@
 | 内容身份到实机定义、房间文档的绑定 | `production/config/imported_world/bindings.json` |
 | 战斗、拾取、支付、永久进度和保存 | 现有游戏所有者与正式世界宿主 |
 
-v29 使用每房的 `authoring.construction` 确定局部范围和门洞，每地图单位对应 300 个游戏单位，两轴相同。schema 3 文档的 `bounds` 对齐 `bounds_world`，门面和 `span` 对齐 `opening_world`。平台、怪物和落脚台由房间作者在这个范围内放置。门线的轴标记描述线的走向；真实角色沿垂直于这条线的方向跨房。房间内的碰撞、平台尺寸与怪物出生点使用局部游戏单位。内容包描述尚未施工的房间是合法的；请求装载该房时必须有明确的实机文档绑定。网页敌群是规划建议，实际布怪种类、数量和位置由 schema 3 房间设计决定，不以建议数作为上限或自动填怪配额，也不要求实机组合属于本房的规划敌群。训练钟靶没有普通掉落。仅结算胜利奖励的敌人必须进入本房遭遇的实际波次，并列入 `victory_only`。普通敌群总金币只用于估算，实际游戏按每只死亡生成掉落、实际拾取后入账；`coin_each`由独立的 `enemy_drop_profiles` 提供。网页探索存档不作为游戏存档导入。
+正式工程使用每房的 `authoring.construction` 确定局部范围和门洞，每地图单位对应 300 个游戏单位，两轴相同。schema 3 文档的 `bounds` 对齐 `bounds_world`，门面和 `span` 对齐 `opening_world`。平台、怪物和落脚台由房间作者在这个范围内放置。门线的轴标记描述线的走向；真实角色沿垂直于这条线的方向跨房。房间内的碰撞、平台尺寸与怪物出生点使用局部游戏单位。内容包描述尚未施工的房间是合法的；请求装载该房时必须有明确的实机文档绑定。网页敌群是规划建议，实际布怪种类、数量和位置由 schema 3 房间设计决定，不以建议数作为上限或自动填怪配额，也不要求实机组合属于本房的规划敌群。训练钟靶没有普通掉落。仅结算胜利奖励的敌人必须进入本房遭遇的实际波次，并列入 `victory_only`。普通敌群总金币只用于估算，实际游戏按每只死亡生成掉落、实际拾取后入账；`coin_each`由独立的 `enemy_drop_profiles` 提供。网页探索存档不作为游戏存档导入。
 
 ## 固定协议
 
@@ -85,17 +85,17 @@ production/config/imported_world/
 | `load_bindings(path)`、`room_document(room_id)` | 验证游戏侧绑定，未施工房拒绝装载 |
 | `bound_definition(section, id)` | 验证内容身份映射到已登记实机定义 |
 
-`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v29 的本地槽为 `user://playable_world_v29.json`，浏览器前缀为 `gunman_rush.rebuild.world.v29.`，v27 保留自己的进度。
+`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v34 写入 `user://playable_world_v34.json`，浏览器前缀为 `gunman_rush.rebuild.world.v34.`。本版无进度时可读取兼容的 v29 存档；旧版本的槽位保留。[继续游戏与版本恢复](../../bible/home_and_save.md)
 
 ## 实机绑定
 
-绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01、P02、P03 已绑定至各自的正式房间文档。F08、P04、P13、P16、P19 只登记通向三间正式房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
+绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01–P04 已绑定至各自的正式房间文档。F08、P05、P13、P16、P17、P19 登记为已施工房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
 
 房间绑定示例：
 
 ```json
 {
-  "document_path": "res://rooms/world/receivers/P04.json",
+  "document_path": "res://rooms/world/receivers/P05.json",
   "status": "placeholder"
 }
 ```
