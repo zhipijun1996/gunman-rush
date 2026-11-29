@@ -28,10 +28,14 @@ capture() {
 capture overview --fixed-fps 60 --script "$here/overview.gd" -- "$room" "$scratch/$room-overview.png"
 capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.avi" --script "$here/play.gd" -- "$room"
 python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
+if [[ "$room" == "P01" ]]; then
+  capture low --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/low.avi" --script "$here/play.gd" -- P01 low
+  python3 "$here/export.py" --low P01 "$scratch/low.avi" "$scratch/low.log" "$scratch"
+fi
 inputs >"$scratch/after.json"
 if ! cmp -s "$scratch/$room-sources.json" "$scratch/after.json"; then
   echo 'One or more capture inputs changed while the room was being recorded.' >&2
   diff -u "$scratch/$room-sources.json" "$scratch/after.json" >&2 || true
   exit 1
 fi
-for file in "$scratch/$room-"*.png "$scratch/$room-play.mp4" "$scratch/$room-cover.jpg" "$scratch/$room-sources.json"; do cp "$file" "$out/"; done
+for file in "$scratch/$room-"*.png "$scratch/$room-"*.mp4 "$scratch/$room-"*.jpg "$scratch/$room-sources.json"; do cp "$file" "$out/"; done

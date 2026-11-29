@@ -10,16 +10,23 @@ parser.add_argument("room", choices=["P01", "P02", "P03"])
 parser.add_argument("movie", type=Path)
 parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
+parser.add_argument("--low", action="store_true", help="export the separate P01 first-visit drainage route")
 args = parser.parse_args()
+if args.low and args.room != "P01":
+    parser.error("The lower route starts in P01")
 text = args.log.read_text()
 if f"V29_PLAY {args.room} failures=0" not in text or "Done recording movie" not in text:
     parser.error("The room route or recording did not finish")
 marks = {name: int(frame) for name, frame in re.findall(r"^V29_FRAME (\w+) (\d+) ", text, re.M)}
 start_name, cover_name, end_name = {
-    "P01": ("wake", "wheel_ride", "east_field"),
+    "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
     "P03": ("ravine", "hoist", "old_road"),
 }[args.room]
+if args.low:
+    start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
+movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
+cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
 raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                "stream=r_frame_rate,nb_frames", "-of", "json", str(args.movie)])
@@ -39,7 +46,7 @@ subprocess.run(base + ["-vf", f"trim=start_frame={start}:end_frame={end},setpts=
                        "-af", f"atrim=start={start/fps}:end={end/fps},asetpts=PTS-STARTPTS",
                        "-threads", "2", "-c:v", "libx264", *rate_control, "-preset", "veryfast",
                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
-                       str(args.folder / f"{args.room}-play.mp4")], check=True)
+                       str(args.folder / f"{movie_name}.mp4")], check=True)
 subprocess.run(base + ["-vf", f"select=eq(n\\,{cover})", "-frames:v", "1", "-threads", "1",
-                       "-q:v", "2", str(args.folder / f"{args.room}-cover.jpg")], check=True)
+                       "-q:v", "2", str(args.folder / f"{cover_name_out}.jpg")], check=True)
 print(f"{args.room}: recorded frames {start}..{end}, {(end-start)/fps:.2f}s at {fps:g} frames/s")

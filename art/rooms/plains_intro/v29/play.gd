@@ -83,70 +83,56 @@ func collect_weapon() -> bool:
 	await wait_ticks(28)
 	return true
 
-func p01() -> void:
-	if not await walk_to(668): return
-	touch.jump(true)
-	await wait_ticks(7)
-	touch.fire(Vector2.DOWN)
-	await wait_ticks(30)
-	touch.jump(false)
-	if not await land(342): return
-	mark("loft")
-	if not await walk_to(694): return
-	var gold: int = host.active.services.ledger().gold
-	await interact()
-	await wait_ticks(20)
-	if not await walk_to(739) or not await walk_to(597) or not await walk_to(692): return
-	if not check(host.active.services.ledger().gold==gold+5,"the opened high chest paid five collected coins"): return
-	mark("chest")
-	var elements := host.active.room.element_runtime.nodes
-	var wheel: WorldOrbitDrive = elements["field_wheel/drive"]
-	var deck: WorldMovingPlatform = elements["field_wheel/carrier_0"]
-	var bell: WorldElementSwitch = elements["field_wheel/bell"]
-	var lamp: WorldLocalLight = elements.landing_lamp
-	if not check(not wheel.motion_running and not lamp.active,"the unmanned wheel and the east lamp start at rest"): return
-	if not await walk_to(732): return
-	await wait_ticks(10)
-	touch.fire(host.active.player.position.direction_to(bell.position))
-	await wait_ticks(20)
-	if not check(wheel.motion_running,"the aimed shot started the windmill"): return
-	if not await walk_to(745): return
+func enter_plains_road(low_route: bool) -> void:
 	touch.move(1)
-	touch.jump(true)
-	for i in 110:
+	for i in 300:
 		await physics_frame
-		if i==11: touch.fire(Vector2(-1,.5))
-		if deck.carries_player(): break
-		if i>=35:
-			var distance := deck.position.x-host.active.player.position.x
-			touch.move(signf(distance) if absf(distance)>3 else 0)
+		if host.active.room.room_id=="P02" and not host.crossing: break
 	touch.move(0)
-	touch.jump(false)
-	if not check(deck.carries_player(),"recoil landed on the moving windmill board"): return
-	var photographed := false
-	for i in 420:
-		await physics_frame
-		if not photographed and deck.position.x>1102:
-			still("wheel_ride")
-			photographed = true
-		if deck.carries_player() and deck.position.x>1186 and deck.position.y<=350: break
-	if not check(deck.carries_player() and photographed,"rider travelled to the eastern side on the turning deck"): return
-	if not await vault(1278,282): return
-	if not check(not lamp.active,"the landing lamp is dark before the pressure plate"): return
-	await wait_ticks(8)
-	still("lookout_before")
-	await wait_ticks(4)
-	if not await walk_to(1334): return
-	await wait_ticks(29)
-	if not check(lamp.active,"the lookout pressure plate illuminated the eastern landing"): return
-	still("lookout")
-	await wait_ticks(21)
-	var landing := FixedWorldProvider.point(host.active_doc.sites.east_landing.at)
-	if not await walk_to(landing.x) or not await land(558): return
-	if not check(lamp.active,"the landing signal remains lit for the descent"): return
-	still("east_landing")
-	await wait_ticks(16)
-	mark("east_field")
+	if not check(host.active.room.room_id=="P02" and host.active.state.value.entry=="d001" and host.last_error.is_empty(),"both routes physically cross d001 into the P02 west bank"): return
+	if not await land(float(host.active_doc.exits.d001.spawn[1])): return
+	await wait_ticks(25)
+	mark("low_arrival" if low_route else "high_arrival")
+
+func p01(low_route: bool) -> void:
+	var wallet: int = host.active.services.ledger().gold
+	var health := host.active.controller.actor_resources.health.current
+	if low_route:
+		if not await walk_to(904) or not await land(558): return
+		await wait_ticks(25)
+		still("ditch_floor")
+		await wait_ticks(12)
+	else:
+		if not await walk_to(668): return
+		touch.jump(true)
+		await wait_ticks(7)
+		touch.fire(Vector2.DOWN)
+		await wait_ticks(30)
+		touch.jump(false)
+		if not await land(342): return
+		if not await walk_to(694): return
+		await interact()
+		await wait_ticks(20)
+		if not await walk_to(738) or not await walk_to(597) or not await walk_to(694): return
+		if not check(host.active.services.ledger().gold==wallet+5,"collect the five coins released by the raised chest"): return
+		if not await walk_to(763) or not await land(342): return
+		await wait_ticks(38)
+		var bank := FixedWorldProvider.rect(host.active_doc.entities.east_crest.properties.rect)
+		var touchdown := root.canvas_transform*(bank.position+Vector2(26,0))
+		var clear_of_sticks: bool = (touchdown.distance_to(touch.controls.right_center)>touch.controls.radius
+			and touchdown.distance_to(touch.controls.jump_center)>touch.controls.jump_radius)
+		if not check(root.get_visible_rect().has_point(touchdown) and clear_of_sticks,"read the far-bank touchdown from the crate, above the touch controls"): return
+		still("loft_view")
+		await wait_ticks(12)
+		if not await vault(1006,486,Vector2.ZERO,18): return
+	if low_route:
+		if not await vault(1006,486,Vector2.ZERO,14): return
+	if not check(host.active.controller.actor_resources.health.current==health,"cross the dry channel unharmed"): return
+	if not check(host.active.services.ledger().gold==wallet+(0 if low_route else 5),"the low road preserves the unopened chest; the high road keeps its five coins"): return
+	await wait_ticks(22)
+	still("low_bank" if low_route else "high_bank")
+	await wait_ticks(10)
+	await enter_plains_road(low_route)
 
 func p02() -> void:
 	mark("field")
@@ -267,7 +253,8 @@ func p03() -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size()!=1 or args[0] not in ["P01","P02","P03"]:
+	var low_route := args == PackedStringArray(["P01","low"])
+	if not low_route and (args.size()!=1 or args[0] not in ["P01","P02","P03"]):
 		printerr("Expected P01, P02 or P03")
 		quit(1)
 		return
@@ -305,7 +292,7 @@ func run() -> void:
 			host.enter_room(id,"d001" if id=="P02" else "d002")
 			await wait_ticks(6)
 		if check(host.active.room.room_id==id and host.last_error.is_empty(),"take starts at the receiving entrance"):
-			if id=="P01": await p01()
+			if id=="P01": await p01(low_route)
 			elif id=="P02": await p02()
 			else: await p03()
 	await wait_ticks(16)
