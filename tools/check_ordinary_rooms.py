@@ -121,12 +121,24 @@ def check_player_settings_restart():
             print(result.strip())
 
 
+def check_plains_gear_restart():
+    with tempfile.TemporaryDirectory(prefix="gunman-plains-gear-") as home:
+        env = {**os.environ, "GUNMAN_DATA_HOME": home}
+        for stage in ("collect", "restore"):
+            result = godot("--fixed-fps", "60", "--script", "res://tests/plains_tg01.gd",
+                           "--", stage, home, env=env)
+            if f"PLAINS TG01 {stage} failures=0" not in result:
+                raise RuntimeError(result)
+            print(result.strip())
+
+
 if __name__ == "__main__":
     try:
         check_catalog()
         check_mechanism_libraries()
         godot("--import")
         check_player_settings_restart()
+        check_plains_gear_restart()
         check_production_android()
         suites = {
             "world_shell_flow": "WORLD SHELL",
@@ -154,6 +166,7 @@ if __name__ == "__main__":
             "world_interior_doors": "WORLD INTERIOR DOORS",
             "p01_opening": "P01 OPENING",
             "p01_loft_chest": "P01 LOFT CHEST",
+            "plains_old_road": "PLAINS OLD ROAD",
             "plains_p02_terrace": "P02 TERRACE",
             "p02_connections": "P02 CONNECTIONS",
             "p02_death_recovery": "P02 DEATH RECOVERY",
