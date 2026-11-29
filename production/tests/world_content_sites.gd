@@ -76,6 +76,54 @@ func prior_flags(room: OrdinaryRoomSession,flags: Array)->void:
 func act(room: OrdinaryRoomSession,id:String)->bool:
 	return room.content_sites.claim(id,room.state.revision)
 
+func press_only_choice(panel: WorldContentMenu, detail: String) -> bool:
+	var button: Button
+	if panel!=null and panel.visible_panel() and panel.choices.get_child_count()==1:
+		button=panel.choices.get_child(0) as Button
+	check(button!=null,detail)
+	if button==null: return false
+	button.pressed.emit()
+	return true
+
+func verify_endings(room: OrdinaryRoomSession, store: Storage) -> OrdinaryRoomSession:
+	var ordinary: Dictionary=catalog.lookup("endings","ordinary").get("row",{})
+	var true_ending: Dictionary=catalog.lookup("endings","true").get("row",{})
+	var harbor: Dictionary=catalog.lookup("events","core_R").get("row",{})
+	var terminal: Dictionary=catalog.lookup("rewards","wr_Z08_primary").get("row",{})
+	if ordinary.is_empty() or true_ending.is_empty() or harbor.is_empty() or terminal.is_empty():
+		check(false,"the pinned content defines both endings, the harbor repair and the terminal")
+		return room
+	var earlier: Array=ordinary.requires.duplicate()
+	earlier.erase(harbor.id)
+	room=await enter(ordinary.target,[terminal.id],store,room)
+	prior_flags(room,earlier)
+	check(room.content_sites.available_endings(terminal.id).is_empty() and not room.content_sites.confirm_ending(terminal.id,ordinary.id,room.state.revision),"three cores and the final boss still cannot end the v34 journey")
+	room=await enter(harbor.room,[harbor.id],store,room)
+	check(not room.state.has(harbor.id) and not act(room,harbor.id),"the harbor clock requires its encounter before the player can repair it")
+	prior_flags(room,harbor.requires)
+	room.controller.router.request_action(&"interact")
+	await frames(2)
+	check(room.state.has(harbor.id) and room.state.value.receipts.has(harbor.reward_key),"repairing the harbor clock commits its fourth core and reward receipt")
+	if room.content_sites.menu!=null: room.content_sites.menu.close()
+	room=await enter(terminal.room,[terminal.id],store,room)
+	var site:=room.content_sites
+	var available:=site.available_endings(terminal.id)
+	check(available.size()==1 and available[0].id==ordinary.id and not act(room,terminal.id),"the terminal offers the ordinary branch for explicit confirmation")
+	site.interact_site(terminal.id)
+	var panel:=site.menu
+	if press_only_choice(panel,"the ending menu offers one selectable branch"):
+		check(not room.state.value.receipts.has("ending:ordinary"),"choosing a branch displays a second confirmation")
+		if press_only_choice(panel,"the selected ending displays one confirm button"):
+			check(room.state.value.receipts.has("ending:ordinary") and panel.message.text.contains(ordinary.aftermath[0]) and room.state.value.story_hosts.ending==ordinary.id,"ending prose and aftermath follow confirmed save")
+	if panel!=null: panel.close()
+	var before_memory: Array=true_ending.requires.duplicate()
+	before_memory.erase("clock_memory_witnessed")
+	prior_flags(room,before_memory)
+	check(not site.confirm_ending(terminal.id,true_ending.id,room.state.revision),"the calibrated gate alone cannot confirm the true ending")
+	prior_flags(room,["clock_memory_witnessed"])
+	check(site.available_endings(terminal.id).size()==2 and site.confirm_ending(terminal.id,true_ending.id,room.state.revision) and room.state.value.receipts.has("ending:ordinary") and room.state.value.receipts.has("ending:true"),"return and independently witness the true ending")
+	return room
+
 func practice_target_trial() -> void:
 	var official:=WorldContentCatalog.new()
 	check(official.load_locked().ok and official.load_bindings("res://config/imported_world/bindings.json").ok,"locked catalog and production bindings for the reward test")
@@ -187,19 +235,7 @@ func run()->void:
 	check(sites.deliver_gears("npc20_workshop",s.state.revision) and s.state.value.gear_ids.delivered.size()==4,"NPC receives exact carried identities")
 	check(sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
 	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"exchange reward cannot duplicate")
-	s=await enter("Z08",["wr_Z08_primary"],store,s)
-	prior_flags(s,["core_T","core_I","core_E","encounter_Z06_clear"])
-	check(s.content_sites.available_endings("wr_Z08_primary").size()==1 and not act(s,"wr_Z08_primary"),"explicit ending choice required")
-	s.content_sites.interact_site("wr_Z08_primary")
-	var panel:=s.content_sites.menu
-	var first:=panel.choices.get_child(0) as Button
-	first.pressed.emit()
-	check(not s.state.value.receipts.has("ending:ordinary"),"choosing a branch displays a second confirmation")
-	(panel.choices.get_child(0) as Button).pressed.emit()
-	check(s.state.value.receipts.has("ending:ordinary") and panel.message.text.contains(catalog.lookup("endings","ordinary").row.aftermath[0]) and s.state.value.story_hosts.ending=="ordinary","ending prose and aftermath follow confirmed save")
-	panel.close()
-	prior_flags(s,["true_gate_clear","clock_memory_witnessed"])
-	check(s.content_sites.available_endings("wr_Z08_primary").size()==2 and s.content_sites.confirm_ending("wr_Z08_primary","true",s.state.revision) and s.state.value.receipts.has("ending:ordinary"),"return and independently witness the true ending")
+	s=await verify_endings(s,store)
 	s=await enter("P18",["intro_active_skill"],store,s)
 	check(not s.controller.router.weapon_skill_available and not act(s,"intro_active_skill"),"early pulse cannot be activated before its award")
 	prior_flags(s,["encounter_P21_clear"])
