@@ -59,6 +59,7 @@ render_files = [
     Path("game/presentation/world/underworld_plains/underworld_terrain.gd"),
     Path("game/presentation/world/underworld_plains/underworld_polygon_terrain.gd"),
     Path("shaders/native_atlas_boundary.gdshader"),
+    Path("shaders/native_atlas_tile.gdshader"),
 ]
 
 
