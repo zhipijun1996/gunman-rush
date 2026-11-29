@@ -125,6 +125,39 @@ func visit_forest_latch(pilot: WorldGameHost) -> void:
 	await frames(28)
 	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with one ordinary jump")
 
+func low_wheel_approach(room: OrdinaryRoomSession) -> void:
+	var nodes:=room.room.element_runtime.nodes
+	var drive: WorldOrbitDrive=nodes["field_wheel/drive"]
+	var bell: WorldElementSwitch=nodes["field_wheel/bell"]
+	var tread: WorldMovingPlatform=nodes["field_wheel/carrier_0"]
+	room.controller.router.set_move_axis(1)
+	for frame in 280:
+		await physics_frame
+		if room.player.position.x>=936: break
+	room.controller.router.set_move_axis(0)
+	await frames(6)
+	var coins: int=room.services.ledger().gold
+	check(not drive.motion_running and not room.state.value.receipts.has("p01_loft_coin_chest"),"the grass approach leaves both the upper chest and the wheel optional")
+	room.controller.router.request_action(&"shoot_release",room.player.position.direction_to(bell.position))
+	await frames(18)
+	check(bell.is_open and drive.motion_running,"the hanging bell accepts a real uphill shot from the grass")
+	room.controller.router.set_move_axis(1)
+	for frame in 80:
+		await physics_frame
+		if room.player.position.x>=drive.position.x: break
+	room.controller.router.set_move_axis(0)
+	for frame in 500:
+		await physics_frame
+		if tread.position.y>435 and tread.position.x>1041 and tread.position.x<1050: break
+	room.controller.router.request_action(&"jump")
+	for frame in 85:
+		await physics_frame
+		if tread.carries_player(): break
+		if frame>=21: room.controller.router.set_move_axis(clampf((tread.position.x-room.player.position.x)/18,-1,1))
+	room.controller.router.request_action(&"jump_release")
+	room.controller.router.set_move_axis(0)
+	check(tread.carries_player() and room.services.ledger().gold==coins,"a plain jump from safe grass boards the low tread without collecting anything")
+
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()
 	node_removed.connect(observe_room_audio)
@@ -154,6 +187,7 @@ func route_and_respawn() -> void:
 	source.controller.router.request_action(&"interact")
 	await frames(5)
 	check(source.state.has("gun"),"claim ground gun after initially walking past it")
+	await low_wheel_approach(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
 	lethal.token=source.lifetime.token()

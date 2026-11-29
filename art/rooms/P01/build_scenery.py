@@ -1,7 +1,8 @@
 """Build the native-pixel pieces used by the Windchime Slope starting room."""
+from math import atan2, degrees, hypot
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 ROOT = Path(__file__).resolve().parents[3]
 PLAINS = ROOT / "assets/plains_v07/native"
@@ -21,8 +22,69 @@ def save(image, name):
     image.save(OUT/(name+".png"), optimize=True)
 
 
+
+def field_works():
+    # The production mechanism draws its own hub, spokes and two moving treads.
+    # Retain the real windmill footing and timber tower beneath its old wheel.
+    mill = Image.open(PLAINS/"windmill_frame.png").convert("RGBA")
+    mask = Image.new("L",mill.size)
+    ImageDraw.Draw(mask).polygon([(132,96),(152,105),(164,142),(177,181),
+        (197,190),(204,218),(222,277),(242,306),(263,318),(263,320),
+        (0,320),(0,316),(30,296),(52,246),(63,212),(75,192),
+        (94,180),(101,151),(117,126)],fill=255)
+    source = Image.new("RGBA",mill.size)
+    source.paste(mill,mask=mask)
+    tower = source.crop((0,96,264,320)).resize((237,236),Image.Resampling.LANCZOS)
+    crane = Image.open(PLAINS/"longbridge_crane.png").convert("RGBA")
+    parts = Image.new("RGBA",(374,304))
+    # A common beam ties the hanging switch to the wheel. The horn on its
+    # left is fixed to the same point as the switch's visible iron bracket.
+    head = crane.crop((24,35,338,58)).resize((234,15),Image.Resampling.LANCZOS)
+    post = crane.crop((202,56,225,249)).resize((15,231),Image.Resampling.LANCZOS)
+    base = crane.crop((192,249,234,272)).resize((30,18),Image.Resampling.LANCZOS)
+    brace = crane.crop((217,57,297,162)).resize((66,87),Image.Resampling.LANCZOS)
+    parts.alpha_composite(post,(131,27))
+    parts.alpha_composite(base,(124,255))
+    parts.alpha_composite(brace,(142,25))
+    parts.alpha_composite(head,(42,13))
+    parts.alpha_composite(tower,(150,68))
+    save(parts,"p01_irrigation_drive")
+
+    # A single mast supports the cantilever; the lower bay stays open to the field.
+    landing = Image.new("RGBA",(184,323))
+    wood = Image.open(PLAINS/"mill_post_segment.png").convert("RGBA")
+
+    def strut(start, end, width):
+        dx,dy = end[0]-start[0],end[1]-start[1]
+        length = round(hypot(dx,dy))
+        board = Image.new("RGBA",(width,length))
+        texture = wood.resize((width,width*2),Image.Resampling.LANCZOS)
+        for y in range(0,length,texture.height):
+            board.alpha_composite(texture,(0,y))
+        board = board.rotate(degrees(atan2(dx,dy)),resample=Image.Resampling.BICUBIC,expand=True)
+        landing.alpha_composite(board,(round((start[0]+end[0]-board.width)/2),
+                                      round((start[1]+end[1]-board.height)/2)))
+    strut((83,197),(49,309),14)
+    strut((82,195),(117,309),14)
+    strut((77,130),(22,53),9)
+    strut((83,144),(159,52),10)
+    strut((81,48),(81,299),19)
+    for x in [30,99]:
+        landing.alpha_composite(base.resize((37,18),Image.Resampling.LANCZOS),(x,305))
+    landing.alpha_composite(base.resize((33,24),Image.Resampling.LANCZOS),(65,295))
+    landing.alpha_composite(head.resize((156,12),Image.Resampling.LANCZOS),(14,47))
+    for x,h in [(37,29),(77,25),(132,25)]:
+        strut((x,49-h),(x,49),6)
+    draw = ImageDraw.Draw(landing)
+    points = [(37,23),(55,28),(77,26),(102,31),(132,26)]
+    draw.line(points,fill="#554a37",width=3)
+    draw.line([(x,y-1) for x,y in points],fill="#ab9261",width=1)
+    save(landing,"p01_survey_platform")
+
+
 def build():
     OUT.mkdir(parents=True,exist_ok=True)
+    field_works()
     # Native forest silhouettes frame the west boundary. Their feet and exposed
     # roots share the low ground under the fence on both approaches.
     tree = native(ROOT/"assets/forest_bible_v2/source/midtree_v2.original.png",285)

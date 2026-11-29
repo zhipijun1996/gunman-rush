@@ -57,7 +57,7 @@
         "rect": [
           250,
           528,
-          694,
+          650,
           346
         ]
       }
@@ -84,7 +84,7 @@
           500,
           528
         ],
-        "text": "风坡试枪台\n跳起，朝脚下瞄准并开枪。子弹向下，反冲会把你抬上木台。落稳后，打开风旗旁的木箱。"
+        "text": "风坡试枪台\n跳起，朝脚下开枪。反冲会把你抬上木台。\n风车停转时，打一下悬铃。"
       }
     },
     "loft_coin_chest": {
@@ -109,27 +109,27 @@
       "properties": {
         "points": [
           [
-            944,
+            900,
             528
           ],
           [
-            972,
+            920,
             528
           ],
           [
-            1092,
+            1040,
             576
           ],
           [
-            1120,
+            1064,
             576
           ],
           [
-            1120,
+            1064,
             874
           ],
           [
-            944,
+            900,
             874
           ]
         ]
@@ -141,10 +141,164 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1120,
+          1064,
           576,
-          488,
+          544,
           298
+        ]
+      }
+    },
+    "field_wheel/bell": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "field_wheel",
+      "definition_id": "switch.shot",
+      "definition_version": 1.0,
+      "id": "field_wheel/bell",
+      "properties": {
+        "element_id": "field_wheel/bell",
+        "links": [
+          {
+            "input": "set_active",
+            "output": "active",
+            "target": "field_wheel/drive"
+          }
+        ],
+        "position": [
+          886.0,
+          342.0
+        ],
+        "repeat_enabled": true,
+        "state_scope": "attempt"
+      }
+    },
+    "field_wheel/carrier_0": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "field_wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1.0,
+      "id": "field_wheel/carrier_0",
+      "properties": {
+        "drive_id": "field_wheel/drive",
+        "element_id": "field_wheel/carrier_0",
+        "platform_size": [
+          92,
+          14
+        ],
+        "position": [
+          982.0,
+          348.0
+        ],
+        "one_way": true
+      }
+    },
+    "field_wheel/carrier_1": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "field_wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1.0,
+      "id": "field_wheel/carrier_1",
+      "properties": {
+        "drive_id": "field_wheel/drive",
+        "element_id": "field_wheel/carrier_1",
+        "platform_size": [
+          92,
+          14
+        ],
+        "position": [
+          1194.0,
+          348.000030517578
+        ],
+        "one_way": true
+      }
+    },
+    "field_wheel/drive": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "field_wheel",
+      "definition_id": "internal.mechanism_orbit",
+      "definition_version": 1.0,
+      "id": "field_wheel/drive",
+      "properties": {
+        "angle_offsets_deg": {
+          "carrier_0": 0.0,
+          "carrier_1": 180.0
+        },
+        "carrier_ids": {
+          "carrier_0": "field_wheel/carrier_0",
+          "carrier_1": "field_wheel/carrier_1"
+        },
+        "direction": "counterclockwise",
+        "element_id": "field_wheel/drive",
+        "initial_angle_deg": 180,
+        "position": [
+          1088.0,
+          348.0
+        ],
+        "radius": 106
+      }
+    },
+    "windlook_landing": {
+      "definition_id": "platform.timber",
+      "id": "windlook_landing",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1248,
+          300,
+          50,
+          8
+        ]
+      }
+    },
+    "survey_tread": {
+      "id": "survey_tread",
+      "definition_id": "switch.pressure",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1334,
+          305
+        ],
+        "plate_size": [
+          72,
+          10
+        ],
+        "release_hold_s": 3,
+        "links": [
+          {
+            "output": "active",
+            "target": "landing_lamp",
+            "input": "set_active"
+          }
+        ]
+      }
+    },
+    "landing_lamp": {
+      "id": "landing_lamp",
+      "definition_id": "environment.local_light",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1464,
+          552
+        ],
+        "initial_active": false,
+        "light_radius": 65
+      }
+    },
+    "windlook_exit": {
+      "id": "windlook_exit",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1370,
+          300,
+          30,
+          8
         ]
       }
     }
@@ -193,6 +347,12 @@
         399,
         510
       ]
+    },
+    "east_landing": {
+      "at": [
+        1464,
+        552
+      ]
     }
   },
   "scenery": {
@@ -227,13 +387,39 @@
         ]
       },
       {
+        "texture": "res://assets/scenery/p01/p01_irrigation_drive.png",
+        "at": [
+          998,
+          577
+        ]
+      },
+      {
+        "texture": "res://assets/scenery/p01/p01_survey_platform.png",
+        "at": [
+          1324,
+          577
+        ]
+      },
+      {
         "texture": "res://assets/scenery/p01/p01_verge_fence.png",
         "at": [
-          1236,
+          1467,
           577
         ]
       }
-    ]
+    ],
+    "camera_landmark": {
+      "site": "east_landing",
+      "bounds": [
+        1230,
+        200,
+        180,
+        140
+      ],
+      "approach_width": 150,
+      "framing": 0.48,
+      "ease_seconds": 0.25
+    }
   },
   "actions": [
     {
@@ -266,7 +452,7 @@
   "lesson": {
     "introduce": "角色在草地醒来，在出生点右边亲手拾起枪。木架、风旗和架脚的告示给第一次朝下射击提供高度参照。",
     "practice": "在木台下跳起，瞄准脚下松开射击。反冲将角色推过单向木台，落在风旗旁。",
-    "check": "平地起跳够不到台面；空中朝下开枪能落在风旗旁。开箱后可拾起五枚金币，从任一台沿走落回到草地，向东沿一道低缓田岸走入 P02。",
-    "retry": "练习下方整面草地可站立。向西下两级草台能看到从 F08 内侧打开的林缘栅门。"
+    "check": "射响木架以东的悬铃，两块踏台开始公转。从木架起跳或由草地登上低踏台，搭到东侧跳上巡望台。台上踏板点亮东田篱脚的引路灯；在灯下落回主路，前方就是 P02。",
+    "retry": "落空仍是连贯草地；玩家可在低处观察两块踏台的往返，重上低踏台，也可径直步行穿过风车下方。西边的林缘栅门从 F08 内侧开启。"
   }
 }
