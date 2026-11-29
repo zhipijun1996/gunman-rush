@@ -136,9 +136,9 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		weapon_growth=catalog.object("growth").value
 		state.maximum_attack_rank=weapon_growth.shared_attack.levels.size()-1
 	state.content = FixedWorldProvider.new()
-	var content_identity := JSON.stringify(document) + (":" + catalog.bundle_sha256 if catalog != null else "")
+	var content_identity := WorldRoomDocument.save_identity(document,catalog.bundle_sha256 if catalog != null else "")
 	state.content.data = {"rooms":{room.room_id:row},"actions":document.get("actions",[]),
-		"start_room":room.room_id,"start_point":[room.start_point.x,room.start_point.y],"content_version":content_identity.sha256_text()}
+		"start_room":room.room_id,"start_point":[room.start_point.x,room.start_point.y],"content_version":content_identity}
 	if previous != null:
 		if not respawning and (previous.room == null or not previous.lifetime.active or previous.room.room_id == room.room_id or not previous.pending_defeats.is_empty() or previous.controller.has_pending_damage()):
 			room.free()

@@ -426,6 +426,11 @@ static func instantiate(document: Dictionary) -> Dictionary:
 		return {"error":error}
 	return {"room":room}
 
+static func save_identity(document: Dictionary, bundle_sha: String) -> String:
+	var identity := JSON.stringify(document)
+	if not bundle_sha.is_empty(): identity += ":"+bundle_sha
+	return identity.sha256_text()
+
 static func read(path: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary: return {"error":"document_json_invalid"}

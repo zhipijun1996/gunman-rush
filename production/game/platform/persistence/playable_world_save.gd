@@ -2,12 +2,14 @@ class_name PlayableWorldSave
 extends WorldSaveService
 ## Gameplay slot for the continuous world. The base service owns native atomic
 ## writes, browser storage, envelope checksums and recovery of a valid backup.
-const SLOT_PATH := "user://playable_world_v29.json"
+const SLOT_PATH := "user://playable_world_v34.json"
+var previous_path := ""
 const START_ROOM := "P01"
 const NEW_GAME := {"new_game":true}
 func configure_world(save_path := SLOT_PATH, use_web := OS.has_feature("web"), slot := "local") -> void:
 	save_kind = "playable_world"
-	key_prefix = "gunman_rush.rebuild.world.v29."
+	key_prefix = "gunman_rush.rebuild.world.v34."
+	previous_path = save_path.get_base_dir().path_join("playable_world_v29.json") if save_path.get_file()==SLOT_PATH.get_file() else ""
 	configure(save_path,use_web,slot)
 
 func accepts_payload(payload: Dictionary) -> bool:
@@ -20,6 +22,9 @@ func load_profile() -> Dictionary:
 	var result := super.load_profile()
 	if result.get("accepted",false):
 		blocked = false
+		if result.payload.is_empty() and not previous_path.is_empty():
+			var inherited := preload("playable_world_v29.gd").read_compatible(previous_path,web,profile_id)
+			if not inherited.is_empty(): return inherited
 		if result.payload==NEW_GAME:
 			return {"accepted":true,"payload":{},"revision":0}
 		if not result.payload.is_empty() and result.get("envelope_content")!=result.payload.get("content_version"):

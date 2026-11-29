@@ -131,13 +131,14 @@ func travel(edge: String, destination: String) -> bool:
 	else: off_axis.y = float(gate.span[1])+1
 	check(not WorldPassage.crossed(gate,off_axis-normal*2,off_axis+normal*2), "outside opening cannot cross "+edge)
 	if source == "P03" and edge == "d003": await west_wall_stops_player()
-	session.player.reset_at(FixedWorldProvider.point(gate.spawn))
-	await ticks(3)
-	if source == "P02" and edge == "d002":
-		await cross_with_held_aim()
-	elif edge == "d003":
-		await walk_through_west_road(normal.x)
+	if (source=="P02" and edge=="d002") or edge=="d003":
+		session.player.reset_at(FixedWorldProvider.point(gate.spawn))
+		await ticks(3)
+		if edge=="d002": await cross_with_held_aim()
+		else: await walk_through_west_road(normal.x)
 	else:
+		# transfer consumes the crossing position, not the inbound standing pad.
+		session.player.reset_at(center)
 		await host.transfer(edge,destination)
 	await ticks(8)
 	if host.active.room.room_id != destination:
@@ -149,8 +150,18 @@ func travel(edge: String, destination: String) -> bool:
 	check(host.active.player.is_on_floor() and not host.crossing and host.active.controller.active, "restore control on landing "+destination+"/"+edge)
 	return true
 
+func old_road_branches() -> void:
+	if not await travel("d004","P05"): return
+	if not await travel("d004","P04"): return
+	var flag := "discover_p04_old_road_niche"
+	var site: Dictionary = host.active_doc.sites[flag]
+	host.active.player.reset_at(FixedWorldProvider.point(site.at))
+	await ticks(8)
+	check(host.active.state.has(flag),"the old road reveals its niche before descent")
+	if await travel("d010","P17"): await travel("d010","P04")
+
 func run() -> void:
-	slot.configure_world("user://v29_seams_%d.json"%OS.get_process_id(),false,"seams")
+	slot.configure_world("user://world_seams_%d.json"%OS.get_process_id(),false,"seams")
 	if not await boot():
 		quit(1)
 		return
@@ -167,6 +178,7 @@ func run() -> void:
 	check(host.active.state.has("forest_slope_return_open"),"operate the actual latch inside F08")
 	for step: Array in [["d223","P01"],["d223","F08"],["d223","P01"],["d001","P02"],["d002","P03"],["d003","P04"],["d003","P03"],["d017","P13"],["d017","P03"],["d002","P02"]]:
 		if not await travel(step[0],step[1]): break
+		if step[1] == "P04": await old_road_branches()
 		if step[1] == "P13": await reopen("P13","d017")
 	if host.active.room.room_id == "P02":
 		var site: Dictionary = host.active_doc.sites.discover_p02_low_slope
@@ -176,7 +188,7 @@ func run() -> void:
 		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d330","P02"],["d001","P01"]]:
 			if not await travel(step[0],step[1]): break
 			if step[1] == "P02": await reopen("P02",step[0])
-	check(seen.size()==14,"visited every direction of seven seams")
+	check(seen.size()==18,"visited every direction of nine seams")
 	await stop_host()
 	for suffix: String in ["",".backup",".tmp",".corrupt"]: DirAccess.remove_absolute(slot.path+suffix)
 	print("WORLD SEAM TRAVEL checks=",checks," failures=",failures)

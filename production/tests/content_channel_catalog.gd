@@ -54,7 +54,7 @@ func _init() -> void:
 		else: check(false,"development binding in the playable world "+str(room.id))
 	authored.sort()
 	receivers.sort()
-	check(authored==["P01","P02","P03"] and receivers==["F08","P04","P13","P16","P19"],"published playable scope is three rooms plus five receiving aprons")
+	check(authored==["P01","P02","P03","P04"] and receivers==["F08","P05","P13","P16","P17","P19"],"published playable scope is four rooms plus six receiving aprons")
 	check(catalog.load_bindings("res://tests/content_channel_empty_bindings.json").ok,"empty authored bindings accepted")
 	check(not catalog.room_document(group.room).ok,"unbuilt room cannot instantiate")
 	check(not catalog.lookup("rooms","missing").ok,"unknown ID refused")

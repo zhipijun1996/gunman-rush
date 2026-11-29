@@ -101,7 +101,7 @@ func _init() -> void:
 		collect()
 		check(documents.has("P02") and documents.has("P16"), "P02 and its receiving apron are registered")
 		check_rooms()
-		check(checked_ends==14,"seven real reciprocal mouths")
+		check(checked_ends==18,"nine real reciprocal mouths")
 		if documents.has("P02") and documents.has("P16"): counterexamples()
 	print("WORLD ROOM PASSAGES failures=",failures," endpoints=",checked_ends)
 	quit(1 if failures else 0)
