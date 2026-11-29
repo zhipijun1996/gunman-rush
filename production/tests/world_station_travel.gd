@@ -15,9 +15,9 @@ class Slot extends WorldSaveService:
 
 class StationHost extends WorldGameHost:
 	func has_room(id: String) -> bool:
-		return id in ["G12","K08","Y23"] or super.has_room(id)
+		return id in ["G12","K08","R17","Y23"] or super.has_room(id)
 	func read_destination(id: String) -> Dictionary:
-		if id not in ["G12","K08","Y23"]: return super.read_destination(id)
+		if id not in ["G12","K08","R17","Y23"]: return super.read_destination(id)
 		var doc := preload("system_room_fixture.gd").flat(id)
 		doc.sites["tp_"+id] = {"at":[430,585]}
 		doc.entities.bench={"id":"bench","definition_id":"recovery.station","definition_version":1,"properties":{"position":[210,585]}}
@@ -88,7 +88,10 @@ func run() -> void:
 	var slot:=Slot.new()
 	await open(slot)
 	var stations: Array=host.catalog.object("transport").value.stations
-	test(stations.size()==12,"read twelve stations from the locked transport table")
+	var rooms := PackedStringArray()
+	for stop: Dictionary in stations: rooms.append(stop.room)
+	rooms.sort()
+	test(rooms == PackedStringArray(["A04","C02","E05","G12","I01","K08","N02","P08","R03","R17","S07","T06","Y11"]), "all v34 transport rooms include the two distinct harbor stations")
 	var map := host.route_map as WorldRouteMap
 	test(map.known_markers("G12").has("rest") and not map.known_markers("G12").has("station") and map.known_markers("K08").is_empty(),"the visited city shows its actual bench, with no undiscovered station or castle markers")
 	var first_pin := map.map_position("G12",host.active.player.position)
@@ -109,9 +112,7 @@ func run() -> void:
 	await approach("tp_K08")
 	await ring("tp_K08")
 	test(host.active.state.value.receipts.has("tp_K08"),"activate a real catalog station which defines no separate activation flag")
-	var name_g:String
-	for stop: Dictionary in stations:
-		if stop.id=="tp_G12": name_g=stop.name
+	var name_g := room_name_from_catalog("G12")
 	var source:=host.active
 	slot.writable=false
 	test(press_named(name_g),"select a previously activated destination from the visible list")
@@ -128,6 +129,38 @@ func run() -> void:
 	test(host.active.room.room_id=="G12" and host.active.player.position.distance_to(landed)<3,"new session restores the destination station")
 	host.travel_station("tp_G12","Y23",host.active.state.revision)
 	test(not host.crossing and host.active.room.room_id=="G12","a rest-only room cannot be selected as a station")
+	await old_port(name_g)
 	await close()
 	print("WORLD STATION travel failures=",failures," checks=",checks)
 	quit(1 if failures else 0)
+
+func old_port(workshop_name: String) -> void:
+	var doc := host.read_destination("R17")
+	var at := FixedWorldProvider.point(doc.sites.tp_R17.at)
+	host.enter_room("R17", "", doc, at + Vector2.RIGHT * 68)
+	await frames(8)
+	await approach("tp_R17")
+	await ring("tp_R17")
+	var room := host.active
+	test(not room.state.value.receipts.has("tp_R17") and not host.route_map.known_markers("R17").has("station"), "visiting and ringing before the harbor core is repaired cannot activate its stop")
+	room.content_sites.menu.close()
+	# Clock repair happens outside the service fixture. Supply only its committed world flag.
+	var repaired := room.state.candidate()
+	repaired.flags.append("core_R")
+	test(room.state.commit(repaired, room.state.revision), "record the independent clock repair")
+	await frames(5)
+	test(not room.state.value.receipts.has("tp_R17"), "repair alone cannot ring the old port bell")
+	await ring("tp_R17")
+	test(room.state.value.receipts.has("tp_R17") and host.route_map.known_markers("R17").has("station"), "a fresh interaction at the repaired harbor activates the stop")
+	test(press_named(workshop_name), "the newly activated harbor can depart for the known workshop")
+	await settle()
+	test(host.active.room.room_id == "G12" and host.active.player.is_on_floor(), "the port route arrives on the workshop platform")
+	await ring("tp_G12")
+	test(press_named(room_name_from_catalog("R17")), "the repaired port is now available from the workshop")
+	await settle()
+	test(host.active.room.room_id == "R17" and host.active.player.is_on_floor(), "the selected return journey lands on the port platform")
+
+func room_name_from_catalog(id: String) -> String:
+	for station: Dictionary in host.catalog.object("transport").value.stations:
+		if station.room == id: return station.name
+	return ""
