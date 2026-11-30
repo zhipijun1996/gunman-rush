@@ -429,11 +429,17 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 	if direction.y<0:
 		# A paired upward door shows a short, steered physical hop out of the
 		# opening. Its nearest safe shoulder was checked before committing.
-		# Use the incoming ascent with a short arc calculated from the nearest
-		# lip. A long held jump would enter the next recess before this landing.
+		# A crossing near the far edge of an outdoor opening needs enough time
+		# above the bank for the normal airborne stride to reach its surface.
 		var half_height := ((body.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size.y*.5
 		var rise := maxf(half_height,body.position.y-target.y) + half_height
-		var speed := sqrt(2.0*body.tuning.gravity*rise)
+		var gravity := body.tuning.gravity
+		var speed := sqrt(2.0*gravity*rise)
+		var stride_time := absf(body.position.x-target.x)/body.tuning.ground_speed + dt
+		if stride_time > speed/gravity:
+			# y(t) = speed*t - gravity*t²/2. Preserve the short hop when it
+			# already clears the bank at the end of the horizontal approach.
+			speed = maxf(speed, rise/stride_time + .5*gravity*(stride_time+dt))
 		body.normal_velocity.y = -clampf(-incoming.y,speed,speed+65.0)
 	for frame: int in ceili(1.4/dt):
 		await get_tree().physics_frame

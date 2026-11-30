@@ -14,7 +14,7 @@
       "region_id": "windchime_plains",
       "terrain_material": "windchime_plains",
       "start_point": [
-        617,
+        574,
         958
       ]
     }
@@ -34,7 +34,7 @@
         660
       ],
       "spawn": [
-        617,
+        574,
         958
       ]
     }
@@ -52,19 +52,31 @@
             947
           ],
           [
-            395,
+            352,
             947
           ],
           [
-            395,
+            352,
             976
           ],
           [
-            492,
+            408,
             976
           ],
           [
-            492,
+            408,
+            993
+          ],
+          [
+            393,
+            1007
+          ],
+          [
+            389,
+            1026
+          ],
+          [
+            389,
             1056
           ],
           [
@@ -82,7 +94,7 @@
       "properties": {
         "points": [
           [
-            588,
+            672,
             976
           ],
           [
@@ -102,8 +114,20 @@
             1056
           ],
           [
-            588,
+            693,
             1056
+          ],
+          [
+            693,
+            1015
+          ],
+          [
+            680,
+            997
+          ],
+          [
+            672,
+            991
           ]
         ],
         "material": "ground"
@@ -121,6 +145,19 @@
           180
         ]
       }
+    },
+    "road_landing": {
+      "id": "road_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          552,
+          976,
+          137,
+          12
+        ]
+      }
     }
   },
   "actions": [],
@@ -133,23 +170,23 @@
         "name": "RoadStake",
         "texture": "res://assets/scenery/p05/road_stake.png",
         "at": [
-          611,
+          717,
           976
         ],
         "z_index": -6
       },
       {
-        "name": "PassTimberSeat",
-        "texture": "res://assets/scenery/p05/pass_timber.png",
+        "name": "ReceivingTread",
+        "texture": "res://assets/scenery/p05/summit_tread.png",
         "source_rect": [
           0,
           0,
-          98,
-          55
+          137,
+          12
         ],
         "at": [
-          637,
-          1043
+          620.5,
+          988
         ],
         "z_index": 1
       }
