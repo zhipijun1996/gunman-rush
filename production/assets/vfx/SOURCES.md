@@ -8,4 +8,4 @@
 
 当前重制参考：`projectiles/muzzle-pistol`的多层锯齿焰和卷烟、`impacts/hit-spark`的方向裂痕、`ice/ice-lance`的分面矛与移动高光、`holy/heal`的光瓣／升环、`impacts/ground-slam`的贴地尘浪、`pickups/chest-open`的扇光、`spawn/coin-drop`的尘团及`pickups/coin-spin`的厚边旋转。直接使用的flash/cloud及hit-spark配方在源文件头署名；其余按真实角色、事件和实际金币改编，不导出演示身体或伪造奖励单位。
 
-新增六张图集及重制冰矛使用30fps保存造型，枪口／命中使用60fps；宿主仍按真实时钟连续采样。全18张图集解码共15,786,496字节（约15.06MiB），受16MiB检查约束。声音制作与正式事件映射见 `assets/audio/vfx_renewal/README.md`。
+新增六张图集及重制冰矛使用30fps保存造型，枪口／命中使用60fps；宿主仍按真实时钟连续采样。导出按各段全部帧的非透明范围统一裁边。Godot AtlasTexture.margin 和 Aseprite spriteSourceSize 保存原始帧的偏移、尺寸及锚点。全18张图集解码共6,573,192字节（约6.27MiB），受16MiB检查约束。声音制作与正式事件映射见 `assets/audio/vfx_renewal/README.md`。
