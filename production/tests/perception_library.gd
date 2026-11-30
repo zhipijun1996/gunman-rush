@@ -133,6 +133,7 @@ func check_optics(nodes: Dictionary) -> void:
 	var equipped_at := session.player.global_position
 	check(network.sample(equipped_at,["equipped_light"]) == 0,"unequipped lamp contributes nothing")
 	check(session.equipment_transaction("claim","equipment.EQ_LAMP",session.state.revision),"claim lamp from real equipment source")
+	if session.acquisition.active: await session.acquisition.finished
 	check(session.equipment_transaction("equip","EQ_LAMP",session.state.revision),"equip lamp at actual rest station")
 	check(network.sample(equipped_at,["equipped_light"]) > 0.99,"actual equipped lamp contributes")
 	check(network.sample(equipped_at+Vector2(300,0),["equipped_light"]) == 0,"equipment light range")

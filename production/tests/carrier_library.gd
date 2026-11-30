@@ -235,7 +235,9 @@ func test_time_equipment() -> void:
 	var session := open_room(doc)
 	if session==null: return
 	await ticks(12)
-	check(session.equipment_transaction("claim","equipment.105",session.state.revision) and session.equipment_transaction("equip","105",session.state.revision),"claim and equip actual time-stop core at station")
+	check(session.equipment_transaction("claim","equipment.105",session.state.revision),"claim the time-stop core")
+	if session.acquisition.active: await session.acquisition.finished
+	check(session.equipment_transaction("equip","105",session.state.revision),"equip the time-stop core at the station")
 	var gear := session.equipment
 	gear.activate_selected(Vector2.RIGHT)
 	session.controller.router.request_action(&"shoot_release",Vector2.RIGHT)

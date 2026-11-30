@@ -170,7 +170,9 @@ func equipment_phase(restore: bool) -> void:
 			s.player.reset_at(Vector2(160,366))
 			await ticks(4)
 			var origin:String=EquipmentCatalog.REWARDS.data.find_key("B11")
-			check(s.equipment_transaction("claim",origin,s.state.revision) and s.equipment_transaction("equip","B11",s.state.revision),"physical reward and equipment station accept actual gear")
+			check(s.equipment_transaction("claim",origin,s.state.revision) and s.acquisition.active,"the physical equipment source commits the reward and starts the ceremony")
+			if s.acquisition.active: await s.acquisition.finished
+			check(s.equipment_transaction("equip","B11",s.state.revision),"the station equips the reward after control returns")
 		else:
 			check(s.services.level("B11")==1 and "B11" in s.services.ledger().equipped and s.equipment.has("B11"),"equipped reward restored in separate process and active runtime")
 		await s.audio_service.shutdown()
