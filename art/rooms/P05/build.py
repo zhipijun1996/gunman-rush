@@ -1,7 +1,6 @@
 """Build the P05 parallax coppice and native field marker from their masters."""
 from pathlib import Path
 
-import math
 import numpy as np
 from PIL import Image, ImageOps
 
@@ -51,64 +50,20 @@ def lower_wood():
     Image.fromarray(pods).save(OUT / "seed_light.png", optimize=True)
 
 
-def ridge_walk():
-    timber = Image.open(ROOT / "production/assets/scenery/plains_trail/mill_timber_bent.png").convert("RGBA")
-    # Width 164, world x481..645. Its sole y165..171 engages the actual y155
-    # beam; both feet enter the y342 grass shelf. A second raked leg carries
-    # the end towards the east and leaves the open route visible between legs.
-    panel = Image.new("RGBA",(164,178))
-    shaft = timber.crop((160,41,183,191))
-    def oak(top,foot,width,shade):
-        length = round(math.dist(top,foot))
-        member = shaft.resize((width,length),Image.Resampling.NEAREST)
-        px = np.array(member)
-        px[...,:3] = (px[...,:3]*shade).astype(np.uint8)
-        # Rotate about the midpoint so both saw cuts meet the prescribed seats.
-        angle = math.degrees(math.atan2(foot[0]-top[0],foot[1]-top[1]))
-        member = Image.fromarray(px).rotate(angle,Image.Resampling.NEAREST,expand=True)
-        x = round((top[0]+foot[0]-member.width)*.5)
-        y = round((top[1]+foot[1]-member.height)*.5)
-        panel.alpha_composite(member,(x,y))
-
-    # The east leg meets the post of the actual pass header above the deck.
-    oak((157,3),(103,177),12,.79)
-    oak((115,4),(62,71),9,.87)
-    oak((31,4),(60,43),8,.83)
-    oak((60,3),(56,178),15,.87)
-    sole = timber.crop((37,21,153,37)).resize((127,7),Image.Resampling.NEAREST)
-    panel.alpha_composite(sole,(14,0))
-    shoe = timber.crop((148,183,194,217)).resize((25,16),Image.Resampling.NEAREST)
-    panel.alpha_composite(shoe,(44,162))
-    panel.save(OUT / "ridge_pier.png",optimize=True)
-
-    # One half of the native bent, with the diagonal tenoned into its post.
-    # The tie and walking surface are already rendered by platform.beam.
-    stay = timber.crop((108,36,185,147)).resize((46,67),Image.Resampling.NEAREST)
-    stay.save(OUT / "upper_stay.png",optimize=True)
-
-
-def pass_timber():
-    """Road headwall and short frame, shared across the P05/P06 vertical seam."""
-    wood = Image.open(ROOT / "production/assets/scenery/plains_trail/mill_timber_bent.png").convert("RGBA")
-    panel = Image.new("RGBA", (98, 187))
-    # Two courses of retained wood are set under the grass lip on the town side.
-    for y, source, height in [(0, (34, 22, 144, 41), 27), (27, (59, 21, 161, 41), 28)]:
-        board = wood.crop(source).resize((98, height), Image.Resampling.NEAREST)
-        panel.alpha_composite(board, (0, y))
-    # The existing sawn diagonal joins the shorter cantilever to its bearing.
-    stay = wood.crop((114, 41, 161, 91)).resize((38, 39), Image.Resampling.NEAREST)
-    panel.alpha_composite(stay, (12, 53))
-    post = wood.crop((159, 33, 185, 196)).resize((21, 139), Image.Resampling.NEAREST)
-    panel.alpha_composite(post, (47, 48))
-    strap = wood.crop((161, 27, 181, 52)).resize((18, 24), Image.Resampling.NEAREST)
-    panel.alpha_composite(strap, (49, 34))
-    panel.save(OUT / "pass_timber.png", optimize=True)
+def summit_tread():
+    """Use the same native sawn surface as the outdoor exit above the old bridge."""
+    plank = Image.open(ROOT / "assets/plains_v07/native/mill_walkway.png").convert("RGBA")
+    # P06 uses the full strip. P05 crops its eastern 80px, with the west
+    # end buried in grass. Keep the saw cuts and native grain by removing
+    # four inner rows to fit the 12px thick collision surfaces.
+    face = Image.new("RGBA", (137, 12))
+    for x, begin, width in ((0, 0, 8), (8, 32, 121), (129, plank.width - 8, 8)):
+        face.paste(plank.crop((begin, 0, begin + width, 6)), (x, 0))
+        face.paste(plank.crop((begin, 10, begin + width, 16)), (x, 6))
+    face.save(OUT / "summit_tread.png", optimize=True)
 
 
 def field_marker():
-    kit = ROOT / "art/world-art-v2/assets/pixel/v2"
-    marker = Image.open(kit / "windchime_plains_v2_bell_wheel.png").convert("RGBA")
-    marker.save(OUT / "ridge_chime.png", optimize=True)
     # One fence post with its original grass foot, set on the road above the chest.
     fence = Image.open(ROOT / "production/assets/scenery/plains_trail/orchard_fence.png").convert("RGBA")
     stake = fence.crop((15, 0, 79, 73)).resize((29, 33), Image.Resampling.NEAREST)
@@ -119,6 +74,5 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     coppice()
     field_marker()
+    summit_tread()
     lower_wood()
-    ridge_walk()
-    pass_timber()
