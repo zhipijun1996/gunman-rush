@@ -102,50 +102,39 @@ func find_forest() -> bool:
 	still("forest_return")
 	return true
 
-func test_header() -> bool:
-	var session := host.active
-	touch.move(0)
-	touch.jump(true)
-	var hit_header := false
-	for tick in 54:
-		await physics_frame
-		if host.active != session: return check(false, "a jump beside the opening must stay in P05")
-		if session.player.is_on_ceiling() and not hit_header:
-			hit_header = true
-			still("roof_stop")
-		if hit_header and session.player.is_on_floor(): break
-	touch.jump(false)
-	if not await land(137): return false
-	return check(hit_header, "the timber header physically stops a jump right of the pass")
-
 func follow_town_road() -> bool:
 	if not await walk_to(503) or not await land(626): return false
 	if not await vault(585,594) or not await vault(673,516): return false
-	if not await vault(766,420) or not await walk_to(736): return false
-	if not await vault(556,324): return false
-	await wait_ticks(10)
+	if not await vault(766,420) or not await walk_to(737): return false
+	if not await vault(647,320): return false
 	still("high_road")
-	if not await walk_to(499) or not await vault(380,221): return false
-	if not await walk_to(430) or not await vault(555,137): return false
-	if not await walk_to(610) or not await land(137): return false
-	await wait_ticks(12)
+	if not await vault(604,214): return false
+	await wait_ticks(52)
+	var canvas := host.active.room.get_global_transform_with_canvas()
+	var frame := root.get_visible_rect().grow(-18)
+	for point in [Vector2(503,124), Vector2(582,124), host.active.player.position]:
+		if not check(frame.has_point(canvas*point), "see both ends of the launch shelf from the preceding grass shoulder"): return false
 	still("pass_choice")
-	if not await test_header(): return false
-	if not await walk_to(598): return false
-	touch.move(-1)
 	touch.jump(true)
-	await wait_ticks(8)
-	if not await walk_to(540): return false
-	if not await crossing_into("P06","d005") or not await land(958): return false
-	await wait_ticks(12)
-	still("north_road")
-	if not await walk_to(540) or not await crossing_into("P05","d005") or not await land(60): return false
 	await wait_ticks(16)
+	if not await walk_to(540): return false
+	touch.jump(false)
+	if not await land(106): return false
+	await wait_ticks(47)
+	still("launch_shelf")
+	touch.jump(true)
+	if not await crossing_into("P06","d005") or not await land(958): return false
+	await wait_ticks(16)
+	still("north_road")
+	if not await walk_to(540) or not await crossing_into("P05","d005") or not await land(106): return false
+	if not check(host.active.player.position.x >= 503 and host.active.player.position.x <= 583, "fall back onto the same launch shelf"): return false
+	await wait_ticks(32)
 	still("upper_return")
-	if not await walk_to(602) or not await land(137): return false
-	if not await walk_to(469) or not await land(324): return false
-	if not await walk_to(675) or not await land(516): return false
-	if not await vault(771,420): return false
+	if not await walk_to(600) or not await land(214): return false
+	if not await walk_to(664) or not await land(320): return false
+	if not await walk_to(772) or not await land(420): return false
+	await wait_ticks(10)
+	still("fork_return")
 	if not await cross_horizontally("P04","d004",1) or not await land(255): return false
 	await wait_ticks(14)
 	mark("old_road_return")

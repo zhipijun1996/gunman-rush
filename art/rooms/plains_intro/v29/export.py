@@ -46,7 +46,7 @@ if args.room in side_rooms:
                     ("box_empty", "P05"), ("briar_hit", "P05"), ("briar_retry", "P05"),
                     ("forest_patrol", "P05"), ("patrol_cleared", "P05"), ("root_route", "F01"),
                     ("root_attempt", "F01"), ("forest_return", "P05"), ("pass_choice", "P05"),
-                    ("roof_stop", "P05"), ("north_road", "P06"), ("upper_return", "P05"),
+                    ("launch_shelf", "P05"), ("north_road", "P06"), ("upper_return", "P05"), ("fork_return", "P05"),
                     ("old_road_return", "P04"))
     if args.briar:
         expected = (("thorn_hit", "P19"), ("near_retry", "P19"), ("lower_berth", "P20"), ("return_sill", "P19"))
