@@ -256,17 +256,17 @@ func wind_exit(x: float, surface: float, photograph := false) -> bool:
 
 func p03() -> void:
 	mark("ravine")
-	if not await switchback(148,239,1272): return
-	if not await walk_to(215) or not await land(1254): return
+	if not await switchback(148,239,957): return
+	if not await walk_to(215) or not await land(939): return
 	if not await open_cash_box("scatter22_P03",5): return
 	still("loading_bank")
 	await wait_ticks(4)
 	var haul: WorldMovingPlatform = host.active.room.element_runtime.nodes.field_haul
 	if not check(haul.dock_progress==1 and not haul.carries_player(),"start with the hoist across the gorge"): return
-	if not await walk_to(305) or not await land(1254): return
+	if not await walk_to(305) or not await land(939): return
 	await interact()
 	if not await wait_for_hoist(haul,0): return
-	if not await walk_to(407) or not await land(1254): return
+	if not await walk_to(407) or not await land(939): return
 	if not check(haul.carries_player(),"both feet aboard the waiting hay cart"): return
 	await interact()
 	for i in 210:
@@ -274,33 +274,33 @@ func p03() -> void:
 		if haul.dock_progress>0.43: break
 	if not check(haul.dock_progress>0.43 and haul.dock_progress<0.8 and haul.carries_player(),"riding the moving hoist"): return
 	still("hoist")
-	if not await wait_for_hoist(haul,1) or not await land(926): return
-	if not await walk_to(241) or not await land(926): return
+	if not await wait_for_hoist(haul,1) or not await land(611): return
+	if not await walk_to(241) or not await land(611): return
 	var guard: EnemyActor = host.active.room.enemies.ridge_watch_sentry
 	touch.fire(host.active.player.position.direction_to(guard.motor.position+Vector2(0,4)))
 	await wait_ticks(31)
 	if not check(guard.health.terminal,"cleared the guard on the unloading quay"): return
-	if not await walk_to(267) or not await land(926): return
+	if not await walk_to(267) or not await land(611): return
 	await wait_ticks(36)
 	still("unloading_quay")
 	await wait_ticks(3)
-	if not await switchback(281,213,820): return
+	if not await switchback(281,213,505): return
 	if not await walk_to(235): return
 	touch.move(1)
 	touch.jump(true)
 	await wait_ticks(10)
 	touch.fire(Vector2(-1,.12))
 	if not await walk_to(433): return
-	if not await wind_exit(326,504,true): return
+	if not await wind_exit(326,390,true): return
 	still("windbreak")
 	await wait_ticks(21)
 	if not await walk_to(347): return
 	touch.move(1)
 	touch.jump(true)
 	if not await walk_to(426): return
-	if not await wind_exit(330,283): return
-	if not await switchback(258,191,168): return
-	if not await walk_to(52) or not await land(150): return
+	if not await wind_exit(330,270): return
+	if not await switchback(258,191,183): return
+	if not await walk_to(52) or not await land(165): return
 	if not check(not host.active.controller.traversal.wall_enabled,"first-visit hoist and wind route without W"): return
 	await wait_ticks(40)
 	still("west_road")

@@ -398,14 +398,14 @@ func wind_to_shelf(x: int, floor_y: int) -> bool:
 
 func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	mark("p03_start")
-	if not require(await ground(1350),"P02 feeds the lower western field road"): return false
+	if not require(await ground(1035),"P02 feeds the lower western field road"): return false
 	var view_depth:=field.active.get_node("PassageScenery") as WorldBackdrop
 	if not require(view_depth.midground!=null and view_depth.midground.texture!=null,"the valley mounts its own middle-distance ridge"):return false
 	var lower_eye:=field.follow_camera.get_screen_center_position().y
 	var lower_ridge:=view_depth.midground.position.y
 	var grub: EnemyActor=field.active.room.enemies.ravine_floor_grub
 	var before_shots:=fired
-	if not await switch_jump(148,239,1272): return false
+	if not await switch_jump(148,239,957): return false
 	var before:int=field.active.services.ledger().gold
 	await interact()
 	for frame in 180:
@@ -417,25 +417,25 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	mark("p03_bottom")
 	var haul: WorldMovingPlatform=field.active.room.element_runtime.nodes.field_haul
 	if not require(haul.dock_progress==1.0 and not haul.carries_player(),"the loading platform starts across the cut"): return false
-	if not require(await go(305) and await ground(1254),"stand at the lower winch"): return false
+	if not require(await go(305) and await ground(939),"stand at the lower winch"): return false
 	await interact()
 	if not require(await wait_for_haul(haul,0) and haul.target_dock==0,"the shore winch recalls the empty hay carrier"): return false
 	mark("p03_retry")
-	if not require(await go(407) and await ground(1254) and haul.carries_player(),"walk aboard the stopped deck with both feet supported"): return false
+	if not require(await go(407) and await ground(939) and haul.carries_player(),"walk aboard the stopped deck with both feet supported"): return false
 	await interact()
-	if not require(await wait_for_haul(haul,1) and haul.carries_player() and await ground(926),"the rider operates the hoist and stays aboard during the diagonal ascent"): return false
+	if not require(await wait_for_haul(haul,1) and haul.carries_player() and await ground(611),"the rider operates the hoist and stays aboard during the diagonal ascent"): return false
 	mark("p03_turn")
 	var sentry: EnemyActor=field.active.room.enemies.ridge_watch_sentry
 	var hp_before_quay:=field.active.controller.actor_resources.health.current
 	mark("p03_sentry")
 	if not evade_sentry:
-		if not require(await go(301) and await ground(926),"take the far edge of the berth before the guard completes its aim"): return false
+		if not require(await go(301) and await ground(611),"take the far edge of the berth before the guard completes its aim"): return false
 		var direction:=field.active.player.position.direction_to(sentry.motor.position+Vector2(0,4))
 		action(&"shoot_release",direction)
 		await tick(31)
 		if not require(sentry.health.terminal and not grub.health.terminal and fired==before_shots+1 and field.active.controller.actor_resources.health.current==hp_before_quay,"one aimed shot clears the quay independently and the deck catches the gun recoil"): return false
 		mark("p03_sentry_clear")
-		if not require(await go(267) and await ground(926),"stand on the upper quay beside the gallery"): return false
+		if not require(await go(267) and await ground(611),"stand on the upper quay beside the gallery"): return false
 		mark("p03_look")
 		await tick(36)
 		var view:=root.get_visible_rect()
@@ -443,13 +443,13 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 		var shape:=field.active.player.get_node("CollisionShape2D") as CollisionShape2D
 		if not require(relic.is_visible_in_tree() and view.encloses(relic.get_global_transform_with_canvas()*relic.get_rect()) and view.encloses(shape.get_global_transform_with_canvas()*shape.shape.get_rect()),"see the actual TG02 glint while both feet stay on the west side of the ridge"): return false
 		mark("p03_look_end")
-	if not await switch_jump(281,207,820): return false
+	if not await switch_jump(281,207,505): return false
 	if evade_sentry:
 		if not require(not sentry.health.terminal and fired==before_shots and field.active.controller.actor_resources.health.current==hp_before_quay,"the gallery allows the player to leave the guard alive without taking a hit"): return false
 	else:
 		# A missed horizontal crossing lands on the quay. No second recall is needed.
-		if not await switch_drop(272,944): return false
-		if not await switch_jump(281,213,820): return false
+		if not await switch_drop(272,629): return false
+		if not await switch_jump(281,213,505): return false
 	mark("p03_wind_launch")
 	if not require(await go(235),"line up along the gallery grass edge"): return false
 	input_axis(1)
@@ -458,19 +458,20 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	action(&"shoot_release",Vector2(-1,.12).normalized())
 	if not require(await go(433),"enter the visible wind lane over the eastern lip"): return false
 	if not evade_sentry:
-		if not await wind_to_shelf(304,504): return false
+		if not await wind_to_shelf(304,390): return false
 		mark("p03_wind_rest")
 		await tick(24)
 		if not require(await go(318),"start from the windbreak overlooking the loading quay"): return false
 		input_axis(1)
 		action(&"jump")
 		if not require(await go(426),"rejoin the wind from the middle resting place"): return false
-	if not await wind_to_shelf(305,283): return false
+	if not await wind_to_shelf(305,270): return false
 	mark("p03_upper_walk")
-	if not await switch_jump(258,191,168): return false
+	if not await switch_jump(258,191,183): return false
 	var climb:=lower_eye-field.follow_camera.get_screen_center_position().y
 	var ridge_shift:=lower_ridge-view_depth.midground.position.y
-	if not require(climb>900 and ridge_shift>climb*.25 and ridge_shift<climb*.7,"the freight valley passes below the upper panorama at an independent depth"):return false
+	var gate_rise:=float(field.active_doc.exits.d002.point[1])-float(field.active_doc.exits.d003.point[1])
+	if not require(climb>gate_rise*.75 and ridge_shift>climb*.25 and ridge_shift<climb*.7,"the freight valley passes below the upper panorama at an independent depth"):return false
 	mark("p03_road")
 	if not require(wall_kicks==0 and not field.active.controller.traversal.wall_enabled,"the first journey uses the gun, cart and wind with no wall ability"): return false
 	if not require(await cross("P04",-1),"the west high road opens into P04"): return false
@@ -490,19 +491,19 @@ func p03_east_return() -> bool:
 	input_axis(0)
 	if not require(field.active.player.position.x<496 and not field.active.state.value.gear_ids.carried.has("TG02"),"solid limestone stops an upper-road recoil from entering the eastern hollow"): return false
 	# Walk off a shelf on the quiet side of the wind and return via the hoist.
-	if not await switch_drop(366,706): return false
-	if not await switch_drop(278,944): return false
+	if not await switch_drop(366,478): return false
+	if not await switch_drop(278,629): return false
 	var haul: WorldMovingPlatform=field.active.room.element_runtime.nodes.field_haul
 	if not require(await go(355) and haul.carries_player(),"return to the upper landing"): return false
 	await interact()
 	if not require(await wait_for_haul(haul,0) and haul.carries_player(),"lower the occupied carrier for the trip beneath the ridge"): return false
-	if not await switch_drop(555,1424): return false
+	if not await switch_drop(555,1109): return false
 	var grub: EnemyActor=field.active.room.enemies.ravine_floor_grub
 	var direction:=field.active.player.position.direction_to(grub.motor.position+Vector2(0,4))
 	action(&"shoot_release",direction)
 	await tick(31)
 	if not require(grub.health.terminal and field.active.controller.actor_resources.health.current==return_hp,"land beyond the wheel-rut patrol and clear the real return lane with an aimed shot"): return false
-	if not require(await go(630) and await ground(1406),"traverse beneath the backbone to the actual eastern wall foot"): return false
+	if not require(await go(630) and await ground(1091),"traverse beneath the backbone to the actual eastern wall foot"): return false
 	var kicks_before:=wall_kicks
 	var apex:=field.active.player.position.y
 	input_axis(1)
@@ -514,10 +515,10 @@ func p03_east_return() -> bool:
 		apex=minf(apex,field.active.player.position.y)
 	input_axis(0)
 	action(&"jump_release")
-	if not require(apex>888 and wall_kicks==kicks_before and await ground(1406),"a pre-W gun recoil cannot reach the east ledge from its real approach"): return false
+	if not require(apex>573 and wall_kicks==kicks_before and await ground(1091),"a pre-W gun recoil cannot reach the east ledge from its real approach"): return false
 	if not carried_wall_progress(): return false
 	mark("p03_w_start")
-	if not await kick_to_gallery(680,870): return false
+	if not await kick_to_gallery(680,555): return false
 	var gear:=FixedWorldProvider.point(field.active_doc.sites.wr_TG02.at)
 	if not require(await go(gear.x) and await ground(gear.y) and not field.active.state.value.gear_ids.carried.has("TG02"),"stand at the gear without receiving it automatically"): return false
 	await interact()
@@ -529,11 +530,11 @@ func p03_east_return() -> bool:
 	mark("p03_w_end")
 	if not require(await cross("P13",1) and await cross("P03",-1),"walk through both sides of d017 without a door-level condition"): return false
 	if not require(field.active.state.value.gear_ids.carried.count("TG02")==1,"the true gear survives the eastern round trip"): return false
-	if not await switch_drop(605,1424): return false
+	if not await switch_drop(605,1109): return false
 	if not await go(379): return false
-	if not await switch_jump(379,350,1352): return false
-	if not await switch_jump(352,288,1272): return false
-	return await switch_drop(141,1368) and require(field.active.controller.actor_resources.health.current==return_hp and not field.crossing,"return to the lower entrance alive and in control with the eastern approach secured")
+	if not await switch_jump(379,350,1037): return false
+	if not await switch_jump(352,288,957): return false
+	return await switch_drop(141,1053) and require(field.active.controller.actor_resources.health.current==return_hp and not field.crossing,"return to the lower entrance alive and in control with the eastern approach secured")
 
 func run() -> void:
 	field=SCENE.instantiate()
