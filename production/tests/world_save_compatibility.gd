@@ -398,6 +398,18 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			"old "+old.room+" arrival remains supported at its own gate")
 		check(FileAccess.get_file_as_bytes(slot.path)==bytes and first.state.value.receipts==old.receipts,
 			"read-only resume keeps the original envelope and every committed receipt")
+		if old.visited_states.has("P06"):
+			var receiving_road:=WorldRoomDocument.read(catalog.room_document("P06").path)
+			check(first.state.value.visited_states.P06.content_version==WorldRoomDocument.save_identity(receiving_road,catalog.bundle_sha256),
+				"the saved return through d005 can revisit the new P06 bank")
+			var confirmed: Dictionary=first.state.value.visited_states.P06
+			var unverified:=confirmed.duplicate(true)
+			unverified.erase("content_version")
+			first.state.value.visited_states.P06=unverified
+			host.enter_room("P06","d005")
+			check(host.active==first and host.last_error=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==bytes,
+				"an unsigned P06 snapshot cannot select a landing or rewrite the source checkpoint")
+			first.state.value.visited_states.P06=confirmed
 		if old.room!="P05":
 			var doc:=WorldRoomDocument.read(catalog.room_document("P05").path)
 			check(first.state.value.visited_states.P05.content_version==WorldRoomDocument.save_identity(doc,catalog.bundle_sha256),
@@ -405,7 +417,20 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			if old.visited_states.has("F01"):
 				var forest:=WorldRoomDocument.read(catalog.room_document("F01").path)
 				check(first.state.value.visited_states.F01.content_version==WorldRoomDocument.save_identity(forest,catalog.bundle_sha256),"the forest forecourt cached on the same journey remains revisitable")
-			host.enter_room("P05",old.entry)
+			var gate: Dictionary = host.active_doc.exits[old.entry]
+			var shaft_x := FixedWorldProvider.point(gate.point).x
+			var toward := signf(shaft_x-first.player.position.x)
+			var body := first.player.get_node("CollisionShape2D") as CollisionShape2D
+			var drop_x := shaft_x+toward*(body.shape as RectangleShape2D).size.x*0.5
+			first.controller.router.set_move_axis(toward)
+			for tick in 200:
+				await physics_frame
+				if host.active!=first and not host.crossing: break
+				if host.active==first and (drop_x-first.player.position.x)*toward<=0:
+					first.controller.router.set_move_axis(0)
+			host.active.controller.router.set_move_axis(0)
+			check(host.active!=first and host.active.room.room_id=="P05" and host.active.state.value.entry==old.entry
+				and host.last_error.is_empty(),"walk from the restored P06 apron back through its physical d005 mouth")
 			for tick in 8: await physics_frame
 		var room:=host.active
 		var chest:=room.room.physical_action("scatter22_P05") as WorldCoinChest
@@ -423,7 +448,7 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			check(identities_ok,"all pending units keep their own ID, amount and source and return to the relocated chest")
 			var new_patrol: EnemyActor=room.room.enemies.get("ditch_patrol")
 			check(new_patrol!=null and not new_patrol.health.terminal,"the formerly empty ditch receives its new live patrol")
-			if old.room=="P05":
+			if old.entry=="d004":
 				var strip:=FixedWorldProvider.rect(host.active_doc.entities.marker_briar.properties.bounds)
 				var hp:=room.controller.actor_resources.health.current
 				for anchor: Dictionary in room.room.retry_anchors:
@@ -451,6 +476,9 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			check(room.checkpoint(),"persist the resumed fork")
 			var back := "F01" if old.room=="P06" else "P04"
 			var edge := "d222" if back=="F01" else "d004"
+			if old.room=="P05" and old.entry=="d005":
+				back="P06"
+				edge="d005"
 			host.enter_room(back,edge)
 			for tick in 8: await physics_frame
 			check(host.active.room.room_id==back and host.active.player.is_on_floor(),"revisit "+back+" on its supported entry")
@@ -491,7 +519,7 @@ func run() -> void:
 	released_road_slots()
 	await published_plains_chests(saved.payload)
 	await published_forest_approach()
-	for name: String in ["v38_p05_open.json","v38_p06_revisit.json"]:
+	for name: String in ["v38_p05_open.json","v38_p06_revisit.json","v38_p05_upper_apron.json"]:
 		await fork_chest_from_previous_layout(name)
 	await legacy_import(saved.payload,"P05","d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9",34)
 	for source: String in ["res://tests/fixtures/v37_p19_outlet.json","res://tests/fixtures/v37_p19_both_patrols.json"]:

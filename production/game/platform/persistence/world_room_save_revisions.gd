@@ -43,9 +43,17 @@ const REVISIONS := {
 		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
 		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
 		"prior_local":["1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea"],
-		"to":"72ffeff1b5e55a8573d53a67fc29d9a19ad18f86f286977348b52fcb6ba29407",
+		"to":"b7289d79d535655ef11bc5d727b5b891e8ed3afb03da9d2ee81a1b1d31e0330b",
 		"arrival":"d004",
 		"untagged_visits":true,
+		"enemies":{}
+	},
+	"P06":{
+		"from":[],
+		"prior_local":["b1732874a2cbfd394c0a553331f767dd503bca348bf84b51f33cd7675f31e496"],
+		"to":"902720ccd23e336b7dba2159b470ab4e57aeb08cc6cad88776bb8310d0786a2b",
+		"arrival":"d005",
+		"untagged_visits":false,
 		"enemies":{}
 	},
 	"P16":{
@@ -86,7 +94,7 @@ static func accepts_visit(room_id: String, visit: Dictionary, current: String) -
 		return visit.content_version == current
 	if not REVISIONS.has(room_id): return true
 	var change: Dictionary = REVISIONS[room_id]
-	return visit.is_empty() or not change.get("untagged_visits", false) or current in change.from
+	return visit.is_empty() or current in change.from
 
 static func restore(saved: Dictionary, document: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted", false) or saved.get("payload", {}).is_empty(): return saved
