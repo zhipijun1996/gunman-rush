@@ -27,6 +27,7 @@ static func configure(definition: Dictionary,members: Array,options: Dictionary)
 			for dict: Dictionary in [config.upper_offsets,config.stroke,config.platform_sizes]:
 				if dict.size()!=2 or not dict.has("A") or not dict.has("B"): return "counterweight:requires_A_and_B"
 			roles.drive.offset = config.driver_offset
+			roles.drive.properties.rigging_style = config.rigging_style
 			roles.drive.properties.merge({"rest_progress":config.rest_progress,"loaded_rate":config.loaded_rate,"return_rate":config.return_rate,"stroke":[config.stroke.A,config.stroke.B]}, true)
 			for key: String in ["A","B"]:
 				if not WorldRoomValidation.number(config.stroke[key]) or config.stroke[key]<=0: return "stroke:positive_required"

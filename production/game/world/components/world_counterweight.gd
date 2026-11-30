@@ -2,6 +2,7 @@ class_name WorldCounterweight
 extends CarrierDrive
 
 @export var carrier_ids: Array[String] = []
+@export_enum("standard","stepped_drum") var rigging_style := "standard"
 @export var rest_progress := .5
 @export var loaded_rate := .35
 @export var return_rate := .15
@@ -12,6 +13,7 @@ var blocked := false
 
 func element_bind(context: Dictionary) -> void:
 	super(context)
+	if rigging_style == "stepped_drum": texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	progress = rest_progress
 	if carrier_ids.size() != 2: return
 	carriers.assign([context.runtime.nodes[carrier_ids[0]],context.runtime.nodes[carrier_ids[1]]])
@@ -44,4 +46,10 @@ func element_restore(data: Dictionary) -> void:
 	if upper.size() == 2: apply_targets(targets_at(progress),true)
 
 func _draw() -> void:
+	if rigging_style == "stepped_drum":
+		if upper.size() == 2:
+			# AnimatableBody2D publishes its accepted transform on the physics tick.
+			var phase := clampf((carriers[0].position.y - upper[0].y) / stroke.x, 0.0, 1.0)
+			preload("res://game/presentation/world/stepped_drum_rig.gd").rig(self,carriers,phase,stroke)
+		return
 	preload("res://game/presentation/world/carrier_hardware.gd").counterweight(self,carriers,upper,progress,stroke)

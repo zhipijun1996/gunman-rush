@@ -145,7 +145,7 @@ func test_water_and_load() -> void:
 
 func test_groups_and_rail() -> void:
 	var doc := document()
-	place(doc,"assembly.counterweight_pair","pair",Vector2(280,242),{},{"upper_offsets":{"A":[-96,-80],"B":[96,-80]},"stroke":{"A":130,"B":180}})
+	place(doc,"assembly.counterweight_pair","pair",Vector2(280,242),{},{"upper_offsets":{"A":[-96,-80],"B":[96,-80]},"stroke":{"A":130,"B":180},"rigging_style":"stepped_drum"})
 	place(doc,"assembly.windchime_windmill","hub",Vector2(680,160),{},{"radius":64,"angle_offsets_deg":[0,120,270],"initial_angle_deg":90,"direction":"counterclockwise","platform_size":[50,12]})
 	place(doc,"platform.shot_rail","rail",Vector2(440,245),{"stations":[[0,0],[120,0],[120,-80]],"move_speed":140})
 	var session := open_room(doc)
@@ -156,6 +156,8 @@ func test_groups_and_rail() -> void:
 	var b: WorldMovingPlatform = nodes["pair/B"]
 	var orbit: WorldOrbitDrive = nodes["hub/drive"]
 	var first: WorldMovingPlatform = nodes["hub/carrier_0"]
+	var radii := preload("res://game/presentation/world/stepped_drum_rig.gd").winding_radii(drive.stroke)
+	check(drive.rigging_style=="stepped_drum" and is_equal_approx(drive.stroke.x/radii.x,drive.stroke.y/radii.y),"both rope lengths correspond to one common shaft angle")
 	check(orbit.carriers.size()==3 and first.position.distance_to(orbit.position+Vector2(0,64))<.1,"windmill layout and initial angle")
 	orbit.element_restore(orbit.element_propose("set_active",true))
 	await ticks(15)
@@ -191,6 +193,7 @@ func test_two_supports() -> void:
 	var session := open_room(doc)
 	if session==null: return
 	var pair: WorldCounterweight = session.room.element_runtime.nodes["bridge/drive"]
+	check(pair.rigging_style=="standard","existing counterweight pairs retain the regional chain rig")
 	session.player.reset_at(Vector2(370,202))
 	await ticks(24)
 	check(pair.carriers[0].carries_player() and pair.carriers[1].carries_player() and is_equal_approx(pair.progress,.5),"player spanning two adjacent decks holds shared progress")

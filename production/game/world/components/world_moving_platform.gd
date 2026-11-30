@@ -52,6 +52,9 @@ func _ready() -> void:
 	reset_motion()
 
 func _draw() -> void:
+	if driver is WorldCounterweight and driver.rigging_style == "stepped_drum":
+		preload("res://game/presentation/world/stepped_drum_rig.gd").pan(self,platform_size)
+		return
 	if motion_mode == "manual_cart": HARDWARE.bogie(self,platform_size,cart_distance)
 	if motion_mode == "follow_water":
 		HARDWARE.pontoons(self,platform_size)
@@ -220,6 +223,9 @@ func restore_motion(clock: float, running: bool) -> void:
 func element_bind(context: Dictionary) -> void:
 	super(context)
 	driver = context.runtime.nodes.get(drive_id)
+	if driver is WorldCounterweight and driver.rigging_style == "stepped_drum":
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		queue_redraw()
 	water = context.runtime.nodes.get(water_source_id)
 	if motion_mode == "follow_water" and water != null: jump_to(initial_position())
 	controller.motor.repositioned.connect(end_driving)
