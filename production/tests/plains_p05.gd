@@ -117,19 +117,11 @@ func safe_retry() -> bool:
 		if not host.crossing: break
 	return not host.crossing and host.last_error.is_empty() and host.active==room and health.current==starting_hp-1 and room.player.is_on_floor() and room.player.position.distance_to(Vector2(772,669))<3
 
-func shut_pass_sides() -> bool:
-	var player:=host.active.player
-	var q:=PhysicsRayQueryParameters2D.new()
-	q.collision_mask=1
-	q.exclude=[player.get_rid()]
-	var space:=player.get_world_2d().direct_space_state
-	for n in range(426,660,8):
-		q.from=Vector2(n,70)
-		q.hit_from_inside=true
-		q.to=Vector2(n,-7)
-		var blocked:=not space.intersect_ray(q).is_empty()
-		if blocked!=(n<492 or n>588): return false
-	return true
+func ordinary_jump_stays(y: float) -> bool:
+	touch.jump(true)
+	await ticks(54)
+	touch.jump(false)
+	return host.active.room.room_id=="P05" and not host.crossing and host.last_error.is_empty() and await stand(y)
 
 func start_host() -> void:
 	var store:=PlayableWorldSave.new()
@@ -239,25 +231,22 @@ func route() -> void:
 	if not verify(host.active.services.ledger().gold==gold+6 and host.active.services.ledger().get("drops",{}).is_empty(),"opening again cannot issue a second batch"): return
 	if not verify(await jump(740,609) and await jump(669,516),"leave the cul-de-sac and return to the fork"): return
 	if not verify(await jump(771,420) and await walk(737),"ordinary jump back onto the high road"): return
-	if not verify(await jump(556,324) and await jump(383,221),"follow successive grass benches to the wind chime"): return
-	if not verify(await walk(432) and await jump(558,137),"turn east from the chime onto the upper road"):return
-	if not verify(shut_pass_sides(),"solid jambs physically block the rest of the official north seam"): return
-	if not verify(await walk(611),"reach the east shoulder beneath the upper pass"): return
+	if not verify(await jump(648,320),"jump west from the fork to the first grass shoulder"): return
+	if not verify(await jump(600,214),"continue west to the chime on the second shoulder"): return
+	if not verify(await ordinary_jump_stays(214),"a normal jump from the lower shoulder returns to the hill"): return
+	if not verify(await jump(540,106),"continue uphill onto the final timber tread"): return
+	if not verify(await visible_before_moving([host.active.player.position,Vector2(540,48)]),"the approach to the north is open sky above the tread"): return
 	touch.jump(true)
-	await ticks(48)
-	touch.jump(false)
-	if not verify(host.active.room.room_id=="P05" and await stand(137),"a vertical jump beside the throat hits real timber and lands back on the approach"): return
+	if not verify(await cross("P06","d005") and await stand(958),"jump straight up from the final tread and land on the P06 bank"): return
+	if not verify(await walk(525) and await cross("P05","d005") and await stand(106),"walk west off the P06 bank and drop onto the same outdoor tread"): return
+	if not verify(await walk(488) and await stand(106),"reach the western part of the summit"): return
 	touch.move(-1)
 	touch.jump(true)
-	if not verify(await cross("P06","d005") and await stand(958),"turn through the top opening and land on the P06 road"):return
-	if not verify(await walk(548) and await cross("P05","d005") and await stand(60),"drop back into the same P05 upper pass"):return
-	if not verify(await walk(479) and await stand(60),"stand at the rock side of the upper landing"): return
-	touch.jump(true)
-	await ticks(48)
-	touch.jump(false)
-	if not verify(host.active.room.room_id=="P05" and await stand(60),"the western rock lip blocks the jump beside the real opening"): return
-	if not verify(await walk(602) and await stand(137) and await walk(469) and await stand(324),"descend from town back into the fork"):return
-	if not verify(await walk(675) and await stand(516) and await jump(771,420) and await side("P04","d004",1),"walk back east to P04 through the registered seam"):return
+	if not verify(await cross("P06","d005") and await stand(958) and host.last_error.is_empty(),"a westward jumping entry lands on the P06 bank without a second transfer or rollback"): return
+	if not verify(await walk(525) and await cross("P05","d005") and await stand(106),"return to the summit after the off-centre entry"): return
+	if not verify(await walk(74) and await stand(564) and await side("F01","d222",-1) and await stand(746),"descend the western back of the summit into the forest mouth"): return
+	if not verify(await side("P05","d222",1) and await stand(626),"return on the low forest path after the western descent"): return
+	if not verify(await walk(514) and await jump(578,594) and await jump(675,516) and await jump(771,420) and await side("P04","d004",1),"climb back above the low road and walk east to P04"): return
 	verify(host.active.controller.actor_resources.health.current==hp and host.active.services.ledger().gold==gold+6,"all three doors and the optional visit preserve health and a single payout")
 
 	if not verify(await reload_cache(gold+6),"reopen the disk slot at P04 and visit the empty open chest with the original six coins"): return
