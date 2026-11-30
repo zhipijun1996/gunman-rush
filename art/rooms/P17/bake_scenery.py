@@ -97,34 +97,6 @@ def belongings():
         d.polygon([(ax-3,ay+2),(ax-2,ay-1),(ax+2,ay-2),(ax+4,ay+1)],fill="#534d3d")
     canvas.save(OUT/"knotted_cloth.png",optimize=True)
 
-    pot=Image.new("RGBA",(39,29))
-    d=ImageDraw.Draw(pot)
-    d.ellipse((1,23,38,28),fill=(40,33,33,140))
-    outline=[(9,5),(7,2),(8,0),(20,0),(23,1),(22,5),(25,7),(28,12),(27,18),(23,24),(15,26),(7,24),(3,20),(2,14),(4,9)]
-    d.polygon(outline,fill="#3d3131")
-    d.polygon([(9,6),(20,4),(25,9),(26,15),(22,21),(18,24),(9,23),(5,19),(4,14)],fill="#85553b")
-    # Fired clay curves from a broken, pale shoulder into the unglazed foot.
-    # Hand-placed chips sit over the quantized curved wheel marks.
-    old_pixels = pot.load()
-    for y in range(5,25):
-        for x in range(3,27):
-            if old_pixels[x,y][:3] != (133,85,59):
-                continue
-            light = 20*np.exp(-((x-9)/7)**2-((y-10)/11)**2) - .9*max(x-13,0) - .8*max(y-15,0)
-            grain = ((x*37+y*19+x*y*7)%13-6)*.65 + (2 if y in (9,13,19,21) else 0)
-            v=round((light+grain)/3)*3
-            old_pixels[x,y]=(int(133+v),int(85+v*.86),int(59+v*.61),255)
-    d.line([(6,11),(9,9),(14,8)],fill="#c08e65")
-    d.point((9,12),fill="#d4a479")
-    d.line([(5,14),(13,16),(21,15),(26,12)],fill="#be936c",width=2)
-    d.line([(5,17),(15,19),(25,16)],fill="#4e403d")
-    d.line([(17,3),(15,6),(17,9),(14,11),(16,17),(12,21)],fill="#453835")
-    d.ellipse((7,0,23,5),fill="#b08b6c")
-    d.ellipse((9,1,21,3),fill="#383330")
-    d.polygon([(27,25),(30,20),(35,23),(33,26)],fill="#b27851")
-    d.line([(28,24),(30,21),(34,23)],fill="#c69970")
-    pot.save(OUT/"shattered_jar.png",optimize=True)
-
     mud=Image.new("RGBA",(66,5))
     d=ImageDraw.Draw(mud)
     for x,y in [(2,1),(14,0),(31,1),(49,1),(63,0)]:

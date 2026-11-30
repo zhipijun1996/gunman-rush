@@ -70,30 +70,35 @@ func investigate() -> void:
 	if not check(host.active.state.has("discover_p02_low_slope"),"reaching the grassy P02 lip discovers the way"): return
 	if not await move_to(240) or not await arrive("P16"): return
 	var room:=host.active
-	var purse:=FixedWorldProvider.point(host.active_doc.sites[MONEY].at)
+	var chest:=room.room.physical_action(MONEY)
+	var box_position:=chest.position
 	var shard:=FixedWorldProvider.point(host.active_doc.sites[SHARD].at)
 	var ledger_gold:int=room.services.ledger().gold
 	var pieces:=int(room.state.value.inventory.get("health_shard",0))
 	var life:=room.controller.actor_resources.health.current
 	var dressing:=room.room_dressing
-	if not check(room.room.enemies.is_empty() and dressing.objects[SHARD].visible and dressing.objects[MONEY].visible,"a quiet dry bank contains two distinct unclaimed objects"): return
+	if not check(room.room.enemies.is_empty() and dressing.objects[SHARD].visible and not chest.opened(),"a quiet dry bank contains two distinct unclaimed objects"): return
 	await use()
 	if not check(not room.state.value.receipts.has(SHARD) and not room.state.value.receipts.has("income:"+MONEY),"interact at the mouth cannot claim either item"): return
 	if not await move_to(shard.x) or not await stand(shard.y): return
 	if not check(room.services.ledger().gold==ledger_gold and int(room.state.value.inventory.get("health_shard",0))==pieces,"walking over both objects auto-collects neither"): return
 	await use()
 	await use()
-	if not check(int(room.state.value.inventory.health_shard)==pieces+1 and not dressing.objects[SHARD].visible and dressing.objects[MONEY].visible,"two taps claim the life fragment once and leave the purse"): return
+	if not check(int(room.state.value.inventory.health_shard)==pieces+1 and not dressing.objects[SHARD].visible and not chest.opened(),"two taps claim the life fragment once and leave the chest"): return
 	if not await leave_bank(): return
-	if not check(host.active.state.has("discover_p02_low_slope") and host.active.services.ledger().gold==ledger_gold,"the fragment and exploration can be carried back without the purse"): return
+	if not check(host.active.state.has("discover_p02_low_slope") and host.active.services.ledger().gold==ledger_gold,"the fragment and exploration can be carried back without the chest"): return
 	if not await move_to(240) or not await arrive("P16"): return
 	room=host.active
 	dressing=room.room_dressing
-	if not check(not dressing.objects[SHARD].visible and dressing.objects[MONEY].visible,"reentering restores each object's individual receipt"): return
-	if not await move_to(purse.x) or not await stand(purse.y): return
+	chest=room.room.physical_action(MONEY)
+	if not check(not dressing.objects[SHARD].visible and not chest.opened(),"reentering restores each object's individual receipt"): return
+	if not await move_to(box_position.x) or not await stand(box_position.y): return
 	await use()
+	if not check(chest.opened() and not room.services.ledger().drops.is_empty(),"the lid opens and coins enter the room before they reach the wallet"): return
+	await ticks(58)
+	if not await move_to(box_position.x+64) or not await move_to(box_position.x-64) or not await move_to(box_position.x): return
 	await use()
-	if not check(room.services.ledger().gold==ledger_gold+40 and int(room.state.value.inventory.health_shard)==pieces+1 and room.state.value.receipts.has("income:"+MONEY),"purse can be claimed independently once for exactly forty coins"): return
+	if not check(room.services.ledger().gold==ledger_gold+40 and int(room.state.value.inventory.health_shard)==pieces+1 and room.state.value.receipts.has("income:"+MONEY),"the opened chest pays exactly forty collected coins across both visits"): return
 	if not await leave_bank(): return
 	check(host.active.controller.actor_resources.health.current==life and host.active.state.has("discover_p02_low_slope"),"return to the P02 ledge unharmed")
 

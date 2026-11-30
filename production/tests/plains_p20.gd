@@ -107,7 +107,9 @@ func visit() -> void:
 	if not await step_to(target.x) or not await ground(target.y): return
 	if not check(not room.state.value.receipts.has(REWARD),"standing under the broken bellows does not collect the gear"): return
 	await use()
+	if not check(room.acquisition.active,"touch interaction starts the shared gear ceremony"): return
 	await use()
+	await room.acquisition.finished
 	if not check(room.state.value.gear_ids.carried==["TG03"] and room.state.value.receipts.has(REWARD) and not room.room_dressing.objects[REWARD].visible,"repeated interaction grants one TG03 and hides its collectible"): return
 	if not await step_to(325) or not await climb(396,269): return
 	if not await step_to(415) or not await climb(502,162): return
