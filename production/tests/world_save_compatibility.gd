@@ -327,19 +327,28 @@ func released_road_slots() -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
-## Captured on the published v37 runtime after P01's sidearm, TG01 and d004.
+## Real published native profiles. The last v38 fork includes a live patrol and three loose coins.
 ## Open the ordinary title and continue button, then checkpoint and open again.
-func published_forest_approach() -> void:
-	var fixture := "res://tests/fixtures/v37_forest_approach.json"
+func published_forest_approach(fixture: String, release: int) -> void:
 	var original := FileAccess.get_file_as_bytes(fixture)
 	var before: Dictionary = JSON.parse_string(original.get_string_from_utf8()).payload
 	var folder := "user://published_forest_%d"%OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
-	var older := folder.path_join("playable_world_v37.json")
+	var older := folder.path_join("playable_world_v%d.json"%release)
 	for suffix: String in ["",".backup"]:
-		check(DirAccess.copy_absolute(fixture,older+suffix)==OK,"install the published v37 forest arrival")
+		check(DirAccess.copy_absolute(fixture,older+suffix)==OK,"install the published forest arrival")
 	var slot := PlayableWorldSave.new()
 	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	if release==38:
+		var imported:=slot.load_profile()
+		var expected:=before.duplicate(true)
+		for id: String in expected.visited_states:
+			var doc:=WorldRoomDocument.read(catalog.room_document(id).path)
+			expected.visited_states[id].content_version=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
+		var fork:=WorldRoomDocument.read(catalog.room_document(expected.room).path)
+		expected.content_version=WorldRoomDocument.save_identity(fork,catalog.bundle_sha256)
+		check(imported.accepted and imported.payload==expected and imported.revision==JSON.parse_string(original.get_string_from_utf8()).profile_revision,
+			"a release-only upgrade changes just the layout signatures, preserving every actor, coin, receipt and revision")
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	for first: bool in [true,false]:
 		var shell := scene.instantiate() as WorldShell
@@ -347,7 +356,7 @@ func published_forest_approach() -> void:
 		root.add_child(shell)
 		await process_frame
 		var resume := shell.page_host.find_child("ContinueAdventure",true,false) as Button
-		check(shell.page==&"title" and resume!=null and not resume.disabled,"the released v37 profile enables its actual continue button")
+		check(shell.page==&"title" and resume!=null and not resume.disabled,"the published profile enables its actual continue button")
 		if resume!=null and not resume.disabled:
 			resume.pressed.emit()
 		for frame in 8: await physics_frame
@@ -356,8 +365,8 @@ func published_forest_approach() -> void:
 		else:
 			var host:=shell.world
 			var room:=host.active
-			check(room.room.room_id=="P05" and room.state.value.entry=="d004" and room.player.is_on_floor()
-				and room.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits.d004.spawn))<3,
+			check(room.room.room_id=="P05" and room.state.value.entry==before.entry and room.player.is_on_floor()
+				and room.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits[before.entry].spawn))<3,
 				"stand on the new formal forest road at the old door")
 			check(room.state.value.receipts==before.receipts and room.state.value.gear_ids==before.gear_ids
 				and room.state.value.inventory==before.inventory and room.state.value.flags==before.flags
@@ -367,13 +376,13 @@ func published_forest_approach() -> void:
 			var new_road:=WorldRoomDocument.read(catalog.room_document("P04").path)
 			check(road.content_version==WorldRoomDocument.save_identity(new_road,catalog.bundle_sha256)
 				and road.enemies==before.visited_states.P04.enemies and road.mechanisms==before.visited_states.P04.mechanisms,
-				"unchanged P04 keeps its live patrol positions when re-signed for v38")
-			if first: check(not FileAccess.file_exists(slot.path),"title and read-only resume leave v38 empty")
+				"unchanged P04 keeps its live patrol positions on the current release")
+			if first: check(not FileAccess.file_exists(slot.path),"title and read-only resume leave the current slot empty")
 			check(room.checkpoint(),"checkpoint the formal P05")
 		check(await preload("world_audio_cleanup.gd").drain(shell),"release title and field audio")
 		shell.free()
 		await process_frame
-		check(FileAccess.get_file_as_bytes(older)==original and FileAccess.get_file_as_bytes(older+".backup")==original,"both v37 files remain byte-identical")
+		check(FileAccess.get_file_as_bytes(older)==original and FileAccess.get_file_as_bytes(older+".backup")==original,"both original release files remain byte-identical")
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
@@ -383,20 +392,23 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 	var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/"+fixture_name)
 	var old: Dictionary = JSON.parse_string(bytes.get_string_from_utf8()).payload
 	var slot := PlayableWorldSave.new()
-	slot.configure_world("user://fork_chest_%d.json"%OS.get_process_id(),false)
-	var writer:=FileAccess.open(slot.path,FileAccess.WRITE)
+	var folder:="user://fork_chest_%d"%OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	var source_slot:=folder.path_join("playable_world_v38.json")
+	var writer:=FileAccess.open(source_slot,FileAccess.WRITE)
 	writer.store_buffer(bytes)
 	writer.close()
 	var host:=WorldGameHost.new()
 	host.storage=slot
 	root.add_child(host)
 	for tick in 8: await physics_frame
-	check(host.active!=null and host.active.room.room_id==old.room,"continue published "+old.room+" from the same v38 slot: "+host.last_error)
+	check(host.active!=null and host.active.room.room_id==old.room,"continue published "+old.room+" from the published v38 slot: "+host.last_error)
 	if host.active!=null:
 		var first:=host.active
 		check(first.player.is_on_floor() and first.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits[old.entry].spawn))<3,
 			"old "+old.room+" arrival remains supported at its own gate")
-		check(FileAccess.get_file_as_bytes(slot.path)==bytes and first.state.value.receipts==old.receipts,
+		check(not FileAccess.file_exists(slot.path) and FileAccess.get_file_as_bytes(source_slot)==bytes and first.state.value.receipts==old.receipts,
 			"read-only resume keeps the original envelope and every committed receipt")
 		if old.visited_states.has("P06"):
 			var receiving_road:=WorldRoomDocument.read(catalog.room_document("P06").path)
@@ -407,7 +419,7 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			unverified.erase("content_version")
 			first.state.value.visited_states.P06=unverified
 			host.enter_room("P06","d005")
-			check(host.active==first and host.last_error=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(slot.path)==bytes,
+			check(host.active==first and host.last_error=="room_content_save_version_mismatch" and not FileAccess.file_exists(slot.path) and FileAccess.get_file_as_bytes(source_slot)==bytes,
 				"an unsigned P06 snapshot cannot select a landing or rewrite the source checkpoint")
 			first.state.value.visited_states.P06=confirmed
 		if old.room!="P05":
@@ -489,8 +501,9 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 		await host.active.audio_service.shutdown()
 	host.free()
 	for tick in 2: await physics_frame
-	for suffix: String in ["",".backup",".tmp",".corrupt"]:
-		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+	check(FileAccess.get_file_as_bytes(source_slot)==bytes,"checkpoints on the current release preserve the original v38 file")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
@@ -518,7 +531,8 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
 	await published_plains_chests(saved.payload)
-	await published_forest_approach()
+	await published_forest_approach("res://tests/fixtures/v37_forest_approach.json",37)
+	await published_forest_approach("res://tests/fixtures/v38_final_fork.json",38)
 	for name: String in ["v38_p05_open.json","v38_p06_revisit.json","v38_p05_upper_apron.json"]:
 		await fork_chest_from_previous_layout(name)
 	await legacy_import(saved.payload,"P05","d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9",34)

@@ -1,6 +1,11 @@
 extends RefCounted
 ## Each record identifies the released layouts that can share a safe relocation,
 ## the verified destination layout, and the identities retained on that terrain.
+# All "to" values identify audited physical layouts in the same reference bundle.
+# Changing a content release alone does not change these relocation decisions.
+const LAYOUT_BUNDLE := "e5bf1b51389363e261d8f8e7e7c30055c9c4360972996a334627b975c3b9bab8"
+const TARGET_BUNDLE := "012fd7bfad4e14f14aa82704bda5c66c686f76198b430683d6b5dcf6229e4cef"
+
 # Changing the physical coin container preserved the terrain, actor identity, and receipt.
 # The matching released layout can retain every live enemy, mechanism and uncollected coin.
 const SAME_TERRAIN := {
@@ -100,7 +105,7 @@ static func accepts_visit(room_id: String, visit: Dictionary, current: String) -
 
 static func restore(saved: Dictionary, document: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted", false) or saved.get("payload", {}).is_empty(): return saved
-	if saved.payload.room != document.room_id: return saved
+	if saved.payload.room != document.room_id or catalog.bundle_sha256!=TARGET_BUNDLE: return saved
 	saved = saved.duplicate(true)
 	var payload: Dictionary = saved.payload
 	if not payload.get("visited_states",{}) is Dictionary: return {"accepted":false}
@@ -111,12 +116,13 @@ static func restore(saved: Dictionary, document: Dictionary, current: String, ca
 		var visit: Dictionary = visits.get(id,{})
 		var live: bool = payload.room==id and payload.content_version==layout[37]
 		if not live and visit.get("content_version")!=layout[37]: continue
-		var dest := current
+		var rebuilt := document
 		if id!=document.room_id:
 			var binding := catalog.room_document(id)
 			if not binding.ok: continue
-			dest = WorldRoomDocument.save_identity(WorldRoomDocument.read(binding.path),catalog.bundle_sha256)
-		if dest!=layout.to: continue
+			rebuilt = WorldRoomDocument.read(binding.path)
+		if WorldRoomDocument.save_identity(rebuilt,LAYOUT_BUNDLE)!=layout.to: continue
+		var dest := WorldRoomDocument.save_identity(rebuilt,catalog.bundle_sha256)
 		if live:
 			payload.content_version = dest
 			saved.envelope_content = dest
@@ -145,7 +151,7 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 	var in_room: bool = old.room == room_id
 	var rebuilt := document
 	if in_room:
-		if old.content_version not in change.from or current != change.to: return saved
+		if old.content_version not in change.from: return saved
 		if not old.entry.is_empty() and not rebuilt.exits.has(old.entry): return saved
 	else:
 		if old.content_version != current or not visits.has(room_id): return saved
@@ -154,7 +160,8 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 		var binding := catalog.room_document(room_id)
 		if not binding.ok: return saved
 		rebuilt = WorldRoomDocument.read(binding.path)
-		if WorldRoomDocument.save_identity(rebuilt, catalog.bundle_sha256) != change.to: return saved
+	if WorldRoomDocument.save_identity(rebuilt, LAYOUT_BUNDLE) != change.to: return saved
+	var destination_tag := WorldRoomDocument.save_identity(rebuilt, catalog.bundle_sha256)
 	var next := old.duplicate(true)
 	var gate_id := str(next.entry) if in_room and not next.entry.is_empty() else str(change.arrival)
 	var apron: Array = rebuilt.exits[gate_id].spawn
@@ -165,9 +172,9 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 		next.content_version = current
 		if next.has("services"): EquipmentRuntime.clear_room_effects(next.services.effects)
 	if visits.has(room_id):
-		if past.has("content_version") and past.content_version not in change.from and past.content_version != change.to: return {"accepted":false}
+		if past.has("content_version") and past.content_version not in change.from and past.content_version != destination_tag: return {"accepted":false}
 		if not past.get("enemies", {}) is Dictionary: return {"accepted":false}
-		next.visited_states[room_id] = {"content_version":change.to, "enemies":defeated_at_new_placements(past.get("enemies", {}), rebuilt, change.enemies), "mechanisms":{}}
+		next.visited_states[room_id] = {"content_version":destination_tag, "enemies":defeated_at_new_placements(past.get("enemies", {}), rebuilt, change.enemies), "mechanisms":{}}
 	if next.rest.room == room_id:
 		next.rest = {"room":room_id, "entry":gate_id, "point":apron.duplicate()}
 	# Loose coins keep their source, quantity and pickup identity. Their recorded
