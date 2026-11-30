@@ -69,9 +69,12 @@ func run() -> void:
 		var wrong := camera.duplicate(true)
 		wrong.zones[1][field] = {"trigger":[0,0,0,20],"display":[3800,4200,20,20],"zoom":-1,"look_y":[100,90],"follow_range":[-3,90],"look_down":7,"conceal":[[3800,4200,4,8]],"id":"valley"}[field]
 		reject(road,wrong,field+" rejected")
+	# Keep the negative display inside the room but completely above the current blend band.
+	var band := FixedWorldProvider.rect(camera.links[0].band)
+	var outside_band := [band.position.x, band.position.y - 32, 32, 24]
 	for field: String in ["a","b","band","display","axis","direction"]:
 		var wrong := camera.duplicate(true)
-		wrong.links[0][field] = {"a":"old_road","b":"missing","band":[0,0,4,-12],"display":[0,400,32,32],"axis":"diagonal","direction":1}[field]
+		wrong.links[0][field] = {"a":"old_road","b":"missing","band":[0,0,4,-12],"display":outside_band,"axis":"diagonal","direction":1}[field]
 		reject(road,wrong,"link "+field+" rejected")
 	var forest := preload("system_room_fixture.gd").duel("F11","enc_F11","enemy.forest_antler","hollow_antler")
 	var fight: Dictionary = forest.camera.zones[1]
