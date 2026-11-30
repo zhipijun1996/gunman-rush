@@ -99,9 +99,9 @@ func _init() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load locked map and current room bindings")
 	if failures == 0:
 		collect()
-		check(documents.has("P02") and documents.has("P16"), "P02 and its receiving apron are registered")
+		check(documents.has("P02") and documents.has("P16"), "P02 and its playable grass path are registered")
 		check_rooms()
-		check(checked_ends==18,"nine real reciprocal mouths")
+		check(checked_ends==20,"both ends of ten real doors")
 		if documents.has("P02") and documents.has("P16"): counterexamples()
 	print("WORLD ROOM PASSAGES failures=",failures," endpoints=",checked_ends)
 	quit(1 if failures else 0)
