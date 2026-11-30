@@ -57,11 +57,11 @@ func legacy_import(original: Dictionary, room_id: String, signature: String, rel
 			var binding := catalog.room_document("P04")
 			var gate: Dictionary = WorldRoomDocument.read(binding.path).exits.d003
 			check(session.state.value.entry=="d003" and session.player.position.distance_to(FixedWorldProvider.point(gate.spawn))<2,"resume the expanded old road on the original d003 apron")
-		check(session.checkpoint() and next.load_profile().revision==13,"first checkpoint writes a v37 envelope")
+		check(session.checkpoint() and next.load_profile().revision==13,"first checkpoint writes a current envelope")
 		await session.audio_service.shutdown()
 	session.free()
 	check(FileAccess.get_file_as_bytes(previous.path)==primary and FileAccess.get_file_as_bytes(previous.path+".backup")==backup,"the source primary and backup remain byte-identical")
-	check(next.reset_world() and not next.startup_room().has_save,"an explicit v37 reset takes precedence over migration")
+	check(next.reset_world() and not next.startup_room().has_save,"an explicit current-slot reset takes precedence over migration")
 	for base: String in [previous.path,next.path]:
 		for suffix: String in ["",".backup",".tmp",".corrupt"]:
 			if FileAccess.file_exists(base+suffix): DirAccess.remove_absolute(base+suffix)
@@ -177,11 +177,14 @@ func previous_channel(source: String, in_room: bool) -> void:
 	var file_bytes := FileAccess.get_file_as_bytes(source)
 	var old_payload: Dictionary = JSON.parse_string(file_bytes.get_string_from_utf8()).payload
 	var slot := PlayableWorldSave.new()
-	slot.configure_world("user://prior_weir_%d_%s.json" % [OS.get_process_id(), in_room], false)
+	var folder := "user://prior_weir_%d_%s" % [OS.get_process_id(), in_room]
+	DirAccess.make_dir_recursive_absolute(folder)
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()), false)
+	var source_slot := folder.path_join("playable_world_v37.json") if in_room else slot.path
 	var channel := WorldRoomDocument.read(catalog.room_document("P19").path)
 	var cellar := WorldRoomDocument.read(catalog.room_document("P20").path)
 	if in_room:
-		check(DirAccess.copy_absolute(source,slot.path)==OK,"install the actual preceding P19 slot")
+		check(DirAccess.copy_absolute(source,source_slot)==OK,"install the actual preceding P19 slot")
 	else:
 		var progress := old_payload.duplicate(true)
 		progress.room="P20"
@@ -191,7 +194,7 @@ func previous_channel(source: String, in_room: bool) -> void:
 		progress.mechanisms={}
 		slot.content_version=progress.content_version
 		check(slot.commit(progress,100),"save a P20 visit retaining the preceding channel snapshot")
-	var before := FileAccess.get_file_as_bytes(slot.path)
+	var before := FileAccess.get_file_as_bytes(source_slot)
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
 	var error := session.open(channel if in_room else cellar,slot,null,catalog)
@@ -219,7 +222,7 @@ func previous_channel(source: String, in_room: bool) -> void:
 				if retained.has(id):
 					var actor_id := "silt_channel_scout" if retained[id].source.begins_with("enemy:P19/silt_channel_scout:") else "dry_bank_grub"
 					check(FixedWorldProvider.point(retained[id].safe).distance_to(FixedWorldProvider.point(channel.entities[actor_id].properties.point))<40,"retain the reachable bank of each loose coin")
-			if in_room: check(FileAccess.get_file_as_bytes(slot.path)==before,"native resume leaves the preceding file intact until a write")
+			if in_room: check(FileAccess.get_file_as_bytes(source_slot)==before and not FileAccess.file_exists(slot.path),"native resume leaves the preceding file intact until a write")
 			check(session.checkpoint() and slot.load_profile().payload.content_version==WorldRoomDocument.save_identity(channel,catalog.bundle_sha256),"checkpoint the relocated room on its actual identity")
 			var continued := OrdinaryRoomSession.new()
 			root.add_child(continued)
@@ -233,8 +236,8 @@ func previous_channel(source: String, in_room: bool) -> void:
 			continued.free()
 			await session.audio_service.shutdown()
 	session.free()
-	for suffix: String in ["",".backup",".tmp"]:
-		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 func published_plains_chests(original: Dictionary) -> void:
 	var layouts := {
@@ -324,6 +327,56 @@ func released_road_slots() -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
+## Captured on the published v37 runtime after P01's sidearm, TG01 and d004.
+## Open the ordinary title and continue button, then checkpoint and open again.
+func published_forest_approach() -> void:
+	var fixture := "res://tests/fixtures/v37_forest_approach.json"
+	var original := FileAccess.get_file_as_bytes(fixture)
+	var before: Dictionary = JSON.parse_string(original.get_string_from_utf8()).payload
+	var folder := "user://published_forest_%d"%OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var older := folder.path_join("playable_world_v37.json")
+	for suffix: String in ["",".backup"]:
+		check(DirAccess.copy_absolute(fixture,older+suffix)==OK,"install the published v37 forest arrival")
+	var slot := PlayableWorldSave.new()
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
+	for first: bool in [true,false]:
+		var shell := scene.instantiate() as WorldShell
+		shell.storage=slot
+		root.add_child(shell)
+		await process_frame
+		var resume := shell.page_host.find_child("ContinueAdventure",true,false) as Button
+		check(shell.page==&"title" and resume!=null and not resume.disabled,"the released v37 profile enables its actual continue button")
+		if resume!=null and not resume.disabled:
+			resume.pressed.emit()
+		for frame in 8: await physics_frame
+		if shell.world==null or shell.world.active==null:
+			check(false,"title could not open P05")
+		else:
+			var host:=shell.world
+			var room:=host.active
+			check(room.room.room_id=="P05" and room.state.value.entry=="d004" and room.player.is_on_floor()
+				and room.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits.d004.spawn))<3,
+				"stand on the new formal forest road at the old door")
+			check(room.state.value.receipts==before.receipts and room.state.value.gear_ids==before.gear_ids
+				and room.state.value.inventory==before.inventory and room.state.value.flags==before.flags
+				and room.services.ledger().gold==before.services.gold and room.state.value.rest==before.rest and not room.acquisition.active,
+				"restore sidearm and TG01 exactly once, without moving the rest or replaying an award")
+			var road: Dictionary=room.state.value.visited_states.P04
+			var new_road:=WorldRoomDocument.read(catalog.room_document("P04").path)
+			check(road.content_version==WorldRoomDocument.save_identity(new_road,catalog.bundle_sha256)
+				and road.enemies==before.visited_states.P04.enemies and road.mechanisms==before.visited_states.P04.mechanisms,
+				"unchanged P04 keeps its live patrol positions when re-signed for v38")
+			if first: check(not FileAccess.file_exists(slot.path),"title and read-only resume leave v38 empty")
+			check(room.checkpoint(),"checkpoint the formal P05")
+		check(await preload("world_audio_cleanup.gd").drain(shell),"release title and field audio")
+		shell.free()
+		await process_frame
+		check(FileAccess.get_file_as_bytes(older)==original and FileAccess.get_file_as_bytes(older+".backup")==original,"both v37 files remain byte-identical")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	var doc := WorldRoomDocument.read(catalog.room_document("P01").path)
@@ -350,6 +403,8 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
 	await published_plains_chests(saved.payload)
+	await published_forest_approach()
+	await legacy_import(saved.payload,"P05","d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9",34)
 	for source: String in ["res://tests/fixtures/v37_p19_outlet.json","res://tests/fixtures/v37_p19_both_patrols.json"]:
 		await previous_channel(source,true)
 		await previous_channel(source,false)

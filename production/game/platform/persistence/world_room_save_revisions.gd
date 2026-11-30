@@ -5,55 +5,67 @@ extends RefCounted
 # The matching released layout can retain every live enemy, mechanism and uncollected coin.
 const SAME_TERRAIN := {
 	"P01":{
-		"to":"b8efdc900b323743626c26b8cad2fc3a1615cdfd92c7c1db686531a39e780ad4",
+		"to":"959cb778b05367520b783cacf1365d1d43f20c933db13b694cfca8feddd3ccef",
 		29:"824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb",
 		34:"381612a0d6ecf95145bf6a15602eb187e8d41a141d5fa32822325fd09d5003be",
 		37:"ce4465ed5a3892ce40051893c4b34c9affbe6d9a080f82e5a99696e2cd52b365"
 	},
 	"P03":{
-		"to":"ab56bca830ba861345ce9aac23043aecf70c1b40d302cb873f66bbf5cdf5d5dd",
+		"to":"f5f05414a564f284e4bb8f81f59ba4144e4f107dfaf85d78c0b3cf46c50b231f",
 		29:"fda82b5a83f9216bf84c2cd90d7e3e68e86c78603cd0db0e5cc8acc71fa5ed4e",
 		34:"5ae5f205991943c2a61069d6b7798fbe732bd6668f5fec6540ce2247955ef6e5",
 		37:"0d69a4fe02606520baa06f497d724995063175979c944f5daa75ecf0eab6be6a"
 	},
 	"P16":{
-		"to":"af6a57ccdb62f68c90580b6eb4bebe27e60aab7dfd89d302a8d657f12692cccf",
+		"to":"6f1064dcaf5720135471e6b28e48105a76ccb46f74b86fb4a853395595036ead",
 		37:"e6f51f99635ad0f153ddb19a0ffb176683e4d2d31b909f3ec0df346840f40346"
 	},
 	"P17":{
-		"to":"ad31202e905c1a0eb7c6062acc6e4551eac19f061560a5c0c171435dee5127f5",
+		"to":"7226542c6b6b1b6b00bebf3f5d740aa8ed6ac1bcee7b641227cacae0aeb556c5",
 		37:"7438bacc70b531b09fb52b26901090bb6875436588712d41d0a900f2d78d94d4"
 	},
 }
 const REVISIONS := {
 	"P04":{
+		"same_37":"7fe361f1dce47211c3102da9c93145d39bb218267d4123c34e1a7696c8beaa0a",
 		"v29_receiver":"a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b",
 		"from":[
 			"1336b8355bbac100958d565a7650c1160dd0afb2a02fe48be146fbd443784606",
 			"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6",
 			"5e5925f1e1511d517ba2334995c45270a42a387645dcba248e36a7d2c8e71106"
 		],
-		"to":"7fe361f1dce47211c3102da9c93145d39bb218267d4123c34e1a7696c8beaa0a",
+		"to":"608bafdee20023f6b5cfa8b5d7aac54a3294d1d4895139dda7d07b3acdef073f",
 		"arrival":"d003",
 		"untagged_visits":true,
 		"enemies":{"road_grub":"enemy.patrol", "bridge_scout":"enemy.charger"}
 	},
+	"P05":{
+		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
+		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
+		"to":"03a7dc849e45e81680c9f19e1def0bdc23bb358b9f3dc8c82f257e0af4821498",
+		"arrival":"d004",
+		"untagged_visits":true,
+		"enemies":{}
+	},
 	"P16":{
+		"same_37":"af6a57ccdb62f68c90580b6eb4bebe27e60aab7dfd89d302a8d657f12692cccf",
 		"v29_receiver":"93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701",
 		"from":["c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a"],
-		"to":"af6a57ccdb62f68c90580b6eb4bebe27e60aab7dfd89d302a8d657f12692cccf",
+		"to":"6f1064dcaf5720135471e6b28e48105a76ccb46f74b86fb4a853395595036ead",
 		"arrival":"d009",
 		"untagged_visits":true,
 		"enemies":{}
 	},
 	"P17":{
+		"same_37":"ad31202e905c1a0eb7c6062acc6e4551eac19f061560a5c0c171435dee5127f5",
 		"from":["61ea41eb01d2033898c7330aae328f6a6be913b4cc3a3a16d6302eef4a157c14"],
-		"to":"ad31202e905c1a0eb7c6062acc6e4551eac19f061560a5c0c171435dee5127f5",
+		"to":"7226542c6b6b1b6b00bebf3f5d740aa8ed6ac1bcee7b641227cacae0aeb556c5",
 		"arrival":"d010",
 		"untagged_visits":true,
 		"enemies":{}
 	},
 	"P19":{
+		"same_37":"24ac8be9018ab8cfb1d1841608d4c8d698c5c0e0fc6c5bc8920ba043149f8b13",
 		"v29_receiver":"525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909",
 		"from":["852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb"],
 		"native_from":[
@@ -61,7 +73,7 @@ const REVISIONS := {
 			"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85",
 			"4714b2e5d796a9b376c03d06217153432e48ea5ed9ad2a18c9a3b4fea8429397"
 		],
-		"to":"24ac8be9018ab8cfb1d1841608d4c8d698c5c0e0fc6c5bc8920ba043149f8b13",
+		"to":"aed544ca12bbae7503f3256d7c7e3588ef53a7ab876a9e6a1cf84ae8ebebfd6e",
 		"arrival":"d330",
 		"untagged_visits":true,
 		"enemies":{"dry_bank_grub":"enemy.patrol","silt_channel_scout":"enemy.charger"}
