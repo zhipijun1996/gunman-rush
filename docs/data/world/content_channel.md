@@ -85,17 +85,17 @@ production/config/imported_world/
 | `load_bindings(path)`、`room_document(room_id)` | 验证游戏侧绑定，未施工房拒绝装载 |
 | `bound_definition(section, id)` | 验证内容身份映射到已登记实机定义 |
 
-`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v37 使用 `user://playable_world_v37.json` 和浏览器前缀 `gunman_rush.rebuild.world.v37.`。此档位缺少 v37 槽时，按 v34、v29 的顺序核对既有进度。主动新建的档位优先于历史槽。[继续游戏与版本恢复](../../bible/home_and_save.md)
+`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v38 使用 `user://playable_world_v38.json` 和浏览器前缀 `gunman_rush.rebuild.world.v38.`。此档位缺少 v38 槽时，按 v37、v34、v29 的顺序核对既有进度。主动新建的档位优先于历史槽。[继续游戏与版本恢复](../../bible/home_and_save.md)
 
 ## 实机绑定
 
-绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01–P04 已绑定至各自的正式房间文档。F08、P05、P13、P16、P17、P19 登记为已施工房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
+绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01–P05、P16、P17、P19、P20 有独立的正式房间文档。F01、F08、P06、P13 登记为已施工房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
 
 房间绑定示例：
 
 ```json
 {
-  "document_path": "res://rooms/world/receivers/P05.json",
+  "document_path": "res://rooms/world/receivers/P06.json",
   "status": "placeholder"
 }
 ```
@@ -112,7 +112,7 @@ production/config/imported_world/
 
 `OrdinaryRoomSession.open_content()` 校验并装载已绑定房间。每只敌人死亡时读取其掉币档案作为基础额，再沿用现有装备金币加成、小数累积、掉落与拾取事务。候选敌群总额不会重复发放。
 
-接入内容的房间将同一 catalog 交给 `WorldServices`。强化菜单与实际交易统一使用 `equipment_upgrade_quote(id, target_level)`，从包内读取目标等级价格；报价失败时拒绝操作。没有接入世界内容的独立房继续使用原本的组件验证配置。装备效果、参数和图标仍由实际游戏实现持有。
+接入内容的房间将同一 catalog 交给 `WorldServices`。强化菜单读取内容包里的装备归属和目标等级报价，只列出本位 NPC 负责的装备。交易提交时重新检查 NPC 所在地、在场与服务条件、物品归属、下一等级和余额。旧包沿用当时登记的服务规则。没有接入世界内容的独立房继续使用原本的组件验证配置。装备效果、参数和图标仍由实际游戏实现持有。
 
 房间顶层的 `sites` 将世界 ID 绑定到一个真实可站立的位置。每条写 `{"at":[x,y]}`，坐标取站立时身体中心。玩家在现场主动交互，`WorldContentSites` 核对房间、距离、遮挡、当前资格和存档修订，再一起提交事件、物品与收据。能力点使用事件 ID，已有剧情来源的 `wr_*` 随同一事件记录；可单独取得的收藏、装备与钱袋各有自己的来源。二次来访保留已取得能力、余额与购买记录。
 

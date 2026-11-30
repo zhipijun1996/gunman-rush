@@ -1,6 +1,6 @@
 # Gunman Rush
 
-Godot 4.7.2 类银河恶魔城。重做开发从 `production/project.godot` 开始。玩家从风铃平原 P01 起身、拾枪，沿 P02 田埂、P03 沟谷抵达 P04 折返旧路。当前采用 v34，已制作 P01–P04，六个相邻房号提供接收和返回。地图规划 16 区、315 房和 405 条连接。已施工范围按[运行绑定](production/config/imported_world/bindings.json)和[制作交接](docs/project/worklines/room_rebuild/scope.md)查询。
+Godot 4.7.2 类银河恶魔城。重做开发从 `production/project.godot` 开始。玩家从风铃平原 P01 起身、拾枪，经过 P02 田埂、P03 沟谷和 P04 折返旧路，抵达 P05 林缘低口。世界锁定 v38，规划 16 区、322 房和 415 条连接。已完成九间正式房，P05 可以向西探到森林根墙，也可以向上走到镇路的接收段。已施工范围按[运行绑定](production/config/imported_world/bindings.json)和[制作交接](docs/project/worklines/room_rebuild/scope.md)查询。
 
 | 目的 | 从哪里开始 |
 | --- | --- |

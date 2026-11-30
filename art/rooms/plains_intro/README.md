@@ -1,6 +1,6 @@
 # 平原起步区的邻房接收段
 
-v37 在 P01–P04 外保留 F08、P05、P13 三处接收段。P16、P19、P20、P17 已扩建为可完整探索并返回的正式房。[支路与复录](../../../docs/project/worklines/room_rebuild/scope.md)
+v38 主路从 P01–P04 延伸至 P05。P16、P19、P20、P17 为可完整探索并返回的支路房。P05 西面接 F01 森林前庭，上面接 P06 镇路，两端目前开放至接收段。[支路与复录](../../../docs/project/worklines/room_rebuild/scope.md)
 
 | 邻房 | 连接 | 落脚与返回 |
 | --- | --- | --- |
