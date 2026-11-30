@@ -35,26 +35,41 @@ func jump_onto_pan(x: float, pan: WorldMovingPlatform, shot:=Vector2.ZERO, delay
 		await physics_frame
 	return false
 
-func loaded_transfer() -> bool:
+func loaded_transfer(try_direct_jump := false) -> bool:
 	var resting_height:=balance.carriers[1].position.y
 	if not await jump(1304,914) or not await jump_onto_pan(1386,balance.carriers[0]): return false
+	if try_direct_jump and not verify(await resting_pan_miss(0),"jump as soon as the high A pan catches the player; a downward recoil falls short of the bridge"): return false
 	for frame in 250:
 		if balance.progress>=0.76: break
 		await physics_frame
 	if not verify(balance.progress>=0.76 and balance.carriers[1].position.y<resting_height-180,"standing on A raises the opposite physical pan"): return false
 	return await jump_onto_pan(1204,balance.carriers[1],Vector2(.27,1),14)
 
-func resting_pan_miss() -> bool:
-	# At the apex, a straight downward shot is the initial gun's best height.
-	var minimum_foot := player.position.y+18
+func resting_pan_miss(pan_index: int) -> bool:
+	var pan:=balance.carriers[pan_index]
+	# Ground contact must restore the initial air shot before we launch from A.
+	for frame in 3:
+		if player.is_on_floor() and pan.carries_player(): break
+		await physics_frame
+	var launch_load:=balance.progress
+	if not player.is_on_floor() or not pan.carries_player() or launch_load>0.02: return false
+	var collider:=player.get_node("CollisionShape2D") as CollisionShape2D
+	var foot_offset: float=(collider.transform * collider.shape.get_rect()).end.y
+	var bridge:=FixedWorldProvider.rect(host.active_doc.entities.mill_road_bridge.properties.rect)
+	var apex:=player.position+Vector2.DOWN*foot_offset
 	touch.jump(true)
 	for frame in 95:
 		if frame==22 or frame==39: touch.fire(Vector2.DOWN)
 		await physics_frame
-		minimum_foot=minf(minimum_foot,player.position.y+18)
-		if frame>22 and balance.carriers[1].carries_player(): break
+		var foot:=player.position+Vector2.DOWN*foot_offset
+		if foot.y<apex.y: apex=foot
+		if frame>22 and player.is_on_floor() and pan.carries_player(): break
 	touch.jump(false)
-	return minimum_foot>630 and minimum_foot<650 and balance.carriers[1].carries_player() and is_zero_approx(balance.progress)
+	var clearance:=apex.y-bridge.position.y
+	print("P06 pan ",pan_index," launch load=%.4f, apex foot=%.2f, bridge=%.2f, short=%.2f"%[launch_load,apex.y,bridge.position.y,clearance])
+	var expected_gap:=67.0 if pan_index==0 else 126.0
+	return (apex.x>=bridge.position.x and apex.x<=bridge.end.x and absf(clearance-expected_gap)<5.0
+		and player.is_on_floor() and pan.carries_player())
 
 func collect(cache: String, amount: int) -> bool:
 	var chest:=host.active.room.physical_action(cache) as WorldCoinChest
@@ -96,8 +111,8 @@ func grainyard() -> bool:
 	touch.jump(false)
 	if not verify(await stand(956) and is_zero_approx(balance.progress),"a late reversing recoil from the old lip falls back to the yard with A untouched"): return false
 	if not verify(await walk(1098) and await jump_onto_pan(1200,balance.carriers[1]),"reach B before loading A"): return false
-	if not verify(await resting_pan_miss(),"a full jump and repeated fire from the unloaded B miss both exits and land back on B"): return false
-	if not verify(await loaded_transfer(),"retry from B via A and recoil back onto the lifted west pan"): return false
+	if not verify(await resting_pan_miss(1),"a full jump and repeated fire from the unloaded B miss both exits and land back on B"): return false
+	if not verify(await loaded_transfer(true),"retry from B via A and recoil back onto the lifted west pan"): return false
 	if not verify(await jump(1036,552,Vector2(.48,1),12) and await walk(990) and await stand(552),"turn under the solid canopy and stand by the purse"): return false
 	if not verify(await collect("coin20_P06",35),"open the freight chest and collect exactly 35 physical coins once"): return false
 	if not verify(await walk(1088) and await stand(956),"step out of the cargo hatch and return to the yard"): return false
