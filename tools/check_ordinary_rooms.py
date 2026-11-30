@@ -175,6 +175,7 @@ if __name__ == "__main__":
             "p01_loft_chest": "P01 LOFT CHEST",
             "plains_old_road": "PLAINS OLD ROAD",
             "plains_p05": "PLAINS P05",
+            "plains_p06": "PLAINS P06",
             "plains_p16": "PLAINS P16",
             "plains_p17": "PLAINS P17",
             "plains_p19": "PLAINS P19",

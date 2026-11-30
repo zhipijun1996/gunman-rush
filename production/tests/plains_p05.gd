@@ -1,17 +1,7 @@
-extends SceneTree
+extends "res://tests/plains_route_driver.gd"
 ## Choose the forest and town routes from the old-road fork using real touch input.
-const Touch := preload("res://tests/plains_touch_driver.gd")
-var host: WorldGameHost
-var slot := "user://p05_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
-var touch := Touch.new()
-var checks := 0
-var failures := 0
-
 func _initialize() -> void:
 	run.call_deferred()
-
-func ticks(n: int) -> void:
-	for i in n: await physics_frame
 
 func verify(ok: bool, detail: String) -> bool:
 	checks+=1
@@ -20,54 +10,6 @@ func verify(ok: bool, detail: String) -> bool:
 		var at:=host.active.player.position if host.active!=null else Vector2.ZERO
 		printerr("FAIL P05 ",detail," at ",at," / ",host.last_error)
 	return ok
-
-func rebind(_id: String) -> void:
-	touch.attach(host.active)
-
-func walk(x: float) -> bool:
-	var s:=host.active
-	var side:=signf(x-s.player.position.x)
-	touch.move(side)
-	for frame in 330:
-		if host.active!=s: return false
-		if side*(x-s.player.position.x)<=1:
-			touch.move(0)
-			return true
-		await physics_frame
-	touch.move(0)
-	return false
-
-func stand(y: float) -> bool:
-	for frame in 110:
-		if host.active.player.is_on_floor() and absf(host.active.player.position.y-y)<2: return true
-		await physics_frame
-	return false
-
-func cross(room_id: String, door: String) -> bool:
-	for frame in 160:
-		await physics_frame
-		if host.active.room.room_id==room_id and not host.crossing:
-			touch.move(0)
-			touch.jump(false)
-			return host.active.state.value.entry==door and host.last_error.is_empty()
-	return false
-
-func jump(x: float, y: float, shot:=Vector2.ZERO, delay:=11) -> bool:
-	touch.move(signf(x-host.active.player.position.x))
-	touch.jump(true)
-	await ticks(delay)
-	if not shot.is_zero_approx(): touch.fire(shot)
-	var moved:=await walk(x)
-	touch.jump(false)
-	return moved and await stand(y)
-
-func side(room_id: String, door: String, direction: int) -> bool:
-	touch.move(direction)
-	return await cross(room_id,door)
-
-func use_chest() -> void:
-	touch.tap(touch.controls.interact_center)
-	await ticks(12)
 
 func forecourt_framing() -> bool:
 	await ticks(52)
@@ -136,20 +78,6 @@ func banks_match_across_d005() -> bool:
 	var bearer:=FixedWorldProvider.rect(lower.entities.landing_bearer.properties.rect)
 	bearer.position+=offset
 	return bearer==FixedWorldProvider.rect(upper.entities.landing_bearer.properties.rect)
-
-func start_host() -> void:
-	var store:=PlayableWorldSave.new()
-	store.configure_world(slot,false)
-	host=WorldGameHost.new()
-	host.storage=store
-	host.room_changed.connect(rebind)
-	root.add_child(host)
-	await ticks(8)
-
-func stop_host() -> void:
-	if host.active!=null: await host.active.audio_service.shutdown()
-	host.free()
-	await ticks(2)
 
 func reload_cache(expected_gold: int) -> bool:
 	await stop_host()
