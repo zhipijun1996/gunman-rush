@@ -13,10 +13,10 @@ func _ready() -> void:
 	layer=26
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
-	panel.set_anchor(SIDE_LEFT,.23)
-	panel.set_anchor(SIDE_RIGHT,.77)
-	panel.set_anchor(SIDE_TOP,.23)
-	panel.set_anchor(SIDE_BOTTOM,.89)
+	panel.set_anchor_and_offset(SIDE_RIGHT,.77,0)
+	panel.set_anchor_and_offset(SIDE_BOTTOM,.89,0)
+	panel.set_anchor_and_offset(SIDE_LEFT,.23,0)
+	panel.set_anchor_and_offset(SIDE_TOP,.23,0)
 	var skin := StyleBoxFlat.new()
 	skin.bg_color=Color("21252cf7")
 	skin.border_color=Color("a48a59")
@@ -34,10 +34,15 @@ func _ready() -> void:
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var scroll:=ScrollContainer.new()
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
 	stack.add_child(scroll)
 	var body:=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	var touch_scroll:=preload("res://game/presentation/ui/menu_scroll_touch_adapter.gd").new()
+	touch_scroll.scroll=scroll
+	scroll.add_child(touch_scroll)
 	body.add_child(message)
 	body.add_child(choices)
 	dismiss.text="收起"
@@ -165,7 +170,8 @@ func workshop(id: String, feedback := "") -> void:
 		choices.add_child(button)
 
 func _install_weapon(npc: String, recipe: String, revision: int) -> void:
-	workshop(npc,"已完成安装。" if WorldWeaponWorkshop.install(sites,npc,recipe,revision) else "安装未能保存。")
+	var installed:=WorldWeaponWorkshop.install(sites,npc,recipe,revision)
+	if not sites.session.acquisition.active: workshop(npc,"已完成安装。" if installed else "安装未能保存。")
 
 func _exchange(npc: String, id: String, revision: int) -> void:
 	var exchanged := sites.exchange(npc,id,revision)

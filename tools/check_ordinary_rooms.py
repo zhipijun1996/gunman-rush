@@ -170,6 +170,7 @@ if __name__ == "__main__":
             "p01_opening": "P01 OPENING",
             "world_coin_chests": "WORLD COIN CHESTS",
             "acquisition_presentation": "ACQUISITION PRESENTATION",
+            "shop_acquisition_matrix": "SHOP ACQUISITION",
             "important_acquisition": "IMPORTANT ACQUISITION",
             "p01_loft_chest": "P01 LOFT CHEST",
             "plains_old_road": "PLAINS OLD ROAD",
