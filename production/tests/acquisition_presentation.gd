@@ -19,6 +19,7 @@ func run() -> void:
 	check(await preload("res://tests/plains_start_input.gd").take_ground_gun(host),"real courier has finished the waking pose")
 	var room:=host.active
 	var body:=PlayerPresentationRuntime.current_body(room.player)
+	check_catalog_art(room)
 	var sound:=room.audio_service
 	var flags: Dictionary=room.state.value.duplicate(true)
 	var ability_images: Array[String]=[]
@@ -56,3 +57,60 @@ func run() -> void:
 	await process_frame
 	print("ACQUISITION PRESENTATION failures=",errors," checks=",checks)
 	quit(1 if errors else 0)
+
+func check_icon(room: OrdinaryRoomSession,kind: StringName,id: String,title: String) -> void:
+	var view:=WorldAcquisitionPresentation.new()
+	view.set_item(room,kind,id,"")
+	var name_text:=view.item_title(kind,id,title)
+	var chinese:=false
+	for character: String in name_text:
+		var code:=character.unicode_at(0)
+		if code>=0x3400 and code<=0x9fff: chinese=true
+	check(chinese and is_instance_valid(view.held_texture) and view.held_region.has_area(),"registered name and artwork for "+str(kind)+"/"+id)
+	view.free()
+
+func check_catalog_art(room: OrdinaryRoomSession) -> void:
+	var catalog:=room.content_catalog
+	var checked_sources: Dictionary={}
+	for row: Dictionary in catalog.table("rewards").rows:
+		var detail:=WorldGrantResult.catalog_item(row)
+		if row.reward_kind=="equipment":
+			detail={"kind":&"equipment","id":row.catalog_id,"title":EquipmentCatalog.item(row.catalog_id).name}
+		elif row.reward_kind=="lost_gear":
+			detail={"kind":&"gear","id":row.formal_item_id,"title":"失步齿轮 "+str(row.formal_item_id)}
+		if detail.is_empty(): continue
+		checked_sources[row.id]=true
+		check_icon(room,detail.kind,detail.id,detail.title)
+	for offer: Dictionary in catalog.table("shops").rows:
+		check(checked_sources.has(offer.reward_key),"the shop's purchased product has art: "+offer.id)
+	for quest: Dictionary in catalog.table("quests").rows:
+		for item: Dictionary in quest.task_items:
+			check_icon(room,&"quest_item",item.id,item.name)
+	for branch: String in WorldWeaponWorkshop.PRIMARY:
+		check_icon(room,&"weapon_branch",branch,"")
+	for supply: String in WorldGrantResult.RESOURCE_NAMES:
+		check_icon(room,&"resource",supply,WorldGrantResult.RESOURCE_NAMES[supply])
+	check_icon(room,&"attack_upgrade","attack_rank","共享攻击 Lv3")
+	check_icon(room,&"skill_upgrade","skill_tier_2","共享技能 Lv2")
+	check_icon(room,&"weapon_unlock","gun","脉冲枪")
+	check_icon(room,&"inventory_item","health_shard","")
+	var view:=WorldAcquisitionPresentation.new()
+	view.set_item(room,&"inventory_item","test_unique_artifact","res://assets/equipment/icons/B05.png")
+	check(view.held_texture==EquipmentCatalog.ICONS["B05"] and view.item_title(&"inventory_item","test_unique_artifact","驿道手铃")=="驿道手铃","an authored item can supply its own texture and title")
+	view.free()
+	check(WorldAcquisitionPresentation.item_title(&"key","castle_key","")=="古堡钥匙","the castle key has a localized title even when its world row omits one")
+	check(WorldAcquisitionPresentation.item_title(&"equipment_capacity_collectible","CAP03","CAP03")=="装备容量扣","an internal stock number does not become the caption")
+	for spec: Array in [
+		[&"health_fragment","HP01",WorldAcquisitionPresentation.HEALTH_SHARD],
+		[&"resonance_fragment","RES04",WorldAcquisitionPresentation.RESONANCE_SHARD],
+		[&"weapon_unlock","gun",PlainsOpening.GUN],
+		[&"resource","note",PlainsRefreshAssets.OBJECTS]
+	]:
+		var sample:=WorldAcquisitionPresentation.new()
+		sample.set_item(room,spec[0],spec[1],"")
+		check(sample.held_texture==spec[2],"the visual identity matches the original pickup "+spec[1])
+		sample.free()
+	var buckle:=WorldAcquisitionPresentation.new()
+	buckle.set_item(room,&"equipment_capacity_collectible","CAP06","")
+	check(buckle.held_region.size.y<buckle.held_region.size.x and buckle.held_region.end.y<=36,"the wide buckle rests at its gilt lower edge")
+	buckle.free()
