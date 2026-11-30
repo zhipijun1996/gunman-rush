@@ -7,14 +7,17 @@ from pathlib import Path
 
 side_rooms = {"P16", "P17", "P19", "P20"}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("room", choices=["P01", "P02", "P03", "P04", *sorted(side_rooms)])
+parser.add_argument("room", choices=["P01", "P02", "P03", "P04", "SHOP", *sorted(side_rooms)])
 parser.add_argument("movie", type=Path)
 parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--low", action="store_true", help="export the separate P01 first-visit drainage route")
 parser.add_argument("--niche", action="store_true", help="take the P04 bridge cellar and return trip")
 parser.add_argument("--briar", action="store_true", help="show damage, local retry and the P19/P20 return")
+parser.add_argument("--fragment", action="store_true", help="take the P16 life fragment and walk away")
 args = parser.parse_args()
+if args.fragment and args.room != "P16":
+    parser.error("The life-fragment take is in P16")
 if args.briar and args.room != "P19":
     parser.error("The tailrace brambles are in P19")
 if args.niche and args.room != "P04":
@@ -25,6 +28,8 @@ text = args.log.read_text()
 success = "P04_REVIEW failures=0" if args.room == "P04" else f"V29_PLAY {args.room} failures=0"
 if args.room in side_rooms:
     success = f"SIDE_PLAY {args.room} failures=0"
+if args.room == "SHOP":
+    success = "SHOP_PLAY N02 failures=0"
 if success not in text or "Done recording movie" not in text:
     parser.error("The room route or recording did not finish")
 events = {name: (int(frame), room) for name, frame, room in re.findall(
@@ -39,6 +44,7 @@ if args.room in side_rooms:
         if events.get(mark, (None, None))[1] != room:
             parser.error(f"Expected the {mark} marker to occur in {room}")
 start_name, cover_name, end_name = {
+    "SHOP": ("shop_arrival", "item_raised", "shop_end"),
     "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
     "P03": ("ravine", "hoist", "old_road"),
@@ -49,6 +55,11 @@ if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
+if args.fragment:
+    start_name, cover_name, end_name = "fragment_approach", "item_raised", "fragment_walk"
+    movie_name, cover_name_out = "P16-fragment", "P16-fragment-cover"
+if args.room == "SHOP":
+    movie_name, cover_name_out = "SHOP-purchase", "SHOP-purchase-cover"
 if args.niche:
     start_name, cover_name, end_name = "grass_distant", "grass_open", "return_road"
     movie_name = "P04-niche"
@@ -74,7 +85,7 @@ if not 0 <= start < cover < end:
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
 # Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room in side_rooms:
+if args.room in side_rooms or args.room == "SHOP":
     # Longer returns share the same 3 MB review-page budget as short one-room takes.
     length = (end - start) / fps
     kbps = min(1650, int(2_850_000 * 8 / length / 1000) - 120)
@@ -95,14 +106,14 @@ def save_frame(frame, output, extra):
     subprocess.run(base + filters + extra + [str(output)], check=True)
 
 
-poster = {"P16": "box_burst", "P17": "item_raised", "P19": "tailrace", "P20": "item_raised"}.get(args.room)
-save_frame(marks["thorn_hit"] if args.briar else marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
+poster = {"P16": "box_burst", "P17": "item_raised", "P19": "lower_enemy", "P20": "item_raised"}.get(args.room)
+save_frame(marks["thorn_hit"] if args.briar else marks["item_raised"] if args.fragment else marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])
     save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
 if args.room in side_rooms:
     # Keep the route decision as a separate still from the feature selected for the poster.
-    if not args.briar:
+    if not args.briar and not args.fragment:
         save_frame(cover, args.folder / f"{args.room}-decision.png", [])
     if (args.folder / f"{movie_name}.mp4").stat().st_size > 3_000_000:
         parser.error("Side-room MP4 exceeds the 3 MB review-page media budget.")

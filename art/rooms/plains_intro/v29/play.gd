@@ -104,7 +104,7 @@ func take_major_reward(kind: String, id: String) -> bool:
 	await interact()
 	if not check(starts.size()==1 and starts[0]==[kind,id] and sequence.active,"acquire "+kind+" "+id): return false
 	await wait_ticks(45)
-	if not check(sequence.active,"the raised item is still displayed"): return false
+	if not check(sequence.active and sequence.presentation.held_texture != null,"the acquired item has a visible held sprite"): return false
 	still("item_raised")
 	for i in 240:
 		if not sequence.active: break
@@ -136,6 +136,10 @@ func collect_weapon() -> bool:
 	await interact()
 	if not check(session.state.has("gun") and session.controller.shoot_ability.enabled,"touch interaction picked up the gun"): return false
 	mark("gun")
+	for i in 180:
+		if not session.acquisition.active: break
+		await physics_frame
+	if not check(not session.acquisition.active and session.controller.active,"restore control after taking the sidearm"): return false
 	await wait_ticks(28)
 	return true
 
