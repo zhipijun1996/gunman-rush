@@ -42,8 +42,12 @@ if args.room in side_rooms:
     parent = {"P05":"P04", "P16": "P02", "P17": "P04", "P19": "P02", "P20": "P19"}[args.room]
     expected = (("approach", parent), ("decision", args.room), ("returned", parent))
     if args.room == "P05":
-        expected = (("approach","P04"), ("decision","P05"), ("box_empty","P05"), ("root_route","F01"), ("root_attempt","F01"),
-                    ("forest_return","P05"), ("north_road","P06"), ("upper_return","P05"), ("old_road_return","P04"))
+        expected = (("approach", "P04"), ("decision", "P05"), ("briar_approach", "P05"),
+                    ("box_empty", "P05"), ("briar_hit", "P05"), ("briar_retry", "P05"),
+                    ("forest_patrol", "P05"), ("patrol_cleared", "P05"), ("root_route", "F01"),
+                    ("root_attempt", "F01"), ("forest_return", "P05"), ("pass_choice", "P05"),
+                    ("roof_stop", "P05"), ("north_road", "P06"), ("upper_return", "P05"),
+                    ("old_road_return", "P04"))
     if args.briar:
         expected = (("thorn_hit", "P19"), ("near_retry", "P19"), ("lower_berth", "P20"), ("return_sill", "P19"))
     for mark, room in expected:
@@ -118,13 +122,13 @@ def save_frame(frame, output, extra):
     subprocess.run(base + filters + extra + [str(output)], check=True)
 
 
-poster = {"P05":"forest_mouth", "P16": "box_burst", "P17": "item_raised", "P19": "lower_enemy", "P20": "item_raised"}.get(args.room)
+poster = {"P05":"forest_patrol", "P16": "box_burst", "P17": "item_raised", "P19": "lower_enemy", "P20": "item_raised"}.get(args.room)
 if args.briar:
     poster = "thorn_hit"
 elif args.fragment:
     poster = "item_raised"
 elif args.high_road:
-    poster = "high_road"
+    poster = "pass_choice"
 save_frame(marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])

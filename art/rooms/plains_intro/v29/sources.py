@@ -40,8 +40,20 @@ if sys.argv[1] == "P01":
     # Both first-visit takes end after physically crossing d001 into P02.
     files.add(document_path("P02"))
 if sys.argv[1] == "P05":
-    files.update(map(Path, ("game/presentation/ui/world/world_camera.gd",
-                            "game/presentation/ui/world/world_camera_zones.gd")))
+    files.update(map(Path, (
+        "game/presentation/ui/world/world_camera.gd", "game/presentation/ui/world/world_camera_zones.gd",
+        "game/enemies/behaviors/enemy_patrol_ai.gd", "game/enemies/presentation/enemy_presentation.gd",
+        "game/enemies/scenes/patrol_drone.tscn", "resources/enemies/patrol_drone.tres",
+        "config/world_elements/definitions/enemy.patrol.json", "assets/plains_v4/spatial/actors.png",
+        "config/world_elements/definitions/hazard.spikes.json", "config/surface_styles.json",
+        "game/presentation/world/plains_v07/world_spike_art.gd",
+    )))
+    surfaces = json.loads((production / "config/surface_styles.json").read_text())
+    for entity in document["entities"].values():
+        if entity["definition_id"] == "hazard.spikes":
+            default = surfaces["materials"].get(document["root"]["properties"]["terrain_material"], surfaces["default"])
+            appearance = entity["properties"].get("appearance") or default
+            files.update(resources(surfaces["styles"][appearance]))
 if sys.argv[1] == "P04":
     for neighbour in ("P03", "P05", "P17"):
         files.add(document_path(neighbour))
