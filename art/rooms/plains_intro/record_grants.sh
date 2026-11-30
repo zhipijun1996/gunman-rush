@@ -30,7 +30,7 @@ python3 "$here/export.py" "${feature[@]}" "$room" "$scratch/take.avi" "$scratch/
 python3 "$here/grant_sources.py" "$room" | cmp - "$scratch/$room-grants-sources.json"
 case "$room" in
   P16) pieces=(P16-fragment.mp4 P16-fragment-cover.jpg P16-reward.png P16-item_raised.png P16-control_returned.png);;
-  P19) pieces=(P19-play.mp4 P19-cover.jpg P19-lower_enemy.png P19-decision.png P20-lower_berth.png);;
+  P19) pieces=(P19-play.mp4 P19-cover.jpg P19-lower_enemy.png P19-decision.png P19-spillway.png P20-lower_berth.png);;
   SHOP) pieces=(SHOP-purchase.mp4 SHOP-purchase-cover.jpg SHOP-quote.png SHOP-item_raised.png SHOP-sold_out.png);;
 esac
 for id in "${overviews[@]}"; do pieces+=("$id-overview.png"); done
