@@ -13,6 +13,8 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 	if not doors.ok: return doors
 	var discoveries := _passage_discoveries(document, context.connections, catalog)
 	if not discoveries.ok: return discoveries
+	var chest_error:=WorldCoinChest.check_catalog(document,catalog)
+	if not chest_error.is_empty(): return {"ok":false,"error":chest_error}
 	var blast:=WorldBlastPassage.prepare(document,context)
 	if blast.has("error"): return {"ok":false,"error":blast.error}
 	var encounter_error := WorldRoomEncounter.check_sites(document,catalog)

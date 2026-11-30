@@ -1,0 +1,37 @@
+{
+  "id": "WorldCoinChest",
+  "fields": {
+    "position": {
+      "type": "point",
+      "label": "位置",
+      "unit": "px"
+    },
+    "cache_id": {
+      "type": "string",
+      "label": "地图金币来源"
+    },
+    "action_id": {
+      "type": "string",
+      "label": "房间行动来源"
+    },
+    "amount": {
+      "type": "number",
+      "min": 0,
+      "integer": true,
+      "label": "本地金币数"
+    },
+    "section_id": {
+      "type": "string"
+    },
+    "radius": {
+      "type": "number"
+    }
+  },
+  "inputs": {},
+  "outputs": {},
+  "script": "res://game/world/components/world_coin_chest.gd",
+  "category": "interaction",
+  "root": false,
+  "default_definition": "interaction.coin_chest",
+  "validator_script": "res://game/world/components/world_coin_chest.gd"
+}

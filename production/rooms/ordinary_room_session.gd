@@ -108,6 +108,9 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		return "room_spawn_required"
 	var bounds_data: Variant = document.get("bounds")
 	if not WorldRoomValidation.rectangle(bounds_data): return "room_bounds_required"
+	if catalog == null:
+		for entity: Dictionary in document.get("entities",{}).values():
+			if entity.get("definition_id")=="interaction.coin_chest" and not str(entity.properties.get("cache_id","")).is_empty(): return "coin_chest:content_catalog_required"
 	var result := WorldRoomDocument.instantiate(document)
 	if result.has("error"): return str(result.error)
 	room = result.room
@@ -315,12 +318,15 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		sign_read.connect(sign_reader.open)
 	recovery.entry_point = at
 	policy.environment_return_requested.connect(_on_terrain_failure)
+	WorldCoinChest.install_site_chests(self,document)
 	for node: Node in room.find_children("*","",true,false):
 		if node is WorldResourcePickup: node.bind(self)
 		if node is WorldMovingPlatform: node.bind_activation(state)
-		if node is WorldRoomInteraction:
+		if node is WorldCoinChest:
+			node.bind_session(self)
+			room.interaction_hosts.append(node)
+		elif node is WorldRoomInteraction:
 			node.bind(state)
-			if node.action.get("type") == "coin_chest": node.bind_coin_chest(self)
 			if node.action_owner_id.is_empty(): room.interaction_hosts.append(node)
 	if room.rest_point != Vector2.ZERO or room.get_meta("editor_element_rows",{}).values().any(func(element): return element.get("definition_id") == "recovery.station"):
 		room.station_animation = WorldChargingStation.new()
@@ -492,11 +498,10 @@ func _interact() -> void:
 	var section := room.section_at(player.position)
 	for host: WorldRoomInteraction in room.interaction_hosts:
 		if host.available(player.position, section):
+			if host is WorldCoinChest:
+				host.open_chest(state.revision)
+				return
 			var candidate := state.action_candidate(host.action_id, room.room_id, section)
-			if not candidate.is_empty() and host.action.get("type") == "coin_chest":
-				var source := "chest:%s/%s" % [room.room_id,host.action_id]
-				var units := WorldCoinDrops.create_units(source,host.action.amount,host.position,player.position,room.room_id)
-				candidate = services.drop_candidate(candidate,source,units)
 			if not candidate.is_empty() and state.commit(candidate,state.revision): host.celebrate()
 			return
 	for mechanism: Node in room.element_runtime.nodes.values():

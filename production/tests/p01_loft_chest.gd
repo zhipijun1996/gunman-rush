@@ -107,15 +107,27 @@ func run() -> void:
 	for unit: Dictionary in ledger.drops.values(): issued+=int(unit.amount)
 	check(session.controller.router.current_device==&"touch" and store.payload.receipts.has(ID) and store.payload.receipts.has(chest_source) and chest.chest_sprite.get_meta("underworld_chest_open"),"touch interaction commits entitlement and visible open lid together")
 	check(issued==amount and ledger.gold==baseline,"physical coins exist before wallet collection")
+	# Draining audio runs physics. Leave the fan before closing the fixture.
+	session.player.reset_at(session.room.start_point)
 	await close(session)
 	session = await open_room(store)
 	chest = session.room.physical_action(ID)
 	check(chest.chest_sprite.get_meta("underworld_chest_open") and not session.room.loot.pickups.is_empty(),"reload restores open chest and uncollected coins")
+	store.writable=false
 	session.player.reset_at(at+Vector2.LEFT*28)
 	await frames(4)
-	var before_repeat := session.state.revision
+	store.writable=true
+	check(not chest.open_chest(session.state.revision),"reopening the settled chest is rejected")
+	store.writable=false
 	await press_touch(session)
-	check(session.state.revision==before_repeat and session.services.ledger().drops.size()==ledger.drops.size(),"opening input after reload does not create more coins")
+	var partial: Dictionary=session.services.ledger()
+	var pending:=0
+	for id: String in partial.drops:
+		check(ledger.drops.has(id),"any still-flying coin belongs to the original fan")
+		pending+=int(partial.drops[id].amount)
+	check(partial.gold+pending==baseline+amount,"repeat input permits real coin contact while preserving exactly the original entitlement")
+	var before_failed_pickup:=int(partial.gold)
+	var remaining: Array=partial.drops.keys()
 	# Stand in pickup range of the actual bouncing unit, with the real loot
 	# Area and bank transaction still running. A rejected pickup must survive.
 	store.writable = false
@@ -125,7 +137,7 @@ func run() -> void:
 		var unit: Dictionary = session.room.loot.pickups[0]
 		session.player.reset_at(Vector2(unit.position)+Vector2.UP*6)
 		await frames(1)
-	check(session.services.ledger().gold==baseline and not session.services.ledger().drops.is_empty(),"failed pickup remains in the world ledger")
+	check(session.services.ledger().gold==before_failed_pickup and not remaining.is_empty() and session.services.ledger().drops.keys()==remaining,"failed pickup preserves the uncollected coin IDs and wallet")
 	store.writable=true
 	for tick in 110:
 		var units := session.services.ledger().drops as Dictionary

@@ -89,7 +89,7 @@
     },
     "loft_coin_chest": {
       "id": "loft_coin_chest",
-      "definition_id": "interaction.action",
+      "definition_id": "interaction.coin_chest",
       "definition_version": 1,
       "properties": {
         "position": [
@@ -97,9 +97,8 @@
           342
         ],
         "action_id": "p01_loft_coin_chest",
-        "label": "打开木箱",
-        "visual": "chest",
-        "radius": 42
+        "radius": 42,
+        "amount": 0
       }
     },
     "dry_furrow": {

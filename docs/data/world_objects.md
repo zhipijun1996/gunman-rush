@@ -2,7 +2,7 @@
 
 每项机关／组合件有一个定义文件与一页对象说明。定义声明版本、可配置值和行为，行为合同声明合法字段、输入输出与可保存状态；房间只记录实例、连线与覆盖参数。定义中的 documentation 以仓库根目录为基准。
 
-[基本机关库定稿](失序之钟_基本机关库.md)记录 46 项设计及模式，[预组与组合推荐](失序之钟_预组与组合推荐.md)记录 8 个预组及用法。下方对象目录列出游戏当前可以创建的实例；逐模式验收见[制作交接](../project/worklines/mechanism_libraries/scope.md)。
+[基本机关库定稿](失序之钟_基本机关库.md)记录初版 46 项设计及模式和新增 G37 金币宝箱，[预组与组合推荐](失序之钟_预组与组合推荐.md)记录 8 个预组及用法。下方对象目录列出游戏当前可以创建的实例；逐模式验收见[制作交接](../project/worklines/mechanism_libraries/scope.md)。
 
 ## 制作时怎样选库
 
@@ -28,7 +28,7 @@ bash tools/godot.sh --headless --path production --script res://scripts/list_mec
 
 ## 公有机关目录
 
-46 个基本件与 8 个预组均向 16 个区域开放。房间保存预组展开后的成员、参数、稳定 ID 和连线。
+47 个基本件与 8 个预组均向 16 个区域开放。房间保存预组展开后的成员、参数、稳定 ID 和连线。
 
 | 编号 | 对象说明 | 定义 ID |
 | --- | --- | --- |
@@ -77,6 +77,7 @@ bash tools/godot.sh --headless --path production --script res://scripts/list_mec
 | G34 | [可穿遮掩藤幕](mechanisms/zone.foreground_cover.md) | `zone.foreground_cover` |
 | G35 | [钩索牵引块](mechanisms/traversal.pull_block.md) | `traversal.pull_block` |
 | G36 | [定点避害罩](mechanisms/zone.environment_shelter.md) | `zone.environment_shelter` |
+| G37 | [金币宝箱](mechanisms/interaction.coin_chest.md) | `interaction.coin_chest` |
 | P06 | [蒲公英浮台](mechanisms/platform.windchime_dandelion.md) | `platform.windchime_dandelion` |
 | C15 | [风铃与机关门](mechanisms/assembly.bell_gate.md) | `assembly.bell_gate` |
 | C16 | [风铃与升降台](mechanisms/assembly.bell_carrier.md) | `assembly.bell_carrier` |

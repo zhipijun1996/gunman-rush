@@ -360,6 +360,19 @@
           ]
         ]
       }
+    },
+    "scatter22_P17": {
+      "id": "scatter22_P17",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "cache_id": "scatter22_P17",
+        "position": [
+          709,
+          373
+        ],
+        "amount": 0
+      }
     }
   },
   "exits": {
@@ -387,12 +400,6 @@
       "at": [
         1010,
         264
-      ]
-    },
-    "scatter22_P17": {
-      "at": [
-        709,
-        373
       ]
     }
   },
@@ -428,15 +435,6 @@
         "z_index": 2
       },
       {
-        "name": "StorageJar",
-        "texture": "res://assets/scenery/p17/shattered_jar.png",
-        "at": [
-          683,
-          391
-        ],
-        "z_index": -3
-      },
-      {
         "name": "TravelBedroll",
         "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
         "at": [
@@ -462,7 +460,7 @@
   },
   "lesson": {
     "introduce": "草径落入桥台内侧。门旁短台可回跳。顺着断阶风铃与泥鞋印，走向有天光的排水拱眼。",
-    "practice": "在旧阶尽头看见冲走路面的浅床和东侧旧旅人的歇脚石。可以跳过桥墩，也可以下去查看陶罐，再从墩侧跃上石台。",
+    "practice": "在旧阶尽头看见冲走路面的浅床和东侧旧旅人的歇脚石。可以跳过桥墩，也可以下去在浅床开箱拾币，再从墩侧跃上石台。",
     "check": "在尽头主动摘下无忧余音，循原阶从顶口返回驿路。",
     "retry": "踏空会落在平整的泥砂上。西面的旧阶和东面的矮桥墩都能重新起步。"
   }

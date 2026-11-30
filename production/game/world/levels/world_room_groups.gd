@@ -86,10 +86,14 @@ static func copy_group(doc: Dictionary, group: String, new_id: String, delta: Ve
 		for link: Dictionary in row.properties.get("links",[]): link.target = rewrite(link.target,mapping,errors)
 		if row.definition_id == "internal.bool_condition":
 			for source: Dictionary in row.properties.sources: source.source_id = rewrite(source.source_id,mapping,errors)
-		if row.definition_id == "interaction.action" and not row.properties.get("action_id","").is_empty():
+		if row.definition_id in ["interaction.action","interaction.coin_chest"] and not row.properties.get("action_id","").is_empty():
 			var key := "action:"+str(row.properties.action_id)
 			if not external_refs.has(key): errors.append("external_reference_requires_mapping:"+key)
 			else: row.properties.action_id = external_refs[key]
+		if row.definition_id=="interaction.coin_chest" and not row.properties.get("cache_id","").is_empty():
+			var key:="coin_cache:"+str(row.properties.cache_id)
+			if not external_refs.has(key): errors.append("external_reference_requires_mapping:"+key)
+			else: row.properties.cache_id=external_refs[key]
 		translate(row,delta)
 		edited.entities[row.id] = row
 	if not errors.is_empty(): return {"error":errors[0]}

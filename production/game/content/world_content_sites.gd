@@ -27,13 +27,13 @@ func install(host: OrdinaryRoomSession, doc: Dictionary) -> void:
 		if link.get("discovery") is Dictionary: door_events.append(link.discovery.event)
 		if link.get("physical_gate_contract",{}).has("upstream_hatch_event"): door_events.append(link.physical_gate_contract.upstream_hatch_event)
 		if link.get("unlock_flag") is String: door_events.append(link.unlock_flag)
-	for table: String in ["npcs","events","rewards","coin_caches"]:
+	for table: String in ["npcs","events","rewards"]:
 		for row: Dictionary in ctx[table]:
 			if not sites.has(row.id) or (table=="events" and npc_events.has(row.id)): continue
 			if table=="events" and (row.id in door_events or row.get("interaction_kind")=="discovery"): continue
 			if table=="rewards" and (row.get("existing_world_event")!=null or row.delivery_mode not in ["collection","ending_event"]): continue
 			# Existing receipt IDs and visuals for these placed pickups remain authoritative.
-			if doc.has("scenery") and (table=="coin_caches" or row.get("reward_kind") in ["lost_gear","health_fragment"]): continue
+			if doc.has("scenery") and row.get("reward_kind") in ["lost_gear","health_fragment"]: continue
 			add_site(row,table,sites[row.id])
 	# The traveling smith has a second, explicitly authorized encounter on G08's upper catwalk.
 	if sites.has("smith") and not rows.has("smith"):
@@ -110,7 +110,7 @@ func refresh(_revision: int) -> void:
 	for id: String in markers:
 		var info: Dictionary=rows[id]
 		var node: Node2D=markers[id]
-		node.visible=not (info.kind in ["rewards","coin_caches"] and done(id))
+		node.visible=not (info.kind=="rewards" and done(id))
 		if info.kind=="npcs" and (not eligible(info.data) or (info.data.services==["dialogue"] and text_for(id).is_empty() and giver_events(id).is_empty())): node.hide()
 		node.modulate=Color.WHITE if eligible(info.data) else Color("9899a0")
 
@@ -177,7 +177,6 @@ func text_for(id: String) -> String:
 				if eligible(line): lines.append(str(line.direction)+"　"+str(line.label))
 			lines.append(str(signpost.legend))
 	elif rows[id].kind=="stations": lines.append("站钟已经敲响。")
-	elif rows[id].kind=="coin_caches": lines.append("拾取 %d 金币。" % int(row.amount))
 	else: lines.append(str(row.get("completion_text",row.get("action",row.get("reward_function",title(row))))))
 	return "\n".join(lines)
 
@@ -252,10 +251,6 @@ func claim(id: String, revision: int) -> bool:
 			record(next,row)
 		"rewards":
 			if not grant(next,row): return false
-		"coin_caches":
-			if next.receipts.has("income:"+id): return false
-			next=session.services.earned_candidate(next,id,int(row.amount))
-			record(next,row)
 		_: return false
 	if not session.state.commit(next,revision): return false
 	GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
