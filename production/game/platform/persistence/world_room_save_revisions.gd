@@ -6,7 +6,7 @@ extends RefCounted
 const LAYOUT_BUNDLE := "e5bf1b51389363e261d8f8e7e7c30055c9c4360972996a334627b975c3b9bab8"
 const TARGET_BUNDLE := "012fd7bfad4e14f14aa82704bda5c66c686f76198b430683d6b5dcf6229e4cef"
 
-const P06_DESTINATION := "eed3b1f8e09498e5985fd8f428c8d61be444e68b00cbff470acd0d10c7458456"
+const P06_DESTINATION := "96084a1b6621e7cbf2fdbdc52f58076d7f302f5cece7a7c0b3b002633212c000"
 # These compatible layouts preserve existing footholds, actor state and collected or outstanding coins.
 const SAME_TERRAIN := {
 	# The formal mill road extends the latest receiving apron. Every old floor,
