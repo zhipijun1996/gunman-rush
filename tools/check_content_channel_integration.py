@@ -329,6 +329,16 @@ def main(argv=None):
 
         rejected("negative-upgrade-price", invalid_upgrade)
 
+        if "equipment_upgrade_owners" in bundle["data"]["commerce"]:
+            owner_map = bundle["data"]["commerce"]["equipment_upgrade_owners"]
+            item = next(iter(owner_map))
+            no_bench = next(npc["id"] for npc in bundle["data"]["npcs"]
+                            if "equipment_upgrade" not in npc.get("services", []))
+            rejected("missing-equipment-owner", lambda row: row["data"]["commerce"]["equipment_upgrade_owners"].pop(item))
+            rejected("wrong-equipment-owner", lambda row: row["data"]["commerce"]["equipment_upgrade_owners"].update({item: no_bench}))
+            rejected("unreachable-workbench", lambda row: row["data"]["commerce"].update(equipment_upgrade_rooms=[]))
+            results.append("equipment_workshop_coverage_and_real_service_owners")
+
         def invalid_shortcut(row):
             door = next(door for door in row["data"]["doors"] if door.get("one_way_from"))
             door["unlock_flag"] = "missing_shortcut_flag"

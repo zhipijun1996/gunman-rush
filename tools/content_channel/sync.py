@@ -146,6 +146,30 @@ def installed(dest: Path) -> tuple[dict, dict] | None:
     return lock, bundle
 
 
+def check_equipment_workshops(bundle: dict) -> None:
+    """Verify that every offered three-level item can reach exactly one actual workbench."""
+    data = bundle["data"]
+    commerce = data["commerce"]
+    owners = commerce.get("equipment_upgrade_owners")
+    if "equipment_upgrade_owners" not in commerce and "equipment_upgrade_rule" not in commerce:
+        version = re.fullmatch(r"world-room-model-(\d+)", bundle["content_version"])
+        if not version or int(version.group(1)) < 38:
+            return
+    upgradeable = {item["id"] for item in data["equipment"] if item["max_level"] == 3}
+    require(isinstance(owners, dict) and set(owners) == upgradeable, "equipment_workshop_coverage_invalid")
+    benches = commerce.get("equipment_upgrade_rooms")
+    require(isinstance(benches, list) and all(isinstance(room, str) for room in benches)
+            and len(set(benches)) == len(benches), "equipment_workshop_rooms_invalid")
+    npcs = {npc["id"]: npc for npc in data["npcs"]}
+    served = set()
+    for item, owner in owners.items():
+        npc = npcs.get(owner) if isinstance(owner, str) else None
+        require(npc is not None and "equipment_upgrade" in npc.get("services", [])
+                and npc["room"] in benches, f"equipment_workshop_owner_invalid:{item}")
+        served.add(npc["room"])
+    require(served == set(benches), "equipment_workshop_rooms_invalid")
+
+
 def check_bindings(bundle: dict, bindings_path: Path) -> None:
     if not bindings_path.exists():
         return
@@ -338,6 +362,7 @@ def import_release(bundle: dict, manifest_raw: bytes, raw: bytes, source: str,
     dest = dest.resolve()
     manifest = metadata(manifest_raw)
     bundle = validate_manifest(manifest, raw)
+    check_equipment_workshops(bundle)
     check_bindings(bundle, dest / "bindings.json")
     current = installed(dest)
     sha = manifest["bundle"]["sha256"]
