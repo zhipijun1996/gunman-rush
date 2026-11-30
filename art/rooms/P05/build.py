@@ -32,12 +32,20 @@ def lower_wood():
     colour = np.array(inner)
     x = np.arange(inner.width)[None, :]
     y = np.arange(inner.height)[:, None]
-    # The right end tapers into the outdoor glade, along the crowns rather
-    # than creating a doorway or a cut vertical image border.
-    edge = 382 - .26*(231-y) + 8*np.sin(y/28)
-    fade = np.clip((edge-x)/105,0,1)
-    colour[..., 3] = np.rint(245 * fade)
-    Image.fromarray(colour).save(OUT / "western_underwood.webp", lossless=True, method=4)
+    # Use the real leaf silhouette from the P05 tree line. Sunlit crowns are
+    # from the plain; the cooler forest interior appears beneath their boughs.
+    grove = Image.open(HERE / "coppice_master.webp").convert("RGBA")
+    crowns = np.array(grove.crop((60, 120, 1060, 710)).resize(inner.size, Image.Resampling.LANCZOS))
+    treetop = np.argmax(crowns[..., 3] > 90, axis=0)
+    canopy_mix = np.clip((y - treetop - 10) / 48, 0, 1)[..., None]
+    crown_rgb = crowns[..., :3] * .85 + np.array([165, 169, 147]) * .15
+    colour[..., :3] = np.rint(crown_rgb * (1 - canopy_mix) + colour[..., :3] * canopy_mix)
+    edge = 382 - .26 * (231 - y) + 8 * np.sin(y / 28)
+    glade = np.clip((edge - x) / 105, 0, 1)
+    colour[..., 3] = np.rint(crowns[..., 3] * glade * .96)
+    forest = Image.fromarray(colour)
+    forest.alpha_composite(wooded_cutbank())
+    forest.save(OUT / "western_underwood.webp", lossless=True, method=4)
 
     pods = np.array(Image.open(scene / "thorn_forest_v2_seed_pods.png").convert("RGBA"))
     # Only the luminous seed coats take on the cool flank light of the wood;
@@ -48,6 +56,33 @@ def lower_wood():
     pods[...,1] = np.minimum(255,green*(1+.16*light)).astype(np.uint8)
     pods[...,2] = np.minimum(255,blue+100*light).astype(np.uint8)
     Image.fromarray(pods).save(OUT / "seed_light.png", optimize=True)
+
+
+def wooded_cutbank():
+    """A fixed, recessed field bank where the low road cuts into the wooded slope."""
+    width, height = 410, 231
+    earth = Image.open(ROOT / "art/rooms/P04/earth_section_master.webp").convert("RGB")
+    native = earth.resize((540, 360), Image.Resampling.LANCZOS)
+    soil = np.asarray(native.crop((10, 12, 420, 243)), dtype=float)
+    # Sample the very same woodland whose crown stands over this road. Leaf
+    # litter along the irregular upper edge ties the bank into its vegetation.
+    wood = Image.open(HERE / "coppice_master.webp").convert("RGB")
+    floor = np.asarray(wood.resize((840, 280), Image.Resampling.LANCZOS).crop((10, 190, 420, 274)), dtype=float)
+    y, x = np.mgrid[:height, :width]
+    world_x = x - 30
+    outline = np.interp(world_x, [0, 35, 68, 99, 120, 150, 184, 209, 245, 273, 303, 325, 350, 377],
+                        [648, 634, 623, 594, 583, 563, 549, 548, 550, 561, 573, 604, 621, 649])
+    texture_noise = (soil[..., 1] - soil[..., 1].mean()) * .055
+    surface = outline - 415 + 1.7 * np.sin(x / 8.0) + 2.5 * np.sin(x / 17.0) + texture_noise
+    depth = y - surface
+    leaf = floor[np.clip((depth + 43).astype(int), 0, floor.shape[0] - 1), x]
+    tint = np.array([30, 40, 35])
+    earth_tone = soil * np.array([.55, .65, .70]) + tint * .47
+    leaf_tone = leaf * np.array([.41, .49, .44]) + tint * .42
+    edge = np.clip((15 - depth) / 18, 0, 1)[..., None]
+    rgb = np.clip(earth_tone * (1 - edge) + leaf_tone * edge, 0, 255)
+    alpha = np.rint(255 * np.clip(depth / 2.0, 0, 1))
+    return Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8))
 
 
 def summit_tread():
