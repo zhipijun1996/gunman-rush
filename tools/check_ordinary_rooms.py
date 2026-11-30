@@ -110,26 +110,28 @@ def godot(*args, env=None):
     return result.stdout
 
 
-def check_player_settings_restart():
-    with tempfile.TemporaryDirectory(prefix="gunman-settings-restart-") as home:
+def native_restart(script, stages, marker, prefix):
+    with tempfile.TemporaryDirectory(prefix=prefix) as home:
         env = {**os.environ, "GUNMAN_DATA_HOME": home}
-        for stage in ("write", "read"):
-            result = godot("--fixed-fps", "60", "--script", "res://tests/player_settings_restart.gd",
+        for stage in stages:
+            result = godot("--fixed-fps", "60", "--script", f"res://tests/{script}.gd",
                            "--", stage, home, env=env)
-            if "SETTINGS RESTART failures=0" not in result:
+            if marker.format(stage=stage) not in result:
                 raise RuntimeError(result)
             print(result.strip())
+
+
+def check_player_settings_restart():
+    native_restart("player_settings_restart", ("write", "read"), "SETTINGS RESTART failures=0", "gunman-settings-restart-")
 
 
 def check_plains_gear_restart():
-    with tempfile.TemporaryDirectory(prefix="gunman-plains-gear-") as home:
-        env = {**os.environ, "GUNMAN_DATA_HOME": home}
-        for stage in ("collect", "restore"):
-            result = godot("--fixed-fps", "60", "--script", "res://tests/plains_tg01.gd",
-                           "--", stage, home, env=env)
-            if f"PLAINS TG01 {stage} failures=0" not in result:
-                raise RuntimeError(result)
-            print(result.strip())
+    native_restart("plains_tg01", ("collect", "restore"), "PLAINS TG01 {stage} failures=0", "gunman-plains-gear-")
+
+
+def check_plains_branch_restart():
+    native_restart("plains_branch_save_restart", ("import", "reload"),
+                   "BRANCH SAVE RESTART {stage} failures=0", "gunman-branch-save-")
 
 
 if __name__ == "__main__":
@@ -139,6 +141,7 @@ if __name__ == "__main__":
         godot("--import")
         check_player_settings_restart()
         check_plains_gear_restart()
+        check_plains_branch_restart()
         check_production_android()
         suites = {
             "world_shell_flow": "WORLD SHELL",

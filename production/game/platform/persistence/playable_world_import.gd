@@ -1,0 +1,92 @@
+extends RefCounted
+## Old slots are read in release order. Opening a migrated checkpoint never
+## overwrites its original file, backup, or browser key.
+const RoomRevisions := preload("world_room_save_revisions.gd")
+const SOURCES := {
+	34:{"bundle":"adc981aa8ddbbce1c47ab012700fac5541277f2d64d640c3940e0b53c1b1f6ea","rooms":["F08","P01","P02","P03","P04","P05","P13","P16","P17","P19"]},
+	29:{"bundle":"ad2ba0d8fbf3d6b6f91b011b331cd54047226cb06bedf79673659e11b68ec3fb","rooms":["F08","P01","P02","P03","P04","P13","P16","P19"]}
+}
+
+static func read_compatible(folder: String, web: bool, profile: String) -> Dictionary:
+	for release: int in SOURCES:
+		var legacy := WorldSaveService.new()
+		legacy.save_kind = "playable_world"
+		legacy.payload_validator = func(payload: Dictionary) -> bool: return payload=={"new_game":true} or FixedWorldState.new().valid(payload)
+		legacy.key_prefix = "gunman_rush.rebuild.world.v%d." % release
+		legacy.configure(folder.path_join("playable_world_v%d.json" % release), web, profile)
+		var saved := legacy.load_profile()
+		if not saved.accepted: return saved
+		if saved.payload.is_empty(): continue
+		if saved.payload == {"new_game":true}:
+			return {"accepted":true,"payload":{},"revision":0}
+		var old: Dictionary = saved.payload
+		if saved.get("envelope_content") != old.get("content_version"):
+			return {"accepted":false,"reason":"invalid_world_payload"}
+		var catalog := WorldContentCatalog.new()
+		if not catalog.load_locked().ok or catalog.content_version!="world-room-model-37" or not catalog.load_bindings("res://config/imported_world/bindings.json").ok:
+			return {"accepted":false,"reason":"incompatible_world_catalog"}
+		return migrate(saved, release, catalog)
+	return {"accepted":true,"payload":{},"revision":0}
+
+static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalog) -> Dictionary:
+	var source: Dictionary = SOURCES[release]
+	var mismatch := {"accepted":false,"reason":"room_content_save_version_mismatch"}
+	var old: Dictionary = saved.payload
+	var visits: Variant = old.get("visited_states",{})
+	if not visits is Dictionary: return mismatch
+	var next := saved.duplicate(true)
+	var names: Array = [old.room]
+	for id: Variant in visits:
+		if id not in names: names.append(id)
+	if old.rest.room not in names: names.append(old.rest.room)
+	var active_doc := {}
+	var active_version := ""
+	for id: Variant in names:
+		if id not in source.rooms: return mismatch
+		var binding := catalog.room_document(id)
+		if not binding.ok: return mismatch
+		var doc := WorldRoomDocument.read(binding.path)
+		if doc.get("room_id")!=id: return mismatch
+		var previous := WorldRoomDocument.save_identity(doc, source.bundle)
+		var current := WorldRoomDocument.save_identity(doc, catalog.bundle_sha256)
+		var change: Dictionary = RoomRevisions.REVISIONS.get(id,{})
+		if release == 29 and not change.is_empty():
+			change = change.duplicate()
+			change.from = [change.v29_receiver]
+		var data: Dictionary = next.payload
+		var source_visit: Variant = visits.get(id,{})
+		if not source_visit is Dictionary: return mismatch
+		var visit: Dictionary = data.get("visited_states",{}).get(id,{})
+		var source_tag: Variant = source_visit.get("content_version")
+		# A salt is not a wildcard for an unpublished model of a rebuilt room.
+		var same_layout: bool = change.is_empty() or previous in change.from
+		if source_visit.has("content_version") and not (same_layout and source_tag==previous) and source_tag not in change.get("from",[]): return mismatch
+		if id==old.room:
+			active_doc=doc
+			active_version=current
+			if same_layout and old.content_version==previous:
+				# The bundle changed, but the actual saved layout is identical.
+				data.content_version=current
+			elif not (old.content_version in change.get("from",[]) and current==change.to):
+				return mismatch
+		if same_layout and visits.has(id) and visit.get("content_version")==previous:
+			visit.content_version=current
+		if change.is_empty():
+			if visits.has(id) and visit.get("content_version",current)!=current: return mismatch
+			continue
+		if current!=change.to: return mismatch
+		if id==old.room and data.content_version==current:
+			# The saved actor and field effects still belong to this layout.
+			if not visits.has(id) or visit.get("content_version")==current: continue
+			# Its obsolete historical snapshot is superseded by the live room.
+			data.visited_states.erase(id)
+			continue
+		if id!=old.room and not visits.has(id) and data.rest.room==id:
+			data.rest = {"room":id,"entry":change.arrival,"point":doc.exits[change.arrival].spawn.duplicate()}
+		next=RoomRevisions.restore_room(next,active_doc,active_version,catalog,id,change)
+		if not next.accepted: return mismatch
+		visit = next.payload.get("visited_states",{}).get(id,{})
+		if visits.has(id) and visit.get("content_version")!=current: return mismatch
+	if next.payload.content_version!=active_version: return mismatch
+	next.envelope_content=active_version
+	return next

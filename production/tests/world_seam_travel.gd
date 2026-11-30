@@ -192,10 +192,10 @@ func run() -> void:
 		host.active.player.reset_at(FixedWorldProvider.point(site.at))
 		await ticks(6)
 		check(host.active.state.has("discover_p02_low_slope"),"reach the source reveal before using the grassy opening")
-		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d330","P02"],["d001","P01"]]:
+		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d331","P20"],["d331","P19"],["d330","P02"],["d001","P01"]]:
 			if not await travel(step[0],step[1]): break
 			if step[1] == "P02": await reopen("P02",step[0])
-	check(seen.size()==18,"visited every direction of nine seams")
+	check(seen.size()==20,"visited every direction of ten seams")
 	await stop_host()
 	for suffix: String in ["",".backup",".tmp",".corrupt"]: DirAccess.remove_absolute(slot.path+suffix)
 	print("WORLD SEAM TRAVEL checks=",checks," failures=",failures)

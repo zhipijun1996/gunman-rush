@@ -182,11 +182,8 @@ func campaign() -> void:
 	if not check(await move(515) and await ground(next_landing.y-18),"land on the exposed ordinary tile beneath the grass"): return
 	if not check(await move(544) and await ground(717),"step down from the ordinary tile to the low return sill"): return
 	if not check(await move(602) and await through("P17",0,"d010"),"step through the lower opening and settle inside P17"): return
-	if not check(await move(108) and await ground(111) and not host.active.services.ledger().owned.has("G02"),"follow the short cellar ramp to the independent equipment"): return
-	await use()
-	if not check(host.active.services.ledger().owned.has("G02"),"active interaction grants the real P17 equipment"): return
-	host.active.content_sites.menu.close()
-	if not check(await move(197),"return part way up the cellar slope under the vault"): return
+	if not check(not host.active.services.ledger().owned.has("G02"),"arriving in the full burrow does not automatically grant its distant equipment"): return
+	if not check(await move(219),"move west on the burrow arrival shelf beneath the solid bridge shoulder"): return
 	host.active.controller.router.request_action(&"jump")
 	await tick(70)
 	host.active.controller.router.request_action(&"jump_release")
@@ -212,7 +209,7 @@ func campaign() -> void:
 	if not check(not grass_exposes(Vector2(475,478)) and host.active.state.has(DISCOVERY),"leaving the clump closes the route in the scenery and preserves its discovery"): return
 	if not check(await jump(478,407),"regain the turf bridge from below"): return
 	if not check(await move(1040) and await through("P03",1,"d003"),"return east to the valley through the original door"): return
-	check(host.active.state.value.gear_ids.carried.count("TG01")==1 and host.active.services.ledger().owned.has("G02") and host.active.state.has(DISCOVERY) and host.active.controller.actor_resources.health.current==hp,"the round trip retains the gear, equipment, discovery and original health")
+	check(host.active.state.value.gear_ids.carried.count("TG01")==1 and not host.active.services.ledger().owned.has("G02") and host.active.state.has(DISCOVERY) and host.active.controller.actor_resources.health.current==hp,"the round trip retains gear, discovery and original health while the burrow equipment stays unclaimed")
 
 func remember_audio(node: Node) -> void:
 	# A preceding room can be removed while AudioServer still owns its last mix.
@@ -234,9 +231,9 @@ func reload_journey() -> void:
 	host=saved_host()
 	root.add_child(host)
 	await tick(15)
-	if not check(host.active!=null and host.active.room.room_id=="P03" and host.active.state.has(DISCOVERY) and host.active.state.value.gear_ids.carried==["TG01"] and host.active.services.ledger().owned.has("G02"),"a new shipping host reloads the recorded discovery and both independent pickups from disk"): return
+	if not check(host.active!=null and host.active.room.room_id=="P03" and host.active.state.has(DISCOVERY) and host.active.state.value.gear_ids.carried==["TG01"] and not host.active.services.ledger().owned.has("G02"),"a new shipping host reloads the discovery and carried gear independently of unclaimed burrow equipment"): return
 	if not check(await through("P04",-1,"d003"),"the resumed return passage to P04 is still traversable"): return
-	check(host.active.state.has(DISCOVERY) and host.active.state.value.receipts.has("wr_P17_primary"),"the returning player retains permanent knowledge of the side mouth and its equipment")
+	check(host.active.state.has(DISCOVERY) and not host.active.state.value.receipts.has("wr_P17_primary"),"returning to the old road retains the discovered side mouth without claiming the burrow reward")
 
 func armed_detour() -> void:
 	if not await enter_from_valley(): return

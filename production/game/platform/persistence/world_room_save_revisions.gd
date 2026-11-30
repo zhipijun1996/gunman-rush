@@ -3,14 +3,39 @@ extends RefCounted
 ## the verified destination layout, and the identities retained on that terrain.
 const REVISIONS := {
 	"P04":{
+		"v29_receiver":"a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b",
 		"from":[
 			"1336b8355bbac100958d565a7650c1160dd0afb2a02fe48be146fbd443784606",
-			"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6"
+			"56464bb741306693c394b3829d71edc0d075c52cc6e32048f083af7e74cdfca6",
+			"5e5925f1e1511d517ba2334995c45270a42a387645dcba248e36a7d2c8e71106"
 		],
-		"to":"5e5925f1e1511d517ba2334995c45270a42a387645dcba248e36a7d2c8e71106",
+		"to":"7fe361f1dce47211c3102da9c93145d39bb218267d4123c34e1a7696c8beaa0a",
 		"arrival":"d003",
 		"untagged_visits":true,
 		"enemies":{"road_grub":"enemy.patrol", "bridge_scout":"enemy.charger"}
+	},
+	"P16":{
+		"v29_receiver":"93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701",
+		"from":["c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a"],
+		"to":"e6f51f99635ad0f153ddb19a0ffb176683e4d2d31b909f3ec0df346840f40346",
+		"arrival":"d009",
+		"untagged_visits":true,
+		"enemies":{}
+	},
+	"P17":{
+		"from":["61ea41eb01d2033898c7330aae328f6a6be913b4cc3a3a16d6302eef4a157c14"],
+		"to":"7438bacc70b531b09fb52b26901090bb6875436588712d41d0a900f2d78d94d4",
+		"arrival":"d010",
+		"untagged_visits":true,
+		"enemies":{}
+	},
+	"P19":{
+		"v29_receiver":"525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909",
+		"from":["852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb"],
+		"to":"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
+		"arrival":"d330",
+		"untagged_visits":true,
+		"enemies":{}
 	}
 }
 

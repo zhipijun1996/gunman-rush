@@ -10,13 +10,13 @@ func check(ok: bool, label: String) -> void:
 		printerr("FAIL ", label)
 		failed = true
 
-func legacy_import(original: Dictionary, room_id: String, signature: String) -> void:
-	var folder := "user://migration_%s_%d" % [room_id,OS.get_process_id()]
+func legacy_import(original: Dictionary, room_id: String, signature: String, release := 29) -> void:
+	var folder := "user://migration_%s_%d_%d" % [room_id,release,OS.get_process_id()]
 	DirAccess.make_dir_recursive_absolute(folder)
 	var previous := WorldSaveService.new()
 	previous.save_kind = "playable_world"
-	previous.key_prefix = "gunman_rush.rebuild.world.v29."
-	previous.configure(folder.path_join("playable_world_v29.json"),false,"migration")
+	previous.key_prefix = "gunman_rush.rebuild.world.v%d." % release
+	previous.configure(folder.path_join("playable_world_v%d.json" % release),false,"migration")
 	var progress := original.duplicate(true)
 	progress.room = room_id
 	progress.services.gold = 17.0
@@ -35,13 +35,13 @@ func legacy_import(original: Dictionary, room_id: String, signature: String) -> 
 	previous.content_version = foreign.content_version
 	check(previous.commit(foreign,10),"write a valid envelope for unknown earlier geometry")
 	var unrecognized := FileAccess.get_file_as_bytes(previous.path)
-	check(not next.startup_room().has_save and FileAccess.get_file_as_bytes(previous.path)==unrecognized,"unknown v29 layouts are preserved and cannot seed the new slot")
+	check(next.startup_room().get("error")=="room_content_save_version_mismatch" and FileAccess.get_file_as_bytes(previous.path)==unrecognized,"unknown legacy layouts are preserved and cannot seed the new slot")
 	previous.content_version = signature
-	check(previous.commit(progress,11) and previous.commit(progress,12),"write independent v29 primary and backup")
+	check(previous.commit(progress,11) and previous.commit(progress,12),"write independent legacy primary and backup")
 	var primary := FileAccess.get_file_as_bytes(previous.path)
 	var backup := FileAccess.get_file_as_bytes(previous.path+".backup")
 	var boot := next.startup_room()
-	check(boot.ok and boot.has_save and boot.room==room_id and next.web_storage_key()!=previous.web_storage_key(),"the v34 title discovers compatible previous progress")
+	check(boot.ok and boot.has_save and boot.room==room_id and next.web_storage_key()!=previous.web_storage_key(),"the current title discovers compatible previous progress")
 	check(not FileAccess.file_exists(next.path),"reading from the title does not create a replacement file")
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
@@ -57,11 +57,11 @@ func legacy_import(original: Dictionary, room_id: String, signature: String) -> 
 			var binding := catalog.room_document("P04")
 			var gate: Dictionary = WorldRoomDocument.read(binding.path).exits.d003
 			check(session.state.value.entry=="d003" and session.player.position.distance_to(FixedWorldProvider.point(gate.spawn))<2,"resume the expanded old road on the original d003 apron")
-		check(session.checkpoint() and next.load_profile().revision==13,"first checkpoint writes a v34 envelope")
+		check(session.checkpoint() and next.load_profile().revision==13,"first checkpoint writes a v37 envelope")
 		await session.audio_service.shutdown()
 	session.free()
-	check(FileAccess.get_file_as_bytes(previous.path)==primary and FileAccess.get_file_as_bytes(previous.path+".backup")==backup,"the v29 primary and backup remain byte-identical")
-	check(next.reset_world() and not next.startup_room().has_save,"an explicit v34 reset takes precedence over migration")
+	check(FileAccess.get_file_as_bytes(previous.path)==primary and FileAccess.get_file_as_bytes(previous.path+".backup")==backup,"the source primary and backup remain byte-identical")
+	check(next.reset_world() and not next.startup_room().has_save,"an explicit v37 reset takes precedence over migration")
 	for base: String in [previous.path,next.path]:
 		for suffix: String in ["",".backup",".tmp",".corrupt"]:
 			if FileAccess.file_exists(base+suffix): DirAccess.remove_absolute(base+suffix)
@@ -171,6 +171,38 @@ func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> 
 	for suffix: String in ["",".backup",".tmp",".corrupt"]:
 		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
+func released_road_slots() -> void:
+	var folder:="user://published_road_slots_%d"%OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var previous:=folder.path_join("playable_world_v34.json")
+	var slot:=PlayableWorldSave.new()
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	for sample: String in ["old_road_review_save.json","old_road_derrick_save.json","v34_old_road_last.json"]:
+		var fixture:="res://tests/fixtures/"+sample
+		DirAccess.copy_absolute(fixture,previous)
+		var before: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(fixture)).payload
+		var loaded:=slot.load_profile()
+		check(loaded.accepted and not loaded.get("payload",{}).is_empty(),"restore a real native v34 old-road slot: "+sample)
+		if loaded.accepted and not loaded.payload.is_empty():
+			var now: Dictionary=loaded.payload
+			check(now.room=="P04" and now.gear_ids==before.gear_ids and now.receipts==before.receipts,"all published road layouts retain their actual gear identity and receipts")
+			if sample=="v34_old_road_last.json": check(now.enemies==before.enemies and now.mechanisms==before.mechanisms and now.rest==before.rest,"the final v34 room has identical geometry: preserve in-progress actor state and the original rest")
+		check(not FileAccess.file_exists(slot.path) and FileAccess.get_file_as_bytes(previous)==FileAccess.get_file_as_bytes(fixture),"opening the title leaves both release slots untouched")
+	var older:=WorldSaveService.new()
+	older.save_kind="playable_world"
+	older.configure(folder.path_join("playable_world_v29.json"),false)
+	var payload: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v34_old_road_last.json")).payload
+	payload.content_version="a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b"
+	older.content_version=payload.content_version
+	check(older.commit(payload,1),"install an older eligible profile beneath v34")
+	var reset:=WorldSaveService.new()
+	reset.save_kind="playable_world"
+	reset.configure(previous,false)
+	reset.content_version="playable_world_new_game".sha256_text()
+	check(reset.commit({"new_game":true},1) and not slot.startup_room().has_save,"a deliberate newer reset cannot resurrect the older release")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	var doc := WorldRoomDocument.read(catalog.room_document("P01").path)
@@ -195,6 +227,10 @@ func run() -> void:
 	await session.audio_service.shutdown()
 	session.free()
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
+	released_road_slots()
+	await legacy_import(saved.payload,"P16","c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a",34)
+	await legacy_import(saved.payload,"P19","852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb",34)
+	await legacy_import(saved.payload,"P19","525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909")
 	await legacy_import(saved.payload,"P16","93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701")
 	await legacy_import(saved.payload,"P04","a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b")
 	for fixture: String in ["old_road_review_save.json","old_road_derrick_save.json"]:
