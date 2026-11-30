@@ -136,6 +136,8 @@ func turnback_scaffold() -> bool:
 	r.request_action(&"jump_release")
 	await tick(3)
 	if not check(await move(1226) and await jump(1377,114),"reverse east and jump from the caught beam to the high gear perch"): return false
+	var court:=KinematicCollision2D.new()
+	if not check(room.player.test_move(room.player.global_transform,Vector2.RIGHT*450,court) and court.get_normal().dot(Vector2.LEFT)>.99 and absf(court.get_position().x-1470)<1,"the high relic beam meets the solid west face of the deep court"): return false
 	await use()
 	await use()
 	return check(room.state.value.gear_ids.carried.count("TG01")==1 and not room.state.has(DISCOVERY),"the perch awards the gear once, independently of the low passage")
@@ -147,9 +149,14 @@ func campaign() -> void:
 	var grub: EnemyActor=room.room.enemies.road_grub
 	var scout: EnemyActor=room.room.enemies.bridge_scout
 	room.controller.shoot_ability.shot_fired.connect(func(_aim: Vector2,_packet:int): shots+=1)
-	if not check(await move(1722) and await ground(507),"walk up from the east apron onto the patrol road"): return
+	if not check(await ground(885) and await move(1960),"stand inside the lowered d003 east road"): return
+	var ceiling:=KinematicCollision2D.new()
+	if not check(room.player.test_move(room.player.global_transform,Vector2.UP*400,ceiling) and ceiling.get_normal().dot(Vector2.DOWN)>.99 and absf(ceiling.get_position().y-720)<1,"the full player body hits the continuous courtyard foundation above the lower d003 lane"): return
 	if not check(await clear_enemy(grub) and shots>0,"real sidearm fire defeats the approaching patrol"): return
-	if not check(await move(1460) and await clear_enemy(scout),"shoot the charging scout from the broad retreating road"): return
+	if not check(await move(1810),"approach the first horizontal landing from the cleared road"): return
+	for landing in [Vector2(1692,828),Vector2(1582,762),Vector2(1541,678),Vector2(1504,592),Vector2(1456,507)]:
+		if not check(await jump(landing.x,landing.y),"jump from the lower court road to standing height "+str(landing.y)): return
+	if not check(await move(1355) and await clear_enemy(scout),"shoot the charging scout from the upper retreating road"): return
 	if not await turnback_scaffold(): return
 	if room.acquisition.active: await room.acquisition.finished
 	if not check(await move(1120) and await move(900) and await ground(407),"leave the high timber, climb the broad shoulder and walk onto its short bridge"): return

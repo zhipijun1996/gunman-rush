@@ -36,9 +36,12 @@ func show_old_road() -> void:
 	await wait_ticks(16)
 	still("arrival")
 	var health := host.active.controller.actor_resources.health.current
-	if not await walk_to(1722) or not await land(507): return
+	if not await land(885) or not await walk_to(1960): return
 	if not await shoot_at("road_grub"): return
-	if not await walk_to(1460) or not await shoot_at("bridge_scout"): return
+	if not await walk_to(1810): return
+	for landing in [Vector2(1692,828),Vector2(1582,762),Vector2(1541,678),Vector2(1504,592),Vector2(1456,507)]:
+		if not await vault(landing.x,landing.y,Vector2.ZERO,3): return
+	if not await walk_to(1355) or not await shoot_at("bridge_scout"): return
 	if not await walk_to(1384) or not await land(507): return
 	await wait_ticks(22)
 	still("roadside")
@@ -66,6 +69,7 @@ func show_old_road() -> void:
 	still("guardrail")
 	await interact()
 	if not check(host.active.state.value.gear_ids.carried.count("TG01")==1 and not host.active.state.has(DISCOVERY),"take the survey gear independently of the buried path"): return
+	if host.active.acquisition.active: await host.active.acquisition.finished
 	await wait_ticks(13)
 	if not await walk_to(1120) or not await walk_to(900) or not await land(407): return
 	if not await walk_to(446) or not await land(407): return

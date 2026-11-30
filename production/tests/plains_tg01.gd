@@ -120,9 +120,13 @@ func at_shelf() -> bool:
 	var rail_y:=rail.position.y-18
 	var board_y:=board.position.y-18
 
-	if not check(await walk(1722),"walk up the short slope onto the patrol road"):return false
+	if not check(await landed(885) and await walk(1960),"stand on the P03-side court road"):return false
 	if not check(await defeat(room.room.enemies.road_grub),"clear the east patrol with the collected sidearm"):return false
-	if not check(await walk(1460) and await defeat(room.room.enemies.bridge_scout),"approach the rail along the normal road"):return false
+	if not await walk(1810):return false
+	for landing in [Vector2(1692,828),Vector2(1582,762),Vector2(1541,678),Vector2(1504,592),Vector2(1456,507)]:
+		await jump_to(landing.x)
+		if not check(await landed(landing.y) and await walk(landing.x),"stand on the next east road terrace at "+str(landing)):return false
+	if not check(await walk(1355) and await defeat(room.room.enemies.bridge_scout),"approach the rail along the normal road"):return false
 	if not check(await walk(at.x),"walk underneath the raised gear"):return false
 	if not check(await landed(507),"stand on the through road under the item"):return false
 	await interact()
@@ -160,7 +164,7 @@ func at_shelf() -> bool:
 		if not check(await landed(at.y) and await walk(at.x) and site.in_reach(REWARD),"reverse direction and land a normal jump on the reward platform"):return false
 		if not check(airborne_use.is_finite() and not room.state.value.receipts.has(REWARD),"interacting inside gear reach in the air did not collect or queue a landing pickup"):return false
 		if fire_at==14:
-			if not check(await walk(1505) and await landed(507) and await walk(at.x),"leave the accessible prize untouched and recover to repeat the route"):return false
+			if not check(await walk(1260) and await landed(507) and await walk(at.x),"leave the accessible prize untouched and recover to repeat the route"):return false
 	print("TG01 touch: ordinary apex=",normal_apex," vertical recoil apex=",vertical_apex," airborne use=",airborne_use," reached shelf with release frames 14 and 24")
 	return check(room.controller.router.current_device==&"touch","the successful course used the actual touch overlay")
 

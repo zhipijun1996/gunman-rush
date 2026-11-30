@@ -5,7 +5,7 @@
     0,
     0,
     2070,
-    795
+    1050
   ],
   "root": {
     "definition_id": "room.standard",
@@ -15,7 +15,7 @@
       "terrain_material": "windchime_plains",
       "start_point": [
         1990,
-        555
+        885
       ],
       "terrain_paint": {
         "version": 1,
@@ -28,6 +28,19 @@
               529,
               731,
               35,
+              8
+            ],
+            "facing": "up",
+            "surface_id": "material",
+            "material_id": "mill_masonry",
+            "priority": 5
+          },
+          {
+            "id": "cellar_bedrock",
+            "bounds": [
+              558,
+              875,
+              90,
               8
             ],
             "facing": "up",
@@ -47,24 +60,52 @@
       "properties": {
         "points": [
           [
-            1776,
-            525
+            1488,
+            610
           ],
           [
-            1872,
-            573
+            1522,
+            610
+          ],
+          [
+            1522,
+            696
+          ],
+          [
+            1560,
+            696
+          ],
+          [
+            1560,
+            780
+          ],
+          [
+            1654,
+            780
+          ],
+          [
+            1654,
+            846
+          ],
+          [
+            1730,
+            846
+          ],
+          [
+            1730,
+            903
           ],
           [
             2118,
-            573
+            903
           ],
           [
             2118,
-            835
+            1085
           ],
           [
-            1776,
-            835
+            1488,
+            1085
           ]
         ]
       }
@@ -75,8 +116,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          1584,
-          509
+          1768,
+          887
         ]
       }
     },
@@ -99,8 +140,8 @@
         "rect": [
           1144,
           525,
-          632,
-          310
+          344,
+          560
         ]
       }
     },
@@ -436,25 +477,111 @@
         "fade_out_s": 0.22,
         "restore_s": 0.35
       }
+    },
+    "court_foundation": {
+      "id": "court_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1470,
+            -64
+          ],
+          [
+            2118,
+            -64
+          ],
+          [
+            2118,
+            720
+          ],
+          [
+            1670,
+            720
+          ],
+          [
+            1622,
+            709
+          ],
+          [
+            1590,
+            685
+          ],
+          [
+            1590,
+            240
+          ],
+          [
+            1570,
+            225
+          ],
+          [
+            1470,
+            225
+          ]
+        ]
+      }
+    },
+    "old_road_foundation": {
+      "id": "old_road_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -48,
+            811
+          ],
+          [
+            560,
+            811
+          ],
+          [
+            560,
+            879
+          ],
+          [
+            646,
+            879
+          ],
+          [
+            646,
+            811
+          ],
+          [
+            1144,
+            811
+          ],
+          [
+            1144,
+            1085
+          ],
+          [
+            -48,
+            1085
+          ]
+        ]
+      }
     }
   },
   "exits": {
     "d003": {
       "point": [
         2070,
-        555
+        885
       ],
       "spawn": [
         1990,
-        555
+        885
       ],
       "direction": [
         1,
         0
       ],
       "span": [
-        435,
-        675
+        765,
+        1005
       ]
     },
     "d004": {
@@ -584,6 +711,21 @@
         "z_index": -4
       },
       {
+        "name": "CulvertBackwall",
+        "texture": "res://assets/scenery/p04/buried_track.png",
+        "source_rect": [
+          96,
+          174,
+          132,
+          128
+        ],
+        "at": [
+          600,
+          908
+        ],
+        "z_index": -14
+      },
+      {
         "name": "EarthSection",
         "texture": "res://assets/scenery/p04/buried_track.png",
         "at": [
@@ -616,7 +758,7 @@
     }
   },
   "lesson": {
-    "introduce": "从东侧宽路接近两只路敌。抬头能看到坏栈道的错层横梁与护栏后的金属反光，直行道路从梁下穿过。",
+    "introduce": "从沟谷出来，东侧院墙的石基压住头顶，宽路上有巡虫。沿墙根的横向台面向西上行，登上旧路后能看见断梁尽头的齿轮。",
     "practice": "先登上低木道，从西端向左起跳、向右下开枪，借反冲接住高出的断梁；在梁上站稳，再回身向东普通跳到齿轮所在的上栈。",
     "check": "取物后从原木架落回通路。向西过短桥，在土肩尽头越过浅沟到对岸，普通通行不需要开火或收集。",
     "retry": "错过断梁会落回大路。走落土肩时草沟可以接住角色，也可跳回主路。跨过草根脚下的低槛、走进密草后，真正的土路才会显露；沿普通台阶可往返旧路支龛。"
