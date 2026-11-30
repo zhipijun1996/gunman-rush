@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="1070" viewBox="0 0 720 1070" role="img" aria-labelledby="title desc"><title id="title">01 检修钳虫：比例、动作与环境互动审核图</title><desc id="desc">低矮壳体、上下开合的单钳口。贴地接近；蓄势约0.4至0.5秒，前腿压低，嘴部展开至常态约1.65倍，身体不整体放大；蓄势结束锁定朝向，在约0.1至0.14秒内爆发前移1H并咬合，出手后收嘴约0.65至0.85秒。伤害由嘴部咬合经过的范围产生，仅出手时有效；身体接触区保持稳定，两者重叠只接受一次伤害；咬中包铁箱角进入更长收势，箱体不改变状态，箱被推动或怪物被强制位移时松口。15HP、3币均为已确认初始值。死亡取消攻击与卡口，尸体纯表现。</desc><metadata>{"draft_version": 2, "ordinary_gun_damage_bands": [5, 9, 13, 17], "optional_max_damage": 21, "contact_damage": 1, "attack_contact_overlap": "one accepted damage; preserve player invulnerability", "stage": "approved-design-awaiting-implementation", "baseline_commit": "724e2fc5c171e4adee0e0064c4f3725e2c87a9ff", "hero_body_world_height": 44, "drawing_units_per_H": 100, "id": "gc_maintenance_biter", "size_H": {"height": 0.65, "width": 1.35}, "candidate_hp": 15, "candidate_coins": 3, "candidate_damage": 1, "mouth_scale_during_attack": 1.65, "lunge_H": 1, "windup_seconds_candidate": [0.4, 0.5], "burst_seconds_candidate": [0.1, 0.14], "recovery_seconds_candidate": [0.65, 0.85], "summary": "低矮壳体、上下开合的单钳口。贴地接近；蓄势约0.4至0.5秒，前腿压低，嘴部展开至常态约1.65倍，身体不整体放大；蓄势结束锁定朝向，在约0.1至0.14秒内爆发前移1H并咬合，出手后收嘴约0.65至0.85秒。伤害由嘴部咬合经过的范围产生，仅出手时有效；身体接触区保持稳定，两者重叠只接受一次伤害；咬中包铁箱角进入更长收势，箱体不改变状态，箱被推动或怪物被强制位移时松口。15HP、3币均为已确认初始值。死亡取消攻击与卡口，尸体纯表现。", "parameter_status": "approved_initial_tuning", "approval_date": "2026-11-30", "approval_source": "会话：好的，这三个先ok，继续。"}</metadata><defs>
+<style>
+text{font-family:'Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif;fill:#293b43}
+.title{font-size:32px;font-weight:700}.section{font-size:25px;font-weight:700}
+.label{font-size:24px}.note{font-size:22px;fill:#596b72}.tiny{font-size:20px;fill:#596b72}
+.edge{stroke:#2c3b40;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ground{stroke:#65757b;stroke-width:4}.guide{fill:none;stroke:#879394;stroke-width:2;stroke-dasharray:6 5}
+.panel{fill:#fffdf7;stroke:#d7dcd6;stroke-width:1.5}
+</style>
+<marker id="move" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#a5662d"/></marker>
+<marker id="safe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#2d8077"/></marker>
+<pattern id="danger" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="10" fill="#f9dcd1" fill-opacity=".55"/><path d="M0 0V10" stroke="#bd5940" stroke-width="3"/></pattern>
+<g id="hero" class="edge">
+<path d="M-18 -68 L-63 -78 L-55 -59 L-28 -52 L-16 -39Z" fill="#ad6440"/>
+<path d="M-22 -72 L-12 -94 L7 -100 L24 -85 L26 -63 L15 -54 L-16 -56Z" fill="#82542f"/>
+<path d="M9 -86 L22 -82 L24 -69 L10 -64Z" fill="#dec596"/>
+<path d="M16 -80 L20 -78 L19 -73 L15 -73Z" fill="#273c40" stroke="none"/>
+<path d="M-16 -56 L13 -57 L23 -18 L-24 -18Z" fill="#977346"/>
+<path d="M-18 -19 L-7 -19 L-9 -4 L-2 0 H-24 L-24 -7Z" fill="#34494d"/>
+<path d="M5 -19 H18 L20 -5 L27 -1 L27 0 H7Z" fill="#34494d"/>
+<path d="M-7 -47 L17 -49 L26 -36 L7 -33Z" fill="#a38458"/>
+</g>
+<g id="gun" class="edge"><path d="M18 -51 H48 L52 -44 H32 L29 -35 H20Z" fill="#566a6e"/><path d="M34 -54 H51 V-47 H34Z" fill="#a77f43"/></g>
+<g id="crate" class="edge"><rect x="-50" y="-80" width="100" height="80" rx="3" fill="#b49a72"/><path d="M-44 -74 H44 V-6 H-44Z" fill="#beaa87"/><path d="M-45 -72 L44 -7 M-44 -8 L44 -72" stroke="#696b60" stroke-width="8"/><path d="M-50 -60 V-80 H-30 M30 -80 H50 V-60 M-50 -20 V0 H-30 M30 0 H50 V-20" fill="none" stroke="#47575c" stroke-width="10"/><circle cx="0" cy="-40" r="11" fill="#cebb88"/></g>
+<g id="pincer-body" class="edge">
+<path d="M-47 -26 L-61 -6 H-69 V0 H-49 L-29 -20Z" fill="#58666a"/><path d="M0 -25 L18 -6 H28 V0 H10 L-9 -20Z" fill="#58666a"/>
+<path d="M-65 -28 Q-63 -64 -32 -65 L12 -61 Q31 -54 31 -27 L12 -17 H-39Z" fill="#7a9290"/>
+<path d="M-45 -56 L-49 -31 M-23 -59 L-24 -26" stroke="#425f61" fill="none"/>
+<circle cx="-36" cy="-42" r="5" fill="#bc965a"/><circle cx="15" cy="-44" r="6" fill="#dec07a"/>
+
+</g>
+<g id="jaw" class="edge"><path d="M20 -54 L66 -48 L63 -34 L22 -38Z" fill="#bc9a65"/><path d="M46 -38 L51 -32 L57 -36" fill="#e1d6b8"/></g>
+<g id="fly-body" class="edge">
+<path d="M-76 -69 H-15 M12 -69 H76" fill="none" stroke="#829da0" stroke-width="8"/>
+<path d="M-43 -66 L-29 -47 M40 -66 L28 -47" fill="none" stroke="#536a70" stroke-width="7"/>
+<ellipse cx="0" cy="-31" rx="42" ry="26" fill="#819494"/>
+<path d="M-18 -53 V-9 M13 -54 V-8" fill="none" stroke="#a48047" stroke-width="8"/>
+<path d="M32 -40 L49 -35 V-23 L32 -18Z" fill="#c3ab78"/>
+<circle cx="41" cy="-30" r="5" fill="#f1d494" stroke="none"/>
+</g>
+<g id="hammer-body" class="edge">
+<path d="M-27 -57 L-35 -9 H-47 V0 H-13 L-5 -57Z" fill="#4e676c"/>
+<path d="M8 -55 L19 -10 H34 V0 H3 L-7 -49Z" fill="#536d72"/>
+<path d="M-40 -129 L19 -128 L37 -66 L15 -45 H-36 L-49 -79Z" fill="#74898a"/>
+<path d="M-26 -116 L-17 -58 H12 L17 -115Z" fill="#b09562"/>
+<path d="M-25 -155 H10 L23 -145 V-130 H-27 L-33 -142Z" fill="#a58952"/>
+<rect x="-13" y="-131" width="30" height="21" rx="3" fill="#9ca5a0"/>
+<path d="M3 -123 H15" stroke="#3e5054" stroke-width="5"/>
+<circle cx="-31" cy="-109" r="10" fill="#43575c"/>
+</g>
+</defs><rect width="720" height="1070" fill="#f0f2ec"/><text x="28" y="44" class="title" text-anchor="start">01 检修钳虫</text><text x="28" y="77" class="note" text-anchor="start">v2 已审核 · 1H = 主角44世界单位 · HP 15</text><rect x="16" y="96" width="688" height="250" rx="14" class="panel"/><text x="36" y="133" class="section" text-anchor="start">外形｜低矮的检修工具，钳口上下开合</text><line x1="40" y1="292" x2="680" y2="292" class="ground"/><g transform="translate(145 292) scale(1 1)" opacity="1"><use xlink:href="#hero"/><g transform="rotate(0 20 -47)"><use xlink:href="#gun"/></g></g><g transform="translate(440 292)"><use xlink:href="#pincer-body"/><g transform="translate(20 -23) scale(1 1) translate(-20 23)" class="edge"><path d="M22 -25 L67 -22 L61 -12 H23Z" fill="#a98956"/></g><g transform="translate(20 -44) rotate(0) scale(1 1) translate(-20 44)"><use xlink:href="#jaw"/></g></g><rect x="385" y="239" width="80" height="53" rx="8" fill="#bd904f" fill-opacity=".12" stroke="#9a703b" stroke-width="2" stroke-dasharray="5 4"/><path d="M73 192H83 M78 192V292 M73 292H83" fill="none" stroke="#829194" stroke-width="2"/><text x="68" y="250.0" class="note" text-anchor="end">1H</text><path d="M645 227H655 M650 227V292 M645 292H655" fill="none" stroke="#829194" stroke-width="2"/><text x="640" y="267.5" class="note" text-anchor="end">0.65H</text><text x="36" y="327" class="note" text-anchor="start">虚线是常态躯干接触区；攻击时身体不整体变大。</text><rect x="16" y="360" width="336" height="294" rx="14" class="panel"/><rect x="368" y="360" width="336" height="294" rx="14" class="panel"/><text x="36" y="397" class="section" text-anchor="start">蓄势：张开大嘴</text><text x="388" y="397" class="section" text-anchor="start">爆发：快速咬合</text><line x1="40" y1="576" x2="330" y2="576" class="ground"/><line x1="390" y1="576" x2="682" y2="576" class="ground"/><g transform="translate(110 576)"><use xlink:href="#pincer-body"/><g transform="translate(20 -23) scale(1.65 1.25) translate(-20 23)" class="edge"><path d="M22 -25 L67 -22 L61 -12 H23Z" fill="#a98956"/></g><g transform="translate(20 -44) rotate(-65) scale(1.65 1.25) translate(-20 44)"><use xlink:href="#jaw"/></g></g><g transform="translate(276 576) scale(-1 1)" opacity="0.55"><use xlink:href="#hero"/><g transform="rotate(0 20 -47)"><use xlink:href="#gun"/></g></g><g opacity=".18"><g transform="translate(462 576)"><use xlink:href="#pincer-body"/><g transform="translate(20 -23) scale(1 1) translate(-20 23)" class="edge"><path d="M22 -25 L67 -22 L61 -12 H23Z" fill="#a98956"/></g><g transform="translate(20 -44) rotate(0) scale(1 1) translate(-20 44)"><use xlink:href="#jaw"/></g></g></g><g transform="translate(562 576)"><use xlink:href="#pincer-body"/><g transform="translate(20 -23) scale(1.65 1.25) translate(-20 23)" class="edge"><path d="M22 -25 L67 -22 L61 -12 H23Z" fill="#a98956"/></g><g transform="translate(20 -44) rotate(-35) scale(1.65 1.25) translate(-20 44)"><use xlink:href="#jaw"/></g></g><path d="M586 540 L647 501 L657 549 L585 552Z" fill="url(#danger)" stroke="#ba583f" stroke-width="2"/><path d="M410 516H484 M424 532H484 M439 548H484" fill="none" stroke="#8d9a96" stroke-width="3"/><path d="M187 500 Q222 461 173 440" fill="none" stroke="#a5662d" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#move)"/><path d="M462 594 H562" fill="none" stroke="#a5662d" stroke-width="3"  marker-end="url(#move)"/><path d="M627 443 H677" fill="none" stroke="#2d8077" stroke-width="3"  marker-end="url(#safe)"/><text x="36" y="633" class="tiny" text-anchor="start">大嘴展开，蓄势结束时锁向。</text><text x="388" y="633" class="tiny" text-anchor="start">约0.1—0.14秒，爆发前移1H。</text><rect x="16" y="668" width="688" height="334" rx="14" class="panel"/><text x="36" y="707" class="section" text-anchor="start">咬中箱角：卡住片刻，玩家获得反击机会</text><line x1="40" y1="948" x2="680" y2="948" class="ground"/><g transform="translate(158 948)"><use xlink:href="#pincer-body"/><g transform="translate(20 -23) scale(1.65 1.25) translate(-20 23)" class="edge"><path d="M22 -25 L67 -22 L61 -12 H23Z" fill="#a98956"/></g><g transform="translate(20 -44) rotate(-10) scale(1.65 1.25) translate(-20 44)"><use xlink:href="#jaw"/></g></g><g transform="translate(307 948) "><use xlink:href="#crate"/></g><g transform="translate(309 868) scale(-1 1)" opacity="1"><use xlink:href="#hero"/><g transform="rotate(30 20 -47)"><use xlink:href="#gun"/></g></g><path d="M277 817 L174 904" fill="none" stroke="#2d8077" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#safe)"/><text x="440" y="805" class="label" text-anchor="start">箱子仍可推动</text><text x="440" y="845" class="label" text-anchor="start">移走即松口</text><text x="440" y="885" class="label" text-anchor="start">不会生成新箱</text><text x="36" y="984" class="tiny" text-anchor="start">货箱被推走时立即松口，后退重新站稳。</text><text x="28" y="1028" class="tiny" text-anchor="start">斜纹表示攻击危险；箭头表示运动或玩家利用。</text><text x="28" y="1056" class="tiny" text-anchor="start">同尺度设计示意 · 人物为简化侧影 · 非正式美术与实机验证</text></svg>
