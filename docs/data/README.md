@@ -8,7 +8,7 @@
 | --- | --- |
 | 平原普通敌人 | [平原物种](enemies/plains.md)：巡逻、俯冲、跃击、单发／扇射哨兵、根铃、浮铃芽练习靶；[冲锋怪](enemies/plains_charger.md)：完整单对象样例 |
 | 森林普通敌人 | [森林物种](enemies/forest.md)：铃囊萤、棘籽哨、甲虫、摆锚、织棘蛛、跨枝移动体、圣经织者 |
-| 新增区域普通敌人 | [区域怪物](enemies/regional_monsters.md)：已确认的齿轮工城检修钳虫、运箱蜂与重锤铆工；完整动作、环境依赖和初始调参，运行实现状态另见工作线 |
+| 新增区域普通敌人 | [区域怪物](enemies/regional_monsters.md)：已确认的齿轮工城检修钳虫、运箱蜂、重锤铆工与卷索蛛；完整动作、自然适配的环境关系和初始调参，运行实现状态另见工作线 |
 | 冻结平原 Boss | [鸣铃巡游机](bosses/bellstrider.md)、[牧风者主动追压版](bosses/windkeeper.md) |
 | 冻结森林 Boss | [根铃守卫](bosses/rootbell_guardian.md)、[棘冠女王迁巢织场](bosses/thorn_queen_weave.md)、[Canopy](bosses/thorn_queen_canopy.md)；冻结版本采用见各对象页，当前世界的遭遇身份取自锁定内容包 |
 | 武器 | [武器与技能](weapons.md)：三个基础家族、六个二级分支与冻结工程的六个三级技能；[动作入口](player_actions.md) 仅导航相关合同 |
