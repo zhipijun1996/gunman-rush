@@ -32,14 +32,12 @@ func reach_lower_drain() -> bool:
 		still("decision")
 		touch.move(-1)
 		touch.jump(true)
-		await wait_ticks(100)
+		await wait_ticks(64)
 		touch.jump(false)
 		touch.move(0)
-		if not await walk_to(397) or not await land(646): return false
-		still("sump")
-		await wait_ticks(115)
-		if not await vault(396,577): return false
-		if not await walk_to(451) or not await land(592): return false
+		if not await land(592): return false
+		still("retry_bank")
+		if not await walk_to(448): return false
 	if not await vault(264,375,Vector2(.62,1),12): return false
 	if show_channel:
 		await wait_ticks(12)

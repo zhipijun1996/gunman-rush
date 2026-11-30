@@ -82,13 +82,30 @@ func check_floor_normals() -> void:
 	# These are live surfaces on both sides of the room and its two door pads.
 	var samples := [Vector2(360,78),Vector2(462,188),Vector2(607,292),Vector2(493,379),
 		Vector2(674,474),Vector2(613,548),Vector2(499,583),Vector2(452,610),
-		Vector2(394,664),Vector2(264,393),Vector2(184,497),Vector2(89,558),
-		Vector2(194,650),Vector2(56,650),Vector2(355,595),Vector2(416,595)]
+		Vector2(394,610),Vector2(264,393),Vector2(184,497),Vector2(89,558),
+		Vector2(194,650),Vector2(56,650),Vector2(330,610),Vector2(416,610)]
 	var space := host.active.player.get_world_2d().direct_space_state
 	for surface: Vector2 in samples:
 		var query := PhysicsRayQueryParameters2D.create(surface+Vector2.UP*3, surface+Vector2.DOWN*3, 1, [host.active.player.get_rid()])
 		var hit := space.intersect_ray(query)
 		verify(not hit.is_empty() and hit.normal.is_equal_approx(Vector2.UP) and hit.position.distance_to(surface)<0.1,"flat physical foot contact at "+str(surface))
+
+func check_channel_materials() -> void:
+	var room := host.active.room
+	var terrain := room.get_node("TerrainComposer") as TerrainComposer
+	var turf := [Vector2(230,394),Vector2(278,424),Vector2(308,493),Vector2(176,513),Vector2(283,584),
+		Vector2(241,675),Vector2(335,612),Vector2(415,612),Vector2(450,612),Vector2(206,664)]
+	for point: Vector2 in turf:
+		verify(terrain.material_at(point,"")=="windchime_plains","the weir and its entire launch bank use the native plains ground at "+str(point))
+	var west_jamb := Rect2(40,640,32,80)
+	var east_jamb := Rect2(168,640,32,80)
+	for row: Dictionary in room.terrain_paint.get("regions",[])+room.terrain_paint.get("surfaces",[]):
+		if row.get("material_id",room.terrain_material)==room.terrain_material: continue
+		var bounds := FixedWorldProvider.rect(row.bounds)
+		verify(west_jamb.encloses(bounds) or east_jamb.encloses(bounds),"cross-region terrain paint stays inside the outlet jambs")
+	verify(terrain.material_at(Vector2(56,658),"")=="mill_masonry" and terrain.material_at(Vector2(177,658),"")=="mill_masonry","the P20 drain keeps its two stone jambs")
+	for node: Node in room.element_runtime.nodes.values():
+		verify(not node is WorldCrumblePlatform,"the route from the lower patrol to the weir stays on permanent ground")
 
 func route() -> void:
 	if not verify(host.active!=null,"registered game starts"):return
@@ -98,6 +115,7 @@ func route() -> void:
 	if not verify(await stand(786.8593) and await walk(960) and await cross("P19","d330"),"fall down the physical P02 drain"):return
 	if not verify(await stand(60) and not host.active.controller.traversal.wall_enabled,"ordinary upper sill before W"):return
 	check_floor_normals()
+	check_channel_materials()
 	touch.jump(true)
 	if not verify(await cross("P02","d330"),"an ordinary jump from the first sill returns immediately"):return
 	if not verify(await walk(960) and await cross("P19","d330") and await stand(60),"re-enter after turning back"):return
@@ -115,21 +133,12 @@ func route() -> void:
 	if not verify(await walk(451) and await stand(592), "reach the middle of the channel at the base of the headwall"): return
 	touch.move(-1)
 	touch.jump(true)
-	await ticks(100)
+	await ticks(64)
 	touch.jump(false)
 	touch.move(0)
-	if not verify(host.active.player.position.y>480 and host.active.player.position.x>305, "a full unassisted jump cannot reach the headwall"): return
-	if not verify(await walk(397) and await stand(646), "the missed ascent settles in the central backwater"): return
-	if not verify(host.active.controller.actor_resources.health.current==hp, "the recovery basin is safe"): return
-	await ticks(115)
-	if not verify(await jump(396,577), "jump onto the loose silt board"): return
-	if not verify(await stand(646), "a long pause collapses the loose board back onto soft silt"): return
-	touch.jump(true)
-	await ticks(11)
-	if not verify(await walk(448) and await stand(592), "vault the bank-side socket and return directly to the dry launch bank"): return
-	touch.jump(false)
-	await ticks(4)
-	if not verify(await jump(264,375,Vector2(.62,1),12), "recoil from the central channel onto the broad weir"): return
+	if not verify(await stand(592) and absf(host.active.player.position.x - 324)<4, "an ordinary jump fails against the uphill face and settles on the same flat bank"): return
+	if not verify(host.active.controller.actor_resources.health.current==hp, "missing the ascent causes no damage"): return
+	if not verify(await jump(264,375,Vector2(.62,1),12), "retry immediately from the foot of the weir and recoil onto its crown"): return
 	if not verify(await walk(180) and await stand(479), "drop along the west shoulder to its dry retry notch"): return
 	if not verify(await walk(99) and await stand(540), "aim across the small gap onto the clean inside of the briar shelf"): return
 	if not verify(host.active.controller.actor_resources.health.current==hp and await touch_outer_briar(), "running past the clean landing into the briar costs one point"): return

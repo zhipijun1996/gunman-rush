@@ -171,10 +171,9 @@ func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> 
 	for suffix: String in ["",".backup",".tmp",".corrupt"]:
 		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
-## A native save captured in the preceding P19 after a P20 round trip. The
-## old grub is dead, and its three real, uncollected coins are still in flight.
-func previous_channel(in_room: bool) -> void:
-	var source := "res://tests/fixtures/v37_p19_outlet.json"
+## Both native layouts were captured on the return from P20. The newer one
+## has already paid the five scout coins, with the three grub coins still loose.
+func previous_channel(source: String, in_room: bool) -> void:
 	var file_bytes := FileAccess.get_file_as_bytes(source)
 	var old_payload: Dictionary = JSON.parse_string(file_bytes.get_string_from_utf8()).payload
 	var slot := PlayableWorldSave.new()
@@ -211,14 +210,27 @@ func previous_channel(in_room: bool) -> void:
 			var value := session.state.value
 			check(session.player.is_on_floor() and session.player.position.distance_to(FixedWorldProvider.point(channel.exits.d331.spawn))<3,"the original door reaches today's supported outlet")
 			check(value.receipts==old_payload.receipts and value.services.gold==old_payload.services.gold,"migration preserves the patrol receipt without paying it again")
-			check(session.room.enemies.dry_bank_grub.health.terminal and not session.room.enemies.silt_channel_scout.health.terminal, "keep the defeated gallery grub and spawn the new lower scout once")
+			var scout_was_defeated: bool = old_payload.enemies.get("silt_channel_scout",{}).get("health",1)==0
+			check(session.room.enemies.dry_bank_grub.health.terminal and session.room.enemies.silt_channel_scout.health.terminal==scout_was_defeated,"restore each existing patrol and introduce the scout only in the older single-patrol save")
 			var retained: Dictionary=value.services.drops
 			check(retained.size()==old_payload.services.drops.size(),"retain every individual loose coin")
 			for id: String in old_payload.services.drops:
 				check(retained.has(id) and retained[id].source==old_payload.services.drops[id].source and retained[id].amount==old_payload.services.drops[id].amount,"preserve the identity and amount of "+id)
-				if retained.has(id): check(FixedWorldProvider.point(retained[id].safe).distance_to(FixedWorldProvider.point(channel.entities.dry_bank_grub.properties.point))<40,"the coin is recoverable on the new gallery bank")
+				if retained.has(id):
+					var actor_id := "silt_channel_scout" if retained[id].source.begins_with("enemy:P19/silt_channel_scout:") else "dry_bank_grub"
+					check(FixedWorldProvider.point(retained[id].safe).distance_to(FixedWorldProvider.point(channel.entities[actor_id].properties.point))<40,"retain the reachable bank of each loose coin")
 			if in_room: check(FileAccess.get_file_as_bytes(slot.path)==before,"native resume leaves the preceding file intact until a write")
 			check(session.checkpoint() and slot.load_profile().payload.content_version==WorldRoomDocument.save_identity(channel,catalog.bundle_sha256),"checkpoint the relocated room on its actual identity")
+			var continued := OrdinaryRoomSession.new()
+			root.add_child(continued)
+			var reopened := continued.open(channel,slot,null,catalog)
+			check(reopened.is_empty(),"reload the migrated two-bank checkpoint")
+			if reopened.is_empty():
+				for frame in 8: await physics_frame
+				check(continued.room.enemies.silt_channel_scout.health.terminal==scout_was_defeated and continued.room.enemies.dry_bank_grub.health.terminal,"a repeated load keeps both patrol outcomes")
+				check(continued.state.value.receipts==old_payload.receipts and continued.services.ledger().gold==old_payload.services.gold and continued.state.value.services.drops.size()==old_payload.services.drops.size(),"reloading does not re-award collected coins or create more loose units")
+				await continued.audio_service.shutdown()
+			continued.free()
 			await session.audio_service.shutdown()
 	session.free()
 	for suffix: String in ["",".backup",".tmp"]:
@@ -338,8 +350,9 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
 	await published_plains_chests(saved.payload)
-	await previous_channel(true)
-	await previous_channel(false)
+	for source: String in ["res://tests/fixtures/v37_p19_outlet.json","res://tests/fixtures/v37_p19_both_patrols.json"]:
+		await previous_channel(source,true)
+		await previous_channel(source,false)
 	await legacy_import(saved.payload,"P16","c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a",34)
 	await legacy_import(saved.payload,"P19","852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb",34)
 	await legacy_import(saved.payload,"P19","525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909")

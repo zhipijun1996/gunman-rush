@@ -22,41 +22,26 @@
         "seed": 19,
         "regions": [
           {
-            "id": "outlet_sleeve",
+            "id": "outlet_west_jamb",
             "bounds": [
-              -42,
-              618,
-              294,
-              115
+              40,
+              640,
+              32,
+              80
             ],
             "material_id": "mill_masonry",
             "priority": 3
           },
           {
-            "id": "weir_masonry",
+            "id": "outlet_east_jamb",
             "bounds": [
-              217,
-              393,
-              97,
-              214
+              168,
+              646,
+              32,
+              74
             ],
             "material_id": "mill_masonry",
             "priority": 3
-          }
-        ],
-        "surfaces": [
-          {
-            "id": "spillway_coping",
-            "bounds": [
-              225,
-              389,
-              67,
-              9
-            ],
-            "facing": "up",
-            "surface_id": "material",
-            "material_id": "mill_masonry",
-            "priority": 5
           }
         ]
       }
@@ -351,25 +336,6 @@
         "material": "ground"
       }
     },
-    "silt_board": {
-      "id": "silt_board",
-      "definition_id": "platform.crumble",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          388,
-          601
-        ],
-        "platform_size": [
-          60,
-          12
-        ],
-        "trigger_mode": "step",
-        "crack_s": 1.05,
-        "absent_s": 1.25,
-        "reform_s": 0.3
-      }
-    },
     "tailrace_west_lip": {
       "id": "tailrace_west_lip",
       "definition_id": "terrain.polygon",
@@ -644,56 +610,6 @@
           ],
           [
             312,
-            595
-          ],
-          [
-            359,
-            595
-          ],
-          [
-            359,
-            628
-          ],
-          [
-            371,
-            628
-          ],
-          [
-            371,
-            650
-          ],
-          [
-            380,
-            650
-          ],
-          [
-            380,
-            724
-          ],
-          [
-            168,
-            724
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "lower_bed": {
-      "id": "lower_bed",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            335,
-            664
-          ],
-          [
-            424,
-            664
-          ],
-          [
-            424,
             610
           ],
           [
@@ -721,7 +637,7 @@
             740
           ],
           [
-            335,
+            168,
             740
           ]
         ],
@@ -776,32 +692,6 @@
           ]
         ],
         "material": "ground"
-      }
-    },
-    "board_socket": {
-      "id": "board_socket",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          351,
-          595,
-          12,
-          14
-        ]
-      }
-    },
-    "board_bank_socket": {
-      "id": "board_bank_socket",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          413,
-          595,
-          15,
-          15
-        ]
       }
     },
     "silt_channel_scout": {

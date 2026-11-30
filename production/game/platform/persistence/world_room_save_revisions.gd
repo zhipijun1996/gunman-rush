@@ -58,12 +58,13 @@ const REVISIONS := {
 		"from":["852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb"],
 		"native_from":[
 			"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
-			"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85"
+			"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85",
+			"4714b2e5d796a9b376c03d06217153432e48ea5ed9ad2a18c9a3b4fea8429397"
 		],
-		"to":"4714b2e5d796a9b376c03d06217153432e48ea5ed9ad2a18c9a3b4fea8429397",
+		"to":"24ac8be9018ab8cfb1d1841608d4c8d698c5c0e0fc6c5bc8920ba043149f8b13",
 		"arrival":"d330",
 		"untagged_visits":true,
-		"enemies":{"dry_bank_grub":"enemy.patrol"}
+		"enemies":{"dry_bank_grub":"enemy.patrol","silt_channel_scout":"enemy.charger"}
 	}
 }
 
