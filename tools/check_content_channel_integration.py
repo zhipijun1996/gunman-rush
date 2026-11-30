@@ -83,7 +83,7 @@ def source_preserved(source, bundle):
                      ("room", "zone", "reward_key", "reward_kind", "formal_item_id", "catalog_id",
                       "catalog_equipment_id", "source_type", "existing_world_event", "growth_grants",
                       "equipment_level", "quantity", "requires", "completion_requires",
-                      "permanent_unique", "automatic_on_room_entry"), row["reward_key"])
+                      "permanent_unique", "automatic_on_room_entry", "delivery_mode", "shop_offer_id", "quest_id"), row["reward_key"])
     events = by_id(data["events"])
     for row in source["event_interactions"]:
         target = events[row["event"]]
@@ -94,9 +94,9 @@ def source_preserved(source, bundle):
                 == [(line.get("speaker"), line.get("text")) for line in target.get("dialogue", [])],
                 f"{row['event']}: dialogue text changed")
     table_fields = {
-        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward"),
+        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward", "payout_contract", "reward_refs"),
         "dialogues": ("room", "zone", "speaker", "requires", "excludes", "lines", "priority"),
-        "quests": ("accept_event", "completion_event", "steps", "optional", "clues_before_accept"),
+        "quests": ("accept_event", "completion_event", "steps", "optional", "clues_before_accept", "coin_reward", "reward_refs", "reward_claim"),
         "equipment": ("load", "max_level", "upgrade_prices", "effect_levels", "exclusive_group", "gate_rule"),
         "shops": ("npc_id", "reward_key", "price", "requires"),
         "coin_caches": ("room", "zone", "amount", "requires", "completion_requires", "one_time"),
@@ -241,6 +241,9 @@ def main(argv=None):
 
         def repack(name, changed_bundle=None, *, raw_override=None, manifest_change=None):
             candidate = deepcopy(bundle) if changed_bundle is None else changed_bundle
+            # A synthetic successor starts at the locked release. Its predecessor's
+            # migration describes a different transition and cannot be replayed.
+            candidate["migration"] = None
             content = encoded(candidate) if raw_override is None else raw_override
             description = deepcopy(manifest)
             description["bundle"]["sha256"] = digest(content)
@@ -384,6 +387,17 @@ def main(argv=None):
 
         rejected("undeclared-drop-profile-rename", rename_drop_profile)
         results.append("stable_id_deletions_require_migration")
+
+        migration = bundle.get("migration")
+        if migration and migration["removals"]:
+            parent = package.parent.parent / migration["from_bundle_sha256"] / "manifest.json"
+            if parent.is_file():
+                predecessor_install = base / "previous-version"
+                run(parent, dest=predecessor_install)
+                upgraded = run(dest=predecessor_install)
+                require(upgraded["bundle_sha256"] == digest(raw),
+                        "declared stable-ID migration did not install the current release")
+                results.append("declared_retirement_from_installed_predecessor")
 
         valid_update = deepcopy(bundle)
         valid_update["content_version"] = "channel-verification-economy-change"
