@@ -33,6 +33,27 @@ class ExportContracts(unittest.TestCase):
             x,y=manifest['pivot']
             self.assertIn(f'metadata/pivot = Vector2({x}, {y})',resource)
 
+    def test_trimmed_frames_restore_the_painter_canvas(self):
+        from PIL import Image
+        name = 'muzzle'
+        result = run('render', 'gunman/' + name, '--no-actor', '--sheet', '--out', str(OUT / 'reference'))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        original = OUT / 'reference' / 'gunman' / name / name
+        shipped = ROOT / 'production/assets/vfx/gunman-muzzle/gunman-muzzle'
+        with Image.open(original.with_suffix('.png')) as painter, Image.open(shipped.with_suffix('.png')) as atlas:
+            reference = json.loads(original.with_suffix('.json').read_text())['frames']
+            packed = json.loads(shipped.with_suffix('.json').read_text())['frames']
+            resource = shipped.with_suffix('.tres').read_text()
+            self.assertEqual(len(reference), len(packed))
+            for raw, frame in zip(reference, packed):
+                full, region, offset = raw['frame'], frame['frame'], frame['spriteSourceSize']
+                expected = painter.crop((full['x'], full['y'], full['x']+full['w'], full['y']+full['h']))
+                x, y, w, h = (region[key] for key in ('x', 'y', 'w', 'h'))
+                restored = Image.new('RGBA', expected.size)
+                restored.paste(atlas.crop((x, y, x+w, y+h)), (offset['x'], offset['y']))
+                self.assertEqual(restored.tobytes(), expected.convert('RGBA').tobytes())
+                self.assertIn(f"margin = Rect2({offset['x']}, {offset['y']}, {full['w']-w}, {full['h']-h})", resource)
+
     def test_separate_passes_and_no_default_body(self):
         result=run('export','gunman/muzzle','--split','--out',str(OUT/'split'))
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)

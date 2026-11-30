@@ -45,8 +45,12 @@ func _shot(axis: Vector2, serial: int) -> void:
 	super._shot(axis,serial)
 	if controller.shoot_ability.weapon.mode!=WeaponDefinition.Mode.BOMB:
 		_effect(&"recoil",controller.motor.global_position,-axis,.20,12)
+	var drew_muzzle := false
 	for projectile: PlayerProjectile in controller.shoot_ability._projectiles:
 		if is_instance_valid(projectile) and projectile.shot_id==serial:
+			if projectile.art_kind == &"bullet" and not drew_muzzle and not UnderworldProjectileVisual.enabled(projectile):
+				_effect(&"muzzle", controller.shoot_ability.last_muzzle, axis, .13)
+				drew_muzzle = true
 			projectile.terrain_impacted.connect(_wall.bind(projectile))
 			if projectile.art_kind==&"ice":_sound(&"blast","ice/%s/%s" % [_epoch,serial],22)
 
@@ -60,7 +64,9 @@ func _contact(point: Vector2, axis: Vector2, projectile: PlayerProjectile, mode:
 	events.append({"type":"contact","tick":Engine.get_physics_frames(),"serial":projectile.shot_id,"point":[point.x,point.y]})
 	if events.size()>256: events.pop_front()
 
-func _wall(_point: Vector2, _axis: Vector2, projectile: PlayerProjectile) -> void:
+func _wall(point: Vector2, axis: Vector2, projectile: PlayerProjectile) -> void:
+	if projectile.art_kind == &"bullet":
+		_effect(&"grit", point, -axis, .19)
 	_sound(&"wall","wall/%s/%s/%s" % [projectile.weapon_epoch,projectile.energy_receipt_id,Engine.get_physics_frames()],17)
 
 func _enemy_hit(packet: int, shot: int, receiver: Damageable, source_session: int, source_weapon_epoch: int) -> void:
@@ -138,7 +144,20 @@ func _draw() -> void:
 	for fx: Dictionary in effects:
 		var p := float(fx.age)/float(fx.life)
 		var center := to_local(fx.point)
-		if fx.kind==&"recoil":
+		if fx.kind == &"muzzle":
+			# The barrel moves immediately under recoil. Attach the ignition to
+			# its displayed tip, then leave the fading gas at the shot origin.
+			var anchor := controller.motor.get_node("CourierVisual") as CourierVisual
+			var barrel := to_local(anchor.visible_muzzle_position())
+			var plume := barrel.lerp(center, smoothstep(.22, .65, p))
+			PixelVfx.clip(self, &"muzzle", plume, p, fx.axis.angle(), Color.WHITE, Vector2.ONE * .72)
+		elif fx.kind == &"grit":
+			var distance := 4.0 + 12.0 * p
+			for angle: float in [-.55, .18, .72]:
+				var flight: Vector2 = fx.axis.rotated(angle)
+				var chip := center + flight * distance + Vector2.DOWN * 7.0 * p * p
+				PixelVfx.shard(self, chip, flight, 3.5, .8, Color("c6af88"), 1.0 - p)
+		elif fx.kind==&"recoil":
 			PixelVfx.clip(self,&"recoil",center,p,fx.axis.angle(),Color(1,1,1,profile.accent_opacity*.55))
 		elif fx.kind==&"contact" and not bool(fx.get("formal_contact",false)):
 			PixelVfx.clip(self,&"impact",center,p,fx.axis.angle(),Color(1,1,1,profile.accent_opacity*.7))
