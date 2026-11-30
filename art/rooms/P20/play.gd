@@ -4,7 +4,7 @@ extends "../P19/play.gd"
 func play_room() -> void:
 	if not await reach_lower_drain(): return
 	mark("approach")
-	if not await walk_to(120) or not await crossing_into("P20","d331"): return
+	if not await walk_to(141) or not await crossing_into("P20","d331"): return
 	if not await land(60): return
 	still("arrival")
 	# The landing faces the light on the east wall. Below it the watercourse
