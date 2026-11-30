@@ -27,6 +27,7 @@ func check(ok: bool, label: String) -> void:
 		printerr("FAIL workshop ",label)
 
 func enter(id: String) -> bool:
+	if s!=null and s.acquisition.active: await s.acquisition.finished
 	var before:=s
 	s=OrdinaryRoomSession.new()
 	root.add_child(s)
@@ -48,7 +49,11 @@ func stand(id: String) -> void:
 	check(s.content_sites.near(id),"standing at "+id)
 
 func install(id: String, recipe: String) -> bool:
-	return WorldWeaponWorkshop.install(s.content_sites,id,recipe,s.state.revision)
+	var accepted := WorldWeaponWorkshop.install(s.content_sites,id,recipe,s.state.revision)
+	if accepted:
+		check(s.acquisition.active,"successful workshop recipe presents "+recipe)
+		if s.acquisition.active: await s.acquisition.finished
+	return accepted
 
 func close_room() -> void:
 	await s.audio_service.shutdown()
@@ -119,7 +124,7 @@ func run() -> void:
 	await frames(3)
 	check(s.content_sites.menu.visible_panel() and s.content_sites.menu.heading.text=="武器工坊","active world input enters G08 workshop")
 	s.content_sites.menu.close()
-	check(not install("smith","install_attack_1"),"insufficient materials")
+	check(not await install("smith","install_attack_1"),"insufficient materials")
 	var malformed:=s.state.candidate()
 	malformed.inventory.attack_rank=15
 	check(not s.state.commit(malformed,s.state.revision),"reject an out-of-contract saved attack rank before equipping")
@@ -130,15 +135,15 @@ func run() -> void:
 	stock(["H","D"],{})
 	await stand("wr_A06_primary")
 	check(s.content_sites.claim("wr_A06_primary",s.state.revision),"A06 sky core received")
-	check(not s.state.has("skill_tier_1") and s.state.value.inventory.get("skill_core")==1,"picking up the chip does not install it")
+	check(s.acquisition.active and not s.state.has("skill_tier_1") and s.state.value.inventory.get("skill_core")==1,"picking up the chip does not install it")
 	if not await enter("G12"): quit(1); return
 	var smith:="npc20_workshop"
 	await stand(smith)
 	var ticket:=s.state.revision
 	storage.writable=false
-	check(not install(smith,"install_skill_1") and s.state.value.inventory.skill_core==1 and not s.state.has("skill_tier_1"),"unwritable slot keeps chip, ability and price")
+	check(not await install(smith,"install_skill_1") and s.state.value.inventory.skill_core==1 and not s.state.has("skill_tier_1"),"unwritable slot keeps chip, ability and price")
 	storage.writable=true
-	check(install(smith,"install_skill_1") and s.state.has("skill_tier_1"),"first installed core can come from sky")
+	check(await install(smith,"install_skill_1") and s.state.has("skill_tier_1"),"first installed core can come from sky")
 	check(not WorldWeaponWorkshop.install(s.content_sites,smith,"install_skill_1",ticket),"duplicate UI ticket cannot replay installation")
 	check(s.controller.shoot_ability.behavior().skill_definition()==WeaponActionRuntime.ICE,"first tier activates integrated ice shot")
 	s.controller.combat_energy.current=s.controller.combat_energy.capacity()
@@ -150,11 +155,11 @@ func run() -> void:
 	check(not needles.is_empty() and needles[0].skill_attack and needles[0].chill_seconds>0 and is_equal_approx(needles[0].damage,15),"actual frozen skill deals 3B and carries chill")
 	stock([],{"attack_alloy":8,"part_triple":1,"part_laser":1,"part_fan":1,"part_boomerang":1,"part_magnetic":1,"part_singularity":1})
 	await stand(smith)
-	check(not install(smith,"forge_fan"),"a blueprint does not grant an unowned weapon")
+	check(not await install(smith,"forge_fan"),"a blueprint does not grant an unowned weapon")
 	for rank in range(1,5):
-		check(install(smith,"install_attack_"+str(rank)),"install locked rank "+str(rank))
-	check(s.state.value.inventory.attack_alloy==0 and s.player.tuning.projectile_damage==21 and not install(smith,"install_attack_5"),"full 8-alloy curve terminates at 21")
-	check(install(smith,"forge_triple") and install(smith,"forge_laser"),"two independently forged choices for gun")
+		check(await install(smith,"install_attack_"+str(rank)),"install locked rank "+str(rank))
+	check(s.state.value.inventory.attack_alloy==0 and s.player.tuning.projectile_damage==21 and not await install(smith,"install_attack_5"),"full 8-alloy curve terminates at 21")
+	check(await install(smith,"forge_triple") and await install(smith,"forge_laser"),"two independently forged choices for gun")
 	check(s.select_world_weapon("triple_machine_gun",s.state.revision) and s.controller.shoot_ability.weapon.tier==2,"select forged primary")
 	await frames(120)
 	var rounds: Array=[]
@@ -172,14 +177,14 @@ func run() -> void:
 	check(s.content_sites.claim("wr_T17_primary",s.state.revision),"root chip received separately")
 	if not await enter("Y11"): quit(1); return
 	await stand("npc20_canyon")
-	check(install("npc20_canyon","install_skill_2") and s.controller.shoot_ability.weapon.id==&"machine_storm","second workshop and equipped branch update immediately")
-	check(not install("npc20_canyon","forge_fan"),"field workshop cannot forge unique branches")
+	check(await install("npc20_canyon","install_skill_2") and s.controller.shoot_ability.weapon.id==&"machine_storm","second workshop and equipped branch update immediately")
+	check(not await install("npc20_canyon","forge_fan"),"field workshop cannot forge unique branches")
 	if not await enter("G12"): quit(1); return
 	await stand(smith)
 	stock(["B","weapon_shuriken"],{})
 	for branch: Dictionary in s.weapon_growth.branch_upgrades:
 		await stand(smith)
-		if not s.state.has(branch.grant_flag): check(install(smith,branch.id),"forge "+branch.id)
+		if not s.state.has(branch.grant_flag): check(await install(smith,branch.id),"forge "+branch.id)
 		check(s.select_world_weapon(branch.branch,s.state.revision),"equip "+branch.branch)
 		check(s.controller.shoot_ability.weapon==WorldWeaponWorkshop.ADVANCED[branch.branch],"both cores inherited by "+branch.branch)
 		await frames(127)
@@ -192,7 +197,7 @@ func run() -> void:
 		await frames(30)
 	await stand(smith)
 	check(s.select_world_weapon("collapse_singularity",s.state.revision),"choose persistent active branch")
-	check(not install(smith,"forge_fan"),"duplicate branch cannot reuse spent parts")
+	check(not await install(smith,"forge_fan"),"duplicate branch cannot reuse spent parts")
 	check(s.checkpoint(),"commit current selection")
 	await close_room()
 	if not await enter("G12"): quit(1); return

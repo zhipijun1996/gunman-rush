@@ -97,6 +97,7 @@ func try_paths() -> void:
 	fingers.tap(fingers.controls.interact_center)
 	await ticks(8)
 	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"the original sidearm still unlocks on a return visit"): return
+	if host.active.acquisition.active: await host.active.acquisition.finished
 	if not check(await walk_to(deck.get_center().x),"reach the ground below the training deck"): return
 	fingers.jump(true)
 	await ticks(7)

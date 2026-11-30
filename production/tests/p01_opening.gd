@@ -195,6 +195,7 @@ func route_and_respawn() -> void:
 	source.controller.router.request_action(&"interact")
 	await frames(5)
 	check(source.state.has("gun"),"claim ground gun after initially walking past it")
+	if source.acquisition.active: await source.acquisition.finished
 	await missed_crossing(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
@@ -262,12 +263,17 @@ func run() -> void:
 	var before:=store.revision
 	input.tap(s.touch_controls.interact_center)
 	await frames(3)
-	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and store.revision==before,"failed pickup save leaves weapon in the grass")
+	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and not s.acquisition.active and store.revision==before,"failed pickup save leaves weapon in the grass")
 	store.writable=true
 	input.tap(s.touch_controls.interact_center)
 	await frames(3)
 	check(s.state.has("gun") and s.controller.shoot_ability.enabled and store.payload.receipts.has(PlainsOpening.TAKE) and store.revision==before+1,"real touch interaction atomically grants ownership and unlocks shooting")
-	check(not s.opening.interact() and store.revision==before+1,"ground weapon cannot be claimed twice")
+	check(s.acquisition.active and not s.controller.active,"after waking and taking the gun, the victory pose owns input")
+	input.fire(Vector2.RIGHT)
+	await frames(3)
+	check(shots==0 and not s.opening.interact() and store.revision==before+1,"ceremony blocks firing and a second ground-weapon claim")
+	if s.acquisition.active: await s.acquisition.finished
+	check(s.controller.active and shots==0,"control returns without buffering the shot")
 	input.fire(Vector2.RIGHT)
 	await frames(3)
 	check(shots==1,"right-thumb release emits a real projectile after pickup")
@@ -275,7 +281,7 @@ func run() -> void:
 	await close_session(s)
 	s=open_room(store)
 	await frames(3)
-	check(s.opening==null and s.controller.active and s.controller.shoot_ability.enabled and store.revision==before,"armed profile skips wake and ground item without writing another claim")
+	check(s.opening==null and not s.acquisition.active and s.controller.active and s.controller.shoot_ability.enabled and store.revision==before,"armed profile skips wake and ground item without writing another claim")
 	await close_session(s)
 	await route_and_respawn()
 	print("P01 OPENING failures=",failures," checks=",checks)

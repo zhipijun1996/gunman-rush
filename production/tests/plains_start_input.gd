@@ -19,7 +19,9 @@ static func take_ground_gun(pilot: WorldGameHost) -> bool:
 	room.controller.router.request_action(&"interact")
 	for i: int in 20:
 		await pilot.get_tree().physics_frame
-		if room.state.has("gun") and room.controller.shoot_ability.enabled: return true
+		if room.state.has("gun") and room.controller.shoot_ability.enabled:
+			if room.acquisition.active: await room.acquisition.finished
+			return room.controller.active and not room.get_tree().paused
 	return false
 
 ## Downstream P02 rehearsals begin on the east bank after a grounded, ordinary

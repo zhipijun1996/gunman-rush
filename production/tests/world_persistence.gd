@@ -59,6 +59,7 @@ func write_first_game() -> void:
 	s.controller.router.request_action(&"interact")
 	await ticks(4)
 	check(s.state.has("gun") and s.state.value.receipts.has(PlainsOpening.TAKE),"claim genuine ground weapon")
+	if s.acquisition.active: await s.acquisition.finished
 	var chest:=s.room.physical_action("p01_loft_coin_chest")
 	s.player.reset_at(chest.position)
 	await ticks(4)

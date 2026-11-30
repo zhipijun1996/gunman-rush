@@ -222,7 +222,7 @@ func run()->void:
 	check(s.acquisition.active and s.acquisition.presentation.held_texture==EquipmentCatalog.ICONS.B01,"the shop purchase presents the actual acquired equipment")
 	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision),"merchant never charges twice")
 	s=await enter("R12",["quest22_meal_marks"],store,s)
-	check(act(s,"quest22_meal_marks") and int(s.state.value.inventory.get("qi_harbor_rubbing",0))==1,"investigation may precede quest acceptance")
+	check(act(s,"quest22_meal_marks") and s.acquisition.active and int(s.state.value.inventory.get("qi_harbor_rubbing",0))==1,"investigation may precede quest acceptance")
 	s=await enter("R_IN01",["npc.axi","wr20_equipment_EQ_FILTER"],store,s)
 	check(not act(s,"quest22_meal_complete") and not act(s,"wr20_equipment_EQ_FILTER"),"cannot deliver or claim before accepting")
 	check(act(s,"quest22_meal_accept") and act(s,"quest22_meal_complete") and not s.state.value.inventory.has("qi_harbor_rubbing") and not s.services.ledger().owned.has("EQ_FILTER"),"delivery consumes quest item but leaves prize in room")

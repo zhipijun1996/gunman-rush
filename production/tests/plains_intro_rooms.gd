@@ -153,6 +153,7 @@ func p01_practice() -> void:
 	await interact()
 	if not require(field.active.state.has("gun") and field.active.controller.shoot_ability.enabled and not sign_reader.reading,"interaction at the loose gun equips it without opening the sign"): return
 	mark("p01_gun")
+	if field.active.acquisition.active: await field.active.acquisition.finished
 	if not require(await go(sign_at.x-24),"walk out from the registered birthplace"): return
 	await tick(64)
 	mark("p01_read_prompt")

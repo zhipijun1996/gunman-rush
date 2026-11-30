@@ -83,7 +83,10 @@ func investigate() -> void:
 	if not await move_to(shard.x) or not await stand(shard.y): return
 	if not check(room.services.ledger().gold==ledger_gold and int(room.state.value.inventory.get("health_shard",0))==pieces,"walking over both objects auto-collects neither"): return
 	await use()
+	if not check(room.acquisition.active and not room.controller.active and room.state.value.receipts.has(SHARD),"the committed life fragment plays the victory pose before returning control"): return
 	await use()
+	await room.acquisition.finished
+	if not check(room.controller.active and not paused,"field controls return to the same bank after presenting HP01"): return
 	if not check(int(room.state.value.inventory.health_shard)==pieces+1 and not dressing.objects[SHARD].visible and not chest.opened(),"two taps claim the life fragment once and leave the chest"): return
 	if not await leave_bank(): return
 	if not check(host.active.state.has("discover_p02_low_slope") and host.active.services.ledger().gold==ledger_gold,"the fragment and exploration can be carried back without the chest"): return
@@ -91,10 +94,10 @@ func investigate() -> void:
 	room=host.active
 	dressing=room.room_dressing
 	chest=room.room.physical_action(MONEY)
-	if not check(not dressing.objects[SHARD].visible and not chest.opened(),"reentering restores each object's individual receipt"): return
+	if not check(not dressing.objects[SHARD].visible and not chest.opened() and not room.acquisition.active,"reentering restores each object's individual receipt"): return
 	if not await move_to(box_position.x) or not await stand(box_position.y): return
 	await use()
-	if not check(chest.opened() and not room.services.ledger().drops.is_empty(),"the lid opens and coins enter the room before they reach the wallet"): return
+	if not check(chest.opened() and not room.acquisition.active and not room.services.ledger().drops.is_empty(),"the lid opens and coins enter the room before they reach the wallet"): return
 	await ticks(58)
 	if not await move_to(box_position.x+64) or not await move_to(box_position.x-64) or not await move_to(box_position.x): return
 	await use()
