@@ -159,7 +159,7 @@ func _process(delta: float) -> void:
 			continue
 		particle.point += particle.velocity * delta
 		if particle.kind in [&"dust", &"leaf"]: particle.velocity += Vector2(0, 100) * delta
-	var hook_visible := _controller.traversal.state in [&"hook_cast",&"hook_fly",&"hook_pull",&"hook_kick",&"hook_contact_kick",&"hook_hang",&"hook_miss",&"hook_retract"]
+	var hook_visible := _controller.traversal.state in [&"hook_cast",&"hook_fly",&"hook_pull",&"object_pull",&"hook_kick",&"hook_contact_kick",&"hook_hang",&"hook_miss",&"hook_retract"]
 	if hook_visible: hook_redraw_ticks += 1
 	if had_particles or hook_visible or _hook_was_visible or _controller.traversal.guide_active or _guide_was_visible:
 		queue_redraw()
@@ -181,12 +181,12 @@ static func draw_grapple(canvas: Node2D, controller: PlayerController, hand_worl
 			var t := float(i)/segments
 			canvas.draw_line((origin+offset*t).round(),(origin+offset*minf(1,t+.5/segments)).round(),color,1,false)
 		PixelVfx.arc(canvas,finish,8,0,TAU,color)
-	if controller != null and controller.traversal.state in [&"hook_cast",&"hook_fly",&"hook_pull",&"hook_kick",&"hook_contact_kick",&"hook_hang",&"hook_miss",&"hook_retract"]:
+	if controller != null and controller.traversal.state in [&"hook_cast",&"hook_fly",&"hook_pull",&"object_pull",&"hook_kick",&"hook_contact_kick",&"hook_hang",&"hook_miss",&"hook_retract"]:
 		var traversal := controller.traversal
 		var tip := canvas.to_local(traversal.hook_tip)
 		var start := canvas.to_local(hand_world)
 		if traversal.state == &"hook_cast": tip = start
-		var sag := 0.0 if traversal.state in [&"hook_pull",&"hook_contact_kick",&"hook_hang"] else 8.0
+		var sag := 0.0 if traversal.state in [&"hook_pull",&"object_pull",&"hook_contact_kick",&"hook_hang"] else 8.0
 		var previous := start
 		for i: int in range(1,13):
 			var t := float(i)/12
@@ -194,6 +194,12 @@ static func draw_grapple(canvas: Node2D, controller: PlayerController, hand_worl
 			canvas.draw_line(previous.round(),point.round(),Color("27372c"),3,false)
 			canvas.draw_line(previous.round(),point.round(),Color("ddc089"),1,false)
 			previous = point
+		if traversal.state in [&"hook_pull", &"object_pull"] and traversal.state_age < .16:
+			var progress := traversal.state_age / .16
+			var front := tip.lerp(start, progress)
+			var along := tip.direction_to(start)
+			canvas.draw_line(front.round(), (front + along * minf(6, front.distance_to(start))).round(), Color("fff1be", 1.0 - progress), 1, false)
+			PixelVfx.glint(canvas, tip, 4.0 * (1.0 - progress), Color("ffe4a5"))
 		var angle := traversal.hook_direction.angle()
 		PixelVfx.arc(canvas,tip,5,angle-PI*.6,angle+PI*.6,Color("ffecc0"))
 		canvas.draw_line((tip-traversal.hook_direction*7).round(),tip.round(),Color("a78855"),2,false)

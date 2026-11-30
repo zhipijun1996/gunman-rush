@@ -39,10 +39,39 @@ function dependencies(file, result = {}) {
 function resource(fx, name, r, filename) {
   const texture = `res://assets/vfx/${fileName(dirname(filename))}/${fileName(filename)}`;
   const lines = [`[gd_resource type="SpriteFrames" load_steps=${r.n + 2} format=3]`, "", `[ext_resource type="Texture2D" path="${texture}" id="1"]`, ""];
-  const sheet = spriteSheet(fx, r, name);
+  // All frames share one crop, so atlas sampling never shifts during playback.
+  let left = r.w, top = r.h, right = 0, bottom = 0;
+  for (const { clear } of r.frames) {
+    for (let y = 0; y < r.h; y++) {
+      for (let x = 0; x < r.w; x++) {
+        if (!clear[(y * r.w + x) * 4 + 3]) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y + 1);
+      }
+    }
+  }
+  if (right === 0) { left = 0; right = 1; top = 0; bottom = 1; }
+  const w = right - left, h = bottom - top;
+  const cropped = r.frames.map(({ clear }) => {
+    const pixels = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      const offset = ((top + y) * r.w + left) * 4;
+      pixels.set(clear.subarray(offset, offset + w * 4), y * w * 4);
+    }
+    return { clear: pixels };
+  });
+  const sheet = spriteSheet(fx, { ...r, w, h, frames: cropped }, name);
+  sheet.json.meta.pixelfx.frameSize = [r.w, r.h];
+  for (const frame of sheet.json.frames) {
+    frame.trimmed = w !== r.w || h !== r.h;
+    frame.spriteSourceSize = { x: left, y: top, w, h };
+    frame.sourceSize = { w: r.w, h: r.h };
+  }
   sheet.json.frames.forEach((frame, i) => {
     const f = frame.frame;
-    lines.push(`[sub_resource type="AtlasTexture" id="Frame_${i}"]`, 'atlas = ExtResource("1")', `region = Rect2(${f.x}, ${f.y}, ${f.w}, ${f.h})`, "filter_clip = true", "");
+    lines.push(`[sub_resource type="AtlasTexture" id="Frame_${i}"]`, 'atlas = ExtResource("1")', `region = Rect2(${f.x}, ${f.y}, ${f.w}, ${f.h})`, `margin = Rect2(${left}, ${top}, ${r.w - w}, ${r.h - h})`, "filter_clip = true", "");
   });
   lines.push("[resource]", "animations = [{", '"frames": [', ...sheet.json.frames.map((_, i) => `{ "duration": 1.0, "texture": SubResource("Frame_${i}") }${i < r.n - 1 ? "," : ""}`), '],', `"loop": ${fx.meta.loop},`, '"name": &"default",', `"speed": ${r.fps}.0`, "}]", `metadata/pivot = Vector2(${fx.meta.origin.join(", ")})`, `metadata/frame_size = Vector2(${fx.meta.size.join(", ")})`, "");
   return { sheet, tres: lines.join("\n") };
