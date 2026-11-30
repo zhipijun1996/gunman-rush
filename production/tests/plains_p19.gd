@@ -68,6 +68,24 @@ func clear_bank() -> bool:
 		await ticks(28)
 	return grub.health.terminal
 
+func return_along_briar() -> bool:
+	if not await walk(68): return false
+	touch.jump(true)
+	await ticks(11)
+	var crossed := await walk(110)
+	touch.jump(false)
+	return crossed and await stand(484)
+
+func touch_outer_briar() -> bool:
+	var health := host.active.controller.actor_resources.health
+	var before := health.current
+	touch.move(-1)
+	for frame in 60:
+		await physics_frame
+		if health.current < before: break
+	touch.move(0)
+	return health.current == before - 1
+
 func route() -> void:
 	if not verify(host.active!=null,"registered game starts"):return
 	if not verify(await preload("plains_start_input.gd").take_ground_gun(host),"obtain the opening gun"):return
@@ -100,11 +118,26 @@ func route() -> void:
 	if not verify(await jump(299,530) and await jump(355,458) and await jump(419,379),"climb the reformed slat and the masonry heel to retry"):return
 	if not verify(await walk(405) and await jump(147,318,Vector2(.95,.55)),"recoil across the dry flume to the west coping"):return
 	if not verify(await walk(39) and await stand(423) and await walk(104) and await stand(484),"take the back of the spillwall into the lower channel"):return
-	if not verify(await walk(57) and await stand(540) and await walk(101) and await stand(540),"descend the last settling ledge above the next chamber"):return
+	if not verify(host.active.recovery.selected.get("id") == "tailrace_perch", "the dry inner stair becomes the local retry perch"): return
+	if not verify(await walk(73) and await stand(540), "aim the first descent at the clear part of the briar-covered shelf"): return
+	if not verify(host.active.controller.actor_resources.health.current == hp, "the eastern edge of the shelf is safe"): return
+	if not verify(await touch_outer_briar(), "continuing west into the rooted briar costs one health"): return
+	await ticks(65)
+	if not verify(await stand(484) and absf(host.active.player.position.x - 113) < 3, "the thorn returns the player to the nearby dry stair"): return
+	if not verify(await walk(73) and await stand(540) and await walk(101), "correct the descent and pass the briar with health remaining"): return
 	if not verify(await walk(141) and await cross("P20","d331"),"physically drop into P20 at its own settled mouth"):return
 	touch.jump(true)
 	if not verify(await cross("P19","d331") and await stand(632),"the return jump settles on the P19 receiving sill"):return
-	if not verify(await walk(174) and await jump(103,540) and await walk(34) and await jump(110,484) and await walk(123) and await jump(43,423) and await walk(23) and await jump(120,318),"ordinary jumps retrace the sheltered side of the weir"):return
+	if not verify(await walk(174) and await jump(103,540), "climb out of the mouth onto the clear inside of the shelf"): return
+	if not verify(host.active.recovery.selected.get("id") == "outlet_refuge", "on the return trip the nearby receiving sill is active"): return
+	if not verify(await touch_outer_briar(), "overshooting the clear toe also damages the returning player"): return
+	await ticks(65)
+	if not verify(await stand(632) and absf(host.active.player.position.x - 196) < 3, "the return attempt restarts beside the outlet"): return
+	var return_health := host.active.controller.actor_resources.health.current
+	if not verify(await walk(174) and await jump(103,540), "re-attempt the return from the outlet"): return
+	if not verify(await return_along_briar(), "rise beside the briar into the unblocked gap before steering east"): return
+	if not verify(await walk(106) and await jump(40,423), "cross back to the dry west shoulder"): return
+	if not verify(await walk(23) and await jump(120,318), "regain the top of the weir"): return
 	if not verify(await walk(166) and await jump(428,379,Vector2(-.95,.55)),"reverse recoil crosses the flume from the coping"):return
 	if not verify(await walk(498) and await jump(619,274) and await jump(518,170) and await walk(449),"climb the high bank back to the daylight shaft"):return
 	touch.jump(true)
@@ -114,6 +147,7 @@ func route() -> void:
 	await ticks(4)
 	touch.jump(true)
 	if not verify(await cross("P02","d330"),"the optional branch returns to its original well"):return
+	verify(host.active.controller.actor_resources.health.current == return_health, "the whole corrected return reaches P02 without another hit")
 
 func run() -> void:
 	root.add_child(host)

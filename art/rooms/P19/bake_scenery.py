@@ -47,9 +47,17 @@ def main():
     # The sun reaches the upper sluice winch but loses its warmth at the toe.
     winch = native("well_winch_mount")
     winch.save(OUT / "winch.png", optimize=True)
-    ladder = native("well_threshold")
-    ladder = ladder.crop((46, 8, 154, 72))
-    ladder.save(OUT / "tool_cellar_lintel.png", optimize=True)
+    # The masonry lining has eroded where the lower tailrace opens into P20.
+    # Use the same exposed sediment at both ends of the real drain.
+    strata = Image.open(ROOT / "art/rooms/P20/strata_master.webp").convert("RGB")
+    strata = strata.crop((386, 116, 943, 656)).resize((303,292), NEAREST)
+    yy,xx = np.indices((strata.height, strata.width))
+    ridge = 33 + 14*np.sin(xx/43) + 5*np.sin(xx/16)
+    top = np.clip((yy-ridge)/76, 0, 1)
+    east = np.clip((294-xx+12*np.sin(yy/37))/46, 0, 1)
+    strata = strata.convert("RGBA")
+    strata.putalpha(Image.fromarray((225*top*east).astype("uint8")))
+    strata.save(OUT / "outlet_strata.png", optimize=True)
 
     # A thin, damp slipway moss is attached to fixed surfaces. Hardware on the
     # crumbling maintenance board is drawn by its own runtime component.

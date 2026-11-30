@@ -20,7 +20,19 @@
       "terrain_paint": {
         "version": 1,
         "seed": 19,
-        "regions": [],
+        "regions": [
+          {
+            "id": "outlet_sleeve",
+            "bounds": [
+              -42,
+              618,
+              294,
+              115
+            ],
+            "material_id": "mill_masonry",
+            "priority": 3
+          }
+        ],
         "surfaces": [
           {
             "id": "spillway_coping",
@@ -29,19 +41,6 @@
               332,
               118,
               9
-            ],
-            "facing": "up",
-            "surface_id": "material",
-            "material_id": "mill_masonry",
-            "priority": 5
-          },
-          {
-            "id": "outlet_coping",
-            "bounds": [
-              165,
-              647,
-              74,
-              8
             ],
             "facing": "up",
             "surface_id": "material",
@@ -516,28 +515,90 @@
     },
     "tailrace_sill": {
       "id": "tailrace_sill",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          168,
-          650,
-          69,
-          65
-        ]
+        "points": [
+          [
+            168,
+            650
+          ],
+          [
+            213,
+            650
+          ],
+          [
+            226,
+            644
+          ],
+          [
+            239,
+            631
+          ],
+          [
+            249,
+            624
+          ],
+          [
+            256,
+            629
+          ],
+          [
+            256,
+            735
+          ],
+          [
+            168,
+            735
+          ]
+        ],
+        "material": "ground"
       }
     },
     "tailrace_west_lip": {
       "id": "tailrace_west_lip",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          -24,
-          650,
-          96,
-          65
-        ]
+        "points": [
+          [
+            -48,
+            629
+          ],
+          [
+            4,
+            629
+          ],
+          [
+            20,
+            631
+          ],
+          [
+            36,
+            637
+          ],
+          [
+            54,
+            646
+          ],
+          [
+            62,
+            650
+          ],
+          [
+            72,
+            650
+          ],
+          [
+            72,
+            735
+          ],
+          [
+            -48,
+            735
+          ]
+        ],
+        "material": "ground"
       }
     },
     "tailrace_low_rest": {
@@ -555,28 +616,94 @@
     },
     "tailrace_middle_rest": {
       "id": "tailrace_middle_rest",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          82,
-          502,
-          87,
-          18
-        ]
+        "points": [
+          [
+            92,
+            502
+          ],
+          [
+            147,
+            502
+          ],
+          [
+            165,
+            497
+          ],
+          [
+            177,
+            499
+          ],
+          [
+            177,
+            522
+          ],
+          [
+            146,
+            517
+          ],
+          [
+            125,
+            514
+          ],
+          [
+            101,
+            511
+          ],
+          [
+            92,
+            509
+          ]
+        ],
+        "material": "ground"
       }
     },
     "tailrace_upper_rest": {
       "id": "tailrace_upper_rest",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          0,
-          441,
-          66,
-          19
-        ]
+        "points": [
+          [
+            -24,
+            438
+          ],
+          [
+            10,
+            438
+          ],
+          [
+            16,
+            441
+          ],
+          [
+            50,
+            441
+          ],
+          [
+            54,
+            444
+          ],
+          [
+            54,
+            449
+          ],
+          [
+            43,
+            453
+          ],
+          [
+            27,
+            460
+          ],
+          [
+            -24,
+            475
+          ]
+        ],
+        "material": "ground"
       }
     },
     "dry_bank_grub": {
@@ -587,6 +714,56 @@
         "point": [
           621,
           363
+        ]
+      }
+    },
+    "tailrace_briar": {
+      "id": "tailrace_briar",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          0,
+          534,
+          47,
+          24
+        ],
+        "facing": "up",
+        "host_id": "tailrace_low_rest",
+        "appearance": "forest_bramble"
+      }
+    },
+    "tailrace_perch": {
+      "id": "tailrace_perch",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          91,
+          462,
+          47,
+          35
+        ],
+        "point": [
+          113,
+          484
+        ]
+      }
+    },
+    "outlet_refuge": {
+      "id": "outlet_refuge",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          168,
+          611,
+          50,
+          37
+        ],
+        "point": [
+          196,
+          632
         ]
       }
     }
@@ -652,13 +829,13 @@
         "z_index": -4
       },
       {
-        "name": "OutletLintel",
-        "texture": "res://assets/scenery/p19/tool_cellar_lintel.png",
+        "name": "ExposedSiltSeam",
+        "texture": "res://assets/scenery/p19/outlet_strata.png",
         "at": [
-          118,
-          682
+          111,
+          749
         ],
-        "z_index": -19
+        "z_index": -27
       },
       {
         "name": "IntakeGrass",
