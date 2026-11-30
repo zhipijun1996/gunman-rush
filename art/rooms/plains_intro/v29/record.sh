@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Capture a production v29 room at native size and its real-time touch route.
+# Capture a production room at native size and its real-time touch route.
 set -euo pipefail
 case "${1-}" in
-  P01|P02|P03|P04|P16|P17|P19|P20) room=$1 ;;
-  *) echo 'Usage: record.sh P01|P02|P03|P04|P16|P17|P19|P20 OUTPUT_DIRECTORY' >&2; exit 2 ;;
+  P01|P02|P03|P04|P05|P16|P17|P19|P20) room=$1 ;;
+  *) echo 'Usage: record.sh P01|P02|P03|P04|P05|P16|P17|P19|P20 OUTPUT_DIRECTORY' >&2; exit 2 ;;
 esac
 out=$(realpath -m "${2:?Specify an output directory}")
 here=$(cd "$(dirname "$0")" && pwd)
@@ -28,12 +28,14 @@ capture() {
 capture overview --fixed-fps 60 --script "$here/overview.gd" -- "$room" "$scratch/$room-overview.png"
 play="$here/play.gd"
 case "$room" in
-  P04|P16|P17|P19|P20) play="$here/../../$room/play.gd" ;;
+  P04|P05|P16|P17|P19|P20) play="$here/../../$room/play.gd" ;;
 esac
 capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.avi" --script "$play" -- "$room"
 python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
 if [[ "$room" == "P04" ]]; then
   python3 "$here/export.py" --niche P04 "$scratch/world.avi" "$scratch/play.log" "$scratch"
+elif [[ "$room" == "P05" ]]; then
+  python3 "$here/export.py" --high-road P05 "$scratch/world.avi" "$scratch/play.log" "$scratch"
 elif [[ "$room" == "P19" ]]; then
   capture briar --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/briar.avi" --script "$here/../../P19/briar.gd" -- P19
   python3 "$here/export.py" --briar P19 "$scratch/briar.avi" "$scratch/briar.log" "$scratch"
@@ -48,3 +50,7 @@ if ! cmp -s "$scratch/$room-sources.json" "$scratch/after.json"; then
   exit 1
 fi
 for file in "$scratch/$room-"*.png "$scratch/$room-"*.mp4 "$scratch/$room-"*.jpg "$scratch/$room-sources.json"; do cp "$file" "$out/"; done
+
+if [[ "$room" == "P05" ]]; then
+  for file in F01-root_route.png F01-root_attempt.png P06-north_road.png; do cp "$scratch/$file" "$out/"; done
+fi

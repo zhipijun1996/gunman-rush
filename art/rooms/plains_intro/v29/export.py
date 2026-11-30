@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-side_rooms = {"P16", "P17", "P19", "P20"}
+side_rooms = {"P05", "P16", "P17", "P19", "P20"}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("room", choices=["P01", "P02", "P03", "P04", "SHOP", *sorted(side_rooms)])
 parser.add_argument("movie", type=Path)
@@ -15,7 +15,10 @@ parser.add_argument("--low", action="store_true", help="export the separate P01 
 parser.add_argument("--niche", action="store_true", help="take the P04 bridge cellar and return trip")
 parser.add_argument("--briar", action="store_true", help="show damage, local retry and the P19/P20 return")
 parser.add_argument("--fragment", action="store_true", help="take the P16 life fragment and walk away")
+parser.add_argument("--high-road", action="store_true", help="continue from the forest return up to P06 and back")
 args = parser.parse_args()
+if args.high_road and args.room != "P05":
+    parser.error("The forest fork and the town road are in P05")
 if args.fragment and args.room != "P16":
     parser.error("The life-fragment take is in P16")
 if args.briar and args.room != "P19":
@@ -36,8 +39,11 @@ events = {name: (int(frame), room) for name, frame, room in re.findall(
     r"^V29_FRAME (\w+) (\d+) (\w+) ", text, re.M)}
 marks = {name: frame for name, (frame, _) in events.items()}
 if args.room in side_rooms:
-    parent = {"P16": "P02", "P17": "P04", "P19": "P02", "P20": "P19"}[args.room]
+    parent = {"P05":"P04", "P16": "P02", "P17": "P04", "P19": "P02", "P20": "P19"}[args.room]
     expected = (("approach", parent), ("decision", args.room), ("returned", parent))
+    if args.room == "P05":
+        expected = (("approach","P04"), ("decision","P05"), ("box_empty","P05"), ("root_route","F01"), ("root_attempt","F01"),
+                    ("forest_return","P05"), ("north_road","P06"), ("upper_return","P05"), ("old_road_return","P04"))
     if args.briar:
         expected = (("thorn_hit", "P19"), ("near_retry", "P19"), ("lower_berth", "P20"), ("return_sill", "P19"))
     for mark, room in expected:
@@ -55,6 +61,12 @@ if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
+if args.room == "P05":
+    start_name, cover_name, end_name = "approach", "decision", "forest_return"
+    cover_name_out = "P05-play-cover"
+    if args.high_road:
+        start_name, cover_name, end_name = "forest_return", "high_road", "old_road_return"
+        movie_name, cover_name_out = "P05-high", "P05-high-cover"
 if args.fragment:
     start_name, cover_name, end_name = "fragment_approach", "item_raised", "fragment_walk"
     movie_name, cover_name_out = "P16-fragment", "P16-fragment-cover"
@@ -106,14 +118,20 @@ def save_frame(frame, output, extra):
     subprocess.run(base + filters + extra + [str(output)], check=True)
 
 
-poster = {"P16": "box_burst", "P17": "item_raised", "P19": "lower_enemy", "P20": "item_raised"}.get(args.room)
-save_frame(marks["thorn_hit"] if args.briar else marks["item_raised"] if args.fragment else marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
+poster = {"P05":"forest_mouth", "P16": "box_burst", "P17": "item_raised", "P19": "lower_enemy", "P20": "item_raised"}.get(args.room)
+if args.briar:
+    poster = "thorn_hit"
+elif args.fragment:
+    poster = "item_raised"
+elif args.high_road:
+    poster = "high_road"
+save_frame(marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])
     save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
 if args.room in side_rooms:
     # Keep the route decision as a separate still from the feature selected for the poster.
-    if not args.briar and not args.fragment:
+    if not args.briar and not args.fragment and not args.high_road:
         save_frame(cover, args.folder / f"{args.room}-decision.png", [])
     if (args.folder / f"{movie_name}.mp4").stat().st_size > 3_000_000:
         parser.error("Side-room MP4 exceeds the 3 MB review-page media budget.")

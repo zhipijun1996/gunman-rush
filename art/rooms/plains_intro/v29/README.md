@@ -19,3 +19,7 @@ done
 ```
 
 只需重拍 P01 两条路线时，运行 `bash art/rooms/plains_intro/record.sh P01 /tmp/world-v29-p01-r3`。脚本为每条路线创建独立的临时存档。每房输出 `*-overview.png`、`*-play.mp4`、`*-cover.jpg`。随片普通镜头定帧来自同一段录制中的视口原图。P01 另输出 `P01-low.mp4` 及 `P01-low-cover.jpg`。主线 `loft_view`、`high_bank` 显示箱架上望对岸及跳落位置；下路 `ditch_floor`、`low_bank` 显示沟底和汇合处。两档都由实际移动穿过 d001，在 P02 西岸落稳。P02 的 `west_bank`、`bell`、`well_wall` 用于核对同一 TileSet 的岸缘、钟台与井壁，P03 的 `loading_bank`、`hoist`、`unloading_quay`、`updraft`、`windbreak`、`west_road` 显示低谷远山、绞车载人上升、卸货岸远望、随风离地、歇脚与西上门承重岩壁。`*-sources.json` 记录锁包、房间文档、区域 TileSet 与图集、实际地形绘制脚本和房间景片的文件指纹。整房图先核对世界包与正式文档的边界；视频在实际确认拾取、落点、奖励或通路后记录帧号，剪去镜头准备和退出段。[房间构图采集](overview.gd) · [触控动作及断言](play.gd) · [按帧导出](export.py)
+
+## P05 森林岔路
+
+运行 `bash art/rooms/plains_intro/record.sh P05 /tmp/p05-review`，可重拍 v38 的 1140 × 855 原尺寸整图和两部连续短片。同一新档从 P04 西门步行进入，转下路拿六币，再去 F01 试攀根墙后折返。`P05-play.mp4` 保留这一段。`P05-high.mp4` 从返回岔口接上，逐台向上进入 P06，再经 P05 回到 P04。两片各带同名封面，`F01-root_route.png` 与 `F01-root_attempt.png` 可对照无 W 时的视线和起跳高度。[P05 触控动作与通行断言](../../P05/play.gd)

@@ -34,36 +34,48 @@ def resources(value):
 # without touching a room document, and a Godot TileSet references an external PNG.
 registry_path = Path("config/terrain_materials.json")
 registry = json.loads((production / registry_path).read_text())
-root = document["root"]["properties"]
-material_ids = {root["terrain_material"]}
-paint = root.get("terrain_paint", {})
-for row in [*paint.get("regions", []), *paint.get("surfaces", [])]:
-    if "material_id" in row:
-        material_ids.add(row["material_id"])
-if any(entity["definition_id"] == "platform.masonry" or
-       entity.get("properties", {}).get("material") == "masonry" for entity in document["entities"].values()):
-    material_ids.add("mill_masonry")
-skin_path = Path("config/world_elements/mechanisms/regions") / (root["region_id"] + ".json")
-skins = json.loads((production / skin_path).read_text())["skins"]
-files = {room_path, registry_path, skin_path, *resources(document)}
+files = {room_path, registry_path, *resources(document)}
+shown_rooms = [document]
 if sys.argv[1] == "P01":
     # Both first-visit takes end after physically crossing d001 into P02.
     files.add(document_path("P02"))
+if sys.argv[1] == "P05":
+    files.update(map(Path, ("game/presentation/ui/world/world_camera.gd",
+                            "game/presentation/ui/world/world_camera_zones.gd")))
 if sys.argv[1] == "P04":
     for neighbour in ("P03", "P05", "P17"):
         files.add(document_path(neighbour))
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})
-side_neighbours = {"P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
+side_neighbours = {"P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
 if sys.argv[1] in side_neighbours:
     for neighbour in side_neighbours[sys.argv[1]]:
         path = document_path(neighbour)
         files.add(path)
-        files.update(resources(json.loads((production / path).read_text())))
-if "midground" in document.get("scenery", {}):
-    files.add(Path("rooms/world/world_backdrop.gd"))
-for entity in document["entities"].values():
-    files.update(resources(skins.get(entity["definition_id"], {})))
+        linked_room = json.loads((production / path).read_text())
+        files.update(resources(linked_room))
+        if sys.argv[1] == "P05":
+            # The forest forecourt and the road have different regional atlases.
+            shown_rooms.append(linked_room)
+material_ids = set()
+for shown in shown_rooms:
+    root = shown["root"]["properties"]
+    material_ids.add(root["terrain_material"])
+    paint = root.get("terrain_paint", {})
+    for row in [*paint.get("regions", []), *paint.get("surfaces", [])]:
+        if "material_id" in row:
+            material_ids.add(row["material_id"])
+    entities = shown["entities"].values()
+    if any(entity["definition_id"] == "platform.masonry" or
+           entity.get("properties", {}).get("material") == "masonry" for entity in entities):
+        material_ids.add("mill_masonry")
+    skin_path = Path("config/world_elements/mechanisms/regions") / (root["region_id"] + ".json")
+    files.add(skin_path)
+    skins = json.loads((production / skin_path).read_text())["skins"]
+    for entity in entities:
+        files.update(resources(skins.get(entity["definition_id"], {})))
+    if "midground" in shown.get("scenery", {}):
+        files.add(Path("rooms/world/world_backdrop.gd"))
 if any(row["definition_id"] == "interaction.coin_chest" for row in document["entities"].values()):
     files.update(map(Path, (
         "config/world_elements/definitions/interaction.coin_chest.json",
@@ -118,4 +130,9 @@ print(json.dumps({
     "content_version": lock["content_version"],
     "authored_inputs_sha256": fingerprints(files),
     "terrain_renderer_sha256": fingerprints(render_files),
+    **({"recording_sha256": {
+        path: hashlib.sha256((production.parent / path).read_bytes()).hexdigest()
+        for path in ("art/rooms/P05/play.gd", "art/rooms/plains_intro/v29/side_play.gd",
+                     "art/rooms/plains_intro/v29/play.gd", "production/tests/plains_touch_driver.gd")
+    }} if sys.argv[1] == "P05" else {}),
 }, ensure_ascii=False, indent=2))
