@@ -15,7 +15,7 @@
 | P20 | 675 × 405 | 从 P19 下口抵达旧田具窝，沿渠肩下降，在半埋水轮和破风箱旁主动取 TG03，踏着原有台阶跳回井板。 |
 | P17 | 1155 × 435 | 从 P04 草径进入旧路支龛，沿桥腹走向旅人安身的东侧石台，领取 G02「无忧余音」。下方泥床的木箱可开出 7 枚金币，回程从同一草径出去。 |
 
-[P06 整房图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/p06/) · [P05 整房图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/#P05) · [P05 构图与复录](../../../../art/rooms/P05/README.md) · [P16](../../../../art/rooms/P16/README.md) · [P19](../../../../art/rooms/P19/README.md) · [P20](../../../../art/rooms/P20/README.md) · [P17](../../../../art/rooms/P17/README.md) · [P04 构图与复录入口](../../../../art/rooms/P04/README.md) · [开场三房复录入口](../../../../art/rooms/plains_intro/v29/README.md)
+[P06 整房图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/p06/) · [P06 画件与复录](../../../../art/rooms/P06/README.md) · [P05 整房图与原速触控短片](https://clock-world-v29-review.zhipijun1996.chatgpt.site/#P05) · [P05 构图与复录](../../../../art/rooms/P05/README.md) · [P16](../../../../art/rooms/P16/README.md) · [P19](../../../../art/rooms/P19/README.md) · [P20](../../../../art/rooms/P20/README.md) · [P17](../../../../art/rooms/P17/README.md) · [P04 构图与复录入口](../../../../art/rooms/P04/README.md) · [开场三房复录入口](../../../../art/rooms/plains_intro/v29/README.md)
 
 ## 沿玩家路线接续风铃平原
 
