@@ -49,6 +49,9 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 		if doc.get("room_id")!=id: return mismatch
 		var previous := WorldRoomDocument.save_identity(doc, source.bundle)
 		var current := WorldRoomDocument.save_identity(doc, catalog.bundle_sha256)
+		var equivalent: Dictionary = RoomRevisions.SAME_TERRAIN.get(id,{})
+		if equivalent.get("to")==current and equivalent.has(release):
+			previous=equivalent[release]
 		var change: Dictionary = RoomRevisions.REVISIONS.get(id,{})
 		if release == 29 and not change.is_empty():
 			change = change.duplicate()

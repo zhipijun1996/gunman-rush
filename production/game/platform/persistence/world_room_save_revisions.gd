@@ -1,6 +1,30 @@
 extends RefCounted
 ## Each record identifies the released layouts that can share a safe relocation,
 ## the verified destination layout, and the identities retained on that terrain.
+# Changing the physical coin container preserved the terrain, actor identity, and receipt.
+# The matching released layout can retain every live enemy, mechanism and uncollected coin.
+const SAME_TERRAIN := {
+	"P01":{
+		"to":"b8efdc900b323743626c26b8cad2fc3a1615cdfd92c7c1db686531a39e780ad4",
+		29:"824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb",
+		34:"381612a0d6ecf95145bf6a15602eb187e8d41a141d5fa32822325fd09d5003be",
+		37:"ce4465ed5a3892ce40051893c4b34c9affbe6d9a080f82e5a99696e2cd52b365"
+	},
+	"P03":{
+		"to":"ab56bca830ba861345ce9aac23043aecf70c1b40d302cb873f66bbf5cdf5d5dd",
+		29:"fda82b5a83f9216bf84c2cd90d7e3e68e86c78603cd0db0e5cc8acc71fa5ed4e",
+		34:"5ae5f205991943c2a61069d6b7798fbe732bd6668f5fec6540ce2247955ef6e5",
+		37:"0d69a4fe02606520baa06f497d724995063175979c944f5daa75ecf0eab6be6a"
+	},
+	"P16":{
+		"to":"af6a57ccdb62f68c90580b6eb4bebe27e60aab7dfd89d302a8d657f12692cccf",
+		37:"e6f51f99635ad0f153ddb19a0ffb176683e4d2d31b909f3ec0df346840f40346"
+	},
+	"P17":{
+		"to":"ad31202e905c1a0eb7c6062acc6e4551eac19f061560a5c0c171435dee5127f5",
+		37:"7438bacc70b531b09fb52b26901090bb6875436588712d41d0a900f2d78d94d4"
+	},
+}
 const REVISIONS := {
 	"P04":{
 		"v29_receiver":"a42956f6a3cfb785d4bc95cc3dd36b8e5c26d5d65dc2c7c208f634e42b2f571b",
@@ -17,14 +41,14 @@ const REVISIONS := {
 	"P16":{
 		"v29_receiver":"93076b47040ac8a1b1b6aef8c686e18b91f9b0844a04ff1eeb79434e7adce701",
 		"from":["c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a"],
-		"to":"e6f51f99635ad0f153ddb19a0ffb176683e4d2d31b909f3ec0df346840f40346",
+		"to":"af6a57ccdb62f68c90580b6eb4bebe27e60aab7dfd89d302a8d657f12692cccf",
 		"arrival":"d009",
 		"untagged_visits":true,
 		"enemies":{}
 	},
 	"P17":{
 		"from":["61ea41eb01d2033898c7330aae328f6a6be913b4cc3a3a16d6302eef4a157c14"],
-		"to":"7438bacc70b531b09fb52b26901090bb6875436588712d41d0a900f2d78d94d4",
+		"to":"ad31202e905c1a0eb7c6062acc6e4551eac19f061560a5c0c171435dee5127f5",
 		"arrival":"d010",
 		"untagged_visits":true,
 		"enemies":{}
@@ -32,24 +56,55 @@ const REVISIONS := {
 	"P19":{
 		"v29_receiver":"525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909",
 		"from":["852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb"],
-		"to":"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
+		"native_previous":"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
+		"to":"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85",
 		"arrival":"d330",
 		"untagged_visits":true,
-		"enemies":{}
+		"enemies":{"dry_bank_grub":"enemy.patrol"}
 	}
 }
 
 static func accepts_visit(room_id: String, visit: Dictionary, current: String) -> bool:
+	if (REVISIONS.has(room_id) or SAME_TERRAIN.has(room_id)) and visit.has("content_version"):
+		return visit.content_version == current
 	if not REVISIONS.has(room_id): return true
-	if visit.has("content_version"): return visit.content_version == current
 	var change: Dictionary = REVISIONS[room_id]
 	return visit.is_empty() or not change.get("untagged_visits", false) or current in change.from
 
 static func restore(saved: Dictionary, document: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted", false) or saved.get("payload", {}).is_empty(): return saved
 	if saved.payload.room != document.room_id: return saved
-	for room_id: String in REVISIONS:
-		saved = restore_room(saved, document, current, catalog, room_id, REVISIONS[room_id])
+	saved = saved.duplicate(true)
+	var payload: Dictionary = saved.payload
+	if not payload.get("visited_states",{}) is Dictionary: return {"accepted":false}
+	var visits: Dictionary = payload.get("visited_states",{})
+	for id: String in SAME_TERRAIN:
+		if not visits.get(id,{}) is Dictionary: return {"accepted":false}
+		var layout: Dictionary = SAME_TERRAIN[id]
+		var visit: Dictionary = visits.get(id,{})
+		var live: bool = payload.room==id and payload.content_version==layout[37]
+		if not live and visit.get("content_version")!=layout[37]: continue
+		var dest := current
+		if id!=document.room_id:
+			var binding := catalog.room_document(id)
+			if not binding.ok: continue
+			dest = WorldRoomDocument.save_identity(WorldRoomDocument.read(binding.path),catalog.bundle_sha256)
+		if dest!=layout.to: continue
+		if live:
+			payload.content_version = dest
+			saved.envelope_content = dest
+		if visit.get("content_version")==layout[37]: visit.content_version=dest
+	# First establish the active layout so the same load can also migrate other visited rooms.
+	var rooms := REVISIONS.keys()
+	if rooms.has(document.room_id):
+		rooms.erase(document.room_id)
+		rooms.push_front(document.room_id)
+	for room_id: String in rooms:
+		var change: Dictionary = REVISIONS[room_id]
+		if change.has("native_previous"):
+			change = change.duplicate(true)
+			change.from.append(change.native_previous)
+		saved = restore_room(saved, document, current, catalog, room_id, change)
 		if not saved.accepted: break
 	return saved
 

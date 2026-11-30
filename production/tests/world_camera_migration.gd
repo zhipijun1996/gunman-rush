@@ -166,9 +166,8 @@ func landmarks() -> void:
 	await place(FixedWorldProvider.rect(document.scenery.camera_landmark.bounds).get_center())
 	var with_landmark := camera().get_screen_center_position()
 	var observer := host.active.player.position
-	document.scenery.erase("camera_landmark")
-	host.enter_room("G12","",preload("system_room_fixture.gd").flat("G12"))
-	host.enter_room("P03","",document)
+	# Compare the same live player and terrain with the optional view composition off.
+	camera().landmark = {}
 	await place(observer)
 	var ordinary := camera().get_screen_center_position()
 	print("WORLD CAMERA LANDMARK baseline=",ordinary," framed=",with_landmark," body=",host.active.player.position," error=",host.last_error)

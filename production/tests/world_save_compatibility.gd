@@ -171,6 +171,62 @@ func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> 
 	for suffix: String in ["",".backup",".tmp",".corrupt"]:
 		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
+func published_plains_chests(original: Dictionary) -> void:
+	var layouts := {
+		"P01":"ce4465ed5a3892ce40051893c4b34c9affbe6d9a080f82e5a99696e2cd52b365",
+		"P03":"0d69a4fe02606520baa06f497d724995063175979c944f5daa75ecf0eab6be6a",
+		"P16":"e6f51f99635ad0f153ddb19a0ffb176683e4d2d31b909f3ec0df346840f40346",
+		"P17":"7438bacc70b531b09fb52b26901090bb6875436588712d41d0a900f2d78d94d4",
+		"P19":"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad"}
+	var contents := {"P01":"p01_loft_coin_chest","P03":"scatter22_P03","P16":"coin20_P16","P17":"scatter22_P17"}
+	var progress := original.duplicate(true)
+	progress.visited_states={}
+	for id: String in layouts:
+		progress.visited_states[id]={"content_version":layouts[id],"mechanisms":{},"enemies":{}}
+		if contents.has(id):
+			var key: String=contents[id] if id=="P01" else "income:"+str(contents[id])
+			var digest: String
+			if id=="P01":
+				var doc:=WorldRoomDocument.read(catalog.room_document(id).path)
+				var action: Dictionary=doc.actions.filter(func(row):return row.id==key)[0]
+				digest=MetaSaveService.canonical_json(action).sha256_text()
+			else:
+				var amount:=int(catalog.lookup("coin_caches",contents[id]).row.amount)
+				digest=str(amount).sha256_text()
+			progress.receipts[key]={"source":key,"source_hash":digest,"revision":2}
+	progress.services.gold=57
+	progress.gear_ids.carried=["TG02"]
+	progress.inventory.time_gear=1
+	var relic: Dictionary=catalog.lookup("rewards","wr_TG02").row
+	progress.receipts.wr_TG02={"source":"wr_TG02","source_hash":MetaSaveService.canonical_json(relic).sha256_text(),"revision":3}
+	for id: String in layouts:
+		var slot:=PlayableWorldSave.new()
+		slot.configure_world("user://review_pickups_%s_%d.json"%[id,OS.get_process_id()],false)
+		progress.room=id
+		progress.entry=""
+		progress.content_version=layouts[id]
+		slot.content_version=layouts[id]
+		check(slot.commit(progress,5),"write an already-collected checkpoint from the published "+id)
+		var saved_bytes:=FileAccess.get_file_as_bytes(slot.path)
+		var room:=OrdinaryRoomSession.new()
+		root.add_child(room)
+		var doc:=WorldRoomDocument.read(catalog.room_document(id).path)
+		var opened:=room.open(doc,slot,null,catalog)
+		check(opened.is_empty(),"continue all previous reward/terrain layouts from "+id+" "+opened)
+		if opened.is_empty():
+			for other: String in layouts:
+				var other_doc:=WorldRoomDocument.read(catalog.room_document(other).path)
+				check(room.state.value.visited_states[other].content_version==WorldRoomDocument.save_identity(other_doc,catalog.bundle_sha256),"prior visit from %s to %s is ready for its return"%[id,other])
+			if contents.has(id):
+				var chest:=room.room.physical_action(contents[id]) as WorldCoinChest
+				check(chest!=null and chest.opened(),"the original receipt opens the replacement "+id+" chest")
+			check(room.state.value.receipts==JSON.parse_string(saved_bytes.get_string_from_utf8()).payload.receipts and room.services.ledger().gold==57 and room.state.value.gear_ids.carried==["TG02"] and not room.acquisition.active,"retain each receipt and gear without another payout or ceremony")
+			check(FileAccess.get_file_as_bytes(slot.path)==saved_bytes and room.checkpoint(),"reading preserves the original until the next accepted write")
+			await room.audio_service.shutdown()
+		room.free()
+		for suffix: String in ["",".backup",".tmp"]:
+			if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+
 func released_road_slots() -> void:
 	var folder:="user://published_road_slots_%d"%OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -228,6 +284,7 @@ func run() -> void:
 	session.free()
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
+	await published_plains_chests(saved.payload)
 	await legacy_import(saved.payload,"P16","c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a",34)
 	await legacy_import(saved.payload,"P19","852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb",34)
 	await legacy_import(saved.payload,"P19","525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909")

@@ -54,9 +54,14 @@ func run() -> void:
 		check(room.state.revision==revision and room.services.ledger().owned.G02==1,"the relocated equipment cannot be claimed a second time")
 		room.content_sites.menu.close()
 		check(not room.state.value.receipts.has("income:scatter22_P17"),"already owning the equipment leaves the scattered coins available")
-		await at_site("scatter22_P17")
+		var chest := room.room.physical_action("scatter22_P17")
+		room.player.reset_at(chest.position)
+		await ticks(8)
 		await press()
-		check(room.services.ledger().gold==7 and room.state.value.receipts.has("income:scatter22_P17"),"collect all seven independent coins")
+		for frame in 180:
+			if room.services.ledger().gold==7: break
+			await physics_frame
+		check(room.state.value.receipts.has("income:scatter22_P17") and room.services.ledger().gold==7,"open the burrow chest and collect its seven coins")
 		# The room suites own the walk. Enter at the surveyed corridor and use its
 		# real downward crossing, then collect the gear on its authored shelf.
 		host.enter_room("P19","d330")
@@ -78,6 +83,7 @@ func run() -> void:
 		if args[0]=="reload": check(host.active.state.revision==revision,"repeating the pickup after restarting cannot add a receipt")
 		check(host.active.services.ledger().gold==7 and host.active.state.value.receipts.has("wr_TG03"),"save the independent coin and gear receipts")
 	check(FileAccess.get_file_as_bytes(previous)==fixture and FileAccess.get_file_as_bytes(previous+".backup")==fixture,"both original v34 envelopes stay byte-identical")
+	if host.active.acquisition.active: await host.active.acquisition.finished
 	await host.active.audio_service.shutdown()
 	host.free()
 	print("BRANCH SAVE RESTART ",args[0]," failures=",failures)
