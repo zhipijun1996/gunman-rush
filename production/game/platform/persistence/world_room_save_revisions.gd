@@ -6,9 +6,16 @@ extends RefCounted
 const LAYOUT_BUNDLE := "e5bf1b51389363e261d8f8e7e7c30055c9c4360972996a334627b975c3b9bab8"
 const TARGET_BUNDLE := "012fd7bfad4e14f14aa82704bda5c66c686f76198b430683d6b5dcf6229e4cef"
 
-# Changing the physical coin container preserved the terrain, actor identity, and receipt.
-# The matching released layout can retain every live enemy, mechanism and uncollected coin.
+const P06_DESTINATION := "eed3b1f8e09498e5985fd8f428c8d61be444e68b00cbff470acd0d10c7458456"
+# These compatible layouts preserve existing footholds, actor state and collected or outstanding coins.
 const SAME_TERRAIN := {
+	# The formal mill road extends the latest receiving apron. Every old floor,
+	# the d005 gate and the standing point are identical in both releases.
+	"P06":{
+		"to":P06_DESTINATION,
+		38:"57dd7293785be4428eb7f92526975fee58bcd4473e212f6364284a20c9f37e03",
+		41:"a8295eb44e0232bce6b4cad21faa0db649226007c5ee8b1b2aba9ed3405d596e"
+	},
 	"P01":{
 		"to":"959cb778b05367520b783cacf1365d1d43f20c933db13b694cfca8feddd3ccef",
 		29:"824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb",
@@ -58,7 +65,7 @@ const REVISIONS := {
 		"from":[],
 		"prior_local":["b1732874a2cbfd394c0a553331f767dd503bca348bf84b51f33cd7675f31e496",
 			"902720ccd23e336b7dba2159b470ab4e57aeb08cc6cad88776bb8310d0786a2b"],
-		"to":"57dd7293785be4428eb7f92526975fee58bcd4473e212f6364284a20c9f37e03",
+		"to":P06_DESTINATION,
 		"arrival":"d005",
 		"untagged_visits":false,
 		"enemies":{}
@@ -114,8 +121,9 @@ static func restore(saved: Dictionary, document: Dictionary, current: String, ca
 		if not visits.get(id,{}) is Dictionary: return {"accepted":false}
 		var layout: Dictionary = SAME_TERRAIN[id]
 		var visit: Dictionary = visits.get(id,{})
-		var live: bool = payload.room==id and payload.content_version==layout[37]
-		if not live and visit.get("content_version")!=layout[37]: continue
+		var old_tag: String = layout.get(41,layout.get(37,""))
+		var live: bool = payload.room==id and payload.content_version==old_tag
+		if not live and visit.get("content_version")!=old_tag: continue
 		var rebuilt := document
 		if id!=document.room_id:
 			var binding := catalog.room_document(id)
@@ -126,7 +134,7 @@ static func restore(saved: Dictionary, document: Dictionary, current: String, ca
 		if live:
 			payload.content_version = dest
 			saved.envelope_content = dest
-		if visit.get("content_version")==layout[37]: visit.content_version=dest
+		if visit.get("content_version")==old_tag: visit.content_version=dest
 	# First establish the active layout so the same load can also migrate other visited rooms.
 	var rooms := REVISIONS.keys()
 	if rooms.has(document.room_id):

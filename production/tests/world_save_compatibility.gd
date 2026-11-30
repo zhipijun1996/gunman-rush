@@ -505,6 +505,58 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
+## Native checkpoints written on either side of d005 by the issued rooms:
+## v38 (893f2a9d) and v41 (6f8b3723), with TG01 and three loose P05 coins.
+func issued_mill_apron(start: String, release := 41) -> void:
+	var sample := "res://tests/fixtures/v%d_%s_d005.json" % [release,start.to_lower()]
+	var original := FileAccess.get_file_as_bytes(sample)
+	var before: Dictionary = JSON.parse_string(original.get_string_from_utf8()).payload
+	var folder := "user://mill_apron_%d_%s_%d" % [release,start,OS.get_process_id()]
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join(PlayableWorldSave.SLOT_PATH.get_file())
+	var source := folder.path_join("playable_world_v%d.json" % release)
+	var slot := PlayableWorldSave.new()
+	slot.configure_world(path,false)
+	check(DirAccess.copy_absolute(sample,source)==OK,"install actual native checkpoint on "+start)
+	var host := WorldGameHost.new()
+	host.storage=slot
+	root.add_child(host)
+	for frame in 10: await physics_frame
+	if host.active==null:
+		check(false,"open issued "+start+" through the world host: "+host.last_error)
+	else:
+		var current_doc:=WorldRoomDocument.read(catalog.room_document("P06").path)
+		var current:=WorldRoomDocument.save_identity(current_doc,catalog.bundle_sha256)
+		var expected:=before.duplicate(true)
+		expected.visited_states.P06.content_version=current
+		if start=="P06": expected.content_version=current
+		if release==38:
+			for id: String in expected.visited_states:
+				var doc := WorldRoomDocument.read(catalog.room_document(id).path)
+				expected.visited_states[id].content_version=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
+		check(host.active.state.value==expected,"only layout fingerprints change on read, including the cached P06 visit")
+		check(host.active.player.is_on_floor() and host.active.state.value.entry=="d005" and host.active.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits.d005.spawn))<3,"stand on the actual P05/P06 d005 apron")
+		check(FileAccess.get_file_as_bytes(source)==original and (release==41 or not FileAccess.file_exists(path)),"opening an issued checkpoint never writes on read")
+		var other := "P05" if start=="P06" else "P06"
+		for dest: String in [other,start]:
+			host.enter_room(dest,"d005")
+			for frame in 8: await physics_frame
+			var active:=host.active
+			check(active.room.room_id==dest and active.player.is_on_floor() and host.last_error.is_empty(),"revisit adjacent room "+dest)
+			check(active.services.ledger().gold==before.services.gold and active.state.value.gear_ids==before.gear_ids and active.state.value.receipts==before.receipts,"crossing preserves currency, collected gear and all receipts")
+			if dest=="P06":
+				var till:=active.room.physical_action("coin20_P06") as WorldCoinChest
+				var shoulder:=active.room.physical_action("scatter22_P06") as WorldCoinChest
+				check(till!=null and shoulder!=null and not till.opened() and not shoulder.opened(),"both newly built P06 chests start available")
+		check(host.active.checkpoint(),"save back into the same v41 slot")
+		var committed:=slot.load_profile()
+		check(committed.accepted and committed.payload.visited_states.P06.content_version==current and committed.payload.services.gold==3,"persist translated P06 visit and original wallet")
+		await host.active.audio_service.shutdown()
+	host.free()
+	if release==38: check(FileAccess.get_file_as_bytes(source)==original,"first v41 checkpoint leaves the old release slot intact")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	var doc := WorldRoomDocument.read(catalog.room_document("P01").path)
@@ -531,6 +583,9 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
 	await published_plains_chests(saved.payload)
+	await issued_mill_apron("P06")
+	await issued_mill_apron("P05")
+	await issued_mill_apron("P06",38)
 	await published_forest_approach("res://tests/fixtures/v37_forest_approach.json",37)
 	await published_forest_approach("res://tests/fixtures/v38_final_fork.json",38)
 	for name: String in ["v38_p05_open.json","v38_p06_revisit.json","v38_p05_upper_apron.json"]:
