@@ -94,10 +94,11 @@ func configure(row: Dictionary) -> void:
 func _draw() -> void:
 	if contract.is_empty(): return
 	var bounds := FixedWorldProvider.rect(contract.world_geometry.bounds_world_units)
+	var platform_ids: Array = entity_ids.get("platforms",[])
 	for i: int in platforms.size():
+		var style := str(platform_appearances.get(platform_ids[i],"")) if i < platform_ids.size() else ""
+		if style == "scenery" and i in illustrated_platform_indices: continue
 		if i in one_way_indices:
-			var platform_ids: Array = entity_ids.get("platforms",[])
-			var style := str(platform_appearances.get(platform_ids[i],"")) if i < platform_ids.size() else ""
 			if style in ["island_shelf","star_truss","clock_brace"]:
 				preload("res://game/presentation/world/art/sky_ledge.gd").paint(self,platforms[i],style)
 			elif style in ["forest_branch","forest_branch_left","forest_vine"]:

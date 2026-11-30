@@ -157,7 +157,7 @@ func tower() -> bool:
 	if not verify(await wall_climb(847,-1,843,82),"kick up the exterior wall and gain the roof shoulder"): return false
 	if not await walk(750): return false
 	touch.jump(true)
-	if not verify(await cross("P10","d014") and await stand(1652),"jump up through the roof opening into P10"): return false
+	if not verify(await cross("P10","d014") and await stand(1727),"jump up through the roof opening into P10"): return false
 	if not verify(await walk(510) and await cross("P06","d014") and await stand(82),"drop back through P10 onto the P06 crown"): return false
 	if not verify(await walk(927) and await stand(497) and await wall_climb(773,1,775,145),"enter the pay chamber from below and climb onto its tray"): return false
 	return verify(await collect("scatter22_P06",12),"actively claim and physically collect the separate twelve wages just once")
@@ -194,7 +194,7 @@ func hook_span(reverse: bool) -> bool:
 	touch.move(side_dir)
 	touch.jump(true)
 	await ticks(10)
-	touch.fire(Vector2(-side_dir,.22))
+	touch.fire(Vector2(-side_dir, -.5 if reverse else .22))
 	for frame in 140:
 		await physics_frame
 		if player.is_on_floor(): break

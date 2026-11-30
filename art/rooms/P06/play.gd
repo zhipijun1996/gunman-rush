@@ -98,7 +98,7 @@ func shoot_tower() -> bool:
 	mark("crown")
 	if not await walk(750): return false
 	touch.jump(true)
-	if not verify(await cross("P10", "d014") and await stand(1652), "take the roof door to P10"): return false
+	if not verify(await cross("P10", "d014") and await stand(1727), "take the roof door to P10"): return false
 	await ticks(16)
 	if not verify(await walk(510) and await cross("P06", "d014") and await stand(82), "come back through d014"): return false
 	if not verify(await walk(927) and await stand(497) and await wall_climb(773, 1, 775, 145), "climb up inside to the wages tray"): return false
