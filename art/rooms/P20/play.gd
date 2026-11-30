@@ -14,7 +14,7 @@ func play_room() -> void:
 	if not await walk_to(394) or not await land(269): return
 	if not await walk_to(278) or not await land(387): return
 	still("relic")
-	await interact()
+	if not await take_major_reward("gear","TG03"): return
 	if not check(host.active.state.value.gear_ids.carried.count("TG03")==1,"collect TG03 from the silt bed"): return
 	await wait_ticks(18)
 	if not await walk_to(325) or not await vault(396,269): return

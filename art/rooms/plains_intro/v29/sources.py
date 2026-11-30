@@ -64,6 +64,27 @@ if "midground" in document.get("scenery", {}):
     files.add(Path("rooms/world/world_backdrop.gd"))
 for entity in document["entities"].values():
     files.update(resources(skins.get(entity["definition_id"], {})))
+if any(row["definition_id"] == "interaction.coin_chest" for row in document["entities"].values()):
+    files.update(map(Path, (
+        "config/world_elements/definitions/interaction.coin_chest.json",
+        "config/world_elements/behaviors/WorldCoinChest.json",
+        "game/world/components/world_coin_chest.gd",
+        "game/rewards/drops/world_coin_drops.gd",
+        "game/rewards/drops/plains_loot_motion.gd",
+        "game/presentation/effects/art/coin_chest_sprite.gd",
+        "game/presentation/world/art/plains_stage_visual.gd",
+        "assets/objects/chests/coin_chest_motion.png",
+        "assets/vfx/gunman-chest-rays/gunman-chest-rays.tres",
+    )))
+if sys.argv[1] in ("P17", "P20"):
+    files.update(map(Path, (
+        "game/application/world_acquisition.gd",
+        "game/presentation/world/world_acquisition_presentation.gd",
+        "game/presentation/audio/game_audio.gd",
+        "assets/world_interactions/major_acquisition/raise.png",
+        "assets/world_interactions/major_acquisition/field_fanfare.wav",
+        "assets/equipment/icons/G02.png" if sys.argv[1] == "P17" else "assets/plains_v07/native/time_gear.png",
+    )))
 for key in material_ids:
     material = registry["materials"][key]
     if material.get("runtime_native_atlas"):

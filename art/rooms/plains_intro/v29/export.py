@@ -13,7 +13,10 @@ parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--low", action="store_true", help="export the separate P01 first-visit drainage route")
 parser.add_argument("--niche", action="store_true", help="take the P04 bridge cellar and return trip")
+parser.add_argument("--briar", action="store_true", help="show damage, local retry and the P19/P20 return")
 args = parser.parse_args()
+if args.briar and args.room != "P19":
+    parser.error("The tailrace brambles are in P19")
 if args.niche and args.room != "P04":
     parser.error("The old road niche is in P04")
 if args.low and args.room != "P01":
@@ -29,7 +32,10 @@ events = {name: (int(frame), room) for name, frame, room in re.findall(
 marks = {name: frame for name, (frame, _) in events.items()}
 if args.room in side_rooms:
     parent = {"P16": "P02", "P17": "P04", "P19": "P02", "P20": "P19"}[args.room]
-    for mark, room in (("approach", parent), ("decision", args.room), ("returned", parent)):
+    expected = (("approach", parent), ("decision", args.room), ("returned", parent))
+    if args.briar:
+        expected = (("thorn_hit", "P19"), ("near_retry", "P19"), ("lower_berth", "P20"), ("return_sill", "P19"))
+    for mark, room in expected:
         if events.get(mark, (None, None))[1] != room:
             parser.error(f"Expected the {mark} marker to occur in {room}")
 start_name, cover_name, end_name = {
@@ -47,6 +53,9 @@ if args.niche:
     start_name, cover_name, end_name = "grass_distant", "grass_open", "return_road"
     movie_name = "P04-niche"
     cover_name_out = "P04-niche-cover"
+if args.briar:
+    start_name, cover_name, end_name = "briar_start", "thorn_hit", "briar_end"
+    movie_name, cover_name_out = "P19-briar", "P19-briar-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
 if (args.room == "P04" and not args.niche) or args.room in side_rooms:
     # Sample the settled pose before the next thumb press, while the reward is still visible.
@@ -86,13 +95,15 @@ def save_frame(frame, output, extra):
     subprocess.run(base + filters + extra + [str(output)], check=True)
 
 
-save_frame(cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
+poster = {"P16": "box_burst", "P17": "item_raised", "P19": "tailrace", "P20": "item_raised"}.get(args.room)
+save_frame(marks["thorn_hit"] if args.briar else marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])
     save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
 if args.room in side_rooms:
-    # Capture the decision before the next input, from the same original movie frame as the poster.
-    save_frame(cover, args.folder / f"{args.room}-decision.png", [])
+    # Keep the route decision as a separate still from the feature selected for the poster.
+    if not args.briar:
+        save_frame(cover, args.folder / f"{args.room}-decision.png", [])
     if (args.folder / f"{movie_name}.mp4").stat().st_size > 3_000_000:
         parser.error("Side-room MP4 exceeds the 3 MB review-page media budget.")
 print(f"{args.room}: recorded frames {start}..{end}, {(end-start)/fps:.2f}s at {fps:g} frames/s")

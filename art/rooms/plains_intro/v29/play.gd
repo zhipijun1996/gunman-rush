@@ -59,6 +59,62 @@ func interact() -> void:
 	touch.tap(touch.controls.interact_center)
 	await wait_ticks(5)
 
+## Film a real opening, the airborne physical payout and the walking pickup.
+func open_cash_box(id: String, amount: int) -> bool:
+	var session := host.active
+	var box := session.room.physical_action(id) as WorldCoinChest
+	if not check(box != null and not box.opened(), "closed cash box "+id): return false
+	var starting_gold: int = session.services.ledger().gold
+	await wait_ticks(16)
+	still("box_closed")
+	await interact()
+	if not check(box.opened() and starting_gold == session.services.ledger().gold, "opening does not pay directly"): return false
+	await wait_ticks(9)
+	var airborne := 0
+	var source := "chest:%s/%s"%[session.room.room_id,id]
+	for unit: Dictionary in session.room.loot.pickups:
+		if unit.source == source and not unit.claimed and unit.kind == "coin" and unit.position.y < box.position.y:
+			airborne += int(unit.amount)
+	if not check(airborne == amount, "full "+str(amount)+"-coin payout is visibly airborne"): return false
+	still("box_burst")
+	await wait_ticks(72)
+	# Follow settled coins with the same ground movement a player uses.
+	for n in 12:
+		if int(session.services.ledger().gold) >= starting_gold+amount: break
+		var next: Dictionary = {}
+		for unit: Dictionary in session.room.loot.pickups:
+			if unit.source == source and not unit.claimed and unit.kind == "coin":
+				next = unit
+				break
+		if next.is_empty(): break
+		if not await walk_to(next.position.x): return false
+		await wait_ticks(8)
+	if not check(session.services.ledger().gold == starting_gold+amount, "collect the entire cash box payout on foot"): return false
+	still("box_empty")
+	await wait_ticks(12)
+	return true
+
+## Hold through the public gameplay presentation, then verify normal movement resumes.
+func take_major_reward(kind: String, id: String) -> bool:
+	var session := host.active
+	var sequence := session.acquisition
+	if not check(sequence != null and not sequence.active, "acquisition sequence available"): return false
+	var starts: Array = []
+	sequence.started.connect(func(k: StringName, item: String): starts.append([str(k),item]), CONNECT_ONE_SHOT)
+	await interact()
+	if not check(starts.size()==1 and starts[0]==[kind,id] and sequence.active,"acquire "+kind+" "+id): return false
+	await wait_ticks(45)
+	if not check(sequence.active,"the raised item is still displayed"): return false
+	still("item_raised")
+	for i in 240:
+		if not sequence.active: break
+		await physics_frame
+	if not check(not sequence.active and session.controller.active, "acquisition settles and returns control"): return false
+	await wait_ticks(6)
+	still("control_returned")
+	await wait_ticks(12)
+	return true
+
 func vault(x: float, y: float, shoot := Vector2.ZERO, launch_ticks := 8) -> bool:
 	touch.move(signf(x-host.active.player.position.x))
 	touch.jump(true)
@@ -110,11 +166,8 @@ func p01(low_route: bool) -> void:
 		await wait_ticks(30)
 		touch.jump(false)
 		if not await land(342): return
-		if not await walk_to(694): return
-		await interact()
-		await wait_ticks(20)
-		if not await walk_to(738) or not await walk_to(597) or not await walk_to(694): return
-		if not check(host.active.services.ledger().gold==wallet+5,"collect the five coins released by the raised chest"): return
+		if not await walk_to(666): return
+		if not await open_cash_box("p01_loft_coin_chest",5): return
 		if not await walk_to(763) or not await land(342): return
 		await wait_ticks(38)
 		var bank := FixedWorldProvider.rect(host.active_doc.entities.east_crest.properties.rect)
@@ -200,9 +253,8 @@ func wind_exit(x: float, surface: float, photograph := false) -> bool:
 func p03() -> void:
 	mark("ravine")
 	if not await switchback(148,239,1272): return
-	var gold: int = host.active.services.ledger().gold
-	await interact()
-	if not check(host.active.services.ledger().gold==gold+5,"collected the actual ravine coins"): return
+	if not await walk_to(215) or not await land(1254): return
+	if not await open_cash_box("scatter22_P03",5): return
 	still("loading_bank")
 	await wait_ticks(4)
 	var haul: WorldMovingPlatform = host.active.room.element_runtime.nodes.field_haul

@@ -9,24 +9,23 @@ func play_room() -> void:
 	still("decision")
 	await wait_ticks(18)
 	# From the exposed abutment the broken midstream pier leads straight to
-	# the traveller. The earthen jar below can wait until the way back.
+	# the traveller. The small cash box below can wait until the way back.
 	if not await walk_to(635) or not await vault(808,298): return
 	if not await vault(972,264) or not await walk_to(1010): return
 	await wait_ticks(20)
 	still("traveller")
 	await wait_ticks(8)
 	if not check(not session.services.ledger().owned.has("G02") and gold==session.services.ledger().gold,"the high line reaches the shelter without taking either item"): return
-	await interact()
+	if not await take_major_reward("equipment","G02"): return
 	if not check(session.services.ledger().owned.get("G02",0)==1,"take the traveller's equipment from its solid stone shelf"): return
 	await wait_ticks(25)
-	await dismiss_notice()
 	if not await walk_to(963) or not await vault(816,298): return
-	if not await walk_to(707) or not await land(373): return
+	if not await walk_to(733) or not await land(373): return
 	await wait_ticks(15)
-	still("old_jar")
+	still("small_box")
 	await wait_ticks(5)
-	await interact()
-	if not check(session.services.ledger().gold==gold+7,"collect the seven coins separately beside the old jar"): return
+	if not await open_cash_box("scatter22_P17",7): return
+	if not check(session.services.ledger().gold==gold+7,"collect the seven coins separately from the small box"): return
 	await wait_ticks(15)
 	if not await walk_to(665) or not await vault(615,257): return
 	if not await walk_to(553) or not await vault(503,195): return

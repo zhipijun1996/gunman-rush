@@ -2,16 +2,16 @@ extends "../plains_intro/v29/side_play.gd"
 
 func play_room() -> void:
 	var room:=host.active
-	var purse:=FixedWorldProvider.point(host.active_doc.sites.coin20_P16.at)
+	var chest:=FixedWorldProvider.point(host.active_doc.entities.coin20_P16.properties.position)
 	var fragment:=FixedWorldProvider.point(host.active_doc.sites.wr_P16_primary.at)
 	var entrance:=FixedWorldProvider.point(host.active_doc.exits.d009.spawn)
 	var gold:int=room.services.ledger().gold
 	var shards:=int(room.state.value.inventory.get("health_shard",0))
-	if not await walk_to(purse.x) or not await land(purse.y): return
+	if not await walk_to(chest.x-23) or not await land(chest.y): return
 	await wait_ticks(18)
 	still("decision")
-	await interact()
-	if not check(room.services.ledger().gold==gold+40 and int(room.state.value.inventory.get("health_shard",0))==shards,"search only the old purse"): return
+	if not await open_cash_box("coin20_P16",40): return
+	if not check(room.services.ledger().gold==gold+40 and int(room.state.value.inventory.get("health_shard",0))==shards,"open the larger chest independently of the fragment"): return
 	await wait_ticks(24)
 	if not await walk_to(fragment.x) or not await land(fragment.y): return
 	await wait_ticks(14)

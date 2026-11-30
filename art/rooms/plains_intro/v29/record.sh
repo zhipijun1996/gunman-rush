@@ -34,6 +34,9 @@ capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.
 python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
 if [[ "$room" == "P04" ]]; then
   python3 "$here/export.py" --niche P04 "$scratch/world.avi" "$scratch/play.log" "$scratch"
+elif [[ "$room" == "P19" ]]; then
+  capture briar --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/briar.avi" --script "$here/../../P19/briar.gd" -- P19
+  python3 "$here/export.py" --briar P19 "$scratch/briar.avi" "$scratch/briar.log" "$scratch"
 elif [[ "$room" == "P01" ]]; then
   capture low --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/low.avi" --script "$here/play.gd" -- P01 low
   python3 "$here/export.py" --low P01 "$scratch/low.avi" "$scratch/low.log" "$scratch"
