@@ -121,9 +121,11 @@ func confirm() -> bool:
 	var flag: String = encounter.completion_flag
 	candidate.flags.append(flag)
 	candidate.receipts[flag] = {"source":flag,"source_hash":MetaSaveService.canonical_json(encounter).sha256_text(),"revision":session.state.revision+1}
-	candidate = session.services.earned_candidate(candidate,encounter.id,int(encounter.coin_reward))
+	var coins := int(encounter.coin_reward)
+	if coins>0:
+		candidate = session.services.earned_candidate(candidate,encounter.id,coins)
 	if session.state.commit(candidate,session.state.revision):
-		GameAudio.cue(session.player,&"coin")
-		session.player.get_node("PlayerFeedback").reward_received(session.player.global_position,false)
+		GameAudio.cue(session.player,&"coin" if coins>0 else &"confirm")
+		if coins>0: session.player.get_node("PlayerFeedback").reward_received(session.player.global_position,false)
 		hint.hide()
 	return true

@@ -159,6 +159,18 @@ func giver_events(npc_id: String) -> Array[String]:
 			ids.append(status.next.id)
 	return ids
 
+func pending_gift_names(npc_id: String) -> PackedStringArray:
+	var gifts := PackedStringArray()
+	for quest: Dictionary in quests.values():
+		if quest.giver_id!=npc_id or not session.state.has(quest.completion_event): continue
+		for id: String in quest.get("reward_refs",[]):
+			if session.state.value.receipts.has(id): continue
+			var source := session.content_catalog.lookup("rewards",id)
+			if not source.ok or source.row.get("delivery_mode")!="collection": continue
+			if source.row.get("reward_kind")=="equipment" and session.services.ledger().owned.has(source.row.catalog_id): continue
+			gifts.append(str(source.row.display_name))
+	return gifts
+
 func text_for(id: String) -> String:
 	var row: Dictionary=rows[id].data
 	var lines:=PackedStringArray()
@@ -248,6 +260,8 @@ func claim(id: String, revision: int) -> bool:
 						next.inventory.erase(item.id)
 			if id in ["B","weapon_shuriken"]: next.story_hosts["selected_weapon"]=id
 			if id not in next.flags: next.flags.append(id)
+			var purse := int(row.get("coin_reward",0))
+			if purse>0: next=session.services.earned_candidate(next,id,purse)
 			record(next,row)
 		"stations":
 			if row.has("activate_event") and row.activate_event not in next.flags: next.flags.append(row.activate_event)

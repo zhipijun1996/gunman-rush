@@ -322,6 +322,8 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
                 members.add(member)
         purse = site.get("victory_only", [])
         require(isinstance(purse, list), f"encounter_purse_invalid:{key}")
+        if encounter.get("payout_contract", {}).get("disable_legacy_death_drop"):
+            purse = [*purse, *members]
         for member in purse:
             require(isinstance(member, str) and member in members and member not in links,
                     f"encounter_purse_member_invalid:{member}")

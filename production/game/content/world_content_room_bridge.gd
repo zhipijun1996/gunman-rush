@@ -27,11 +27,16 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 	if not bindings is Dictionary: return {"ok": false, "error": "content_enemy_bindings_invalid"}
 	var encounter_members := {}
 	for encounter: Dictionary in context.encounters:
-		for id: String in document.get("sites",{}).get(encounter.id,{}).get("victory_only",[]):
+		var site: Dictionary = document.get("sites",{}).get(encounter.id,{})
+		if encounter.get("payout_contract",{}).get("disable_legacy_death_drop",false):
+			for wave: Array in site.get("waves",[]):
+				for member: String in wave: encounter_members[member] = true
+		for id: String in site.get("victory_only",[]):
 			encounter_members[id] = true
 	var amounts := {}
 	var authored_gold := 0
 	for instance_id: String in bindings:
+		if encounter_members.has(instance_id): return {"ok":false,"error":"encounter_purse_member_invalid:"+instance_id}
 		var link: Variant = bindings[instance_id]
 		if not link is Dictionary or not link.get("drop_profile_id") is String or not link.get("species_id") is String:
 			return {"ok": false, "error": "content_enemy_binding_invalid:" + instance_id}

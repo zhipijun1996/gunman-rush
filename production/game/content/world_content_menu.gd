@@ -105,6 +105,8 @@ func shop(id: String, feedback := "") -> void:
 	var note := feedback+"\n" if not feedback.is_empty() else ""
 	var greeting := sites.text_for(id)
 	if not greeting.is_empty(): note+=greeting+"\n"
+	var pending := sites.pending_gift_names(id)
+	if not pending.is_empty(): note+="任务回礼待领取　"+"、".join(pending)+"\n"
 	_show(WorldContentSites.title(sites.rows[id].data),note+"金币　"+str(int(ledger.gold)))
 	for event: String in sites.giver_events(id):
 		var option:=Button.new()

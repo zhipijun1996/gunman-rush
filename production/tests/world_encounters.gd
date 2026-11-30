@@ -37,6 +37,54 @@ func hit(session: OrdinaryRoomSession, member: String) -> void:
 	check(session.policy.submit(request),"combat authority accepted the hit on "+member)
 	await frames(6)
 
+## These are economy fixtures for planned rooms. A test opponent exercises the
+## world purse and separate relic; it does not stand in for the authored bosses.
+func check_boss_purse(room_id: String, expected: int) -> void:
+	var encounter_id := "enc_"+room_id
+	var member := "purse_fixture"
+	var doc := preload("system_room_fixture.gd").flat(room_id)
+	var site := {"at":[160,585],"waves":[[member]]}
+	doc.sites[encounter_id]=site
+	doc.entities[member]=preload("service_chamber.gd").entity(member,"enemy.patrol",{"point":[800,585]})
+	var loot_id := "wr20_equipment_B28"
+	if room_id=="P22": doc.sites[loot_id]={"at":[160,585]}
+	var invalid := doc.duplicate(true)
+	invalid.content_bindings={"enemy_instances":{member:{"species_id":"species.2411e8295a35","drop_profile_id":"drop.2411e8295a35.t0"}}}
+	var refused := WorldContentRoomBridge.prepare(invalid,catalog)
+	check(not refused.ok and refused.error=="encounter_purse_member_invalid:"+member,"the locked boss payout excludes an ordinary death purse")
+	var store := Storage.new()
+	var room := OrdinaryRoomSession.new()
+	root.add_child(room)
+	var opened:=room.open(doc,store,null,catalog)
+	check(opened.is_empty(),"open isolated "+room_id+" purse: "+opened)
+	if not opened.is_empty(): room.free(); return
+	var fight: WorldRoomEncounter=room.encounters.front()
+	var baseline: int=room.services.ledger().gold
+	await frames(6)
+	if room_id=="P22":
+		check(not fight.confirm() and not room.content_sites.claim(loot_id,room.state.revision),"H gates the optional challenge; B28 cannot be claimed on entry")
+	var prior:=room.state.candidate()
+	for flag: String in fight.eligibility.requires: prior.flags.append(flag)
+	check(room.state.commit(prior,room.state.revision),"prepare the encounter's prior rights")
+	if fight.awaiting_challenge: check(fight.confirm(),"accept optional encounter")
+	await frames(5)
+	check(room.room.enemies.has(member) and int(room.content_enemy_gold[member])==0,"only the world victory can mint these coins")
+	await hit(room,member)
+	check(room.services.ledger().drops.is_empty() and not room.state.has(fight.encounter.completion_flag),"defeat produces no ordinary or legacy cash")
+	store.writable=false
+	fight.confirm()
+	check(room.services.ledger().gold==baseline and not room.state.has(fight.encounter.completion_flag),"rejected settlement preserves both wallet and challenge")
+	store.writable=true
+	check(fight.confirm() and room.state.has(fight.encounter.completion_flag) and not fight.confirm(),"one committed victory in "+room_id)
+	check(room.services.ledger().gold==baseline+expected and room.state.value.receipts.has("income:"+encounter_id)==(expected>0),"locked payout is %d, with no zero-value currency receipt" % expected)
+	if room_id=="P22":
+		check(not room.services.ledger().owned.has("B28") and room.content_sites.claim(loot_id,room.state.revision) and not room.content_sites.claim(loot_id,room.state.revision),"winning leaves B28 for one separate claim")
+		check(room.services.ledger().owned.has("B28") and not room.services.active("B28"),"the relic stays unequipped")
+		if room.acquisition.active: await room.acquisition.finished
+	await room.audio_service.shutdown()
+	room.free()
+	await frames(3)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load locked catalog")
 	var storage := Storage.new()
@@ -92,5 +140,7 @@ func run() -> void:
 	await session.audio_service.shutdown()
 	session.free()
 	await frames(3)
+	await check_boss_purse("P21",45)
+	await check_boss_purse("P22",0)
 	print("WORLD ENCOUNTERS failures=",errors)
 	quit(1 if errors else 0)

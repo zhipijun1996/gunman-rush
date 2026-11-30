@@ -19,11 +19,11 @@
 | equipment.secret | position、source_id 指向揭示入口的世界旗标 | 装备听壁铜铃时，在未揭示入口附近给出提示 |
 | reward.resource | position、resource_kind、amount | 拾取音符、生命、时间能量或共鸣，拾铃磁盘扩大合法拾取范围 |
 
-v41 的 P08 使用诺拉 `npc37_town_apprentice` 与 `P08_workshop` 分区，G12 使用玛尔塔 `npc20_workshop`。两人分工读取 `commerce.equipment_upgrade_owners`。未定义归属表的冻结旧世界沿用相应版本的工匠规则。
+v42 的 P08 使用诺拉 `npc37_town_apprentice` 与 `P08_workshop` 分区，G12 使用玛尔塔 `npc20_workshop`。两人分工读取 `commerce.equipment_upgrade_owners`。未定义归属表的冻结旧世界沿用相应版本的工匠规则。
 
 奖励来源和房间实例各自拥有稳定身份。一次世界来源可以在编辑阶段检查，跨房访问仍由同一领取收据去重。正式地图确定位置后，把对应来源放进可达房间，使用该地图的前置条件验证整条路线。直接拾取资源与交互领取装备使用各自的输入条件。
 
-房间条件中用 `equipped:EQ_LAMP`、`equipped:EQ_FILTER` 检查实际装配。容量成长通过世界永久奖励写入 `inventory.capacity_upgrades`。快捷功能在装备界面选择，施放使用玩家的主动装备动作。
+暗区与可过滤雾区按 `EQ_LAMP`、`EQ_FILTER` 的实际装配状态改变视野或伤害。房间作者为未装工具的角色保留基本照明和可通行干路。容量成长通过世界永久奖励写入 `inventory.capacity_upgrades`。快捷功能在装备界面选择，施放使用玩家的主动装备动作。
 
 ## 存储与验证
 

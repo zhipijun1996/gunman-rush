@@ -159,9 +159,31 @@ func practice_target_trial() -> void:
 	room.free()
 	await frames(3)
 
+func verify_workbench_purses() -> void:
+	var store := Storage.new()
+	var room := await enter("S12",["quest37_reed_found"],store)
+	check(act(room,"quest37_reed_found"),"collect the reed from its own mapped source")
+	room=await enter("F10",["quest37_fiber_found"],store,room)
+	check(act(room,"quest37_fiber_found"),"collect the fallen fibre")
+	room=await enter("S11",["quest37_wayfarer_first_bell","quest37_wayfarer_free_tick"],store,room)
+	prior_flags(room,["quest37_wayfarer_accept"])
+	var before: int=room.services.ledger().gold
+	store.writable=false
+	check(not act(room,"quest37_wayfarer_first_bell") and room.services.ledger().gold==before and room.state.value.inventory.has("qi37_reed_heart"),"an unwritable delivery preserves both materials and currency")
+	store.writable=true
+	check(act(room,"quest37_wayfarer_first_bell") and not act(room,"quest37_wayfarer_first_bell") and room.services.ledger().gold==before+100 and not room.state.value.inventory.has("qi37_forest_fiber"),"repairing the meal bell consumes the materials and pays the 100-coin stage once")
+	room=await enter("N19",["quest37_quartz_found"],store,room)
+	check(act(room,"quest37_quartz_found") and not room.services.active("EQ_LAMP"),"retrieve the quartz without a lamp")
+	room=await enter("S11",["quest37_wayfarer_first_bell","quest37_wayfarer_free_tick"],store,room)
+	check(act(room,"quest37_wayfarer_free_tick") and not act(room,"quest37_wayfarer_free_tick") and room.services.ledger().gold==before+260 and not room.state.value.inventory.has("qi37_quiet_quartz"),"the later 160-coin stage persists alongside the first 100 coins")
+	await room.audio_service.shutdown()
+	room.free()
+	await frames(3)
+
 func run()->void:
 	check(catalog.load_locked().ok,"load pinned world")
 	check(catalog.load_bindings("res://tests/content_channel_bindings.json",true).ok,"use real enemy fixture binding")
+	await verify_workbench_purses()
 	var store:=Storage.new()
 	var s:=await enter("G08",["W"],store)
 	if s.controller==null: quit(1); return
@@ -214,24 +236,37 @@ func run()->void:
 	check(act(s,"town_arrival") and not s.state.has("town_east_wicket_open"),"talking to town resident never operates the gate")
 	check(act(s,"tp_P08") and s.state.has("travel_P08"),"ringing the station requires actual local interaction")
 	var cash:=s.state.candidate()
-	cash.services.gold=65
+	var price: int=catalog.shop_quote("shop20_B01").price
+	cash.services.gold=price+5
 	check(s.state.commit(cash,s.state.revision),"fund equipment transaction")
 	store.writable=false
-	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==65,"failed shop keeps currency")
+	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==price+5,"failed shop keeps currency")
 	store.writable=true
 	check(s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==5 and s.services.ledger().owned.has("B01"),"merchant delivers owned equipment for pinned price")
 	check(s.acquisition.active and s.acquisition.presentation.held_texture==EquipmentCatalog.ICONS.B01,"the shop purchase presents the actual acquired equipment")
 	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision),"merchant never charges twice")
 	s=await enter("R12",["quest22_meal_marks"],store,s)
 	check(act(s,"quest22_meal_marks") and s.acquisition.active and int(s.state.value.inventory.get("qi_harbor_rubbing",0))==1,"investigation may precede quest acceptance")
-	s=await enter("R_IN01",["npc.axi","wr20_equipment_EQ_FILTER"],store,s)
-	check(not act(s,"quest22_meal_complete") and not act(s,"wr20_equipment_EQ_FILTER"),"cannot deliver or claim before accepting")
-	check(act(s,"quest22_meal_accept") and act(s,"quest22_meal_complete") and not s.state.value.inventory.has("qi_harbor_rubbing") and not s.services.ledger().owned.has("EQ_FILTER"),"delivery consumes quest item but leaves prize in room")
-	check(act(s,"wr20_equipment_EQ_FILTER") and s.services.ledger().owned.has("EQ_FILTER") and not s.services.active("EQ_FILTER"),"separate source grants unequipped filter")
+	s=await enter("R_IN01",["npc.axi","wr20_equipment_P02"],store,s)
+	check(not act(s,"quest22_meal_complete") and not act(s,"wr20_equipment_P02"),"cannot deliver or claim before accepting")
+	check(act(s,"quest22_meal_accept") and act(s,"quest22_meal_complete") and not s.state.value.inventory.has("qi_harbor_rubbing") and not s.services.ledger().owned.has("P02") and s.services.ledger().gold==5,"delivery consumes the rubbing without gold or an automatic gift")
+	s.content_sites.menu.shop("npc.axi")
+	check(s.content_sites.menu.message.text.contains("任务回礼待领取") and s.content_sites.menu.message.text.contains("共鸣整流器"),"the quest giver identifies the unclaimed physical gift")
+	s.content_sites.menu.close()
+	check(act(s,"wr20_equipment_P02") and s.services.ledger().owned.has("P02") and not s.services.active("P02"),"separate source grants the unequipped rectifier")
+	check(s.content_sites.pending_gift_names("npc.axi").is_empty(),"claiming the stable reward clears the giver’s reminder")
 	s.free()
 	await process_frame
-	s=await enter("R_IN01",["npc.axi","wr20_equipment_EQ_FILTER"],store)
-	check(s.services.ledger().gold==5 and s.controller.traversal.double_enabled and s.recoil_guard.owned and not act(s,"wr20_equipment_EQ_FILTER"),"save restores rights, receipts and balance")
+	s=await enter("R_IN01",["npc.axi","wr20_equipment_P02"],store)
+	check(s.services.ledger().gold==5 and s.controller.traversal.double_enabled and s.recoil_guard.owned and not act(s,"wr20_equipment_P02"),"save restores rights, receipts and balance")
+	s=await enter("N08",["quest22_mine_trace"],store,s)
+	check(act(s,"quest22_mine_trace") and s.state.value.inventory.has("qi_mine_notice"),"pick up the evacuation slip on the mine test floor")
+	s=await enter("N_IN01",["npc.zhenshu","wr_A09_primary"],store,s)
+	var capacity: int=s.state.value.inventory.get("capacity_upgrades",0)
+	check(act(s,"quest22_mine_accept") and act(s,"quest22_mine_complete"),"deliver the slip to the mine worker")
+	check(not s.state.value.inventory.has("qi_mine_notice") and s.services.ledger().gold==5 and s.state.value.inventory.get("capacity_upgrades",0)==capacity,"delivery leaves the capacity buckle unclaimed")
+	check(s.content_sites.pending_gift_names("npc.zhenshu").size()==1 and act(s,"wr_A09_primary"),"collect the mine worker’s pending CAP06 independently")
+	check(s.state.value.inventory.get("capacity_upgrades",0)==capacity+1 and not act(s,"wr_A09_primary") and s.content_sites.pending_gift_names("npc.zhenshu").is_empty(),"capacity increases once and the reminder clears")
 	s=await enter("G12",["npc20_workshop"],store,s)
 	var stash:=s.state.candidate()
 	stash.gear_ids.carried=["TG01","TG02","TG03","TG04"]
