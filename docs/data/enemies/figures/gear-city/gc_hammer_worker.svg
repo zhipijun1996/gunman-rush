@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="1222" viewBox="0 0 720 1222" role="img" aria-labelledby="title desc"><title id="title">03 重锤铆工：比例、动作与环境互动审核图</title><desc id="desc">宽肩短腿的单锤重型工人。举锤锁定朝向，第一锤砸近处，抬锤迈半步再砸稍远，两锤不追着玩家转，第二锤后有明显收势。身体可正常射击；普通受击不取消完整招式，死亡取消余下锤击。只对明确标记的整块裂纹铁板产生额外破坏，两次有效重击可打穿，普通地面不变。下层须提前可见且有安全站立面，必要通路不要求保活怪物，玩家射击亦能破坏标记板。40HP、8币为少量重型首访已确认初始值；敌人重锤作为破坏来源需正式扩展。</desc><metadata>{"draft_version": 2, "ordinary_gun_damage_bands": [5, 9, 13, 17], "optional_max_damage": 21, "contact_damage": 1, "attack_contact_overlap": "one accepted damage; preserve player invulnerability", "stage": "approved-design-awaiting-implementation", "baseline_commit": "724e2fc5c171e4adee0e0064c4f3725e2c87a9ff", "hero_body_world_height": 44, "drawing_units_per_H": 100, "id": "gc_hammer_worker", "size_H": {"body_height": 1.55, "body_width": 0.95}, "candidate_hp": 40, "candidate_coins": 8, "candidate_damage_per_strike": 1, "summary": "宽肩短腿的单锤重型工人。举锤锁定朝向，第一锤砸近处，抬锤迈半步再砸稍远，两锤不追着玩家转，第二锤后有明显收势。身体可正常射击；普通受击不取消完整招式，死亡取消余下锤击。只对明确标记的整块裂纹铁板产生额外破坏，两次有效重击可打穿，普通地面不变。下层须提前可见且有安全站立面，必要通路不要求保活怪物，玩家射击亦能破坏标记板。40HP、8币为少量重型首访已确认初始值；敌人重锤作为破坏来源需正式扩展。", "parameter_status": "approved_initial_tuning", "approval_date": "2026-11-30", "approval_source": "会话：好的，这三个先ok，继续。"}</metadata><defs>
+<style>
+text{font-family:'Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif;fill:#293b43}
+.title{font-size:32px;font-weight:700}.section{font-size:25px;font-weight:700}
+.label{font-size:24px}.note{font-size:22px;fill:#596b72}.tiny{font-size:20px;fill:#596b72}
+.edge{stroke:#2c3b40;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ground{stroke:#65757b;stroke-width:4}.guide{fill:none;stroke:#879394;stroke-width:2;stroke-dasharray:6 5}
+.panel{fill:#fffdf7;stroke:#d7dcd6;stroke-width:1.5}
+</style>
+<marker id="move" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#a5662d"/></marker>
+<marker id="safe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#2d8077"/></marker>
+<pattern id="danger" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="10" fill="#f9dcd1" fill-opacity=".55"/><path d="M0 0V10" stroke="#bd5940" stroke-width="3"/></pattern>
+<g id="hero" class="edge">
+<path d="M-18 -68 L-63 -78 L-55 -59 L-28 -52 L-16 -39Z" fill="#ad6440"/>
+<path d="M-22 -72 L-12 -94 L7 -100 L24 -85 L26 -63 L15 -54 L-16 -56Z" fill="#82542f"/>
+<path d="M9 -86 L22 -82 L24 -69 L10 -64Z" fill="#dec596"/>
+<path d="M16 -80 L20 -78 L19 -73 L15 -73Z" fill="#273c40" stroke="none"/>
+<path d="M-16 -56 L13 -57 L23 -18 L-24 -18Z" fill="#977346"/>
+<path d="M-18 -19 L-7 -19 L-9 -4 L-2 0 H-24 L-24 -7Z" fill="#34494d"/>
+<path d="M5 -19 H18 L20 -5 L27 -1 L27 0 H7Z" fill="#34494d"/>
+<path d="M-7 -47 L17 -49 L26 -36 L7 -33Z" fill="#a38458"/>
+</g>
+<g id="gun" class="edge"><path d="M18 -51 H48 L52 -44 H32 L29 -35 H20Z" fill="#566a6e"/><path d="M34 -54 H51 V-47 H34Z" fill="#a77f43"/></g>
+<g id="crate" class="edge"><rect x="-50" y="-80" width="100" height="80" rx="3" fill="#b49a72"/><path d="M-44 -74 H44 V-6 H-44Z" fill="#beaa87"/><path d="M-45 -72 L44 -7 M-44 -8 L44 -72" stroke="#696b60" stroke-width="8"/><path d="M-50 -60 V-80 H-30 M30 -80 H50 V-60 M-50 -20 V0 H-30 M30 0 H50 V-20" fill="none" stroke="#47575c" stroke-width="10"/><circle cx="0" cy="-40" r="11" fill="#cebb88"/></g>
+<g id="pincer-body" class="edge">
+<path d="M-47 -26 L-61 -6 H-69 V0 H-49 L-29 -20Z" fill="#58666a"/><path d="M0 -25 L18 -6 H28 V0 H10 L-9 -20Z" fill="#58666a"/>
+<path d="M-65 -28 Q-63 -64 -32 -65 L12 -61 Q31 -54 31 -27 L12 -17 H-39Z" fill="#7a9290"/>
+<path d="M-45 -56 L-49 -31 M-23 -59 L-24 -26" stroke="#425f61" fill="none"/>
+<circle cx="-36" cy="-42" r="5" fill="#bc965a"/><circle cx="15" cy="-44" r="6" fill="#dec07a"/>
+
+</g>
+<g id="jaw" class="edge"><path d="M20 -54 L66 -48 L63 -34 L22 -38Z" fill="#bc9a65"/><path d="M46 -38 L51 -32 L57 -36" fill="#e1d6b8"/></g>
+<g id="fly-body" class="edge">
+<path d="M-76 -69 H-15 M12 -69 H76" fill="none" stroke="#829da0" stroke-width="8"/>
+<path d="M-43 -66 L-29 -47 M40 -66 L28 -47" fill="none" stroke="#536a70" stroke-width="7"/>
+<ellipse cx="0" cy="-31" rx="42" ry="26" fill="#819494"/>
+<path d="M-18 -53 V-9 M13 -54 V-8" fill="none" stroke="#a48047" stroke-width="8"/>
+<path d="M32 -40 L49 -35 V-23 L32 -18Z" fill="#c3ab78"/>
+<circle cx="41" cy="-30" r="5" fill="#f1d494" stroke="none"/>
+</g>
+<g id="hammer-body" class="edge">
+<path d="M-27 -57 L-35 -9 H-47 V0 H-13 L-5 -57Z" fill="#4e676c"/>
+<path d="M8 -55 L19 -10 H34 V0 H3 L-7 -49Z" fill="#536d72"/>
+<path d="M-40 -129 L19 -128 L37 -66 L15 -45 H-36 L-49 -79Z" fill="#74898a"/>
+<path d="M-26 -116 L-17 -58 H12 L17 -115Z" fill="#b09562"/>
+<path d="M-25 -155 H10 L23 -145 V-130 H-27 L-33 -142Z" fill="#a58952"/>
+<rect x="-13" y="-131" width="30" height="21" rx="3" fill="#9ca5a0"/>
+<path d="M3 -123 H15" stroke="#3e5054" stroke-width="5"/>
+<circle cx="-31" cy="-109" r="10" fill="#43575c"/>
+</g>
+</defs><rect width="720" height="1222" fill="#f0f2ec"/><text x="28" y="44" class="title" text-anchor="start">03 重锤铆工</text><text x="28" y="77" class="note" text-anchor="start">v2 已审核 · 1H = 主角44世界单位 · HP 40</text><rect x="16" y="96" width="688" height="288" rx="14" class="panel"/><text x="36" y="133" class="section" text-anchor="start">外形｜宽肩、短腿，一把显眼的重锤</text><line x1="40" y1="329" x2="680" y2="329" class="ground"/><g transform="translate(145 329) scale(1 1)" opacity="1"><use xlink:href="#hero"/><g transform="rotate(0 20 -47)"><use xlink:href="#gun"/></g></g><g transform="translate(422 329)" opacity="1"><use xlink:href="#hammer-body"/><g class="edge"><path d="M17 -118 L45 -83 L73 -54" fill="none" stroke="#a88a5c" stroke-width="15"/><path d="M34 -96 L110 -16" fill="none" stroke="#6b5c48" stroke-width="9"/><rect x="76" y="-28" width="70" height="28" rx="2" fill="#809397"/></g></g><path d="M73 229H83 M78 229V329 M73 329H83" fill="none" stroke="#829194" stroke-width="2"/><text x="68" y="287.0" class="note" text-anchor="end">1H</text><path d="M633 174H643 M638 174V329 M633 329H643" fill="none" stroke="#829194" stroke-width="2"/><text x="628" y="259.5" class="note" text-anchor="end">1.55H</text><text x="36" y="369" class="note" text-anchor="start">身体全程可受伤；锤头和手臂不遮住主要预警。</text><rect x="16" y="398" width="688" height="350" rx="14" class="panel"/><text x="38" y="438" class="section" text-anchor="start">举锤预告</text><text x="268" y="438" class="section" text-anchor="start">先砸近处</text><text x="492" y="438" class="section" text-anchor="start">迈步再砸</text><line x1="40" y1="701" x2="682" y2="701" class="ground"/><line x1="246" y1="458" x2="246" y2="685" class="guide"/><line x1="472" y1="458" x2="472" y2="685" class="guide"/><g transform="translate(84 701)" opacity="1"><use xlink:href="#hammer-body"/><g class="edge"><path d="M18 -119 L53 -150 L82 -174" fill="none" stroke="#a88a5c" stroke-width="15"/><path d="M38 -102 L110 -205" fill="none" stroke="#6b5c48" stroke-width="9"/><rect x="76" y="-226" width="70" height="32" rx="2" fill="#809397"/></g></g><g transform="translate(304 701)" opacity="1"><use xlink:href="#hammer-body"/><g class="edge"><path d="M17 -118 L45 -83 L73 -54" fill="none" stroke="#a88a5c" stroke-width="15"/><path d="M34 -96 L110 -16" fill="none" stroke="#6b5c48" stroke-width="9"/><rect x="76" y="-28" width="70" height="28" rx="2" fill="#809397"/></g></g><g transform="translate(532 701)" opacity="1"><use xlink:href="#hammer-body"/><g class="edge"><path d="M17 -118 L45 -83 L73 -54" fill="none" stroke="#a88a5c" stroke-width="15"/><path d="M34 -96 L110 -16" fill="none" stroke="#6b5c48" stroke-width="9"/><rect x="76" y="-28" width="70" height="28" rx="2" fill="#809397"/></g></g><rect x="380" y="660" width="70" height="41" fill="url(#danger)" stroke="#ba583f" stroke-width="2"/><rect x="608" y="660" width="70" height="41" fill="url(#danger)" stroke="#ba583f" stroke-width="2"/><path d="M414 496 V647" fill="none" stroke="#a5662d" stroke-width="3"  marker-end="url(#move)"/><path d="M642 496 V647" fill="none" stroke="#a5662d" stroke-width="3"  marker-end="url(#move)"/><path d="M500 717 H546" fill="none" stroke="#a5662d" stroke-width="3"  marker-end="url(#move)"/><text x="36" y="735" class="tiny" text-anchor="start">两锤保持最初朝向；第二锤后才完整收势。</text><rect x="16" y="762" width="688" height="392" rx="14" class="panel"/><text x="36" y="804" class="section" text-anchor="start">同块裂纹铁板挨两锤后，整段塌下</text><path d="M40 853 H290 V869 H40Z M507 853 H680 V869 H507Z" fill="#859594" class="edge"/><path d="M291 853 H507" fill="none" stroke="#a1a59d" stroke-width="3" stroke-dasharray="7 7"/><path d="M320 870 l22 12 -18 11Z M430 877 l30 10 -13 15Z" fill="#9f9b7e" class="edge"/><path d="M280 888 V1000" fill="none" stroke="#a5662d" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#move)"/><g transform="translate(365 1110)" opacity="1"><use xlink:href="#hammer-body"/><g class="edge"><path d="M17 -118 L45 -83 L73 -54" fill="none" stroke="#a88a5c" stroke-width="15"/><path d="M34 -96 L110 -16" fill="none" stroke="#6b5c48" stroke-width="9"/><rect x="76" y="-28" width="70" height="28" rx="2" fill="#809397"/></g></g><g transform="translate(619 1110) scale(-1 1)" opacity="1"><use xlink:href="#hero"/><g transform="rotate(0 20 -47)"><use xlink:href="#gun"/></g></g><line x1="40" y1="1110" x2="680" y2="1110" class="ground"/><text x="40" y="957" class="note" text-anchor="start">下层地面</text><text x="40" y="990" class="note" text-anchor="start">提前可见</text><text x="36" y="1137" class="tiny" text-anchor="start">完整地面不受影响；先杀怪也能自行打破标记板。</text><text x="28" y="1180" class="tiny" text-anchor="start">斜纹表示攻击危险；箭头表示运动或玩家利用。</text><text x="28" y="1208" class="tiny" text-anchor="start">同尺度设计示意 · 人物为简化侧影 · 非正式美术与实机验证</text></svg>
