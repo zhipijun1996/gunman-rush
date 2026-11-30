@@ -48,8 +48,8 @@ if args.niche:
     movie_name = "P04-niche"
     cover_name_out = "P04-niche-cover"
 start, cover, end = [marks[key] for key in (start_name, cover_name, end_name)]
-if args.room == "P04" and not args.niche:
-    # Sample the settled pose immediately before the next thumb press.
+if (args.room == "P04" and not args.niche) or args.room in side_rooms:
+    # Sample the settled pose before the next thumb press, while the reward is still visible.
     cover -= 2
 raw = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                "stream=r_frame_rate,nb_frames", "-of", "json", str(args.movie)])
