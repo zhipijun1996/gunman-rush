@@ -42,7 +42,7 @@ const REVISIONS := {
 	"P05":{
 		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
 		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
-		"to":"03a7dc849e45e81680c9f19e1def0bdc23bb358b9f3dc8c82f257e0af4821498",
+		"to":"1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea",
 		"arrival":"d004",
 		"untagged_visits":true,
 		"enemies":{}
