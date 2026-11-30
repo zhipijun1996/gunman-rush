@@ -1,0 +1,149 @@
+{
+  "schema": 3,
+  "room_id": "F01",
+  "bounds": [
+    0,
+    0,
+    1200,
+    900
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "thorn_forest",
+      "terrain_material": "thorn_forest",
+      "start_point": [
+        1128,
+        746
+      ]
+    }
+  },
+  "exits": {
+    "d222": {
+      "point": [
+        1200,
+        746
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        660,
+        810
+      ],
+      "spawn": [
+        1128,
+        746
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "root_back": {
+      "id": "root_back",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            286,
+            419
+          ],
+          [
+            669,
+            419
+          ],
+          [
+            669,
+            397
+          ],
+          [
+            708,
+            397
+          ],
+          [
+            708,
+            764
+          ],
+          [
+            1392,
+            764
+          ],
+          [
+            1392,
+            930
+          ],
+          [
+            286,
+            930
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "western_receiver_limit": {
+      "id": "western_receiver_limit",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          246,
+          0,
+          41,
+          930
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "reception": true,
+  "scenery": {
+    "backdrop": "res://assets/scenery/forest/hollow.webp",
+    "pieces": [
+      {
+        "name": "ClimbingRootFace",
+        "texture": "res://assets/scenery/p05/root_face.png",
+        "at": [
+          569,
+          826
+        ],
+        "z_index": 1
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "forecourt",
+        "trigger": [
+          0,
+          0,
+          1200,
+          900
+        ],
+        "display": [
+          394,
+          190,
+          934,
+          614
+        ],
+        "anchor": [
+          899,
+          544
+        ],
+        "follow_range": [
+          34,
+          33
+        ],
+        "offset": [
+          0,
+          -75
+        ]
+      }
+    ]
+  }
+}

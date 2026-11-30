@@ -1,0 +1,153 @@
+{
+  "schema": 3,
+  "room_id": "P06",
+  "bounds": [
+    0,
+    0,
+    1770,
+    1020
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        617,
+        958
+      ]
+    }
+  },
+  "exits": {
+    "d005": {
+      "point": [
+        540,
+        1020
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        420,
+        660
+      ],
+      "spawn": [
+        617,
+        958
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "west_lip": {
+      "id": "west_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            296,
+            947
+          ],
+          [
+            395,
+            947
+          ],
+          [
+            395,
+            976
+          ],
+          [
+            492,
+            976
+          ],
+          [
+            492,
+            1056
+          ],
+          [
+            296,
+            1056
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "east_lip": {
+      "id": "east_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            588,
+            976
+          ],
+          [
+            927,
+            976
+          ],
+          [
+            927,
+            882
+          ],
+          [
+            971,
+            882
+          ],
+          [
+            971,
+            1056
+          ],
+          [
+            588,
+            1056
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_bank": {
+      "id": "west_bank",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          275,
+          873,
+          28,
+          180
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "reception": true,
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": []
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "road_apron",
+        "trigger": [
+          0,
+          0,
+          1770,
+          1020
+        ],
+        "display": [
+          250,
+          580,
+          817,
+          440
+        ]
+      }
+    ]
+  }
+}
