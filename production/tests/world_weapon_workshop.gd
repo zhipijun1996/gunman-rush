@@ -113,6 +113,70 @@ func surviving_ground_hit() -> void:
 	check(knocked_back and absf(target.motor.position.y-initial_y)<1,"surviving ground guard is displaced along the quay faster than its ordinary patrol")
 	await close_room()
 
+func owner_services() -> void:
+	storage=Storage.new()
+	if not await enter("P08"): return
+	var apprentice:="npc37_town_apprentice"
+	var master:="npc20_workshop"
+	var lineups:={apprentice:["B04","B06","B11","B18","B21","B26","N01","P17"],master:["B22","G19","P03","P08","P29","P31"]}
+	var seed:=s.state.candidate()
+	seed.services.gold=7000
+	for lineup: Array in lineups.values():
+		for id: String in lineup: seed.services.owned[id]=1
+	seed.services.owned["B01"]=1
+	check(s.state.commit(seed,s.state.revision),"real fixture has all 14 level-one items and a fixed item")
+	s.player.reset_at(s.content_sites.positions[apprentice])
+	await frames(8)
+	stock(["W"],{})
+	check(not s.content_sites.equipment_smith_here(apprentice) and not s.equipment_transaction("upgrade","B04",s.state.revision,apprentice),"town apprentice requires prior smith meeting")
+	stock(["smith"],{})
+	s.player.reset_at(Vector2(393,s.content_sites.positions[apprentice].y))
+	await frames(8)
+	check(s.content_sites.near(apprentice) and not s.content_sites.equipment_smith_here(apprentice),"nearby player outside the P08 workshop cannot use its service")
+	var before:=s.state.value.duplicate(true)
+	check(not s.equipment_transaction("upgrade","B04",s.state.revision,apprentice) and not s.content_sites.accepts_gears(apprentice) and s.content_sites.exchange_offers(apprentice).is_empty() and before==s.state.value,"outside workshop access neither bills nor offers delivery or exchange")
+	var town_ticket:=0
+	for npc: String in [apprentice,master]:
+		if npc==master and not await enter("G12"): return
+		await stand(npc)
+		check(s.content_sites.workshop_here(npc)==(npc==master),"weapon and skill workshop is master only")
+		s.content_sites.interact_site(npc)
+		var service_button: Button
+		for button: Button in s.content_sites.menu.choices.get_children():
+			if button.text=="强化已有装备": service_button=button
+		check(service_button!=null,"NPC interaction offers equipment service")
+		if service_button==null: break
+		service_button.pressed.emit()
+		var menu:=s.equipment_menu
+		var shown: Array=[]
+		for index in menu.list.item_count: shown.append(menu.list.get_item_metadata(index))
+		shown.sort()
+		check(menu.panel.visible and shown==lineups[npc],"actual equipment menu lists just the local owner's eligible equipment "+npc)
+		var foreign: String="B22" if npc==apprentice else "B04"
+		var own_id: String=lineups[npc][0]
+		if npc==master:
+			check(not s.equipment_transaction("upgrade","B04",town_ticket,apprentice),"replaying an earlier receipt cannot report service at an absent NPC")
+		before=s.state.value.duplicate(true)
+		check(not s.equipment_transaction("upgrade",foreign,s.state.revision,npc) and not s.equipment_transaction("upgrade",own_id,s.state.revision) and not s.equipment_transaction("upgrade","B01",s.state.revision,npc) and s.state.value==before,"foreign, anonymous and fixed-item transactions leave all state untouched")
+		if npc==apprentice: town_ticket=s.state.revision
+		menu.selected=own_id
+		menu.show_detail()
+		menu.apply.pressed.emit()
+		check(s.services.ledger().owned[own_id]==2,"actual menu charges and upgrades through the bound NPC")
+		menu.close()
+		if s.acquisition.active: await s.acquisition.finished
+		for id: String in lineups[npc]:
+			while int(s.services.ledger().owned[id])<3:
+				var prior_level:=int(s.services.ledger().owned[id])
+				var prior_gold:=int(s.services.ledger().gold)
+				var price:=int(catalog.upgrade_quote(id,prior_level+1).price)
+				var ok:=s.equipment_transaction("upgrade",id,s.state.revision,npc)
+				check(ok and s.services.ledger().owned[id]==prior_level+1 and s.services.ledger().gold==prior_gold-price,"local transaction "+id+" Lv"+str(prior_level+1))
+				if not ok: break
+				if s.acquisition.active: await s.acquisition.finished
+	check(s.services.ledger().gold==520,"all 28 upgrades cost exactly 6480 gold")
+	await close_room()
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"immutable world")
 	if not await enter("G08"): quit(1); return
@@ -122,9 +186,10 @@ func run() -> void:
 	check(s.content_sites.claim("smith",s.state.revision),"smith from the legal G08 catwalk before G12")
 	s.controller.router.request_action(&"interact")
 	await frames(3)
-	check(s.content_sites.menu.visible_panel() and s.content_sites.menu.heading.text=="武器工坊","active world input enters G08 workshop")
+	check(s.content_sites.menu.visible_panel() and s.content_sites.menu.heading.text!="武器工坊","G08 conversation records smith but offers no workshop")
 	s.content_sites.menu.close()
-	check(not await install("smith","install_attack_1"),"insufficient materials")
+	stock([],{"attack_alloy":1})
+	check(not await install("smith","install_attack_1") and s.state.value.inventory.attack_alloy==1,"G08 cannot install even with alloy and smith progress")
 	var malformed:=s.state.candidate()
 	malformed.inventory.attack_rank=15
 	check(not s.state.commit(malformed,s.state.revision),"reject an out-of-contract saved attack rank before equipping")
@@ -177,10 +242,11 @@ func run() -> void:
 	check(s.content_sites.claim("wr_T17_primary",s.state.revision),"root chip received separately")
 	if not await enter("Y11"): quit(1); return
 	await stand("npc20_canyon")
-	check(await install("npc20_canyon","install_skill_2") and s.controller.shoot_ability.weapon.id==&"machine_storm","second workshop and equipped branch update immediately")
+	check(not await install("npc20_canyon","install_skill_2") and s.state.value.inventory.skill_core==1,"the canyon shop cannot install the second chip")
 	check(not await install("npc20_canyon","forge_fan"),"field workshop cannot forge unique branches")
 	if not await enter("G12"): quit(1); return
 	await stand(smith)
+	check(await install(smith,"install_skill_2") and s.controller.shoot_ability.weapon.id==&"machine_storm","G12 installs the second chip and updates the equipped branch")
 	stock(["B","weapon_shuriken"],{})
 	for branch: Dictionary in s.weapon_growth.branch_upgrades:
 		await stand(smith)
@@ -205,5 +271,6 @@ func run() -> void:
 	await close_room()
 	await laser_budget()
 	await surviving_ground_hit()
+	await owner_services()
 	print("WORLD WEAPON WORKSHOP failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

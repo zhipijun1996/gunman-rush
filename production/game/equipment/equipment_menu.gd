@@ -4,6 +4,7 @@ extends CanvasLayer
 const UI_FONT := preload("res://assets/ui/demo_ui_01/r2/fonts/fusion-pixel-12px-proportional-zh_hans.otf")
 var session: OrdinaryRoomSession
 var mode := ""
+var smith_npc := ""
 var shortcut := Button.new()
 var panel := PanelContainer.new()
 var list := ItemList.new()
@@ -106,8 +107,11 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
-func open(context: String) -> void:
+func open(context: String, npc := "") -> void:
 	if not session.controller.active or (get_tree().paused and not panel.visible): return
+	if context == "smith" and session.content_catalog != null and session.content_catalog.assigns_upgrade_owners():
+		if session.content_sites == null or not session.content_sites.equipment_smith_here(npc): return
+	smith_npc = npc if context == "smith" else ""
 	mode = context
 	panel.show()
 	session.controller.router.clear("equipment")
@@ -138,6 +142,7 @@ func refresh() -> void:
 	list.clear(); selected = ""
 	for id: String in EquipmentCatalog.DATA.data.items:
 		if not services.ledger().owned.has(id): continue
+		if mode == "smith" and session.content_catalog != null and not session.content_catalog.upgrade_owned_by(id,smith_npc): continue
 		var item := EquipmentCatalog.item(id)
 		var level := int(services.ledger().owned[id])
 		var index := list.add_item("%s  %s  Lv%d  ·  负荷 %d" % ["◆" if services.active(id) else "◇",item.name,level,item.load],EquipmentCatalog.ICONS[id])
@@ -153,7 +158,7 @@ func show_detail() -> void:
 	if selected.is_empty():
 		portrait.texture = null
 		item_name.text = ""
-		detail.text = "尚未获得装备"; apply.hide(); return
+		detail.text = "没有可由这位工匠强化的装备。" if mode == "smith" else "尚未获得装备"; apply.hide(); return
 	var gear := session.services.ledger()
 	var item := EquipmentCatalog.item(selected)
 	var level := int(gear.owned[selected])
@@ -197,7 +202,7 @@ func submit(kind: String, id: String) -> void:
 	if kind == "rest":
 		if not session.begin_station_rest(quote): detail.text = "请在充电站旁站稳后休息。"
 		return
-	var accepted := session.equipment_transaction(kind,id,quote)
+	var accepted := session.equipment_transaction(kind,id,quote,smith_npc)
 	refresh()
 	if not accepted: detail.text += "\n操作未完成，请检查负荷、互斥装备或金币。"
 

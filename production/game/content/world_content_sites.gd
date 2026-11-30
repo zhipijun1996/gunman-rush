@@ -283,12 +283,24 @@ func confirm_ending(site_id: String, id: String, revision: int) -> bool:
 		return true
 	return false
 
+func equipment_smith_here(id: String) -> bool:
+	if not rows.has(id) or rows[id].kind != "npcs": return false
+	var npc: Dictionary = rows[id].data
+	if "equipment_upgrade" not in npc.services or npc.room != session.room.room_id or not near(id) or not eligible(npc):
+		return false
+	if not session.content_catalog.assigns_upgrade_owners(): return true
+	var zone: String = npc.get("zone","")
+	if zone.is_empty(): return true
+	return session.room.section_at(positions[id]) == zone and session.room.section_at(session.player.position) == zone
+
 func workshop_here(id: String) -> bool:
 	if not near(id) or not eligible(rows[id].data): return false
 	var room_id:=session.room.room_id
 	if room_id not in session.weapon_growth.workshop_rooms: return false
 	var zone: String=session.weapon_growth.workshop_zones.get(room_id,"")
 	if not zone.is_empty() and session.room.section_at(session.player.position)!=zone: return false
+	if session.content_catalog.assigns_upgrade_owners():
+		return equipment_smith_here(id) and session.state.has("smith")
 	return id=="smith" or (rows[id].kind=="npcs" and "equipment_upgrade" in rows[id].data.services)
 
 func smith_available() -> bool:
@@ -298,6 +310,7 @@ func smith_available() -> bool:
 
 func accepts_gears(npc_id: String) -> bool:
 	if not rows.has(npc_id) or rows[npc_id].kind!="npcs" or "equipment_upgrade" not in rows[npc_id].data.services: return false
+	if session.content_catalog.assigns_upgrade_owners() and not equipment_smith_here(npc_id): return false
 	return session.room.room_id in session.content_catalog.object("growth").value.gear_delivery_rooms
 
 func exchange_offers(npc_id: String) -> Array[Dictionary]:
@@ -305,7 +318,10 @@ func exchange_offers(npc_id: String) -> Array[Dictionary]:
 	if not accepts_gears(npc_id): return found
 	var growth: Dictionary=session.content_catalog.object("growth").value
 	for offer: Dictionary in growth.exchanges:
-		if offer.room==session.room.room_id: found.append(offer)
+		if offer.room != session.room.room_id: continue
+		var zone: String = offer.get("zone","")
+		if session.content_catalog.assigns_upgrade_owners() and not zone.is_empty() and session.room.section_at(session.player.position) != zone: continue
+		found.append(offer)
 	return found
 
 func deliver_gears(npc_id: String, revision: int) -> bool:

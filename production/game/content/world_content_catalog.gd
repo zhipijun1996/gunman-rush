@@ -269,6 +269,8 @@ static func _index_bundle(bundle: Dictionary) -> Dictionary:
 		if item.upgrade_prices.size() != int(item.max_level)-1: return failure("content_upgrade_prices_incomplete",item.id)
 		for level: int in range(2,int(item.max_level)+1):
 			if not _integer(item.upgrade_prices.get(str(level)),1): return failure("content_upgrade_price_invalid",item.id)
+	var split := _validate_upgrade_owners(data.commerce,indexes,str(bundle.get("content_version","")))
+	if not split.ok: return split
 	for offer: Dictionary in indexes.shops.values():
 		if not indexes.npcs.has(offer.get("npc_id")) or not indexes.rewards.has(offer.get("reward_key")) or not _integer(offer.get("price"),1): return failure("content_shop_invalid",offer.id)
 	for cache: Dictionary in indexes.coin_caches.values():
@@ -447,6 +449,37 @@ func shop_quote(offer_id: String) -> Dictionary:
 	var reward: Dictionary = _tables.rewards[offer.reward_key]
 	var equipment_id: String = reward.catalog_id if reward.get("catalog_id") is String else ""
 	return {"ok":true,"offer_id":offer_id,"price":int(offer.price),"equipment_id":equipment_id,"reward_id":reward.id,"npc_id":offer.npc_id,"requires":offer.get("requires",[]).duplicate(),"bundle_sha256":bundle_sha256}
+
+static func _validate_upgrade_owners(commerce: Dictionary, indexes: Dictionary, version: String) -> Dictionary:
+	# Earlier immutable editions allowed any local smith. V38 introduced the
+	# ownership table; losing it on a modern package must not restore that rule.
+	if not commerce.has("equipment_upgrade_owners"):
+		if commerce.has("equipment_upgrade_rule") or version.trim_prefix("world-room-model-").to_int() >= 38:
+			return failure("content_upgrade_owners_missing")
+		return {"ok":true}
+	var owners: Variant = commerce.equipment_upgrade_owners
+	var rooms: Variant = commerce.get("equipment_upgrade_rooms")
+	if not owners is Dictionary or not rooms is Array: return failure("content_upgrade_owners_invalid")
+	var served_rooms := {}
+	for item: Dictionary in indexes.equipment.values():
+		if owners.has(item.id) != (int(item.max_level) == 3):
+			return failure("content_upgrade_owner_coverage",item.id)
+	for id: String in owners:
+		var owner: Variant = owners[id]
+		if not indexes.equipment.has(id) or not owner is String or not indexes.npcs.has(owner):
+			return failure("content_upgrade_owner_invalid",id)
+		var npc: Dictionary = indexes.npcs[owner]
+		if not npc.get("services") is Array or "equipment_upgrade" not in npc.services or npc.get("room") not in rooms:
+			return failure("content_upgrade_owner_service",id)
+		served_rooms[npc.room] = true
+	if served_rooms.size() != rooms.size(): return failure("content_upgrade_owner_rooms")
+	return {"ok":true}
+
+func assigns_upgrade_owners() -> bool:
+	return not _bundle.is_empty() and _bundle.data.commerce.has("equipment_upgrade_owners")
+
+func upgrade_owned_by(id: String, npc: String) -> bool:
+	return not assigns_upgrade_owners() or (not npc.is_empty() and _bundle.data.commerce.equipment_upgrade_owners.get(id) == npc)
 
 func upgrade_quote(equipment_id: String, target_level: int) -> Dictionary:
 	var checked := lookup("equipment",equipment_id)

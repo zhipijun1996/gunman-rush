@@ -447,12 +447,14 @@ func checkpoint(include_accepted_defeats := false) -> bool:
 		return include_accepted_defeats and _commit_defeats(next)
 	return state.commit(next,state.revision)
 
-func _equipment_access(kind: String, id: String) -> bool:
+func _equipment_access(kind: String, id: String, npc := "") -> bool:
 	var charging := kind == "rest" and is_instance_valid(rest_sequence) and rest_sequence.active and rest_sequence.attempted
 	if (not controller.active and not charging) or controller.has_pending_damage(): return false
 	if kind in ["equip","unequip","rest"]:
 		return room.station_animation != null and player.position.distance_to(room.rest_point) <= 52
 	if kind == "select": return true
+	if kind == "upgrade" and content_catalog != null and content_catalog.assigns_upgrade_owners():
+		return content_sites != null and content_sites.equipment_smith_here(npc)
 	if kind=="upgrade" and content_sites!=null and content_sites.smith_available(): return true
 	for site: EquipmentSite in equipment_sites:
 		if not site.available(player.global_position): continue
@@ -481,10 +483,10 @@ func begin_station_rest(revision: int) -> bool:
 	rest_sequence.queue_free()
 	return false
 
-func equipment_transaction(kind: String,id: String,revision: int) -> bool:
+func equipment_transaction(kind: String,id: String,revision: int,npc := "") -> bool:
 	var receipt := "%s/%s/%s" % [kind,id,revision]
 	var before := state.revision
-	if not services.transact(kind,id,receipt,revision): return false
+	if not services.transact(kind,id,receipt,revision,npc): return false
 	if before != state.revision: equipment.after_transaction(kind,id)
 	return true
 

@@ -8,10 +8,11 @@ static func entity(id: String, kind: String, properties: Dictionary) -> Dictiona
 static func document(id: String) -> Dictionary:
 	var floor_y := 393 if id=="P18" else (482 if id=="R02" else 603)
 	var doc := Chamber.flat(id,Vector2i(1776,774),floor_y)
-	var sites := {"G12":["npc20_workshop"],"G08":["smith"],"A06":["wr_A06_primary"],"Y11":["npc20_canyon"],"M06":["wr_T17_primary"],"P08":["tp_P08"]}
+	var sites := {"G12":["npc20_workshop"],"G08":["smith"],"A06":["wr_A06_primary"],"Y11":["npc20_canyon"],"M06":["wr_T17_primary"],"P08":["tp_P08","npc37_town_apprentice"]}
 	for site: String in sites.get(id,[]): doc.sites[site] = {"at":[430,floor_y-18]}
 	if id in ["P08","Y23","G12"]:
 		doc.entities.station = entity("station","recovery.station",{"position":[720,floor_y-18]})
+	if id=="P08": doc.zone_areas = {"P08_workshop":[400,0,500,774]}
 	if id=="G08": doc.zone_areas = {"G08_catwalk":[0,0,900,774],"G08_bench":[900,0,876,774]}
 	if id=="Y23": doc.zone_areas = {"Y23_prize":[0,0,1100,774],"Y23_east":[1100,0,676,774]}
 	if id=="E03": doc.entities.hot_bed_694 = entity("hot_bed_694","hazard.area",{"rect":[690,574,123,32],"hazard_profile":"heat_wave"})

@@ -60,6 +60,7 @@ func enter(id: String, ids: Array, store: Storage, previous: OrdinaryRoomSession
 		doc.entities={"floor":doc.entities.floor}
 		doc.erase("content_bindings")
 	doc.sites={}
+	if id == "P08": doc.zone_areas = {"P08_workshop":[40,250,320,170]}
 	for key: String in ids: doc.sites[key]={"at":[160,366]}
 	var room:=OrdinaryRoomSession.new()
 	root.add_child(room)
@@ -238,15 +239,30 @@ func run()->void:
 	check(s.state.commit(stash,s.state.revision),"earlier gear pickups carried")
 	var sites:=s.content_sites
 	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"possession alone is not delivery")
+	check(sites.exchange_offers("npc20_workshop").is_empty(),"master accepts gears but offers none of the ten milestones")
 	check(sites.deliver_gears("npc20_workshop",s.state.revision) and s.state.value.gear_ids.delivered.size()==4,"NPC receives exact carried identities")
 	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"the city takes gears while the town issues the rewards")
 	s=await enter("P08",["npc37_town_apprentice"],store,s)
 	check(not s.content_sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision),"the apprentice must arrive at the town workshop before issuing a reward")
 	prior_flags(s,["smith","W"])
 	sites=s.content_sites
+	check(sites.exchange_offers("npc37_town_apprentice").size()==10,"all ten milestones have moved to the present town apprentice")
 	check(sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
 	check(s.acquisition.active and s.acquisition.presentation.held_texture==EquipmentCatalog.ICONS.G01,"the confirmed exchange presents its equipment")
 	check(not sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision),"exchange reward cannot duplicate")
+	if s.acquisition.active: await s.acquisition.finished
+	var thresholds:=s.state.candidate()
+	for n in range(5,41): thresholds.gear_ids.carried.append("TG%02d"%n)
+	thresholds.inventory["time_gear"]=36
+	check(s.state.commit(thresholds,s.state.revision),"carry remaining gears after four earlier deliveries")
+	var apprentice:="npc37_town_apprentice"
+	check(not sites.exchange(apprentice,"exchange_EQ_GEAR03",s.state.revision),"unsubmitted gears cannot open a moved milestone")
+	check(sites.deliver_gears(apprentice,s.state.revision) and s.state.value.gear_ids.delivered.size()==40,"eligible apprentice deposits exact remaining identities")
+	for offer: Dictionary in sites.exchange_offers(apprentice):
+		if offer.id=="exchange_EQ_GEAR01": continue
+		check(sites.exchange(apprentice,offer.id,s.state.revision) and s.state.value.receipts.has(offer.reward_key),"town issues one durable reward for "+str(offer.id))
+		if s.acquisition.active: await s.acquisition.finished
+		check(not sites.exchange(apprentice,offer.id,s.state.revision) and s.state.value.gear_ids.delivered.size()==40,"moved reward cannot repeat or consume delivered identities "+str(offer.id))
 	s=await verify_endings(s,store)
 	s=await enter("P18",["intro_active_skill"],store,s)
 	check(not s.controller.router.weapon_skill_available and not act(s,"intro_active_skill"),"early pulse cannot be activated before its award")

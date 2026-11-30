@@ -97,6 +97,7 @@ func depart(origin: String, destination: String, revision: int) -> void:
 	sites.station_departure.emit(origin,destination,revision)
 
 func shop(id: String, feedback := "") -> void:
+	if not sites.near(id) or sites.rows[id].kind != "npcs" or not sites.eligible(sites.rows[id].data): return
 	active_npc=id
 	_clear_choices()
 	var revision := sites.session.state.revision
@@ -110,10 +111,10 @@ func shop(id: String, feedback := "") -> void:
 		option.text=WorldContentSites.title(sites.rows[event].data)
 		option.pressed.connect(sites.interact_site.bind(event))
 		choices.add_child(option)
-	if "equipment_upgrade" in sites.rows[id].data.services:
+	if sites.equipment_smith_here(id):
 		var service:=Button.new()
 		service.text="强化已有装备"
-		service.pressed.connect(func(): close(); sites.session.equipment_menu.open("smith"))
+		service.pressed.connect(func(): close(); sites.session.equipment_menu.open("smith",id))
 		choices.add_child(service)
 	if sites.workshop_here(id) and sites.session.state.has("smith"):
 		var forge:=Button.new()

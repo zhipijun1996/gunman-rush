@@ -40,7 +40,7 @@ func fixture(id: String, gold: int, catalog: WorldContentCatalog = null) -> Worl
 	services.state.value.services.gold = gold
 	if not id.is_empty(): services.state.value.services.owned[id] = 1
 	services.content_catalog = catalog
-	services.can_access = func(_kind: String, _id: String) -> bool: return true
+	services.can_access = func(_kind: String, _id: String, _npc: String) -> bool: return true
 	return services
 
 func _initialize() -> void:
@@ -53,6 +53,7 @@ func run() -> void:
 	if not loaded.ok:
 		finish()
 		return
+	verify_models(catalog)
 	var quoted := fixture("", 0, catalog)
 	var independent := fixture("", 0)
 	var selected := ""
@@ -74,17 +75,18 @@ func run() -> void:
 	if selected.is_empty():
 		finish()
 		return
+	var owner: String = catalog.object("commerce").value.equipment_upgrade_owners[selected]
 	var price := int(catalog.upgrade_quote(selected, 2).price)
 	var services := fixture(selected, price + 17, catalog)
 	check(services.state.valid(services.state.value), "fixture obeys real ledger validation")
 	var revision := services.state.revision
-	check(services.transact("upgrade", selected, "paid_once", revision), "world upgrade commits")
+	check(services.transact("upgrade", selected, "paid_once", revision, owner), "world upgrade commits")
 	var storage := services.state.storage as Storage
 	check(services.ledger().gold == 17 and services.ledger().owned[selected] == 2
 		and storage.payload.services.gold == 17 and storage.payload.services.owned[selected] == 2,
 		"one transaction commits the imported price and level together")
 	check(services.state.revision == revision + 1 and storage.commits == 1, "one durable commit")
-	check(services.transact("upgrade", selected, "paid_once", revision), "duplicate receipt is acknowledged")
+	check(services.transact("upgrade", selected, "paid_once", revision, owner), "duplicate receipt is acknowledged")
 	check(services.ledger().gold == 17 and services.ledger().owned[selected] == 2
 		and services.state.revision == revision + 1 and storage.commits == 1,
 		"duplicate receipt never charges or upgrades twice")
@@ -92,7 +94,7 @@ func run() -> void:
 
 	var short_funds := fixture(selected, price - 1, catalog)
 	var before := short_funds.state.value.duplicate(true)
-	check(not short_funds.transact("upgrade", selected, "too_poor", 0), "insufficient imported-price funds refused")
+	check(not short_funds.transact("upgrade", selected, "too_poor", 0, owner), "insufficient imported-price funds refused")
 	check(short_funds.state.value == before and short_funds.state.revision == 0,
 		"insufficient funds leave price, level and receipts unchanged")
 	check(not short_funds.equipment_upgrade_quote("unknown_equipment", 2).ok
@@ -110,7 +112,7 @@ func run() -> void:
 	var failed_save := fixture(selected, price, catalog)
 	(failed_save.state.storage as Storage).writable = false
 	before = failed_save.state.value.duplicate(true)
-	check(not failed_save.transact("upgrade", selected, "failed_save", 0)
+	check(not failed_save.transact("upgrade", selected, "failed_save", 0, owner)
 		and failed_save.state.value == before and failed_save.state.revision == 0,
 		"failed save rolls back world price and level")
 
@@ -134,6 +136,38 @@ func run() -> void:
 	check_menu(short_funds, selected, price, true)
 	check_menu(unavailable, selected, -1, true)
 	finish()
+
+func verify_models(catalog: WorldContentCatalog) -> void:
+	var commerce: Dictionary=catalog.object("commerce").value
+	var broken:=commerce.duplicate(true)
+	broken.erase("equipment_upgrade_owners")
+	broken.erase("equipment_upgrade_rule")
+	check(not WorldContentCatalog._validate_upgrade_owners(broken,catalog._tables,catalog.content_version).ok,"modern package cannot omit the owner contract")
+	for invalid: Variant in [null,{"B04":"npc37_town_apprentice"}]:
+		broken=commerce.duplicate(true)
+		broken.equipment_upgrade_owners=invalid
+		check(not WorldContentCatalog._validate_upgrade_owners(broken,catalog._tables,catalog.content_version).ok,"reject invalid owner data or incomplete coverage")
+	for invalid: String in ["missing_npc","npc20_canyon"]:
+		broken=commerce.duplicate(true)
+		broken.equipment_upgrade_owners.B04=invalid
+		check(not WorldContentCatalog._validate_upgrade_owners(broken,catalog._tables,catalog.content_version).ok,"reject owner without a valid equipment service")
+	broken=commerce.duplicate(true)
+	broken.equipment_upgrade_owners.B01="npc37_town_apprentice"
+	check(not WorldContentCatalog._validate_upgrade_owners(broken,catalog._tables,catalog.content_version).ok,"fixed equipment cannot be assigned to a smith")
+	var legacy:=WorldContentCatalog.new()
+	var sha:="44a6f4ea7ba4bc123b1f1d26493223aa941565052145be9394106ad60cb952aa"
+	var read:=WorldContentCatalog._read("res://config/imported_world/releases/"+sha+"/content.json")
+	check(read.ok,"read immutable preceding release")
+	if not read.ok: return
+	var indexed:=WorldContentCatalog._index_bundle(read.value)
+	check(indexed.ok,"actual v37 package without owner map still validates")
+	if not indexed.ok: return
+	legacy._bundle=read.value
+	legacy._tables=indexed.tables
+	legacy.bundle_sha256=sha
+	var price:=int(legacy.upgrade_quote("B04",2).price)
+	var old_service:=fixture("B04",price,legacy)
+	check(not legacy.assigns_upgrade_owners() and old_service.transact("upgrade","B04","original_rules",0) and old_service.ledger().gold==0,"previous world retains its own upgrade service and quote")
 
 func check_menu(services: WorldServices, id: String, expected_price: int, disabled: bool) -> void:
 	var host := OrdinaryRoomSession.new()
