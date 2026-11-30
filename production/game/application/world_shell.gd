@@ -260,8 +260,10 @@ func _settings_for_room(_id: String) -> void:
 	WorldSettings.current().apply_session(world.active)
 
 func open_pause() -> void:
-	if page != &"play" or world == null or get_tree().paused or world.crossing: return
-	if not world.active.controller.active or world.active.controller.has_pending_damage(): return
+	if page != &"play" or world == null or world.crossing: return
+	if world.active.acquisition.active:
+		world.active.acquisition.suspend_menu(true)
+	elif get_tree().paused or not world.active.controller.active or world.active.controller.has_pending_damage(): return
 	world.active.controller.router.clear("world_pause")
 	get_tree().paused = true
 	_pause_menu()
@@ -271,7 +273,7 @@ func _pause_menu() -> void:
 	_frame("片刻停驻","钟摆停下，旅途仍在。")
 	_button("Resume","继续探索",resume_world,true)
 	_button("Map","世界地图",_open_pause_map)
-	_button("Equipment","背包与装配",func(): resume_world(); world.active.equipment_menu.open("select"))
+	_button("Equipment","背包与装配",func(): resume_world(); world.active.equipment_menu.open("select")).disabled = world.active.acquisition.active
 	_button("Settings","设定",open_settings)
 	_button("Help","操作说明",open_help)
 	_button("SaveAndTitle","保存并返回标题",return_title)
@@ -290,7 +292,8 @@ func resume_world() -> void:
 	world.active.controller.router.clear("world_resume")
 	var keyboard := world.active.player.get_node_or_null("KeyboardMouseAdapter") as KeyboardMouseAdapter
 	if keyboard != null: keyboard.observe_current_key_neutral()
-	get_tree().paused = false
+	world.active.acquisition.suspend_menu(false)
+	get_tree().paused = world.active.acquisition.active
 	_clear(&"play")
 
 func return_title() -> void:

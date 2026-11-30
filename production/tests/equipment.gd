@@ -149,6 +149,7 @@ func run() -> void:
 	var sources: Dictionary = EquipmentCatalog.REWARDS.data
 	for source: String in sources:
 		check(submit("claim",source),source)
+		if session.acquisition.active: await session.acquisition.finished
 		check(not submit("claim",source),"unique "+source)
 	check(session.services.ledger().owned.size() == 60,"collection size")
 	check_artwork()

@@ -407,6 +407,9 @@ func p03_haul_and_updraft(evade_sentry := false) -> bool:
 	if not await switch_jump(148,239,1272): return false
 	var before:int=field.active.services.ledger().gold
 	await interact()
+	for frame in 180:
+		if field.active.services.ledger().gold==before+5: break
+		await tick()
 	low_coin_total=field.active.services.ledger().gold
 	await interact()
 	if not require(low_coin_total==before+5 and field.active.services.ledger().gold==low_coin_total and not grub.health.terminal,"search the stone slot once while bypassing the occupied wheel rut"): return false
@@ -520,6 +523,7 @@ func p03_east_return() -> bool:
 	await interact()
 	if not require(field.active.state.value.gear_ids.carried.count("TG02")==1,"W access pays one TG02 on interaction"): return false
 	mark("p03_gear")
+	if field.active.acquisition.active: await field.active.acquisition.finished
 	await tick(42)
 	mark("p03_w_end")
 	if not require(await cross("P13",1) and await cross("P03",-1),"walk through both sides of d017 without a door-level condition"): return false

@@ -151,6 +151,7 @@ func campaign() -> void:
 	if not check(await clear_enemy(grub) and shots>0,"real sidearm fire defeats the approaching patrol"): return
 	if not check(await move(1460) and await clear_enemy(scout),"shoot the charging scout from the broad retreating road"): return
 	if not await turnback_scaffold(): return
+	if room.acquisition.active: await room.acquisition.finished
 	if not check(await move(1120) and await move(900) and await ground(407),"leave the high timber, climb the broad shoulder and walk onto its short bridge"): return
 	if not check(await move(446) and await ground(407) and not room.state.has(DISCOVERY),"the main route crosses the turf over the hidden cave without discovering it"): return
 	await tick(25)

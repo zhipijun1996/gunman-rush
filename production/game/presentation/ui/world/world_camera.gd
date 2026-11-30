@@ -105,6 +105,15 @@ func begin_takeover(owner: Node, point: Vector2, display: Rect2, seconds: float=
 	_takeover={"owner":weakref(owner),"point":point,"display":display,"seconds":maxf(.02,seconds)}
 	_cancel_look()
 	return _token
+## Called while ordinary follow and world physics are frozen on the accepted pickup frame.
+func frame_acquisition(center: Vector2, original_zoom: Vector2, weight: float) -> void:
+	zoom = original_zoom*lerpf(1.0,1.12 if reduced_effects else 1.55,weight)
+	var half := get_viewport_rect().size/(2*zoom)
+	var limits := _with_player_visibility(_door_constraints(WorldCameraZones.center_range(bounds,half),half),half)
+	var focus := target.global_position + Vector2.UP*18
+	global_position = center.lerp(focus.clamp(limits.position,limits.end),weight)
+	force_update_scroll()
+
 func end_takeover(token: int) -> void:
 	if token==_token:_takeover.clear()
 func shake(strength: float, duration: float) -> void:

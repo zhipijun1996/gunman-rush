@@ -18,6 +18,7 @@ var heal_base: Dictionary
 var encounters: Array[WorldRoomEncounter] = []
 var opening: PlainsOpening
 var focus_vignette: FocusVignette
+var acquisition: WorldAcquisition
 var rest_sequence: WorldRestSequence
 var focus_heal: WorldFocusHeal
 var audio_service: PlayerWeaponFeelAudioV2
@@ -387,6 +388,9 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	camera.enter_room(bounds)
 	player.repositioned.connect(camera.reset_view)
 	policy.batch_resolved.connect(_camera_damage_feedback)
+	acquisition = WorldAcquisition.new()
+	add_child(acquisition)
+	acquisition.install(self)
 	return ""
 
 func _camera_damage_feedback(results: Array[DamageResult]) -> void:

@@ -168,7 +168,8 @@ func _install_weapon(npc: String, recipe: String, revision: int) -> void:
 	workshop(npc,"已完成安装。" if WorldWeaponWorkshop.install(sites,npc,recipe,revision) else "安装未能保存。")
 
 func _exchange(npc: String, id: String, revision: int) -> void:
-	shop(npc,"已兑取。" if sites.exchange(npc,id,revision) else "这次未能兑取。")
+	var exchanged := sites.exchange(npc,id,revision)
+	if not sites.session.acquisition.active: shop(npc,"已兑取。" if exchanged else "这次未能兑取。")
 
 func endings(site_id: String) -> void:
 	notice("世界钟心","选择想要完成的结局。")
@@ -196,7 +197,7 @@ func _confirm_page(site_id: String, ending: Dictionary) -> void:
 func _purchase(npc: String, offer: String, revision: int) -> void:
 	if not visible_panel() or npc!=active_npc: return
 	var purchased := sites.buy(npc,offer,revision)
-	shop(npc,"已领取。" if purchased else "交易未完成。")
+	if not sites.session.acquisition.active: shop(npc,"已领取。" if purchased else "交易未完成。")
 
 func close() -> void:
 	if not panel.visible: return

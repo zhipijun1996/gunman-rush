@@ -33,7 +33,7 @@ func install(host: OrdinaryRoomSession, doc: Dictionary) -> void:
 			if table=="events" and (row.id in door_events or row.get("interaction_kind")=="discovery"): continue
 			if table=="rewards" and (row.get("existing_world_event")!=null or row.delivery_mode not in ["collection","ending_event"]): continue
 			# Existing receipt IDs and visuals for these placed pickups remain authoritative.
-			if doc.has("scenery") and row.get("reward_kind") in ["lost_gear","health_fragment"]: continue
+			if host.room_dressing.offers.has(row.id): continue
 			add_site(row,table,sites[row.id])
 	# The traveling smith has a second, explicitly authorized encounter on G08's upper catwalk.
 	if sites.has("smith") and not rows.has("smith"):
@@ -197,7 +197,7 @@ func interact_site(id: String) -> void:
 	elif row.get("reward_kind")=="ending":
 		menu.endings(id)
 	elif done(id) or claim(id,session.state.revision):
-		menu.notice(title(row),text_for(id))
+		if not session.acquisition.active: menu.notice(title(row),text_for(id))
 	else: menu.notice(title(row),"未能完成这次交互。")
 
 func record(next: Dictionary, row: Dictionary) -> void:
@@ -253,7 +253,8 @@ func claim(id: String, revision: int) -> bool:
 			if not grant(next,row): return false
 		_: return false
 	if not session.state.commit(next,revision): return false
-	GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
+	if session.acquisition.accepted_revision != session.state.revision:
+		GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
 	return true
 
 func available_endings(site_id: String) -> Array[Dictionary]:

@@ -94,6 +94,7 @@ func populate(doc: Dictionary) -> void:
 		add_child(node)
 		var relic := WorldSpriteAnimation.new()
 		relic.asset_id="time_gear" if offers[id].reward_kind=="lost_gear" else "health_shard"
+		if relic.asset_id=="time_gear": relic.scale=Vector2.ONE*1.45
 		relic.position.y=-8
 		node.add_child(relic)
 		var seat := Sprite2D.new()
@@ -152,6 +153,9 @@ func claim(id: String, revision: int) -> bool:
 		message="取得生命碎片　共 %d 枚" % int(next.inventory.health_shard)
 	next.receipts[id]={"source":id,"source_hash":MetaSaveService.canonical_json(row).sha256_text(),"revision":revision+1}
 	if not host.state.commit(next,revision): return false
+	if host.acquisition.accepted_revision == host.state.revision:
+		label.text=""
+		return true
 	label.text=message
 	GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
 	return true

@@ -283,7 +283,7 @@ func _respawn() -> void:
 	crossing = false
 
 func enter_interior(door: Dictionary) -> void:
-	if crossing or door.connection_type != "interior": return
+	if crossing or active.acquisition.active or door.connection_type != "interior": return
 	var from := active.room.room_id
 	if from not in [door.a,door.b] or not active_doc.get("sites",{}).has(door.id): return
 	var destination: String = door.b if from == door.a else door.a
@@ -336,7 +336,7 @@ func _transfer_to_site(from: String, departure: String, destination: String, arr
 	crossing_finished.emit(active.room.room_id,arrival,last_error.is_empty())
 
 func transfer(edge: String, destination: String) -> void:
-	if crossing: return
+	if crossing or active.acquisition.active: return
 	var from: String = active.room.room_id
 	var source_gate: Dictionary = active_doc.exits[edge]
 	var incoming := active.player.velocity

@@ -50,6 +50,7 @@ func frames(count:int)->void:
 	for i in count: await physics_frame
 
 func enter(id: String, ids: Array, store: Storage, previous: OrdinaryRoomSession=null) -> OrdinaryRoomSession:
+	if previous!=null and previous.acquisition.active: await previous.acquisition.finished
 	var doc:=WorldRoomDocument.read("res://tests/content_channel_room.json")
 	doc.room_id=id
 	if id=="P18":
@@ -145,6 +146,7 @@ func practice_target_trial() -> void:
 	await frames(10)
 	prior_flags(room,["encounter_P21_clear"])
 	check(act(room,"intro_active_skill"),"walk to the bound active-skill site and take the pulse")
+	if room.acquisition.active: await room.acquisition.finished
 	var target: EnemyActor=room.room.enemies.floor_tuning_dummy
 	var hits: Array=[]
 	target.health.changed.connect(func(result: ActorResourceResult):
@@ -170,6 +172,7 @@ func run()->void:
 	s.controller.router.request_action(&"interact")
 	await frames(2)
 	check(s.state.has("W") and s.controller.traversal.wall_enabled and s.state.value.receipts.has("wr_G08_primary"),"real interaction grants W and unlocks the controller")
+	check(s.acquisition.active and not s.content_sites.menu.visible_panel(),"the accepted wall-climb grant takes over the live view")
 	if s.content_sites.menu.visible_panel(): s.content_sites.menu.close()
 	check(not act(s,"W"),"unique W cannot repeat")
 	s=await enter("T18",["H"],store,s)
@@ -182,6 +185,7 @@ func run()->void:
 	s=await enter("K12",["Q"],store,s)
 	prior_flags(s,["castle_key","encounter_K11_clear"])
 	check(act(s,"Q") and s.recoil_guard.owned and not s.recoil_guard.is_protecting(),"Q is owned but standing still gives no protection")
+	if s.acquisition.active: await s.acquisition.finished
 	var protected_once:=false
 	s.controller.router.request_action(&"shoot_release",Vector2.RIGHT)
 	for tick in 12:
@@ -201,6 +205,7 @@ func run()->void:
 	prior_flags(s,["encounter_F_IN01_clear"])
 	var took:=act(s,"weapon_shuriken")
 	check(took and s.controller.shoot_ability.weapon.id==&"shadow_shuriken","weapon source equips actual shuriken")
+	if s.acquisition.active: await s.acquisition.finished
 	check(s.select_world_weapon("gun",s.state.revision) and s.controller.shoot_ability.weapon.id==&"pulse_gun","can return to owned sidearm")
 	check(not s.select_world_weapon("B",s.state.revision),"no access to unearned bomb")
 	s=await enter("P08",["town_arrival","npc20_town","tp_P08"],store,s)
@@ -214,6 +219,7 @@ func run()->void:
 	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==65,"failed shop keeps currency")
 	store.writable=true
 	check(s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==5 and s.services.ledger().owned.has("B01"),"merchant delivers owned equipment for pinned price")
+	check(s.acquisition.active and s.acquisition.presentation.held_texture==EquipmentCatalog.ICONS.B01,"the shop purchase presents the actual acquired equipment")
 	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision),"merchant never charges twice")
 	s=await enter("R12",["quest22_meal_marks"],store,s)
 	check(act(s,"quest22_meal_marks") and int(s.state.value.inventory.get("qi_harbor_rubbing",0))==1,"investigation may precede quest acceptance")
@@ -239,12 +245,14 @@ func run()->void:
 	prior_flags(s,["smith","W"])
 	sites=s.content_sites
 	check(sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
+	check(s.acquisition.active and s.acquisition.presentation.held_texture==EquipmentCatalog.ICONS.G01,"the confirmed exchange presents its equipment")
 	check(not sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision),"exchange reward cannot duplicate")
 	s=await verify_endings(s,store)
 	s=await enter("P18",["intro_active_skill"],store,s)
 	check(not s.controller.router.weapon_skill_available and not act(s,"intro_active_skill"),"early pulse cannot be activated before its award")
 	prior_flags(s,["encounter_P21_clear"])
 	check(act(s,"intro_active_skill") and int(s.state.value.inventory.get("skill_core",0))==0,"unlock pulse without consuming a shared skill core")
+	if s.acquisition.active: await s.acquisition.finished
 	s.touch_controls.set_enabled(true)
 	s.controller.router.set_aim(&"touch",Vector2.RIGHT)
 	await frames(4)

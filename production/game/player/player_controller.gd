@@ -128,6 +128,8 @@ func physics_tick(delta: float) -> void:
 			dropped = motor.request_drop_through()
 		elif action.type == &"interact":
 			interact_requested.emit()
+			# A committed interaction can transfer control before other actions in this physics tick.
+			if not active or get_tree().paused: return
 	for action: Dictionary in actions:
 		if action.type == &"grapple" and not shoot_ability.behavior().locks_movement(): traversal.request_hook(action.direction, action)
 	var wall_jumped := false
