@@ -1,0 +1,124 @@
+{
+  "schema": 3,
+  "room_id": "F16",
+  "bounds": [
+    0,
+    0,
+    1200,
+    780
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "thorn_forest",
+      "terrain_material": "thorn_forest",
+      "start_point": [
+        1130,
+        352
+      ]
+    }
+  },
+  "exits": {
+    "d224": {
+      "point": [
+        1200,
+        330
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        225,
+        435
+      ],
+      "spawn": [
+        1130,
+        352
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "forest_receiving_bank": {
+      "id": "forest_receiving_bank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -36,
+            -48
+          ],
+          [
+            803,
+            -48
+          ],
+          [
+            803,
+            297
+          ],
+          [
+            872,
+            297
+          ],
+          [
+            872,
+            370
+          ],
+          [
+            1248,
+            370
+          ],
+          [
+            1248,
+            834
+          ],
+          [
+            -36,
+            834
+          ]
+        ],
+        "material": "ground"
+      }
+    }
+  },
+  "actions": [],
+  "reception": true,
+  "save_layout_version": 1,
+  "scenery": {
+    "backdrop": "res://assets/world_elements/forest_stage/thorn_forest_v2.png",
+    "pieces": [
+      {
+        "name": "CanopyTrunk",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "at": [
+          908,
+          371
+        ],
+        "z_index": -8
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "forest_bank",
+        "trigger": [
+          0,
+          0,
+          1200,
+          780
+        ],
+        "display": [
+          443,
+          105,
+          757,
+          550
+        ]
+      }
+    ]
+  }
+}
