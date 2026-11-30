@@ -259,7 +259,7 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
     sites = document.get("sites", {})
     require(isinstance(sites, dict), "room_sites_invalid")
     for key, site in sites.items():
-        if not key.startswith("enc_"):
+        if key not in encounters and not (isinstance(site, dict) and "waves" in site) and not key.startswith("enc_"):
             continue
         encounter = encounters.get(key, {})
         require(encounter.get("room") == document["room_id"] and isinstance(site, dict),

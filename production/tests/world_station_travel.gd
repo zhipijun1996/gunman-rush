@@ -91,7 +91,7 @@ func run() -> void:
 	var rooms := PackedStringArray()
 	for stop: Dictionary in stations: rooms.append(stop.room)
 	rooms.sort()
-	test(rooms == PackedStringArray(["A04","C02","E05","G12","I01","K08","N02","P08","R03","R17","S07","T06","Y11"]), "all v34 transport rooms include the two distinct harbor stations")
+	test(rooms == PackedStringArray(["A04","C13","E05","G12","I01","K08","N02","P08","R03","R17","S07","T06","Y11"]), "all v37 transport rooms include the two distinct harbor stations")
 	var map := host.route_map as WorldRouteMap
 	test(map.known_markers("G12").has("rest") and not map.known_markers("G12").has("station") and map.known_markers("K08").is_empty(),"the visited city shows its actual bench, with no undiscovered station or castle markers")
 	var first_pin := map.map_position("G12",host.active.player.position)

@@ -18,8 +18,8 @@ static func check_sites(document: Dictionary, catalog: WorldContentCatalog) -> S
 	var sites: Dictionary = document.get("sites", {})
 	var assigned := {}
 	for key: String in sites:
-		if not key.begins_with("enc_"): continue
 		var found := catalog.lookup("encounters",key)
+		if not found.ok and not key.begins_with("enc_") and not (sites[key] is Dictionary and sites[key].has("waves")): continue
 		if not found.ok or found.row.room != document.room_id: return "encounter_room_mismatch:" + key
 		var site: Variant = sites[key]
 		if not site is Dictionary or not WorldRoomValidation.vector(site.get("at")):

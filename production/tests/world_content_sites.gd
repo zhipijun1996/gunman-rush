@@ -208,10 +208,10 @@ func run()->void:
 	check(act(s,"town_arrival") and not s.state.has("town_east_wicket_open"),"talking to town resident never operates the gate")
 	check(act(s,"tp_P08") and s.state.has("travel_P08"),"ringing the station requires actual local interaction")
 	var cash:=s.state.candidate()
-	cash.services.gold=40
+	cash.services.gold=65
 	check(s.state.commit(cash,s.state.revision),"fund equipment transaction")
 	store.writable=false
-	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==40,"failed shop keeps currency")
+	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==65,"failed shop keeps currency")
 	store.writable=true
 	check(s.content_sites.buy("npc20_town","shop20_B01",s.state.revision) and s.services.ledger().gold==5 and s.services.ledger().owned.has("B01"),"merchant delivers owned equipment for pinned price")
 	check(not s.content_sites.buy("npc20_town","shop20_B01",s.state.revision),"merchant never charges twice")
@@ -233,8 +233,12 @@ func run()->void:
 	var sites:=s.content_sites
 	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"possession alone is not delivery")
 	check(sites.deliver_gears("npc20_workshop",s.state.revision) and s.state.value.gear_ids.delivered.size()==4,"NPC receives exact carried identities")
-	check(sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
-	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"exchange reward cannot duplicate")
+	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"the city takes gears while the town issues the rewards")
+	s=await enter("P08",["npc37_town_apprentice"],store,s)
+	prior_flags(s,["smith","W"])
+	sites=s.content_sites
+	check(sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
+	check(not sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision),"exchange reward cannot duplicate")
 	s=await verify_endings(s,store)
 	s=await enter("P18",["intro_active_skill"],store,s)
 	check(not s.controller.router.weapon_skill_available and not act(s,"intro_active_skill"),"early pulse cannot be activated before its award")

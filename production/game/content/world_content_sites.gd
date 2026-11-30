@@ -94,6 +94,9 @@ func add_site(row: Dictionary, kind: String, site: Dictionary) -> void:
 		mark.add_child(signpost)
 
 func eligible(row: Dictionary) -> bool:
+	if row.has("presence"):
+		var presence:=session.content_catalog.condition_match(row.presence,session.state.value.flags,session.services.ledger().equipped)
+		if not presence.ok or not presence.matches: return false
 	var required: Array=row.get("requires",[]).duplicate()
 	for flag: String in row.get("completion_requires",[]):
 		if flag not in required: required.append(flag)
@@ -293,17 +296,20 @@ func smith_available() -> bool:
 		if rows[id].kind=="npcs" and "equipment_upgrade" in rows[id].data.services and eligible(rows[id].data) and near(id): return true
 	return false
 
+func accepts_gears(npc_id: String) -> bool:
+	if not rows.has(npc_id) or rows[npc_id].kind!="npcs" or "equipment_upgrade" not in rows[npc_id].data.services: return false
+	return session.room.room_id in session.content_catalog.object("growth").value.gear_delivery_rooms
+
 func exchange_offers(npc_id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary]=[]
-	if not rows.has(npc_id) or rows[npc_id].kind!="npcs" or "equipment_upgrade" not in rows[npc_id].data.services: return found
+	if not accepts_gears(npc_id): return found
 	var growth: Dictionary=session.content_catalog.object("growth").value
-	if session.room.room_id not in growth.gear_delivery_rooms: return found
 	for offer: Dictionary in growth.exchanges:
 		if offer.room==session.room.room_id: found.append(offer)
 	return found
 
 func deliver_gears(npc_id: String, revision: int) -> bool:
-	if not near(npc_id) or revision!=session.state.revision or not eligible(rows[npc_id].data) or exchange_offers(npc_id).is_empty(): return false
+	if not near(npc_id) or revision!=session.state.revision or not eligible(rows[npc_id].data) or not accepts_gears(npc_id): return false
 	var next:=session.state.candidate()
 	if next.gear_ids.carried.is_empty(): return false
 	next.gear_ids.delivered.append_array(next.gear_ids.carried)

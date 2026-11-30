@@ -115,8 +115,7 @@ func shop(id: String, feedback := "") -> void:
 		forge.text="武器工坊"
 		forge.pressed.connect(workshop.bind(id))
 		choices.add_child(forge)
-	var exchanges:=sites.exchange_offers(id)
-	if not exchanges.is_empty():
+	if sites.accepts_gears(id):
 		var carried: int=sites.session.state.value.gear_ids.carried.size()
 		var delivered: int=sites.session.state.value.gear_ids.delivered.size()
 		var deposit:=Button.new()
@@ -124,7 +123,7 @@ func shop(id: String, feedback := "") -> void:
 		deposit.disabled=carried==0
 		deposit.pressed.connect(func(): shop(id,"已交付。" if sites.deliver_gears(id,revision) else "未能交付。"))
 		choices.add_child(deposit)
-		for exchange: Dictionary in exchanges:
+		for exchange: Dictionary in sites.exchange_offers(id):
 			var reward:=sites.session.content_catalog.lookup("rewards",exchange.reward_key)
 			var option:=Button.new()
 			option.text="兑取%s　累计交付 %d 枚" % [WorldContentSites.title(reward.row),int(exchange.requires_delivered.lost_gear)]
