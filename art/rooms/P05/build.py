@@ -29,7 +29,7 @@ def coppice():
 def lower_wood():
     """The clearing's tree line bends into the western cut, below the real headland."""
     scene = ROOT / "production/assets/scenery/forest"
-    inner = Image.open(scene / "hollow.webp").convert("RGBA").resize((410,231), Image.Resampling.LANCZOS)
+    inner = Image.open(ROOT / "production/assets/world_elements/forest_stage/thorn_forest_v2.png").convert("RGBA").resize((410,231), Image.Resampling.LANCZOS)
     colour = np.array(inner)
     x = np.arange(inner.width)[None, :]
     y = np.arange(inner.height)[:, None]
@@ -51,68 +51,6 @@ def lower_wood():
     Image.fromarray(pods).save(OUT / "seed_light.png", optimize=True)
 
 
-def pocket():
-    earth = Image.open(ROOT / "production/assets/scenery/p20/silt_inner_wall.webp").convert("RGB")
-    earth = earth.crop((77,152,326,400))
-    tex = np.array(earth.convert("RGBA"))
-    x = np.arange(earth.width)[None, :]
-    y = np.arange(earth.height)[:, None]
-    # Stationary earth at the back of the undercut. The west-facing cheek
-    # feathers into daylight while the remaining edges overlap collision.
-    edge = 12 + .13*y + 6*np.sin(y/24)
-    tex[...,3] = np.rint(255*np.clip((x-edge)/58,0,1))
-    Image.fromarray(tex).save(OUT / "marker_bank.webp",lossless=True,method=4)
-
-
-def receiver_root():
-    """Wrap the registered forest bark around the F01 contact polygon."""
-    raw = Image.open(ROOT / "art/rooms/thorn_forest/branch_construction_source.webp").convert("RGBA")
-    bark = np.array(raw.crop((145,386,562,1002)))
-    r,g,b = (bark[...,c].astype(float) for c in range(3))
-    bark[...,3] = np.where((r>125)&(b>105)&(r-g>65)&(b-g>65),0,bark[...,3])
-    ys,xs = np.where(bark[...,3]>128)
-    bark = bark[ys.min():ys.max()+1,xs.min():xs.max()+1]
-    # Canvas origin in F01 is (278,395). These two tops are the real walk and
-    # last climbing grip. On the right the bark terminates *inside* x708.
-    y,x = np.mgrid[395:826,278:738]
-    depth = np.clip((y-405)/371,0,1)
-    left = 498 - 173*depth**1.8 + 12*np.sin(depth*4.2)
-    span = 718-left
-    u = (x-left)/span
-    v = (y-393)/421
-    yy = np.clip(np.rint(v*(bark.shape[0]-1)),0,bark.shape[0]-1).astype(int)
-    xx = np.clip(np.rint(u*(bark.shape[1]-1)),0,bark.shape[1]-1).astype(int)
-    tex = bark[yy,xx].copy()
-    outside = (u<0)|(u>1)
-    top = np.where(x<669,419,397)
-    contact = np.minimum(y-top,707-x)
-    grain = np.sin((y+x*.16)/12.0)*6 + np.sin(y/33)*7
-    mask = np.clip((x-left+grain)/69,0,1)*np.clip((contact-3)/11,0,1)
-    mask *= np.clip((819-y+10*np.sin(x/27))/57,0,1)
-    mask[outside] = 0
-    tex[...,3] = (mask*tex[...,3]).astype(np.uint8)
-    # Keep the shaded flank quiet; grazed golden moss faces the outside path.
-    lit = np.clip((x-left)/span,0,1)
-    shade = (.59 + .33*lit)[...,None]
-    tex[...,:3] = np.minimum(255,tex[...,:3].astype(float)*shade + np.array([6,8,10])).astype(np.uint8)
-    face = Image.fromarray(tex)
-    # A low buttress curls into the soil on the other side of the collision
-    # corner. All its visible pixels are below the real forecourt floor.
-    roots = ImageOps.mirror(Image.open(ROOT/"production/assets/scenery/forest/leaning_root.png").convert("RGBA"))
-    roots = roots.resize((128,82),Image.Resampling.LANCZOS)
-    foot = Image.new("RGBA",(582,431))
-    foot.alpha_composite(face,(0,0))
-    contact_roots = Image.new("RGBA",foot.size)
-    contact_roots.alpha_composite(roots,(380,317))
-    pix=np.array(contact_roots)
-    fy,fx=np.mgrid[395:826,278:860]
-    contact_depth=fy-np.where(fx<708,np.where(fx<669,419,397),764)
-    fade=np.clip((contact_depth-3)/8,0,1)*np.clip((801-fy)/21,0,1)
-    pix[...,3]=(pix[...,3]*fade).astype(np.uint8)
-    foot.alpha_composite(Image.fromarray(pix))
-    foot.save(OUT/"root_face.png",optimize=True)
-
-
 def ridge_walk():
     timber = Image.open(ROOT / "production/assets/scenery/plains_trail/mill_timber_bent.png").convert("RGBA")
     # Width 164, world x481..645. Its sole y165..171 engages the actual y155
@@ -132,7 +70,8 @@ def ridge_walk():
         y = round((top[1]+foot[1]-member.height)*.5)
         panel.alpha_composite(member,(x,y))
 
-    oak((78,3),(103,177),11,.76)
+    # The east leg meets the post of the actual pass header above the deck.
+    oak((157,3),(103,177),12,.79)
     oak((115,4),(62,71),9,.87)
     oak((31,4),(60,43),8,.83)
     oak((60,3),(56,178),15,.87)
@@ -148,12 +87,32 @@ def ridge_walk():
     stay.save(OUT / "upper_stay.png",optimize=True)
 
 
+def pass_timber():
+    """Road headwall and short frame, shared across the P05/P06 vertical seam."""
+    wood = Image.open(ROOT / "production/assets/scenery/plains_trail/mill_timber_bent.png").convert("RGBA")
+    panel = Image.new("RGBA", (98, 187))
+    # Two courses of retained wood are set under the grass lip on the town side.
+    for y, source, height in [(0, (34, 22, 144, 41), 27), (27, (59, 21, 161, 41), 28)]:
+        board = wood.crop(source).resize((98, height), Image.Resampling.NEAREST)
+        panel.alpha_composite(board, (0, y))
+    # The existing sawn diagonal joins the shorter cantilever to its bearing.
+    stay = wood.crop((114, 41, 161, 91)).resize((38, 39), Image.Resampling.NEAREST)
+    panel.alpha_composite(stay, (12, 53))
+    post = wood.crop((159, 33, 185, 196)).resize((21, 139), Image.Resampling.NEAREST)
+    panel.alpha_composite(post, (47, 48))
+    strap = wood.crop((161, 27, 181, 52)).resize((18, 24), Image.Resampling.NEAREST)
+    panel.alpha_composite(strap, (49, 34))
+    panel.save(OUT / "pass_timber.png", optimize=True)
+
+
 def field_marker():
     kit = ROOT / "art/world-art-v2/assets/pixel/v2"
     marker = Image.open(kit / "windchime_plains_v2_bell_wheel.png").convert("RGBA")
     marker.save(OUT / "ridge_chime.png", optimize=True)
-    stone = Image.open(kit / "windchime_plains_v2_road_marker.png").convert("RGBA")
-    stone.save(OUT / "road_stone.png",optimize=True)
+    # One fence post with its original grass foot, set on the road above the chest.
+    fence = Image.open(ROOT / "production/assets/scenery/plains_trail/orchard_fence.png").convert("RGBA")
+    stake = fence.crop((15, 0, 79, 73)).resize((29, 33), Image.Resampling.NEAREST)
+    stake.save(OUT / "road_stake.png", optimize=True)
 
 
 if __name__ == "__main__":
@@ -161,6 +120,5 @@ if __name__ == "__main__":
     coppice()
     field_marker()
     lower_wood()
-    pocket()
-    receiver_root()
     ridge_walk()
+    pass_timber()

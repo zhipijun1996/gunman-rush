@@ -101,16 +101,49 @@
   "save_layout_version": 1,
   "reception": true,
   "scenery": {
-    "backdrop": "res://assets/scenery/forest/hollow.webp",
+    "backdrop": "res://assets/world_elements/forest_stage/thorn_forest_v2.png",
     "pieces": [
       {
-        "name": "ClimbingRootFace",
-        "texture": "res://assets/scenery/p05/root_face.png",
+        "name": "RootSeam",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
         "at": [
-          569,
-          826
+          652,
+          765
         ],
-        "z_index": 1
+        "z_index": -18
+      },
+      {
+        "name": "UpperRootSeam",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "source_rect": [
+          86,
+          190,
+          66,
+          104
+        ],
+        "at": [
+          686,
+          501
+        ],
+        "z_index": -18
+      },
+      {
+        "name": "ForestFoot",
+        "texture": "res://assets/scenery/forest/forest_detail.png",
+        "at": [
+          741,
+          765
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "CrownRoot",
+        "texture": "res://assets/scenery/forest/forest_detail.png",
+        "at": [
+          539,
+          420
+        ],
+        "z_index": -9
       }
     ]
   },
