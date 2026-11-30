@@ -1,0 +1,1082 @@
+{
+  "schema": 3,
+  "room_id": "P06",
+  "bounds": [
+    0,
+    0,
+    1770,
+    1020
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        574,
+        958
+      ],
+      "section_volumes": [
+        {
+          "id": "P06_windmill",
+          "bounds": [
+            610,
+            0,
+            318,
+            416
+          ]
+        },
+        {
+          "id": "P06_road",
+          "bounds": [
+            0,
+            416,
+            1770,
+            604
+          ]
+        }
+      ]
+    }
+  },
+  "exits": {
+    "d005": {
+      "point": [
+        540,
+        1020
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        420,
+        660
+      ],
+      "spawn": [
+        574,
+        958
+      ]
+    },
+    "d014": {
+      "point": [
+        750,
+        0
+      ],
+      "span": [
+        645,
+        855
+      ],
+      "spawn": [
+        750,
+        82
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    },
+    "d006": {
+      "point": [
+        1770,
+        497
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        330,
+        570
+      ],
+      "spawn": [
+        1692,
+        497
+      ]
+    },
+    "d224": {
+      "point": [
+        0,
+        450
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        345,
+        555
+      ],
+      "spawn": [
+        70,
+        472
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "west_lip": {
+      "id": "west_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            223,
+            933
+          ],
+          [
+            296,
+            933
+          ],
+          [
+            296,
+            947
+          ],
+          [
+            352,
+            947
+          ],
+          [
+            352,
+            976
+          ],
+          [
+            408,
+            976
+          ],
+          [
+            408,
+            993
+          ],
+          [
+            400,
+            1009
+          ],
+          [
+            389,
+            1037
+          ],
+          [
+            358,
+            1031
+          ],
+          [
+            322,
+            1027
+          ],
+          [
+            293,
+            1021
+          ],
+          [
+            268,
+            1015
+          ],
+          [
+            243,
+            1003
+          ],
+          [
+            223,
+            990
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "east_lip": {
+      "id": "east_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            672,
+            976
+          ],
+          [
+            927,
+            976
+          ],
+          [
+            927,
+            882
+          ],
+          [
+            971,
+            882
+          ],
+          [
+            971,
+            1004
+          ],
+          [
+            929,
+            1015
+          ],
+          [
+            882,
+            1027
+          ],
+          [
+            830,
+            1030
+          ],
+          [
+            785,
+            1027
+          ],
+          [
+            737,
+            1032
+          ],
+          [
+            694,
+            1039
+          ],
+          [
+            683,
+            1020
+          ],
+          [
+            672,
+            991
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_bank": {
+      "id": "west_bank",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          275,
+          873,
+          28,
+          180
+        ]
+      }
+    },
+    "road_landing": {
+      "id": "road_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          552,
+          976,
+          137,
+          12
+        ]
+      }
+    },
+    "landing_bearer": {
+      "id": "landing_bearer",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          558,
+          988,
+          126,
+          39
+        ],
+        "illustrated": false
+      }
+    },
+    "west_ledge": {
+      "id": "west_ledge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            -60,
+            490
+          ],
+          [
+            160,
+            490
+          ],
+          [
+            20,
+            618
+          ],
+          [
+            20,
+            858
+          ],
+          [
+            -60,
+            858
+          ]
+        ]
+      }
+    },
+    "root_canopy": {
+      "id": "root_canopy",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            -60,
+            -52
+          ],
+          [
+            640,
+            -52
+          ],
+          [
+            640,
+            290
+          ],
+          [
+            619,
+            305
+          ],
+          [
+            560,
+            315
+          ],
+          [
+            465,
+            315
+          ],
+          [
+            418,
+            305
+          ],
+          [
+            355,
+            312
+          ],
+          [
+            295,
+            319
+          ],
+          [
+            217,
+            325
+          ],
+          [
+            153,
+            334
+          ],
+          [
+            57,
+            342
+          ],
+          [
+            -60,
+            345
+          ]
+        ]
+      }
+    },
+    "catch_floor": {
+      "id": "catch_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            -60,
+            858
+          ],
+          [
+            515,
+            858
+          ],
+          [
+            515,
+            778
+          ],
+          [
+            568,
+            778
+          ],
+          [
+            568,
+            698
+          ],
+          [
+            617,
+            698
+          ],
+          [
+            617,
+            616
+          ],
+          [
+            665,
+            616
+          ],
+          [
+            665,
+            554
+          ],
+          [
+            931,
+            554
+          ],
+          [
+            931,
+            515
+          ],
+          [
+            1274,
+            515
+          ],
+          [
+            1274,
+            523
+          ],
+          [
+            1109,
+            522
+          ],
+          [
+            1030,
+            519
+          ],
+          [
+            951,
+            520
+          ],
+          [
+            951,
+            570
+          ],
+          [
+            1074,
+            570
+          ],
+          [
+            1074,
+            638
+          ],
+          [
+            1061,
+            649
+          ],
+          [
+            1034,
+            655
+          ],
+          [
+            997,
+            671
+          ],
+          [
+            920,
+            680
+          ],
+          [
+            770,
+            717
+          ],
+          [
+            690,
+            772
+          ],
+          [
+            625,
+            820
+          ],
+          [
+            519,
+            873
+          ],
+          [
+            353,
+            932
+          ],
+          [
+            -60,
+            932
+          ]
+        ]
+      }
+    },
+    "west_root": {
+      "id": "west_root",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          295,
+          356
+        ],
+        "hang_enabled": true,
+        "material_family": "rootbound"
+      }
+    },
+    "east_root": {
+      "id": "east_root",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          465,
+          356
+        ],
+        "hang_enabled": true,
+        "material_family": "rootbound"
+      }
+    },
+    "tower_floor": {
+      "id": "tower_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            665,
+            535
+          ],
+          [
+            696,
+            535
+          ],
+          [
+            696,
+            525
+          ],
+          [
+            739,
+            525
+          ],
+          [
+            739,
+            515
+          ],
+          [
+            940,
+            515
+          ],
+          [
+            940,
+            554
+          ],
+          [
+            665,
+            554
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_weatherboard": {
+      "id": "west_weatherboard",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            619,
+            -70
+          ],
+          [
+            644,
+            -70
+          ],
+          [
+            644,
+            70
+          ],
+          [
+            664,
+            70
+          ],
+          [
+            664,
+            82
+          ],
+          [
+            684,
+            82
+          ],
+          [
+            684,
+            93
+          ],
+          [
+            702,
+            93
+          ],
+          [
+            702,
+            100
+          ],
+          [
+            738,
+            100
+          ],
+          [
+            738,
+            407
+          ],
+          [
+            700,
+            407
+          ],
+          [
+            640,
+            345
+          ],
+          [
+            619,
+            345
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_inner_post": {
+      "id": "west_inner_post",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          716,
+          112,
+          24,
+          299
+        ],
+        "illustrated": false
+      }
+    },
+    "hoist_outer_post": {
+      "id": "hoist_outer_post",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          802,
+          100,
+          24,
+          307
+        ],
+        "illustrated": false
+      }
+    },
+    "crown": {
+      "id": "crown",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          643,
+          100,
+          183,
+          21
+        ],
+        "illustrated": false
+      }
+    },
+    "open_shoulder": {
+      "id": "open_shoulder",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          821,
+          100,
+          81,
+          12
+        ]
+      }
+    },
+    "wage_tray": {
+      "id": "wage_tray",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          738,
+          163,
+          70,
+          9
+        ]
+      }
+    },
+    "scatter22_P06": {
+      "id": "scatter22_P06",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "cache_id": "scatter22_P06",
+        "position": [
+          772,
+          145
+        ],
+        "amount": 0
+      }
+    },
+    "cart_road": {
+      "id": "cart_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            967,
+            882
+          ],
+          [
+            971,
+            882
+          ],
+          [
+            971,
+            974
+          ],
+          [
+            1264,
+            974
+          ],
+          [
+            1264,
+            932
+          ],
+          [
+            1522,
+            932
+          ],
+          [
+            1522,
+            515
+          ],
+          [
+            1830,
+            515
+          ],
+          [
+            1830,
+            1050
+          ],
+          [
+            967,
+            1050
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "mill_road_bridge": {
+      "id": "mill_road_bridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1117,
+          515,
+          429,
+          14
+        ]
+      }
+    },
+    "cart_purse": {
+      "id": "cart_purse",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          988,
+          552
+        ],
+        "cache_id": "coin20_P06",
+        "amount": 0
+      }
+    },
+    "grain_balance/A": {
+      "id": "grain_balance/A",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "drive_id": "grain_balance/drive",
+        "position": [
+          1390,
+          894
+        ],
+        "platform_size": [
+          96,
+          16
+        ]
+      },
+      "assembly_definition_id": "assembly.counterweight_pair",
+      "assembly_definition_version": 1,
+      "assembly_id": "grain_balance"
+    },
+    "grain_balance/B": {
+      "id": "grain_balance/B",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "drive_id": "grain_balance/drive",
+        "position": [
+          1208,
+          953
+        ],
+        "platform_size": [
+          106,
+          16
+        ]
+      },
+      "assembly_definition_id": "assembly.counterweight_pair",
+      "assembly_definition_version": 1,
+      "assembly_id": "grain_balance"
+    },
+    "grain_balance/drive": {
+      "id": "grain_balance/drive",
+      "definition_id": "internal.counterweight",
+      "definition_version": 1,
+      "properties": {
+        "carrier_ids": [
+          "grain_balance/A",
+          "grain_balance/B"
+        ],
+        "position": [
+          1299,
+          576
+        ],
+        "rest_progress": 0,
+        "rigging_style": "stepped_drum",
+        "loaded_rate": 0.32,
+        "return_rate": 0.08,
+        "stroke": [
+          27,
+          295
+        ]
+      },
+      "assembly_definition_id": "assembly.counterweight_pair",
+      "assembly_definition_version": 1,
+      "assembly_id": "grain_balance"
+    },
+    "underroot_thorns": {
+      "id": "underroot_thorns",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          20,
+          617,
+          21,
+          241
+        ],
+        "facing": "right",
+        "appearance": "forest_bramble"
+      }
+    },
+    "ditch_refuge": {
+      "id": "ditch_refuge",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          42,
+          616,
+          464,
+          242
+        ],
+        "point": [
+          395,
+          840
+        ],
+        "section": "P06_road"
+      }
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "RoadStake",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          717,
+          976
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "ReceivingTread",
+        "texture": "res://assets/scenery/p05/summit_tread.png",
+        "source_rect": [
+          0,
+          0,
+          137,
+          12
+        ],
+        "at": [
+          620.5,
+          988
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "LandingBearer",
+        "texture": "res://assets/scenery/p05/landing_bearer.png",
+        "at": [
+          621,
+          1027
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "RootCrown",
+        "texture": "res://assets/scenery/p06/forest_soffit.webp",
+        "at": [
+          320,
+          354
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "WestTreeLine",
+        "texture": "res://assets/scenery/p05/western_underwood.webp",
+        "at": [
+          -50,
+          493
+        ],
+        "z_index": -47
+      },
+      {
+        "name": "MillFootFrame",
+        "texture": "res://assets/scenery/p06/open_bent.webp",
+        "at": [
+          761.5,
+          525
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "MillWeatherboard",
+        "texture": "res://assets/scenery/p06/tower_cladding.webp",
+        "at": [
+          722.5,
+          411
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "MillSpindleHousing",
+        "texture": "res://assets/scenery/p06/mill_transmission.webp",
+        "at": [
+          786,
+          368
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "WindmillSails",
+        "texture": "res://assets/scenery/p06/sails.webp",
+        "at": [
+          814,
+          412
+        ],
+        "z_index": -5,
+        "spin_seconds": 36
+      },
+      {
+        "name": "GrainWeighhouseBent",
+        "texture": "res://assets/scenery/p06/grain_gantry.png",
+        "at": [
+          1320,
+          976
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "GrainStores",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          1484,
+          934
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "TownRoofs",
+        "texture": "res://assets/scenery/p06/town_roofs.webp",
+        "at": [
+          1672,
+          522
+        ],
+        "z_index": -28
+      },
+      {
+        "name": "RoadFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          1737,
+          516
+        ],
+        "z_index": -6
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "yard",
+        "trigger": [
+          0,
+          0,
+          1770,
+          1020
+        ],
+        "display": [
+          0,
+          0,
+          1770,
+          1020
+        ]
+      },
+      {
+        "id": "weighing_floor",
+        "trigger": [
+          1300,
+          808,
+          168,
+          108
+        ],
+        "display": [
+          0,
+          515,
+          1770,
+          468
+        ],
+        "priority": 1,
+        "offset": [
+          0,
+          -125
+        ]
+      }
+    ]
+  },
+  "zone_areas": {
+    "P06_windmill": [
+      610,
+      0,
+      318,
+      416
+    ],
+    "P06_road": [
+      0,
+      416,
+      1770,
+      604
+    ]
+  }
+}
