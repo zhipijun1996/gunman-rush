@@ -123,6 +123,20 @@ func ordinary_jump_stays(y: float) -> bool:
 	touch.jump(false)
 	return host.active.room.room_id=="P05" and not host.crossing and host.last_error.is_empty() and await stand(y)
 
+func banks_match_across_d005() -> bool:
+	var lower: Dictionary=host.active_doc
+	var upper:=WorldRoomDocument.read(host.catalog.room_document("P06").path)
+	var offset:=FixedWorldProvider.point(upper.exits.d005.point)-FixedWorldProvider.point(lower.exits.d005.point)
+	for id: String in ["west_lip","east_lip"]:
+		var top: Array=upper.entities[id].properties.points
+		var bottom: Array=lower.entities["upper_"+id].properties.points
+		if top.size()!=bottom.size(): return false
+		for i in top.size():
+			if FixedWorldProvider.point(bottom[i])+offset!=FixedWorldProvider.point(top[i]): return false
+	var bearer:=FixedWorldProvider.rect(lower.entities.landing_bearer.properties.rect)
+	bearer.position+=offset
+	return bearer==FixedWorldProvider.rect(upper.entities.landing_bearer.properties.rect)
+
 func start_host() -> void:
 	var store:=PlayableWorldSave.new()
 	store.configure_world(slot,false)
@@ -179,6 +193,7 @@ func route() -> void:
 	host.enter_room("P04","d004")
 	await ticks(10)
 	if not verify(await side("P05","d004",-1) and await stand(420),"cross from the actual P04 west road onto P05's eastern bank"): return
+	if not verify(banks_match_across_d005(),"both banks and the beam underside line up across the shared d005 seam"): return
 	var hp := host.active.controller.actor_resources.health.current
 	var gold: int = host.active.services.ledger().gold
 	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.size()==1,"one low-road patrol leaves the pre-W upper fork open"): return
@@ -236,6 +251,8 @@ func route() -> void:
 	if not verify(await ordinary_jump_stays(214),"a normal jump from the lower shoulder returns to the hill"): return
 	if not verify(await jump(540,106),"continue uphill onto the final timber tread"): return
 	if not verify(await visible_before_moving([host.active.player.position,Vector2(540,48)]),"the approach to the north is open sky above the tread"): return
+	if not verify(await walk(573) and await ordinary_jump_stays(106),"jumping into the visible receiving beam hits its underside and stays in P05"): return
+	if not verify(await walk(538),"line up below the clear opening beside the beam"): return
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(958),"jump straight up from the final tread and land on the P06 bank"): return
 	if not verify(await walk(525) and await cross("P05","d005") and await stand(106),"walk west off the P06 bank and drop onto the same outdoor tread"): return
@@ -244,9 +261,23 @@ func route() -> void:
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(958) and host.last_error.is_empty(),"a westward jumping entry lands on the P06 bank without a second transfer or rollback"): return
 	if not verify(await walk(525) and await cross("P05","d005") and await stand(106),"return to the summit after the off-centre entry"): return
-	if not verify(await walk(74) and await stand(564) and await side("F01","d222",-1) and await stand(746),"descend the western back of the summit into the forest mouth"): return
+	if not verify(await walk(429) and await stand(217) and await walk(360) and await stand(311) and await walk(271) and await stand(398),"descend three horizontal grass shoulders from the summit"): return
+	if not verify(await walk(200) and await stand(512),"the upper west descent ends on the interior shelf"): return
+	touch.move(-1)
+	await ticks(50)
+	touch.move(0)
+	if not verify(host.active.room.room_id=="P05" and host.active.player.is_on_wall() and await stand(512),"the visible cliff physically closes the high approach to the west edge"): return
+	if not verify(await walk(276) and await stand(626) and await side("F01","d222",-1) and await stand(746),"turn inland and drop to the sole traversable forest mouth"): return
 	if not verify(await side("P05","d222",1) and await stand(626),"return on the low forest path after the western descent"): return
-	if not verify(await walk(514) and await jump(578,594) and await jump(675,516) and await jump(771,420) and await side("P04","d004",1),"climb back above the low road and walk east to P04"): return
+	if not verify(await walk(323) and await jump(212,512),"turn back over the rock lip from the forest floor"): return
+	var beam: WorldRotatingBeam=host.active.room.element_runtime.nodes.return_beam
+	if not verify(beam.pose==0 and await walk(134),"take the firing stance beside the stowed return beam"): return
+	touch.fire(host.active.player.position.direction_to(beam.position))
+	await ticks(66)
+	if not verify(beam.pose==1 and not beam.blocked,"a touch-aimed shot opens the native return beam"): return
+	if not verify(await jump(194,408) and await jump(273,398),"land on the extended beam and cross to the spur"): return
+	if not verify(await jump(362,311) and await jump(438,217) and await jump(485,106),"climb the shaded side of the hill back to the summit"): return
+	if not verify(await walk(601) and await stand(214) and await walk(659) and await stand(320) and await jump(771,420) and await side("P04","d004",1),"return by the eastern route to P04"): return
 	verify(host.active.controller.actor_resources.health.current==hp and host.active.services.ledger().gold==gold+6,"all three doors and the optional visit preserve health and a single payout")
 
 	if not verify(await reload_cache(gold+6),"reopen the disk slot at P04 and visit the empty open chest with the original six coins"): return

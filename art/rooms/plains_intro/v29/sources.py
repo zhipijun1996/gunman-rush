@@ -45,6 +45,7 @@ if sys.argv[1] == "P05":
         "rooms/world/world_game_host.gd", "rooms/world/world_passage.gd",
         "game/enemies/behaviors/enemy_patrol_ai.gd", "game/enemies/presentation/enemy_presentation.gd",
         "game/enemies/scenes/patrol_drone.tscn", "resources/enemies/patrol_drone.tres",
+        "config/world_elements/definitions/platform.rotating_beam.json", "game/world/elements/rotating_beam.gd",
         "config/world_elements/definitions/enemy.patrol.json", "assets/plains_v4/spatial/actors.png",
         "config/world_elements/definitions/hazard.spikes.json", "config/surface_styles.json",
         "game/presentation/world/plains_v07/world_spike_art.gd",

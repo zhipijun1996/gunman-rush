@@ -42,16 +42,18 @@ const REVISIONS := {
 	"P05":{
 		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
 		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
-		"prior_local":["1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea"],
-		"to":"b7289d79d535655ef11bc5d727b5b891e8ed3afb03da9d2ee81a1b1d31e0330b",
+		"prior_local":["1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea",
+			"b7289d79d535655ef11bc5d727b5b891e8ed3afb03da9d2ee81a1b1d31e0330b"],
+		"to":"5c27cff052d204d24ed09b53eefbc5cceb7dc6913cd781be319712c790555d5b",
 		"arrival":"d004",
 		"untagged_visits":true,
-		"enemies":{}
+		"enemies":{"ditch_patrol":"enemy.patrol"}
 	},
 	"P06":{
 		"from":[],
-		"prior_local":["b1732874a2cbfd394c0a553331f767dd503bca348bf84b51f33cd7675f31e496"],
-		"to":"902720ccd23e336b7dba2159b470ab4e57aeb08cc6cad88776bb8310d0786a2b",
+		"prior_local":["b1732874a2cbfd394c0a553331f767dd503bca348bf84b51f33cd7675f31e496",
+			"902720ccd23e336b7dba2159b470ab4e57aeb08cc6cad88776bb8310d0786a2b"],
+		"to":"57dd7293785be4428eb7f92526975fee58bcd4473e212f6364284a20c9f37e03",
 		"arrival":"d005",
 		"untagged_visits":false,
 		"enemies":{}

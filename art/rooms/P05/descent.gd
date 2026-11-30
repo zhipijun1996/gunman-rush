@@ -12,14 +12,16 @@ func play_room() -> void:
 	var health := host.active.controller.actor_resources.health.current
 	mark("descent_start")
 	await wait_ticks(48)
-	if not await walk_to(355) or not await land(229): return
+	if not await walk_to(426) or not await land(217): return
 	await wait_ticks(46)
 	still("west_slope")
-	if not await walk_to(213) or not await land(406): return
+	if not await walk_to(362) or not await land(311): return
 	await wait_ticks(14)
-	if not await walk_to(74) or not await land(564): return
+	if not await walk_to(270) or not await land(398): return
+	if not await walk_to(197) or not await land(512): return
 	still("west_apron")
 	await wait_ticks(20)
+	if not await walk_to(280) or not await land(626): return
 	if not await cross_horizontally("F01","d222",-1) or not await land(746): return
 	if not check(health == host.active.controller.actor_resources.health.current, "walk the western slope to the forest without damage"): return
 	await wait_ticks(30)

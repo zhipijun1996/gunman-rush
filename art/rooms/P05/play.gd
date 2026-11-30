@@ -103,19 +103,24 @@ func find_forest() -> bool:
 	return true
 
 func follow_town_road() -> bool:
-	if not await walk_to(503) or not await land(626): return false
-	if not await vault(585,594) or not await vault(673,516): return false
-	if not await vault(766,420) or not await walk_to(737): return false
-	if not await vault(647,320): return false
+	if not await walk_to(323) or not await vault(212,512): return false
+	if not await walk_to(134): return false
+	var beam: WorldRotatingBeam = host.active.room.element_runtime.nodes.return_beam
+	await wait_ticks(16)
+	touch.fire(host.active.player.position.direction_to(beam.position))
+	await wait_ticks(66)
+	if not check(beam.pose == 1 and not beam.blocked, "deploy the shortcut from the interior shelf"): return false
+	still("return_beam")
+	if not await vault(194,408) or not await vault(273,398): return false
 	still("high_road")
-	if not await vault(604,214): return false
+	if not await vault(362,311) or not await vault(428,217): return false
 	await wait_ticks(52)
 	var canvas := host.active.room.get_global_transform_with_canvas()
 	var frame := root.get_visible_rect().grow(-18)
 	for point in [Vector2(503,124), Vector2(582,124), host.active.player.position]:
 		if not check(frame.has_point(canvas*point), "see both ends of the launch shelf from the preceding grass shoulder"): return false
 	still("pass_choice")
-	if not await vault(540,106): return false
+	if not await vault(486,106) or not await walk_to(538): return false
 	await wait_ticks(47)
 	still("launch_shelf")
 	touch.jump(true)

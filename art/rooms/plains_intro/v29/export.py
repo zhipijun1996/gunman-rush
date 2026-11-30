@@ -48,7 +48,7 @@ if args.room in side_rooms:
         expected = (("approach", "P04"), ("decision", "P05"), ("briar_approach", "P05"),
                     ("box_empty", "P05"), ("briar_hit", "P05"), ("briar_retry", "P05"),
                     ("forest_patrol", "P05"), ("patrol_cleared", "P05"), ("root_route", "F01"),
-                    ("root_attempt", "F01"), ("forest_return", "P05"), ("pass_choice", "P05"),
+                    ("root_attempt", "F01"), ("forest_return", "P05"), ("return_beam", "P05"), ("pass_choice", "P05"),
                     ("launch_shelf", "P05"), ("north_road", "P06"), ("upper_return", "P05"), ("fork_return", "P05"),
                     ("old_road_return", "P04"))
     if args.descent:
