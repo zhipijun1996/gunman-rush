@@ -24,7 +24,7 @@ bash art/rooms/plains_intro/record.sh P04 /tmp/world-v34-plains-r3
 | --- | --- |
 | P04-overview.png | 2070×795 原生全景；齿轮台、短桥、带草浅沟和西侧缺口在整个房间中的相对位置。 |
 | P04-play.mp4 | 宽路遭遇、普通跳失手、重试反冲登西梁、折返取 TG01、踏过草肩进入 P05 接收段。 |
-| P04-niche.mp4 | 从西路回到浅沟，贴近草丛时停住、进入后看清小径，下至 P17 领取 G02，再沿原路回到室外。 |
+| P04-niche.mp4 | 从西路回到浅沟，贴近草丛时停住、进入后看清小径，下至正式 P17 的桥腹门台，再沿原路回到室外。G02 与陶罐的完整探索见 [P17 实录](https://clock-world-v29-review.zhipijun1996.chatgpt.site/#P17)。 |
 | P04-launch_rail.png、P04-relay.png、P04-guardrail.png | 起步时预读高处齿轮、中段站稳、抵达实物的原跟随机位。 |
 | P04-grass_closed.png、P04-grass_open.png、P04-return_path.png | 正常镜头下的草外、入草和返程落脚。 |
 | P04-sources.json | 录制前后逐文件核对的锁定内容、房间、绘制和遮蔽输入。 |

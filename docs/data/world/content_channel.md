@@ -85,7 +85,7 @@ production/config/imported_world/
 | `load_bindings(path)`、`room_document(room_id)` | 验证游戏侧绑定，未施工房拒绝装载 |
 | `bound_definition(section, id)` | 验证内容身份映射到已登记实机定义 |
 
-`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v34 写入 `user://playable_world_v34.json`，浏览器前缀为 `gunman_rush.rebuild.world.v34.`。本版无进度时可读取兼容的 v29 存档；旧版本的槽位保留。[继续游戏与版本恢复](../../bible/home_and_save.md)
+`bundle_sha256`应进入实际宿主的内容身份，避免同一存档被不同内容版本静默解释。Catalog不提交金币、任务进度或角色状态；这些变化继续由现有事务与保存系统处理。v37 使用 `user://playable_world_v37.json` 和浏览器前缀 `gunman_rush.rebuild.world.v37.`。此档位缺少 v37 槽时，按 v34、v29 的顺序核对既有进度。主动新建的档位优先于历史槽。[继续游戏与版本恢复](../../bible/home_and_save.md)
 
 ## 实机绑定
 
