@@ -115,7 +115,8 @@ func content_and_resources() -> void:
 		["C06","wr_C08_primary",&"attack_alloy","ATK02",["W","encounter_C06_clear"]],
 		["A06","wr_A06_primary",&"skill_core","skill_core_sky",["W","H","D"]],
 		["R12","quest22_meal_marks",&"quest_item","qi_harbor_rubbing",["W"]],
-		["S11","wr37_wayfarer_clock",&"exploration_tool","TOOL_WAYFARER_CLOCK",["quest37_wayfarer_complete"]]]
+		["S11","wr_I11_primary",&"attack_alloy","ATK07",["quest37_wayfarer_complete"]],
+		["S11","wr37_wayfarer_clock",&"exploration_tool","TOOL_WAYFARER_CLOCK",["quest37_wayfarer_free_tick"]]]
 	for test: Array in cases:
 		var doc:=preload("system_room_fixture.gd").flat(test[0])
 		doc.sites[test[1]]={"at":doc.root.properties.start_point}

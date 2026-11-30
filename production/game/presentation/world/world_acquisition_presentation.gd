@@ -19,7 +19,7 @@ const COUNTER_ICONS := {&"equipment_capacity_collectible":"capacity_upgrades",&"
 const INVENTORY_KINDS := {"health_shard":&"health_fragment","resonance_shard":&"resonance_fragment","capacity_upgrades":&"equipment_capacity_collectible","attack_alloy":&"attack_alloy","skill_core":&"skill_core","notes":&"resource","castle_key":&"key","TOOL_WAYFARER_CLOCK":&"exploration_tool","GEAR_EPILOGUE":&"gear_epilogue"}
 const NAMES := {
 	&"health_fragment":"生命碎片", &"resonance_fragment":"共鸣碎片", &"equipment_capacity_collectible":"装备容量扣",
-	&"attack_alloy":"恒时合金", &"skill_core":"共鸣技能芯", &"key":"古堡钥匙", &"exploration_tool":"旅人怀钟",
+	&"attack_alloy":"恒时合金", &"skill_core":"共鸣技能芯", &"key":"古堡钥匙", &"exploration_tool":"旅人怀表",
 	&"gear_epilogue":"齿轮回礼 · 终章", &"attack_upgrade":"共享攻击强化", &"skill_upgrade":"共享武器技能强化"
 }
 const GOODS := {
