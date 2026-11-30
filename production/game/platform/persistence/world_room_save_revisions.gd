@@ -43,7 +43,7 @@ const REVISIONS := {
 		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
 		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
 		"prior_local":["1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea"],
-		"to":"db581611323bf353e72440aa3add1aef036e6d1a72872bb4aff90c5447d05afb",
+		"to":"72ffeff1b5e55a8573d53a67fc29d9a19ad18f86f286977348b52fcb6ba29407",
 		"arrival":"d004",
 		"untagged_visits":true,
 		"enemies":{}
