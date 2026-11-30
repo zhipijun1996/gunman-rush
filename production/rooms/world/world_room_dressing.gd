@@ -66,6 +66,13 @@ func populate(doc: Dictionary) -> void:
 		spr.flip_h=piece.get("flip",false)
 		spr.z_index=int(piece.get("z_index",-3))
 		add_child(spr)
+		# Static art and rotating art share the same bottom-center authoring anchor.
+		var period := float(piece.get("spin_seconds", 0.0))
+		if is_finite(period) and period > 0.0:
+			spr.position.y -= height * 0.5
+			spr.offset.y = 0.0
+			var turn := spr.create_tween().set_loops()
+			turn.tween_property(spr, "rotation", TAU, period).from(0.0)
 	# Authored sites place the objects; the imported catalog owns their rules.
 	for row: Dictionary in host.content_context.get("rewards",[]):
 		if doc.get("sites",{}).has(row.id) and row.get("reward_kind") in ["health_fragment","lost_gear"]:
