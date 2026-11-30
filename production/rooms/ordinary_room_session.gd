@@ -506,7 +506,7 @@ func _interact() -> void:
 				host.open_chest(state.revision)
 				return
 			var candidate := state.action_candidate(host.action_id, room.room_id, section)
-			if not candidate.is_empty() and state.commit(candidate,state.revision): host.celebrate()
+			if not candidate.is_empty() and state.commit_grants(candidate,state.revision,WorldGrantResult.action_items(host.action)) and not acquisition.active: host.celebrate()
 			return
 	for mechanism: Node in room.element_runtime.nodes.values():
 		if mechanism is WorldMovingPlatform and mechanism.interact(): return
@@ -544,18 +544,18 @@ func _activate(id: String) -> void:
 	var changes := room.element_runtime.proposal(id)
 	if changes.is_empty(): return
 	var candidate := state.candidate()
-	var world_result := false
+	var result_action: Dictionary = {}
 	for target_id: String in changes:
 		var receiver: Node = room.element_runtime.nodes[target_id]
 		if receiver is WorldPermanentResult:
 			candidate = receiver.world_candidate()
 			if candidate.is_empty(): return
-			world_result = true
+			result_action=receiver.host.action
 	for target: String in changes:
 		if room.element_runtime.nodes[target].state_scope == "permanent":
 			candidate.mechanisms[target] = changes[target]
 			if not WorldBlastPassage.stage(self,candidate,target,changes[target]): return
-	if (not world_result and candidate.mechanisms == state.value.mechanisms) or state.commit(candidate, state.revision):
+	if (result_action.is_empty() and candidate.mechanisms == state.value.mechanisms) or state.commit_grants(candidate,state.revision,WorldGrantResult.action_items(result_action)):
 		room.element_runtime.accept(id, changes)
 
 func _defeated(actor: EnemyActor, id: String) -> void:
@@ -626,7 +626,7 @@ func _observe_passages() -> void:
 			next.receipts[site.id] = {"source":site.id,"source_hash":MetaSaveService.canonical_json(site.event).sha256_text(),"revision":state.revision+1}
 		else:
 			next = state.action_candidate(site.id,room.room_id,room.section_at(at))
-		if not next.is_empty(): state.commit(next,state.revision)
+		if not next.is_empty(): state.commit_grants(next,state.revision,WorldGrantResult.action_items(state.content.action(site.id)))
 
 func _physics_process(delta: float) -> void:
 	if not blast_passages.is_empty(): WorldBlastPassage.observe(self)

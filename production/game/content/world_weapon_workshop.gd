@@ -61,10 +61,18 @@ static func install(sites: WorldContentSites, npc: String, id: String, revision:
 		var next:=s.state.candidate()
 		next.inventory[quote.item]-=quote.cost
 		next.services.gold-=quote.fee
+		var award: Dictionary
 		match quote.kind:
-			"attack": next.inventory["attack_rank"]=quote.level
-			"skill": next.flags.append("skill_tier_"+str(quote.level))
-			"branch": next.flags.append(quote.flag)
+			"attack":
+				next.inventory["attack_rank"]=quote.level
+				award=WorldGrantResult.description("inventory","attack_rank",&"attack_upgrade","attack_rank","共享攻击 Lv%d"%quote.level)
+			"skill":
+				var flag:="skill_tier_"+str(quote.level)
+				next.flags.append(flag)
+				award=WorldGrantResult.description("flags",flag,&"skill_upgrade",flag,"共用武器技能 Lv%d"%quote.level)
+			"branch":
+				next.flags.append(quote.flag)
+				award=WorldGrantResult.description("flags",quote.flag,&"weapon_branch",quote.branch,quote.label)
 		sites.record(next,quote)
-		return s.state.commit(next,revision)
+		return s.state.commit_grants(next,revision,[award])
 	return false

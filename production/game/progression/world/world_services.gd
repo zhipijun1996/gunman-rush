@@ -131,6 +131,7 @@ func transact(kind: String, id: String, receipt: String, expected_revision: int)
 		_: return false
 	if stage_resources.is_valid(): stage_resources.call(candidate, kind, id)
 	candidate.receipts[key] = {"source":key,"source_hash":fingerprint,"revision":state.revision + 1}
+	if kind in ["claim","upgrade"]: return state.commit_grants(candidate,expected_revision)
 	return state.commit(candidate, expected_revision)
 
 func earned_candidate(candidate: Dictionary,id: String,amount: int) -> Dictionary:

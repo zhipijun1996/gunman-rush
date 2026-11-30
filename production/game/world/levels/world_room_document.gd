@@ -87,6 +87,10 @@ static func view(source: Dictionary) -> Dictionary:
 	var passage_error := WorldRoomValidation.passage_error(source.get("exits", {}))
 	if not passage_error.is_empty(): return {"error":passage_error}
 	if source.has("actions") and not source.actions is Array: return {"error":"invalid_room_actions"}
+	for action: Variant in source.get("actions",[]):
+		if not action is Dictionary: return {"error":"invalid_room_actions"}
+		var grant_error:=WorldGrantResult.action_error(action)
+		if not grant_error.is_empty(): return {"error":grant_error}
 	if source.has("content_bindings") and not source.content_bindings is Dictionary: return {"error":"invalid_content_bindings"}
 	var document := source.duplicate(true)
 	var rows: Array = [document.root]

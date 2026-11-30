@@ -2,6 +2,7 @@ class_name FixedWorldState
 extends RefCounted
 ## One committed world revision. Scene instances never own permanent receipts.
 signal committed(revision: int)
+signal grants_committed(revision: int, awards: Array[Dictionary])
 var storage: WorldSaveService
 var content: FixedWorldProvider
 var revision := 0
@@ -134,6 +135,15 @@ func valid_entry(room_id: String, door_id: String) -> bool:
 	for door: Dictionary in room.get("doors",[]):
 		if door.id == door_id: return true
 	return false
+
+## Shared completion point for collections, purchases and grants authored as world actions.
+## Payment, receipts and rights commit together. No presentation data enters the save.
+func commit_grants(candidate: Dictionary, expected_revision: int, descriptions: Array=[]) -> bool:
+	var before:=value
+	if not commit(candidate,expected_revision): return false
+	var added:=WorldGrantResult.resolve(before,candidate,descriptions)
+	if not added.is_empty(): grants_committed.emit(expected_revision+1,added)
+	return true
 
 func commit(candidate: Dictionary, expected_revision: int) -> bool:
 	if expected_revision != revision or not valid(candidate):

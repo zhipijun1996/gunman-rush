@@ -138,7 +138,7 @@ func open_chest(revision: int) -> bool:
 	var mouth: Vector2=position+chest_sprite.coin_mouth()
 	var units:=WorldCoinDrops.create_units(stream,amount,mouth,session.player.position,session.room.room_id)
 	next=session.services.drop_candidate(next,issue_id,units)
-	if next.is_empty() or not state.commit(next,revision): return false
+	if next.is_empty() or not state.commit_grants(next,revision,WorldGrantResult.action_items(action)): return false
 	chest_sprite.play_open()
 	GameAudio.cue(self,&"chest_reveal")
 	return true

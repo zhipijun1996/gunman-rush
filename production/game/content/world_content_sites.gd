@@ -4,7 +4,6 @@ extends Node2D
 ## Receipts, story flags, quest items, currency and equipment share one revision.
 signal station_departure(origin: String, destination: String, revision: int)
 const REACH := 44.0
-const INVENTORY := {"health_fragment":"health_shard","resonance_fragment":"resonance_shard","equipment_capacity_collectible":"capacity_upgrades","attack_alloy":"attack_alloy","skill_core":"skill_core"}
 var session: OrdinaryRoomSession
 var rows := {}
 var positions := {}
@@ -211,15 +210,15 @@ func grant(next: Dictionary, row: Dictionary) -> bool:
 		var item:=str(row.catalog_id)
 		if EquipmentCatalog.item(item).is_empty() or next.services.owned.has(item): return false
 		next.services.owned[item]=int(row.equipment_level)
-	elif INVENTORY.has(kind):
-		var key: String=INVENTORY[kind]
+	elif WorldGrantResult.COUNTERS.has(kind):
+		var key: String=WorldGrantResult.COUNTERS[kind]
 		next.inventory[key]=int(next.inventory.get(key,0))+quantity
 	elif kind=="lost_gear":
 		var gear:=str(row.formal_item_id)
 		if gear in next.gear_ids.carried or gear in next.gear_ids.delivered: return false
 		next.gear_ids.carried.append(gear)
 		next.inventory["time_gear"]=int(next.inventory.get("time_gear",0))+1
-	elif kind=="branch_material":
+	elif kind in ["branch_material","exploration_tool"]:
 		next.inventory[row.formal_item_id]=int(next.inventory.get(row.formal_item_id,0))+quantity
 	elif kind=="active_skill":
 		if row.id!="wr_P18_intro_skill" or row.existing_world_event!="intro_active_skill": return false
@@ -232,14 +231,18 @@ func claim(id: String, revision: int) -> bool:
 	var row: Dictionary=rows[id].data
 	if not eligible(row): return false
 	var next:=session.state.candidate()
+	var awards: Array[Dictionary]=[]
 	match str(rows[id].kind):
 		"events":
 			if row.get("reward_key")!=null:
 				var source:=session.content_catalog.lookup("rewards",row.reward_key)
 				if not source.ok or source.row.room!=row.room or source.row.existing_world_event!=id or not grant(next,source.row): return false
+				awards.append(WorldGrantResult.catalog_item(source.row))
 			for q: Dictionary in quests.values():
 				for item: Dictionary in q.task_items:
-					if item.acquired_event==id: next.inventory[item.id]=int(item.quantity)
+					if item.acquired_event==id:
+						next.inventory[item.id]=int(item.quantity)
+						awards.append(WorldGrantResult.description("inventory",item.id,&"quest_item",item.id,item.name))
 					if item.delivered_event==id and item.consume_on_delivery:
 						if int(next.inventory.get(item.id,0))<int(item.quantity): return false
 						next.inventory.erase(item.id)
@@ -251,8 +254,9 @@ func claim(id: String, revision: int) -> bool:
 			record(next,row)
 		"rewards":
 			if not grant(next,row): return false
+			awards.append(WorldGrantResult.catalog_item(row))
 		_: return false
-	if not session.state.commit(next,revision): return false
+	if not session.state.commit_grants(next,revision,awards): return false
 	if session.acquisition.accepted_revision != session.state.revision:
 		GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
 	return true
@@ -322,7 +326,7 @@ func exchange(npc_id: String, offer_id: String, revision: int) -> bool:
 		if next.gear_ids.delivered.size()<int(offer.requires_delivered.lost_gear) or not offer.cost.is_empty(): return false
 		var reward:=session.content_catalog.lookup("rewards",offer.reward_key)
 		if not reward.ok or reward.row.room!=session.room.room_id or reward.row.delivery_mode!="exchange" or not grant(next,reward.row): return false
-		return session.state.commit(next,revision)
+		return session.state.commit_grants(next,revision,[WorldGrantResult.catalog_item(reward.row)])
 	return false
 
 func offers(npc_id: String) -> Array:
@@ -340,4 +344,4 @@ func buy(npc_id: String, offer_id: String, revision: int) -> bool:
 	var next:=session.state.candidate()
 	if next.services.gold<quote.price or not grant(next,reward.row): return false
 	next.services.gold-=int(quote.price)
-	return session.state.commit(next,revision)
+	return session.state.commit_grants(next,revision,[WorldGrantResult.catalog_item(reward.row)])

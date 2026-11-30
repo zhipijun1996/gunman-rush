@@ -152,7 +152,7 @@ func claim(id: String, revision: int) -> bool:
 		next.inventory["health_shard"]=int(next.inventory.get("health_shard",0))+int(row.quantity)
 		message="取得生命碎片　共 %d 枚" % int(next.inventory.health_shard)
 	next.receipts[id]={"source":id,"source_hash":MetaSaveService.canonical_json(row).sha256_text(),"revision":revision+1}
-	if not host.state.commit(next,revision): return false
+	if not host.state.commit_grants(next,revision,[WorldGrantResult.catalog_item(row)]): return false
 	if host.acquisition.accepted_revision == host.state.revision:
 		label.text=""
 		return true
