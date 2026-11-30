@@ -23,8 +23,4 @@ static func document(id: String) -> Dictionary:
 	if id=="R02":
 		doc.entities.patrol_2 = entity("patrol_2","enemy.ground_fan_sentry",{"point":[1224,464]})
 		doc.content_bindings = {"enemy_instances":{"patrol_2":{"species_id":"species.80276ebcb29b","drop_profile_id":"drop.80276ebcb29b.t1"}}}
-	if id=="P07":
-		doc.sites.enc_P07 = {"at":[1400,585],"waves":[["runner"],["lookout","guard"]],"victory_only":["runner","lookout","guard"]}
-		for member: String in ["runner","lookout","guard"]:
-			doc.entities[member] = entity(member,"enemy.ground_fan_sentry",{"point":[950,585]})
 	return doc

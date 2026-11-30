@@ -42,7 +42,12 @@ func run() -> void:
 	var storage := Storage.new()
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
-	var document := preload("service_chamber.gd").document("P07")
+	# Exercise the encounter on a private copy of the mapped P07 landing.
+	var document := WorldRoomDocument.read(catalog.room_document("P07").path)
+	var entry := FixedWorldProvider.point(document.exits.d006.spawn)
+	document.sites.enc_P07 = {"at":[entry.x+250,entry.y],"waves":[["runner"],["lookout","guard"]],"victory_only":["runner","lookout","guard"]}
+	for member: String in ["runner","lookout","guard"]:
+		document.entities[member] = preload("service_chamber.gd").entity(member,"enemy.ground_fan_sentry",{"point":[entry.x+170,entry.y]})
 	var error := session.open(document,storage,null,catalog)
 	check(error.is_empty(),error)
 	if errors:
