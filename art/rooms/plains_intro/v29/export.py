@@ -7,7 +7,7 @@ from pathlib import Path
 
 side_rooms = {"P05", "P16", "P17", "P19", "P20"}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("room", choices=["P01", "P02", "P03", "P04", "SHOP", *sorted(side_rooms)])
+parser.add_argument("room", choices=["P01", "P02", "P03", "P04", "P06", "SHOP", *sorted(side_rooms)])
 parser.add_argument("movie", type=Path)
 parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
@@ -17,7 +17,10 @@ parser.add_argument("--briar", action="store_true", help="show damage, local ret
 parser.add_argument("--fragment", action="store_true", help="take the P16 life fragment and walk away")
 parser.add_argument("--high-road", action="store_true", help="continue from the forest return up to P06 and back")
 parser.add_argument("--descent", action="store_true", help="take the P05 western slope back into the forest")
+parser.add_argument("--mill", choices=["road", "cargo", "tower", "roots"], help="select a P06 mill route")
 args = parser.parse_args()
+if bool(args.mill) != (args.room == "P06"):
+    parser.error("P06 requires a mill route")
 if args.descent and (args.room != "P05" or args.high_road):
     parser.error("The western descent is a separate P05 take")
 if args.high_road and args.room != "P05":
@@ -34,6 +37,8 @@ text = args.log.read_text()
 success = "P04_REVIEW failures=0" if args.room == "P04" else f"V29_PLAY {args.room} failures=0"
 if args.room in side_rooms:
     success = f"SIDE_PLAY {args.room} failures=0"
+if args.mill:
+    success = f"P06 REVIEW {args.mill} failures=0"
 if args.room == "SHOP":
     success = "SHOP_PLAY N02 failures=0"
 if success not in text or "Done recording movie" not in text:
@@ -58,7 +63,19 @@ if args.room in side_rooms:
     for mark, room in expected:
         if events.get(mark, (None, None))[1] != room:
             parser.error(f"Expected the {mark} marker to occur in {room}")
+mill_marks = {
+    "road": ("P05", "boardwalk", "P07"),
+    "cargo": ("P06", "freight_coins", "P06"),
+    "tower": ("P06", "crown", "P06"),
+    "roots": ("P06", "root_hang", "F16"),
+}
+if args.mill:
+    origin, cover_mark, destination = mill_marks[args.mill]
+    for name, room in (("start", origin), (cover_mark, "P06"), ("end", destination)):
+        if events.get(name, (None, None))[1] != room:
+            parser.error(f"Expected {name} in {room}")
 start_name, cover_name, end_name = {
+    "P06": ("start", "boardwalk", "end"),
     "SHOP": ("shop_arrival", "item_raised", "shop_end"),
     "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
@@ -70,6 +87,10 @@ if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
 movie_name = f"{args.room}-low" if args.low else f"{args.room}-play"
 cover_name_out = f"{args.room}-low-cover" if args.low else f"{args.room}-cover"
+if args.mill:
+    cover_name = cover_mark
+    movie_name = f"P06-{args.mill}"
+    cover_name_out = f"{movie_name}-cover"
 if args.room == "P05":
     start_name, cover_name, end_name = "approach", "decision", "forest_return"
     cover_name_out = "P05-play-cover"
@@ -102,6 +123,8 @@ num, denom = map(int, stream["r_frame_rate"].split("/"))
 fps = num / denom
 # P04 has a six-frame settled hold before the next real doorway or shell shutdown.
 last_hold = .20 if args.room == "P04" or args.room in side_rooms else .60
+if args.mill:
+    last_hold = 0  # Each P06 take already has a deliberate real-time hold.
 end = min(int(stream["nb_frames"]), end + round(fps * last_hold))
 if not 0 <= start < cover < end:
     parser.error(f"Unexpected frame order: {start}, {cover}, {end}")
@@ -109,7 +132,7 @@ if not 0 <= start < cover < end:
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
 # Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room in side_rooms or args.room == "SHOP":
+if args.room in side_rooms or args.room == "SHOP" or args.mill:
     # Longer returns share the same 3 MB review-page budget as short one-room takes.
     length = (end - start) / fps
     kbps = min(1650, int(2_850_000 * 8 / length / 1000) - 120)

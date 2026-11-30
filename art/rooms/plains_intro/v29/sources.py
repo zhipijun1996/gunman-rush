@@ -61,14 +61,27 @@ if sys.argv[1] == "P04":
         files.add(document_path(neighbour))
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})
-side_neighbours = {"P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
+if sys.argv[1] == "P06":
+    files.update(map(Path, (
+        "game/presentation/ui/world/world_camera.gd", "game/presentation/ui/world/world_camera_zones.gd",
+        "rooms/world/world_game_host.gd", "rooms/world/world_passage.gd",
+        "game/player/actions/traversal_ability.gd", "rooms/world/world_room_dressing.gd",
+        "game/world/components/world_counterweight.gd",
+        "game/world/components/world_moving_platform.gd", "game/world/elements/carrier_presets.gd",
+        "config/world_elements/definitions/assembly.counterweight_pair.json",
+        "config/world_elements/definitions/internal.counterweight.json",
+    )))
+    rig = Path("game/presentation/world/stepped_drum_rig.gd")
+    files.add(rig)
+    files.update(map(Path, re.findall(r'preload\("res://([^"]+)"\)', (production / rig).read_text())))
+side_neighbours = {"P06": ("P05", "P07", "P10", "F16"), "P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
 if sys.argv[1] in side_neighbours:
     for neighbour in side_neighbours[sys.argv[1]]:
         path = document_path(neighbour)
         files.add(path)
         linked_room = json.loads((production / path).read_text())
         files.update(resources(linked_room))
-        if sys.argv[1] == "P05":
+        if sys.argv[1] in ("P05", "P06"):
             # The forest forecourt and the road have different regional atlases.
             shown_rooms.append(linked_room)
 material_ids = set()
@@ -136,6 +149,12 @@ def fingerprints(paths):
     return {str(path): hashlib.sha256((production / path).read_bytes()).hexdigest() for path in paths}
 
 
+recordings = {
+    "P05": ("art/rooms/P05/play.gd", "art/rooms/P05/descent.gd", "art/rooms/plains_intro/v29/side_play.gd",
+            "art/rooms/plains_intro/v29/play.gd", "production/tests/plains_touch_driver.gd"),
+    "P06": ("art/rooms/P06/play.gd", "production/tests/plains_p06.gd", "production/tests/plains_route_driver.gd",
+            "production/tests/plains_touch_driver.gd"),
+}
 print(json.dumps({
     "room": sys.argv[1],
     "world_bundle": lock["bundle_sha256"],
@@ -146,7 +165,6 @@ print(json.dumps({
     "terrain_renderer_sha256": fingerprints(render_files),
     **({"recording_sha256": {
         path: hashlib.sha256((production.parent / path).read_bytes()).hexdigest()
-        for path in ("art/rooms/P05/play.gd", "art/rooms/P05/descent.gd", "art/rooms/plains_intro/v29/side_play.gd",
-                     "art/rooms/plains_intro/v29/play.gd", "production/tests/plains_touch_driver.gd")
-    }} if sys.argv[1] == "P05" else {}),
+        for path in recordings[sys.argv[1]]
+    }} if sys.argv[1] in recordings else {}),
 }, ensure_ascii=False, indent=2))

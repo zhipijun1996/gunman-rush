@@ -2,8 +2,8 @@
 # Capture a production room at native size and its real-time touch route.
 set -euo pipefail
 case "${1-}" in
-  P01|P02|P03|P04|P05|P16|P17|P19|P20) room=$1 ;;
-  *) echo 'Usage: record.sh P01|P02|P03|P04|P05|P16|P17|P19|P20 OUTPUT_DIRECTORY' >&2; exit 2 ;;
+  P01|P02|P03|P04|P05|P06|P16|P17|P19|P20) room=$1 ;;
+  *) echo 'Usage: record.sh P01|P02|P03|P04|P05|P06|P16|P17|P19|P20 OUTPUT_DIRECTORY' >&2; exit 2 ;;
 esac
 out=$(realpath -m "${2:?Specify an output directory}")
 here=$(cd "$(dirname "$0")" && pwd)
@@ -28,10 +28,18 @@ capture() {
 capture overview --fixed-fps 60 --script "$here/overview.gd" -- "$room" "$scratch/$room-overview.png"
 play="$here/play.gd"
 case "$room" in
-  P04|P05|P16|P17|P19|P20) play="$here/../../$room/play.gd" ;;
+  P04|P05|P06|P16|P17|P19|P20) play="$here/../../$room/play.gd" ;;
 esac
-capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.avi" --script "$play" -- "$room"
-python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
+if [[ "$room" == "P06" ]]; then
+  for route in road cargo tower roots; do
+    capture "$route" --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/$route.avi" --script "$play" -- P06 "$route"
+    python3 "$here/export.py" --mill "$route" P06 "$scratch/$route.avi" "$scratch/$route.log" "$scratch"
+    rm -- "$scratch/$route.avi"
+  done
+else
+  capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.avi" --script "$play" -- "$room"
+  python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
+fi
 if [[ "$room" == "P04" ]]; then
   python3 "$here/export.py" --niche P04 "$scratch/world.avi" "$scratch/play.log" "$scratch"
 elif [[ "$room" == "P05" ]]; then
