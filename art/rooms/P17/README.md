@@ -21,4 +21,4 @@ bash tools/godot.sh --headless --editor --path production --import
 bash tools/godot.sh --headless --path production --fixed-fps 60 -s res://tests/plains_p17.gd
 ```
 
-原速触控录制从新档拾枪后在 P04 西端接续，先入草再下到本房，故意跃过木箱上方，领取 G02 后向西折回开箱拾币，最后跃回 P04。取景位 decision、traveller、old_jar 和 returned 分别记录选择线路、到达石台、泥床取物和返回草径。[录制动作](play.gd) · [独立检验](../../../production/tests/plains_p17.gd)
+原速触控录制从新档拾枪后在 P04 西端接续，先入草再下到本房，故意跃过木箱上方，领取 G02 后向西折回开箱拾币，最后跃回 P04。录制包含东侧举起装备的近景、泥床开箱与返回草径的实机画面。[录制动作](play.gd) · [独立检验](../../../production/tests/plains_p17.gd)
