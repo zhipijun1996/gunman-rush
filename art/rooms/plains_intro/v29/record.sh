@@ -2,8 +2,8 @@
 # Capture a production v29 room at native size and its real-time touch route.
 set -euo pipefail
 case "${1-}" in
-  P01|P02|P03|P04) room=$1 ;;
-  *) echo 'Usage: record.sh P01|P02|P03|P04 OUTPUT_DIRECTORY' >&2; exit 2 ;;
+  P01|P02|P03|P04|P16|P17|P19|P20) room=$1 ;;
+  *) echo 'Usage: record.sh P01|P02|P03|P04|P16|P17|P19|P20 OUTPUT_DIRECTORY' >&2; exit 2 ;;
 esac
 out=$(realpath -m "${2:?Specify an output directory}")
 here=$(cd "$(dirname "$0")" && pwd)
@@ -27,7 +27,9 @@ capture() {
 }
 capture overview --fixed-fps 60 --script "$here/overview.gd" -- "$room" "$scratch/$room-overview.png"
 play="$here/play.gd"
-if [[ "$room" == "P04" ]]; then play="$here/../../P04/play.gd"; fi
+case "$room" in
+  P04|P16|P17|P19|P20) play="$here/../../$room/play.gd" ;;
+esac
 capture play --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/world.avi" --script "$play" -- "$room"
 python3 "$here/export.py" "$room" "$scratch/world.avi" "$scratch/play.log" "$scratch"
 if [[ "$room" == "P04" ]]; then

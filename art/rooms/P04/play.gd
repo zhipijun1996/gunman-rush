@@ -100,20 +100,12 @@ func show_old_road() -> void:
 	await wait_ticks(12)
 	if not await walk_to(544) or not await land(717): return
 	if not await walk_to(602) or not await cross_to("P17",0,"d010"): return
-	if not await walk_to(108) or not await land(111): return
-	await wait_ticks(12)
-	if not check(not host.active.services.ledger().owned.has("G02"),"gear is still available in the cellar"): return
-	await interact()
-	if not check(host.active.services.ledger().owned.has("G02"),"claim the real equipment in P17"): return
-	if not check(health==host.active.controller.actor_resources.health.current,"both cuts use the same unharmed first visit"): return
+	var entrance := FixedWorldProvider.point(host.active_doc.exits.d010.spawn)
+	if not await land(entrance.y): return
 	await wait_ticks(20)
-	mark("cellar_gear")
-	var menu := host.active.content_sites.menu
-	if menu.visible_panel():
-		touch.tap(menu.dismiss.get_global_rect().get_center())
-		await wait_ticks(6)
-		if not check(not menu.visible_panel(),"touch the reward panel's close button"): return
-	if not await walk_to(285) or not await land(60): return
+	mark("cellar_arrival")
+	if not check(health==host.active.controller.actor_resources.health.current,"reach the far side of the hidden path unharmed"): return
+	if not await walk_to(float(host.active_doc.exits.d010.point[0])) or not await land(entrance.y): return
 	await wait_ticks(12)
 	touch.jump(true)
 	if not await cross_to("P04",0,"d010") or not await land(717): return

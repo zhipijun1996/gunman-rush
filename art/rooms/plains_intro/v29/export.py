@@ -5,8 +5,9 @@ import re
 import subprocess
 from pathlib import Path
 
+side_rooms = {"P16", "P17", "P19", "P20"}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("room", choices=["P01", "P02", "P03", "P04"])
+parser.add_argument("room", choices=["P01", "P02", "P03", "P04", *sorted(side_rooms)])
 parser.add_argument("movie", type=Path)
 parser.add_argument("log", type=Path)
 parser.add_argument("folder", type=Path)
@@ -19,14 +20,24 @@ if args.low and args.room != "P01":
     parser.error("The lower route starts in P01")
 text = args.log.read_text()
 success = "P04_REVIEW failures=0" if args.room == "P04" else f"V29_PLAY {args.room} failures=0"
+if args.room in side_rooms:
+    success = f"SIDE_PLAY {args.room} failures=0"
 if success not in text or "Done recording movie" not in text:
     parser.error("The room route or recording did not finish")
-marks = {name: int(frame) for name, frame in re.findall(r"^V29_FRAME (\w+) (\d+) ", text, re.M)}
+events = {name: (int(frame), room) for name, frame, room in re.findall(
+    r"^V29_FRAME (\w+) (\d+) (\w+) ", text, re.M)}
+marks = {name: frame for name, (frame, _) in events.items()}
+if args.room in side_rooms:
+    parent = {"P16": "P02", "P17": "P04", "P19": "P02", "P20": "P19"}[args.room]
+    for mark, room in (("approach", parent), ("decision", args.room), ("returned", parent)):
+        if events.get(mark, (None, None))[1] != room:
+            parser.error(f"Expected the {mark} marker to occur in {room}")
 start_name, cover_name, end_name = {
     "P01": ("wake", "loft_view", "high_arrival"),
     "P02": ("field", "bell", "well_return"),
     "P03": ("ravine", "hoist", "old_road"),
     "P04": ("arrival", "launch_rail", "west_arrival"),
+    **dict.fromkeys(side_rooms, ("approach", "decision", "returned")),
 }[args.room]
 if args.low:
     start_name, cover_name, end_name = "gun", "ditch_floor", "low_arrival"
@@ -46,7 +57,7 @@ stream = json.loads(raw)["streams"][0]
 num, denom = map(int, stream["r_frame_rate"].split("/"))
 fps = num / denom
 # P04 has a six-frame settled hold before the next real doorway or shell shutdown.
-last_hold = .20 if args.room == "P04" else .60
+last_hold = .20 if args.room == "P04" or args.room in side_rooms else .60
 end = min(int(stream["nb_frames"]), end + round(fps * last_hold))
 if not 0 <= start < cover < end:
     parser.error(f"Unexpected frame order: {start}, {cover}, {end}")
@@ -54,7 +65,14 @@ if not 0 <= start < cover < end:
 base = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(args.movie)]
 # Limit bandwidth for the two longer mobile reviews.
 rate_control = ["-crf", "24"]
-if args.room == "P04" and not args.niche:
+if args.room in side_rooms:
+    # Longer returns share the same 3 MB review-page budget as short one-room takes.
+    length = (end - start) / fps
+    kbps = min(1650, int(2_850_000 * 8 / length / 1000) - 120)
+    if kbps <= 0:
+        parser.error("The room take is too long for the review-page media budget.")
+    rate_control += ["-maxrate", f"{kbps}k", "-bufsize", f"{kbps}k"]
+elif args.room == "P04" and not args.niche:
     rate_control += ["-maxrate", "1170k", "-bufsize", "1250k"]
 elif args.room in {"P01", "P03", "P04"}:
     rate_control += ["-maxrate", "1550k", "-bufsize", "1800k"]
@@ -72,4 +90,9 @@ save_frame(cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])
     save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
+if args.room in side_rooms:
+    # Capture the decision before the next input, from the same original movie frame as the poster.
+    save_frame(cover, args.folder / f"{args.room}-decision.png", [])
+    if (args.folder / f"{movie_name}.mp4").stat().st_size > 3_000_000:
+        parser.error("Side-room MP4 exceeds the 3 MB review-page media budget.")
 print(f"{args.room}: recorded frames {start}..{end}, {(end-start)/fps:.2f}s at {fps:g} frames/s")

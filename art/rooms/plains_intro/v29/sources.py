@@ -6,7 +6,15 @@ import sys
 from pathlib import Path
 
 production = Path(__file__).resolve().parents[4] / "production"
-room_path = Path("rooms/world") / f"{sys.argv[1]}.json"
+bindings_path = Path("config/imported_world/bindings.json")
+room_bindings = json.loads((production / bindings_path).read_text())["rooms"]
+
+
+def document_path(room):
+    return Path(room_bindings[room]["document_path"].removeprefix("res://"))
+
+
+room_path = document_path(sys.argv[1])
 document = json.loads((production / room_path).read_text())
 lock = json.loads((production / "config/imported_world/current.lock.json").read_text())
 
@@ -40,12 +48,18 @@ skins = json.loads((production / skin_path).read_text())["skins"]
 files = {room_path, registry_path, skin_path, *resources(document)}
 if sys.argv[1] == "P01":
     # Both first-visit takes end after physically crossing d001 into P02.
-    files.add(Path("rooms/world/P02.json"))
+    files.add(document_path("P02"))
 if sys.argv[1] == "P04":
-    for neighbour in ("P03", "receivers/P05", "receivers/P17"):
-        files.add(Path(f"rooms/world/{neighbour}.json"))
+    for neighbour in ("P03", "P05", "P17"):
+        files.add(document_path(neighbour))
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})
+side_neighbours = {"P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
+if sys.argv[1] in side_neighbours:
+    for neighbour in side_neighbours[sys.argv[1]]:
+        path = document_path(neighbour)
+        files.add(path)
+        files.update(resources(json.loads((production / path).read_text())))
 if "midground" in document.get("scenery", {}):
     files.add(Path("rooms/world/world_backdrop.gd"))
 for entity in document["entities"].values():
@@ -78,6 +92,8 @@ def fingerprints(paths):
 print(json.dumps({
     "room": sys.argv[1],
     "world_bundle": lock["bundle_sha256"],
+    **({"room_bindings": {r: room_bindings[r] for r in (sys.argv[1], *side_neighbours[sys.argv[1]])}}
+       if sys.argv[1] in side_neighbours else {}),
     "content_version": lock["content_version"],
     "authored_inputs_sha256": fingerprints(files),
     "terrain_renderer_sha256": fingerprints(render_files),
