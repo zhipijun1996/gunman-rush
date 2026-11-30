@@ -114,8 +114,12 @@ func valid(candidate: Dictionary) -> bool:
 		if not id is String or not receipt is Dictionary or receipt.get("source")!=id: return false
 		if not receipt.get("source_hash") is String or receipt.source_hash.length()!=64: return false
 		if not (receipt.get("revision") is float or receipt.get("revision") is int) or receipt.revision<1: return false
-	for id: Variant in candidate.enemies:
-		var enemy: Variant = candidate.enemies[id]
+	return valid_enemy_snapshots(candidate.enemies)
+
+static func valid_enemy_snapshots(enemies: Variant) -> bool:
+	if not enemies is Dictionary: return false
+	for id: Variant in enemies:
+		var enemy: Variant = enemies[id]
 		if not id is String or not enemy is Dictionary: return false
 		if enemy.has("corpse") and not EnemyFeedback01Remains.valid_presentation_snapshot(enemy.corpse): return false
 		if not (enemy.get("health") is float or enemy.get("health") is int) or not is_finite(enemy.health) or enemy.health<0: return false

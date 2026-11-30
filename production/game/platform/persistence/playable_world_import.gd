@@ -3,6 +3,7 @@ extends RefCounted
 ## overwrites its original file, backup, or browser key.
 const RoomRevisions := preload("world_room_save_revisions.gd")
 const SOURCES := {
+	41:{"bundle":"012fd7bfad4e14f14aa82704bda5c66c686f76198b430683d6b5dcf6229e4cef","rooms":["F01","F08","F16","P01","P02","P03","P04","P05","P06","P07","P10","P13","P16","P17","P19","P20"]},
 	38:{"bundle":RoomRevisions.LAYOUT_BUNDLE,"rooms":["F01","F08","P01","P02","P03","P04","P05","P06","P13","P16","P17","P19","P20"]},
 	37:{"bundle":"44a6f4ea7ba4bc123b1f1d26493223aa941565052145be9394106ad60cb952aa","rooms":["F08","P01","P02","P03","P04","P05","P13","P16","P17","P19","P20"]},
 	34:{"bundle":"adc981aa8ddbbce1c47ab012700fac5541277f2d64d640c3940e0b53c1b1f6ea","rooms":["F08","P01","P02","P03","P04","P05","P13","P16","P17","P19"]},
@@ -57,12 +58,10 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 		if (not change.is_empty() and layout_tag!=change.to) or (not equivalent.is_empty() and layout_tag!=equivalent.to):
 			return mismatch
 		var same_layouts: Array = []
-		if release==38 or change.is_empty() or previous in change.from or (release==37 and previous==change.get("same_37")):
-			same_layouts.append(previous)
 		if equivalent.has(release):
-			# The old physical chest changed without moving actors or pickups.
-			if release!=37: same_layouts.clear()
-			same_layouts.append(equivalent[release])
+			same_layouts.append_array(equivalent[release])
+		elif release>=38 or change.is_empty() or previous in change.from or (release==37 and previous==change.get("same_37")):
+			same_layouts.append(previous)
 		if not change.is_empty():
 			if release==29:
 				change.from = [change.v29_receiver]
@@ -70,9 +69,12 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 				change.from = change.get("native_from",[])
 			elif release==38:
 				change.from = change.get("prior_local",[])
+			elif release==41:
+				change.from = []
 		var data: Dictionary = next.payload
 		var source_visit: Variant = visits.get(id,{})
 		if not source_visit is Dictionary: return mismatch
+		if release>=37 and visits.has(id) and not source_visit.has("content_version"): return mismatch
 		var visit: Dictionary = data.get("visited_states",{}).get(id,{})
 		var source_tag: Variant = source_visit.get("content_version")
 		# A salt is not a wildcard for an unpublished model of a rebuilt room.
@@ -81,17 +83,21 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 			active_doc=doc
 			active_version=current
 			if old.content_version in same_layouts:
-				# The bundle changed, but the actual saved layout is identical.
+				# The release has an audited mapping for this complete room state.
 				data.content_version=current
 			elif old.content_version not in change.get("from",[]):
 				return mismatch
-		if visits.has(id) and visit.get("content_version") in same_layouts:
-			visit.content_version=current
+		var live: bool = id==old.room and old.content_version in same_layouts
+		var keep_visit: bool = visits.has(id) and (source_tag in same_layouts or (id=="P03" and source_tag==null and release<=34))
+		var standalone_rest: bool = old.rest.room==id and old.room!=id and not visits.has(id) and not same_layouts.is_empty()
+		if live or keep_visit or standalone_rest:
+			if not RoomRevisions.rebase_coordinates(data,doc,live,keep_visit): return mismatch
+		if keep_visit: visit.content_version=current
 		if change.is_empty():
 			if visits.has(id) and visit.get("content_version",current)!=current: return mismatch
 			continue
 		if id==old.room and data.content_version==current:
-			# The saved actor and field effects still belong to this layout.
+			# The active room snapshot supersedes any older visit.
 			if not visits.has(id) or visit.get("content_version")==current: continue
 			# Its obsolete historical snapshot is superseded by the live room.
 			data.visited_states.erase(id)

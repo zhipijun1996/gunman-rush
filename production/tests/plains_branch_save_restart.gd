@@ -1,5 +1,5 @@
 extends SceneTree
-## Native restarts across the v34 burrow pickup and the current buried passage.
+## Native restarts across the v34 burrow and the v41 mill.
 var failures := 0
 var host := WorldGameHost.new()
 
@@ -21,6 +21,43 @@ func at_site(id: String) -> void:
 func press() -> void:
 	host.active.controller.router.request_action(&"interact")
 	await ticks(4)
+
+## A second profile was written by the issued v41 mill after both chests paid
+## out. The reload stage starts in a new process and must prefer the v42 slot.
+func restart_mill(stage: String) -> void:
+	var folder := "user://mill_profile"
+	DirAccess.make_dir_recursive_absolute(folder)
+	var prior := folder.path_join("playable_world_v41.json")
+	var fixture := "res://tests/fixtures/v41_mill_p06.json"
+	if stage=="import": check(DirAccess.copy_absolute(fixture,prior)==OK,"install the issued mill profile")
+	var slot:=PlayableWorldSave.new()
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	host=WorldGameHost.new()
+	host.storage=slot
+	root.add_child(host)
+	await ticks(8)
+	if host.active!=null:
+		if stage=="import":
+			check(host.active.room.room_id=="P06" and host.active.state.value.entry=="d014" and not FileAccess.file_exists(slot.path),"first process imports the old tower arrival in memory")
+		else:
+			check(host.active.room.room_id=="P07" and host.active.state.value.entry=="d006","fresh process opens the v42 neighbor checkpoint")
+			host.enter_room("P06","d006")
+			await ticks(8)
+		var room:=host.active
+		var face:=0
+		for unit: Dictionary in room.services.ledger().drops.values():
+			if unit.room=="P06": face+=int(unit.amount)
+		check(room.room.room_id=="P06" and room.player.is_on_floor() and room.services.ledger().gold==3 and face==47
+			and room.room.physical_action("coin20_P06").opened() and room.room.physical_action("scatter22_P06").opened(),
+			"both issued chests, 47 uncollected coins and the wallet survive the process boundary")
+		if stage=="import":
+			host.enter_room("P07","d006")
+			await ticks(8)
+			check(host.active.room.room_id=="P07" and host.active.checkpoint(),"persist the current mill visit from the neighboring road")
+		await host.active.audio_service.shutdown()
+	else: check(false,"the genuine mill profile opens: "+host.last_error)
+	host.free()
+	check(FileAccess.get_file_as_bytes(prior)==FileAccess.get_file_as_bytes(fixture),"the previous game's checkpoint remains byte-identical")
 
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
@@ -86,5 +123,6 @@ func run() -> void:
 	if host.active.acquisition.active: await host.active.acquisition.finished
 	await host.active.audio_service.shutdown()
 	host.free()
+	await restart_mill(args[0])
 	print("BRANCH SAVE RESTART ",args[0]," failures=",failures)
 	quit(1 if failures else 0)

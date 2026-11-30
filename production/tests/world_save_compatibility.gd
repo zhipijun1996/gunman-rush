@@ -112,9 +112,12 @@ func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> 
 	check(error.is_empty(), "continue published P04 progress from "+room_id+" "+error)
 	if error.is_empty():
 		var next: Dictionary = session.state.value
+		var original_ravine: Dictionary = original.visited_states.P03
+		var known_ravine: bool = in_road or original_ravine.has("content_version")
+		var ravine_actors := expected_ravine_enemies(original_ravine.enemies) if known_ravine else original_ravine.enemies as Dictionary
 		check(next.room==room_id and next.entry==entry and session.player.position.distance_to(FixedWorldProvider.point(document.exits[entry].spawn))<2, "use the new authored standing pad for the same arrival door")
 		check(next.gear_ids==original.gear_ids and next.receipts==original.receipts and next.inventory==original.inventory and next.services.gold==original.services.gold, "keep the actual TG01 carry state, all receipts, inventory and collected coins")
-		check(next.flags==original.flags and next.cycle==original.cycle and next.hp==original.hp and next.visited_states.P03==original.visited_states.P03, "unrelated progress and the visited ravine survive")
+		check(next.flags==original.flags and next.cycle==original.cycle and next.hp==original.hp and next.visited_states.P03.enemies==ravine_actors and next.visited_states.P03.mechanisms==original.visited_states.P03.mechanisms, "unrelated progress survives and the cached ravine enemies follow their rebuilt terrain")
 		var room_enemies: Dictionary = next.enemies if in_road else next.visited_states.P04.enemies
 		if not in_road: check(next.visited_states.P04.get("content_version")==expected_version, "only the old road revisit was updated to its new layout")
 		for id: String in original.enemies:
@@ -295,6 +298,44 @@ func published_plains_chests(original: Dictionary) -> void:
 		for suffix: String in ["",".backup",".tmp"]:
 			if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
+func expected_road_enemies(old: Dictionary) -> Dictionary:
+	var next := old.duplicate(true)
+	if next.has("road_grub"):
+		var point: Array = WorldRoomDocument.read(catalog.room_document("P04").path).entities.road_grub.properties.point
+		for key: String in ["position","home","attack_origin","attack_goal"]: next.road_grub[key]=point
+		next.road_grub.erase("corpse")
+	return next
+
+func expected_ravine_enemies(old: Dictionary) -> Dictionary:
+	var next := old.duplicate(true)
+	for actor: Dictionary in next.values():
+		for key: String in ["position","home","attack_origin","attack_goal"]:
+			if key in ["position","home"] or FixedWorldProvider.point(actor[key])!=Vector2.ZERO: actor[key][1]-=315
+	return next
+
+func expected_release(before: Dictionary) -> Dictionary:
+	var next:=before.duplicate(true)
+	var doc:=WorldRoomDocument.read(catalog.room_document(next.room).path)
+	next.content_version=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
+	if next.room=="P04": next.enemies=expected_road_enemies(before.enemies)
+	for id: String in next.visited_states:
+		var cached:=WorldRoomDocument.read(catalog.room_document(id).path)
+		next.visited_states[id].content_version=WorldRoomDocument.save_identity(cached,catalog.bundle_sha256)
+		match id:
+			"P04": next.visited_states.P04.enemies=expected_road_enemies(before.visited_states.P04.enemies)
+			"P03": next.visited_states.P03.enemies=expected_ravine_enemies(before.visited_states.P03.enemies)
+	for coin: Dictionary in next.services.drops.values():
+		if coin.room=="P03":
+			coin.position[1]-=315
+			coin.safe[1]-=315
+		if coin.room=="P04" and coin.source.begins_with("enemy:P04/road_grub:"):
+			coin.position=[1768.0,887.0]
+			coin.safe=[1768.0,887.0]
+			coin.velocity=[0,0]
+			coin.settled=false
+			coin.returning=false
+	return next
+
 func released_road_slots() -> void:
 	var folder:="user://published_road_slots_%d"%OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -310,7 +351,7 @@ func released_road_slots() -> void:
 		if loaded.accepted and not loaded.payload.is_empty():
 			var now: Dictionary=loaded.payload
 			check(now.room=="P04" and now.gear_ids==before.gear_ids and now.receipts==before.receipts,"all published road layouts retain their actual gear identity and receipts")
-			if sample=="v34_old_road_last.json": check(now.enemies==before.enemies and now.mechanisms==before.mechanisms and now.rest==before.rest,"the final v34 room has identical geometry: preserve in-progress actor state and the original rest")
+			if sample=="v34_old_road_last.json": check(now.enemies==expected_road_enemies(before.enemies) and now.mechanisms==before.mechanisms and now.rest=={"room":"P04","entry":"d003","point":[1990.0,885.0]},"move the eastern patrol and east-side rest onto the new P04 apron, preserving the bridge scout")
 		check(not FileAccess.file_exists(slot.path) and FileAccess.get_file_as_bytes(previous)==FileAccess.get_file_as_bytes(fixture),"opening the title leaves both release slots untouched")
 	var older:=WorldSaveService.new()
 	older.save_kind="playable_world"
@@ -341,14 +382,9 @@ func published_forest_approach(fixture: String, release: int) -> void:
 	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
 	if release==38:
 		var imported:=slot.load_profile()
-		var expected:=before.duplicate(true)
-		for id: String in expected.visited_states:
-			var doc:=WorldRoomDocument.read(catalog.room_document(id).path)
-			expected.visited_states[id].content_version=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
-		var fork:=WorldRoomDocument.read(catalog.room_document(expected.room).path)
-		expected.content_version=WorldRoomDocument.save_identity(fork,catalog.bundle_sha256)
+		var expected:=expected_release(before)
 		check(imported.accepted and imported.payload==expected and imported.revision==JSON.parse_string(original.get_string_from_utf8()).profile_revision,
-			"a release-only upgrade changes just the layout signatures, preserving every actor, coin, receipt and revision")
+			"upgrade the approved signatures and eastern patrol while retaining the full journal and revision")
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	for first: bool in [true,false]:
 		var shell := scene.instantiate() as WorldShell
@@ -375,8 +411,8 @@ func published_forest_approach(fixture: String, release: int) -> void:
 			var road: Dictionary=room.state.value.visited_states.P04
 			var new_road:=WorldRoomDocument.read(catalog.room_document("P04").path)
 			check(road.content_version==WorldRoomDocument.save_identity(new_road,catalog.bundle_sha256)
-				and road.enemies==before.visited_states.P04.enemies and road.mechanisms==before.visited_states.P04.mechanisms,
-				"unchanged P04 keeps its live patrol positions on the current release")
+				and road.enemies==expected_road_enemies(before.visited_states.P04.enemies) and road.mechanisms==before.visited_states.P04.mechanisms,
+				"P04 keeps its bridge scout and moves the correct live patrol to the new eastern apron")
 			if first: check(not FileAccess.file_exists(slot.path),"title and read-only resume leave the current slot empty")
 			check(room.checkpoint(),"checkpoint the formal P05")
 		check(await preload("world_audio_cleanup.gd").drain(shell),"release title and field audio")
@@ -527,16 +563,10 @@ func issued_mill_apron(start: String, release := 41) -> void:
 	else:
 		var current_doc:=WorldRoomDocument.read(catalog.room_document("P06").path)
 		var current:=WorldRoomDocument.save_identity(current_doc,catalog.bundle_sha256)
-		var expected:=before.duplicate(true)
-		expected.visited_states.P06.content_version=current
-		if start=="P06": expected.content_version=current
-		if release==38:
-			for id: String in expected.visited_states:
-				var doc := WorldRoomDocument.read(catalog.room_document(id).path)
-				expected.visited_states[id].content_version=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
-		check(host.active.state.value==expected,"only layout fingerprints change on read, including the cached P06 visit")
+		var expected:=expected_release(before)
+		check(host.active.state.value==expected,"migrate the cached P06 visit and eastern road patrol while preserving all reward and player state")
 		check(host.active.player.is_on_floor() and host.active.state.value.entry=="d005" and host.active.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits.d005.spawn))<3,"stand on the actual P05/P06 d005 apron")
-		check(FileAccess.get_file_as_bytes(source)==original and (release==41 or not FileAccess.file_exists(path)),"opening an issued checkpoint never writes on read")
+		check(FileAccess.get_file_as_bytes(source)==original and not FileAccess.file_exists(path),"opening an issued checkpoint never writes on read")
 		var other := "P05" if start=="P06" else "P06"
 		for dest: String in [other,start]:
 			host.enter_room(dest,"d005")
@@ -548,12 +578,77 @@ func issued_mill_apron(start: String, release := 41) -> void:
 				var till:=active.room.physical_action("coin20_P06") as WorldCoinChest
 				var shoulder:=active.room.physical_action("scatter22_P06") as WorldCoinChest
 				check(till!=null and shoulder!=null and not till.opened() and not shoulder.opened(),"both newly built P06 chests start available")
-		check(host.active.checkpoint(),"save back into the same v41 slot")
+		check(host.active.checkpoint(),"save the resumed apron into the active v42 slot")
 		var committed:=slot.load_profile()
 		check(committed.accepted and committed.payload.visited_states.P06.content_version==current and committed.payload.services.gold==3,"persist translated P06 visit and original wallet")
 		await host.active.audio_service.shutdown()
 	host.free()
-	if release==38: check(FileAccess.get_file_as_bytes(source)==original,"first v41 checkpoint leaves the old release slot intact")
+	check(FileAccess.get_file_as_bytes(source)==original,"first v42 checkpoint leaves the old release slot intact")
+	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
+## These three checkpoints are native PR169 (6e60a609) saves. They were
+## recorded after the two mill chests issued 47 uncollected coins. The road
+## checkpoint also has five loose ravine coins and three from the defeated road grub.
+func issued_formal_mill(start: String) -> void:
+	var folder := "user://published_mill_%s_%d" % [start,OS.get_process_id()]
+	DirAccess.make_dir_recursive_absolute(folder)
+	var source := folder.path_join("playable_world_v41.json")
+	var fixture := "res://tests/fixtures/v41_mill_%s.json" % start.to_lower()
+	var bytes := FileAccess.get_file_as_bytes(fixture)
+	var original: Dictionary = JSON.parse_string(bytes.get_string_from_utf8())
+	check(DirAccess.copy_absolute(fixture,source)==OK,"install the PR169 "+start+" checkpoint")
+	var slot:=PlayableWorldSave.new()
+	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	var translated:=slot.load_profile()
+	var expected:=expected_release(original.payload)
+	check(translated.accepted and translated.get("payload")==expected and translated.revision==original.profile_revision,
+		"keep the complete native "+start+" journal and translate each affected cached room")
+	var scene_rooms: Array
+	match start:
+		"P04": scene_rooms=[["P04","d003"],["P03","d003"]]
+		"P07": scene_rooms=[["P07","d006"],["P06","d006"]]
+		"P06": scene_rooms=[["P06","d014"],["P10","d014"],["P06","d014"]]
+	for fresh: bool in [true,false]:
+		var host:=WorldGameHost.new()
+		host.storage=slot
+		root.add_child(host)
+		for tick in 10: await physics_frame
+		if host.active==null:
+			check(false,"open native "+start+" through the world host: "+host.last_error)
+			host.free()
+			break
+		if fresh: check(not FileAccess.file_exists(slot.path),"read the PR169 profile without creating a v42 slot")
+		for destination: Array in scene_rooms:
+			if host.active.room.room_id!=destination[0]: host.enter_room(destination[0],destination[1])
+			for tick in 10: await physics_frame
+			var room:=host.active
+			var id: String=destination[0]
+			check(room.room.room_id==id and host.last_error.is_empty() and room.player.is_on_floor()
+				and room.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits[destination[1]].spawn))<3,
+				"the rebuilt "+id+" restores and supports the body at "+str(destination[1]))
+			check(room.services.ledger().gold==3 and room.state.value.gear_ids==original.payload.gear_ids
+				and room.state.value.receipts==original.payload.receipts and room.state.value.flags==original.payload.flags,
+				"previous awards, W, TG01, wallet and opened chest receipts survive the visit to "+id)
+			if id=="P06":
+				for chest: String in ["coin20_P06","scatter22_P06"]:
+					var box:=room.room.physical_action(chest) as WorldCoinChest
+					check(box!=null and box.opened() and not box.open_chest(room.state.revision),"the issued mill chest rejects a second payout: "+chest)
+			if id=="P04":
+				check(room.room.enemies.road_grub.health.terminal and not room.room.enemies.bridge_scout.health.terminal,"only the old east-side defeat is restored at the new patrol site")
+			if id=="P03":
+				check(room.room.physical_action("scatter22_P03").opened(),"restore the ravine chest on its raised floor")
+			var face:=0
+			for unit: Dictionary in room.services.ledger().drops.values():
+				if unit.room=="P06": face+=int(unit.amount)
+			check(face==47,"all 47 issued mill coins remain in the world")
+		check(host.active.checkpoint(),"commit the migrated route")
+		await host.active.audio_service.shutdown()
+		host.free()
+		await process_frame
+		check(FileAccess.get_file_as_bytes(source)==bytes,"a successful v42 save preserves the original "+start+" bytes")
+		# Resume the new slot at the last completed destination.
+		scene_rooms=[scene_rooms.back()]
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
@@ -586,6 +681,8 @@ func run() -> void:
 	await issued_mill_apron("P06")
 	await issued_mill_apron("P05")
 	await issued_mill_apron("P06",38)
+	for start: String in ["P04","P06","P07"]: await issued_formal_mill(start)
+	await legacy_import(saved.payload,"P06","7b32af79508d58c0cae13e66edb23bf51f1ea669ba18f119b299d36167ee4c78",41)
 	await published_forest_approach("res://tests/fixtures/v37_forest_approach.json",37)
 	await published_forest_approach("res://tests/fixtures/v38_final_fork.json",38)
 	for name: String in ["v38_p05_open.json","v38_p06_revisit.json","v38_p05_upper_apron.json"]:
