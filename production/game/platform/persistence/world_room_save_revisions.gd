@@ -56,8 +56,11 @@ const REVISIONS := {
 	"P19":{
 		"v29_receiver":"525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909",
 		"from":["852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb"],
-		"native_previous":"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
-		"to":"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85",
+		"native_from":[
+			"b24a3d3f5ade8b6f9b146c997c9f39dd993f0fea7b103c6fa4e25b24839da0ad",
+			"dfc6123c0dae751519504c88c9ffe45575c99090846f034d73d4ca33b4074f85"
+		],
+		"to":"4714b2e5d796a9b376c03d06217153432e48ea5ed9ad2a18c9a3b4fea8429397",
 		"arrival":"d330",
 		"untagged_visits":true,
 		"enemies":{"dry_bank_grub":"enemy.patrol"}
@@ -101,9 +104,9 @@ static func restore(saved: Dictionary, document: Dictionary, current: String, ca
 		rooms.push_front(document.room_id)
 	for room_id: String in rooms:
 		var change: Dictionary = REVISIONS[room_id]
-		if change.has("native_previous"):
+		if change.has("native_from"):
 			change = change.duplicate(true)
-			change.from.append(change.native_previous)
+			change.from.append_array(change.native_from)
 		saved = restore_room(saved, document, current, catalog, room_id, change)
 		if not saved.accepted: break
 	return saved

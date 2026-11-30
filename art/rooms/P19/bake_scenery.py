@@ -44,6 +44,12 @@ def main():
     recess.putalpha(Image.fromarray(alpha.astype("uint8")))
     recess.save(OUT / "storage_apron.png", optimize=True)
 
+    # The patrol gallery crosses the lower channel on a footed pier behind the
+    # player's lane. Bury its flared base in the natural right bank.
+    pier = Image.open(WATERWORKS / "well_abutment_left_v1.png").convert("RGBA")
+    pier = tint(pier.crop(pier.getbbox()), "#202724", "#8d8d72")
+    pier.resize((98,180), NEAREST).save(OUT / "gallery_buttress.png", optimize=True)
+
     # The sun reaches the upper sluice winch but loses its warmth at the toe.
     winch = native("well_winch_mount")
     winch.save(OUT / "winch.png", optimize=True)

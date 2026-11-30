@@ -1,25 +1,30 @@
 # P19 田渠侧沟
 
-P02 东井下方的接水台留出立即跳回井口的空间。沿检修绞盘走向东岸，先从石肩下到干泥上的巡虫身旁。清开这段相对平坦的射界，再向西面对旧堰。堰顶比起跳岸高 61 个世界单位；跳起后向右下开枪，反冲能把角色送上西侧压顶石。失手会落进有实底的淤泥床。松木板受压后会塌落并复位，从板面、堰脚分两步可爬回起跳岸。[正式房间](../../../production/rooms/world/P19.json)
+从 P02 东井落下，可以在第一块接板上直接跳回井口。继续往东，经绞盘和两级检修台走到渠岸，清开田埂小虫，再从最右的旧石阶下到高架背后的干渠。右下平岸留出落稳和瞄准的空间，失步游兵在同一水平线上巡行。两只敌人分别使用区域表的三币和五币掉落。[正式房间](../../../production/rooms/world/P19.json)
 
-压顶石背后有一段失修的排水阶。站上内侧砌阶能看见下层草台西侧长满荆棘；下行时向左迈出阶沿，收住移动落在草台内侧，再向右进入排水口。继续冲向外岸会受伤，回到刚离开的内阶。P20 返程落在排水口右唇，先跳回草台内侧，向上起跳后再转向东边较高的砌阶。如果在这一段踩刺，会回到井口右唇。两个方向各有一个就近重试点。
+沿右下渠床向西走，到中央的湿木板和起跳岸才第一次看清整个堰面。起跳岸脚面高程为 610，堰顶为 393；左跳后向右下方开枪，反冲能把角色送上压顶石。普通跳越不过竖直迎水面，会滑落到高程 664 的淤泥底。可以跳上搁在两个承口间的检修板，再向右回岸；板踩久了会塌，也可以从软泥中原地起跳，绕过右承口，直接回到起跳岸。区域内的可站立面全部水平；折角、回程台阶和井唇均有真实碰撞。
 
-井口左右两颊沿真实地形向下收拢，湿砖在洞底接上 P20 的套砌，洞后已经露出下层淤积砂土。回到堰顶后，往东反冲越过沟，沿绞盘原路返井。整个折返使用 P01 的初始枪。P19 的巡虫使用区域掉落表，齿轮位于 P20 的藏物处。
+堰背向西留出稍低的砌石凹口。从这里控制落点，到左侧荆棘旁的安全泥台，向右落入 P20。继续往西闯入荆棘会损失一格生命，并回到刚离开的凹口。P20 回来时先落在井口右唇，此方向踩刺会重试于右唇。由西侧泥台和凹口普通跳回堰顶，往东落回中央岸，沿原来的右下干渠逐级跳回上岸。全程只用 P01 初始枪与普通跳。
 
-## 拼装与复录
+## 构图与素材
 
-| 部位 | 来源和拼装 |
+| 部位 | 原生拼装 |
 | --- | --- |
-| 土岸、检修踏面与堰顶 | 岸线由风铃平原 32 像素、47 邻接的正式 TileSet 随实体形状绘制。堰顶用局部旧砌面。出水口两侧实体用与 P20 相同的 `mill_masonry` TileSet 砌井，96 单位的净开口可双向通过。 |
-| 弯曲的渠后壁 | `assets/plains_v07/source/well_curved_wall-generated.png` 提供远层暗砖。中层旧水工壁取自 `assets/visual_director/waterworks_v1/waterworks_recess_v1.png`；两侧伸入岸体，底部沿不规则沉积线渐暗。 |
-| 井颈与荆棘 | 井颈后裸露的沉积层裁自 P20 同一张 `art/rooms/P20/strata_master.webp`，随冲刷线渐显。左岸荆棘为 `hazard.spikes`，根部逐段贴在下层草台的上表面，外观与伤害共用同一个 47 × 24 的包络。 |
-| 绞盘与附着件 | 轮架、木榫与稀苔分别取自 `assets/plains_v07/native` 的 `well_winch_mount`、`mill_corbel` / `mill_post_segment`、`bank_moss`。木支撑从检修台背面落在干岸，松木板的裂落由实体状态绘制。 |
+| 上渠、堰与下井 | 岸体和检修阶由风铃平原 32 像素、47 邻接地形按碰撞绘制。中央堰的迎水面与压顶石使用磨坊砌面。出水口与 P20 共享 `mill_masonry` 套砌，净宽均为 96 单位。 |
+| 右下高架 | 后方的宽底扶壁取自 `assets/visual_director/waterworks_v1/well_abutment_left_v1.png`，柱头伸入上渠，柱脚落在下层干岸。巡敌在扶壁前的可走空间活动。 |
+| 渠壁、沉积层 | 远层取自平原原图 `well_curved_wall-generated.png`。水工渠壁 `waterworks_recess_v1.png` 接入两岸，底边沿碎石线渐隐。左下的冲刷痕接上 P20 同一张 `strata_master.webp`。 |
+| 附着件 | 绞盘、短木榫与稀苔使用平原 `well_winch_mount`、`mill_corbel`、`mill_post_segment`、`bank_moss`。中央木板的开裂和复位由正式机关绘制。下层荆棘逐段附着于泥台的 54 × 24 伤害面。 |
 
-从仓库根目录运行。专项先在正式 P01 拾枪，再将角色放到 P02 东井接板。随后跨越两道真实门、验证普通跳失手、踩塌与复位、正反两次反冲、落点有偏差时两侧各自的荆棘扣血与近场恢复，以及无伤返程。录屏从正式标题开始，在 P02 西岸接续，越田埂、下东井后全程使用正式触控输入。定帧 `decision`、`sump`、`spillway` 分别显示东岸抉择、可恢复落点与越堰后的落脚；`tailrace` 和 `drain_mouth` 显示内阶看荆棘、下层安全台看井口。[材质处理](bake_scenery.py) · [触控复录](play.gd) · [专项验证](../../../production/tests/plains_p19.gd)
+## 复验
+
+原速演示从正式标题拾枪，在 P02 西岸接续。沿东井进入 P19 后，`lower_enemy`、`decision`、`sump`、`spillway` 分别记录下层射界、中央起跳岸、失手后的恢复点与堰顶。P20 的演示复用同一段进房动作。荆棘短片单独演示受伤、近处重试和正确下井。[拍摄输入](play.gd) · [荆棘短片](briar.gd) · [两门与地形专项](../../../production/tests/plains_p19.gd)
+
+上一版实存档来自 P19 通向 P20 再返回井唇的实际角色，含已倒巡虫及三枚未捡的散币。兼容测试覆盖角色身在 P19，以及从 P20 重访旧 P19 的两种情况，核对金币、敌人、门侧与再次写入。[旧档样本](../../../production/tests/fixtures/v37_p19_outlet.json) · [普通存档兼容专项](../../../production/tests/world_save_compatibility.gd)
 
 ```sh
 python3 art/rooms/P19/bake_scenery.py
 bash tools/godot.sh --headless --path production --import
 GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p19.gd
+GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_save_compatibility.gd
 bash art/rooms/plains_intro/record.sh P19 /tmp/plains-room-review
 ```

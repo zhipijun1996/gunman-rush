@@ -15,9 +15,9 @@ func play_room() -> void:
 	if not check(health.current == hp-1, "thorn contact costs exactly one point"):return
 	still("thorn_hit")
 	await wait_ticks(65)
-	if not await land(484): return
+	if not await land(479): return
 	still("near_retry")
-	if not await walk_to(73) or not await land(540) or not await walk_to(101): return
+	if not await walk_to(99) or not await land(540): return
 	if not await walk_to(141) or not await crossing_into("P20","d331") or not await land(60):return
 	mark("lower_berth")
 	await wait_ticks(15)

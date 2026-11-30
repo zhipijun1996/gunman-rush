@@ -171,6 +171,59 @@ func reviewed_old_road(fixture_name: String, room_id: String, entry: String) -> 
 	for suffix: String in ["",".backup",".tmp",".corrupt"]:
 		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
 
+## A native save captured in the preceding P19 after a P20 round trip. The
+## old grub is dead, and its three real, uncollected coins are still in flight.
+func previous_channel(in_room: bool) -> void:
+	var source := "res://tests/fixtures/v37_p19_outlet.json"
+	var file_bytes := FileAccess.get_file_as_bytes(source)
+	var old_payload: Dictionary = JSON.parse_string(file_bytes.get_string_from_utf8()).payload
+	var slot := PlayableWorldSave.new()
+	slot.configure_world("user://prior_weir_%d_%s.json" % [OS.get_process_id(), in_room], false)
+	var channel := WorldRoomDocument.read(catalog.room_document("P19").path)
+	var cellar := WorldRoomDocument.read(catalog.room_document("P20").path)
+	if in_room:
+		check(DirAccess.copy_absolute(source,slot.path)==OK,"install the actual preceding P19 slot")
+	else:
+		var progress := old_payload.duplicate(true)
+		progress.room="P20"
+		progress.entry="d331"
+		progress.content_version=WorldRoomDocument.save_identity(cellar,catalog.bundle_sha256)
+		progress.enemies={}
+		progress.mechanisms={}
+		slot.content_version=progress.content_version
+		check(slot.commit(progress,100),"save a P20 visit retaining the preceding channel snapshot")
+	var before := FileAccess.get_file_as_bytes(slot.path)
+	var session := OrdinaryRoomSession.new()
+	root.add_child(session)
+	var error := session.open(channel if in_room else cellar,slot,null,catalog)
+	check(error.is_empty(),"open the P19/P20 route with a preceding weir save: "+error)
+	if error.is_empty():
+		if not in_room:
+			var back := OrdinaryRoomSession.new()
+			root.add_child(back)
+			error=back.open(channel,null,session,catalog,"d331")
+			check(error.is_empty(),"re-enter the rebuilt weir from the old P20 visit")
+			await session.audio_service.shutdown()
+			session.free()
+			session=back
+		if error.is_empty():
+			for frame in 8: await physics_frame
+			var value := session.state.value
+			check(session.player.is_on_floor() and session.player.position.distance_to(FixedWorldProvider.point(channel.exits.d331.spawn))<3,"the original door reaches today's supported outlet")
+			check(value.receipts==old_payload.receipts and value.services.gold==old_payload.services.gold,"migration preserves the patrol receipt without paying it again")
+			check(session.room.enemies.dry_bank_grub.health.terminal and not session.room.enemies.silt_channel_scout.health.terminal, "keep the defeated gallery grub and spawn the new lower scout once")
+			var retained: Dictionary=value.services.drops
+			check(retained.size()==old_payload.services.drops.size(),"retain every individual loose coin")
+			for id: String in old_payload.services.drops:
+				check(retained.has(id) and retained[id].source==old_payload.services.drops[id].source and retained[id].amount==old_payload.services.drops[id].amount,"preserve the identity and amount of "+id)
+				if retained.has(id): check(FixedWorldProvider.point(retained[id].safe).distance_to(FixedWorldProvider.point(channel.entities.dry_bank_grub.properties.point))<40,"the coin is recoverable on the new gallery bank")
+			if in_room: check(FileAccess.get_file_as_bytes(slot.path)==before,"native resume leaves the preceding file intact until a write")
+			check(session.checkpoint() and slot.load_profile().payload.content_version==WorldRoomDocument.save_identity(channel,catalog.bundle_sha256),"checkpoint the relocated room on its actual identity")
+			await session.audio_service.shutdown()
+	session.free()
+	for suffix: String in ["",".backup",".tmp"]:
+		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+
 func published_plains_chests(original: Dictionary) -> void:
 	var layouts := {
 		"P01":"ce4465ed5a3892ce40051893c4b34c9affbe6d9a080f82e5a99696e2cd52b365",
@@ -285,6 +338,8 @@ func run() -> void:
 	await legacy_import(saved.payload,"P01","824587dd0133c6a40522f2e5294c0654e11b73d374892cf3e8bf91fa78307deb")
 	released_road_slots()
 	await published_plains_chests(saved.payload)
+	await previous_channel(true)
+	await previous_channel(false)
 	await legacy_import(saved.payload,"P16","c904ab34b06e39fe0a7812ed890466e15fc6d180e5251fb90644cd80d011e85a",34)
 	await legacy_import(saved.payload,"P19","852f8168d2a27f231dd2b29efbac54efca6a4a76264abc43811496708ee51bfb",34)
 	await legacy_import(saved.payload,"P19","525e53314a771de7f7e67ac43e19825dd0d428b8cc36dfe586d6c1f80ac2c909")
