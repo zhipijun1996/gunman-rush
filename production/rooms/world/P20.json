@@ -1,0 +1,472 @@
+{
+  "schema": 3,
+  "room_id": "P20",
+  "bounds": [
+    0,
+    0,
+    675,
+    405
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        390,
+        60
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 20,
+        "regions": [
+          {
+            "id": "drain_sleeve",
+            "bounds": [
+              245,
+              -64,
+              286,
+              108
+            ],
+            "material_id": "mill_masonry",
+            "priority": 3
+          }
+        ],
+        "surfaces": [
+          {
+            "id": "buried_silt",
+            "bounds": [
+              -64,
+              397,
+              482,
+              18
+            ],
+            "facing": "up",
+            "surface_id": "bare",
+            "priority": 3
+          },
+          {
+            "id": "low_wet_sill",
+            "bounds": [
+              352,
+              280,
+              77,
+              16
+            ],
+            "facing": "up",
+            "surface_id": "material",
+            "material_id": "mill_masonry",
+            "priority": 4
+          },
+          {
+            "id": "upper_wet_sill",
+            "bounds": [
+              441,
+              171,
+              95,
+              18
+            ],
+            "facing": "up",
+            "surface_id": "material",
+            "priority": 3,
+            "material_id": "mill_masonry"
+          }
+        ]
+      }
+    }
+  },
+  "entities": {
+    "bank_overhang": {
+      "id": "bank_overhang",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -128,
+            -96
+          ],
+          [
+            342,
+            -96
+          ],
+          [
+            342,
+            18
+          ],
+          [
+            320,
+            18
+          ],
+          [
+            301,
+            36
+          ],
+          [
+            281,
+            52
+          ],
+          [
+            273,
+            65
+          ],
+          [
+            279,
+            73
+          ],
+          [
+            307,
+            78
+          ],
+          [
+            307,
+            89
+          ],
+          [
+            282,
+            107
+          ],
+          [
+            253,
+            117
+          ],
+          [
+            219,
+            116
+          ],
+          [
+            189,
+            113
+          ],
+          [
+            150,
+            123
+          ],
+          [
+            114,
+            140
+          ],
+          [
+            81,
+            163
+          ],
+          [
+            58,
+            189
+          ],
+          [
+            41,
+            219
+          ],
+          [
+            30,
+            250
+          ],
+          [
+            23,
+            283
+          ],
+          [
+            23,
+            328
+          ],
+          [
+            31,
+            365
+          ],
+          [
+            52,
+            405
+          ],
+          [
+            -128,
+            405
+          ]
+        ]
+      }
+    },
+    "east_shale_roof": {
+      "id": "east_shale_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            438,
+            -96
+          ],
+          [
+            811,
+            -96
+          ],
+          [
+            811,
+            405
+          ],
+          [
+            641,
+            405
+          ],
+          [
+            651,
+            351
+          ],
+          [
+            652,
+            285
+          ],
+          [
+            643,
+            251
+          ],
+          [
+            636,
+            226
+          ],
+          [
+            623,
+            200
+          ],
+          [
+            607,
+            180
+          ],
+          [
+            587,
+            169
+          ],
+          [
+            570,
+            148
+          ],
+          [
+            558,
+            117
+          ],
+          [
+            542,
+            87
+          ],
+          [
+            523,
+            59
+          ],
+          [
+            500,
+            40
+          ],
+          [
+            480,
+            26
+          ],
+          [
+            458,
+            18
+          ],
+          [
+            438,
+            18
+          ]
+        ]
+      }
+    },
+    "grate_landing": {
+      "id": "grate_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          277,
+          78,
+          194,
+          12
+        ]
+      }
+    },
+    "alluvial_benches": {
+      "id": "alluvial_benches",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            353,
+            405
+          ],
+          [
+            354,
+            366
+          ],
+          [
+            365,
+            337
+          ],
+          [
+            364,
+            315
+          ],
+          [
+            357,
+            303
+          ],
+          [
+            359,
+            287
+          ],
+          [
+            407,
+            287
+          ],
+          [
+            427,
+            283
+          ],
+          [
+            441,
+            269
+          ],
+          [
+            449,
+            244
+          ],
+          [
+            451,
+            214
+          ],
+          [
+            446,
+            196
+          ],
+          [
+            451,
+            180
+          ],
+          [
+            533,
+            180
+          ],
+          [
+            554,
+            176
+          ],
+          [
+            575,
+            172
+          ],
+          [
+            601,
+            164
+          ],
+          [
+            624,
+            175
+          ],
+          [
+            680,
+            246
+          ],
+          [
+            717,
+            405
+          ],
+          [
+            717,
+            499
+          ],
+          [
+            352,
+            499
+          ]
+        ]
+      }
+    },
+    "collection_bed": {
+      "id": "collection_bed",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -128,
+          405,
+          938,
+          96
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d331": {
+      "point": [
+        390,
+        0
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        270,
+        510
+      ],
+      "spawn": [
+        390,
+        60
+      ]
+    }
+  },
+  "sites": {
+    "wr_TG03": {
+      "at": [
+        278,
+        387
+      ]
+    }
+  },
+  "actions": [],
+  "scenery": {
+    "backdrop": "res://assets/scenery/p20/silt_inner_wall.webp",
+    "pieces": [
+      {
+        "name": "LandingKnees",
+        "texture": "res://assets/scenery/p20/landing_knees.png",
+        "at": [
+          365,
+          128
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "RetiredWheelAndBellows",
+        "texture": "res://assets/scenery/p20/retired_wheel.png",
+        "at": [
+          157,
+          414
+        ],
+        "z_index": -4
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.7,
+    "zones": [
+      {
+        "id": "pocket",
+        "trigger": [
+          0,
+          0,
+          675,
+          405
+        ],
+        "display": [
+          -36,
+          -32,
+          747,
+          491
+        ],
+        "profile": "bounded_follow",
+        "zoom": 1.7
+      }
+    ]
+  }
+}
