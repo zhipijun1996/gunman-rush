@@ -145,7 +145,7 @@ print(json.dumps({
     "terrain_renderer_sha256": fingerprints(render_files),
     **({"recording_sha256": {
         path: hashlib.sha256((production.parent / path).read_bytes()).hexdigest()
-        for path in ("art/rooms/P05/play.gd", "art/rooms/plains_intro/v29/side_play.gd",
+        for path in ("art/rooms/P05/play.gd", "art/rooms/P05/descent.gd", "art/rooms/plains_intro/v29/side_play.gd",
                      "art/rooms/plains_intro/v29/play.gd", "production/tests/plains_touch_driver.gd")
     }} if sys.argv[1] == "P05" else {}),
 }, ensure_ascii=False, indent=2))

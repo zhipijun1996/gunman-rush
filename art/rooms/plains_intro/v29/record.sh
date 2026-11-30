@@ -36,6 +36,8 @@ if [[ "$room" == "P04" ]]; then
   python3 "$here/export.py" --niche P04 "$scratch/world.avi" "$scratch/play.log" "$scratch"
 elif [[ "$room" == "P05" ]]; then
   python3 "$here/export.py" --high-road P05 "$scratch/world.avi" "$scratch/play.log" "$scratch"
+  capture descent --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/descent.avi" --script "$here/../../P05/descent.gd" -- P05
+  python3 "$here/export.py" --descent P05 "$scratch/descent.avi" "$scratch/descent.log" "$scratch"
 elif [[ "$room" == "P19" ]]; then
   capture briar --fixed-fps 30 --resolution 1280x720 --write-movie "$scratch/briar.avi" --script "$here/../../P19/briar.gd" -- P19
   python3 "$here/export.py" --briar P19 "$scratch/briar.avi" "$scratch/briar.log" "$scratch"

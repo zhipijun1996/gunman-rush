@@ -16,7 +16,10 @@ parser.add_argument("--niche", action="store_true", help="take the P04 bridge ce
 parser.add_argument("--briar", action="store_true", help="show damage, local retry and the P19/P20 return")
 parser.add_argument("--fragment", action="store_true", help="take the P16 life fragment and walk away")
 parser.add_argument("--high-road", action="store_true", help="continue from the forest return up to P06 and back")
+parser.add_argument("--descent", action="store_true", help="take the P05 western slope back into the forest")
 args = parser.parse_args()
+if args.descent and (args.room != "P05" or args.high_road):
+    parser.error("The western descent is a separate P05 take")
 if args.high_road and args.room != "P05":
     parser.error("The forest fork and the town road are in P05")
 if args.fragment and args.room != "P16":
@@ -48,6 +51,8 @@ if args.room in side_rooms:
                     ("root_attempt", "F01"), ("forest_return", "P05"), ("pass_choice", "P05"),
                     ("launch_shelf", "P05"), ("north_road", "P06"), ("upper_return", "P05"), ("fork_return", "P05"),
                     ("old_road_return", "P04"))
+    if args.descent:
+        expected = (("descent_start", "P05"), ("west_slope", "P05"), ("west_apron", "P05"), ("descent_end", "F01"))
     if args.briar:
         expected = (("thorn_hit", "P19"), ("near_retry", "P19"), ("lower_berth", "P20"), ("return_sill", "P19"))
     for mark, room in expected:
@@ -71,6 +76,9 @@ if args.room == "P05":
     if args.high_road:
         start_name, cover_name, end_name = "forest_return", "high_road", "old_road_return"
         movie_name, cover_name_out = "P05-high", "P05-high-cover"
+    elif args.descent:
+        start_name, cover_name, end_name = "descent_start", "west_slope", "descent_end"
+        movie_name, cover_name_out = "P05-descent", "P05-descent-cover"
 if args.fragment:
     start_name, cover_name, end_name = "fragment_approach", "item_raised", "fragment_walk"
     movie_name, cover_name_out = "P16-fragment", "P16-fragment-cover"
@@ -129,13 +137,15 @@ elif args.fragment:
     poster = "item_raised"
 elif args.high_road:
     poster = "pass_choice"
+elif args.descent:
+    poster = "west_slope"
 save_frame(marks[poster] if poster else cover, args.folder / f"{cover_name_out}.jpg", ["-q:v", "2"])
 if args.room == "P04" and not args.niche:
     save_frame(cover, args.folder / "P04-launch_rail.png", [])
     save_frame(marks["guardrail"]-2, args.folder / "P04-guardrail.png", [])
 if args.room in side_rooms:
     # Keep the route decision as a separate still from the feature selected for the poster.
-    if not args.briar and not args.fragment and not args.high_road:
+    if not args.briar and not args.fragment and not args.high_road and not args.descent:
         save_frame(cover, args.folder / f"{args.room}-decision.png", [])
     if (args.folder / f"{movie_name}.mp4").stat().st_size > 3_000_000:
         parser.error("Side-room MP4 exceeds the 3 MB review-page media budget.")
