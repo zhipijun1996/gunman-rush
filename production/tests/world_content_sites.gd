@@ -235,6 +235,7 @@ func run()->void:
 	check(sites.deliver_gears("npc20_workshop",s.state.revision) and s.state.value.gear_ids.delivered.size()==4,"NPC receives exact carried identities")
 	check(not sites.exchange("npc20_workshop","exchange_EQ_GEAR01",s.state.revision),"the city takes gears while the town issues the rewards")
 	s=await enter("P08",["npc37_town_apprentice"],store,s)
+	check(not s.content_sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision),"the apprentice must arrive at the town workshop before issuing a reward")
 	prior_flags(s,["smith","W"])
 	sites=s.content_sites
 	check(sites.exchange("npc37_town_apprentice","exchange_EQ_GEAR01",s.state.revision) and s.services.ledger().owned.has("G01") and s.state.value.gear_ids.delivered.size()==4,"separate exchange gives accessory and preserves delivered total")
