@@ -92,6 +92,6 @@ func run() -> void:
 			var doc := WorldRoomDocument.read(binding.path)
 			check(doc.get("room_id","") == id,id+" identity mismatch")
 			if doc.get("room_id","") == id: await verify(doc)
-		check(loaded==13 and endpoints==24, "nine rooms, four receiving aprons and both ends of twelve doors")
+		check(loaded==16 and endpoints==30, "ten rooms, six receiving aprons and both ends of fifteen doors")
 	print("AUTHORED WORLD failures=",failures," rooms=",loaded," arrival_points=",endpoints)
 	quit(1 if failures else 0)
