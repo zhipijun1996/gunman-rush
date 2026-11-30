@@ -377,6 +377,93 @@ func published_forest_approach() -> void:
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
 
+## Published v38 native saves from commit 54b265aa. Three of the six issued
+## coins had been collected and the other three were still on the old shelf.
+func fork_chest_from_previous_layout(fixture_name: String) -> void:
+	var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/"+fixture_name)
+	var old: Dictionary = JSON.parse_string(bytes.get_string_from_utf8()).payload
+	var slot := PlayableWorldSave.new()
+	slot.configure_world("user://fork_chest_%d.json"%OS.get_process_id(),false)
+	var writer:=FileAccess.open(slot.path,FileAccess.WRITE)
+	writer.store_buffer(bytes)
+	writer.close()
+	var host:=WorldGameHost.new()
+	host.storage=slot
+	root.add_child(host)
+	for tick in 8: await physics_frame
+	check(host.active!=null and host.active.room.room_id==old.room,"continue published "+old.room+" from the same v38 slot: "+host.last_error)
+	if host.active!=null:
+		var first:=host.active
+		check(first.player.is_on_floor() and first.player.position.distance_to(FixedWorldProvider.point(host.active_doc.exits[old.entry].spawn))<3,
+			"old "+old.room+" arrival remains supported at its own gate")
+		check(FileAccess.get_file_as_bytes(slot.path)==bytes and first.state.value.receipts==old.receipts,
+			"read-only resume keeps the original envelope and every committed receipt")
+		if old.room!="P05":
+			var doc:=WorldRoomDocument.read(catalog.room_document("P05").path)
+			check(first.state.value.visited_states.P05.content_version==WorldRoomDocument.save_identity(doc,catalog.bundle_sha256),
+				"migrate the cached fork on the far side of its upper exit")
+			if old.visited_states.has("F01"):
+				var forest:=WorldRoomDocument.read(catalog.room_document("F01").path)
+				check(first.state.value.visited_states.F01.content_version==WorldRoomDocument.save_identity(forest,catalog.bundle_sha256),"the forest forecourt cached on the same journey remains revisitable")
+			host.enter_room("P05",old.entry)
+			for tick in 8: await physics_frame
+		var room:=host.active
+		var chest:=room.room.physical_action("scatter22_P05") as WorldCoinChest
+		check(chest!=null and room.room.room_id=="P05" and room.player.is_on_floor(),"restore the physical fork, chest and standing apron")
+		if chest!=null:
+			var ledger:=room.services.ledger()
+			check(chest.opened() and room.state.value.receipts==old.receipts and room.state.value.gear_ids==old.gear_ids
+				and room.state.value.rest==old.rest and room.state.value.cycle==old.cycle and ledger.gold==3,
+				"the old chest stays open and the three loose coins do not enter the wallet on load")
+			var identities_ok: bool=ledger.drops.size()==old.services.drops.size()
+			for id: String in old.services.drops:
+				var drop: Dictionary=ledger.drops.get(id,{})
+				var previous: Dictionary=old.services.drops[id]
+				identities_ok=identities_ok and drop.get("id")==id and drop.get("source")==previous.source and drop.get("amount")==previous.amount and FixedWorldProvider.point(drop.safe).distance_to(chest.position)<1
+			check(identities_ok,"all pending units keep their own ID, amount and source and return to the relocated chest")
+			var new_patrol: EnemyActor=room.room.enemies.get("ditch_patrol")
+			check(new_patrol!=null and not new_patrol.health.terminal,"the formerly empty ditch receives its new live patrol")
+			if old.room=="P05":
+				var strip:=FixedWorldProvider.rect(host.active_doc.entities.marker_briar.properties.bounds)
+				var hp:=room.controller.actor_resources.health.current
+				for anchor: Dictionary in room.room.retry_anchors:
+					if FixedWorldProvider.rect(anchor.bounds).intersects(strip):
+						room.player.reset_at(FixedWorldProvider.point(anchor.point))
+						for tick in 6: await physics_frame
+						break
+				if room.controller.actor_resources.health.current==hp:
+					room.player.reset_at(Vector2(strip.get_center().x,strip.position.y-12))
+				for tick in 65:
+					await physics_frame
+					if room.controller.actor_resources.health.current<hp: break
+				for tick in 150:
+					await physics_frame
+					if not host.crossing: break
+				check(room.controller.actor_resources.health.current==hp-1 and room.controller.active and room.player.is_on_floor()
+					and chest.opened() and room.services.ledger().gold==3 and room.services.ledger().drops.size()==3
+					and room.state.value.receipts==old.receipts,"retrying the new thorn hazard keeps all old pickup and issue receipts")
+			room.player.reset_at(chest.position)
+			for tick in 90:
+				await physics_frame
+				if room.services.ledger().drops.is_empty(): break
+			check(not chest.open_chest(room.state.revision) and room.services.ledger().gold==6 and room.services.ledger().drops.is_empty(),
+				"collect the remaining three by contact once and reject another chest opening")
+			check(room.checkpoint(),"persist the resumed fork")
+			var back := "F01" if old.room=="P06" else "P04"
+			var edge := "d222" if back=="F01" else "d004"
+			host.enter_room(back,edge)
+			for tick in 8: await physics_frame
+			check(host.active.room.room_id==back and host.active.player.is_on_floor(),"revisit "+back+" on its supported entry")
+			host.enter_room("P05",edge)
+			for tick in 8: await physics_frame
+			check(host.active.room.room_id=="P05" and host.active.services.ledger().gold==6 and host.active.services.ledger().drops.is_empty()
+				and host.active.room.physical_action("scatter22_P05").opened(),"a second crossing keeps a single payout")
+		await host.active.audio_service.shutdown()
+	host.free()
+	for tick in 2: await physics_frame
+	for suffix: String in ["",".backup",".tmp",".corrupt"]:
+		if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	var doc := WorldRoomDocument.read(catalog.room_document("P01").path)
@@ -404,6 +491,8 @@ func run() -> void:
 	released_road_slots()
 	await published_plains_chests(saved.payload)
 	await published_forest_approach()
+	for name: String in ["v38_p05_open.json","v38_p06_revisit.json"]:
+		await fork_chest_from_previous_layout(name)
 	await legacy_import(saved.payload,"P05","d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9",34)
 	for source: String in ["res://tests/fixtures/v37_p19_outlet.json","res://tests/fixtures/v37_p19_both_patrols.json"]:
 		await previous_channel(source,true)

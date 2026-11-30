@@ -42,7 +42,8 @@ const REVISIONS := {
 	"P05":{
 		"from":["d75d8b621eadd1ee94894524eecebbfa618ba581e8fe682d4be51b67e99269f9"],
 		"native_from":["01570cc5dcbe8151b6dc84d37557b5b515a7e2d62f7785cb9f46d78eb36b02c5"],
-		"to":"1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea",
+		"prior_local":["1f0e2e3f709f7630600760600b788b6d076959a042611714ad57c4066c39eaea"],
+		"to":"db581611323bf353e72440aa3add1aef036e6d1a72872bb4aff90c5447d05afb",
 		"arrival":"d004",
 		"untagged_visits":true,
 		"enemies":{}
@@ -117,9 +118,10 @@ static func restore(saved: Dictionary, document: Dictionary, current: String, ca
 		rooms.push_front(document.room_id)
 	for room_id: String in rooms:
 		var change: Dictionary = REVISIONS[room_id]
-		if change.has("native_from"):
+		if change.has("native_from") or change.has("prior_local"):
 			change = change.duplicate(true)
-			change.from.append_array(change.native_from)
+			change.from.append_array(change.get("native_from",[]))
+			change.from.append_array(change.get("prior_local",[]))
 		saved = restore_room(saved, document, current, catalog, room_id, change)
 		if not saved.accepted: break
 	return saved
@@ -162,20 +164,27 @@ static func restore_room(saved: Dictionary, document: Dictionary, current: Strin
 	# ground and return target belonged to the replaced geometry.
 	for drop: Dictionary in next.get("services", {}).get("drops", {}).values():
 		if drop.room != room_id: continue
-		# Enemy loot returns to its authored source if that actor still exists.
-		# This also keeps a loose coin out of the player's hands on load.
-		var point := apron
-		for id: String in change.enemies:
-			var placed: Dictionary = rebuilt.entities.get(id, {})
-			if placed.get("definition_id")==change.enemies[id] and str(drop.source).begins_with("enemy:%s/%s:cycle:" % [room_id,id]):
-				point = placed.properties.point
-				break
+		var point := drop_origin(str(drop.source),rebuilt,change.enemies,apron)
 		drop.position = point.duplicate()
 		drop.safe = point.duplicate()
 		drop.velocity = [0, 0]
 		drop.settled = false
 		drop.returning = false
 	return {"accepted":true, "revision":saved.revision, "payload":next, "envelope_content":current}
+
+## Entitled coins return to the registered object that issued them. Resuming
+## on a door apron must not credit a chest’s remaining coins to the player.
+static func drop_origin(source: String, room: Dictionary, enemies: Dictionary, fallback: Array) -> Array:
+	for id: String in enemies:
+		var placed: Dictionary = room.entities.get(id,{})
+		if placed.get("definition_id")==enemies[id] and source.begins_with("enemy:%s/%s:cycle:" % [room.room_id,id]):
+			return placed.properties.point
+	for id: String in room.entities:
+		var placed: Dictionary = room.entities[id]
+		if placed.get("definition_id")!="interaction.coin_chest": continue
+		var cache := WorldCoinChest.host_identity(placed.properties,id)
+		if source=="chest:%s/%s" % [room.room_id,cache]: return placed.properties.position
+	return fallback
 
 static func defeated_at_new_placements(enemies: Dictionary, document: Dictionary, identities: Dictionary) -> Dictionary:
 	var kept := {}

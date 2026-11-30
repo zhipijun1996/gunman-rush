@@ -17,8 +17,10 @@ static func tier(value: int) -> StringName:
 	return &"small"
 
 static func host_identity(p: Dictionary, entity_id: String) -> String:
-	if not p.cache_id.is_empty(): return p.cache_id
-	return entity_id if p.action_id.is_empty() else str(p.action_id)
+	var cache := str(p.get("cache_id",""))
+	if not cache.is_empty(): return cache
+	var action := str(p.get("action_id",""))
+	return entity_id if action.is_empty() else action
 
 static func validate_configuration(p: Dictionary, row: Dictionary, doc: Dictionary) -> String:
 	if p.radius<=0: return "coin_chest:positive_radius_required"
