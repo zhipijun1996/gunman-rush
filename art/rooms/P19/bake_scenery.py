@@ -1,0 +1,69 @@
+"""Bake layered irrigation masonry and hardware from the project's native art library."""
+from pathlib import Path
+
+import numpy as np
+
+from PIL import Image, ImageOps
+
+ROOM = Path(__file__).resolve().parent
+ROOT = ROOM.parents[2]
+OUT = ROOT / "production/assets/scenery/p19"
+NATIVE = ROOT / "assets/plains_v07/native"
+WATERWORKS = ROOT / "assets/visual_director/waterworks_v1"
+NEAREST = Image.Resampling.NEAREST
+
+
+def native(name):
+    return Image.open(NATIVE / (name + ".png")).convert("RGBA")
+
+
+def tint(image, shadow, light):
+    rgb = ImageOps.colorize(image.convert("L"), shadow, light).convert("RGBA")
+    rgb.putalpha(image.getchannel("A"))
+    return rgb
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    # The blue-green interior is adapted to damp clay. The broad central bay
+    # stays dim behind the scattering of playable mud shelves.
+    wall = Image.open(ROOT / "assets/plains_v07/source/well_curved_wall-generated.png")
+    wall = wall.convert("RGBA").resize((1120, 750), NEAREST)
+    wall = tint(wall, "#141e20", "#788176")
+    wall.convert("RGB").save(OUT / "canal_cut.webp", lossless=True)
+
+    recess = Image.open(WATERWORKS / "waterworks_recess_v1.png").convert("RGBA")
+    recess = recess.crop(recess.getbbox()).resize((885, 427), NEAREST)
+    recess = tint(recess, "#18241f", "#9b936d")
+    # The rear dam recedes into sediment below the irregular rubble foot. Its
+    # two abutments extend behind the real side banks rather than stopping in air.
+    alpha = np.asarray(recess.getchannel("A"), dtype=np.float32)
+    yy,xx = np.indices(alpha.shape)
+    toe = 410 + 16*np.sin(xx/61) + 7*np.sin(xx/23)
+    alpha *= np.clip((toe-yy)/78,0,1)
+    recess.putalpha(Image.fromarray(alpha.astype("uint8")))
+    recess.save(OUT / "storage_apron.png", optimize=True)
+
+    # The sun reaches the upper sluice winch but loses its warmth at the toe.
+    winch = native("well_winch_mount")
+    winch.save(OUT / "winch.png", optimize=True)
+    ladder = native("well_threshold")
+    ladder = ladder.crop((46, 8, 154, 72))
+    ladder.save(OUT / "tool_cellar_lintel.png", optimize=True)
+
+    # A thin, damp slipway moss is attached to fixed surfaces. Hardware on the
+    # crumbling maintenance board is drawn by its own runtime component.
+    post = native("mill_post_segment")
+    post = tint(post,"#18211c","#8a7752")
+    knee = Image.new("RGBA",(146,223))
+    for y in (0,58,116,174):
+        knee.alpha_composite(post.resize((16,60),NEAREST),(90,y))
+    brace = tint(native("mill_corbel"),"#1a221c","#8d7a54")
+    knee.alpha_composite(brace.resize((102,39),NEAREST),(6,10))
+    knee.save(OUT / "inspection_knee.png",optimize=True)
+    grass = native("bank_moss")
+    grass.save(OUT / "silt_grass.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()
