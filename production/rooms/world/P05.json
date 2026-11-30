@@ -112,6 +112,38 @@
             78
           ],
           [
+            367,
+            78
+          ],
+          [
+            367,
+            36
+          ],
+          [
+            405,
+            36
+          ],
+          [
+            405,
+            -44
+          ],
+          [
+            492,
+            -44
+          ],
+          [
+            492,
+            35
+          ],
+          [
+            462,
+            43
+          ],
+          [
+            448,
+            56
+          ],
+          [
             448,
             78
           ],
@@ -304,19 +336,27 @@
             627
           ],
           [
-            765,
+            756,
             627
           ],
           [
-            765,
+            756,
             687
           ],
           [
-            837,
+            853,
             687
           ],
           [
-            837,
+            853,
+            576
+          ],
+          [
+            819,
+            576
+          ],
+          [
+            819,
             552
           ],
           [
@@ -381,6 +421,75 @@
           12
         ]
       }
+    },
+    "pass_roof_beam": {
+      "id": "pass_roof_beam",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          588,
+          -32,
+          98,
+          55
+        ]
+      }
+    },
+    "pass_roof_post": {
+      "id": "pass_roof_post",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          635,
+          22,
+          21,
+          133
+        ]
+      }
+    },
+    "marker_briar": {
+      "id": "marker_briar",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          789,
+          663,
+          25,
+          24
+        ],
+        "facing": "up",
+        "appearance": "forest_bramble"
+      }
+    },
+    "ditch_patrol": {
+      "id": "ditch_patrol",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          373,
+          628
+        ]
+      }
+    },
+    "post_refuge": {
+      "id": "post_refuge",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          761,
+          639,
+          91,
+          48
+        ],
+        "point": [
+          772,
+          669
+        ]
+      }
     }
   },
   "actions": [],
@@ -433,24 +542,6 @@
         "z_index": -6
       },
       {
-        "name": "MarkerBank",
-        "texture": "res://assets/scenery/p05/marker_bank.webp",
-        "at": [
-          830,
-          686
-        ],
-        "z_index": -22
-      },
-      {
-        "name": "RoadStone",
-        "texture": "res://assets/scenery/p05/road_stone.png",
-        "at": [
-          901,
-          553
-        ],
-        "z_index": -5
-      },
-      {
         "name": "RidgeBearing",
         "texture": "res://assets/scenery/p05/ridge_pier.png",
         "at": [
@@ -467,6 +558,24 @@
           155
         ],
         "z_index": -6
+      },
+      {
+        "name": "RoadStake",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          868,
+          438
+        ],
+        "z_index": -2
+      },
+      {
+        "name": "PassTimber",
+        "texture": "res://assets/scenery/p05/pass_timber.png",
+        "at": [
+          637,
+          155
+        ],
+        "z_index": 1
       }
     ]
   },
@@ -489,5 +598,13 @@
         ]
       }
     ]
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "ditch_patrol": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      }
+    }
   }
 }

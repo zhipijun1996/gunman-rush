@@ -78,6 +78,59 @@ func forecourt_framing() -> bool:
 		if not view.has_point(canvas*point): return false
 	return true
 
+func visible_before_moving(points: Array[Vector2]) -> bool:
+	await ticks(30)
+	var room:=host.active.room
+	var view:=room.get_viewport_rect().grow(-12)
+	var transform:=room.get_global_transform_with_canvas()
+	for point in points:
+		if not view.has_point(transform*point): return false
+	return true
+
+func dodge_patrol() -> bool:
+	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
+	var hp:=host.active.controller.actor_resources.health.current
+	for i in 240:
+		if grub.motor.position.x>=430 and grub.brain.direction>0: break
+		await physics_frame
+	return await jump(290,626) and not grub.health.terminal and host.active.controller.actor_resources.health.current==hp
+
+func stop_patrol() -> bool:
+	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
+	for i in 12:
+		if grub.health.terminal: break
+		touch.fire(host.active.player.position.direction_to(grub.motor.position))
+		await ticks(24)
+	return grub.health.terminal and host.active.state.value.receipts.has("income:enemy:P05/ditch_patrol:cycle:1")
+
+func safe_retry() -> bool:
+	var room:=host.active
+	var health:=room.controller.actor_resources.health
+	var starting_hp:=health.current
+	touch.move(1)
+	for i in 65:
+		await physics_frame
+		if health.current<starting_hp: break
+	touch.move(0)
+	for i in 120:
+		await physics_frame
+		if not host.crossing: break
+	return not host.crossing and host.last_error.is_empty() and host.active==room and health.current==starting_hp-1 and room.player.is_on_floor() and room.player.position.distance_to(Vector2(772,669))<3
+
+func shut_pass_sides() -> bool:
+	var player:=host.active.player
+	var q:=PhysicsRayQueryParameters2D.new()
+	q.collision_mask=1
+	q.exclude=[player.get_rid()]
+	var space:=player.get_world_2d().direct_space_state
+	for n in range(426,660,8):
+		q.from=Vector2(n,70)
+		q.hit_from_inside=true
+		q.to=Vector2(n,-7)
+		var blocked:=not space.intersect_ray(q).is_empty()
+		if blocked!=(n<492 or n>588): return false
+	return true
+
 func start_host() -> void:
 	var store:=PlayableWorldSave.new()
 	store.configure_world(slot,false)
@@ -136,13 +189,16 @@ func route() -> void:
 	if not verify(await side("P05","d004",-1) and await stand(420),"cross from the actual P04 west road onto P05's eastern bank"): return
 	var hp := host.active.controller.actor_resources.health.current
 	var gold: int = host.active.services.ledger().gold
-	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.is_empty(),"the pre-W fork is quiet"): return
+	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.size()==1,"one low-road patrol leaves the pre-W upper fork open"): return
 	if not verify(await walk(870) and await stand(420),"stand directly over the post alcove on the main road"): return
 	await use_chest()
 	if not verify(not host.active.state.has("income:scatter22_P05") and not host.active.state.value.receipts.has("income:scatter22_P05"),"interacting on the upper path does not open the chest below"): return
 	if not verify(await walk(681) and await stand(516),"walking past the first gap leads to the lower lookout"): return
-	if not verify(await walk(578) and await stand(594) and await walk(496) and await stand(626),"follow the descent toward the forest"): return
-	if not verify(await walk(356) and await side("F01","d222",-1) and await stand(746),"the low road enters the real F01 forecourt without W"): return
+	if not verify(await walk(578) and await stand(594) and await walk(520) and await stand(626),"follow the descent toward the forest"): return
+	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
+	if not verify(await visible_before_moving([host.active.player.position,grub.motor.position]),"both the forest-side patrol and the player are in view before contact"): return
+	if not verify(await dodge_patrol(),"wait on the east side and jump across the live patrol unharmed"): return
+	if not verify(await walk(205) and await side("F01","d222",-1) and await stand(746),"the low road enters the real F01 forecourt without W"): return
 	if not verify(await forecourt_framing(),"entry camera includes the player and a length of usable trail beyond the roots"): return
 	if not verify(await walk(726) and await stand(746),"approach the root wall on level ground"): return
 	if not verify(await forecourt_framing(),"the root foot and the upper trail share the standing view"): return
@@ -159,12 +215,21 @@ func route() -> void:
 	if not verify(highest>411 and await stand(746) and host.active.player.position.x>708,"jump and downward recoil cannot crest the solid F01 root wall before W"): return
 	if not verify(await side("P05","d222",1) and await stand(626),"turn back through the same unrestricted forest opening"): return
 	if not verify(not host.active.state.value.receipts.has("income:scatter22_P05"),"the forest detour preserves the unopened six-coin cache"): return
+	if not verify(await walk(188) and await stand(626) and await stop_patrol(),"return from the forest, shoot the ordinary patrol and record its own drop"): return
 	if not verify(await walk(501) and await stand(626) and await jump(578,594) and await jump(679,516),"climb back from the low road to the fork"): return
+	var patrol_gold:=int(host.active.content_enemy_gold.ditch_patrol)
+	if not verify(host.active.services.ledger().gold==gold+patrol_gold,"collect the patrol's ordinary loot separately from the fixed cache"): return
+	gold+=patrol_gold
 	if not verify(await walk(741) and await stand(609),"turn back east under the old road to the takeoff shoulder"): return
-	if not verify(await walk(793) and await stand(669),"stepping off the shoulder falls harmlessly into the bottom of the alcove"): return
+	if not verify(await visible_before_moving([host.active.player.position,Vector2(801,663),Vector2(872,534)]),"see the thorn tips and the cache from the takeoff shoulder"): return
+	if not verify(await walk(775) and await stand(669),"the near side of the thorn bed has a safe standing strip"): return
 	await use_chest()
 	if not verify(not host.active.state.value.receipts.has("income:scatter22_P05"),"the bottom of the alcove is outside opening range"): return
-	if not verify(await jump(743,609) and await jump(871,534),"return to the shoulder and jump across onto the post's actual shelf"): return
+	if not verify(await safe_retry(),"touching the visible bramble costs one heart and returns to the same shallow alcove"): return
+	hp-=1
+	await ticks(18)
+	if not verify(await jump(740,609),"climb back to the takeoff shoulder from the local retry"): return
+	if not verify(await walk(745) and await jump(858,534),"clear the thorn bed and land at the old post"): return
 	await use_chest()
 	if not verify(host.active.state.value.receipts.has("income:scatter22_P05"),"actively open the post chest on its shelf"): return
 	if not verify(await walk(899) and await walk(847) and await walk(878),"collect the six physical coins in the alcove"):return
@@ -172,15 +237,25 @@ func route() -> void:
 	if not verify(host.active.services.ledger().gold==gold+6,"receive precisely the six fixed coins"): return
 	await use_chest()
 	if not verify(host.active.services.ledger().gold==gold+6 and host.active.services.ledger().get("drops",{}).is_empty(),"opening again cannot issue a second batch"): return
-	if not verify(await walk(789) and await stand(669) and await jump(742,609) and await jump(669,516),"leave the cul-de-sac and return to the fork"): return
+	if not verify(await jump(740,609) and await jump(669,516),"leave the cul-de-sac and return to the fork"): return
 	if not verify(await jump(771,420) and await walk(737),"ordinary jump back onto the high road"): return
 	if not verify(await jump(556,324) and await jump(383,221),"follow successive grass benches to the wind chime"): return
 	if not verify(await walk(432) and await jump(558,137),"turn east from the chime onto the upper road"):return
+	if not verify(shut_pass_sides(),"solid jambs physically block the rest of the official north seam"): return
 	if not verify(await walk(611),"reach the east shoulder beneath the upper pass"): return
+	touch.jump(true)
+	await ticks(48)
+	touch.jump(false)
+	if not verify(host.active.room.room_id=="P05" and await stand(137),"a vertical jump beside the throat hits real timber and lands back on the approach"): return
 	touch.move(-1)
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(958),"turn through the top opening and land on the P06 road"):return
 	if not verify(await walk(548) and await cross("P05","d005") and await stand(60),"drop back into the same P05 upper pass"):return
+	if not verify(await walk(479) and await stand(60),"stand at the rock side of the upper landing"): return
+	touch.jump(true)
+	await ticks(48)
+	touch.jump(false)
+	if not verify(host.active.room.room_id=="P05" and await stand(60),"the western rock lip blocks the jump beside the real opening"): return
 	if not verify(await walk(602) and await stand(137) and await walk(469) and await stand(324),"descend from town back into the fork"):return
 	if not verify(await walk(675) and await stand(516) and await jump(771,420) and await side("P04","d004",1),"walk back east to P04 through the registered seam"):return
 	verify(host.active.controller.actor_resources.health.current==hp and host.active.services.ledger().gold==gold+6,"all three doors and the optional visit preserve health and a single payout")

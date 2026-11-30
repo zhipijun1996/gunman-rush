@@ -128,7 +128,32 @@
   "reception": true,
   "scenery": {
     "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
-    "pieces": []
+    "pieces": [
+      {
+        "name": "RoadStake",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          611,
+          976
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "PassTimberSeat",
+        "texture": "res://assets/scenery/p05/pass_timber.png",
+        "source_rect": [
+          0,
+          0,
+          98,
+          55
+        ],
+        "at": [
+          637,
+          1043
+        ],
+        "z_index": 1
+      }
+    ]
   },
   "camera": {
     "zoom": 1.6,
