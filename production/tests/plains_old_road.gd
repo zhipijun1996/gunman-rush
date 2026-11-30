@@ -157,7 +157,7 @@ func campaign() -> void:
 	await tick(25)
 	if not check(not grass_exposes(Vector2(475,478)),"the grass remains at full opacity while the player walks above the opening"): return
 	if not check(await jump(302,381) and await move(290) and await jump(146,255),"jump the shallow cut and climb the western road"): return
-	if not check(await through("P05",-1,"d004") and await through("P04",1,"d004"),"enter the P05 forest approach and return through the same d004 apron"): return
+	if not check(await through("P05",-1,"d004") and await through("P04",1,"d004"),"enter the P05 forest approach and return through the same d004 seam"): return
 	room=host.active
 	room.controller.router.set_move_axis(1)
 	await tick(235)

@@ -116,7 +116,7 @@ func west_wall_stops_player() -> void:
 	host.active.controller.router.set_move_axis(0)
 	check(host.active==session and body.is_on_floor() and absf(body.position.x-stop_x)<hull.x*.5 and body.position.x<start.x-hull.x,"walking west reaches the surveyed rock and remains in P03 below the road")
 
-func walk_through_west_road(side: float) -> void:
+func walk_through_side_door(side: float) -> void:
 	var source := host.active
 	source.controller.router.set_move_axis(side)
 	for frame in 180:
@@ -138,11 +138,28 @@ func travel(edge: String, destination: String) -> bool:
 	else: off_axis.y = float(gate.span[1])+1
 	check(not WorldPassage.crossed(gate,off_axis-normal*2,off_axis+normal*2), "outside opening cannot cross "+edge)
 	if source == "P03" and edge == "d003": await west_wall_stops_player()
-	if (source=="P02" and edge=="d002") or edge=="d003":
+	if (source=="P02" and edge=="d002") or edge in ["d003","d004","d005","d222"]:
+		# This suite starts each approach at its surveyed standing pad. Only
+		# player input, gravity and the shipping host can cross these seams.
 		session.player.reset_at(FixedWorldProvider.point(gate.spawn))
-		await ticks(3)
-		if edge=="d002": await cross_with_held_aim()
-		else: await walk_through_west_road(normal.x)
+		await ticks(5)
+		if edge=="d002":
+			await cross_with_held_aim()
+		elif edge=="d005":
+			var towards_shaft := signf(center.x-session.player.position.x)
+			if normal.y < 0:
+				session.controller.router.request_action(&"jump")
+			else:
+				session.controller.router.set_move_axis(towards_shaft)
+			for frame in 180:
+				await physics_frame
+				if host.active != session and not host.crossing: break
+				if host.active == session and normal.y > 0 and (center.x-session.player.position.x)*towards_shaft<=1:
+					session.controller.router.set_move_axis(0)
+			host.active.controller.router.set_move_axis(0)
+			host.active.controller.router.request_action(&"jump_release")
+		else:
+			await walk_through_side_door(normal.x)
 	else:
 		# transfer consumes the crossing position, not the inbound standing pad.
 		session.player.reset_at(center)
@@ -159,6 +176,10 @@ func travel(edge: String, destination: String) -> bool:
 
 func old_road_branches() -> void:
 	if not await travel("d004","P05"): return
+	for branch: Array in [["d222","F01"],["d005","P06"]]:
+		if not await travel(branch[0],branch[1]): return
+		await reopen(branch[1],branch[0])
+		if not await travel(branch[0],"P05"): return
 	if not await travel("d004","P04"): return
 	var flag := "discover_p04_old_road_niche"
 	var site: Dictionary = host.active_doc.sites[flag]
@@ -195,7 +216,7 @@ func run() -> void:
 		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d331","P20"],["d331","P19"],["d330","P02"],["d001","P01"]]:
 			if not await travel(step[0],step[1]): break
 			if step[1] == "P02": await reopen("P02",step[0])
-	check(seen.size()==20,"visited every direction of ten seams")
+	check(seen.size()==24,"visited every direction of twelve seams")
 	await stop_host()
 	for suffix: String in ["",".backup",".tmp",".corrupt"]: DirAccess.remove_absolute(slot.path+suffix)
 	print("WORLD SEAM TRAVEL checks=",checks," failures=",failures)

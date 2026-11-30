@@ -49,7 +49,10 @@ func check_rooms() -> void:
 			if not documents.has(expected.destination):
 				check(not exists and not complete,room_id+" must not open into an unbuilt room "+str(link.id))
 				continue
-			check(exists and documents.get(expected.destination, {}).get("exits", {}).has(link.id),
+			var neighbor: Dictionary = documents[expected.destination]
+			if not exists and not neighbor.exits.has(link.id) and not complete and neighbor.get("reception",false):
+				continue
+			check(exists and neighbor.exits.has(link.id),
 				"%s/%s must pair with %s" % [room_id, link.id, expected.destination])
 			checked_ends += 1
 
@@ -101,7 +104,8 @@ func _init() -> void:
 		collect()
 		check(documents.has("P02") and documents.has("P16"), "P02 and its playable grass path are registered")
 		check_rooms()
-		check(checked_ends==20,"both ends of ten real doors")
+		check(checked_ends==24,"both ends of twelve real doors")
+		check(not documents.get("F01",{}).get("exits",{}).has("d060") and not documents.get("F08",{}).get("exits",{}).has("d060"),"the two forest receiving aprons do not grant the unbuilt forest passage")
 		if documents.has("P02") and documents.has("P16"): counterexamples()
 	print("WORLD ROOM PASSAGES failures=",failures," endpoints=",checked_ends)
 	quit(1 if failures else 0)
