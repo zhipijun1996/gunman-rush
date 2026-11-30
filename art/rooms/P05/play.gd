@@ -115,11 +115,7 @@ func follow_town_road() -> bool:
 	for point in [Vector2(503,124), Vector2(582,124), host.active.player.position]:
 		if not check(frame.has_point(canvas*point), "see both ends of the launch shelf from the preceding grass shoulder"): return false
 	still("pass_choice")
-	touch.jump(true)
-	await wait_ticks(16)
-	if not await walk_to(540): return false
-	touch.jump(false)
-	if not await land(106): return false
+	if not await vault(540,106): return false
 	await wait_ticks(47)
 	still("launch_shelf")
 	touch.jump(true)
