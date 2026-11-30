@@ -1,0 +1,40 @@
+extends "../plains_intro/v29/side_play.gd"
+
+func play_room() -> void:
+	var session := host.active
+	var gold: int = session.services.ledger().gold
+	var hp := session.controller.actor_resources.health.current
+	if not await walk_to(620) or not await land(257): return
+	await wait_ticks(35)
+	still("decision")
+	await wait_ticks(18)
+	# From the exposed abutment the broken midstream pier leads straight to
+	# the traveller. The earthen jar below can wait until the way back.
+	if not await walk_to(635) or not await vault(808,298): return
+	if not await vault(972,264) or not await walk_to(1010): return
+	await wait_ticks(20)
+	still("traveller")
+	await wait_ticks(8)
+	if not check(not session.services.ledger().owned.has("G02") and gold==session.services.ledger().gold,"the high line reaches the shelter without taking either item"): return
+	await interact()
+	if not check(session.services.ledger().owned.get("G02",0)==1,"take the traveller's equipment from its solid stone shelf"): return
+	await wait_ticks(25)
+	await dismiss_notice()
+	if not await walk_to(963) or not await vault(816,298): return
+	if not await walk_to(707) or not await land(373): return
+	await wait_ticks(15)
+	still("old_jar")
+	await wait_ticks(5)
+	await interact()
+	if not check(session.services.ledger().gold==gold+7,"collect the seven coins separately beside the old jar"): return
+	await wait_ticks(15)
+	if not await walk_to(665) or not await vault(615,257): return
+	if not await walk_to(553) or not await vault(503,195): return
+	if not await walk_to(464) or not await vault(402,128): return
+	if not await walk_to(369) or not await vault(307,60): return
+	await wait_ticks(8)
+	touch.jump(true)
+	if not await crossing_into("P04","d010") or not await land(717): return
+	if not check(host.active.controller.actor_resources.health.current==hp and host.active.state.has("discover_p04_old_road_niche"),"return to the discovered roadside opening without taking damage"): return
+	await wait_ticks(15)
+	mark("returned")

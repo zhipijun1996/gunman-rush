@@ -1,0 +1,469 @@
+{
+  "schema": 3,
+  "room_id": "P17",
+  "bounds": [
+    0,
+    0,
+    1155,
+    435
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        285,
+        60
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 17,
+        "regions": [
+          {
+            "id": "bridgework",
+            "bounds": [
+              431,
+              -96,
+              804,
+              210
+            ],
+            "material_id": "mill_masonry",
+            "priority": 1
+          },
+          {
+            "id": "loose_pier",
+            "bounds": [
+              755,
+              301,
+              111,
+              95
+            ],
+            "material_id": "mill_masonry",
+            "priority": 1
+          },
+          {
+            "id": "traveller_seat",
+            "bounds": [
+              915,
+              269,
+              233,
+              140
+            ],
+            "material_id": "mill_masonry",
+            "priority": 1
+          },
+          {
+            "id": "east_vault",
+            "bounds": [
+              825,
+              95,
+              410,
+              387
+            ],
+            "material_id": "mill_masonry",
+            "priority": 1
+          }
+        ],
+        "surfaces": []
+      }
+    }
+  },
+  "entities": {
+    "buried_west_abutment": {
+      "id": "buried_west_abutment",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -32,
+            -32
+          ],
+          [
+            172,
+            -32
+          ],
+          [
+            172,
+            37
+          ],
+          [
+            192,
+            37
+          ],
+          [
+            192,
+            78
+          ],
+          [
+            352,
+            78
+          ],
+          [
+            352,
+            146
+          ],
+          [
+            446,
+            146
+          ],
+          [
+            446,
+            213
+          ],
+          [
+            535,
+            213
+          ],
+          [
+            535,
+            275
+          ],
+          [
+            650,
+            275
+          ],
+          [
+            650,
+            301
+          ],
+          [
+            632,
+            321
+          ],
+          [
+            620,
+            374
+          ],
+          [
+            606,
+            391
+          ],
+          [
+            -32,
+            391
+          ]
+        ]
+      }
+    },
+    "west_springer": {
+      "id": "west_springer",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -32,
+            -32
+          ],
+          [
+            248,
+            -32
+          ],
+          [
+            248,
+            10
+          ],
+          [
+            208,
+            15
+          ],
+          [
+            172,
+            27
+          ],
+          [
+            -32,
+            27
+          ]
+        ]
+      }
+    },
+    "bridge_soffit": {
+      "id": "bridge_soffit",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            327,
+            -32
+          ],
+          [
+            1185,
+            -32
+          ],
+          [
+            1185,
+            440
+          ],
+          [
+            1121,
+            440
+          ],
+          [
+            1121,
+            233
+          ],
+          [
+            1111,
+            205
+          ],
+          [
+            1086,
+            177
+          ],
+          [
+            1042,
+            149
+          ],
+          [
+            994,
+            133
+          ],
+          [
+            908,
+            116
+          ],
+          [
+            834,
+            116
+          ],
+          [
+            820,
+            104
+          ],
+          [
+            687,
+            104
+          ],
+          [
+            668,
+            115
+          ],
+          [
+            572,
+            115
+          ],
+          [
+            556,
+            106
+          ],
+          [
+            455,
+            106
+          ],
+          [
+            441,
+            82
+          ],
+          [
+            416,
+            63
+          ],
+          [
+            399,
+            42
+          ],
+          [
+            377,
+            23
+          ],
+          [
+            327,
+            14
+          ]
+        ]
+      }
+    },
+    "streambed": {
+      "id": "streambed",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -32,
+          391,
+          1220,
+          76
+        ]
+      }
+    },
+    "broken_pier": {
+      "id": "broken_pier",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            767,
+            391
+          ],
+          [
+            777,
+            354
+          ],
+          [
+            777,
+            316
+          ],
+          [
+            843,
+            316
+          ],
+          [
+            853,
+            335
+          ],
+          [
+            864,
+            391
+          ]
+        ]
+      }
+    },
+    "traveller_shelf": {
+      "id": "traveller_shelf",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            921,
+            391
+          ],
+          [
+            929,
+            365
+          ],
+          [
+            929,
+            312
+          ],
+          [
+            947,
+            282
+          ],
+          [
+            1121,
+            282
+          ],
+          [
+            1121,
+            441
+          ],
+          [
+            921,
+            441
+          ]
+        ]
+      }
+    }
+  },
+  "exits": {
+    "d010": {
+      "point": [
+        285,
+        0
+      ],
+      "spawn": [
+        285,
+        60
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        165,
+        405
+      ]
+    }
+  },
+  "sites": {
+    "wr_P17_primary": {
+      "at": [
+        1010,
+        264
+      ]
+    },
+    "scatter22_P17": {
+      "at": [
+        709,
+        373
+      ]
+    }
+  },
+  "actions": [],
+  "scenery": {
+    "backdrop": "res://assets/scenery/p17/flood_arch.webp",
+    "pieces": [
+      {
+        "name": "RootThroat",
+        "texture": "res://assets/scenery/p17/intake_roots.png",
+        "at": [
+          293,
+          315
+        ],
+        "z_index": -17
+      },
+      {
+        "name": "TellerBell",
+        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "at": [
+          503,
+          213
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "OldSteps",
+        "texture": "res://assets/scenery/p17/heel_marks.png",
+        "at": [
+          587,
+          277
+        ],
+        "z_index": 2
+      },
+      {
+        "name": "StorageJar",
+        "texture": "res://assets/scenery/p17/shattered_jar.png",
+        "at": [
+          683,
+          391
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "TravelBedroll",
+        "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
+        "at": [
+          1053,
+          282
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "Weathercloth",
+        "texture": "res://assets/scenery/p17/knotted_cloth.png",
+        "at": [
+          1041,
+          281
+        ],
+        "z_index": -5
+      }
+    ]
+  },
+  "save_layout_version": 1,
+  "camera": {
+    "zoom": 1.6
+  },
+  "lesson": {
+    "introduce": "草径落入桥台内侧。门旁短台可回跳。顺着断阶风铃与泥鞋印，走向有天光的排水拱眼。",
+    "practice": "在旧阶尽头看见冲走路面的浅床和东侧旧旅人的歇脚石。可以跳过桥墩，也可以下去查看陶罐，再从墩侧跃上石台。",
+    "check": "在尽头主动摘下无忧余音，循原阶从顶口返回驿路。",
+    "retry": "踏空会落在平整的泥砂上。西面的旧阶和东面的矮桥墩都能重新起步。"
+  }
+}
