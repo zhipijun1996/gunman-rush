@@ -181,8 +181,18 @@ def main(argv=None):
     results.append("independent_drop_profiles_and_advisory_room_budgets")
 
     sys.path.insert(0, str(importer.parent))
-    from sync import check_room_content_links, ContractError
+    from sync import check_map_coin_chests, check_room_content_links, ContractError
     registry = load(game_root / "production/config/imported_world/bindings.json")
+    chest_room = load(game_root / "production/rooms/world/P16.json")
+    caches = bundle["data"]["coin_caches"]
+    check_map_coin_chests(chest_room, caches)
+    chest_room["entities"].pop("coin20_P16")
+    try:
+        check_map_coin_chests(chest_room, caches)
+    except ContractError as error:
+        require(str(error) == "coin_chest_missing:P16:coin20_P16", "report the omitted fixed map income")
+    else:
+        raise AssertionError("a completed room silently dropped a mapped coin chest")
     encounter = bundle["data"]["encounters"][0]
     test_opponent = {"definition_id": "enemy.test_opponent"}
     site = {"waves": [["opponent"]], "victory_only": ["opponent"]}

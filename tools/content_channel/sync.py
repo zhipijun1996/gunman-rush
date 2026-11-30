@@ -179,6 +179,8 @@ def check_bindings(bundle: dict, bindings_path: Path) -> None:
                     require(relative == f"{directory}/{identifier}.json", "room_binding_path_invalid")
                     check_room_construction(document, indexed[identifier], status, rows)
                 check_room_content_links(document, bundle, bindings)
+                if status == "authored":
+                    check_map_coin_chests(document, bundle["data"]["coin_caches"])
 
 
 def check_room_construction(document: dict, room: dict, status: str, bindings: dict) -> None:
@@ -218,6 +220,24 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
         normal = 1 - along
         require(abs(gate["point"][normal] - endpoints[0][normal]) <= .01
                 and all(abs(gate["span"][i] - endpoints[i][along]) <= .01 for i in (0, 1)), label)
+
+
+def check_map_coin_chests(document: dict, caches: list[dict]) -> None:
+    """Every fixed map income in a completed room has one playable chest."""
+    room = document["room_id"]
+    expected = {cache["id"] for cache in caches if cache["room"] == room}
+    placed = set()
+    for entity in document["entities"].values():
+        if entity.get("definition_id") != "interaction.coin_chest":
+            continue
+        cache = entity.get("properties", {}).get("cache_id")
+        if not cache:  # The room can also have an explicitly authored extra chest.
+            continue
+        require(isinstance(cache, str) and cache in expected, f"coin_chest_wrong_room:{room}:{cache}")
+        require(cache not in placed and cache not in document.get("sites", {}), f"coin_chest_duplicate:{room}:{cache}")
+        placed.add(cache)
+    missing = sorted(expected - placed)
+    require(not missing, f"coin_chest_missing:{room}:{','.join(missing)}")
 
 
 def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> None:
