@@ -42,7 +42,13 @@ func hit(session: OrdinaryRoomSession, member: String) -> void:
 func check_boss_purse(room_id: String, expected: int) -> void:
 	var encounter_id := "enc_"+room_id
 	var member := "purse_fixture"
-	var doc := preload("system_room_fixture.gd").flat(room_id)
+	# The purse belongs to its catalog room even when the playable build only
+	# contains its door landing. Keep the boss test on its own flat floor.
+	var binding := catalog.room_document(room_id)
+	var published := WorldRoomDocument.read(binding.path) if binding.ok else {}
+	var chamber := preload("system_room_fixture.gd")
+	var doc := chamber.flat(room_id, Vector2i(FixedWorldProvider.rect(published.bounds).size)) if binding.ok else chamber.flat(room_id)
+	if binding.ok: doc.exits = published.exits.duplicate(true)
 	var site := {"at":[160,585],"waves":[[member]]}
 	doc.sites[encounter_id]=site
 	doc.entities[member]=preload("service_chamber.gd").entity(member,"enemy.patrol",{"point":[800,585]})
