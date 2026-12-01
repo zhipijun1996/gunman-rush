@@ -124,7 +124,9 @@ func west_wall_stops_player() -> void:
 		if host.active != session: break
 		for contact in body.get_slide_collision_count():
 			var slide := body.get_slide_collision(contact)
-			if slide.get_collider().name == "Polygon_west_road" and slide.get_normal().x > .7:
+			# Compare with the face hit by the hull sweep. An undercut can
+			# block westward travel along an oblique rock face.
+			if slide.get_collider() == impact.get_collider() and slide.get_normal().dot(impact.get_normal()) > .99:
 				met_rock = true
 		if met_rock: break
 	host.active.controller.router.set_move_axis(0)
