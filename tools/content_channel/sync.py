@@ -269,6 +269,70 @@ def check_map_coin_chests(document: dict, caches: list[dict]) -> None:
     require(not missing, f"coin_chest_missing:{room}:{','.join(missing)}")
 
 
+def world_coordinates(value, length):
+    return isinstance(value, list) and len(value) == length and all(
+        type(n) in (float, int) and abs(n) <= 1_000_000 for n in value
+    )
+
+
+def world_rectangle(value):
+    return world_coordinates(value, 4) and value[2] > 0 and value[3] > 0
+
+
+def check_encounter_arena(arena, entities, used):
+    trigger = arena.get("trigger") if isinstance(arena, dict) else None
+    require(world_rectangle(trigger), "encounter_arena_trigger_required")
+    warning = arena.get("warning_seconds", 1.0)
+    require(type(warning) in (float, int) and 0 < warning <= 1_000_000, "encounter_arena_warning_invalid")
+    panels = []
+    for field in ("entry_gate", "exit_gate"):
+        gate = arena.get(field)
+        entity = entities.get(gate, {}) if isinstance(gate, str) else {}
+        props = entity.get("properties", {})
+        mode = props.get("gate_mode", "signal")
+        require(entity.get("definition_id") == "gate.masonry" and gate not in used
+                and props.get("state_scope") == "attempt" and mode in ("signal", "portcullis"),
+                f"encounter_arena_gate_invalid:{gate}")
+        reach = props.get("tether_reach", 0)
+        require(type(reach) in (int, float) and 0 <= reach <= 1_000_000, f"invalid_tether_reach:{gate}")
+        if mode == "portcullis":
+            panel = props.get("bounds")
+            require(world_rectangle(panel) and 12 <= panel[2] <= 64 and panel[3] >= 56,
+                    f"encounter_arena_gate_bounds:{gate}")
+            panels.append(panel)
+        else:
+            require(reach == 0, f"tether_requires_portcullis:{gate}")
+        for other in entities.values():
+            properties = other.get("properties", {})
+            require(properties.get("result_target_id") != gate and not any(
+                isinstance(link, dict) and link.get("target") == gate for link in properties.get("links", [])
+            ), f"encounter_arena_gate_has_driver:{gate}")
+        used.add(gate)
+    require(len(panels) != 1, "encounter_arena_gate_pair_mismatch")
+    if panels:
+        west, east = sorted(panels, key=lambda p: p[0])
+        require(trigger[0] >= west[0] + west[2] + 24 and trigger[0] + trigger[2] <= east[0] - 24,
+                "encounter_arena_trigger_at_gate")
+
+
+def check_native_boss(key, site, encounter, document):
+    boss = site["boss"]
+    factories = {"bellstrider": "bellstrider", "windkeeper": "windkeeper_storm"}
+    require(isinstance(boss, dict) and isinstance(boss.get("id"), str) and boss["id"] in factories
+            and world_coordinates(boss.get("at"), 2) and world_rectangle(boss.get("bounds")),
+            f"invalid_native_boss:{key}")
+    expected = encounter.get("appearance_contract", {}).get("main_game_binding", {}).get("factory_key")
+    require(factories[boss["id"]] == expected, f"native_boss_contract_mismatch:{key}")
+    x, y, width, height = boss["bounds"]
+    px, py = boss["at"]
+    left, top, room_width, room_height = document["bounds"]
+    require(left <= x <= px < x + width <= left + room_width
+            and top <= y <= py < y + height <= top + room_height,
+            f"native_boss_outside_room:{key}")
+    require("arena" in site and "waves" not in site and "victory_only" not in site,
+            f"native_boss_requires_exclusive_arena:{key}")
+
+
 def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> None:
     """Keep installed room references valid when switching the content lock.
 
@@ -314,27 +378,13 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
         encounter = encounters.get(key, {})
         require(encounter.get("room") == document["room_id"] and isinstance(site, dict),
                 f"encounter_room_mismatch:{key}")
+        require(world_coordinates(site.get("at"), 2), f"invalid_encounter_site:{key}")
+        require("start_at" not in site or world_coordinates(site["start_at"], 2), f"invalid_encounter_start:{key}")
         if "arena" in site:
-            arena = site["arena"]
-            trigger = arena.get("trigger") if isinstance(arena, dict) else None
-            require(isinstance(trigger, list) and len(trigger) == 4
-                    and all(type(n) in (float, int) and abs(n) <= 1_000_000 for n in trigger)
-                    and trigger[2] > 0 and trigger[3] > 0, "encounter_arena_trigger_required")
-            warning = arena.get("warning_seconds", 1.0)
-            require(type(warning) in (float, int) and 0 < warning <= 1_000_000, "encounter_arena_warning_invalid")
-            for field in ("entry_gate", "exit_gate"):
-                gate = arena.get(field)
-                entity = entities.get(gate, {}) if isinstance(gate, str) else {}
-                properties = entity.get("properties", {})
-                require(entity.get("definition_id") == "gate.masonry" and gate not in gates
-                        and properties.get("state_scope") == "attempt" and properties.get("gate_mode", "signal") == "signal",
-                        f"encounter_arena_gate_invalid:{gate}")
-                for other in entities.values():
-                    props = other.get("properties", {})
-                    require(props.get("result_target_id") != gate and not any(
-                        isinstance(link, dict) and link.get("target") == gate for link in props.get("links", [])
-                    ), f"encounter_arena_gate_has_driver:{gate}")
-                gates.add(gate)
+            check_encounter_arena(site["arena"], entities, gates)
+        if "boss" in site:
+            check_native_boss(key, site, encounter, document)
+            continue
         waves = site.get("waves")
         require(isinstance(waves, list) and waves, f"encounter_waves_required:{key}")
         members = set()
