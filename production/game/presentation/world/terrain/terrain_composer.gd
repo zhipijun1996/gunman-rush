@@ -18,7 +18,9 @@ var _transitions: TerrainTransitions
 
 static func room_plan(room: FixedWorldRoom) -> Dictionary:
 	var primary := room.terrain_material
-	var solids: Array[Rect2] = WorldRoomSpace.exterior_fill(room.contract.world_geometry,room.doors)
+	var solids: Array[Rect2] = []
+	if not room.contract.world_geometry.get("illustrated_enclosure",false):
+		solids = WorldRoomSpace.exterior_fill(room.contract.world_geometry,room.doors)
 	for index: int in room.platforms.size():
 		if index not in room.one_way_indices and index not in room.illustrated_platform_indices: solids.append(room.platforms[index])
 	var partitions: Array[Dictionary] = [{"material_id":primary,"solids":solids,"polygons":room.terrain_polygons.duplicate(true),"bare":false}]

@@ -126,7 +126,7 @@
     },
     "npc37_town_trader": {
       "at": [
-        1850,
+        1940,
         850
       ]
     },
@@ -637,6 +637,15 @@
           137
         ],
         "z_index": -8
+      },
+      {
+        "name": "CourtyardStairRail",
+        "texture": "res://assets/scenery/p08/courtyard_stair_rail.webp",
+        "at": [
+          1107,
+          1105
+        ],
+        "z_index": 4
       }
     ],
     "illustrated_rest_station": true,
@@ -694,5 +703,216 @@
       765
     ]
   },
-  "save_layout_version": 1
+  "save_layout_version": 1,
+  "buildings": {
+    "west_station": {
+      "name": "西驿休息室",
+      "at": [
+        570,
+        850
+      ],
+      "rest": [
+        504,
+        366
+      ],
+      "room": {
+        "schema": 3,
+        "room_id": "P08",
+        "bounds": [
+          0,
+          0,
+          832,
+          480
+        ],
+        "root": {
+          "definition_id": "room.standard",
+          "definition_version": 1,
+          "properties": {
+            "region_id": "windchime_plains",
+            "start_point": [
+              132,
+              366
+            ],
+            "terrain_material": "windchime_plains"
+          }
+        },
+        "exits": {},
+        "entities": {
+          "floor": {
+            "id": "floor",
+            "definition_id": "platform.solid",
+            "definition_version": 1,
+            "properties": {
+              "rect": [
+                0,
+                384,
+                832,
+                96
+              ],
+              "illustrated": true,
+              "appearance": "scenery"
+            }
+          },
+          "indoor_bench": {
+            "id": "indoor_bench",
+            "definition_id": "recovery.station",
+            "definition_version": 1,
+            "properties": {
+              "position": [
+                504,
+                366
+              ],
+              "parameters": {}
+            }
+          }
+        },
+        "sites": {},
+        "camera": {
+          "profile": "fixed_arena",
+          "zoom": 1.65,
+          "zones": [
+            {
+              "id": "interior",
+              "trigger": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "display": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "anchor": [
+                416,
+                240
+              ],
+              "look_up": false,
+              "look_down": false
+            }
+          ]
+        },
+        "scenery": {
+          "illustrated_rest_station": true,
+          "pieces": [
+            {
+              "name": "InteriorElevation",
+              "texture": "res://assets/scenery/p08/west_station_interior.webp",
+              "at": [
+                416,
+                480
+              ],
+              "z_index": -10
+            }
+          ]
+        }
+      },
+      "street_reach": 15
+    },
+    "mira_shop": {
+      "name": "米拉铃铺",
+      "at": [
+        1830,
+        850
+      ],
+      "room": {
+        "schema": 3,
+        "room_id": "P08",
+        "bounds": [
+          0,
+          0,
+          832,
+          480
+        ],
+        "root": {
+          "definition_id": "room.standard",
+          "definition_version": 1,
+          "properties": {
+            "region_id": "windchime_plains",
+            "start_point": [
+              132,
+              366
+            ],
+            "terrain_material": "windchime_plains"
+          }
+        },
+        "exits": {},
+        "entities": {
+          "floor": {
+            "id": "floor",
+            "definition_id": "platform.solid",
+            "definition_version": 1,
+            "properties": {
+              "rect": [
+                0,
+                384,
+                832,
+                96
+              ],
+              "illustrated": true,
+              "appearance": "scenery"
+            }
+          }
+        },
+        "sites": {
+          "npc20_town": {
+            "at": [
+              550,
+              366
+            ]
+          },
+          "town_arrival": {
+            "at": [
+              550,
+              366
+            ],
+            "illustrated": true
+          }
+        },
+        "camera": {
+          "profile": "fixed_arena",
+          "zoom": 1.65,
+          "zones": [
+            {
+              "id": "interior",
+              "trigger": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "display": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "anchor": [
+                416,
+                240
+              ],
+              "look_up": false,
+              "look_down": false
+            }
+          ]
+        },
+        "scenery": {
+          "illustrated_rest_station": true,
+          "pieces": [
+            {
+              "name": "InteriorElevation",
+              "texture": "res://assets/scenery/p08/mira_shop_interior.webp",
+              "at": [
+                416,
+                480
+              ],
+              "z_index": -10
+            }
+          ]
+        }
+      }
+    }
+  }
 }

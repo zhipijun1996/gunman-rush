@@ -37,8 +37,10 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 		var pair: Dictionary = history[id]
 		var visit: Variant = visits.get(id, {})
 		if not visit is Dictionary: continue
-		var active: bool = id == before.room and before.content_version == pair.previous
-		var cached: bool = visit.get("content_version", "") == pair.previous
+		var predecessors: Array = pair.get("earlier", []).duplicate()
+		predecessors.append(pair.previous)
+		var active: bool = id == before.room and before.content_version in predecessors
+		var cached: bool = visit.get("content_version", "") in predecessors
 		if not active and not cached: continue
 		var binding := catalog.room_document(id)
 		if not binding.ok: return {"accepted": false, "reason": "room_content_save_version_mismatch"}

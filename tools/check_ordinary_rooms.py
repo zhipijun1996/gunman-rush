@@ -181,6 +181,7 @@ if __name__ == "__main__":
             "plains_p07": "PLAINS P07",
             "plains_p07_retry": "PLAINS P07 RETRY",
             "plains_p08": "PLAINS P08",
+            "plains_p08_interiors": "PLAINS P08 INTERIORS",
             "plains_p16": "PLAINS P16",
             "plains_p17": "PLAINS P17",
             "plains_p19": "PLAINS P19",
