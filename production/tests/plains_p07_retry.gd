@@ -47,18 +47,16 @@ func play()->void:
 	if not check(sealed() and fight.battle_active() and session_alive("coach_road_grub") and session_alive("east_road_grub"), "reading both approaches from the deck leaves all enemies active"):return
 	var loaded_rail:WorldShotRail=host.active.room.element_runtime.nodes.weighyard_shuttle
 	if not check(await walk(1010) and await ride(loaded_rail,1), "operate and leave the shuttle at the far station before failing"):return
-	if not check(await walk(1105) and await land(536),"step down onto the real wagon and return west below the shuttle"):return
+	if not check(await walk(1105) and await land(616),"drop to the unobstructed center floor and return west below the shuttle"):return
 	if not await take_wave_one() or not check(await wait_wave(2),"enter the second wave with the first two enemies already defeated"):return
-	if not check(await vault(1110,536) and await walk(1040) and await land(616),"retreat over the central wagon into the other low lane with both enemies active"):return
-	if not check(host.active.room.enemies.reserve_grub.motor.position.x>=1146,"the wagon separates the player from the reserve during withdrawal"):return
-	if not check(await vault(1131,536),"climb the wagon from the sheltered low route"):return
-	if not check(await vault(1338,453,Vector2(-.68,1),13) and await walk(1516) and await land(526) and await press_gate(east,1) and sealed(),"skip the enemies and actually collide with the closed eastern shutter"):return
-	if not check(await vault(1436,453) and await walk(1208) and await land(616),"return below the lookout into the live reinforcement's patrol"):return
+	if not check(await fire_on("reserve_grub") and await fire_on("yard_hopper"),"pick off both ground reinforcements while the high lookout keeps the arena sealed"):return
+	if not check(await walk(1168) and await vault(1346,453,Vector2(-.40,1),15) and await walk(1516) and await land(526) and await press_gate(east,1) and sealed(),"the closed eastern shutter blocks the player while the surviving high sentry is active"):return
+	if not check(await vault(1436,453),"return to the live lookout before defeat"):return
 	var session:=host.active
 	var rest:Dictionary=session.state.value.rest.duplicate(true)
 	var cycle:int=session.state.value.cycle
 	if not check(loaded_rail.station == 1, "far rail state still belongs to this uncompleted encounter"):return
-	if not check(await wait_to_fall(session,"reserve_grub"),"live second-wave damage triggers death after the far station is reached"):return
+	if not check(await wait_to_fall(session,"ridge_lookout"),"live second-wave damage triggers death after the far station is reached"):return
 	for frame in 700:
 		await physics_frame
 		if host.active!=session and not host.crossing and host.active.controller.active:break
@@ -81,6 +79,7 @@ func clear_on_foot(reset_rail:WorldShotRail)->void:
 	if not await take_wave_one() or not await wait_wave(2):return
 	var session_retry:=host.active
 	var low:EnemyActor=session_retry.room.enemies.reserve_grub
+	if not check(await fire_on("yard_hopper"),"face west and defeat the additional jumper after retrying from a fresh first wave"):return
 	if not check(await walk(1168) and await fire_on("reserve_grub"),"without firing either plate, face and defeat the low reinforcement on its own lane"):return
 	if not check(await walk(1204) and await vault(1284,547) and await vault(1437,453,Vector2(-.35,1),12),"with the patrol down, climb the lower step and recoil over the lookout to its far flank"):return
 	var high:EnemyActor=session_retry.room.enemies.ridge_lookout
@@ -88,9 +87,10 @@ func clear_on_foot(reset_rail:WorldShotRail)->void:
 		if high.health.terminal:break
 		if session_retry.player.position.x>1461:
 			if not check(await vault(1436,453),"jump back from the east gate bank to the gunner shoulder"):return
-		if not check(await walk(1412) and await land(453),"regain an east-bank firing position"):return
+		if not check(await walk(1438) and await land(453),"regain an east-bank firing position outside the lookout's contact radius"):return
 		t.fire(session_retry.player.position.direction_to(high.motor.position))
-		await ticks(18)
+		await ticks(19)
+		if not check(is_instance_valid(session_retry) and session_retry==host.active and not session_retry.controller.actor_resources.health.terminal,"survive the mobile exchange at the gunner bank"):return
 		print("DIRECT SHOT player=",session_retry.player.position," lookout=",high.motor.position," hp=",high.health.current)
 	if not check(high.health.terminal and low.health.terminal and reset_rail.hit_packets.is_empty() and reset_rail.station==0,
 			"the initial pistol also defeats the entire second wave without touching a rail plate"):return

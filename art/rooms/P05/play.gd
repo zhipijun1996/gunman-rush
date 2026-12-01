@@ -7,6 +7,9 @@ func still(stem: String) -> void:
 	await RenderingServer.frame_post_draw
 	host.get_viewport().get_texture().get_image().save_png(folder.path_join(stem+".png"))
 
+func pocket_frame(key: String) -> void:
+	await still("P05-pocket-"+key)
+
 func route() -> void:
 	if not verify(await preload("res://tests/plains_start_input.gd").take_ground_gun(host),"take the opening gun"): return
 	host.enter_room("P04","d004")
@@ -16,6 +19,14 @@ func route() -> void:
 	print("REVIEW_BEGIN ",Engine.get_process_frames())
 	await still("P05-fork")
 	if not await dodge_patrol():return
+	if "pocket" in OS.get_cmdline_user_args():
+		if not await reach_orchard():return
+		print("POCKET_BEGIN ",Engine.get_process_frames())
+		await ticks(12)
+		if not await orchard_pocket():return
+		await ticks(24)
+		print("REVIEW_END ",Engine.get_process_frames())
+		return
 	if "west" in OS.get_cmdline_user_args():
 		if not verify(await walk(1181) and await stand(915),"choose the lower road"):return
 		print("FOREST_BEGIN ",Engine.get_process_frames())

@@ -123,25 +123,30 @@ func switch_winds()->bool:
 	if not verify((touches_hood or absf(closest-(819+18))<1) and actor.position.y>819,"pushing straight up meets the solid stone hood"):return false
 	if not verify(await walk(331) and await stand(932),"leave the rising stream to the west beneath the stone hood"):return false
 	mark("windbreak")
-	var sentry:EnemyActor=room.room.enemies.ridge_watch_sentry
-	if not verify(not clear_aim(sentry),"the stone hood genuinely screens the waiting gauge from the gunner"):return false
 	var foe:EnemyActor=room.room.enemies.ridge_watch_sentry
 	if not verify(not clear_aim(foe),"stone hood protects the lower west wind gauge from the gunner"):return false
 	if not verify(await enter_wind(701,265) and await walk(190) and await stand(718),"leave the jet on the west firing shelf"):return false
 	if not verify(clear_aim(foe) and actor.position.distance_to(foe.motor.position)<=actor.tuning.projectile_range,"the opposing alcoves share a firing line within the original pistol range"):return false
 	mark("firing_window")
 	for i in 95:
-		if sentry.attack_behavior._serial>0:break
+		if foe.attack_behavior._serial>0:break
 		await physics_frame
-	if not verify(sentry.attack_behavior._serial>0,"the live sentry fires into the shared window"):return false
+	if not verify(foe.attack_behavior._serial>0,"the live sentry fires into the shared window"):return false
 	if not verify(await shoot_enemy("ridge_watch_sentry"),"shoot through the alcove mouth from the firing ledge"):return false
 	if not verify(await enter_wind(388,263),"return from the firing shelf to the upper jet"):return false
 	touch.fire(Vector2.LEFT)
 	if not verify(await walk(382) and await stand(356),"reverse in the upper wind and catch the eastern shoulder"):return false
-	if not await crest_cache():return false
+	if not verify(not room.room.enemies.orchard_grub.health.terminal and not room.room.enemies.crown_outrider.health.terminal and not room.state.value.receipts.has("income:scatter22_P03"),"neither reward-route enemy nor chest is required on the west road"):return false
+	if not await leave_for_old_road():return false
+	mark("bypass")
+	if not verify(await side("P03","d003",1) and await stand(250) and await walk(380) and await stand(356),"return from P04 and descend to the optional branch"):return false
+	if not await crest_cache() or not await leave_for_old_road():return false
+	mark("end")
+	return true
+
+func leave_for_old_road()->bool:
 	if not verify(await walk(355) and await climb(273,250),"turn west and jump onto the old road"):return false
 	if not verify(not room.controller.traversal.wall_enabled and await side("P04","d003",-1) and await stand(925),"walk through both aligned halves of d003"):return false
-	mark("end")
 	return true
 
 func clear_aim(foe:EnemyActor)->bool:
@@ -156,9 +161,30 @@ func crest_cache()->bool:
 	if not verify(await walk(792) and await stand(486),"a plain jump misses the east chest and settles on the catch floor"):return false
 	if not verify(await walk(654) and await climb(607,413) and await climb(547,356),"the basin has a walkable two-jump return to the launch bank"):return false
 	if not verify(await jump(884,258,Vector2(-.82,1),19),"diagonal gun recoil carries the second jump to the east chest bank"):return false
-	if not await walk(970):return false
+	mark("basin_landing")
+	var grub:EnemyActor=room.room.enemies.orchard_grub
+	if not verify(actor.position.distance_to(grub.motor.position)>32 and not grub.health.terminal and await walk(961) and await defend_firing_position(grub),"land clear of the patrolling field grub and counter from the basin rim"):return false
+	if not verify(await walk(1064) and await climb(1151,174),"step up onto the middle shoulder beyond the old chest position"):return false
+	var guard:EnemyActor=room.room.enemies.crown_outrider
+	if not verify(not clear_aim(guard),"the shoulder screens the climber from the crown charger's attack"):return false
+	var phases:Array[StringName]=[]
+	guard.attack_behavior.state_changed.connect(func(state:StringName):phases.append(state))
+	if not await walk(1169):return false
+	for i in 200:
+		if guard.motor.position.x>1310:break
+		await physics_frame
+	if not verify(await climb(1235,92),"jump from cover to the upper field where the outrider can see the player"):return false
+	for i in 100:
+		if &"attack" in phases:break
+		await physics_frame
+	if not verify(&"telegraph" in phases and &"attack" in phases,"the upland outrider warns and rushes along the chest terrace"):return false
+	mark("crest_guard")
+	if not verify(await jump(1340,92),"clear the charge by jumping over the outrider to the reward side"):return false
+	if not verify(await defend_firing_position(guard),"counter the outrider separately from the lower patrol"):return false
+	if not verify(await walk(1341) and await stand(92),"walk up to the crest chest on its own far shoulder"):return false
 	mark("upper_cache")
 	var before:=int(room.services.ledger().gold)
+	var other_coins:=unclaimed_except_chest()
 	await use()
 	for i in 12:
 		await ticks(22)
@@ -166,9 +192,29 @@ func crest_cache()->bool:
 			if not coin.claimed and coin.source=="chest:P03/scatter22_P03":
 				await walk(coin.position.x)
 				break
-		if int(room.services.ledger().gold)==before+5:break
-	if not verify(int(room.services.ledger().gold)==before+5 and room.state.value.receipts.has("income:scatter22_P03"),"opening the old crest chest accounts for all five locked-map coins"):return false
+		if int(room.services.ledger().gold)==before+5+other_coins-unclaimed_except_chest():break
+	if not verify(int(room.services.ledger().gold)==before+5+other_coins-unclaimed_except_chest() and room.state.value.receipts.has("income:scatter22_P03"),"opening the old crest chest accounts for all five locked-map coins"):return false
+	if not verify(await walk(1187) and await stand(174) and await walk(1081) and await stand(258),"walk back down both crown terraces after collection"):return false
 	return verify(await walk(808) and await stand(486) and await walk(654) and await climb(605,413) and await climb(550,356),"return to the main road with the chest collected")
+
+func defend_firing_position(enemy:EnemyActor)->bool:
+	# The gun also moves the player. Keep a real thumb on the stick while
+	# firing from a field edge rather than letting the recoil fall into the pool.
+	for shot in 10:
+		if enemy.health.terminal:return true
+		var direction:=actor.position.direction_to(enemy.motor.position)
+		touch.move(signf(direction.x))
+		touch.fire(direction)
+		await ticks(14)
+		touch.move(0)
+		await ticks(9)
+	return enemy.health.terminal
+
+func unclaimed_except_chest()->int:
+	var total:=0
+	for coin:Dictionary in room.services.ledger().drops.values():
+		if coin.source!="chest:P03/scatter22_P03":total+=int(coin.amount)
+	return total
 
 func p03_east()->bool:
 	if not await load_bank("P03","d002") or not await stand(2260):return false

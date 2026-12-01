@@ -2,9 +2,9 @@ extends Sprite2D
 ## Visual-only, grounded poses. The reward service owns all flying coin units.
 const SHEET := preload("res://assets/objects/chests/coin_chest_motion.png")
 const ROWS := {&"small":0,&"medium":1,&"large":2}
-const MOUTHS := [Vector2(-1,-16),Vector2(-1,-20),Vector2(-1,-23)]
-const CELL := Vector2(64,56)
-const PIVOT := Vector2(32,52)
+const MOUTHS := [Vector2(-1,-22),Vector2(-1,-27),Vector2(-1,-31)]
+const CELL := Vector2(80,80)
+const PIVOT := Vector2(40,76)
 const LAST_FRAME := 6
 const EFFECT_DURATION := .62
 var _row := 0
@@ -73,13 +73,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# The two ground shoes share the actual locale's material. Their narrow
 	# silhouette keeps the tier's native feet and engraved hasp legible.
-	var bearing := 10.0 + 2.5*_row
+	var bearing := 14.0 + 3.5*_row
 	for side in [-1.0,1.0]:
-		MechanismRegionArt.stamp(self,"mount",Vector2(float(side)*bearing,-.5),Vector2(7,3),Color(.75,.74,.68))
+		MechanismRegionArt.stamp(self,"mount",Vector2(float(side)*bearing,-.5),Vector2(9,3),Color(.75,.74,.68))
 	if _age < .045: return
 	var origin: Vector2 = MOUTHS[_row]
 	# The short brass flash lights the hinge. Real units fan out from this
 	# mouth and remain visible after the short, non-collectible rays fade.
 	var progress := (_age-.045)/(EFFECT_DURATION-.045)
-	var scale_factor := .54 + .12*_row
+	var scale_factor := .74 + .15*_row
 	PixelVfx.clip(self,&"chest-rays",origin,progress,0,Color(1,.89,.68,.74),Vector2.ONE*scale_factor)

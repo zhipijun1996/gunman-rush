@@ -564,7 +564,7 @@ func _activate(id: String) -> void:
 
 func _defeated(actor: EnemyActor, id: String) -> void:
 	if actor.definition.behavior_id == &"chime_target": return
-	var source := "enemy:"+str(room.room_id)+"/"+id+":cycle:"+str(state.value.cycle)
+	var source := "enemy:%s/%s:cycle:%d"%[room.room_id,id,int(state.value.cycle)]
 	equipment.scene.killed(actor.motor.global_position)
 	# Imported per-enemy base participates in the existing equipment bonus transaction.
 	var base_gold := int(content_enemy_gold[id]) if content_catalog != null else int(drop_rules.enemy_gold)
@@ -574,7 +574,10 @@ func _defeated(actor: EnemyActor, id: String) -> void:
 func _stage_defeats(candidate: Dictionary) -> Dictionary:
 	for id: String in pending_defeats:
 		var defeat: Dictionary = pending_defeats[id]
-		if not candidate.receipts.has("income:"+str(defeat.source)):
+		var key:="income:"+str(defeat.source)
+		# Earlier JSON-restored cycles used the decimal spelling. Its receipt and
+		# outstanding coin IDs remain valid until the original coins are collected.
+		if not candidate.receipts.has(key) and not candidate.receipts.has(key+".0"):
 			var total := float(defeat.base_gold) * (1.0 + float(defeat.bonus)) + float(candidate.services.effects.get("gold_fraction",equipment.fx.gold_fraction))
 			var units: Array[Dictionary] = []
 			if total >= 1: units = WorldCoinDrops.create_units(defeat.source,floori(total),defeat.position,player.position,room.room_id)

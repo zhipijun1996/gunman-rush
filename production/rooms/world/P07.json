@@ -71,14 +71,16 @@
         ],
         [
           "ridge_lookout",
-          "reserve_grub"
+          "reserve_grub",
+          "yard_hopper"
         ]
       ],
       "victory_only": [
         "coach_road_grub",
         "east_road_grub",
         "ridge_lookout",
-        "reserve_grub"
+        "reserve_grub",
+        "yard_hopper"
       ],
       "arena": {
         "trigger": [
@@ -497,21 +499,6 @@
         "appearance": "mill_masonry"
       }
     },
-    "freight_crib": {
-      "id": "freight_crib",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1074,
-          536,
-          72,
-          80
-        ],
-        "appearance": "scenery",
-        "illustrated": true
-      }
-    },
     "coach_road_grub": {
       "id": "coach_road_grub",
       "definition_id": "enemy.patrol",
@@ -596,6 +583,17 @@
         "settle_s": 0.15,
         "state_scope": "attempt"
       }
+    },
+    "yard_hopper": {
+      "id": "yard_hopper",
+      "definition_id": "enemy.hopper",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          985,
+          596
+        ]
+      }
     }
   },
   "scenery": {
@@ -618,15 +616,6 @@
           617
         ],
         "z_index": -7
-      },
-      {
-        "name": "TollYardCrib",
-        "texture": "res://assets/scenery/p07/toll_crib.png",
-        "at": [
-          1110,
-          618
-        ],
-        "z_index": 1
       },
       {
         "name": "WatchPost",

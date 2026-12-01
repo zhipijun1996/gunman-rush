@@ -204,7 +204,7 @@ func fight(id: String) -> bool:
 		await wait_ticks(30)
 	return check(actor.health.terminal,"defeat "+id+" from the actual field")
 
-func first(high: bool, return_home := true, via_well := false) -> void:
+func first(high: bool, return_home := true, fight_in_field := false) -> void:
 	var wallet: int=host.active.services.ledger().gold
 	if high:
 		if not await walk_to(912): return
@@ -216,9 +216,9 @@ func first(high: bool, return_home := true, via_well := false) -> void:
 		touch.fire(Vector2.DOWN)
 		await wait_ticks(30)
 		touch.jump(false)
-		if not await land(693) or not await walk_to(919): return
+		if not await land(693) or not await walk_to(886): return
 		if not await open_cash_box("p01_loft_coin_chest",5): return
-		if via_well:
+		if fight_in_field:
 			if not await walk_to(1001) or not await vault(1240,719): return
 			if not await take_ditch(): return
 		elif not await cross_eastern_cut(): return
@@ -227,9 +227,9 @@ func first(high: bool, return_home := true, via_well := false) -> void:
 		if not await vault(1164,820) or not await vault(1254,719): return
 		if not await take_ditch(): return
 	var expected: int=wallet+(5 if high else 0)
-	if via_well or not high: expected+=int(host.active.content_enemy_gold.well_grub)
+	if fight_in_field or not high: expected+=int(host.active.content_enemy_gold.well_grub)
 	if not check(int(host.active.services.ledger().gold)==expected,"the wallet matches only the reward sources actually visited"): return
-	if not high and not check(not host.active.room.physical_action("p01_loft_coin_chest").opened(),"exploring the culvert does not spend the loft reward"): return
+	if not high and not check(not host.active.room.physical_action("p01_loft_coin_chest").opened(),"the field patrol does not spend the loft reward"): return
 	if not await walk_to(2555): return
 	if not await side("P02","d001",1) or not await land(677.7655): return
 	mark("d001")
@@ -237,11 +237,8 @@ func first(high: bool, return_home := true, via_well := false) -> void:
 	if not await side("P01","d001",-1) or not await land(918): return
 	if high:
 		if not check(host.active.room.physical_action("p01_loft_coin_chest").opened(),"re-entered chest stays empty"): return
-	if high and not via_well:
-		if not check(host.active.room.element_runtime.nodes.culvert_seal.hp[0]==1 and not host.active.room.enemies.well_grub.health.terminal,"the high route bypasses both the sealed chamber and the live patrol"): return
-	else:
-		var plug:BreakableTerrain=host.active.room.element_runtime.nodes.culvert_seal
-		if not check(plug.hp[0]==0 and plug.pieces[0].collision_layer==0 and host.active.room.enemies.well_grub.health.terminal,"the discovered culvert stays open, with the surviving encounter state, on the way back"): return
+	var defeated: bool=host.active.room.enemies.well_grub.health.terminal
+	if not check(defeated==(fight_in_field or not high),"the field patrol returns with its actual battle state"): return
 	mark("finished")
 
 func bell() -> bool:
@@ -293,28 +290,24 @@ func take_ditch() -> bool:
 	touch.jump(false)
 	if not await land(934): return false
 	still("cut_floor")
-	var seal:BreakableTerrain=host.active.room.element_runtime.nodes.culvert_seal
-	var health:=host.active.controller.actor_resources.health
-	if not check(seal.intact_art != null and seal.hp[0]==1 and seal.pieces[0].collision_layer==1,"the grass bank contains a sealed chamber"): return false
-	touch.move(1)
-	await wait_ticks(20)
-	touch.move(0)
-	if not check(host.active.player.position.x<1744 and health.current==health.capacity,"the intact lip blocks entry and the patrol cannot hit through the shore"): return false
-	var cover:WorldForegroundCover=host.active.room.element_runtime.nodes.culvert_face
-	if not check(not cover.chunks.values().any(func(tile:Dictionary)->bool: return tile.open),"standing against the unbroken seam keeps the chamber face closed"): return false
-	still("cracked_silt")
-	await wait_ticks(20)
-	touch.fire(Vector2.RIGHT)
-	await wait_ticks(24)
-	if not check(seal.hp[0]==0 and seal.pieces[0].collision_layer==0,"a shot opens the side chamber"): return false
-	if not await walk_to(1813) or not await land(934): return false
-	await wait_ticks(8)
-	if not check(cover.chunks.values().any(func(tile:Dictionary)->bool: return tile.open),"passing the actual break reveals the interior masonry"): return false
-	still("open_watercourse")
-	await wait_ticks(12)
+	if not await vault(1800,882) or not await vault(2020,846): return false
+	var enemy:EnemyActor=host.active.room.enemies.well_grub
+	if not destination_in_view(enemy.motor.position,"the ground patrol from the safe grass ledge"): return false
+	if not check(not enemy.health.terminal and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"reach the field overlook unhurt before engagement"): return false
+	still("overlook")
+	await wait_ticks(30)
+	if not await walk_to(2120) or not await land(918): return false
+	still("firing_line")
 	var coins_before: int=host.active.services.ledger().gold
-	if not await fight("well_grub"): return false
-	var source_key:="enemy:P01/well_grub:cycle:"+str(host.active.state.value.cycle)
+	await wait_ticks(10)
+	for shot in 5:
+		if enemy.health.terminal: break
+		touch.fire(Vector2.RIGHT)
+		await wait_ticks(6)
+		if shot==0: still("first_shot")
+		await wait_ticks(24)
+	if not check(enemy.health.terminal,"horizontal fire from the grassy road defeats the patrol"): return false
+	var source_key:="enemy:P01/well_grub:cycle:%d"%int(host.active.state.value.cycle)
 	if not check(host.active.state.value.receipts.has("income:"+source_key),"the ordinary patrol issues its own loot receipt"): return false
 	for i in 6:
 		var pickup: Dictionary={}
@@ -326,16 +319,7 @@ func take_ditch() -> bool:
 		if not await walk_to(pickup.position.x): return false
 		await wait_ticks(10)
 	if not check(host.active.services.ledger().gold==coins_before+host.active.content_enemy_gold.well_grub,"walk through the real patrol payout independently of the loft chest"): return false
-	if not await walk_to(1996) or not await land(934): return false
-	still("well_foot")
-	touch.jump(true)
-	await wait_ticks(16)
-	touch.fire(Vector2.DOWN)
-	await wait_ticks(45)
-	touch.jump(false)
-	if not await land(701): return false
-	still("rejoin")
-	if not await walk_to(2049) or not await vault(2263,780): return false
+	still("field_clear")
 	return await walk_to(2445) and await land(918)
 
 func cross_gauge() -> bool:
@@ -478,7 +462,7 @@ func run() -> void:
 	var mode: String=args[0] if args.size()==1 else "P01"
 	if not await start_title(): quit(1);return
 	if await collect_weapon():
-		if mode not in ["P01","low","culvert"]:
+		if mode not in ["P01","low","field_patrol"]:
 			host.enter_room("P02","d001")
 			await wait_ticks(10)
 			if not check(host.active.room.room_id=="P02","P02 western receiving point"): pass
@@ -487,7 +471,7 @@ func run() -> void:
 			match mode:
 				"P01": await first(true)
 				"low": await first(false)
-				"culvert": await first(true,true,true)
+				"field_patrol": await first(true,true,true)
 				"P02": await field()
 				"grass": await grass()
 				"drain": await drainage()

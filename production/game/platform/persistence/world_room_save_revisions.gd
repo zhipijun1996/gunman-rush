@@ -1,7 +1,6 @@
 extends RefCounted
-## Issued signatures are recorded from the v42 host (fb48ccf94614): its
-## historical allowlists and sixteen native room identities. New hashes use registered
-## documents in the current locked world, never from a development draft.
+## Earlier slots retain their published signatures. Reviewed changes within the v43
+## slot require an exact source and destination layout pair in the same bundle.
 const TARGET_BUNDLE := "93e31e06adca48802b15334885c2586220951c75eddb0a58964fb8848bf052b7"
 const RELEASES := [42,41,38,37,34,29]
 static var _issued := {}
@@ -18,11 +17,67 @@ static func accepts_visit(_id: String, visit: Dictionary, current: String) -> bo
 static func restore(saved: Dictionary, doc: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted",false) or saved.get("payload",{}).is_empty(): return saved
 	var before: Dictionary=saved.payload
-	if before.room!=doc.room_id or before.content_version==current or catalog.bundle_sha256!=TARGET_BUNDLE: return saved
+	if before.room!=doc.room_id or catalog.bundle_sha256!=TARGET_BUNDLE: return saved
+	var reviewed := restore_reviewed_rooms(saved, doc, current, catalog)
+	if not is_same(reviewed, saved) or before.content_version==current: return reviewed
 	for version: int in RELEASES:
 		if before.content_version in issued().get(str(version),{}).get(before.room,[]):
 			return migrate(saved,version,catalog)
 	return saved
+
+# An in-slot revision can affect a visited room even when Continue loads an
+# unchanged neighbor. Authenticate each end of the change before moving facts.
+static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
+	var history: Dictionary = issued().get("v43_room_revisions", {})
+	var before: Dictionary = saved.payload
+	var visits: Variant = before.get("visited_states", {})
+	if not visits is Dictionary: return saved
+	var next := saved
+	for id: String in history:
+		var pair: Dictionary = history[id]
+		var visit: Variant = visits.get(id, {})
+		if not visit is Dictionary: continue
+		var active: bool = id == before.room and before.content_version == pair.previous
+		var cached: bool = visit.get("content_version", "") == pair.previous
+		if not active and not cached: continue
+		var binding := catalog.room_document(id)
+		if not binding.ok: return {"accepted": false, "reason": "room_content_save_version_mismatch"}
+		var doc := WorldRoomDocument.read(binding.path)
+		var target := WorldRoomDocument.save_identity(doc, catalog.bundle_sha256)
+		if target != pair.current or (id == active_doc.room_id and target != current):
+			return {"accepted": false, "reason": "room_content_save_version_mismatch"}
+		if is_same(next, saved): next = saved.duplicate(true)
+		if active:
+			update_reviewed_room_state(next.payload, doc)
+			next.payload.content_version = target
+			next.envelope_content = target
+		if cached:
+			var destination: Dictionary = next.payload.visited_states[id]
+			if not FixedWorldState.valid_enemy_snapshots(destination.get("enemies", {})) or not destination.get("mechanisms", {}) is Dictionary:
+				return {"accepted": false, "reason": "room_content_save_version_mismatch"}
+			update_reviewed_room_state(destination, doc)
+			destination.content_version = target
+		for drop: Dictionary in next.payload.get("services", {}).get("drops", {}).values():
+			if drop.room != id: continue
+			var from_grub: bool = id == "P01" and str(drop.source).begins_with("enemy:P01/well_grub:cycle:")
+			var from_cache: bool = id == "P03" and drop.source == "chest:P03/scatter22_P03"
+			if from_grub or from_cache:
+				var origin: Array = doc.entities.well_grub.properties.point if from_grub else doc.entities.scatter22_P03.properties.position
+				drop.position = origin.duplicate()
+				drop.safe = origin.duplicate()
+				drop.velocity = [0, 0]
+				drop.returning = false
+				drop.settled = false
+	return next
+
+static func update_reviewed_room_state(room_state: Dictionary, doc: Dictionary) -> void:
+	if doc.room_id != "P01": return
+	var mechanisms: Dictionary = room_state.get("mechanisms", {})
+	for retired: String in ["culvert_seal", "culvert_face", "well_grating"]:
+		mechanisms.erase(retired)
+	var actors: Dictionary = room_state.get("enemies", {})
+	if actors.has("well_grub"):
+		actors.merge(actors_on_terrain({"well_grub": actors.well_grub}, doc), true)
 
 static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalog) -> Dictionary:
 	var mismatch:={"accepted":false,"reason":"room_content_save_version_mismatch"}

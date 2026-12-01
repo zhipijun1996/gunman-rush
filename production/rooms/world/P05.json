@@ -1041,6 +1041,29 @@
         "stand_search_radius": 110,
         "investigation_s": 3.6
       }
+    },
+    "orchard_pocket_chest": {
+      "id": "orchard_pocket_chest",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          391,
+          744
+        ],
+        "amount": 4
+      }
+    },
+    "orchard_watchman": {
+      "id": "orchard_watchman",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          591,
+          649
+        ]
+      }
     }
   },
   "actions": [],
@@ -1247,6 +1270,22 @@
           610
         ],
         "priority": 4
+      },
+      {
+        "id": "orchard_pocket",
+        "trigger": [
+          176,
+          567,
+          601,
+          256
+        ],
+        "display": [
+          90,
+          432,
+          1032,
+          485
+        ],
+        "priority": 4
       }
     ]
   },
@@ -1259,6 +1298,10 @@
       "forest_forager": {
         "species_id": "species.2411e8295a35",
         "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "orchard_watchman": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
       }
     }
   }

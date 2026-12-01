@@ -15,7 +15,7 @@ func capture() -> void:
 		quit(1)
 		return
 	var view:=SubViewport.new()
-	view.size=Vector2i(532,202)
+	view.size=Vector2i(616,264)
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	view.transparent_bg=true
 	var screen:=SubViewportContainer.new()
@@ -26,14 +26,14 @@ func capture() -> void:
 		for column in AGES.size():
 			var chest:=Chest.new()
 			view.add_child(chest)
-			var foot:=Vector2(38+76*column,60+66*row)
+			var foot:=Vector2(44+88*column,79+88*row)
 			chest.configure(TIERS[row],foot)
 			if column:
 				chest.set_open(true)
 				chest.play_open()
 				chest._process(AGES[column])
 				chest.set_process(false)
-			var frame:=int(chest.region_rect.position.x/64)
+			var frame:=int(chest.region_rect.position.x/Chest.CELL.x)
 			if frame!=column or chest.position!=foot:
 				failed=true
 	await process_frame

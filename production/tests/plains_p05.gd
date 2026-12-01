@@ -116,10 +116,10 @@ func reload_cache(expected_gold: int) -> bool:
 	if host.active==null or host.active.room.room_id!="P04" or host.active.state.value.entry!="d004": return false
 	if not await side("P05","d004",-1) or not await stand(700): return false
 	var room:=host.active
+	var opened: Array[String]=[]
 	for node in room.room.get_children():
-		if node is WorldCoinChest and node.cache_id=="scatter22_P05":
-			return node.opened() and room.services.ledger().gold==expected_gold and room.services.ledger().get("drops",{}).is_empty()
-	return false
+		if node is WorldCoinChest and node.opened():opened.append(node.issue_id)
+	return "scatter22_P05" in opened and "chest:P05/orchard_pocket_chest" in opened and room.services.ledger().gold==expected_gold and room.services.ledger().get("drops",{}).is_empty()
 
 func later_wall_visit() -> bool:
 	# Model returning with W already earned in G08. Enter through the normal
@@ -149,6 +149,54 @@ func later_wall_visit() -> bool:
 func reach_orchard() -> bool:
 	if not verify(await walk(1237) and await jump(1144,702),"leave the downhill fork and land on the braced orchard board"): return false
 	return verify(await walk(1072) and await jump(975,602),"cross west onto the orchard shelter bank")
+
+const POCKET_RECEIPT := "income:chest:P05/orchard_pocket_chest"
+
+func pocket_frame(_key: String) -> void:
+	pass
+
+func orchard_pocket() -> bool:
+	var s:=host.active
+	var guard: EnemyActor=s.room.enemies.orchard_watchman
+	var gold_before:=int(s.services.ledger().gold)
+	var old_cache: bool=s.state.value.receipts.has("income:scatter22_P05")
+	var health_before:=s.controller.actor_resources.health.current
+	if not verify(not guard.health.terminal and not s.state.value.receipts.has(POCKET_RECEIPT),"the orchard route leaves the side pocket and its defender untouched"):return false
+	if not verify(await walk(677) and await stand(602),"turn left from the shed and stop on the bank above the pocket"):return false
+	if not verify(await visible_before_moving([s.player.position,guard.motor.position,Vector2(391,744)]),"the orchard rim frames the watchman and the four-coin chest on the lower floor"):return false
+	var warned:=false
+	for frame in 175:
+		await physics_frame
+		if guard.attack_behavior.state==&"telegraph":
+			warned=true
+			break
+	if not verify(warned,"the local watchman signals its charge in the side pocket"):return false
+	await pocket_frame("watchman")
+	for frame in 65:
+		await physics_frame
+		if guard.attack_behavior.state==&"recovery":break
+	if not verify(guard.attack_behavior.state==&"recovery" and guard.motor.position.distance_to(s.player.position)>30,"the raised lip catches the charge while leaving the player in range to counter"):return false
+	for shot in 6:
+		if guard.health.terminal:break
+		if not await walk(677) or not await stand(602):return false
+		touch.fire(s.player.position.direction_to(guard.motor.position))
+		await ticks(27)
+	if not verify(guard.health.terminal and s.state.value.receipts.has("income:enemy:P05/orchard_watchman:cycle:1"),"a real countershot defeats the regional charger and issues its own ordinary drop"):return false
+	if not verify(await walk(392) and await stand(744),"descend the orchard's left pocket and reach the unopened small chest"):return false
+	var enemy_coins:=int(s.content_enemy_gold.orchard_watchman)
+	if not verify(s.services.ledger().gold==gold_before+enemy_coins and not s.state.value.receipts.has(POCKET_RECEIPT),"the watchman's coins enter the wallet before the pocket box is opened"):return false
+	await pocket_frame("box")
+	await use_chest()
+	if not verify(s.state.value.receipts.has(POCKET_RECEIPT) and s.state.value.receipts.has("income:scatter22_P05")==old_cache,"open the pocket box without changing the map chest's ownership"):return false
+	await pocket_frame("open")
+	for x in [443,365,408]:
+		if not await walk(x):return false
+	await ticks(24)
+	var expected:=gold_before+enemy_coins+4
+	if not verify(s.services.ledger().gold==expected and s.services.ledger().drops.is_empty(),"collect exactly four physical coins from the new box"):return false
+	await use_chest()
+	if not verify(s.services.ledger().gold==expected and s.services.ledger().drops.is_empty(),"a second interaction pays nothing"):return false
+	return verify(await jump(471,700) and await jump(565,647) and await jump(728,602) and s.controller.actor_resources.health.current==health_before,"return to the same orchard bank with ordinary jumps and no damage")
 
 func reach_spring() -> bool:
 	if not verify(await walk(974) and await stand(602),"regain firm footing on the orchard bank after shooting"):return false
@@ -241,7 +289,7 @@ func route() -> void:
 	if not verify(banks_match_across_d005(),"both banks and the beam underside line up across the shared d005 seam"): return
 	var hp := host.active.controller.actor_resources.health.current
 	var gold: int = host.active.services.ledger().gold
-	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.has("forest_forager") and host.active.room.enemies.size()==2,"one guard on the fork and one foraging below leave both real doors accessible before W"): return
+	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.has("forest_forager") and host.active.room.enemies.has("orchard_watchman") and host.active.room.enemies.size()==3,"the fork, forest and orchard pocket have separate enemies before W"): return
 	if not await approach_fork_guard() or not await dodge_patrol() or not await clear_from_board():return
 	if not verify(await walk(1366) and await stand(819) and await walk(1470) and await walk(1370),"drop back onto the road and collect the guard's own coins"):return
 	var patrol_gold:=int(host.active.content_enemy_gold.ditch_patrol)
@@ -297,10 +345,12 @@ func route() -> void:
 	if not verify(await cross("P06","d005") and await stand(1638),"cross up onto the receiving board"): return
 	if not verify(await walk(885) and await cross("P05","d005") and await stand(106),"drop back to the launch foot"): return
 	if not verify(await walk(984) and await stand(602),"when returning from P06 the retracted root leaves a drop to the orchard shelter"): return
-	if not verify(await walk(1021) and await stand(1025),"the open fold drops safely onto the low forest floor"): return
+	if not await orchard_pocket():return
+	gold+=int(host.active.content_enemy_gold.orchard_watchman)+4
+	if not verify(await walk(984) and await walk(1021) and await stand(1025),"the open fold drops safely onto the low forest floor"): return
 	if not verify(await jump(1078,993) and await jump(1179,915) and await jump(1271,819),"climb back onto the east road"): return
 	if not verify(await walk(1800) and await side("P04","d004",1),"exit back to P04 after the summit circuit"): return
-	if not verify(await reload_cache(gold+6),"reopen the disk slot at P04 and visit the empty open chest with the original six coins"): return
+	if not verify(await reload_cache(gold+6),"reload the disk slot, return to both open chests and retain both independent amounts"): return
 	verify(await later_wall_visit(),"with carried W, wall-kick over the actual F01 root and set both feet on its rear trail")
 
 func run() -> void:

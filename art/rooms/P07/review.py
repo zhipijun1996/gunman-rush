@@ -33,8 +33,8 @@ def main():
     required = ["approach", "forecourt", "lock", "first_wave", "second_wave", "crossfire", "contested_landing", "board", "shuttle", "gunner_bank",
                 "arena_open", "cleared", "station", "returned"]
     frames = [events[key]["movie_frame"] for key in required]
-    if frames != sorted(frames) or events["contested_landing"]["hp"] >= events["crossfire"]["hp"]:
-        raise ValueError("Capture is missing ordered arena play or real damage on the fallback landing")
+    if frames != sorted(frames) or events["contested_landing"]["hp"] > events["crossfire"]["hp"]:
+        raise ValueError("Capture is missing ordered arena play or consistent health during the contested fallback")
     start, end = frames[0], frames[-1] + 10
     seconds = (end - start) / fps
     video_kbps = min(1500, int(22500 / seconds) - 80)

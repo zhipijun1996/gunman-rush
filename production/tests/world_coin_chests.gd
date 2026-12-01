@@ -21,10 +21,10 @@ func check(ok: bool, label: String) -> bool:
 func frames(n: int) -> void:
 	for _frame in n: await physics_frame
 
-func enter(doc: Dictionary, slot: WorldSaveService) -> OrdinaryRoomSession:
+func enter(doc: Dictionary, slot: WorldSaveService, entry: String="d009") -> OrdinaryRoomSession:
 	var session:=OrdinaryRoomSession.new()
 	root.add_child(session)
-	var error:=session.open(doc,slot,null,catalog,"d009")
+	var error:=session.open(doc,slot,null,catalog,entry)
 	if not check(error.is_empty(),"open "+str(doc.room_id)+" "+error):
 		session.free()
 		return null
@@ -35,6 +35,13 @@ func leave(session: OrdinaryRoomSession) -> void:
 	await session.audio_service.shutdown()
 	session.free()
 	await frames(2)
+
+func fan_from_mouth(chest: WorldCoinChest, drops: Dictionary) -> bool:
+	if drops.is_empty(): return false
+	var mouth: Vector2=chest.position+chest.chest_sprite.coin_mouth()
+	for coin: Dictionary in drops.values():
+		if not FixedWorldProvider.point(coin.position).is_equal_approx(mouth): return false
+	return true
 
 func authored_sources() -> void:
 	for region: String in WorldElementCatalog.catalog().mechanism_regions:
@@ -68,6 +75,7 @@ func authored_sources() -> void:
 		var total:=0
 		for unit: Dictionary in session.services.ledger().drops.values(): total+=int(unit.amount)
 		check(total==17,"the local medium chest issues the configured value")
+		check(fan_from_mouth(local,session.services.ledger().drops),"the medium fan starts at the drawn open rim")
 		await leave(session)
 
 func old_purse_and_pending_coins() -> void:
@@ -100,6 +108,7 @@ func old_purse_and_pending_coins() -> void:
 	var ids: Array=ledger.drops.keys()
 	var total:=0
 	for unit: Dictionary in ledger.drops.values(): total+=int(unit.amount)
+	check(fan_from_mouth(chest,ledger.drops),"the large fan starts at the drawn open rim")
 	check(total==40 and ledger.gold==0 and ids.size()>5 and session.state.value.receipts.has(SOURCE),"large fan holds forty physical coins' worth before wallet credit")
 	session.player.reset_at(session.room.start_point)
 	await leave(session)
@@ -112,11 +121,38 @@ func old_purse_and_pending_coins() -> void:
 	check(chest.opened() and restored_ids==ids and session.services.ledger().gold==0,"reload restores the same unit IDs from the open chest")
 	await leave(session)
 
+func mill_lids_clear_the_roof() -> void:
+	var session:=await enter(WorldRoomDocument.read("res://rooms/world/P06.json"),Slot.new(),"d005")
+	if not session: return
+	var art:=WorldCoinChest.Art
+	var image: Image=art.SHEET.get_image()
+	for id: String in ["coin20_P06","scatter22_P06"]:
+		var chest:=session.room.physical_action(id) as WorldCoinChest
+		if not check(chest!=null,"locate the mill chest "+id): continue
+		var foot: Vector2=chest.chest_sprite.global_position
+		var row: int=art.ROWS[chest.tier(chest.amount)]
+		var strikes:=0
+		for x in int(art.CELL.x):
+			var top:=int(art.CELL.y)
+			for frame in art.LAST_FRAME+1:
+				for y in top:
+					if image.get_pixel(frame*int(art.CELL.x)+x,row*int(art.CELL.y)+y).a>.45:
+						top=y
+						break
+			if top>=art.PIVOT.y-4: continue
+			var edge:=foot+Vector2(x+.5,top+.5)-art.PIVOT
+			var start:=Vector2(edge.x,foot.y-4)
+			var ray:=PhysicsRayQueryParameters2D.create(start,edge,1,[session.player.get_rid()])
+			if not session.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(): strikes+=1
+		check(strikes==0,"all seven real lid silhouettes fit below the mill roof at "+id)
+	await leave(session)
+
 func run() -> void:
 	var ready:=catalog.load_locked()
 	if ready.ok: ready=catalog.load_bindings("res://config/imported_world/bindings.json")
 	if check(ready.ok,"load the production content catalog"):
 		await authored_sources()
 		await old_purse_and_pending_coins()
+		await mill_lids_clear_the_roof()
 	print("WORLD COIN CHESTS failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

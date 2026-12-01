@@ -158,19 +158,23 @@ func fire_on(id:String)->bool:
 func take_wave_one()->bool:
 	if not check(await walk(936) and await land(616),"move off the entry shoulder into the first firing lane"):return false
 	if not check(await fire_on("coach_road_grub"),"shoot the first patrol through the low west lane"):return false
-	if not check(await walk(1039) and await vault(1110,536),"reach the wagon bed overlooking the other half of the yard"):return false
+	if not check(await walk(1110) and await land(616),"walk across the former freight plinth at the same floor elevation"):return false
 	await mark("middle")
-	if not check(await walk(1162) and await land(616),"step off the wagon into the second patrol lane"):return false
+	if not check(await walk(1162) and await land(616),"walk along the continuous yard floor to confront the east patrol"):return false
 	var scout:EnemyActor=host.active.room.enemies.east_road_grub
 	for i in 120:
 		if scout.motor.position.x<=1198:break
 		await physics_frame
-	return check(await fire_on("east_road_grub"),"shoot the first east patrol as it comes back toward the wagon")
+	if not check(await fire_on("east_road_grub"),"shoot the first east patrol as it returns along the center"): return false
+	return check(await walk(1147) and await land(616),"use the reinforcement warning to take the safe ground between the two arrival markers")
 
 func cross_with_shuttle()->bool:
 	var s:=host.active
 	var actor:EnemyActor=s.room.enemies.ridge_lookout
 	var reserve:EnemyActor=s.room.enemies.reserve_grub
+	var hopper:EnemyActor=s.room.enemies.yard_hopper
+	if not check(fight.waves[1].size()==3 and not hopper.health.terminal and hopper.motor.position.distance_to(s.player.position)>95,
+			"third reinforcement announces its landing away from the current player"):return false
 	print("RESERVE SPAWN reserve=",reserve.motor.position," player=",s.player.position," previous=",s.room.enemies.east_road_grub.motor.position)
 	if not check(reserve.motor.position.distance_to(s.player.position)>65 and reserve.motor.position.distance_to(s.room.enemies.east_road_grub.motor.position)>35,"reinforcement arrives clear of the player and fallen first patrol"):return false
 	if not check(await walk(1176) and await land(616),"take the near firing lane as the reinforcement approaches from the gunner's step"):return false
@@ -183,11 +187,19 @@ func cross_with_shuttle()->bool:
 	print("LOW PRESSURE player=",s.player.position," reserve=",reserve.motor.position," hero=",s.controller.actor_resources.health.current)
 	if not check(reserve.motor.position.x>=1146 and reserve.motor.position.distance_to(s.player.position)<90 and not reserve.health.terminal,"the active ground reserve patrols the actual fallback landing"):return false
 	await mark("contested_landing")
-	if not check(await vault(1104,536), "retreat onto the wagon with the gunner and reserve still active"): return false
+	if not check(await vault(1090,616),"jump west across the reserve on the unbroken low floor"):return false
+	if not check(await fire_on("yard_hopper"),"aim across the opened center to stop the west jumper before boarding"):return false
+	if not check(await walk(1100) and await land(616), "retreat across the open center while the lookout and reserve still cover the lane"):return false
 	var shuttle: WorldShotRail = s.room.element_runtime.nodes.weighyard_shuttle
-	if not check(await vault(1005,445) and shuttle.carries_player(), "board the cargo shuttle at its home stop"): return false
+	t.jump(true)
+	await ticks(15)
+	t.fire(Vector2.DOWN)
+	await ticks(14)
+	var reached := await walk(1006)
+	t.jump(false)
+	if not check(reached and await land(445) and shuttle.carries_player(), "recoil vertically outside the endplate, then move across the cargo deck to board"):return false
 	await mark("board")
-	if not await ride(shuttle, 1): return false
+	if not await ride(shuttle, 1, true): return false
 	if not check(not reserve.health.terminal and not actor.health.terminal, "shuttle crosses the low patrol below the living gunner"): return false
 	await mark("shuttle")
 	return true
@@ -214,22 +226,12 @@ func take_wave_two() -> bool:
 	if not check(s.controller.actor_resources.health.current==health_before,"stay above contact and fan fire for the complete perched exchange"):return false
 	if not check(await walk(1198) and shuttle.carries_player(),"cross the delivery deck to shoot the return plate"):return false
 	if not await ride(shuttle, 0):return false
-	if not check(await walk(1100) and await land(536), "withdraw over the surviving low patrol to wagon cover"): return false
-	var reserve:EnemyActor=s.room.enemies.reserve_grub
-	for shot in 5:
-		if reserve.health.terminal: break
-		if not await walk(1147) or not await land(536): return check(false,"recover on the crate rim")
-		# Wait for the patrol to turn away from the wagon so the shot clears its rim.
-		for frame in 80:
-			if reserve.motor.position.x>1208:break
-			await physics_frame
-		t.fire(s.player.position.direction_to(reserve.motor.position))
-		await ticks(18)
-	if not check(reserve.health.terminal, "finish the reserve from the raised freight crib"):return false
+	if not check(await walk(1083) and await land(616),"dismount directly onto the continuous center floor"):return false
+	if not check(await walk(1100) and await fire_on("reserve_grub"),"fire across the open yard to defeat the east reinforcement"):return false
 	if not check(await walk(1199) and await land(616) and await vault(1281,547) and await vault(1351,453), "regain the short east return road"): return false
 	return true
 
-func ride(shuttle: WorldShotRail, stop: int) -> bool:
+func ride(shuttle: WorldShotRail, stop: int, steer := false) -> bool:
 	var direction := 1 if stop == 1 else -1
 	t.fire(Vector2(direction,0))
 	t.move(direction)
@@ -239,6 +241,10 @@ func ride(shuttle: WorldShotRail, stop: int) -> bool:
 		await physics_frame
 		if shuttle.station == stop:
 			break
+		if steer:
+			var offset := host.active.player.position.x-shuttle.position.x
+			t.move(1 if offset < -18 else (-1 if offset > 18 else 0))
+	t.move(0)
 	print("SHUTTLE station=",shuttle.station," destination=",shuttle.destination," player=",host.active.player.position," carrier=",shuttle.position," hits=",shuttle.hit_packets.size())
 	return check(shuttle.station == stop and shuttle.carries_player(), "shoot endplate and ride moving cargo deck to stop %d" % stop)
 
@@ -276,6 +282,18 @@ func play()->void:
 	east=host.active.room.element_runtime.nodes[host.active_doc.sites.enc_P07.arena.exit_gate]
 	if not check(raised() and host.active.room.enemies.is_empty() and host.active.services.ledger().gold==35,"returning to the cleared yard preserves both open gates, empty formation and purse"):return
 	await mark("returned");await ticks(20)
+	shell.continue_game()
+	await ticks(12)
+	host=shell.world
+	var resumed:=host.active
+	if not check(resumed!=s and resumed.state.has("encounter_P07_clear") and resumed.services.ledger().gold==35,
+			"continue from disk preserves the cleared encounter and its 35 coins"):return
+	if resumed.room.room_id!="P07":
+		host.enter_room("P07","d007")
+		await ticks(8)
+	var gates:=host.active.room.element_runtime.nodes
+	if not check(gates.west_shutter.active and gates.east_shutter.active and host.active.room.enemies.is_empty(),
+			"continued save keeps both gates open and none of the five enemies respawn"):return
 func result_label() -> String:
 	return "PLAINS P07"
 

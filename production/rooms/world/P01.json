@@ -186,19 +186,27 @@
             952
           ],
           [
-            2045,
+            1744,
             952
           ],
           [
-            2045,
-            895
+            1744,
+            900
           ],
           [
-            2070,
-            895
+            1948,
+            900
           ],
           [
-            2070,
+            1948,
+            864
+          ],
+          [
+            2088,
+            864
+          ],
+          [
+            2088,
             936
           ],
           [
@@ -223,130 +231,10 @@
       "id": "drying_shed_eave",
       "properties": {
         "rect": [
-          2228,
+          2188,
           798,
-          177,
+          217,
           12
-        ]
-      }
-    },
-    "culvert_crown": {
-      "id": "culvert_crown",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1744,
-            877
-          ],
-          [
-            1825,
-            877
-          ],
-          [
-            1825,
-            842
-          ],
-          [
-            1948,
-            842
-          ],
-          [
-            1948,
-            865
-          ],
-          [
-            1927,
-            869
-          ],
-          [
-            1891,
-            864
-          ],
-          [
-            1860,
-            873
-          ],
-          [
-            1829,
-            875
-          ],
-          [
-            1810,
-            889
-          ],
-          [
-            1777,
-            897
-          ],
-          [
-            1744,
-            897
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "well_grating": {
-      "id": "well_grating",
-      "definition_id": "gate.masonry",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1948,
-          895,
-          97,
-          10
-        ],
-        "gate_mode": "directional",
-        "pass_direction": "up",
-        "close_delay": 0.2,
-        "state_scope": "attempt",
-        "appearance": "mill_masonry"
-      }
-    },
-    "culvert_seal": {
-      "id": "culvert_seal",
-      "definition_id": "terrain.breakable",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1744,
-          895,
-          32,
-          57
-        ],
-        "intact_texture": "res://assets/scenery/p01/p01_cracked_silt.png",
-        "state_scope": "permanent",
-        "break_mode": "whole",
-        "accepted_attacks": [
-          "shot"
-        ],
-        "hits_required": 1
-      }
-    },
-    "culvert_face": {
-      "id": "culvert_face",
-      "definition_id": "zone.foreground_cover",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1771,
-          866,
-          176,
-          86
-        ],
-        "texture_path": "res://assets/scenery/p01/p01_culvert_face.png",
-        "reveal_radius": 137,
-        "revealed_alpha": 0.025,
-        "fade_out_s": 0.14,
-        "restore_s": 0.38,
-        "approach_bounds": [
-          1749,
-          910,
-          301,
-          43
         ]
       }
     },
@@ -356,8 +244,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          1940,
-          936
+          2280,
+          920
         ]
       }
     }
@@ -509,14 +397,14 @@
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
           1905,
-          842
+          900
         ],
         "z_index": -7,
         "source_rect": [
           0,
-          33,
+          30,
           43,
-          123
+          181
         ]
       },
       {
@@ -524,21 +412,21 @@
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
           2013,
-          895
+          864
         ],
         "z_index": -7,
         "source_rect": [
           150,
-          31,
+          38,
           42,
-          176
+          145
         ]
       },
       {
         "name": "ShedGable",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          2318,
+          2307,
           936
         ],
         "z_index": -7,
@@ -573,30 +461,6 @@
         "at": [
           2474,
           937
-        ],
-        "z_index": -8
-      },
-      {
-        "name": "WestDrainMasonry",
-        "texture": "res://assets/scenery/p01/p01_culvert_masonry.png",
-        "at": [
-          1885,
-          954
-        ],
-        "z_index": -7
-      },
-      {
-        "name": "FootOfTheWinch",
-        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
-        "at": [
-          1992,
-          952
-        ],
-        "source_rect": [
-          0,
-          12,
-          60,
-          62
         ],
         "z_index": -8
       }

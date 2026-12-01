@@ -81,10 +81,28 @@ func try_paths() -> void:
 	var verge:=FixedWorldProvider.point(host.active_doc.sites.east_gate_approach.at)
 	var low:=await ground_at(1065)
 	if not check(low.is_finite() and absf(low.y-946)<1,"the unarmed low road starts in the furrow"): return
-	if not check(await follow_steps(verge.x),"ordinary jumps go beneath the upper trestles and over the unopened culvert"): return
-	if not check(host.active.room.element_runtime.nodes.culvert_seal.hp[0]==1 and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"the unarmed route passes above the live patrol at full health"): return
+	if not check(await follow_steps(2077),"reach the grassy overlook above the field patrol"): return
+	if not check(absf((await ground_at(2079)).y-864)<1,"set up an ordinary jump from the east grass shoulder"): return
+	fingers.move(1)
+	fingers.jump(true)
+	var first_eave:=await ground_at(2210)
+	fingers.jump(false)
+	if not check(first_eave.is_finite() and absf(first_eave.y-798)<1,"the shed is reachable from the shoulder without a gun"): return
+	if not check(await walk_to(verge.x) and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity and not host.active.room.enemies.well_grub.health.terminal,"cross above the visible field patrol with full health"): return
 	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"unarmed low road enters P02"): return
 	if not check(await walk_through(-1,"P01"),"re-enter P01 from its east side"): return
+	if not check((await ground_at(2420)).is_finite(),"return to the open east edge of the pasture"): return
+	fingers.move(-1)
+	fingers.jump(true)
+	var back_eave:=await ground_at(2362)
+	fingers.jump(false)
+	if not check(back_eave.is_finite() and absf(back_eave.y-798)<1,"an ordinary jump from the east also reaches the shelter roof"): return
+	if not check(await walk_to(2200),"walk west over the patrol before leaving the roof"): return
+	fingers.move(-1)
+	fingers.jump(true)
+	var upper_back:=await ground_at(2055)
+	fingers.jump(false)
+	if not check(upper_back.is_finite() and absf(upper_back.y-crest.position.y)<1 and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"jump west onto the upper drying frame at full health (landed %s, health %s)"%[upper_back,host.active.controller.actor_resources.health.current]): return
 	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return
 	fingers.tap(fingers.controls.interact_center)
 	await ticks(8)
@@ -116,7 +134,7 @@ func try_paths() -> void:
 	fingers.jump(true)
 	var eave:=await ground_at(2263)
 	fingers.jump(false)
-	if not check(eave.is_finite() and absf(eave.y-798)<1,"ordinary descent lands on the second shed over the unopened plug"): return
+	if not check(eave.is_finite() and absf(eave.y-798)<1,"ordinary descent lands on the second shed above the open pasture"): return
 	check(await walk_through(1,"P02") and host.active.state.has("gun"),"armed high road re-enters P02")
 
 func run() -> void:

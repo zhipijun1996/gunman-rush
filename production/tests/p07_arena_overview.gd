@@ -21,59 +21,27 @@ func run() -> void:
 	await ticks(3)
 	quit(int(failures > 0))
 
-# The parent executes its complete control sequence through the second wave.
-# Return false here after the photo so that its later combat steps are skipped.
-var captured := false
-
+# Observe the actual second bell. Both gates are closed and all three
+# combatants have formed up on their real bodies after the spawn warning.
 func take_wave_two() -> bool:
-	await cross_with_shuttle()
-	check(captured, "survey the moving shuttle over the active low patrol")
-	return false
-
-func ride(shuttle: WorldShotRail, stop: int) -> bool:
-	if stop != 1: return false
-	t.fire(Vector2.RIGHT)
-	t.move(1)
-	await ticks(8)
-	t.move(0)
-	for frame in 110:
+	var members := host.active.room.enemies
+	var apart := false
+	t.jump(true)
+	for i in 95:
 		await physics_frame
-		if shuttle.moving_progress >= 0.15 and shuttle.carries_player() and separated_cast():
-			await photograph("room", "phone-second_wave")
-			captured = true
-			return false
+		var hero:Vector2=host.active.player.position
+		var hopper:Vector2=members["yard_hopper"].motor.position
+		var reserve:Vector2=members["reserve_grub"].motor.position
+		if hopper.y < 555 and reserve.distance_to(hero)>45 and hopper.distance_to(hero)>45:
+			apart = true
+			break
+	t.jump(false)
+	var visible_formation: bool = apart and sealed() and fight.next_wave==2 and fight.waves[1].size()==3
+	for id: String in fight.waves[1]:
+		visible_formation = visible_formation and members.has(id) and not members[id].health.terminal
+	if check(visible_formation,"photograph both closed gates and all three live reinforcements"):
+		await photograph("room","phone-second_wave")
 	return false
-
-func separated_cast() -> bool:
-	var session := host.active
-	if not sealed() or fight.next_wave != 2:
-		return false
-	var actors := session.room.enemies
-	for id in fight.waves[1]:
-		if not actors.has(id) or actors[id].health.terminal:
-			return false
-	var reserve: EnemyActor = actors["reserve_grub"]
-	var position := reserve.motor.global_position
-	var sentry: EnemyActor = actors["ridge_lookout"]
-	if position.distance_to(session.player.global_position) < 32:
-		return false
-	if position.x < 1146 or sentry.motor.global_position.y > position.y - 100:
-		return false
-	var corpse_positions: Array[Vector2] = []
-	for id in fight.waves[0]:
-		if not actors.has(id):
-			continue
-		var actor: EnemyActor = actors[id]
-		if not actor.health.terminal:
-			return false
-		var remains := EnemyPresentationBinding.remains(actor.motor.get_node("Presentation"))
-		if is_instance_valid(remains) and remains.visible:
-			if position.distance_to(remains.global_position) < 37:
-				return false
-			corpse_positions.append(remains.global_position)
-	print("P07 cast player=", session.player.global_position, " reserve=", position,
-			" high sentry=", sentry.motor.global_position, " remains=", corpse_positions)
-	return true
 
 func photograph(full_name: String, phone_name: String) -> void:
 	# Pausing simulation preserves the same rendered performance across both views.

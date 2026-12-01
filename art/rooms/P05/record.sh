@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render both choices at normal speed from separate fresh saves.
+# Record the optional pocket and both onward routes using separate fresh saves.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/../../.." && pwd)
 dest=${1:?Output directory}
@@ -29,16 +29,18 @@ trim_take() {
 python3 "$sources" P05 > "$work/before.json"
 export GUNMAN_DATA_HOME="$work/overview-profile"
 "${engine[@]}" --script "$repo/art/rooms/plains_intro/v29/overview.gd" -- P05 "$dest/P05.png"
-for take in town forest; do
+for take in pocket town forest; do
     args=()
     marker=REVIEW_BEGIN
-    if [[ $take == forest ]]; then args=(-- west); marker=FOREST_BEGIN; fi
+    case "$take" in
+        pocket) args=(-- pocket); marker=POCKET_BEGIN ;;
+        forest) args=(-- west); marker=FOREST_BEGIN ;;
+    esac
     export GUNMAN_DATA_HOME="$work/$take-profile"
     "${engine[@]}" --write-movie "$work/$take.avi" --script "$recorder" "${args[@]}" >"$work/$take.log" 2>&1 || { cat "$work/$take.log"; exit 1; }
     trim_take "$take" "$marker"
 done
-printf "file '%s'\n" P05-town.mp4 P05-forest.mp4 > "$work/takes.txt"
-ffmpeg -v error -y -f concat -safe 1 -i "$work/takes.txt" -c copy -movflags +faststart "$dest/P05.mp4"
+cp "$work/P05-pocket.mp4" "$dest/P05.mp4"
 cp "$work/P05-town.mp4" "$work/P05-forest.mp4" "$dest/"
 python3 "$sources" P05 > "$work/after.json"
 cmp "$work/before.json" "$work/after.json"

@@ -161,6 +161,7 @@ if __name__ == "__main__":
             "native_terrain_atlas": "NATIVE TERRAIN ATLAS",
             "world_persistence": "WORLD PERSISTENCE",
             "world_save_compatibility": "WORLD SAVE COMPATIBILITY",
+            "world_reviewed_plains_saves": "WORLD REVIEWED PLAINS SAVES",
             "world_station_travel": "WORLD STATION travel",
             "machine_bosses": "MACHINE BOSSES",
             "world_encounters": "WORLD ENCOUNTERS",

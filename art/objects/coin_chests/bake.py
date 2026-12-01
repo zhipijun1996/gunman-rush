@@ -6,20 +6,20 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "assets/objects/chests/chest-tiers-v1.source.png"
 OUTPUT = ROOT / "production/assets/objects/chests/coin_chest_motion.png"
-CELL = (64, 56)
+CELL = (80, 80)
 # Left, right, body width in the world, closed lid seam (three perspective corners),
-# translation to the open body's rim, rear hinge row and foot in the open crop.
+# translation to the open body's rim, rear hinge row and foot in the open crop, projected raised lid height.
 RECIPES = [
-    (0,535,36, [(45,275),(119,311),(478,295)], (7,-54), 216, (268,418)),
-    (535,1028,43, [(14,277),(108,307),(445,292)], (1,-48), 215, (235,421)),
-    (1028,1536,50, [(24,309),(125,340),(452,325)], (4,-75), 226, (242,430)),
+    (0,535,50, [(45,275),(119,311),(478,295)], (7,-54), 216, (268,418), 1.0),
+    (535,1028,59, [(14,277),(108,307),(445,292)], (1,-48), 215, (235,421), .83),
+    (1028,1536,68, [(24,309),(125,340),(452,325)], (4,-75), 226, (242,430), 1.0),
 ]
 # (closed exterior lift, exterior horizontal offset, interior elevation)
 # The second beat trips the catch. The hinge sweeps back, overshoots and settles.
 POSES = [(0,0,0),(-8,0,0),(-30,3,.30),(-63,7,.64),(None,0,1.06),(None,0,.95),(None,0,1.0)]
 
 
-def native_row(source, left, right, target_width, seam, shift, hinge, foot):
+def native_row(source, left, right, target_width, seam, shift, hinge, foot, lid_projection):
     shut = source.crop((left,0,right,498))
     opened = source.crop((left,498,right,1024))
     # Original alpha includes faint isolated atlas gutter pixels. Retain edge
@@ -42,7 +42,9 @@ def native_row(source, left, right, target_width, seam, shift, hinge, foot):
     for lift,side,elevation in POSES:
         frame=body.copy()
         if elevation:
-            height=max(1,round(inside.height*elevation))
+            # The arched medium lid rotates farther back and still clears the
+            # overhead planks at both mill installations during its overshoot.
+            height=max(1,round(inside.height*elevation*lid_projection))
             under=inside.resize((inside.width,height),Image.Resampling.LANCZOS)
             frame.alpha_composite(under,(0,hinge-height+1))
         if lift is not None:

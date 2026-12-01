@@ -145,7 +145,7 @@ func missed_crossing(room: OrdinaryRoomSession) -> void:
 	check(await walk_to(room,1064),"walk off the loft without making the optional crossing jump")
 	await frames(48)
 	check(room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"the first furrow catches the missed upper takeoff without damage")
-	check(await jump_onto_bank(room),"normal jumps from the furrow pass above the sealed chamber and reach the eastern verge")
+	check(await jump_onto_bank(room),"normal jumps from the furrow pass along the open grass banks and reach the eastern verge")
 	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
 
 # Only the launch position is supplied by this fixture. The touch adapter owns
@@ -175,25 +175,18 @@ func eastern_cut_envelope(room: OrdinaryRoomSession) -> void:
 		var landing:=await cut_flight(room,release.x,int(release.y),Vector2(-1,.52))
 		check(landing.x>=deck.position.x-6 and landing.x<=deck.end.x and absf(landing.y+18-deck.position.y)<2,"backwards shot at tick %d from %.0f reaches the upper trestle on its first landing"%[release.y,release.x])
 
-func well_takeoff(room: OrdinaryRoomSession) -> void:
-	var input:=TouchInput.new()
-	input.attach(room)
-	room.player.reset_at(Vector2(1996,877))
-	await frames(20)
-	room.controller.router.request_action(&"drop_through")
-	await frames(30)
-	check(room.player.is_on_floor() and absf(room.player.position.y-877)<2 and not room.room.element_runtime.nodes.well_grating.active,
-		"the top of the closed maintenance hatch does not admit a drop into the side room")
-	room.player.reset_at(Vector2(1996,934))
-	await frames(3)
-	input.jump(true)
-	var top:=room.player.position.y
-	for tick in 62:
+func ground_contact(room: OrdinaryRoomSession) -> void:
+	room.player.reset_at(Vector2(2120,918))
+	await frames(12)
+	var hp:=room.controller.actor_resources.health
+	var before:=hp.current
+	room.controller.router.set_move_axis(1)
+	for tick in 150:
 		await physics_frame
-		top=minf(top,room.player.position.y)
-	input.jump(false)
-	check(top>719 and room.player.is_on_floor() and absf(room.player.position.y-877)<2,
-		"a full ordinary jump from the well floor recovers only onto the inspection grate")
+		if hp.current<before: break
+	room.controller.router.set_move_axis(0)
+	check(hp.current==before-1 and not room.room.enemies.well_grub.health.terminal,
+		"walking into the live pasture patrol costs one heart")
 
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()
@@ -231,7 +224,6 @@ func route_and_respawn() -> void:
 	if source.acquisition.active: await source.acquisition.finished
 	await missed_crossing(source)
 	await eastern_cut_envelope(source)
-	await well_takeoff(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
 	lethal.token=source.lifetime.token()
@@ -317,6 +309,7 @@ func run() -> void:
 	s=open_room(store)
 	await frames(3)
 	check(s.opening==null and not s.acquisition.active and s.controller.active and s.controller.shoot_ability.enabled and store.revision==before,"armed profile skips wake and ground item without writing another claim")
+	await ground_contact(s)
 	await close_session(s)
 	await route_and_respawn()
 	print("P01 OPENING failures=",failures," checks=",checks)

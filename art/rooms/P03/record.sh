@@ -55,7 +55,8 @@ for i in "${!modes[@]}"; do
     still lower_vent P03-lower-vent
     still windbreak P03-upper-vent
     still firing_window P03-firing-window
-    still upper_cache P03-crest -9
+    still crest_guard P03-crest
+    clip "$(frame upper_cut)" "$(frame end)" "$tmp/P03-reward.mp4"
   elif [[ "$mode" == "east" ]];then
     clip "$(frame wash_entry)" "$(frame start)" "$tmp/P03-wash.mp4"
     still wash P03-floor

@@ -2,38 +2,13 @@ from pathlib import Path
 from PIL import Image,ImageEnhance,ImageOps
 import argparse
 
-parser = argparse.ArgumentParser(description="Build the native freight-crib and gatehouse details for the P07 draft.")
+parser = argparse.ArgumentParser(description="Build the gatehouse and rail suspension for the P07 draft.")
 parser.add_argument("--project", type=Path, required=True, help="Godot project directory, e.g. production/")
 root = parser.parse_args().project / "assets/scenery"
 src=root/'plains_trail'
 out=root/'p07';out.mkdir(exist_ok=True)
-stalls=Image.open(src/'market_stalls.png').convert('RGBA')
-crates=Image.open(src/'storage_crates.png').convert('RGBA')
 bent=Image.open(src/'mill_timber_bent.png').convert('RGBA')
 mill=Image.open(src/'mill_drive_frame.png').convert('RGBA')
-# The solid is [1074,536,72,80]. The sprite starts at (1068,535):
-# x=6..77 is the working edge; only the footings and loose grass project.
-# Re-use the local loading counter's planks behind two courses of freight.
-crib = Image.new('RGBA', (84,83))
-back = ImageEnhance.Brightness(stalls.crop((44,105,92,139))).enhance(.78)
-for left in [8,51]:
-    for top in [8,40]:
-        width = min(back.width,76-left)
-        crib.alpha_composite(back.crop((0,0,width,back.height)),(left,top))
-# Crates include their own native joinery, nail heads and differences in wear.
-upper = crates.crop((14,1,48,23))
-crib.alpha_composite(upper,(10,8))
-crib.alpha_composite(stalls.crop((150,109,185,145)),(42,8))
-crib.alpha_composite(stalls.crop((21,126,64,149)),(10,28))
-crib.alpha_composite(crates,(4,24))
-# The load rests on a full-width timber sill. Two strapped uprights carry
-# the walking board on either side, outside the stacked goods.
-post = bent.crop((16,100,23,169))
-for left in [8,69]:
-    crib.alpha_composite(post,(left,8))
-    crib.alpha_composite(bent.crop((10,193,24,217)),(left-3,58))
-crib.alpha_composite(bent.crop((61,28,133,36)),(6,1))
-crib.save(out/'toll_crib.png',optimize=True)
 # Native solid lintel and its recessed posts. Clear central opening, no false
 # shutter in the open pose. The moving shutter is drawn by gate.masonry.
 house=Image.new('RGBA',(100,184))
