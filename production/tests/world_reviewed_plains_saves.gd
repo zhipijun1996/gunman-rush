@@ -163,10 +163,30 @@ func town_checkpoint(id: String, file: String) -> void:
 	await release(shell)
 	check(FileAccess.get_file_as_bytes(source) == original, "source checkpoint remains immutable")
 
+# Each checkpoint was written by the issued receiver with the original door as entry.
+func promoted_apron(id: String) -> void:
+	var source := "res://tests/fixtures/v43_aprons/" + id + ".json"
+	var slot := install(id, source)
+	var before: Dictionary = slot.load_profile().payload
+	var shell := await on_title(slot)
+	shell.continue_game()
+	await ticks(10)
+	if check(shell.page == &"play" and is_instance_valid(shell.world) and is_instance_valid(shell.world.active), id + " resumes from the old receiver"):
+		var room := shell.world.active
+		var doc := shell.world.active_doc
+		var current := WorldRoomDocument.save_identity(doc, shell.world.catalog.bundle_sha256)
+		check(room.room.room_id == id and room.state.value.content_version == current and current != before.content_version, id + " loaded the authored layout")
+		check(room.state.value.entry == before.entry and room.player.is_on_floor() and room.player.position.distance_to(FixedWorldProvider.point(doc.exits[before.entry].spawn)) < 3, id + " kept the issued door and landed safely")
+		check(room.state.value.flags == before.flags and room.state.value.receipts == before.receipts and room.state.value.rest == before.rest, id + " kept progress and the rest point")
+		check(room.checkpoint() and slot.load_profile().payload.content_version == current, id + " saves the authenticated layout")
+	await release(shell)
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for row: Array in [["P01",8],["P03",7],["P05",9],["P07",35],["P08",35]]:
 		await continued(row[0], row[1])
+	for id: String in ["P09","P10","P12","P13","P21"]:
+		await promoted_apron(id)
 	await town_checkpoint("P08", "v43_town_apron.json")
 	await town_checkpoint("P07", "v43_road_after_town.json")
 	await reject("P08", false)
