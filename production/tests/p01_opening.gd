@@ -81,7 +81,7 @@ func cross_latch(pilot: WorldGameHost, side: float, destination: String) -> bool
 func visit_forest_latch(pilot: WorldGameHost) -> void:
 	var meadow:=pilot.active
 	meadow.controller.router.set_move_axis(-1)
-	await frames(105)
+	await frames(160)
 	meadow.controller.router.set_move_axis(0)
 	meadow.controller.router.request_action(&"interact")
 	await frames(4)
@@ -112,18 +112,9 @@ func visit_forest_latch(pilot: WorldGameHost) -> void:
 		return
 	var home:=pilot.active
 	var start_at:=home.room.start_point
-	home.controller.router.set_move_axis(1)
-	for frame in 65:
-		await physics_frame
-		if home.player.position.x>=132: break
-	home.controller.router.request_action(&"jump")
-	for frame in 85:
-		await physics_frame
-		if home.player.position.x>=start_at.x: break
-	home.controller.router.set_move_axis(0)
-	home.controller.router.request_action(&"jump_release")
+	check(await preload("plains_start_input.gd").follow_steps(home,start_at.x),"climb the two visible forest treads")
 	await frames(28)
-	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with one ordinary jump")
+	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with ordinary jumps")
 
 func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
 	var direction:=signf(x-room.player.position.x)
@@ -137,25 +128,24 @@ func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
 	return false
 
 func jump_onto_bank(room: OrdinaryRoomSession) -> bool:
-	room.controller.router.request_action(&"jump")
-	var passed:=await walk_to(room,1040)
-	room.controller.router.request_action(&"jump_release")
+	var crest:=FixedWorldProvider.rect(WorldRoomDocument.read(P01).entities.east_crest.properties.rect)
+	if not await preload("plains_start_input.gd").follow_steps(room,crest.get_center().x): return false
 	await frames(60)
-	return passed and room.player.is_on_floor() and absf(room.player.position.y-486)<2
+	return room.player.is_on_floor() and absf(room.player.position.y+18-crest.position.y)<2
 
 func missed_crossing(room: OrdinaryRoomSession) -> void:
 	var hp:=room.controller.actor_resources.health.current
-	check(await walk_to(room,674),"walk underneath the chest without opening it")
+	check(await walk_to(room,917),"walk underneath the chest without opening it")
 	room.controller.router.request_action(&"jump")
 	await frames(7)
 	room.controller.router.request_action(&"shoot_release",Vector2.DOWN)
 	await frames(65)
 	room.controller.router.request_action(&"jump_release")
-	check(room.player.is_on_floor() and absf(room.player.position.y-342)<2,"the downshot settles the player on the chest loft")
-	check(await walk_to(room,845),"walk off the eastern lip without making the crossing jump")
+	check(room.player.is_on_floor() and absf(room.player.position.y-693)<2,"the downshot settles the player on the chest loft")
+	check(await walk_to(room,1100),"walk off the eastern lip without making the crossing jump")
 	await frames(48)
-	check(room.player.is_on_floor() and absf(room.player.position.y-558)<2 and room.controller.actor_resources.health.current==hp,"a short fall lands unhurt on the real dry grass bed")
-	check(await walk_to(room,902) and await jump_onto_bank(room),"a single ordinary jump from the dry bed rejoins the upper route on the eastern bank")
+	check(room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"a short fall lands unhurt on the real dry grass bed")
+	check(await walk_to(room,1395) and await jump_onto_bank(room),"ordinary jumps from the dry bed rejoins the upper route on the eastern bank")
 	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
 
 func route_and_respawn() -> void:
@@ -164,13 +154,13 @@ func route_and_respawn() -> void:
 	root.add_child(pilot)
 	var source:=pilot.active
 	await frames(110)
-	check(await walk_to(source,895),"an unarmed player reaches the broad level bed from the spawning field")
+	check(await walk_to(source,1365),"an unarmed player reaches the broad level bed from the spawning field")
 	await frames(12)
-	check(source.player.is_on_floor() and absf(source.player.position.y-558)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
+	check(source.player.is_on_floor() and absf(source.player.position.y-928)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
 	source.controller.router.set_move_axis(1)
 	await frames(40)
 	source.controller.router.set_move_axis(0)
-	check(source.player.is_on_floor() and source.player.position.x<968 and absf(source.player.position.y-558)<2,"merely holding right stops against the shoulder of the eastern bank")
+	check(source.player.is_on_floor() and source.player.position.x<1452 and absf(source.player.position.y-928)<2,"merely holding right stops against the shoulder of the eastern bank")
 	check(await jump_onto_bank(source),"the unarmed player can jump from the foot of the grass bank onto its wide crown")
 	source.controller.router.set_move_axis(1)
 	for i in 460:
@@ -186,11 +176,7 @@ func route_and_respawn() -> void:
 	pilot.active.controller.router.set_move_axis(0)
 	check(pilot.active.room.room_id=="P01" and pilot.active.opening!=null and not pilot.active.opening.waking,"return to a standing unarmed actor and an available ground gun")
 	source=pilot.active
-	source.controller.router.set_move_axis(-1)
-	for i in 320:
-		await physics_frame
-		if source.player.position.x<source.opening.position.x+8: break
-	source.controller.router.set_move_axis(0)
+	check(await preload("plains_start_input.gd").follow_steps(source,source.opening.position.x),"walk west over the real grass shoulders and reach the unclaimed gun")
 	await frames(2)
 	source.controller.router.request_action(&"interact")
 	await frames(5)

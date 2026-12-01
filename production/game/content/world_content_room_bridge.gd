@@ -128,7 +128,8 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 		if not construction is Dictionary or not WorldRoomValidation.rectangle(construction.get("bounds_world")) or not construction.get("doors") is Array:
 			return {"ok":false,"error":"content_room_construction_invalid:" + room_id}
 		var scale: Variant = construction.get("scale")
-		if not scale is Dictionary or scale.get("x") != 300 or scale.get("y") != 300 or scale.get("isotropic") != true:
+		var declared: Variant = room.row.authoring.get("construction_scale")
+		if not valid_room_scale(scale,declared):
 			return {"ok":false,"error":"content_room_scale_mismatch:" + room_id}
 		var expected_bounds := FixedWorldProvider.rect(construction.bounds_world)
 		if not WorldRoomValidation.rectangle(document.get("bounds")) or not FixedWorldProvider.rect(document.bounds).is_equal_approx(expected_bounds):
@@ -179,3 +180,11 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 				return {"ok":false, "error":"content_door_order_mismatch:" + room_id + "/" + id + "/" + str(other.id)}
 		mouths.append({"id":id, "direction":expected.direction, "start":seam.start, "end":seam.end, "along":along})
 	return {"ok":true}
+
+
+static func valid_room_scale(scale: Variant, declared: Variant) -> bool:
+	for row: Variant in [scale,declared]:
+		if not row is Dictionary or row.get("isotropic")!=true: return false
+		if not WorldRoomValidation.number(row.get("x")) or not WorldRoomValidation.number(row.get("y")): return false
+		if row.x<=0 or row.x!=row.y: return false
+	return scale.x==declared.x

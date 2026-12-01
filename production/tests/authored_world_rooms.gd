@@ -13,12 +13,9 @@ func check(ok: bool, detail: String) -> void:
 		failures += 1
 		printerr("FAIL authored world ",detail)
 
-# Accepted pre-rule contours. Rebuilding one of these rooms retires its slopes.
+# Only the two translated, unmodified branch interiors retain their pre-rule slopes.
+const LEGACY_X_TRANSLATION := {"P16":330.0, "P20":260.0}
 const PRIOR_WALKABLE_SLOPES := {
-	"P01": "45942631cbf87f8af4fbec860c1a28b0600c3050efae831460613b102eb7797d",
-	"P02": "944b15a34eb7d9f0acf988deeb19cb731aca02d3f84a7fd198e5260e1e492ad9",
-	"P03": "0dc0cc6de82a9e6a590f238a024196491d13e44ca3614350c75396bb69cbf4cf",
-	"P04": "8d57f2d0033db5ec4846cf7fa7fd91c82b93abab730600a427b9362d0ba4ae9e",
 	"P16": "ffeb2df641b5a77ffb4d77a8045123f3ce47f048017c0147273c235366ffce34",
 	"P20": "0c84bc9e1a86e90548a003da7318019c64a3066584ee25912a77b8ba5879a6ed",
 }
@@ -42,7 +39,8 @@ func verify_standing_edges(session: OrdinaryRoomSession, doc: Dictionary) -> voi
 			if Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([start,end]),outline).is_empty(): continue
 		# Union contours are clockwise in screen coordinates. Use the real motor's floor angle.
 		if tangent.normalized().orthogonal().dot(Vector2.UP) >= cos(session.player.floor_max_angle)-0.00001:
-			slopes.append("%.3f,%.3f -> %.3f,%.3f" % [edge.x,edge.y,edge.z,edge.w])
+			var shift := float(LEGACY_X_TRANSLATION.get(doc.room_id,0.0))
+			slopes.append("%.3f,%.3f -> %.3f,%.3f" % [edge.x-shift,edge.y,edge.z-shift,edge.w])
 	if slopes.is_empty(): return
 	slopes.sort()
 	var fingerprint := "\n".join(slopes).sha256_text()
@@ -92,6 +90,6 @@ func run() -> void:
 			var doc := WorldRoomDocument.read(binding.path)
 			check(doc.get("room_id","") == id,id+" identity mismatch")
 			if doc.get("room_id","") == id: await verify(doc)
-		check(loaded==16 and endpoints==30, "ten rooms, six receiving aprons and both ends of fifteen doors")
+		check(loaded==17 and endpoints==32, "eleven rooms, six receiving aprons and both ends of sixteen doors")
 	print("AUTHORED WORLD failures=",failures," rooms=",loaded," arrival_points=",endpoints)
 	quit(1 if failures else 0)

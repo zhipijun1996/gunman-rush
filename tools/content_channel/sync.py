@@ -214,7 +214,12 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
     construction = authoring.get("construction") if isinstance(authoring, dict) else None
     require(isinstance(construction, dict), f"room_construction_required:{rid}")
     scale = construction.get("scale")
-    require(isinstance(scale, dict) and scale.get("isotropic") is True and scale.get("x") == scale.get("y") == 300,
+    decision = authoring.get("construction_scale")
+    require(isinstance(scale, dict) and isinstance(decision, dict)
+            and scale.get("isotropic") is True and decision.get("isotropic") is True
+            and all(type(row.get(axis)) in (int, float) for row in (scale, decision) for axis in ("x", "y"))
+            and scale["x"] > 0
+            and scale["x"] == scale.get("y") == decision.get("x") == decision.get("y"),
             f"room_construction_scale_invalid:{rid}")
     bounds = construction.get("bounds_world")
     require(isinstance(bounds, list) and len(bounds) == 4 and document.get("bounds") == bounds,

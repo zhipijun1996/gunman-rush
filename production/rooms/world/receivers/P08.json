@@ -1,13 +1,13 @@
 {
   "schema": 3,
-  "room_id": "P07",
+  "room_id": "P08",
   "reception": true,
   "save_layout_version": 1,
   "bounds": [
     0,
     0,
-    1380,
-    615
+    2850,
+    1750
   ],
   "root": {
     "definition_id": "room.standard",
@@ -16,24 +16,24 @@
       "region_id": "windchime_plains",
       "terrain_material": "windchime_plains",
       "start_point": [
-        74,
-        287
+        78,
+        850
       ]
     }
   },
   "exits": {
-    "d006": {
+    "d007": {
       "point": [
         0,
-        287
+        850
       ],
       "spawn": [
-        74,
-        287
+        78,
+        850
       ],
       "span": [
-        120,
-        360
+        600,
+        1000
       ],
       "direction": [
         -1,
@@ -44,43 +44,43 @@
   "sites": {},
   "actions": [],
   "entities": {
-    "west_stoop": {
-      "id": "west_stoop",
+    "station_apron": {
+      "id": "station_apron",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            -36,
-            305
+            -42,
+            868
           ],
           [
-            364,
-            305
+            380,
+            868
           ],
           [
-            364,
-            253
+            380,
+            822
           ],
           [
-            433,
-            253
+            438,
+            822
           ],
           [
-            433,
-            -48
+            438,
+            -42
           ],
           [
-            1416,
-            -48
+            2892,
+            -42
           ],
           [
-            1416,
-            645
+            2892,
+            1792
           ],
           [
-            -36,
-            645
+            -42,
+            1792
           ]
         ],
         "material": "ground"
@@ -88,16 +88,16 @@
     }
   },
   "scenery": {
-    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "backdrop": "res://assets/scenery/plains_trail/market_field.webp",
     "pieces": [
       {
-        "name": "RoadFence",
-        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "name": "StationPorch",
+        "texture": "res://assets/scenery/plains_trail/waiting_shelter.png",
         "at": [
-          246,
-          306
+          238,
+          869
         ],
-        "z_index": -8
+        "z_index": -7
       }
     ]
   },
@@ -105,20 +105,28 @@
     "zoom": 1.6,
     "zones": [
       {
-        "id": "road_approach",
+        "id": "station",
         "trigger": [
           0,
           0,
-          1380,
-          615
+          2850,
+          1750
         ],
         "display": [
           0,
-          0,
-          820,
-          550
+          463,
+          878,
+          580
         ]
       }
+    ]
+  },
+  "zone_areas": {
+    "P08_station": [
+      0,
+      0,
+      2850,
+      1750
     ]
   }
 }

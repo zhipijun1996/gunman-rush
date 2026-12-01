@@ -2,6 +2,9 @@ extends RefCounted
 ## A flat test chamber for subsystem regressions whose consumers need a real room.
 ## World services still resolve the supplied identity against the current version lock.
 static func flat(id: String, size := Vector2i(1776,774), ground_y := 603) -> Dictionary:
+	if id == "P08":
+		var town := WorldRoomDocument.read("res://rooms/world/receivers/P08.json")
+		size = Vector2i(FixedWorldProvider.rect(town.bounds).size)
 	return {
 		"schema":3,"room_id":id,"bounds":[0,0,size.x,size.y],
 		"root":{"definition_id":"room.standard","definition_version":1,"properties":{"start_point":[160,ground_y-18],"terrain_material":"windchime_plains"}},

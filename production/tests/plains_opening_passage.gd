@@ -53,76 +53,74 @@ func walk_through(side: float, destination: String) -> bool:
 	fingers.move(0)
 	return false
 
+func follow_steps(x: float) -> bool:
+	var room:=host.active
+	var axis:=signf(x-room.player.position.x)
+	fingers.move(axis)
+	for frame in 900:
+		await physics_frame
+		if (x-room.player.position.x)*axis<=2:
+			fingers.move(0)
+			fingers.jump(false)
+			return true
+		if room.player.is_on_floor() and room.player.is_on_wall():
+			fingers.jump(false)
+			fingers.jump(true)
+	fingers.move(0)
+	fingers.jump(false)
+	return false
+
 func try_paths() -> void:
 	for frame in 180:
 		await physics_frame
 		if host.active.controller.active and host.active.player.is_on_floor(): break
-	if not check(host.active.room.room_id=="P01" and host.active.controller.active and host.active.player.is_on_floor() and not host.active.state.has("gun"),"a newly awakened player is unarmed"): return
-	var props: Dictionary = host.active_doc.entities
-	if not check(props.has("dry_furrow") and props.has("east_crest") and props.has("practice_loft"),"the real opening has a training deck, dry channel and far bank"): return
-	var deck := FixedWorldProvider.rect(props.practice_loft.properties.rect)
-	var crown := FixedWorldProvider.rect(props.east_crest.properties.rect)
-	var channel: Array = props.dry_furrow.properties.points
-	# The deepest walkable tread is the lowest surface between the two banks.
-	var deepest: float = -INF
-	var bottom_x := 0.0
-	for index in channel.size():
-		var a := FixedWorldProvider.point(channel[index])
-		var b := FixedWorldProvider.point(channel[(index+1)%channel.size()])
-		if a.y == b.y and b.x>a.x and a.y>deepest:
-			deepest = a.y
-			bottom_x = (a.x+b.x)*.5
-	var low := await ground_at(bottom_x)
-	if not check(low.is_finite() and absf(low.y-deepest)<1 and low.y>crown.position.y,"unarmed walking reaches the real bottom below the eastern bank"): return
-	fingers.move(1)
-	for frame in 150:
-		await physics_frame
-		if host.active.player.is_on_wall(): break
-	fingers.move(0)
-	if not check(host.active.player.is_on_wall() and host.active.player.position.x<crown.position.x,"holding right cannot walk straight up the east lip"): return
-	if not check(await walk_to(crown.position.x-70),"back up on the dry bed for the ordinary jump"): return
-	fingers.move(1)
-	fingers.jump(true)
-	for frame in 80:
-		await physics_frame
-		if host.active.player.position.x>crown.position.x+14 and host.active.player.is_on_floor(): break
-	fingers.jump(false)
-	var east := await ground_at(crown.get_center().x)
-	if not check(east.is_finite() and absf(east.y-crown.position.y)<1,"the low road climbs onto the east bank"): return
-	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"the low road enters P02 without claiming the gun"): return
-	if not check(await walk_through(-1,"P01"),"walking back through d001 restores a supported P01 entry"): return
-	var returning := await ground_at(bottom_x)
-	if not check(returning.is_finite() and absf(returning.y-low.y)<1,"the returning player can use the same ditch floor westward"): return
-	if not check(await walk_to(host.active.opening.position.x),"reach the original sidearm on the return journey"): return
+	if not check(host.active.room.room_id=="P01" and not host.active.state.has("gun"),"new player wakes unarmed"): return
+	var props: Dictionary=host.active_doc.entities
+	var deck:=FixedWorldProvider.rect(props.practice_loft.properties.rect)
+	var rail:WorldShotRail=host.active.room.element_runtime.nodes.wind_stile
+	var low_x:=rail.origin.x+150
+	var crest:=FixedWorldProvider.rect(props.east_crest.properties.rect)
+	var low:=await ground_at(low_x)
+	if not check(low.is_finite() and low.y>crest.position.y+140,"the unarmed low road reaches the real furrow"): return
+	if not check(await follow_steps(crest.get_center().x),"ordinary jumps climb the two grass shoulders"): return
+	var upper:=await ground_at(crest.get_center().x)
+	if not check(upper.is_finite() and absf(upper.y-crest.position.y)<1,"the eastern crest supports the player"): return
+	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"unarmed low road enters P02"): return
+	if not check(await walk_through(-1,"P01"),"re-enter P01 from its east side"): return
+	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return
 	fingers.tap(fingers.controls.interact_center)
 	await ticks(8)
-	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"the original sidearm still unlocks on a return visit"): return
+	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"pick up the real weapon after backtracking"): return
 	if host.active.acquisition.active: await host.active.acquisition.finished
-	if not check(await walk_to(deck.get_center().x),"reach the ground below the training deck"): return
+	if not check(await walk_to(deck.get_center().x),"stand under the practice loft"): return
 	fingers.jump(true)
 	await ticks(7)
 	fingers.fire(Vector2.DOWN)
-	await ticks(32)
+	await ticks(40)
 	fingers.jump(false)
-	var launch := await ground_at(deck.end.x-13)
-	if not check(launch.is_finite() and absf(launch.y-deck.position.y)<1,"a downward shot reaches the training deck"): return
+	var launch:=await ground_at(deck.end.x-18)
+	if not check(launch.is_finite() and absf(launch.y-deck.position.y)<1,"a downward shot reaches the practice loft"): return
 	fingers.move(1)
 	fingers.jump(true)
-	var airborne := false
-	var landing := Vector2.INF
-	for frame in 120:
-		await physics_frame
-		var body := host.active.player
-		if not body.is_on_floor(): airborne = true
-		elif airborne:
-			landing = body.position
-			break
+	rail=host.active.room.element_runtime.nodes.wind_stile
+	var near:=await ground_at(rail.origin.x+38)
 	fingers.jump(false)
+	if not check(near.is_finite() and rail.carries_player() and rail.station==0,"board the stopped hay rail"): return
+	fingers.move(1)
+	fingers.fire(Vector2.RIGHT)
+	await ticks(18)
 	fingers.move(0)
-	if not check(landing.is_finite() and landing.x>=crown.position.x and landing.x<=crown.end.x,"the first landing from the deck is on the far bank, across the entire low route"): return
-	var landed := await ground_at(landing.x)
-	if not check(landed.is_finite() and absf(landed.y-east.y)<1,"both routes rejoin on the same physical crest"): return
-	check(await walk_through(1,"P02") and host.active.state.has("gun"),"the upper route reaches P02 with the acquired weapon")
+	for frame in 180:
+		await physics_frame
+		if rail.station==1: break
+	if not check(rail.station==1 and rail.carries_player(),"shoot the noseplate and travel to the far stop"): return
+	if not check(await walk_to(rail.position.x+54),"line up on the far cart for the final ordinary jump"): return
+	fingers.move(1)
+	fingers.jump(true)
+	var top:=await ground_at(crest.position.x+29)
+	fingers.jump(false)
+	if not check(top.is_finite() and absf(top.y-upper.y)<1,"the upper crossing rejoins the same crest"): return
+	check(await walk_through(1,"P02") and host.active.state.has("gun"),"armed high road re-enters P02")
 
 func run() -> void:
 	node_removed.connect(func(node: Node):

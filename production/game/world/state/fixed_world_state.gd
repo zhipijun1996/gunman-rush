@@ -64,6 +64,9 @@ func restore_profile(loaded: Dictionary, catalog: WorldContentCatalog = null) ->
 
 func valid(candidate: Dictionary) -> bool:
 	if not candidate.get("inventory") is Dictionary: return false
+	for id: Variant in candidate.inventory:
+		var quantity: Variant=candidate.inventory[id]
+		if not id is String or not (quantity is int or quantity is float) or not is_finite(quantity) or quantity<0 or floorf(quantity)!=quantity: return false
 	if candidate.has("mechanisms"):
 		if not candidate.mechanisms is Dictionary:return false
 		for id: Variant in candidate.mechanisms:
@@ -89,18 +92,16 @@ func valid(candidate: Dictionary) -> bool:
 	if candidate.has("services") and (not candidate.services is Dictionary or not WorldServices.valid_ledger(WorldServices.normalize(candidate.services))): return false
 	for key: String in ["flags","explored"]:
 		if not candidate.get(key) is Array: return false
-	for key: String in ["receipts","inventory","enemies","rest"]:
-		if not candidate.get(key) is Dictionary: return false
-	for id: Variant in candidate.inventory:
-		var quantity: Variant=candidate.inventory[id]
-		if not id is String or not (quantity is int or quantity is float) or not is_finite(quantity) or quantity<0 or floorf(quantity)!=quantity: return false
 	if maximum_attack_rank>=0:
 		if int(candidate.inventory.get("attack_rank",0))>maximum_attack_rank: return false
 		if "skill_tier_2" in candidate.flags and "skill_tier_1" not in candidate.flags: return false
+	for key: String in ["receipts","inventory","enemies","rest"]:
+		if not candidate.get(key) is Dictionary: return false
 	if candidate.has("services"):
 		var gear := WorldServices.normalize(candidate.services)
 		if not EquipmentCatalog.legal_loadout(gear.owned,gear.equipped,EquipmentCatalog.capacity(candidate.inventory)): return false
 	if not candidate.get("room") is String or not candidate.get("entry") is String: return false
+	if candidate.rest.has("entry") and not candidate.rest.entry is String: return false
 	if not candidate.rest.get("room") is String or not candidate.rest.get("point") is Array or candidate.rest.point.size()!=2: return false
 	for v: Variant in candidate.rest.point:
 		if not (v is float or v is int) or not is_finite(v): return false

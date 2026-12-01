@@ -5,8 +5,8 @@
   "bounds": [
     0,
     0,
-    1050,
-    1290
+    1750,
+    2150
   ],
   "root": {
     "definition_id": "room.standard",
@@ -16,7 +16,7 @@
       "terrain_material": "windchime_plains",
       "start_point": [
         80,
-        450
+        750
       ]
     }
   },
@@ -24,19 +24,19 @@
     "d017": {
       "point": [
         0,
-        450
+        750
       ],
       "direction": [
         -1,
         0
       ],
       "span": [
-        330,
-        570
+        550,
+        950
       ],
       "spawn": [
         80,
-        450
+        750
       ]
     }
   },
@@ -49,7 +49,7 @@
       "properties": {
         "rect": [
           -32,
-          468,
+          768,
           402,
           128
         ]
@@ -64,10 +64,30 @@
           338,
           0,
           32,
-          468
+          768
         ]
       }
     }
   },
-  "actions": []
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "door_bank",
+        "trigger": [
+          0,
+          0,
+          1750,
+          2150
+        ],
+        "display": [
+          0,
+          455,
+          800,
+          450
+        ]
+      }
+    ]
+  }
 }

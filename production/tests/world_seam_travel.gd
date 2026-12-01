@@ -93,13 +93,16 @@ func west_wall_stops_player() -> void:
 	var space := body.get_world_2d().direct_space_state
 	var query := PhysicsPointQueryParameters2D.new()
 	query.collision_mask = 1
-	for y: float in [265.0,305.0,345.0]:
-		query.position = Vector2(door_x+hull.x,y)
+	var road: Array = host.active_doc.entities.west_road.properties.points
+	var tread: Array = host.active_doc.entities.hay_road_overlook.properties.points
+	var road_top := float(road[0][1])
+	var lower_top := float(tread[0][1])
+	for phase: float in [.2,.5,.8]:
+		query.position = Vector2(door_x+hull.x,lerpf(road_top,lower_top,phase))
 		check(not space.intersect_point(query,1).is_empty(),"solid rock fills the former west-side daylight at "+str(query.position))
 	# Start on the real lower overlook. Sweep the player hull from rest, then
 	# approach on foot and compare its stop with that collision face.
-	var tread: Array = host.active_doc.entities.hay_road_overlook.properties.points
-	var start := Vector2(float(tread[1][0])-hull.x*2,float(tread[0][1])-hull.y*.5)
+	var start := Vector2(float(tread[0][0])+hull.x*2,lower_top-hull.y*.5)
 	body.reset_at(start-Vector2.DOWN*3)
 	for frame in 60:
 		await physics_frame
@@ -110,11 +113,22 @@ func west_wall_stops_player() -> void:
 	var blocked := body.test_move(body.global_transform,motion,impact)
 	check(blocked and impact.get_collider().name=="Polygon_west_road", "the first obstruction from the lower overlook is the actual west road rock")
 	if not blocked: return
+	# The v43 overlook ends across an updraft. Exercise the blocked opening
+	# below the road in descent; a character on this face is airborne.
 	var stop_x := body.position.x+impact.get_travel().x
+	body.reset_at(Vector2(stop_x+hull.x*.4,start.y))
 	session.controller.router.set_move_axis(-1)
-	await ticks(75)
+	var met_rock := false
+	for frame in 16:
+		await physics_frame
+		if host.active != session: break
+		for contact in body.get_slide_collision_count():
+			var slide := body.get_slide_collision(contact)
+			if slide.get_collider().name == "Polygon_west_road" and slide.get_normal().x > .7:
+				met_rock = true
+		if met_rock: break
 	host.active.controller.router.set_move_axis(0)
-	check(host.active==session and body.is_on_floor() and absf(body.position.x-stop_x)<hull.x*.5 and body.position.x<start.x-hull.x,"walking west reaches the surveyed rock and remains in P03 below the road")
+	check(host.active==session and met_rock and absf(body.position.x-stop_x)<hull.x*.5 and body.position.y>road_top+hull.y*.5,"the falling player meets the surveyed west rock below the road and remains in P03")
 
 func walk_through_side_door(side: float) -> void:
 	var source := host.active
@@ -127,6 +141,9 @@ func walk_through_side_door(side: float) -> void:
 func travel(edge: String, destination: String) -> bool:
 	var session := host.active
 	var source: String = session.room.room_id
+	if not host.active_doc.exits.has(edge):
+		check(false,source+" has no route to "+destination+" through "+edge)
+		return false
 	var gate: Dictionary = host.active_doc.exits[edge]
 	var center := FixedWorldProvider.point(gate.point)
 	var normal := FixedWorldProvider.point(gate.direction)
@@ -138,14 +155,14 @@ func travel(edge: String, destination: String) -> bool:
 	else: off_axis.y = float(gate.span[1])+1
 	check(not WorldPassage.crossed(gate,off_axis-normal*2,off_axis+normal*2), "outside opening cannot cross "+edge)
 	if source == "P03" and edge == "d003": await west_wall_stops_player()
-	if (source=="P02" and edge=="d002") or edge in ["d003","d004","d005","d222"]:
+	if (source=="P02" and edge=="d002") or normal.y != 0 or edge in ["d003","d004","d222"]:
 		# This suite starts each approach at its surveyed standing pad. Only
 		# player input, gravity and the shipping host can cross these seams.
 		session.player.reset_at(FixedWorldProvider.point(gate.spawn))
 		await ticks(5)
 		if edge=="d002":
 			await cross_with_held_aim()
-		elif edge=="d005":
+		elif normal.y != 0:
 			var towards_shaft := signf(center.x-session.player.position.x)
 			if normal.y < 0:
 				session.controller.router.request_action(&"jump")

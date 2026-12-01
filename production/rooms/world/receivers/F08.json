@@ -5,8 +5,8 @@
   "bounds": [
     0,
     0,
-    600,
-    1155
+    1000,
+    1925
   ],
   "root": {
     "definition_id": "room.standard",
@@ -15,36 +15,36 @@
       "region_id": "thorn_forest",
       "terrain_material": "thorn_forest",
       "start_point": [
-        520,
-        1122
+        920,
+        1892
       ]
     }
   },
   "exits": {
     "d223": {
       "point": [
-        600,
-        1122
+        1000,
+        1892
       ],
       "direction": [
         1,
         0
       ],
       "span": [
-        945,
-        1155
+        1575,
+        1925
       ],
       "spawn": [
-        520,
-        1122
+        920,
+        1892
       ]
     }
   },
   "sites": {
     "d223": {
       "at": [
-        510,
-        1122
+        910,
+        1892
       ]
     }
   },
@@ -55,8 +55,8 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          230,
-          1140,
+          630,
+          1910,
           402,
           15
         ]
@@ -68,13 +68,33 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          230,
+          630,
           0,
           32,
-          1140
+          1910
         ]
       }
     }
   },
-  "actions": []
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "door_bank",
+        "trigger": [
+          0,
+          0,
+          1000,
+          1925
+        ],
+        "display": [
+          200,
+          1475,
+          800,
+          450
+        ]
+      }
+    ]
+  }
 }

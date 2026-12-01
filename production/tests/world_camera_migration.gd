@@ -173,17 +173,17 @@ func landmarks() -> void:
 	print("WORLD CAMERA LANDMARK baseline=",ordinary," framed=",with_landmark," body=",host.active.player.position," error=",host.last_error)
 	check(with_landmark.x>ordinary.x+12 or with_landmark.y<ordinary.y-14,"the actual P03 ledge frames the unclaimed elevated collectible")
 	await place(FixedWorldProvider.point(host.active_doc.exits.d003.spawn))
-	check(camera().zones.active_id=="old_road" and camera().zoom.is_equal_approx(Vector2.ONE*float(document.camera.zoom)),"P03 upper road selects its own composition at the plains scale")
+	check(camera().zones.active_id=="pass" and camera().zoom.is_equal_approx(Vector2.ONE*float(document.camera.zoom)),"P03 upper road selects its own composition at the plains scale")
 
 func zoom_and_conceal() -> void:
 	# Build two camera areas on the flat rehearsal floor.
 	# A single continuous walk changes the active viewing area; no camera reset during the walk.
-	var doc := preload("system_room_fixture.gd").flat("G12")
+	var doc := preload("system_room_fixture.gd").flat("G15")
 	doc.camera = {"profile":"bounded_follow","zones":[
 		{"id":"street","trigger":[0,0,820,774],"display":[0,0,1120,774],"profile":"bounded_follow","zoom":1.6},
 		{"id":"hall","trigger":[820,0,956,774],"display":[656,0,1120,774],"profile":"bounded_follow","zoom":1.85,"conceal":[[872,265,238,95]]}
 	],"links":[{"a":"street","b":"hall","axis":"x","direction":1,"band":[754,0,138,774],"display":[0,0,1776,774]}]}
-	host.enter_room("G12","",doc)
+	host.enter_room("G15","",doc)
 	if host.last_error!="":
 		check(false,"two-zone ordinary room authoring "+host.last_error)
 		return

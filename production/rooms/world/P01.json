@@ -2,13 +2,13 @@
   "schema": 3,
   "room_id": "P01",
   "camera": {
-    "zoom": 1.4
+    "zoom": 1.45
   },
   "bounds": [
     0,
     0,
-    1560,
-    825
+    2600,
+    1375
   ],
   "root": {
     "definition_id": "room.standard",
@@ -17,49 +17,68 @@
       "region_id": "windchime_plains",
       "terrain_material": "windchime_plains",
       "start_point": [
-        324,
-        510
+        445,
+        868
       ]
     }
   },
   "entities": {
-    "low_forest_verge": {
-      "id": "low_forest_verge",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          -48,
-          570,
-          212,
-          304
-        ]
-      }
-    },
-    "verge_step": {
-      "id": "verge_step",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          164,
-          548,
-          86,
-          326
-        ]
-      }
-    },
     "windward_field": {
       "id": "windward_field",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          250,
-          528,
-          498,
-          346
-        ]
+        "points": [
+          [
+            -64,
+            960
+          ],
+          [
+            168,
+            960
+          ],
+          [
+            168,
+            928
+          ],
+          [
+            270,
+            928
+          ],
+          [
+            270,
+            886
+          ],
+          [
+            1026,
+            886
+          ],
+          [
+            1026,
+            946
+          ],
+          [
+            1452,
+            946
+          ],
+          [
+            1452,
+            862
+          ],
+          [
+            1546,
+            862
+          ],
+          [
+            1546,
+            1430
+          ],
+          [
+            -64,
+            1430
+          ]
+        ],
+        "material": "ground"
       }
     },
     "practice_loft": {
@@ -68,23 +87,11 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          584,
-          360,
+          823,
+          711,
           192,
-          8
+          9
         ]
-      }
-    },
-    "practice_notice": {
-      "id": "practice_notice",
-      "definition_id": "interaction.sign",
-      "definition_version": 1,
-      "properties": {
-        "point": [
-          500,
-          528
-        ],
-        "text": "风坡试枪台\n跳起，朝脚下开枪。反冲会把你抬上木台。"
       }
     },
     "loft_coin_chest": {
@@ -93,45 +100,63 @@
       "definition_version": 1,
       "properties": {
         "position": [
-          694,
-          342
+          919,
+          693
         ],
         "action_id": "p01_loft_coin_chest",
         "radius": 42,
         "amount": 0
       }
     },
-    "dry_furrow": {
-      "id": "dry_furrow",
-      "definition_id": "terrain.polygon",
+    "stile_notice": {
+      "id": "stile_notice",
+      "definition_id": "interaction.sign",
       "definition_version": 1,
       "properties": {
-        "points": [
+        "point": [
+          1006,
+          711
+        ],
+        "text": "运草小车 · 对准车头铜片开枪，可连车渡过东沟。"
+      }
+    },
+    "practice_notice": {
+      "id": "practice_notice",
+      "definition_id": "interaction.sign",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          744,
+          886
+        ],
+        "text": "晾草架上的风铃\n起跳后朝脚下开枪，可登上木架。沿沟底也能往东。"
+      }
+    },
+    "wind_stile": {
+      "id": "wind_stile",
+      "definition_id": "platform.shot_rail",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1134,
+          761
+        ],
+        "platform_size": [
+          180,
+          14
+        ],
+        "stations": [
           [
-            748,
-            528
+            0,
+            0
           ],
           [
-            756,
-            528
-          ],
-          [
-            816,
-            576
-          ],
-          [
-            968,
-            576
-          ],
-          [
-            968,
-            874
-          ],
-          [
-            748,
-            874
+            223,
+            0
           ]
-        ]
+        ],
+        "move_speed": 190,
+        "section_id": "main"
       }
     },
     "east_crest": {
@@ -140,10 +165,10 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          968,
-          504,
-          224,
-          370
+          1546,
+          785,
+          252,
+          645
         ]
       }
     },
@@ -154,102 +179,99 @@
       "properties": {
         "points": [
           [
-            1192,
-            504
+            1798,
+            825
           ],
           [
-            1216,
-            504
+            1932,
+            825
           ],
           [
-            1249,
-            517
+            1932,
+            865
           ],
           [
-            1281,
-            530
+            2048,
+            865
           ],
           [
-            1304,
-            541
+            2048,
+            902
           ],
           [
-            1328,
-            551
+            2230,
+            902
           ],
           [
-            1356,
-            563
+            2230,
+            936
           ],
           [
-            1388,
-            576
+            2652,
+            936
           ],
           [
-            1608,
-            576
+            2652,
+            1428
           ],
           [
-            1608,
-            874
-          ],
-          [
-            1192,
-            874
+            1798,
+            1428
           ]
-        ]
+        ],
+        "material": "ground"
       }
     }
   },
   "exits": {
-    "d001": {
-      "point": [
-        1560,
-        558
-      ],
-      "spawn": [
-        1500,
-        558
-      ],
-      "direction": [
-        1,
-        0
-      ],
-      "span": [
-        360,
-        600
-      ]
-    },
     "d223": {
       "point": [
         0,
-        552
-      ],
-      "spawn": [
-        96,
-        552
+        942
       ],
       "direction": [
         -1,
         0
       ],
       "span": [
-        375,
-        585
+        625,
+        975
+      ],
+      "spawn": [
+        92,
+        942
+      ]
+    },
+    "d001": {
+      "point": [
+        2600,
+        918
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        600,
+        1000
+      ],
+      "spawn": [
+        2524,
+        918
       ]
     }
   },
   "sites": {
     "p01_sidearm": {
       "at": [
-        399,
-        510
+        548,
+        868
       ]
     },
     "east_bank_landing": {
       "at": [
-        1038,
-        504
+        1612,
+        767
       ]
     }
   },
@@ -257,41 +279,115 @@
     "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
     "pieces": [
       {
+        "name": "ForestDistance",
         "texture": "res://assets/scenery/p01/p01_forest_distance.png",
         "at": [
-          116,
-          605
-        ]
+          145,
+          985
+        ],
+        "z_index": -18
       },
       {
+        "name": "GateVerge",
         "texture": "res://assets/scenery/p01/p01_forest_verge.png",
         "at": [
-          86,
-          571
-        ]
+          153,
+          961
+        ],
+        "z_index": -9
       },
       {
+        "name": "GunFieldFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          591,
+          886
+        ],
+        "z_index": -10
+      },
+      {
+        "name": "LoftFrame",
         "texture": "res://assets/scenery/p01/p01_loft_frame.png",
         "at": [
-          668,
-          530
-        ]
+          915,
+          892
+        ],
+        "z_index": -4
       },
       {
+        "name": "WindRibbon",
         "texture": "res://assets/scenery/p01/p01_wind_ribbon.png",
         "at": [
-          754,
-          361
-        ]
+          988,
+          712
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "CrestBell",
+        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "at": [
+          1658,
+          786
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "FieldFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          2084,
+          903
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "BoundaryHedge",
+        "texture": "res://assets/scenery/p02/p02_reed_screen.png",
+        "at": [
+          2450,
+          937
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "NearRailBent",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          0,
+          31,
+          45,
+          186
+        ],
+        "at": [
+          1134,
+          946
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "FarRailBent",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          151,
+          31,
+          45,
+          186
+        ],
+        "at": [
+          1357,
+          946
+        ],
+        "z_index": -7
       }
     ],
     "camera_landmark": {
       "site": "east_bank_landing",
       "bounds": [
-        614,
-        270,
-        164,
-        100
+        808,
+        635,
+        207,
+        105
       ],
       "approach_width": 125,
       "framing": 0.46,
@@ -327,9 +423,9 @@
     }
   ],
   "lesson": {
-    "introduce": "从林缘草地起身拾枪，先看见田沟西边的木架和架上的箱子。",
-    "practice": "木架下有完整草面。从这里跳起向脚下射击，踝下的草线和木梁让人看清反冲增加的高度。",
-    "check": "在架上开箱拾足五枚金币后，能直接看到沟对岸宽平的土埂；向右普通跳一次即可落上东岸，再顺坡进入 P02。",
-    "retry": "没登架或从架沿走落，会落回宽阔的草沟。沟底普通跳上东岸，就能接回通向 P02 的田埂。西侧林缘回闩由 F08 一侧拨开。"
+    "introduce": "林门东面的安全草场起身，自行走到草地上的枪前拾取。",
+    "practice": "朝下开枪登晾草架开箱，上旧运草车后平射车头黄铜撞板，可连人带车送到东坡。",
+    "check": "跨架和西沟底两条线路都在东岸风铃处重新会合；东岸逐级下田。",
+    "retry": "失手回到完整草沟，可从两级实岸继续向东。"
   }
 }

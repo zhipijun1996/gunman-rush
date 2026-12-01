@@ -85,12 +85,26 @@ func check_boss_purse(room_id: String, expected: int) -> void:
 	room.free()
 	await frames(3)
 
+## Borrow the live P07 construction contract, while combat, floor and spawn
+## belong to the subsystem test. No authored enemies, seals or scenery leak in.
+func approach_chamber() -> Dictionary:
+	var construction: Dictionary = catalog.lookup("rooms","P07").row.authoring.construction
+	var bounds := FixedWorldProvider.rect(construction.bounds_world)
+	var doc := preload("system_room_fixture.gd").flat("P07", Vector2i(bounds.size), 305)
+	for door: Dictionary in construction.doors:
+		var first := FixedWorldProvider.point(door.opening_world[0])
+		var last := FixedWorldProvider.point(door.opening_world[1])
+		var outward := -1 if is_zero_approx(first.x) else 1
+		doc.exits[door.id] = {"direction":[outward,0], "point":[first.x,287],
+			"spawn":[first.x-74*outward,287], "span":[first.y,last.y]}
+	return doc
+
 ## Sealed waves use a private chamber attached to P07's actual catalog record.
 func check_sealed_waves() -> void:
 	var source := preload("service_chamber.gd")
-	var doc := WorldRoomDocument.read(catalog.room_document("P07").path)
+	var doc := approach_chamber()
 	doc.entities = {
-		"floor":source.entity("floor","platform.solid",{"rect":[0,305,1380,310]}),
+		"floor":doc.entities.floor,
 		"west":source.entity("west","gate.masonry",{"bounds":[160,100,32,205],"state_scope":"attempt"}),
 		"east":source.entity("east","gate.masonry",{"bounds":[900,100,32,205],"state_scope":"attempt"}),
 		"first":source.entity("first","enemy.patrol",{"point":[660,287]}),
@@ -195,8 +209,8 @@ func run() -> void:
 	var storage := Storage.new()
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
-	# Exercise the encounter on a private copy of the mapped P07 landing.
-	var document := WorldRoomDocument.read(catalog.room_document("P07").path)
+	# Exercise the unsealed wave protocol in its own chamber.
+	var document := approach_chamber()
 	var entry := FixedWorldProvider.point(document.exits.d006.spawn)
 	document.sites.enc_P07 = {"at":[entry.x+250,entry.y],"waves":[["runner"],["lookout","guard"]],"victory_only":["runner","lookout","guard"]}
 	for member: String in ["runner","lookout","guard"]:

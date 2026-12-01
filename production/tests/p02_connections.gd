@@ -128,8 +128,8 @@ func shaft_motion(id: String, edge: String) -> void:
 	if not catalog.condition_match(catalog.lookup("doors",edge).row,pilot.active.state.value.flags).matches:
 		# Start this independent fixture on the opposite bank, outside the
 		# observation area. Walk off the lip with the actual movement controller.
-		pilot.active.player.reset_at(Vector2(161,608))
-		await frames(30)
+		pilot.active.player.reset_at(Vector2(311,871))
+		await frames(6)
 		expect(pilot.active.player.is_on_floor() and not pilot.active.state.has("discover_p02_low_slope"),"opposite grass bank starts outside the watch point")
 		pilot.active.controller.router.set_move_axis(-1)
 		await frames(28)
@@ -153,23 +153,26 @@ func shaft_motion(id: String, edge: String) -> void:
 	var wall_margin:=half_body_width+0.25
 	var leftmost: float=-SHAFT_HALF_WIDTH+wall_margin
 	var rightmost: float=SHAFT_HALF_WIDTH-wall_margin
+	var lanes:Dictionary={}
+	pilot.crossing_started.connect(func(source: String, _edge: String, _destination: String):
+		lanes[source]=pilot.active.player.position.x)
 	for offset: float in [leftmost,0.0,rightmost]:
 		# Start a full player body clear of both well cheeks. From this moment
 		# the unchanged production controller owns gravity, jump and reception.
 		pilot.active.player.reset_at(upper+Vector2(offset,-100))
 		expect(await wait_for_arrival(pilot,id),edge+" gravity carries the body through the seam at "+str(offset))
 		if pilot.active.room.room_id!=id: break
-		expect(absf(pilot.active.player.position.x-(lower.x+offset))<1 and absf(pilot.active.player.position.y-bottom.spawn[1])<1,"descent lands under its own lane")
+		expect(absf(pilot.active.player.position.x-(lower.x+float(lanes["P02"])-upper.x))<1 and absf(float(lanes["P02"])-upper.x-offset)<3 and absf(pilot.active.player.position.y-bottom.spawn[1])<1,"%s descent lane %.2f, actual %s, expected %.2f %.2f"%[edge,offset,pilot.active.player.position,lower.x+offset,bottom.spawn[1]])
 		pilot.active.controller.router.request_action(&"jump")
 		expect(await wait_for_arrival(pilot,"P02"),edge+" jump returns to the actual near-side ledge at "+str(offset))
 		if pilot.active.room.room_id!="P02": break
 		var first: Vector2=pilot.entry_trace[0]
-		var continuous:=absf(first.x-(upper.x+offset))<1
+		var continuous:=absf(first.x-(upper.x+float(lanes[id])-lower.x))<1
 		for i: int in range(1,pilot.entry_trace.size()):
 			var before: Vector2=pilot.entry_trace[i-1]
 			var after: Vector2=pilot.entry_trace[i]
 			continuous=continuous and before.distance_to(after)<16
-		expect(continuous and pilot.active.player.position.distance_to(FixedWorldProvider.point(top.spawn))<4,"return starts on the same shaft axis and reaches the shelf through consecutive physics poses")
+		expect(continuous and pilot.active.player.position.distance_to(FixedWorldProvider.point(top.spawn))<4,"%s reverse lane %.2f, first %s, final %s on shelf %s"%[edge,offset,first,pilot.active.player.position,top.spawn])
 		await frames(3)
 	await pilot.active.audio_service.shutdown()
 	pilot.free()

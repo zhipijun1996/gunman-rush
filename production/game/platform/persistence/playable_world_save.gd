@@ -2,13 +2,14 @@ class_name PlayableWorldSave
 extends WorldSaveService
 ## Gameplay slot for the continuous world. The base service owns native atomic
 ## writes, browser storage, envelope checksums and recovery of a valid backup.
-const SLOT_PATH := "user://playable_world_v42.json"
+const SLOT_PATH := "user://playable_world_v43.json"
 var previous_folder := ""
 const START_ROOM := "P01"
 const NEW_GAME := {"new_game":true}
+static var reset_signature := "playable_world_new_game".sha256_text()
 func configure_world(save_path := SLOT_PATH, use_web := OS.has_feature("web"), slot := "local") -> void:
 	save_kind = "playable_world"
-	key_prefix = "gunman_rush.rebuild.world.v42."
+	key_prefix = "gunman_rush.rebuild.world.v43."
 	previous_folder = save_path.get_base_dir() if save_path.get_file()==SLOT_PATH.get_file() else ""
 	configure(save_path,use_web,slot)
 
@@ -23,8 +24,8 @@ func load_profile() -> Dictionary:
 	if result.get("accepted",false):
 		blocked = false
 		if result.payload.is_empty() and not previous_folder.is_empty():
-			return preload("playable_world_import.gd").read_compatible(previous_folder,web,profile_id)
-		if result.payload==NEW_GAME:
+			return preload("playable_world_import.gd").read_compatible(previous_folder,web,profile_id,reset_signature)
+		if result.payload==NEW_GAME and result.get("envelope_content")==reset_signature:
 			return {"accepted":true,"payload":{},"revision":0}
 		if not result.payload.is_empty() and result.get("envelope_content")!=result.payload.get("content_version"):
 			blocked=true
@@ -44,7 +45,7 @@ func reset_world() -> bool:
 	if path.is_empty() or not profile_id.is_valid_identifier(): return false
 	var previous_version := content_version
 	var previous_block := blocked
-	content_version = "playable_world_new_game".sha256_text()
+	content_version = reset_signature
 	blocked = false
 	var replaced := commit(NEW_GAME,1)
 	content_version = previous_version

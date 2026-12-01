@@ -29,6 +29,13 @@ func _initialize() -> void:
 
 func run() -> void:
 	var road := WorldRoomDocument.read("res://rooms/world/P03.json")
+	check(Contract.validate(road.camera, road.bounds).is_empty(), "surveyed ravine framing is valid")
+	# Install a blended two-zone camera to exercise editor and save contracts even
+	# when the authored ravine uses discrete camera areas.
+	road.camera = {"zoom":1.6,"zones":[
+		{"id":"valley","trigger":[0,434,840,961],"display":[0,0,840,1395]},
+		{"id":"old_road","trigger":[0,0,840,434],"display":[0,0,840,915],"offset":[0,-52]}],
+		"links":[{"a":"valley","b":"old_road","band":[0,346,840,176],"display":[0,0,840,1395],"axis":"y","direction":-1}]}
 	var compiler := Contract.resolve(road)
 	check(Contract.validate(road.camera,road.bounds).is_empty(),"P03 camera validates")
 	check(compiler.zones[0].zoom==road.camera.zoom and compiler.zones[1].zoom==road.camera.zoom,"both compositions inherit the room zoom")

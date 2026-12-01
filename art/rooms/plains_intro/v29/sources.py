@@ -45,7 +45,7 @@ if sys.argv[1] == "P05":
         "rooms/world/world_game_host.gd", "rooms/world/world_passage.gd",
         "game/enemies/behaviors/enemy_patrol_ai.gd", "game/enemies/presentation/enemy_presentation.gd",
         "game/enemies/scenes/patrol_drone.tscn", "resources/enemies/patrol_drone.tres",
-        "config/world_elements/definitions/platform.rotating_beam.json", "game/world/elements/rotating_beam.gd",
+        "config/world_elements/definitions/traversal.launcher.json", "game/world/elements/world_launcher.gd",
         "config/world_elements/definitions/enemy.patrol.json", "assets/plains_v4/spatial/actors.png",
         "config/world_elements/definitions/hazard.spikes.json", "config/surface_styles.json",
         "game/presentation/world/plains_v07/world_spike_art.gd",
@@ -57,8 +57,7 @@ if sys.argv[1] == "P05":
             appearance = entity["properties"].get("appearance") or default
             files.update(resources(surfaces["styles"][appearance]))
 if sys.argv[1] == "P04":
-    for neighbour in ("P03", "P05", "P17"):
-        files.add(document_path(neighbour))
+    files.update(map(Path, ("game/world/elements/rotating_beam.gd", "config/world_elements/definitions/platform.rotating_beam.json")))
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})
 if sys.argv[1] == "P06":
@@ -66,6 +65,8 @@ if sys.argv[1] == "P06":
         "game/presentation/ui/world/world_camera.gd", "game/presentation/ui/world/world_camera_zones.gd",
         "rooms/world/world_game_host.gd", "rooms/world/world_passage.gd",
         "game/player/actions/traversal_ability.gd", "rooms/world/world_room_dressing.gd",
+        "config/world_elements/definitions/switch.pressure.json", "game/world/mechanisms/hazards/pressure_plate.gd",
+        "config/world_elements/definitions/platform.moving.json", "game/world/components/carrier_route.gd",
         "game/world/components/world_counterweight.gd",
         "game/world/components/world_moving_platform.gd", "game/world/elements/carrier_presets.gd",
         "config/world_elements/definitions/assembly.counterweight_pair.json",
@@ -74,7 +75,10 @@ if sys.argv[1] == "P06":
     rig = Path("game/presentation/world/stepped_drum_rig.gd")
     files.add(rig)
     files.update(map(Path, re.findall(r'preload\("res://([^"]+)"\)', (production / rig).read_text())))
-side_neighbours = {"P06": ("P05", "P07", "P10", "F16"), "P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
+if sys.argv[1] == "P03":
+    files.update(map(Path, ("game/world/components/world_moving_platform.gd",
+                            "game/world/components/world_environment_zone.gd")))
+side_neighbours = {"P03": ("P02", "P04", "P13"), "P04": ("P03", "P05", "P17"), "P06": ("P05", "P07", "P10", "F16"), "P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
 if sys.argv[1] in side_neighbours:
     for neighbour in side_neighbours[sys.argv[1]]:
         path = document_path(neighbour)
@@ -150,11 +154,13 @@ def fingerprints(paths):
 
 
 recordings = {
-    "P05": ("art/rooms/P05/play.gd", "art/rooms/P05/descent.gd", "art/rooms/plains_intro/v29/side_play.gd",
-            "art/rooms/plains_intro/v29/play.gd", "production/tests/plains_touch_driver.gd"),
-    "P06": ("art/rooms/P06/play.gd", "production/tests/plains_p06.gd", "production/tests/plains_route_driver.gd",
-            "production/tests/plains_touch_driver.gd"),
+    r: (f"art/rooms/{r}/play.gd", f"production/tests/plains_{r.lower()}.gd", "production/tests/plains_route_driver.gd",
+        "production/tests/plains_touch_driver.gd", "art/rooms/plains_intro/v29/record_windward.sh")
+    for r in ("P05", "P06")
 }
+for room in ("P03", "P04"):
+    recordings[room] = ("art/rooms/P03/record.sh", "production/tests/plains_ravine.gd",
+                        "production/tests/plains_touch_driver.gd", "production/tests/plains_route_driver.gd")
 print(json.dumps({
     "room": sys.argv[1],
     "world_bundle": lock["bundle_sha256"],
