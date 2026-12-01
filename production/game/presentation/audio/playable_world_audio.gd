@@ -103,7 +103,8 @@ func _process(_delta: float) -> void:
 
 func _update_score() -> void:
 	for fight: WorldRoomEncounter in session.encounters:
-		if fight.encounter.kind in ["main_boss","optional_boss","elite"] and fight.battle_active():
+		var has_battle_score: bool = fight.arena != null or fight.encounter.kind in ["main_boss","optional_boss","elite"]
+		if has_battle_score and fight.battle_active():
 			music.request_track(battle)
 			return
 	music.request_track(exploration)
