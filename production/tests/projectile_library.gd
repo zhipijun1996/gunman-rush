@@ -55,7 +55,7 @@ func geometry() -> void:
 		row("dense","zone.projectile_drag",{"bounds":[150,160,20,80],"speed_scale":0.25}),
 		row("grate","terrain.projectile_grate",{"bounds":[176,160,8,80]}),
 		row("veil","zone.projectile_barrier",{"position":[240,200]}),
-		row("wall","terrain.breakable",{"bounds":[290,150,32,100],"hits_required":2}),
+		row("wall","terrain.breakable",{"bounds":[290,150,32,100],"hits_required":2,"intact_texture":"res://assets/plains_v8/painted_limestone_material.png"}),
 	])
 	if session.room==null: return
 	var round := player_round(session,Vector2(100,200),Vector2(100,0))
@@ -68,6 +68,7 @@ func geometry() -> void:
 	var veil: ProjectileBarrier = session.room.element_runtime.nodes.veil
 	veil.element_restore({"active":false})
 	var wall: BreakableTerrain = session.room.element_runtime.nodes.wall
+	check(wall.intact_art != null and wall.intact_art.resource_path==wall.intact_texture,"whole breakable binds the authored face to its intact collision")
 	var intact: int = wall.hp[0]
 	var fresh := player_round(session,Vector2(210,200),Vector2(1200,0))
 	fresh.advance(.12)
@@ -142,6 +143,9 @@ func validation() -> void:
 		["zone.projectile_drag",{"speed_scale":0}],["zone.projectile_drag",{"factions":["enemy","enemy"]}],
 		["terrain.projectile_grate",{"projectile_categories":[]}],["zone.projectile_barrier",{"line_points":[[0,0],[0,0]]}],
 		["surface.projectile_mirror",{"orientation_mode":"indexed","control_offset":[0,25]}],
+		["terrain.breakable",{"intact_texture":"res://assets/scenery/p01/no_texture_here.png"}],
+		["terrain.breakable",{"intact_texture":"user://unregistered.png"}],
+		["terrain.breakable",{"break_mode":"local_cells","intact_texture":"res://assets/plains_v8/painted_limestone_material.png"}],
 		["terrain.breakable",{"break_mode":"local_cells","cell_size":25}],["terrain.breakable",{"accepted_attacks":["ice"]}],
 		["hazard.periodic_emitter",{"emit_mode":"stream","aim_mode":"track_lock"}],["hazard.periodic_emitter",{"projectile_profile":"missing"}],
 		["hazard.periodic_emitter",{"aim_mode":"manual_index","manual_angles_deg":[0,360]}],

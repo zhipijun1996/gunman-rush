@@ -47,7 +47,7 @@ func landed(y: float) -> bool:
 
 # A left thumb steers; the right thumb leaves jump, drags the aiming pad, then fires.
 # The destination controls horizontal steering, never the body position.
-func jump_to(x: float, shot: Vector2 = Vector2.ZERO, fire_at := 18, use_at := Vector2.INF) -> float:
+func jump_to(x: float, shot: Vector2 = Vector2.ZERO, fire_at := 18, use_at := Vector2.INF, hold_jump := false) -> float:
 	var player:=host.active.player
 	var side:=signf(x-player.position.x) if absf(x-player.position.x)>2 else 0.0
 	touch.move(side)
@@ -56,7 +56,7 @@ func jump_to(x: float, shot: Vector2 = Vector2.ZERO, fire_at := 18, use_at := Ve
 	var left_floor:=false
 	for frame in 105:
 		if shot!=Vector2.ZERO:
-			if frame==fire_at-6: touch.jump(false)
+			if frame==fire_at-6 and not hold_jump: touch.jump(false)
 			if frame==fire_at-4: touch.finger(touch.AIM,touch.controls.right_center,true)
 			if frame==fire_at-3: touch.drag(touch.AIM,touch.controls.right_center+shot.normalized()*touch.controls.radius)
 			if frame==fire_at: touch.lift(touch.AIM)
@@ -120,15 +120,14 @@ func at_shelf() -> bool:
 	var rail_y:=rail.position.y-18
 	var board_y:=board.position.y-18
 
-	if not check(await landed(885) and await walk(1960),"stand on the P03-side court road"):return false
-	if not check(await defeat(room.room.enemies.road_grub),"clear the east patrol with the collected sidearm"):return false
-	if not await walk(1810):return false
-	for landing in [Vector2(1692,828),Vector2(1582,762),Vector2(1541,678),Vector2(1504,592),Vector2(1456,507)]:
-		await jump_to(landing.x)
-		if not check(await landed(landing.y) and await walk(landing.x),"stand on the next east road terrace at "+str(landing)):return false
-	if not check(await walk(1355) and await defeat(room.room.enemies.bridge_scout),"approach the rail along the normal road"):return false
+	if not check(await landed(925) and await walk(3280) and await defeat(room.room.enemies.road_grub),"clear the cart road on the east field"):return false
+	for leg in [[2800,2710,844],[2577,2457,764],[2372,2280,692]]:
+		if not await walk(leg[0]):return false
+		await jump_to(leg[1])
+		if not check(await landed(leg[2]) and await walk(leg[1]),"normal jump reaches the next field terrace"):return false
+	if not check(await walk(2130) and await defeat(room.room.enemies.bridge_scout),"approach the gear on the separate upper road"):return false
 	if not check(await walk(at.x),"walk underneath the raised gear"):return false
-	if not check(await landed(507),"stand on the through road under the item"):return false
+	if not check(await landed(692),"stand on the through road under the item"):return false
 	await interact()
 	if not check(not room.state.value.receipts.has(REWARD),"interaction from underneath leaves the gear in place"):return false
 	var hp:=room.controller.actor_resources.health.current
@@ -136,36 +135,46 @@ func at_shelf() -> bool:
 	if not check(await landed(rail_y),"the former one-jump pickup now reaches only the launch rail"):return false
 	await interact()
 	if not check(not site.in_reach(REWARD) and not room.state.value.receipts.has(REWARD),"one jump and interaction from the original rail cannot collect"):return false
-	if not check(await walk(1422),"reach the old direct-boost takeoff point on the rail"):return false
+	# The landing test, rather than proximity alone, protects the collection. Include
+	# both overhanging toes, the axis under the gear, and the clearest vertical air.
 	var vertical_apex:=INF
-	for fire_at: int in [18,20,22,25]:
-		vertical_apex=minf(vertical_apex,await vertical_shot(fire_at,true))
-		if not check(await landed(rail_y) and not site.in_reach(REWARD) and not room.state.value.receipts.has(REWARD),"a held jump and straight-down shot at frame %d cannot skip the relay"%fire_at):return false
-	if not check(await walk(1337),"approach the western lip of the launch rail"):return false
-	var normal_apex:=await jump_to(1200)
-	if not check(await landed(507) and normal_apex>board_y,"ordinary cross-gap jump misses the high board and lands on the road"):return false
+	for foot: int in [1991,2050,2156]:
+		if not check(await walk(foot) and await landed(rail_y),"stand on the launch rail at x%d"%foot):return false
+		for fire_at: int in [12,17,20,23,27,31]:
+			vertical_apex=minf(vertical_apex,await vertical_shot(fire_at,true))
+			if not check(await landed(rail_y) and not site.in_reach(REWARD) and not room.state.value.receipts.has(REWARD),"held jump and straight-down recoil at x%d, frame %d cannot skip the relay"%[foot,fire_at]):return false
+	if not check(vertical_apex>at.y,"a rail-only full-height recoil cannot reach the top deck landing height"):return false
+	if not check(await walk(2003),"approach the western lip of the launch rail"):return false
+	var normal_apex:=await jump_to(1866)
+	if not check(await landed(692) and normal_apex>board_y,"ordinary cross-gap jump misses the high board and lands on the road"):return false
 	if not check(room.controller.actor_resources.health.current==hp and not room.state.value.receipts.has(REWARD),"the miss preserves health and the unclaimed gear"):return false
-	if not check(await walk(1210) and await landed(507),"stand directly below the western board"):return false
-	for fire_at: int in [18,22,26]:
-		await vertical_shot(fire_at)
-		if not check(await landed(507) and not site.in_reach(REWARD),"the relay beam stops a direct road-floor boost at frame %d"%fire_at):return false
+	var field_apex:=INF
+	for foot: int in [1740,1876,1921]:
+		if not check(await walk(foot) and await landed(692),"test the field below each open side and underside of the relay"):return false
+		for fire_at: int in [15,20,25]:
+			field_apex=minf(field_apex,await vertical_shot(fire_at))
+			if not check(await landed(692) and not site.in_reach(REWARD),"straight-down road-floor recoil at x%d on frame %d misses the relay"%[foot,fire_at]):return false
+		var aim:=Vector2(signf(foot-1866)*.28,1.0)
+		field_apex=minf(field_apex,await jump_to(1866,aim,20,Vector2.INF,true))
+		if not check(await landed(692) and not room.state.value.receipts.has(REWARD),"diagonal full-height field attempt cannot catch the relay from x%d"%foot):return false
+	if not check(field_apex>board_y,"the actual field recoil envelope lies below the relay from either side"):return false
 	if not check(await walk(at.x),"walk back to the rail after missing"):return false
-	for attempt: Dictionary in [{"takeoff_x":1340,"fire_at":14},{"takeoff_x":1364,"fire_at":24}]:
+	for attempt: Dictionary in [{"takeoff_x":2030,"fire_at":19},{"takeoff_x":2050,"fire_at":24}]:
 		var fire_at: int=attempt.fire_at
 		await jump_to(at.x)
 		if not check(await landed(rail_y) and await walk(attempt.takeoff_x),"use the launch rail again after a miss or a retreat"):return false
-		await jump_to(1200,Vector2(.35,1),fire_at)
+		await jump_to(1866,Vector2(.35,1),fire_at)
 		if not check(await landed(board_y),"touch recoil at takeoff frame %d reaches the high western board"%fire_at):return false
 		var foot:=room.player.position
 		await ticks(30)
 		if not check(room.player.is_on_floor() and room.player.position.distance_to(foot)<2,"the relay lets both thumbs rest for half a second before turning"):return false
-		if not check(await walk(1225),"move to the eastern side of the relay"):return false
+		if not check(await walk(1891),"move to the eastern side of the relay"):return false
 		await jump_to(at.x,Vector2.ZERO,0,at)
 		if not check(await landed(at.y) and await walk(at.x) and site.in_reach(REWARD),"reverse direction and land a normal jump on the reward platform"):return false
 		if not check(airborne_use.is_finite() and not room.state.value.receipts.has(REWARD),"interacting inside gear reach in the air did not collect or queue a landing pickup"):return false
-		if fire_at==14:
-			if not check(await walk(1260) and await landed(507) and await walk(at.x),"leave the accessible prize untouched and recover to repeat the route"):return false
-	print("TG01 touch: ordinary apex=",normal_apex," vertical recoil apex=",vertical_apex," airborne use=",airborne_use," reached shelf with release frames 14 and 24")
+		if fire_at==19:
+			if not check(await walk(1926) and await landed(692) and await walk(at.x),"leave the accessible prize untouched and recover to repeat the route"):return false
+	print("TG01 touch: ordinary apex=",normal_apex," vertical recoil apex=",vertical_apex," field recoil apex=",field_apex," airborne use=",airborne_use," reached shelf with release frames 19 and 24")
 	return check(room.controller.router.current_device==&"touch","the successful course used the actual touch overlay")
 
 func collect(slot: TestSlot) -> void:

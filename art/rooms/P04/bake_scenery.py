@@ -75,7 +75,7 @@ def field_walks():
         if left: part=ImageOps.mirror(part)
         panel.alpha_composite(part,(x-part.width if left else x,y))
 
-    road_y=rect("patrol_road")[1]
+    road_y=ROOM["entities"]["east_road"]["properties"]["points"][0][1]
     relay=rect("turnback_bent")
     upper=rect("relic_overlook")
     low=rect("rail_runup")
@@ -83,9 +83,8 @@ def field_walks():
     # original game platforms. The west end is on the existing incline.
     west=Image.new("RGBA",(relay[2],road_y-relay[1]))
     soffit(west,0,relay[3]-1,relay[2])
-    profile=ROOM["entities"]["east_bridge_bank"]["properties"]["points"][:4]
     axis=17
-    floor=round(np.interp(relay[0]+axis,[v[0] for v in profile],[v[1] for v in profile]))
+    floor=road_y
     pier(west,axis,relay[3],floor-relay[1],11)
     bracket(west,axis,relay[3],False,29)
     branch_saddle(west,115,relay[3],26,10)
@@ -151,35 +150,26 @@ def verge():
 
 
 def earth():
-    # The east-facing route runs under the physical grass shoulder. This permanent
-    # inner face starts behind the west lip and continues below the paired door.
-    material=Image.open(HERE/"earth_section_master.webp").convert("RGB")
-    material=resize(material,(564,376)).crop((0,0,292,365))
-    yy,xx=np.mgrid[0:365,0:292]
-    # A few metres of side light at the mouth, dimmer blue reflection at the low sill.
-    native=Image.open(ROOT/"production/terrain47/textures/windchime_plains.png").convert("RGB")
-    masks=json.loads((ROOT/"production/terrain47/manifest.json").read_text())["maskToAtlas"]
-    tx,ty=masks["255"]
-    core=np.asarray(native.crop((32*tx,32*ty,32*(tx+1),32*(ty+1))),dtype=float)
-    shadow=core[(yy+435)%32,(xx+403)%32]
-    sample=np.asarray(material,dtype=float)
-    reach=np.maximum(xx-20,0)+np.maximum(yy-67,0)*.9
-    daylight=.70*np.exp(-reach/53)
-    cold_glint=.09*np.exp(-((xx-143)/29)**2-((yy-276)/30)**2)
-    # Recessed, softly reflected light along the west wall. Its route widens
-    # and loses energy with depth. This separates the native stair caps at
-    # x500 and x545 without lighting the deep shaft along the opposite wall.
-    depth=np.maximum(yy-59,0)
-    bounce=(.15*np.exp(-depth/440)*np.exp(-((xx-(64+.255*depth))/(23+.045*depth))**2)
-            *np.clip((yy-46)/32,0,1)*np.clip((332-yy)/40,0,1))
-    intensity=(daylight+cold_glint+bounce)[:,:,None]
-    rgb=shadow + (sample-shadow)*intensity + np.clip((sample-46)*.035,-1.1,2.5)
-    face=Image.fromarray(np.uint8(np.clip(rgb,0,255))).convert("RGBA")
-    # Fading the ragged edge into daylight avoids a vertical rectangular wallpaper seam.
-    margin=15+8*np.sin(yy/19)+12*np.exp(-((yy-74)/30)**2)
-    alpha=np.clip((xx-margin)/18,0,1)*255
-    face.putalpha(Image.fromarray(alpha.astype("uint8")))
-    save(face,"buried_track")
+    # The real back of the bank follows the same crest as its foreground.
+    # Shallow light reveals the earth grain; no outdoor horizon comes through
+    # between the west wall and the connected gravel benches.
+    from bake_grass import crest_by_x
+
+    x0,y0,width,height=ROOM["entities"]["grass_screen"]["properties"]["bounds"]
+    yy,xx=np.indices((height,width))
+    x,y=xx+x0,yy+y0
+    depth=y-crest_by_x(x)
+    # Use the plains' own shaded silt for the rear cut. The near surfaces
+    # and their collision are drawn by the room's native 47-cell TileSet.
+    loam=np.asarray(Image.open(ROOT/"production/assets/scenery/p16/loam.webp").convert("RGB"),dtype=float)
+    row=(y-960)%(2*loam.shape[0])
+    row=np.minimum(row,2*loam.shape[0]-1-row)
+    sample=loam[row,(x-820)%loam.shape[1]]
+    light=np.exp(-np.maximum(depth,0)/130)
+    rgb=sample*np.array([1.05,1.15,1.27])+np.array([14,17,20])+light[:,:,None]*np.array([20,15,6])
+    painted=Image.fromarray(np.uint8(np.clip(rgb,0,255))).convert("RGBA")
+    painted.putalpha(Image.fromarray(np.uint8(255*np.clip((depth+1)/7,0,1))))
+    save(painted,"buried_track")
 
 
 def chime():
@@ -208,7 +198,19 @@ def crossing():
     span.alpha_composite(resize(source.crop((0,16,119,133)),(103,114)),(81,0))
     span.alpha_composite(resize(source.crop((18,23,55,54)),(46,28)),(0,4))
     span.alpha_composite(resize(source.crop((69,23,99,55)),(40,28)),(196,4))
-    save(span,"creek_span")
+    # Keep the upper knee braces unscaled. Splice the shafts down to the two
+    # actual feet in the culvert: west earth at 1048, east earth at 958.
+    deck_y = 703
+    complete = Image.new("RGBA", (span.width, 1050-deck_y))
+    complete.alpha_composite(resize(span.crop((0, 13, span.width, 73)), (span.width, 67)), (0, 6))
+    for x0, x1, ground in [(80,107,1049),(158,184,959)]:
+        stock = span.crop((x0, 37, x1, 71))
+        shoe = span.crop((x0, 74, x1, 114))
+        length = ground-deck_y-shoe.height
+        for y in range(73, length, stock.height):
+            complete.alpha_composite(stock.crop((0,0,stock.width,min(stock.height,length-y))),(x0,y))
+        complete.alpha_composite(shoe,(x0,length))
+    save(complete,"creek_span")
 
 
 def middle_distance():

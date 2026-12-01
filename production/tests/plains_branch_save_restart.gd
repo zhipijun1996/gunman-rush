@@ -23,12 +23,12 @@ func press() -> void:
 	await ticks(4)
 
 ## A second profile was written by the issued v41 mill after both chests paid
-## out. The reload stage starts in a new process and must prefer the v42 slot.
-func restart_mill(stage: String) -> void:
-	var folder := "user://mill_profile"
+## out. The reload stage starts in a new process and must prefer the v43 slot.
+func restart_mill(stage: String, release: int) -> void:
+	var folder := "user://mill_profile_%d"%release
 	DirAccess.make_dir_recursive_absolute(folder)
-	var prior := folder.path_join("playable_world_v41.json")
-	var fixture := "res://tests/fixtures/v41_mill_p06.json"
+	var prior := folder.path_join("playable_world_v%d.json"%release)
+	var fixture := "res://tests/fixtures/v41_mill_p06.json" if release==41 else "res://tests/fixtures/v42_mill_neighbor.json"
 	if stage=="import": check(DirAccess.copy_absolute(fixture,prior)==OK,"install the issued mill profile")
 	var slot:=PlayableWorldSave.new()
 	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
@@ -37,12 +37,13 @@ func restart_mill(stage: String) -> void:
 	root.add_child(host)
 	await ticks(8)
 	if host.active!=null:
-		if stage=="import":
-			check(host.active.room.room_id=="P06" and host.active.state.value.entry=="d014" and not FileAccess.file_exists(slot.path),"first process imports the old tower arrival in memory")
-		else:
-			check(host.active.room.room_id=="P07" and host.active.state.value.entry=="d006","fresh process opens the v42 neighbor checkpoint")
+		var on_road: bool = stage=="reload" or release==42
+		if stage=="import": check(not FileAccess.file_exists(slot.path),"first continue imports the issued profile without creating a v43 slot")
+		if on_road:
+			check(host.active.room.room_id=="P07" and host.active.state.value.entry=="d006" and host.active.player.is_on_floor(),"restore the P07 neighbor on the registered western pad")
 			host.enter_room("P06","d006")
 			await ticks(8)
+		else: check(host.active.room.room_id=="P06" and host.active.state.value.entry=="d014","first process imports the v41 tower arrival")
 		var room:=host.active
 		var face:=0
 		for unit: Dictionary in room.services.ledger().drops.values():
@@ -123,6 +124,6 @@ func run() -> void:
 	if host.active.acquisition.active: await host.active.acquisition.finished
 	await host.active.audio_service.shutdown()
 	host.free()
-	await restart_mill(args[0])
+	for release in [41,42]: await restart_mill(args[0],release)
 	print("BRANCH SAVE RESTART ",args[0]," failures=",failures)
 	quit(1 if failures else 0)

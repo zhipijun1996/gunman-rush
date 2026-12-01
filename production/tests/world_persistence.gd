@@ -192,18 +192,22 @@ func run() -> void:
 			"replace": await replacement()
 			"corrupt": await corrupt_and_recover()
 			"gear_write","gear_read": await equipment_phase(args[0]=="gear_read")
+			"enemy_seed": await preload("res://tests/world_enemy_drop_cycle_cases.gd").seed(self)
+			"enemy_resume": await preload("res://tests/world_enemy_drop_cycle_cases.gd").resume(self)
 		print("WORLD STORAGE PHASE ",args[0]," failures=",failures," checks=",checks)
 		quit(1 if failures else 0)
 		return
 	var path:="user://world_persistence_%d.json"%OS.get_process_id()
-	for phase:String in ["seed","resume","replace","corrupt","gear_write","gear_read"]:
-		var target:=path+".gear" if phase.begins_with("gear") else path
+	for phase:String in ["seed","resume","replace","corrupt","gear_write","gear_read","enemy_seed","enemy_resume"]:
+		var target:=path
+		if phase.begins_with("gear"):target+=".gear"
+		if phase.begins_with("enemy"):target+=".enemy"
 		var output:Array=[]
 		var code:=OS.execute(OS.get_executable_path(),["--headless","--path",ProjectSettings.globalize_path("res://"),"--fixed-fps","60","--script","res://tests/world_persistence.gd","--",phase,target],output,true)
 		var report:=str(output[0]) if not output.is_empty() else ""
 		check(code==0 and "failures=0" in report and "ERROR:" not in report and "leaked at exit" not in report,phase+" native process: "+report)
 		if failures:break
-	for base in [path,path+".gear"]:
+	for base in [path,path+".gear",path+".enemy"]:
 		for suffix in ["",".backup",".corrupt",".tmp"]:
 			var file:String=base+suffix
 			if FileAccess.file_exists(file) or DirAccess.dir_exists_absolute(file): DirAccess.remove_absolute(file)

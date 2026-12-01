@@ -1,5 +1,5 @@
 extends RefCounted
-## Small subsystem fixtures. These rooms have no game bindings or navigation routes.
+## Small subsystem fixtures. Each chamber provides its own test services and floor.
 const Chamber = preload("system_room_fixture.gd")
 
 static func entity(id: String, kind: String, properties: Dictionary) -> Dictionary:

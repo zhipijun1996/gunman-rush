@@ -1,0 +1,834 @@
+{
+  "schema": 3,
+  "room_id": "P07",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    0,
+    2300,
+    1025
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        82,
+        484
+      ]
+    }
+  },
+  "exits": {
+    "d006": {
+      "point": [
+        0,
+        484
+      ],
+      "spawn": [
+        82,
+        484
+      ],
+      "span": [
+        200,
+        600
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d007": {
+      "point": [
+        2300,
+        500
+      ],
+      "spawn": [
+        2218,
+        500
+      ],
+      "span": [
+        250,
+        650
+      ],
+      "direction": [
+        1,
+        0
+      ]
+    }
+  },
+  "sites": {
+    "enc_P07": {
+      "at": [
+        1864,
+        560
+      ],
+      "waves": [
+        [
+          "coach_road_grub",
+          "east_road_grub"
+        ],
+        [
+          "ridge_lookout",
+          "reserve_grub",
+          "yard_hopper"
+        ]
+      ],
+      "victory_only": [
+        "coach_road_grub",
+        "east_road_grub",
+        "ridge_lookout",
+        "reserve_grub",
+        "yard_hopper"
+      ],
+      "arena": {
+        "trigger": [
+          802,
+          426,
+          685,
+          235
+        ],
+        "entry_gate": "west_shutter",
+        "exit_gate": "east_shutter",
+        "warning_seconds": 1.1
+      }
+    }
+  },
+  "actions": [],
+  "entities": {
+    "post_road": {
+      "id": "post_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            502
+          ],
+          [
+            192,
+            502
+          ],
+          [
+            192,
+            536
+          ],
+          [
+            262,
+            536
+          ],
+          [
+            262,
+            576
+          ],
+          [
+            552,
+            576
+          ],
+          [
+            552,
+            516
+          ],
+          [
+            849,
+            516
+          ],
+          [
+            849,
+            555
+          ],
+          [
+            901,
+            555
+          ],
+          [
+            901,
+            616
+          ],
+          [
+            1259,
+            616
+          ],
+          [
+            1259,
+            547
+          ],
+          [
+            1303,
+            547
+          ],
+          [
+            1303,
+            453
+          ],
+          [
+            1459,
+            453
+          ],
+          [
+            1459,
+            496
+          ],
+          [
+            1502,
+            496
+          ],
+          [
+            1502,
+            526
+          ],
+          [
+            1707,
+            526
+          ],
+          [
+            1707,
+            578
+          ],
+          [
+            1975,
+            578
+          ],
+          [
+            1975,
+            550
+          ],
+          [
+            2057,
+            550
+          ],
+          [
+            2057,
+            518
+          ],
+          [
+            2340,
+            518
+          ],
+          [
+            2340,
+            1070
+          ],
+          [
+            -40,
+            1070
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "toll_road_vault": {
+      "id": "toll_road_vault",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -50
+          ],
+          [
+            2340,
+            -50
+          ],
+          [
+            2340,
+            228
+          ],
+          [
+            2200,
+            224
+          ],
+          [
+            2050,
+            211
+          ],
+          [
+            1910,
+            182
+          ],
+          [
+            1780,
+            244
+          ],
+          [
+            1754,
+            305
+          ],
+          [
+            1730,
+            341
+          ],
+          [
+            1694,
+            342
+          ],
+          [
+            1666,
+            350
+          ],
+          [
+            1634,
+            356
+          ],
+          [
+            1606,
+            366
+          ],
+          [
+            1573,
+            376
+          ],
+          [
+            1524,
+            376
+          ],
+          [
+            1507,
+            352
+          ],
+          [
+            1501,
+            330
+          ],
+          [
+            1484,
+            322
+          ],
+          [
+            1473,
+            300
+          ],
+          [
+            1447,
+            286
+          ],
+          [
+            1423,
+            280
+          ],
+          [
+            1402,
+            261
+          ],
+          [
+            1376,
+            257
+          ],
+          [
+            1350,
+            248
+          ],
+          [
+            1316,
+            247
+          ],
+          [
+            1296,
+            241
+          ],
+          [
+            1257,
+            240
+          ],
+          [
+            1223,
+            234
+          ],
+          [
+            1187,
+            237
+          ],
+          [
+            1147,
+            228
+          ],
+          [
+            1110,
+            233
+          ],
+          [
+            1085,
+            230
+          ],
+          [
+            1049,
+            241
+          ],
+          [
+            1019,
+            239
+          ],
+          [
+            991,
+            251
+          ],
+          [
+            967,
+            253
+          ],
+          [
+            948,
+            261
+          ],
+          [
+            926,
+            264
+          ],
+          [
+            909,
+            278
+          ],
+          [
+            887,
+            281
+          ],
+          [
+            867,
+            301
+          ],
+          [
+            848,
+            306
+          ],
+          [
+            829,
+            323
+          ],
+          [
+            812,
+            330
+          ],
+          [
+            803,
+            351
+          ],
+          [
+            787,
+            365
+          ],
+          [
+            729,
+            365
+          ],
+          [
+            710,
+            358
+          ],
+          [
+            692,
+            325
+          ],
+          [
+            658,
+            308
+          ],
+          [
+            616,
+            283
+          ],
+          [
+            576,
+            274
+          ],
+          [
+            526,
+            243
+          ],
+          [
+            475,
+            230
+          ],
+          [
+            421,
+            207
+          ],
+          [
+            372,
+            184
+          ],
+          [
+            296,
+            161
+          ],
+          [
+            223,
+            169
+          ],
+          [
+            175,
+            181
+          ],
+          [
+            -40,
+            181
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_shutter": {
+      "id": "west_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          746,
+          364,
+          28,
+          152
+        ],
+        "state_scope": "attempt",
+        "appearance": "mill_masonry"
+      }
+    },
+    "east_shutter": {
+      "id": "east_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1536,
+          375,
+          28,
+          151
+        ],
+        "state_scope": "attempt",
+        "appearance": "mill_masonry"
+      }
+    },
+    "coach_road_grub": {
+      "id": "coach_road_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          983,
+          600
+        ]
+      }
+    },
+    "east_road_grub": {
+      "id": "east_road_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1195,
+          600
+        ]
+      }
+    },
+    "reserve_grub": {
+      "id": "reserve_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1243,
+          600
+        ]
+      }
+    },
+    "ridge_lookout": {
+      "id": "ridge_lookout",
+      "definition_id": "enemy.ground_fan_sentry",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1362,
+          435
+        ]
+      }
+    },
+    "arrival_loading_berth": {
+      "id": "arrival_loading_berth",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          325,
+          496,
+          152,
+          14
+        ]
+      }
+    },
+    "weighyard_shuttle": {
+      "id": "weighyard_shuttle",
+      "definition_id": "platform.shot_rail",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          989,
+          455
+        ],
+        "platform_size": [
+          136,
+          20
+        ],
+        "stations": [
+          [
+            0,
+            0
+          ],
+          [
+            242,
+            -56
+          ]
+        ],
+        "move_speed": 180,
+        "settle_s": 0.15,
+        "state_scope": "attempt"
+      }
+    },
+    "yard_hopper": {
+      "id": "yard_hopper",
+      "definition_id": "enemy.hopper",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          985,
+          596
+        ]
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "Coach",
+        "texture": "res://assets/scenery/plains_trail/carriage.png",
+        "at": [
+          983,
+          617
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "CoachTail",
+        "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
+        "at": [
+          1050,
+          617
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "WatchPost",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          1442,
+          454
+        ],
+        "z_index": -7,
+        "source_rect": [
+          12,
+          0,
+          60,
+          54
+        ]
+      },
+      {
+        "name": "TownwardRoofs",
+        "texture": "res://assets/scenery/p06/town_roofs.webp",
+        "at": [
+          2185,
+          520
+        ],
+        "z_index": -28
+      },
+      {
+        "name": "TownBellArch",
+        "texture": "res://assets/scenery/p02/windchime_plains_v2_chime_span.png",
+        "at": [
+          1885,
+          579
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "WestLintel",
+        "texture": "res://assets/scenery/p07/capstan_house.png",
+        "at": [
+          760,
+          518
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "EastLintel",
+        "texture": "res://assets/scenery/p07/capstan_house.png",
+        "at": [
+          1550,
+          528
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "BerthTimbers",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          341,
+          576
+        ],
+        "z_index": -5,
+        "source_rect": [
+          9,
+          137,
+          30,
+          80
+        ]
+      },
+      {
+        "name": "BerthTimbersEast",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          459,
+          576
+        ],
+        "z_index": -5,
+        "source_rect": [
+          9,
+          137,
+          30,
+          80
+        ],
+        "flip": true
+      },
+      {
+        "name": "BerthCargo",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          302,
+          576
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "RoadFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          134,
+          502
+        ],
+        "z_index": -8,
+        "source_rect": [
+          12,
+          0,
+          64,
+          54
+        ]
+      },
+      {
+        "name": "ReceivingCargo",
+        "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
+        "at": [
+          1986,
+          550
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "PassengersBench",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          2126,
+          518
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "SignalShelter",
+        "texture": "res://assets/scenery/plains_trail/waiting_shelter.png",
+        "at": [
+          1755,
+          578
+        ],
+        "z_index": -13
+      },
+      {
+        "name": "TrackHangers",
+        "texture": "res://assets/scenery/p07/rail_hangers.webp",
+        "at": [
+          1109.5,
+          461
+        ],
+        "z_index": -9
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "arrival_road",
+        "trigger": [
+          0,
+          160,
+          805,
+          560
+        ],
+        "display": [
+          0,
+          130,
+          1040,
+          590
+        ]
+      },
+      {
+        "id": "grain_weigh_yard",
+        "trigger": [
+          740,
+          160,
+          830,
+          575
+        ],
+        "display": [
+          665,
+          190,
+          1000,
+          590
+        ]
+      },
+      {
+        "id": "toll_yard",
+        "trigger": [
+          739,
+          330,
+          841,
+          384
+        ],
+        "display": [
+          682,
+          231,
+          946,
+          513
+        ],
+        "profile": "fixed_arena",
+        "encounter": "enc_P07",
+        "priority": 2,
+        "zoom": 1.34
+      },
+      {
+        "id": "station_approach",
+        "trigger": [
+          1530,
+          190,
+          770,
+          550
+        ],
+        "display": [
+          1316,
+          158,
+          984,
+          600
+        ]
+      }
+    ]
+  }
+}

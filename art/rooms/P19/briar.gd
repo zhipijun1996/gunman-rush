@@ -15,14 +15,14 @@ func play_room() -> void:
 	if not check(health.current == hp-1, "thorn contact costs exactly one point"):return
 	still("thorn_hit")
 	await wait_ticks(65)
-	if not await land(479): return
+	if not await land(939): return
 	still("near_retry")
-	if not await walk_to(99) or not await land(540): return
-	if not await walk_to(141) or not await crossing_into("P20","d331") or not await land(60):return
+	if not await walk_to(179) or not await land(1000): return
+	if not await walk_to(221) or not await crossing_into("P20","d331") or not await land(60):return
 	mark("lower_berth")
 	await wait_ticks(15)
 	touch.jump(true)
-	if not await crossing_into("P19","d331") or not await land(632):return
+	if not await crossing_into("P19","d331") or not await land(1092):return
 	await wait_ticks(16)
 	if not check(host.active.controller.actor_resources.health.current==hp-1,"the inside route avoids more damage"):return
 	still("return_sill")

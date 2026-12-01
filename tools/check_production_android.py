@@ -44,8 +44,8 @@ def validate_pack(pack_path):
         raise ValueError("The Android PCK includes a different world version from its release lock")
     bindings = json.loads((PROJECT / lock_root / "bindings.json").read_text())
     rooms = {row["document_path"].removeprefix("res://") for row in bindings["rooms"].values() if "document_path" in row}
-    full_paths = {f"rooms/world/{name}.json" for name in ("P01", "P02", "P03", "P04", "P05", "P06", "P16", "P17", "P19", "P20")}
-    apron_paths = {f"rooms/world/receivers/{name}.json" for name in ("F01", "F08", "F16", "P07", "P10", "P13")}
+    full_paths = {f"rooms/world/{name}.json" for name in ("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P16", "P17", "P19", "P20")}
+    apron_paths = {f"rooms/world/receivers/{name}.json" for name in ("F01", "F08", "F16", "P09", "P10", "P12", "P13", "P21")}
     actual = {name for name in pack.entries if name.startswith("rooms/world/") and name.endswith(".json")}
     expected = full_paths | apron_paths
     if rooms != expected:
@@ -55,7 +55,7 @@ def validate_pack(pack_path):
     required = selected | rooms | {lock_root + "current.lock.json", lock_root + "bindings.json",
                                    "assets/ui/demo_ui_01/r2/fonts/OFL.txt", "assets/vfx/LICENSE.pixelfx",
                                    "assets/player_presentation_01/weapon_audio_v2/sources/COPYING.adoc",
-                                   "config/world_settings_text.json"}
+                                   "config/world_settings_text.json", "config/issued_world_layouts.json"}
     for path in sorted(required):
         if pack.read(path) != (PROJECT / path).read_bytes():
             raise ValueError("Android PCK changed required raw content " + path)
@@ -79,7 +79,7 @@ def run():
             (packed + [str(PROJECT / "tests/android_foundation.gd"), "--", "--packed"],
              r"^ANDROID FOUNDATION checks=\d+ failures=0$"),
             (packed + [str(PROJECT / "tests/authored_world_rooms.gd")],
-             r"^AUTHORED WORLD failures=0 rooms=16 arrival_points=30$"),
+             r"^AUTHORED WORLD failures=0 rooms=20 arrival_points=38$"),
             (packed + [str(PROJECT / "tests/plains_opening_passage.gd")],
              r"^PLAINS OPENING PASSAGE failures=0$"),
             (packed + [str(PROJECT / "tests/plains_terrain_identity.gd")],

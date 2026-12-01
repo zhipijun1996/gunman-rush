@@ -77,10 +77,10 @@ func arrive(room: String) -> bool:
 	return check(false,"arrive in "+room+": "+host.last_error)
 
 func descend() -> bool:
-	return await step_to(120) and await arrive("P20")
+	return await step_to(200) and await arrive("P20")
 
 func leave() -> bool:
-	if not await step_to(390): return false
+	if not await step_to(650): return false
 	touch.jump(true)
 	return await arrive("P19")
 
@@ -101,8 +101,8 @@ func visit() -> void:
 	if not check(room.room.enemies.is_empty() and room.room_dressing.objects[REWARD].visible,"an unclaimed, visible gear awaits the second descent"): return
 	var coins: int=room.services.ledger().gold
 	var health:=room.controller.actor_resources.health.current
-	if not await step_to(506) or not await ground(162): return
-	if not await step_to(394) or not await ground(269): return
+	if not await step_to(766) or not await ground(162): return
+	if not await step_to(654) or not await ground(269): return
 	var target:=FixedWorldProvider.point(host.active_doc.sites[REWARD].at)
 	if not await step_to(target.x) or not await ground(target.y): return
 	if not check(not room.state.value.receipts.has(REWARD),"standing under the broken bellows does not collect the gear"): return
@@ -111,9 +111,9 @@ func visit() -> void:
 	await use()
 	await room.acquisition.finished
 	if not check(room.state.value.gear_ids.carried==["TG03"] and room.state.value.receipts.has(REWARD) and not room.room_dressing.objects[REWARD].visible,"repeated interaction grants one TG03 and hides its collectible"): return
-	if not await step_to(325) or not await climb(396,269): return
-	if not await step_to(415) or not await climb(502,162): return
-	if not await step_to(532) or not await climb(449,60): return
+	if not await step_to(585) or not await climb(656,269): return
+	if not await step_to(675) or not await climb(762,162): return
+	if not await step_to(792) or not await climb(709,60): return
 	if not await leave(): return
 	check(host.active.services.ledger().gold==coins and host.active.controller.actor_resources.health.current==health,"return through d331 without harm or additional loot")
 

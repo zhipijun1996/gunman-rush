@@ -19,6 +19,7 @@ var _return_fade_remaining := 0.0
 var return_echo_count := 0
 var _frames_by_state: Dictionary = {}
 var authored_pose := PlayerAuthoredPoses.new()
+var _stair_weight := 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -91,6 +92,13 @@ func _process(delta: float) -> void:
 			facing = signf(motor.normal_velocity.x)
 		elif controller.active and absf(controller.router.sample_axes())>.1:
 			facing = signf(controller.router.sample_axes())
+	var stair := motor.stair_support
+	if is_instance_valid(stair) and motor.grounded_contact() and not _dead and _hurt_remaining <= 0.0:
+		var hip_height: float = stair.weight_height(motor.global_position.x)
+		_stair_weight = clampf(hip_height - (motor.global_position.y + 18.0), -10.0, 12.0)
+	else:
+		_stair_weight = 0.0
+	position.y = _stair_weight
 	var next := _select_state()
 	if next != animation_state:
 		animation_state = next
@@ -143,6 +151,39 @@ func draw_aim_afterimage(canvas_item: Node2D, point: Vector2) -> void:
 	canvas_item.draw_texture_rect_region(RUN_SHEET if frame.atlas=="run_sheet.png" else STATES_SHEET,target,rect,Color(.68,.85,.98,.42))
 	canvas_item.draw_set_transform(Vector2.ZERO)
 
+## On the stairs the torso moves between the real tread centres. Each
+## lower leg takes its share of the difference between this height and the
+## tread below its sole. All poses reuse the original opaque atlas pixels.
+func draw_body_frame(atlas: Texture2D, target: Rect2, source: Rect2) -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
+	var flight := motor.stair_support
+	if not is_instance_valid(flight) or not motor.grounded_contact() or animation_state not in ["idle", "run"]:
+		draw_texture_rect_region(atlas, target, source)
+	else:
+		# The top half of the native cell, including coat, stays rigid. Only
+		# the original trouser/boot pixels below the knees change reach.
+		var knee := 5.0
+		var upper := Rect2(target.position, Vector2(target.size.x, knee - target.position.y))
+		var upper_source := Rect2(source.position, Vector2(source.size.x, source.size.y * upper.size.y / target.size.y))
+		draw_texture_rect_region(atlas, upper, upper_source)
+		var points := [target.position.x, -9.0, 0.0, 9.0, target.end.x]
+		var previous_drop := 0.0
+		for i in points.size():
+			var at: float = points[i]
+			var sample_x := motor.global_position.x + facing * clampf(at, -9.0, 9.0)
+			var sole: float = flight.surface_at(sample_x)
+			var drop := clampf(sole - global_position.y - 18.0, -5.0, 5.0)
+			if i > 0:
+				var left: float = points[i-1]
+				var u0 := (source.position.x + source.size.x*(left-target.position.x)/target.size.x)/atlas.get_width()
+				var u1 := (source.position.x + source.size.x*(at-target.position.x)/target.size.x)/atlas.get_width()
+				var v0 := upper_source.end.y / atlas.get_height()
+				var v1 := source.end.y / atlas.get_height()
+				var quad := PackedVector2Array([Vector2(left,knee), Vector2(at,knee), Vector2(at,target.end.y+drop), Vector2(left,target.end.y+previous_drop)])
+				draw_colored_polygon(quad, Color.WHITE, PackedVector2Array([Vector2(u0,v0),Vector2(u1,v0),Vector2(u1,v1),Vector2(u0,v1)]), atlas)
+			previous_drop = drop
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
 	if _build.is_empty() or not _frames_by_state.has(animation_state): return
 	var frame: Dictionary = _frames_by_state[animation_state][frame_index]
@@ -155,9 +196,7 @@ func _draw() -> void:
 	if authored_pose.frame >= 0 and not authored_pose.uses_existing_idle():
 		authored_pose.draw(self)
 	else:
-		draw_set_transform(Vector2.ZERO,0,Vector2(facing,1.0))
-		draw_texture_rect_region(RUN_SHEET if frame.atlas=="run_sheet.png" else STATES_SHEET,target,rect)
-		draw_set_transform(Vector2.ZERO)
+		draw_body_frame(RUN_SHEET if frame.atlas=="run_sheet.png" else STATES_SHEET, target, rect)
 	if _dead or authored_pose.resting: return
 	# Bounded generated-body hit burst. World-anchored origin is relocated only by
 	# the accepted segment_returned event, never stretched across the teleport.

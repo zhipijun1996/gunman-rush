@@ -80,10 +80,10 @@ func touch_outer_briar() -> bool:
 
 func check_floor_normals() -> void:
 	# These are live surfaces on both sides of the room and its two door pads.
-	var samples := [Vector2(360,78),Vector2(462,188),Vector2(607,292),Vector2(493,379),
-		Vector2(674,474),Vector2(613,548),Vector2(499,583),Vector2(452,610),
-		Vector2(394,610),Vector2(264,393),Vector2(184,497),Vector2(89,558),
-		Vector2(194,650),Vector2(56,650),Vector2(330,610),Vector2(416,610)]
+	var samples := [Vector2(440,538),Vector2(542,648),Vector2(687,752),Vector2(573,839),
+		Vector2(754,934),Vector2(693,1008),Vector2(579,1043),Vector2(532,1070),
+		Vector2(474,1070),Vector2(344,853),Vector2(264,957),Vector2(169,1018),
+		Vector2(274,1110),Vector2(136,1110),Vector2(410,1070),Vector2(496,1070)]
 	var space := host.active.player.get_world_2d().direct_space_state
 	for surface: Vector2 in samples:
 		var query := PhysicsRayQueryParameters2D.create(surface+Vector2.UP*3, surface+Vector2.DOWN*3, 1, [host.active.player.get_rid()])
@@ -93,80 +93,107 @@ func check_floor_normals() -> void:
 func check_channel_materials() -> void:
 	var room := host.active.room
 	var terrain := room.get_node("TerrainComposer") as TerrainComposer
-	var turf := [Vector2(230,394),Vector2(278,424),Vector2(308,493),Vector2(176,513),Vector2(283,584),
-		Vector2(241,675),Vector2(335,612),Vector2(415,612),Vector2(450,612),Vector2(206,664)]
+	var turf := [Vector2(310,854),Vector2(358,884),Vector2(388,953),Vector2(256,973),Vector2(363,1044),
+		Vector2(321,1135),Vector2(415,1072),Vector2(495,1072),Vector2(530,1072),Vector2(286,1124)]
 	for point: Vector2 in turf:
 		verify(terrain.material_at(point,"")=="windchime_plains","the weir and its entire launch bank use the native plains ground at "+str(point))
-	var west_jamb := Rect2(40,640,32,80)
-	var east_jamb := Rect2(168,640,32,80)
+	var west_jamb := Rect2(120,1100,32,80)
+	var east_jamb := Rect2(248,1100,32,80)
 	for row: Dictionary in room.terrain_paint.get("regions",[])+room.terrain_paint.get("surfaces",[]):
 		if row.get("material_id",room.terrain_material)==room.terrain_material: continue
 		var bounds := FixedWorldProvider.rect(row.bounds)
 		verify(west_jamb.encloses(bounds) or east_jamb.encloses(bounds),"cross-region terrain paint stays inside the outlet jambs")
-	verify(terrain.material_at(Vector2(56,658),"")=="mill_masonry" and terrain.material_at(Vector2(177,658),"")=="mill_masonry","the P20 drain keeps its two stone jambs")
+	verify(terrain.material_at(Vector2(136,1118),"")=="mill_masonry" and terrain.material_at(Vector2(257,1118),"")=="mill_masonry","the P20 drain keeps its two stone jambs")
 	for node: Node in room.element_runtime.nodes.values():
 		verify(not node is WorldCrumblePlatform,"the route from the lower patrol to the weir stays on permanent ground")
+
+func descend_intake() -> bool:
+	if not await walk(659) or not await stand(148): return false
+	if not await walk(559) or not await stand(236): return false
+	if not await walk(612) or not await stand(324): return false
+	if not await walk(501) or not await stand(424): return false
+	return await walk(444) and await stand(520)
+
+func rim_jump(x: float, y: float) -> bool:
+	touch.move(0)
+	touch.jump(true)
+	await ticks(12)
+	var at := await walk(x)
+	touch.jump(false)
+	var landed := at and await stand(y)
+	if not landed: printerr("intake step to ",Vector2(x,y)," from ",host.active.player.position)
+	return landed
+
+func ascend_intake() -> bool:
+	if not await walk(458) or not await rim_jump(512,424): return false
+	if not await walk(505) or not await rim_jump(552,324): return false
+	if not await walk(610) or not await rim_jump(573,236): return false
+	if not await walk(579) or not await rim_jump(620,148): return false
+	if not await walk(650) or not await rim_jump(600,60): return false
+	return true
 
 func route() -> void:
 	if not verify(host.active!=null,"registered game starts"):return
 	if not verify(await preload("plains_start_input.gd").take_ground_gun(host),"obtain the opening gun"):return
 	host.enter_room("P02","d330")
 	await ticks(8)
-	if not verify(await stand(786.8593) and await walk(960) and await cross("P19","d330"),"fall down the physical P02 drain"):return
+	if not verify(await stand(1348) and await walk(1600) and await cross("P19","d330"),"fall down the physical P02 drain"):return
 	if not verify(await stand(60) and not host.active.controller.traversal.wall_enabled,"ordinary upper sill before W"):return
 	check_floor_normals()
 	check_channel_materials()
 	touch.jump(true)
 	if not verify(await cross("P02","d330"),"an ordinary jump from the first sill returns immediately"):return
-	if not verify(await walk(960) and await cross("P19","d330") and await stand(60),"re-enter after turning back"):return
-	if not verify(await walk(462) and await stand(170),"turn east onto the inspection stoop"):return
-	if not verify(await walk(607) and await stand(274),"the next broad shoulder interrupts the descent"):return
-	if not verify(await walk(513) and await stand(361),"step off the bank-side stone shoulder onto dry mud"):return
+	if not verify(await walk(1600) and await cross("P19","d330") and await stand(60),"re-enter after turning back"):return
+	if not verify(await descend_intake(), "follow the four upper ledges down into the original canal"):return
+	if not verify(await walk(542) and await stand(630),"turn east onto the inspection stoop"):return
+	if not verify(await walk(687) and await stand(734),"the next broad shoulder interrupts the descent"):return
+	if not verify(await walk(593) and await stand(821),"step off the bank-side stone shoulder onto dry mud"):return
 	if not verify(await clear_patrol("dry_bank_grub"),"use the sidearm on the exposed bank patrol"):return
 	var hp := host.active.controller.actor_resources.health.current
-	if not verify(await walk(677) and await stand(456), "follow the broken deck east to the outlet stair"): return
-	if not verify(await walk(610) and await stand(530), "descend onto the lower right bank beneath the gallery"): return
+	if not verify(await walk(757) and await stand(916), "follow the broken deck east to the outlet stair"): return
+	if not verify(await walk(690) and await stand(990), "descend onto the lower right bank beneath the gallery"): return
 	if not verify(host.active.controller.actor_resources.health.current==hp and not host.active.room.enemies.silt_channel_scout.health.terminal,"the arrival is safe before engaging the lower scout"): return
 	if not verify(await clear_patrol("silt_channel_scout"), "fight the fixed five-coin scout on the lower right dry bank"): return
 	if not verify(host.active.state.value.receipts.has("income:enemy:P19/silt_channel_scout:cycle:1"), "the lower scout records its own world drop source"): return
-	if not verify(await walk(499) and await stand(565), "follow the watercourse back west through the lower right quadrant"): return
-	if not verify(await walk(451) and await stand(592), "reach the middle of the channel at the base of the headwall"): return
+	if not verify(await walk(579) and await stand(1025), "follow the watercourse back west through the lower right quadrant"): return
+	if not verify(await walk(531) and await stand(1052), "reach the middle of the channel at the base of the headwall"): return
 	touch.move(-1)
 	touch.jump(true)
 	await ticks(64)
 	touch.jump(false)
 	touch.move(0)
-	if not verify(await stand(592) and absf(host.active.player.position.x - 324)<4, "an ordinary jump fails against the uphill face and settles on the same flat bank"): return
+	if not verify(await stand(1052) and absf(host.active.player.position.x - 404)<4, "an ordinary jump fails against the uphill face and settles on the same flat bank"): return
 	if not verify(host.active.controller.actor_resources.health.current==hp, "missing the ascent causes no damage"): return
-	if not verify(await jump(264,375,Vector2(.62,1),12), "retry immediately from the foot of the weir and recoil onto its crown"): return
-	if not verify(await walk(180) and await stand(479), "drop along the west shoulder to its dry retry notch"): return
-	if not verify(await walk(99) and await stand(540), "aim across the small gap onto the clean inside of the briar shelf"): return
+	if not verify(await jump(344,835,Vector2(.62,1),12), "retry immediately from the foot of the weir and recoil onto its crown"): return
+	if not verify(await walk(260) and await stand(939), "drop along the west shoulder to its dry retry notch"): return
+	if not verify(await walk(179) and await stand(1000), "aim across the small gap onto the clean inside of the briar shelf"): return
 	if not verify(host.active.controller.actor_resources.health.current==hp and await touch_outer_briar(), "running past the clean landing into the briar costs one point"): return
 	await ticks(65)
-	if not verify(await stand(479) and absf(host.active.player.position.x-181)<3, "the missed outlet approach resets at the western shoulder"): return
-	if not verify(await walk(98) and await stand(540) and await walk(141) and await cross("P20","d331"), "the corrected descent enters the physical P20 drain"): return
+	if not verify(await stand(939) and absf(host.active.player.position.x-261)<3, "the missed outlet approach resets at the western shoulder"): return
+	if not verify(await walk(178) and await stand(1000) and await walk(221) and await cross("P20","d331"), "the corrected descent enters the physical P20 drain"): return
 	touch.jump(true)
-	if not verify(await cross("P19","d331") and await stand(632), "jump back from P20 to its supported receiving sill"): return
-	if not verify(await walk(174) and await jump(102,540), "return to the clear inside of the thorn shelf"): return
+	if not verify(await cross("P19","d331") and await stand(1092), "jump back from P20 to its supported receiving sill"): return
+	if not verify(await walk(254) and await jump(182,1000), "return to the clear inside of the thorn shelf"): return
 	if not verify(await touch_outer_briar(), "running into the briar also costs one point on the return"): return
 	await ticks(65)
-	if not verify(await stand(632) and absf(host.active.player.position.x-193)<3, "returning from P20 uses the nearest safe receiving sill"): return
+	if not verify(await stand(1092) and absf(host.active.player.position.x-273)<3, "returning from P20 uses the nearest safe receiving sill"): return
 	var return_health := host.active.controller.actor_resources.health.current
-	if not verify(await walk(174) and await jump(102,540) and await jump(181,479), "step up both banks to regain the dry notch"): return
-	if not verify(await walk(174) and await jump(257,375), "regain the top of the broad central weir"): return
-	if not verify(await walk(452) and await stand(592), "drop east from the headwall and regain the central wet bank"): return
+	if not verify(await walk(254) and await jump(182,1000) and await jump(261,939), "step up both banks to regain the dry notch"): return
+	if not verify(await walk(254) and await jump(337,835), "regain the top of the broad central weir"): return
+	if not verify(await walk(532) and await stand(1052), "drop east from the headwall and regain the central wet bank"): return
 	touch.move(1)
 	await ticks(22)
 	touch.move(0)
-	if not verify(await stand(592) and host.active.player.position.x<480, "holding forward against a vertical riser gains no height"): return
-	if not verify(await jump(500,565) and await jump(606,530), "cross the lower right bed in the other direction"): return
-	if not verify(await jump(681,456) and await jump(609,361), "scale the two eastern quays to the upper bank"): return
-	if not verify(await walk(496) and await jump(619,274) and await jump(518,170) and await walk(449), "climb the high bank back to the daylight shaft"): return
+	if not verify(await stand(1052) and host.active.player.position.x<560, "holding forward against a vertical riser gains no height"): return
+	if not verify(await jump(580,1025) and await jump(686,990), "cross the lower right bed in the other direction"): return
+	if not verify(await jump(761,916) and await jump(689,821), "scale the two eastern quays to the upper bank"): return
+	if not verify(await walk(576) and await jump(699,734) and await jump(598,630) and await walk(529), "climb the high bank back to the daylight shaft"): return
 	touch.jump(true)
 	await ticks(16)
-	if not verify(await walk(381) and await stand(60), "settle in the original intake sill"): return
+	if not verify(await walk(461) and await stand(520), "settle in the original intake sill"): return
 	touch.jump(false)
 	await ticks(4)
+	if not verify(await ascend_intake(), "regain daylight along the inspection shelves"):return
 	touch.jump(true)
 	if not verify(await cross("P02","d330"), "the optional branch returns to its original well"): return
 	verify(host.active.controller.actor_resources.health.current==return_health, "the corrected return reaches P02 without another hit")

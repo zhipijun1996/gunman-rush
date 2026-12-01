@@ -1,0 +1,131 @@
+{
+  "schema": 3,
+  "room_id": "P09",
+  "bounds": [
+    0,
+    0,
+    1900.0,
+    2000
+  ],
+  "reception": true,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        84,
+        850
+      ]
+    }
+  },
+  "exits": {
+    "d008": {
+      "point": [
+        0,
+        850
+      ],
+      "spawn": [
+        84,
+        850
+      ],
+      "span": [
+        650.0,
+        1050.0
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    }
+  },
+  "entities": {
+    "orchard_path": {
+      "id": "orchard_path",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            868
+          ],
+          [
+            475,
+            868
+          ],
+          [
+            475,
+            809
+          ],
+          [
+            524,
+            809
+          ],
+          [
+            524,
+            430
+          ],
+          [
+            640,
+            430
+          ],
+          [
+            640,
+            1020
+          ],
+          [
+            -45,
+            1020
+          ]
+        ],
+        "material": "ground"
+      }
+    }
+  },
+  "sites": {
+    "d008": {
+      "at": [
+        92,
+        850
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "threshold",
+        "trigger": [
+          0,
+          0,
+          1900.0,
+          2000
+        ],
+        "display": [
+          0,
+          450,
+          825,
+          550
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/market_field.webp",
+    "pieces": [
+      {
+        "name": "EastFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          378,
+          870
+        ],
+        "z_index": -8
+      }
+    ]
+  }
+}

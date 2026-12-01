@@ -104,7 +104,7 @@ func _init() -> void:
 		collect()
 		check(documents.has("P02") and documents.has("P16"), "P02 and its playable grass path are registered")
 		check_rooms()
-		check(checked_ends==30,"both ends of fifteen real doors")
+		check(checked_ends==38,"both ends of nineteen real doors")
 		check(not documents.get("F01",{}).get("exits",{}).has("d060") and not documents.get("F08",{}).get("exits",{}).has("d060"),"the two forest receiving aprons do not grant the unbuilt forest passage")
 		if documents.has("P02") and documents.has("P16"): counterexamples()
 	print("WORLD ROOM PASSAGES failures=",failures," endpoints=",checked_ends)

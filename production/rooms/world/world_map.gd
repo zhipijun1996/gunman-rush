@@ -181,7 +181,7 @@ func _draw() -> void:
 
 func floorplan(id: String) -> Dictionary:
 	if floorplans.has(id): return floorplans[id]
-	var doc: Dictionary = host.active_doc if id == focus_room else host.read_destination(id)
+	var doc: Dictionary = host.canonical_doc if id == focus_room else host.read_destination(id)
 	if doc.has("error"): return {}
 	var plan := {"bounds":FixedWorldProvider.rect(doc.bounds)}
 	var root_props: Dictionary = doc.root.properties
@@ -196,6 +196,11 @@ func floorplan(id: String) -> Dictionary:
 		plan["station"] = FixedWorldProvider.point(doc.sites[stop].at)
 	floorplans[id] = plan
 	return plan
+
+func player_map_point() -> Vector2:
+	if not host.active.interior_id.is_empty():
+		return FixedWorldProvider.point(host.canonical_doc.buildings[host.active.interior_id].at)
+	return host.active.player.position
 
 func map_position(id: String, local: Vector2) -> Vector2:
 	var bounds: Rect2 = floorplan(id).bounds
@@ -247,7 +252,7 @@ func draw_region(canvas: CanvasItem, box: Rect2, miniature := false) -> void:
 		shape.append(shape[0])
 		canvas.draw_polyline(shape, GOLD if current else INK, 1 if miniature else 2, true)
 	if miniature:
-		canvas.draw_circle(origin + map_position(focus_room,host.active.player.position)*scale_factor,3.0,GOLD)
+		canvas.draw_circle(origin + map_position(focus_room,player_map_point())*scale_factor,3.0,GOLD)
 		return
 	for door: Dictionary in doors:
 		if door.has("discovery") and not host.active.state.has(str(door.discovery.event)): continue
@@ -279,6 +284,6 @@ func draw_region(canvas: CanvasItem, box: Rect2, miniature := false) -> void:
 			var stop: Vector2 = origin + markers.station*scale_factor
 			canvas.draw_arc(stop,8,0,TAU,18,GOLD,2,true)
 			canvas.draw_arc(stop,4,0,TAU,14,GOLD,2,true)
-	var here := origin + map_position(focus_room,host.active.player.position)*scale_factor
+	var here := origin + map_position(focus_room,player_map_point())*scale_factor
 	canvas.draw_circle(here,6.0,PAPER)
 	canvas.draw_circle(here,4.0,Color("#fff4bd"))

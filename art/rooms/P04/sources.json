@@ -14,38 +14,29 @@
     "production/assets/scenery/p02/irrigation_panorama.webp": "6c9835df89391ea531c207058a25068a2f60bf980c80612469bb126dc95524de",
     "production/terrain47/manifest.json": "786df7e0d4cab2b7de41bf60aa1cc68872994aa46b9a1f3d74595b8f7afb68b8",
     "production/terrain47/textures/windchime_plains.png": "d941f808d8bd7f1d60250f7e070da34c31e5be76c1e9af4dcbd28adb3ca881b5",
-    "production/terrain47/windchime_plains.tres": "f3e000114a63bae8faaf8b4d414fd0b6e8a600d759ccdd23f86d5e74a1d5c8e1"
-  },
-  "masters": {
-    "earth_section_master.webp": {
-      "provenance": "OpenAI ImageGen, commissioned for P04 on 2026-11-29",
-      "brief": "Orthographic cross section of a field bank: irregular blue clay, compacted ochre earth, embedded worn river stones and fine rootlets, softly lit from the west. The fixed rear texture is cropped to the real hollow and converges into the regional native terrain core at depth.",
-      "original_png_sha256": "2b704c0e96a5d915b3d40e6546352cc2254fde92f0753b0f39b1d50c2b68ec64",
-      "original_size": [
-        1536,
-        1024
-      ],
-      "master_size": [
-        900,
-        600
-      ],
-      "sha256": "e007213ba74c699a97b73b716a79205b01a11c5075a875ee72fbe49ad4e20535"
-    }
+    "production/terrain47/windchime_plains.tres": "f3e000114a63bae8faaf8b4d414fd0b6e8a600d759ccdd23f86d5e74a1d5c8e1",
+    "production/assets/scenery/p02/p02_reed_screen.png": "b1e48f48252d80ee2b744a32b035cd1d14a7a8ab112573cc216ef1739bf8ed6a",
+    "production/assets/scenery/plains_trail/carriage.png": "9538252375fdec81730420156d61f9db9edd6667ef9fa2e88a3a3915fbc9a278",
+    "production/assets/scenery/plains_trail/orchard_fence.png": "c40a38e7a402eecf6453ca1d17b6dd022819a161192806d744d0cd45e2817ab4",
+    "production/assets/scenery/plains_trail/travel_bundle.png": "a3e6667bcb16b304419faebc709fb137dbb48de3b86cf61e710cf3ac880fbcc1",
+    "production/assets/scenery/p16/loam.webp": "d31b80967bf5851dd8cbf0e93c7b557046b02c27063fc873164921b6951964ec",
+    "production/assets/underworld_plains/terrain/fine_32/source.png": "d08218cddd5b463a0ff033e3e5b1a260ed1280691d0b93d4565421c2f0f71431",
+    "production/assets/underworld_plains/terrain/fine_32/terrain.png": "267ba0fa45ec8c909d245d3d7a7b74aa98f464e9e6ac8bc1d671d180e35dd5de"
   },
   "outputs": {
     "buried_track.png": {
       "pixel_size": [
-        292,
-        365
+        288,
+        427
       ],
-      "sha256": "643b6d232e30c8e1fd8c4ec431632af1fbfff20a84f5cdd6381dad71458cb8c9"
+      "sha256": "2d293f64c3037b0b703b840a3969ca4e5f09161e1ed3250fba6f4905df940069"
     },
     "creek_span.png": {
       "pixel_size": [
         236,
-        114
+        347
       ],
-      "sha256": "6235ef9511c99790f2342ecf7681bcd8d171dbef03aac7fe7d6f721275e83a45"
+      "sha256": "fe15f9cb9ebcde5907d5b1240d71c36d86c4ec1eeaee5766eccdf9fc62049132"
     },
     "field_verge.png": {
       "pixel_size": [
@@ -56,10 +47,10 @@
     },
     "grass_bank.png": {
       "pixel_size": [
-        157,
-        100
+        288,
+        427
       ],
-      "sha256": "28a3a9c35a0782872594aec981e6cc41a66f96864a255de5436efa7c4787d996"
+      "sha256": "915e45067879f12d4304ba48eaef72fff53efe6951c2119f5a0a81d2903b35d1"
     },
     "road_watermeadow.webp": {
       "pixel_size": [
@@ -92,22 +83,54 @@
     "west_field_walk.png": {
       "pixel_size": [
         134,
-        280
+        316
       ],
-      "sha256": "94ecd5212ccd49298f2eb3f02f742af980a0f86c985e619d5b3f157e6d318401"
+      "sha256": "a0b2d0b3b9a1c9cd87bc5856506578fe7aba1224b1817eb6634a4f7517e3b3df"
+    },
+    "exposed_subsoil_47.tres": {
+      "sha256": "fe96c60504ef7be3f72043a578bdcf5a71847978e0a0a5739a9416ecab6749b8"
+    },
+    "exposed_subsoil_tiled.png": {
+      "pixel_size": [
+        768,
+        192
+      ],
+      "sha256": "24883acc6cd1f5d84a147ee272eb917d8cb3ca9587314bf2311045435f71af98"
+    },
+    "exposed_subsoil_source.png": {
+      "pixel_size": [
+        1056,
+        288
+      ],
+      "sha256": "e69c4cb04d2e6912a225d513075071f2645fb006ca48f0fe07f162725ebafa61"
+    },
+    "exposed_subsoil_47.png": {
+      "pixel_size": [
+        256,
+        192
+      ],
+      "sha256": "253877f08ea65e2d8f33ebdfc68d427376f651288ab7bb3606d8ea9f8bc9ebf1"
     }
   },
   "grass_generator": "bake_grass.py",
   "layout": "production/rooms/world/P04.json",
   "construction": {
-    "west_field_walk.png": "Oak posts, iron fittings and stone shoes from mill_timber_bent.png. Short timber knees come from orchard_frame_brace.png. A stone shoe meets the actual slope of east_bridge_bank; the other end of turnback_bent rests in the willow fork on a strapped timber saddle.",
+    "west_field_walk.png": "West relay at y394. One fitted oak post rests on the actual field road at y710 and a saddle wraps the inside willow fork.",
     "upper_road_posts.png": "The upper walk rests between one outside oak post and a short saddle attaching the opposite end to the willow. The lower stile shares that post. A split orchard fence peg marks the upper end. The playable surfaces are the authored room entities.",
     "road_willow.png": "Right-hand willow from the original windchime plains shelter_tree.png sheet. The mirrored crown and its two forks support the inner ends of the two high walks. Original generation and prompt are archived in assets/visual_development/p1_environment/shelter_tree.record.json and its sibling prompt.",
     "field_verge.png": "Native orchard_fence.png with the low foreground grass and stone from windchime_plains_near_v2.png. The fence and roots sit on the patrol road.",
-    "grass_bank.png": "Ten rooted portions of concealing_grass.png at the road hollow. G34 affects only foliage. The solid grass lip, earth and steps use the production windchime_plains TileSet.",
-    "buried_track.png": "Fixed clay and roots from earth_section_master.webp, lit at the real mouth and blended into native atlas mask 255 with a narrow band of fixed reflected light beside the two stair lips.",
-    "creek_span.png": "Small mill_timber_bent.png bridge trestle sits in the stream bed between the real banks.",
-    "root_chime.png": "Small bell tied to the hollow lip, cut from hanging_chime.png.",
-    "road_watermeadow.webp": "canal_lowlands.png in the shared outdoor sky. The backdrop itself is the existing P02 irrigation_panorama.webp."
-  }
+    "grass_bank.png": "The false crown stops where the eastern tread begins at (947,958). A narrow core band screens the buried banks’ exposed faces from far away. The real turf remains a single crown. G34 opens within 188 units of the player.",
+    "buried_track.png": "Recessed clay cut from the native plains P16 loam. Its upper boundary follows the entrance; the foreground traversable edges come from the local plains terrain atlas.",
+    "creek_span.png": "The bridge collision supplies its deck. Knees and two real posts start underneath. Shoes land on the west and east continuous soil banks at y1048 and y958.",
+    "root_chime.png": "A native bell hangs from the bridge at x1037, close to the route down.",
+    "road_watermeadow.webp": "canal_lowlands.png in the shared outdoor sky. The backdrop itself is the existing P02 irrigation_panorama.webp.",
+    "exposed_subsoil_47.png": "Native windchime plains 47-cell topology. Flipped gravel fragments from the regional bottom face (mask 199) replace grass on the upper tread; earth-toned minerals cover concave and convex sides. Painted across the entire excavated bank below y1000, including corners. A single terrain layer owns each pixel and every physical footfall."
+  },
+  "retired_sources": {
+    "earth_section_master.webp": {
+      "sha256": "e007213ba74c699a97b73b716a79205b01a11c5075a875ee72fbe49ad4e20535",
+      "note": "Archived former P04 rear-face master. The current culvert shares the native P16 loam asset."
+    }
+  },
+  "subsoil_generator": "bake_subsoil.py"
 }

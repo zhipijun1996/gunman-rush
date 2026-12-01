@@ -18,7 +18,9 @@ var _transitions: TerrainTransitions
 
 static func room_plan(room: FixedWorldRoom) -> Dictionary:
 	var primary := room.terrain_material
-	var solids: Array[Rect2] = WorldRoomSpace.exterior_fill(room.contract.world_geometry,room.doors)
+	var solids: Array[Rect2] = []
+	if not room.contract.world_geometry.get("illustrated_enclosure",false):
+		solids = WorldRoomSpace.exterior_fill(room.contract.world_geometry,room.doors)
 	for index: int in room.platforms.size():
 		if index not in room.one_way_indices and index not in room.illustrated_platform_indices: solids.append(room.platforms[index])
 	var partitions: Array[Dictionary] = [{"material_id":primary,"solids":solids,"polygons":room.terrain_polygons.duplicate(true),"bare":false}]
@@ -93,8 +95,9 @@ func replace_paint(paint: Dictionary) -> String:
 		if _signatures.get(key,"") == signature: continue
 		if _layers.has(key):
 			remove_child(_layers[key]);_layers[key].free();_layers.erase(key)
-		var native_atlas: bool = group.material_id == _region and TerrainMaterialRegistry.definition(_region).get("runtime_native_atlas",false)
-		var appearance := NativeTerrainAtlas.appearance(_region) if native_atlas else TerrainMaterialRegistry.appearance(str(group.material_id))
+		var atlas_region: String = TerrainMaterialRegistry.definition(group.material_id).get("native_atlas_from", group.material_id)
+		var native_atlas: bool = atlas_region == _region and TerrainMaterialRegistry.definition(_region).get("runtime_native_atlas",false)
+		var appearance := NativeTerrainAtlas.appearance(group.material_id) if native_atlas else TerrainMaterialRegistry.appearance(str(group.material_id))
 		if native_atlas: appearance["corners"] = geometry.corners
 		appearance["seed"] = seed
 		appearance["bare"] = bool(group.bare)

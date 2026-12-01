@@ -119,6 +119,22 @@
       "atlas": "res://assets/plains_v07/native/mill_masonry_atlas47.png",
       "surface_y": 0,
       "provenance": "res://assets/plains_v07/manifest.json"
+    },
+    "ravine_alluvium": {
+      "source": "res://assets/scenery/p03/alluvial_source.png",
+      "atlas": "res://assets/scenery/p03/alluvial_tiled.png",
+      "surface_y": 4,
+      "provenance": "art/rooms/P03/sources.json",
+      "authoring_tileset": "res://assets/scenery/p03/alluvial_47.tres",
+      "native_atlas_from": "windchime_plains"
+    },
+    "plains_exposed_subsoil": {
+      "source": "res://assets/scenery/p04/exposed_subsoil_source.png",
+      "atlas": "res://assets/scenery/p04/exposed_subsoil_tiled.png",
+      "surface_y": 4,
+      "provenance": "art/rooms/P04/sources.json",
+      "authoring_tileset": "res://assets/scenery/p04/exposed_subsoil_47.tres",
+      "native_atlas_from": "windchime_plains"
     }
   },
   "regions": {
@@ -141,7 +157,9 @@
         "shattered_isles",
         "starbridge_gate",
         "world_clockheart",
-        "mill_masonry"
+        "mill_masonry",
+        "ravine_alluvium",
+        "plains_exposed_subsoil"
       ],
       "surfaces": [
         "bare",

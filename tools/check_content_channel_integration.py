@@ -273,7 +273,17 @@ def main(argv=None):
         require(error["error"] == f"room_construction_bounds_mismatch:{receiver}"
                 and (staged / "current.lock.json").read_bytes() == staged_lock,
                 "an incompatible receiver displaced the playable release")
-        results.append("active_room_bindings_and_atomic_receiver_geometry_rejection")
+        for name, target, axis, value in (("changed-declared-scale", "construction_scale", "x", 300),
+                                          ("anisotropic-room", "construction", "y", 300)):
+            candidate = deepcopy(bundle)
+            authoring = by_id(candidate["data"]["rooms"])[receiver]["authoring"]
+            scale = authoring[target] if target == "construction_scale" else authoring[target]["scale"]
+            scale[axis] = value if value != scale[axis] else value + 1
+            error = run(repack(name, candidate), dest=staged, ok=False)
+            require(error["error"] == f"room_construction_scale_invalid:{receiver}"
+                    and (staged / "current.lock.json").read_bytes() == staged_lock,
+                    "contradictory room scale displaced the playable release")
+        results.append("active_room_bindings_and_atomic_receiver_geometry_and_scale_rejection")
 
         def rejected(name, mutate=None, *, raw_override=None, manifest_change=None):
             candidate = deepcopy(bundle)

@@ -6,6 +6,10 @@ const SAVE_REVISIONS := preload("res://game/platform/persistence/world_room_save
 @export_file("*.json") var document_path := ""
 @export var profile_slot := ""
 const WORLD_WEAPONS := {"gun":preload("res://resources/weapons/pulse_gun.tres"),"B":preload("res://resources/weapons/recoil_bomb.tres"),"weapon_shuriken":preload("res://resources/weapons/shadow_shuriken.tres")}
+const Buildings := preload("res://game/world/levels/world_building_rooms.gd")
+var interior_id := ""
+var local_door: Callable
+var active_document: Dictionary
 var content_sites: WorldContentSites
 var recoil_guard: WorldRecoilGuard
 var equipment := EquipmentRuntime.new()
@@ -83,8 +87,23 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		var after := catalog.bundle_sha256 if catalog != null else ""
 		if before != after: return "room_content_version_mismatch"
 	if not document.get("exits", {}) is Dictionary: return "room_exits_invalid"
+	var building_error := Buildings.validate(document)
+	if not building_error.is_empty(): return building_error
+	var canonical := document
+	var building_entries := Buildings.entries(canonical)
+	var arrival := entry_door_id
+	if not building_entries.is_empty():
+		if respawning and previous != null:
+			arrival = previous.state.value.rest.get("entry", "")
+		elif previous == null and arrival.is_empty() and storage != null:
+			arrival = str(storage.load_profile().get("payload", {}).get("entry", ""))
+		if arrival.begins_with("building/") and not building_entries.has(arrival): return "building_entry_unknown"
+		interior_id = Buildings.id_for(canonical, arrival)
+		document = Buildings.view(canonical, interior_id)
+	active_document = document
 	var exits: Dictionary = document.get("exits", {})
 	var entries: Dictionary = exits.duplicate()
+	entries.merge(building_entries)
 	if catalog != null:
 		for link: Dictionary in catalog.connections(str(document.room_id)).get("rows",[]):
 			if link.connection_type != "interior": continue
@@ -99,7 +118,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		return "room_entry_unknown"
 	var prepared := {}
 	if catalog != null:
-		prepared = WorldContentRoomBridge.prepare(document, catalog)
+		prepared = WorldContentRoomBridge.prepare(canonical, catalog)
 		if not prepared.get("ok", false): return str(prepared.error)
 	elif document.has("content_bindings"):
 		return "content_catalog_required"
@@ -131,6 +150,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		return "spawn_outside_room"
 	var room_camera := preload("res://game/world/levels/room_camera_contract.gd").resolve(document)
 	var row := {"doors":[],"camera":room_camera,"world_geometry":WorldRoomSpace.document_geometry(bounds_data,exits)}
+	if not interior_id.is_empty(): row.world_geometry["illustrated_enclosure"] = true
 	row["exits"] = entries
 	var sections: Array[Dictionary] = []
 	for zone: String in document.get("zone_areas",{}):
@@ -141,17 +161,21 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		weapon_growth=catalog.object("growth").value
 		state.maximum_attack_rank=weapon_growth.shared_attack.levels.size()-1
 	state.content = FixedWorldProvider.new()
-	var content_identity := WorldRoomDocument.save_identity(document,catalog.bundle_sha256 if catalog != null else "")
+	var content_identity := WorldRoomDocument.save_identity(canonical,catalog.bundle_sha256 if catalog != null else "")
 	state.content.data = {"rooms":{room.room_id:row},"actions":document.get("actions",[]),
 		"start_room":room.room_id,"start_point":[room.start_point.x,room.start_point.y],"content_version":content_identity}
+	var local_change := previous != null and previous.room != null and previous.room.room_id == room.room_id and building_entries.has(entry_door_id) and previous.interior_id != interior_id
 	if previous != null:
-		if not respawning and (previous.room == null or not previous.lifetime.active or previous.room.room_id == room.room_id or not previous.pending_defeats.is_empty() or previous.controller.has_pending_damage()):
+		if not respawning and (previous.room == null or not previous.lifetime.active or (previous.room.room_id == room.room_id and not local_change) or not previous.pending_defeats.is_empty() or previous.controller.has_pending_damage()):
 			room.free()
 			room = null
 			return "room_transition_unavailable"
 		if previous.state.storage is PlayableWorldSave:
 			var visit: Dictionary = previous.state.value.get("visited_states", {}).get(room.room_id, {})
-			if not SAVE_REVISIONS.accepts_visit(room.room_id, visit, content_identity):
+			# A first rest creates this marker before the first departure has a
+			# room snapshot. The current, authenticated room owns that marker.
+			var rest_marker: bool = local_change and visit == {"refresh_on_leave":true} and previous.state.value.content_version == content_identity
+			if not rest_marker and not SAVE_REVISIONS.accepts_visit(room.room_id, visit, content_identity):
 				room.free()
 				room = null
 				return "room_content_save_version_mismatch"
@@ -164,7 +188,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		var next := previous.state.candidate()
 		var rooms: Dictionary = next.get("visited_states",{})
 		var departing: Dictionary = rooms.get(previous.room.room_id,{})
-		var remaining := {} if departing.get("refresh_on_leave",false) else previous.room.snapshot()
+		var remaining: Dictionary = {} if departing.get("refresh_on_leave",false) else previous.enemy_snapshot()
 		rooms[previous.room.room_id] = {"enemies":remaining,"mechanisms":next.mechanisms,"content_version":previous.state.value.content_version}
 		if respawning:
 			# Advancing the cycle refreshes regular enemies in every visited room.
@@ -179,11 +203,11 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		next.enemies = destination.get("enemies",{}).duplicate(true)
 		next.mechanisms = destination.get("mechanisms",{}).duplicate(true)
 		next.room = room.room_id
-		next.entry = entry_door_id
+		next.entry = arrival if respawning and not interior_id.is_empty() else entry_door_id
 		if not entries.is_empty() and room.room_id not in next.explored:
 			next.explored.append(room.room_id)
 		next.content_version = state.content.data.content_version
-		EquipmentRuntime.clear_room_effects(next.services.effects)
+		if not local_change: EquipmentRuntime.clear_room_effects(next.services.effects)
 		if not state.commit(next,state.revision):
 			state.storage.payload_validator = previous.state.valid
 			state.storage.content_version = previous.state.content.data.content_version
@@ -198,7 +222,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	elif storage != null:
 		var saved := storage.load_profile()
 		if catalog != null and storage is PlayableWorldSave:
-			saved = SAVE_REVISIONS.restore(saved, document, content_identity, catalog)
+			saved = SAVE_REVISIONS.restore(saved, canonical, content_identity, catalog)
 		if catalog != null and saved.get("payload") is Dictionary and not saved.payload.is_empty():
 			var saved_version: String=str(saved.payload.get("content_version",""))
 			var current_version: String=state.content.data.content_version
@@ -333,6 +357,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			if node.action_owner_id.is_empty(): room.interaction_hosts.append(node)
 	if room.rest_point != Vector2.ZERO or room.get_meta("editor_element_rows",{}).values().any(func(element): return element.get("definition_id") == "recovery.station"):
 		room.station_animation = WorldChargingStation.new()
+		room.station_animation.illustrated = document.get("scenery", {}).get("illustrated_rest_station", false)
 		room.station_animation.position = room.rest_point
 		room.add_child(room.station_animation)
 	for zone: Dictionary in room.environment_zones:
@@ -355,8 +380,12 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	room.loot.controller = controller
 	room.loot.room_id = room.room_id
 	room.add_child(room.loot)
-	room.loot.sync()
-	room.loot.pickup_requested.connect(_collect)
+	if interior_id.is_empty():
+		room.loot.sync()
+		room.loot.pickup_requested.connect(_collect)
+	else:
+		# Preserve coins on their exterior surfaces while the player is indoors.
+		room.loot.set_physics_process(false)
 	for id: String in room.enemies:
 		var actor: EnemyActor = room.enemies[id]
 		actor.defeated.connect(_defeated.bind(id))
@@ -441,10 +470,13 @@ func capture_live(candidate: Dictionary) -> void:
 	candidate.hp = controller.actor_resources.health.current
 	if room.loot != null: room.loot.persist_into(candidate)
 
+func enemy_snapshot() -> Dictionary:
+	return room.snapshot() if interior_id.is_empty() else state.value.enemies.duplicate(true)
+
 func checkpoint(include_accepted_defeats := false) -> bool:
 	if controller == null or controller.actor_resources.health.terminal or controller.has_pending_damage(): return false
 	var next := state.candidate()
-	next.enemies = room.snapshot()
+	next.enemies = enemy_snapshot()
 	if not pending_defeats.is_empty():
 		return include_accepted_defeats and _commit_defeats(next)
 	return state.commit(next,state.revision)
@@ -474,8 +506,9 @@ func _stage_station_transaction(candidate: Dictionary, kind: String, id: String)
 		current["refresh_on_leave"] = true
 		visits[room.room_id] = current
 		candidate.visited_states = visits
-		candidate.rest = {"room":room.room_id,"entry":"","point":[room.rest_point.x,room.rest_point.y]}
-		candidate.entry = ""
+		var rest_entry := "" if interior_id.is_empty() else Buildings.entry(interior_id, "rest")
+		candidate.rest = {"room":room.room_id,"entry":rest_entry,"point":[room.rest_point.x,room.rest_point.y]}
+		candidate.entry = rest_entry
 
 func begin_station_rest(revision: int) -> bool:
 	if is_instance_valid(rest_sequence) and rest_sequence.active: return false
@@ -493,6 +526,7 @@ func equipment_transaction(kind: String,id: String,revision: int,npc := "") -> b
 	return true
 
 func _interact() -> void:
+	if local_door.is_valid() and local_door.call(): return
 	if opening!=null and opening.interact(): return
 	if room == null or controller.actor_resources.health.terminal: return
 	for encounter: WorldRoomEncounter in encounters:
@@ -564,7 +598,7 @@ func _activate(id: String) -> void:
 
 func _defeated(actor: EnemyActor, id: String) -> void:
 	if actor.definition.behavior_id == &"chime_target": return
-	var source := "enemy:"+str(room.room_id)+"/"+id+":cycle:"+str(state.value.cycle)
+	var source := "enemy:%s/%s:cycle:%d"%[room.room_id,id,int(state.value.cycle)]
 	equipment.scene.killed(actor.motor.global_position)
 	# Imported per-enemy base participates in the existing equipment bonus transaction.
 	var base_gold := int(content_enemy_gold[id]) if content_catalog != null else int(drop_rules.enemy_gold)
@@ -574,7 +608,10 @@ func _defeated(actor: EnemyActor, id: String) -> void:
 func _stage_defeats(candidate: Dictionary) -> Dictionary:
 	for id: String in pending_defeats:
 		var defeat: Dictionary = pending_defeats[id]
-		if not candidate.receipts.has("income:"+str(defeat.source)):
+		var key:="income:"+str(defeat.source)
+		# Earlier JSON-restored cycles used the decimal spelling. Its receipt and
+		# outstanding coin IDs remain valid until the original coins are collected.
+		if not candidate.receipts.has(key) and not candidate.receipts.has(key+".0"):
 			var total := float(defeat.base_gold) * (1.0 + float(defeat.bonus)) + float(candidate.services.effects.get("gold_fraction",equipment.fx.gold_fraction))
 			var units: Array[Dictionary] = []
 			if total >= 1: units = WorldCoinDrops.create_units(defeat.source,floori(total),defeat.position,player.position,room.room_id)

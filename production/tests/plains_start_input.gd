@@ -24,24 +24,30 @@ static func take_ground_gun(pilot: WorldGameHost) -> bool:
 			return room.controller.active and not room.get_tree().paused
 	return false
 
-## Downstream P02 rehearsals begin on the east bank after a grounded, ordinary
-## jump. They can then hold their own keys through the real d001 handoff.
-static func climb_east_bank(pilot: WorldGameHost) -> bool:
-	if not is_instance_valid(pilot.active) or pilot.active.room.room_id != "P01": return false
-	var room := pilot.active
-	var crown := FixedWorldProvider.rect(pilot.active_doc.entities.east_crest.properties.rect)
-	var launch_x := crown.position.x-70
-	var jumped := false
-	var landed := false
-	room.controller.router.set_move_axis(1)
-	for frame in 420:
-		await pilot.get_tree().physics_frame
-		if not jumped and room.player.position.x>=launch_x and room.player.is_on_floor():
+## Follow the ordinary ground route to the far crown, jumping when the real
+## contact motor reaches the riser. Room-dependent support is measured at rest.
+static func follow_steps(room: OrdinaryRoomSession, x: float, limit := 700) -> bool:
+	var axis:=signf(x-room.player.position.x)
+	room.controller.router.set_move_axis(axis)
+	for frame in limit:
+		await room.get_tree().physics_frame
+		if (x-room.player.position.x)*axis<=2:
+			room.controller.router.set_move_axis(0)
+			room.controller.router.request_action(&"jump_release")
+			return true
+		if room.player.is_on_floor() and room.player.is_on_wall():
+			room.controller.router.request_action(&"jump_release")
 			room.controller.router.request_action(&"jump")
-			jumped = true
-		elif jumped and room.player.position.x>crown.position.x+14 and room.player.is_on_floor():
-			landed = true
-			break
-	room.controller.router.request_action(&"jump_release")
 	room.controller.router.set_move_axis(0)
-	return landed
+	room.controller.router.request_action(&"jump_release")
+	return false
+
+static func climb_east_bank(pilot: WorldGameHost) -> bool:
+	if not is_instance_valid(pilot.active) or pilot.active.room.room_id!="P01": return false
+	var room:=pilot.active
+	var verge:=FixedWorldProvider.point(pilot.active_doc.sites.east_gate_approach.at)
+	if not await follow_steps(room,verge.x): return false
+	for frame in 100:
+		await room.get_tree().physics_frame
+		if room.player.is_on_floor(): return absf(room.player.position.y-verge.y)<2
+	return false

@@ -61,18 +61,25 @@ func use() -> void:
 	await tick(6)
 
 func return_to_shaft() -> bool:
-	if not await walk(963) or not await leap(816,298): return false
-	if not await walk(691) or not await stand(373): return false
-	if not await walk(665) or not await leap(615,257): return false
-	if not await walk(553) or not await leap(503,195): return false
-	if not await walk(464) or not await leap(402,128): return false
-	if not await walk(369) or not await leap(307,60): return false
+	if not await walk(1153) or not await leap(1006,298): return false
+	if not await walk(881) or not await stand(373): return false
+	if not await walk(855) or not await leap(805,257): return false
+	if not await walk(743) or not await leap(693,195): return false
+	if not await walk(654) or not await leap(592,128): return false
+	if not await walk(559) or not await leap(497,60): return false
 	host.active.controller.router.request_action(&"jump")
 	return await arrive("P04")
 
 func tour() -> void:
-	host.enter_room("P04","d010")
-	if not await stand(717) or not await walk(602) or not await arrive("P17"): return
+	host.enter_room("P04","d004")
+	if not await walk(480) or not await walk(1140) or not await stand(774): return
+	if not await walk(1070) or not await stand(858): return
+	if not await walk(990) or not await stand(940): return
+	if not await walk(907) or not await stand(1030): return
+	if not await walk(920) or not await walk(980) or not await stand(1124): return
+	if not await walk(898) or not await stand(1176) or not await walk(928) or not await stand(1247): return
+	if not check(host.active.state.has("discover_p04_old_road_niche"),"observe the grass bank on the way to the passage"): return
+	if not await stand(1247) or not await walk(1000) or not await arrive("P17"): return
 	var room := host.active
 	var gold: int = room.services.ledger().gold
 	var hp := room.controller.actor_resources.health.current
@@ -82,16 +89,16 @@ func tour() -> void:
 	if not check(mark.visible and not chest.opened() and room.room.enemies.is_empty() and not room.state.has("W") and not room.services.ledger().owned.has("G02"),"fresh quiet entrance cannot collect either object through the ground"): return
 	# Decline the shortcut over the old pier. Walk off the bank into the safe
 	# scour, as a missed transfer would, and inspect the separate scattered coins.
-	if not await walk(710) or not await stand(373): return
+	if not await walk(900) or not await stand(373): return
 	if not check(hp==room.controller.actor_resources.health.current and room.services.ledger().gold==gold,"the exposed silt catches a missed crossing without damage or an automatic coin pickup"): return
 	await use()
 	if not check(chest.opened() and not room.services.ledger().drops.is_empty(),"opening releases physical coins onto the silt"): return
 	await tick(60)
-	if not await walk(741) or not await walk(655) or not await walk(710): return
+	if not await walk(931) or not await walk(845) or not await walk(900): return
 	await use()
 	if not check(room.services.ledger().gold==gold+7 and chest.opened() and room.state.value.receipts.has("income:"+CASH) and mark.visible,"two presses claim the seven coins once and leave the traveller's equipment"): return
-	if not await walk(732) or not await stand(373) or not await leap(809,298): return
-	if not await leap(974,264) or not await walk(1010): return
+	if not await walk(922) or not await stand(373) or not await leap(999,298): return
+	if not await leap(1164,264) or not await walk(1200): return
 	if not check(mark.visible and not room.state.value.receipts.has(EQUIPMENT),"reaching the settled shelf does not grant its equipment"): return
 	await use()
 	if not check(not mark.visible and room.state.value.receipts.has(EQUIPMENT) and room.services.ledger().owned.get("G02",0)==1,"voluntary interaction grants one formal G02"): return
@@ -99,7 +106,7 @@ func tour() -> void:
 	await room.acquisition.finished
 	if not await return_to_shaft(): return
 	if not check(host.active.controller.actor_resources.health.current==hp and host.active.services.ledger().gold==gold+7 and host.active.services.ledger().owned.get("G02",0)==1,"carry both independent receipts to the P04 road with original health"): return
-	if not await walk(602) or not await arrive("P17"): return
+	if not await walk(1000) or not await arrive("P17"): return
 	check(host.active.room.physical_action(CASH).opened() and not host.active.content_sites.markers[EQUIPMENT].visible,"the same doorway restores both claimed sites on a return visit")
 
 func run() -> void:

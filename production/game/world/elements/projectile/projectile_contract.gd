@@ -25,6 +25,11 @@ static func validate_configuration(p: Dictionary,row: Dictionary,_doc: Dictionar
 				if not angles_valid(p.normal_angles_deg,p.initial_index): return "normal_angles_deg:distinct_angles_and_valid_index"
 				if FixedWorldProvider.point(p.control_offset).length()<=p.mirror_length/2+p.control_radius+ProjectileFlight.EPS: return "control_offset:overlaps_sweep"
 		"terrain.breakable":
+			var texture_path: String = p.get("intact_texture","")
+			if not texture_path.is_empty():
+				if p.break_mode != "whole": return "intact_texture:whole_only"
+				if not texture_path.begins_with("res://assets/") or texture_path.contains("..") or not ResourceLoader.exists(texture_path,"Texture2D"):
+					return "intact_texture:missing_texture"
 			if not ProjectileField.valid_list(p.accepted_attacks,["shot","charged_shot","explosion","bomb"]): return "accepted_attacks:invalid"
 			if p.break_mode=="local_cells":
 				if p.bounds[2]*p.bounds[3]/(p.cell_size*p.cell_size)>4096: return "bounds:cell_snapshot_too_large"

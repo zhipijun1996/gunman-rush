@@ -4,8 +4,8 @@
   "bounds": [
     0,
     0,
-    1140,
-    855
+    1900,
+    1425
   ],
   "root": {
     "definition_id": "room.standard",
@@ -14,51 +14,51 @@
       "region_id": "windchime_plains",
       "terrain_material": "windchime_plains",
       "start_point": [
-        1068,
-        420
+        1828,
+        700
       ]
     }
   },
   "exits": {
     "d004": {
       "point": [
-        1140,
-        420
+        1900,
+        700
       ],
       "direction": [
         1,
         0
       ],
       "span": [
-        300,
-        540
+        500,
+        900
       ],
       "spawn": [
-        1068,
-        420
+        1828,
+        700
       ]
     },
     "d222": {
       "point": [
         0,
-        626
+        1025
       ],
       "direction": [
         -1,
         0
       ],
       "span": [
-        540,
-        690
+        900,
+        1150
       ],
       "spawn": [
         72,
-        626
+        1025
       ]
     },
     "d005": {
       "point": [
-        540,
+        900,
         0
       ],
       "direction": [
@@ -66,159 +66,17 @@
         -1
       ],
       "span": [
-        420,
-        660
+        700,
+        1100
       ],
       "spawn": [
-        540,
+        900,
         106
       ]
     }
   },
   "sites": {},
   "entities": {
-    "west_headland": {
-      "id": "west_headland",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            233,
-            416
-          ],
-          [
-            302,
-            416
-          ],
-          [
-            314,
-            387
-          ],
-          [
-            331,
-            354
-          ],
-          [
-            338,
-            329
-          ],
-          [
-            386,
-            329
-          ],
-          [
-            390,
-            302
-          ],
-          [
-            405,
-            270
-          ],
-          [
-            400,
-            235
-          ],
-          [
-            437,
-            235
-          ],
-          [
-            440,
-            209
-          ],
-          [
-            434,
-            197
-          ],
-          [
-            442,
-            173
-          ],
-          [
-            449,
-            151
-          ],
-          [
-            454,
-            124
-          ],
-          [
-            523,
-            124
-          ],
-          [
-            523,
-            232
-          ],
-          [
-            610,
-            232
-          ],
-          [
-            610,
-            338
-          ],
-          [
-            677,
-            338
-          ],
-          [
-            677,
-            365
-          ],
-          [
-            663,
-            380
-          ],
-          [
-            642,
-            388
-          ],
-          [
-            630,
-            405
-          ],
-          [
-            609,
-            420
-          ],
-          [
-            590,
-            432
-          ],
-          [
-            539,
-            455
-          ],
-          [
-            470,
-            466
-          ],
-          [
-            405,
-            477
-          ],
-          [
-            337,
-            476
-          ],
-          [
-            280,
-            468
-          ],
-          [
-            249,
-            449
-          ],
-          [
-            233,
-            439
-          ]
-        ],
-        "material": "ground"
-      }
-    },
     "east_road": {
       "id": "east_road",
       "definition_id": "terrain.polygon",
@@ -226,52 +84,52 @@
       "properties": {
         "points": [
           [
-            715,
-            438
+            1215,
+            837
           ],
           [
-            1190,
-            438
+            1570,
+            837
           ],
           [
-            1190,
-            900
+            1570,
+            1490
           ],
           [
-            881,
-            900
+            1381,
+            1490
           ],
           [
-            881,
-            634
+            1381,
+            1033
           ],
           [
-            918,
-            634
+            1418,
+            1033
           ],
           [
-            918,
-            497
+            1418,
+            896
           ],
           [
-            863,
-            488
+            1363,
+            887
           ],
           [
-            802,
-            484
+            1302,
+            883
           ],
           [
-            753,
-            475
+            1253,
+            874
           ],
           [
-            728,
-            468
+            1228,
+            867
           ],
           [
-            715,
-            462
+            1215,
+            861
           ]
         ],
         "material": "ground"
@@ -285,75 +143,75 @@
         "points": [
           [
             -60,
-            644
+            1043
           ],
           [
-            558,
-            644
+            1058,
+            1043
           ],
           [
-            558,
-            612
+            1058,
+            1011
           ],
           [
-            614,
-            612
+            1114,
+            1011
           ],
           [
-            614,
-            534
+            1114,
+            933
           ],
           [
-            711,
-            534
+            1211,
+            933
           ],
           [
-            711,
-            627
+            1211,
+            1026
           ],
           [
-            756,
-            627
+            1256,
+            1026
           ],
           [
-            756,
-            687
+            1256,
+            1086
           ],
           [
-            853,
-            687
+            1353,
+            1086
           ],
           [
-            853,
-            576
+            1353,
+            975
           ],
           [
-            819,
-            576
+            1319,
+            975
           ],
           [
-            819,
-            552
+            1319,
+            951
           ],
           [
-            916,
-            552
+            1416,
+            951
           ],
           [
-            916,
-            489
+            1416,
+            888
           ],
           [
-            982,
-            489
+            1482,
+            888
           ],
           [
-            982,
-            902
+            1482,
+            1490
           ],
           [
             -60,
-            902
+            1490
           ]
         ],
         "material": "ground"
@@ -366,8 +224,8 @@
       "properties": {
         "cache_id": "scatter22_P05",
         "position": [
-          874,
-          534
+          1374,
+          933
         ],
         "amount": 0
       }
@@ -378,7 +236,7 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          503,
+          863,
           124,
           80,
           12
@@ -391,8 +249,8 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          789,
-          663,
+          1289,
+          1062,
           25,
           24
         ],
@@ -406,8 +264,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          373,
-          628
+          1355,
+          821
         ]
       }
     },
@@ -417,126 +275,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          761,
-          639,
+          1261,
+          1038,
           91,
           48
         ],
         "point": [
-          772,
-          669
-        ]
-      }
-    },
-    "forest_bluff": {
-      "id": "forest_bluff",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            -60,
-            -64
-          ],
-          [
-            47,
-            -64
-          ],
-          [
-            59,
-            47
-          ],
-          [
-            68,
-            91
-          ],
-          [
-            65,
-            144
-          ],
-          [
-            75,
-            197
-          ],
-          [
-            72,
-            250
-          ],
-          [
-            81,
-            318
-          ],
-          [
-            85,
-            371
-          ],
-          [
-            92,
-            416
-          ],
-          [
-            97,
-            475
-          ],
-          [
-            108,
-            530
-          ],
-          [
-            242,
-            530
-          ],
-          [
-            242,
-            548
-          ],
-          [
-            213,
-            557
-          ],
-          [
-            171,
-            563
-          ],
-          [
-            134,
-            558
-          ],
-          [
-            108,
-            550
-          ],
-          [
-            79,
-            550
-          ],
-          [
-            48,
-            545
-          ],
-          [
-            -60,
-            540
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "return_beam": {
-      "id": "return_beam",
-      "definition_id": "platform.rotating_beam",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          225,
-          432
-        ],
-        "beam_length": 55,
-        "beam_thickness": 12,
-        "pivot_fraction": 0,
-        "angles_deg": [
-          90,
-          180
+          1272,
+          1068
         ]
       }
     },
@@ -547,63 +293,63 @@
       "properties": {
         "points": [
           [
-            223,
+            583,
             -87
           ],
           [
-            296,
+            656,
             -87
           ],
           [
-            296,
+            656,
             -73
           ],
           [
-            352,
+            712,
             -73
           ],
           [
-            352,
+            712,
             -44
           ],
           [
-            408,
+            768,
             -44
           ],
           [
-            408,
+            768,
             -27
           ],
           [
-            400,
+            760,
             -11
           ],
           [
-            389,
+            749,
             17
           ],
           [
-            358,
+            718,
             11
           ],
           [
-            322,
+            682,
             7
           ],
           [
-            293,
+            653,
             1
           ],
           [
-            268,
+            628,
             -5
           ],
           [
-            243,
+            603,
             -17
           ],
           [
-            223,
+            583,
             -30
           ]
         ],
@@ -617,55 +363,55 @@
       "properties": {
         "points": [
           [
-            672,
+            1032,
             -44
           ],
           [
-            927,
+            1287,
             -44
           ],
           [
-            927,
+            1287,
             -138
           ],
           [
-            971,
+            1331,
             -138
           ],
           [
-            971,
+            1331,
             -16
           ],
           [
-            929,
+            1289,
             -5
           ],
           [
-            882,
+            1242,
             7
           ],
           [
-            830,
+            1190,
             10
           ],
           [
-            785,
+            1145,
             7
           ],
           [
-            737,
+            1097,
             12
           ],
           [
-            694,
+            1054,
             19
           ],
           [
-            683,
+            1043,
             0
           ],
           [
-            672,
+            1032,
             -29
           ]
         ],
@@ -678,12 +424,645 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          558,
+          918,
           -32,
           126,
           39
         ],
         "illustrated": false
+      }
+    },
+    "post_road": {
+      "id": "post_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1540,
+            837
+          ],
+          [
+            1570,
+            837
+          ],
+          [
+            1600,
+            805
+          ],
+          [
+            1640,
+            805
+          ],
+          [
+            1674,
+            766
+          ],
+          [
+            1750,
+            766
+          ],
+          [
+            1788,
+            718
+          ],
+          [
+            1960,
+            718
+          ],
+          [
+            1960,
+            1490
+          ],
+          [
+            1540,
+            1490
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "orchard_kicker": {
+      "id": "orchard_kicker",
+      "definition_id": "traversal.launcher",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1214,
+          465
+        ],
+        "launch_direction": [
+          -0.16,
+          -1
+        ],
+        "launch_speed": 1470,
+        "face_size": [
+          42,
+          12
+        ]
+      }
+    },
+    "western_scarp": {
+      "id": "western_scarp",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -72,
+            -85
+          ],
+          [
+            677,
+            -85
+          ],
+          [
+            687,
+            -42
+          ],
+          [
+            700,
+            -11
+          ],
+          [
+            712,
+            28
+          ],
+          [
+            730,
+            68
+          ],
+          [
+            754,
+            124
+          ],
+          [
+            883,
+            124
+          ],
+          [
+            883,
+            216
+          ],
+          [
+            901,
+            216
+          ],
+          [
+            901,
+            227
+          ],
+          [
+            925,
+            227
+          ],
+          [
+            926,
+            238
+          ],
+          [
+            914,
+            238
+          ],
+          [
+            900,
+            241
+          ],
+          [
+            892,
+            250
+          ],
+          [
+            882,
+            254
+          ],
+          [
+            866,
+            279
+          ],
+          [
+            858,
+            305
+          ],
+          [
+            756,
+            308
+          ],
+          [
+            704,
+            327
+          ],
+          [
+            622,
+            343
+          ],
+          [
+            560,
+            385
+          ],
+          [
+            477,
+            416
+          ],
+          [
+            428,
+            447
+          ],
+          [
+            363,
+            466
+          ],
+          [
+            306,
+            485
+          ],
+          [
+            280,
+            525
+          ],
+          [
+            258,
+            541
+          ],
+          [
+            231,
+            590
+          ],
+          [
+            195,
+            605
+          ],
+          [
+            176,
+            641
+          ],
+          [
+            181,
+            683
+          ],
+          [
+            204,
+            683
+          ],
+          [
+            225,
+            716
+          ],
+          [
+            277,
+            716
+          ],
+          [
+            298,
+            751
+          ],
+          [
+            355,
+            751
+          ],
+          [
+            394,
+            795
+          ],
+          [
+            451,
+            795
+          ],
+          [
+            480,
+            838
+          ],
+          [
+            539,
+            838
+          ],
+          [
+            563,
+            882
+          ],
+          [
+            606,
+            882
+          ],
+          [
+            625,
+            914
+          ],
+          [
+            605,
+            925
+          ],
+          [
+            493,
+            938
+          ],
+          [
+            403,
+            942
+          ],
+          [
+            309,
+            938
+          ],
+          [
+            225,
+            949
+          ],
+          [
+            129,
+            941
+          ],
+          [
+            69,
+            947
+          ],
+          [
+            -72,
+            945
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "orchard_bench": {
+      "id": "orchard_bench",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            351,
+            762
+          ],
+          [
+            432,
+            762
+          ],
+          [
+            453,
+            718
+          ],
+          [
+            514,
+            718
+          ],
+          [
+            530,
+            665
+          ],
+          [
+            651,
+            665
+          ],
+          [
+            673,
+            620
+          ],
+          [
+            1001,
+            620
+          ],
+          [
+            1002,
+            650
+          ],
+          [
+            982,
+            669
+          ],
+          [
+            950,
+            683
+          ],
+          [
+            892,
+            694
+          ],
+          [
+            859,
+            719
+          ],
+          [
+            813,
+            730
+          ],
+          [
+            778,
+            762
+          ],
+          [
+            735,
+            777
+          ],
+          [
+            681,
+            811
+          ],
+          [
+            651,
+            850
+          ],
+          [
+            626,
+            867
+          ],
+          [
+            611,
+            908
+          ],
+          [
+            514,
+            924
+          ],
+          [
+            421,
+            923
+          ],
+          [
+            364,
+            909
+          ],
+          [
+            329,
+            855
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "east_farm_cut": {
+      "id": "east_farm_cut",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1039,
+            514
+          ],
+          [
+            1175,
+            514
+          ],
+          [
+            1175,
+            459
+          ],
+          [
+            1193,
+            459
+          ],
+          [
+            1193,
+            471
+          ],
+          [
+            1235,
+            471
+          ],
+          [
+            1235,
+            459
+          ],
+          [
+            1404,
+            459
+          ],
+          [
+            1418,
+            422
+          ],
+          [
+            1433,
+            388
+          ],
+          [
+            1452,
+            333
+          ],
+          [
+            1483,
+            260
+          ],
+          [
+            1503,
+            205
+          ],
+          [
+            1530,
+            138
+          ],
+          [
+            1548,
+            95
+          ],
+          [
+            1562,
+            51
+          ],
+          [
+            1587,
+            -19
+          ],
+          [
+            1600,
+            -56
+          ],
+          [
+            1960,
+            -56
+          ],
+          [
+            1960,
+            581
+          ],
+          [
+            1854,
+            572
+          ],
+          [
+            1778,
+            546
+          ],
+          [
+            1689,
+            533
+          ],
+          [
+            1598,
+            528
+          ],
+          [
+            1510,
+            519
+          ],
+          [
+            1453,
+            523
+          ],
+          [
+            1351,
+            519
+          ],
+          [
+            1294,
+            537
+          ],
+          [
+            1225,
+            544
+          ],
+          [
+            1139,
+            567
+          ],
+          [
+            1063,
+            565
+          ],
+          [
+            1039,
+            551
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "fork_board": {
+      "id": "fork_board",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1050,
+          720,
+          158,
+          12
+        ]
+      }
+    },
+    "orchard_root": {
+      "id": "orchard_root",
+      "definition_id": "terrain.extending",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          916,
+          248
+        ],
+        "growth_mode": "rooted",
+        "growth_axis": [
+          1,
+          0
+        ],
+        "thickness": 20,
+        "initial_length": 22,
+        "max_length": 153,
+        "growth_per_hit": 138,
+        "growth_speed": 235,
+        "retract_delay_s": 3.2,
+        "retract_speed": 146
+      }
+    },
+    "orchard_notice": {
+      "id": "orchard_notice",
+      "definition_id": "interaction.sign",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          947,
+          620
+        ],
+        "text": "修枝棚 · 金芽受惊就展枝，风停时又垂回岩下。"
+      }
+    },
+    "forest_forager": {
+      "id": "forest_forager",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          738,
+          1027
+        ]
+      }
+    },
+    "forest_charm": {
+      "id": "forest_charm",
+      "definition_id": "interaction.sound_lure",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          954,
+          1023
+        ],
+        "trigger_mode": "shot",
+        "audible_radius": 326,
+        "stand_search_radius": 110,
+        "investigation_s": 3.6
+      }
+    },
+    "orchard_pocket_chest": {
+      "id": "orchard_pocket_chest",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          391,
+          744
+        ],
+        "amount": 4
+      }
+    },
+    "orchard_watchman": {
+      "id": "orchard_watchman",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          591,
+          649
+        ]
       }
     }
   },
@@ -694,26 +1073,17 @@
     "midground": {
       "texture": "res://assets/scenery/p05/wood_edge.webp",
       "at": [
-        570,
-        924
+        700,
+        1290
       ]
     },
     "pieces": [
-      {
-        "name": "RecessedBank",
-        "texture": "res://assets/scenery/p05/recessed_bank.webp",
-        "at": [
-          350,
-          650
-        ],
-        "z_index": -23
-      },
       {
         "name": "WesternUnderwood",
         "texture": "res://assets/scenery/p05/western_underwood.webp",
         "at": [
           175,
-          646
+          1045
         ],
         "z_index": -22
       },
@@ -722,7 +1092,7 @@
         "texture": "res://assets/scenery/forest/leaning_root.png",
         "at": [
           7,
-          645
+          1044
         ],
         "z_index": -11,
         "flip": true
@@ -732,7 +1102,7 @@
         "texture": "res://assets/scenery/p05/seed_light.png",
         "at": [
           81,
-          645
+          1044
         ],
         "z_index": -5
       },
@@ -740,8 +1110,8 @@
         "name": "RidgeChime",
         "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
         "at": [
-          568,
-          233
+          1271,
+          460
         ],
         "z_index": -6
       },
@@ -749,8 +1119,8 @@
         "name": "RoadStake",
         "texture": "res://assets/scenery/p05/road_stake.png",
         "at": [
-          868,
-          438
+          1368,
+          837
         ],
         "z_index": -2
       },
@@ -758,7 +1128,7 @@
         "name": "SummitTread",
         "texture": "res://assets/scenery/p05/summit_tread.png",
         "at": [
-          543,
+          903,
           136
         ],
         "z_index": 1,
@@ -773,10 +1143,49 @@
         "name": "LandingBearer",
         "texture": "res://assets/scenery/p05/landing_bearer.png",
         "at": [
-          621,
+          981,
           7
         ],
         "z_index": 1
+      },
+      {
+        "name": "ForkTimberBent",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          0,
+          3,
+          95,
+          214
+        ],
+        "at": [
+          1161,
+          934
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "OrchardShelter",
+        "texture": "res://assets/scenery/plains_trail/waiting_shelter.png",
+        "at": [
+          795,
+          621
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "ForkTimberEast",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          101,
+          3,
+          95,
+          214
+        ],
+        "at": [
+          1160,
+          934
+        ],
+        "z_index": -5
       }
     ]
   },
@@ -784,19 +1193,99 @@
     "zoom": 1.6,
     "zones": [
       {
-        "id": "trail_fork",
+        "id": "main",
         "trigger": [
           0,
           0,
-          1140,
-          855
+          1900,
+          1425
         ],
         "display": [
           0,
           0,
-          1140,
-          855
+          1900,
+          1425
         ]
+      },
+      {
+        "id": "forest_lane",
+        "trigger": [
+          0,
+          936,
+          1050,
+          218
+        ],
+        "display": [
+          0,
+          660,
+          1450,
+          610
+        ],
+        "priority": 1
+      },
+      {
+        "id": "fork",
+        "trigger": [
+          1050,
+          602,
+          650,
+          335
+        ],
+        "display": [
+          730,
+          435,
+          1170,
+          770
+        ],
+        "priority": 2
+      },
+      {
+        "id": "switchback",
+        "trigger": [
+          690,
+          300,
+          725,
+          333
+        ],
+        "display": [
+          727,
+          150,
+          878,
+          517
+        ],
+        "priority": 3
+      },
+      {
+        "id": "pass",
+        "trigger": [
+          650,
+          0,
+          515,
+          299
+        ],
+        "display": [
+          450,
+          0,
+          920,
+          610
+        ],
+        "priority": 4
+      },
+      {
+        "id": "orchard_pocket",
+        "trigger": [
+          176,
+          567,
+          601,
+          256
+        ],
+        "display": [
+          90,
+          432,
+          1032,
+          485
+        ],
+        "priority": 4
       }
     ]
   },
@@ -805,6 +1294,14 @@
       "ditch_patrol": {
         "species_id": "species.2411e8295a35",
         "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "forest_forager": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "orchard_watchman": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
       }
     }
   }

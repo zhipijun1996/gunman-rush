@@ -66,9 +66,9 @@ func leave_bank() -> bool:
 
 func investigate() -> void:
 	if not check(not host.active.state.has("gun") and not host.active.state.has("discover_p02_low_slope"),"fresh character enters from the undiscovered main road"): return
-	if not await move_to(388) or not await stand(576) or not await move_to(304): return
+	if not await move_to(677) or not await stand(871) or not await move_to(477): return
 	if not check(host.active.state.has("discover_p02_low_slope"),"reaching the grassy P02 lip discovers the way"): return
-	if not await move_to(240) or not await arrive("P16"): return
+	if not await move_to(400) or not await arrive("P16"): return
 	var room:=host.active
 	var chest:=room.room.physical_action(MONEY)
 	var box_position:=chest.position
@@ -90,7 +90,7 @@ func investigate() -> void:
 	if not check(int(room.state.value.inventory.health_shard)==pieces+1 and not dressing.objects[SHARD].visible and not chest.opened(),"two taps claim the life fragment once and leave the chest"): return
 	if not await leave_bank(): return
 	if not check(host.active.state.has("discover_p02_low_slope") and host.active.services.ledger().gold==ledger_gold,"the fragment and exploration can be carried back without the chest"): return
-	if not await move_to(240) or not await arrive("P16"): return
+	if not await move_to(400) or not await arrive("P16"): return
 	room=host.active
 	dressing=room.room_dressing
 	chest=room.room.physical_action(MONEY)

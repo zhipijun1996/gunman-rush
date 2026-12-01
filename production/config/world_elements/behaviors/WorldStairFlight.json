@@ -1,0 +1,27 @@
+{
+  "id": "WorldStairFlight",
+  "script": "res://game/world/elements/world_stair_flight.gd",
+  "fields": {
+    "walk_under": {
+      "type": "bool",
+      "label": "梯脚有平行通道"
+    },
+    "position": {
+      "type": "point",
+      "label": "下层踏口"
+    },
+    "rise_to": {
+      "type": "point",
+      "label": "至上层踏口的偏移",
+      "unit": "px"
+    }
+  },
+  "inputs": {},
+  "outputs": {},
+  "state": {},
+  "state_version": 1,
+  "category": "platforms",
+  "root": false,
+  "default_definition": "platform.stairs",
+  "validator_script": "res://game/world/elements/world_stair_flight.gd"
+}

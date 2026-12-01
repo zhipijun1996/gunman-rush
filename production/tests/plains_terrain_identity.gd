@@ -61,6 +61,14 @@ func inspect(id: String, edge: String) -> void:
 		await physics_frame
 		await physics_frame
 		var composer: TerrainComposer = session.room.get_node("TerrainComposer")
+		var paint_present := false
+		for group: Dictionary in composer.groups:
+			if group.material_id == "ravine_alluvium": paint_present = true
+		check(paint_present == (id == "P03"),id+" only the authored ravine receives the alluvial material")
+		if id == "P03":
+			check(composer.material_at(Vector2(160,2500),MATERIAL) == "ravine_alluvium"
+				and composer.material_at(Vector2(80,400),MATERIAL) == MATERIAL,
+				"the valley bed exposes alluvium while the upper road keeps its original turf")
 		var registered := load(str(TerrainMaterialRegistry.definition(MATERIAL).authoring_tileset)) as TileSet
 		var texture := (registered.get_source(0) as TileSetAtlasSource).texture
 		var found_edges := false
@@ -90,9 +98,31 @@ func inspect(id: String, edge: String) -> void:
 	if session.audio_service != null: await session.audio_service.shutdown()
 	session.free()
 
+func check_sediment_variant() -> void:
+	var original := NativeTerrainAtlas.appearance(MATERIAL)
+	var variant := NativeTerrainAtlas.appearance("ravine_alluvium")
+	var original_source := (original.tileset as TileSet).get_source(0) as TileSetAtlasSource
+	var variant_source := (variant.tileset as TileSet).get_source(0) as TileSetAtlasSource
+	var normal_texture := load("res://terrain47/textures/windchime_plains.png") as Texture2D
+	check(original_source.texture == normal_texture and original_source.texture != variant_source.texture,
+		"choosing the alluvial material leaves the other plains rooms' atlas untouched")
+	check(original.atlas_cells == variant.atlas_cells and original.surface_y == variant.surface_y,
+		"alluvial faces and corners retain the regional mask positions and grass height")
+	var normal := normal_texture.get_image()
+	var sediment := variant_source.texture.get_image()
+	var crown_matches := true
+	for mask: int in original.atlas_cells:
+		if mask & 1: continue
+		var crown := Rect2i(Vector2i(original.atlas_cells[mask])*32,Vector2i(32,int(original.surface_y)))
+		if normal.get_region(crown).get_data() != sediment.get_region(crown).get_data(): crown_matches = false
+	var core := Rect2i(Vector2i(original.atlas_cells[255])*32,Vector2i(32,32))
+	check(crown_matches and normal.get_region(core).get_data() != sediment.get_region(core).get_data(),
+		"the exposed face changes the solid grain and retains every native grass crown's pixels")
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load shipping catalog")
 	if not failures:
+		check_sediment_variant()
 		await inspect("P02","d002")
 		await inspect("P03","d017")
 	print("PLAINS TERRAIN IDENTITY failures=",failures)

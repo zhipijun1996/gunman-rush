@@ -32,7 +32,7 @@ def write_earth():
     lit = lit*(1-air) + field*(.82*air)
     Image.fromarray(np.clip(lit, 0, 255).astype("uint8")).save(OUT/"cellar_face.png", optimize=True)
 
-    # Margin outside the world camera's 750-wide room, in the same soil.
+    # Beyond the native-width near wall, the backdrop continues in the same soil.
     margin = earth.crop((295, 295, 895, 595)).resize((432, 216), Image.Resampling.LANCZOS)
     margin = ImageEnhance.Color(margin).enhance(.65)
     ImageEnhance.Brightness(margin).enhance(.50).save(OUT/"loam.webp", quality=89)
@@ -50,12 +50,12 @@ def write_roots():
     # The top of each donor root stays a few pixels inside a solid roof. Only
     # its hanging strands project into the room; the topsoil crop is excluded.
     cuts = [
-        ((374, 287, 578, 396), (61, 37), 61, 8),
-        ((112, 491, 472, 596), (97, 32), 107, 8),
-        ((612, 278, 922, 400), (79, 36), 157, 7),
-        ((1155, 280, 1325, 395), (50, 32), 267, 10),
-        ((1395, 276, 1595, 405), (46, 35), 326, 10),
-        ((1758, 275, 1928, 402), (44, 32), 389, 10),
+        ((374, 287, 578, 396), (61, 37), 33, 8),
+        ((112, 491, 472, 596), (97, 32), 79, 8),
+        ((612, 278, 922, 400), (79, 36), 129, 7),
+        ((1155, 280, 1325, 395), (50, 32), 239, 10),
+        ((1395, 276, 1595, 405), (46, 35), 298, 10),
+        ((1758, 275, 1928, 402), (44, 32), 361, 10),
     ]
     for box, size, start_x, embed in cuts:
         part = sheet.crop(box).resize(size, Image.Resampling.LANCZOS)
@@ -64,7 +64,7 @@ def write_roots():
         # Bend each piece along the bank: even at the curve into the entry
         # shaft, its existing cut edge stays buried under collidable soil.
         for u in range(part.width):
-            x = start_x+u
+            x = left+start_x+u
             y = round(np.interp(x, roof_x, roof_y))-embed
             strip = part.crop((u, 0, u+1, part.height))
             roots.alpha_composite(strip, (x-left, y-top))
