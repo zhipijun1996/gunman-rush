@@ -3,6 +3,9 @@ extends Node2D
 ## The authored formation supplies combatants and the victory site. The locked
 ## encounter supplies the eligibility, permanent flag and one-time purse.
 
+const Arena = preload("res://game/content/world_encounter_arena.gd")
+
+var arena: Arena
 var session: OrdinaryRoomSession
 var encounter: Dictionary
 var waves: Array
@@ -17,6 +20,7 @@ var hint := Label.new()
 static func check_sites(document: Dictionary, catalog: WorldContentCatalog) -> String:
 	var sites: Dictionary = document.get("sites", {})
 	var assigned := {}
+	var gates := {}
 	for key: String in sites:
 		var found := catalog.lookup("encounters",key)
 		if not found.ok and not key.begins_with("enc_") and not (sites[key] is Dictionary and sites[key].has("waves")): continue
@@ -25,6 +29,9 @@ static func check_sites(document: Dictionary, catalog: WorldContentCatalog) -> S
 		if not site is Dictionary or not WorldRoomValidation.vector(site.get("at")):
 			return "invalid_encounter_site:" + key
 		if site.has("start_at") and not WorldRoomValidation.vector(site.start_at): return "invalid_encounter_start:" + key
+		if site.has("arena"):
+			var error := Arena.check(site,document.entities,gates)
+			if not error.is_empty(): return error
 		var groups: Variant = site.get("waves")
 		if not groups is Array or groups.is_empty(): return "encounter_waves_required:" + key
 		for group: Variant in groups:
@@ -69,11 +76,18 @@ func configure(owner_session: OrdinaryRoomSession, row: Dictionary, site: Dictio
 	add_child(hint)
 	hint.hide()
 
-func _physics_process(_delta: float) -> void:
+func bind_arena(site: Dictionary) -> void:
+	if not site.has("arena"): return
+	arena = Arena.new()
+	session.room.add_child(arena)
+	arena.bind(site.arena,session.room.element_runtime,session.state.has(encounter.completion_flag))
+
+func _physics_process(delta: float) -> void:
 	if not session.lifetime.active or not session.controller.active:
 		hint.hide()
 		return
 	if session.state.has(encounter.completion_flag):
+		if arena != null: arena.release()
 		hint.hide()
 		set_physics_process(false)
 		return
@@ -84,23 +98,29 @@ func _physics_process(_delta: float) -> void:
 		hint.visible = session.player.position.distance_to(position + start_offset) <= 60.0
 		return
 	hint.hide()
+	if arena != null and not arena.entered(session): return
 	for id: String in active_wave:
 		if not session.room.enemies[id].health.terminal: return
 	if not session.pending_defeats.is_empty(): return
 	if next_wave < waves.size():
+		if arena != null and not arena.wave_ready(delta,waves[next_wave],placements): return
 		active_wave = waves[next_wave]
 		next_wave += 1
 		for id: String in active_wave:
-			var actor := session.room.spawn_enemy(placements[id],session.controller,session.policy,session.lifetime,session.state.value.enemies.get(id,{}),session.player.position)
+			var saved: Dictionary = session.state.value.enemies.get(id,{}) if arena == null else {}
+			var safe_entry := session.player.position if arena == null else session.recovery.entry_point
+			var actor := session.room.spawn_enemy(placements[id],session.controller,session.policy,session.lifetime,saved,safe_entry)
 			actor.defeated.connect(session._defeated.bind(id))
 		return
+	if arena != null: arena.release()
 	hint.position = Vector2(-125,-68)
 	hint.text = session.controller.router.interact_prompt("确认胜利")
 	hint.visible = session.player.position.distance_to(position) <= 60.0
 
-## The first wave has entered the room; the world ledger owns victory.
+## Sealed arenas enter combat at the first warning and leave it on physical release.
 func battle_active() -> bool:
-	return next_wave > 0 and session.lifetime.active and not session.state.has(encounter.completion_flag)
+	var fighting := next_wave > 0 if arena == null else arena.started and not arena.cleared
+	return fighting and session.lifetime.active and not session.controller.actor_resources.health.terminal and not session.state.has(encounter.completion_flag)
 
 func confirm() -> bool:
 	if session.state.has(encounter.completion_flag): return false
@@ -111,6 +131,7 @@ func confirm() -> bool:
 		awaiting_challenge = false
 		hint.hide()
 		return true
+	if arena != null and not arena.cleared: return false
 	if session.player.position.distance_to(position) > 60.0: return false
 	if next_wave != waves.size() or not session.pending_defeats.is_empty() or session.controller.has_pending_damage(): return false
 	if not session.lifetime.active or not session.controller.active or not session.player.is_on_floor(): return false

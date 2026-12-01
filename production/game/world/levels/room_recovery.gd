@@ -82,7 +82,14 @@ func relocate(session: OrdinaryRoomSession) -> bool:
 	if session.controller.actor_resources.health.terminal: return false
 	var point := entry_point
 	var reset_section := session.room.section_at(session.player.position)
-	if not selected.is_empty():
+	var arena_landing := Vector2.INF
+	for encounter: WorldRoomEncounter in session.encounters:
+		if encounter.arena != null and encounter.battle_active():
+			arena_landing = encounter.arena.landing
+			break
+	if arena_landing.is_finite():
+		point = arena_landing
+	elif not selected.is_empty():
 		point = FixedWorldProvider.point(selected.point)
 		if reset_section != section or session.room.section_at(point) != section: return false
 	elif not session.room.retry_anchors.is_empty():

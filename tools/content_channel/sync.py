@@ -300,6 +300,7 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
     encounters = {row["id"]: row for row in bundle["data"]["encounters"]}
     assigned = set()
     exclusive = set()
+    gates = set()
     sites = document.get("sites", {})
     require(isinstance(sites, dict), "room_sites_invalid")
     for key, site in sites.items():
@@ -308,6 +309,27 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
         encounter = encounters.get(key, {})
         require(encounter.get("room") == document["room_id"] and isinstance(site, dict),
                 f"encounter_room_mismatch:{key}")
+        if "arena" in site:
+            arena = site["arena"]
+            trigger = arena.get("trigger") if isinstance(arena, dict) else None
+            require(isinstance(trigger, list) and len(trigger) == 4
+                    and all(type(n) in (float, int) and abs(n) <= 1_000_000 for n in trigger)
+                    and trigger[2] > 0 and trigger[3] > 0, "encounter_arena_trigger_required")
+            warning = arena.get("warning_seconds", 1.0)
+            require(type(warning) in (float, int) and 0 < warning <= 1_000_000, "encounter_arena_warning_invalid")
+            for field in ("entry_gate", "exit_gate"):
+                gate = arena.get(field)
+                entity = entities.get(gate, {}) if isinstance(gate, str) else {}
+                properties = entity.get("properties", {})
+                require(entity.get("definition_id") == "gate.masonry" and gate not in gates
+                        and properties.get("state_scope") == "attempt" and properties.get("gate_mode", "signal") == "signal",
+                        f"encounter_arena_gate_invalid:{gate}")
+                for other in entities.values():
+                    props = other.get("properties", {})
+                    require(props.get("result_target_id") != gate and not any(
+                        isinstance(link, dict) and link.get("target") == gate for link in props.get("links", [])
+                    ), f"encounter_arena_gate_has_driver:{gate}")
+                gates.add(gate)
         waves = site.get("waves")
         require(isinstance(waves, list) and waves, f"encounter_waves_required:{key}")
         members = set()

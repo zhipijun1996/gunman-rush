@@ -283,6 +283,8 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	room.install(controller, policy, lifetime, state.value.enemies, at)
 	room.services = services
 	room.install_mechanisms(controller, lifetime, state.value.mechanisms, _activate)
+	for encounter: WorldRoomEncounter in encounters:
+		encounter.bind_arena(document.sites[encounter.encounter.id])
 	for site: Node in room.find_children("*","",true,false):
 		if site is EquipmentSite:
 			site.services = services

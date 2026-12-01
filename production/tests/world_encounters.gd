@@ -85,6 +85,111 @@ func check_boss_purse(room_id: String, expected: int) -> void:
 	room.free()
 	await frames(3)
 
+## Sealed waves use a private chamber attached to P07's actual catalog record.
+func check_sealed_waves() -> void:
+	var source := preload("service_chamber.gd")
+	var doc := WorldRoomDocument.read(catalog.room_document("P07").path)
+	doc.entities = {
+		"floor":source.entity("floor","platform.solid",{"rect":[0,305,1380,310]}),
+		"west":source.entity("west","gate.masonry",{"bounds":[160,100,32,205],"state_scope":"attempt"}),
+		"east":source.entity("east","gate.masonry",{"bounds":[900,100,32,205],"state_scope":"attempt"}),
+		"first":source.entity("first","enemy.patrol",{"point":[660,287]}),
+		"second":source.entity("second","enemy.patrol",{"point":[820,287]})
+	}
+	var arena := {"trigger":[260,220,570,90],"entry_gate":"west","exit_gate":"east","warning_seconds":0.3}
+	doc.sites.enc_P07 = {"at":[1040,287],"waves":[["first"],["second"]],"victory_only":["first","second"],"arena":arena}
+	for change: Dictionary in [{"trigger":[0,0,0,1]},{"entry_gate":"first"},{"entry_gate":"east"},{"warning_seconds":0}]:
+		var invalid := doc.duplicate(true)
+		invalid.sites.enc_P07.arena.merge(change,true)
+		check(not WorldContentRoomBridge.prepare(invalid,catalog).ok,"reject malformed seal "+str(change))
+
+	var conflict := doc.duplicate(true)
+	conflict.entities.driver = source.entity("driver","switch.shot",{"links":[{"target":"west","input":"set_active","output":"active"}]})
+	check(WorldRoomEncounter.check_sites(conflict,catalog)=="encounter_arena_gate_has_driver:west","the arena gates have one control owner")
+
+	var store := Storage.new()
+	var session := OrdinaryRoomSession.new()
+	root.add_child(session)
+	var error := session.open(doc,store,null,catalog)
+	check(error.is_empty(),"open sealed encounter: "+error)
+	if not error.is_empty(): session.free(); return
+	var fight: WorldRoomEncounter = session.encounters.front()
+	await frames(24)
+	check(session.room.enemies.is_empty() and not fight.battle_active() and fight.arena.entry_gate.active and not fight.arena.exit_gate.active,"arrival and retreat before the trigger keep combat dormant")
+	session.player.reset_at(Vector2(259,287))
+	await frames(6)
+	check(not fight.battle_active(),"partial-body entry cannot drop the seal")
+	session.player.reset_at(Vector2(360,235))
+	await frames(2)
+	check(not fight.battle_active(),"crossing the trigger in the air cannot drop the seal")
+	session.player.reset_at(Vector2(360,287))
+	await frames(5)
+	check(fight.battle_active() and session.room.enemies.is_empty() and fight.arena.warning_points.size()==1,"first warning precedes the real actor")
+	check(fight.arena.entry_gate.body.collision_layer==1 and fight.arena.exit_gate.body.collision_layer==1,"ordinary terrain collision seals both apertures")
+	for gate: WorldElementGate in [fight.arena.entry_gate,fight.arena.exit_gate]:
+		var middle := gate.to_global(gate.bounds.get_center())
+		var ray := PhysicsRayQueryParameters2D.create(middle-Vector2(45,0),middle+Vector2(45,0),1)
+		check(session.player.get_world_2d().direct_space_state.intersect_ray(ray).get("collider")==gate.body,"the real shutter intercepts lateral passage")
+	await frames(20)
+	check(session.room.enemies.has("first") and not session.room.enemies.has("second"),"only the marked first wave is deployed")
+	session.player.reset_at(Vector2(550,287))
+	await frames(3)
+	check(session.recovery.relocate(session) and session.player.position.distance_to(fight.arena.landing)<2,"environment recovery lands inside the still-sealed arena")
+	await hit(session,"first")
+	check(fight.battle_active() and not session.room.enemies.has("second") and not fight.arena.entry_gate.active,"inter-wave warning remains sealed")
+	# Reload during an unfinished fight. Persisted dead enemies do not grant a
+	# free first wave; the run must re-enter and defeat both formations.
+	await session.audio_service.shutdown()
+	session.free()
+	await frames(3)
+	session=OrdinaryRoomSession.new()
+	root.add_child(session)
+	error=session.open(doc,store,null,catalog)
+	check(error.is_empty(),"reload interrupted arena: "+error)
+	if not error.is_empty(): session.free(); return
+	fight=session.encounters.front()
+	await frames(4)
+	check(not fight.battle_active() and session.room.enemies.is_empty() and fight.arena.entry_gate.active,"unfinished attempt rearms at the entrance")
+	session.player.reset_at(Vector2(360,287))
+	await frames(26)
+	check(session.room.enemies.has("first") and not session.room.enemies.first.health.terminal,"the interrupted first wave resumes at full strength")
+	await hit(session,"first")
+	await frames(24)
+	check(session.room.enemies.has("second") and not fight.arena.exit_gate.active,"second formation keeps the east gate locked")
+	var gold: int = session.services.ledger().gold
+	store.writable=false
+	await hit(session,"second")
+	check(not fight.arena.exit_gate.active and not session.pending_defeats.is_empty(),"an unsettled last defeat keeps both gates closed")
+	store.writable=true
+	await frames(72)
+	check(fight.arena.entry_gate.active and fight.arena.exit_gate.active and not fight.battle_active(),"both passages physically open after the last committed defeat")
+	check(not session.state.has("encounter_P07_clear") and session.services.ledger().gold==gold,"shutter release cannot grant victory or the purse")
+	session.player.reset_at(fight.position)
+	await frames(5)
+	store.writable=false
+	session.controller.router.request_action(&"interact")
+	await frames(3)
+	check(not session.state.has("encounter_P07_clear") and fight.arena.exit_gate.active,"failed confirmation remains available past the raised gate")
+	store.writable=true
+	session.controller.router.request_action(&"interact")
+	await frames(4)
+	check(session.state.has("encounter_P07_clear") and session.services.ledger().gold==gold+35 and not fight.confirm(),"confirmed victory settles exactly once")
+	await session.audio_service.shutdown()
+	session.free()
+	await frames(3)
+	session=OrdinaryRoomSession.new()
+	root.add_child(session)
+	error=session.open(doc,store,null,catalog)
+	check(error.is_empty(),"reload cleared arena: "+error)
+	if error.is_empty():
+		fight=session.encounters.front()
+		session.room.element_runtime.reset_section("main")
+		await frames(30)
+		check(fight.arena.entry_gate.active and fight.arena.exit_gate.active and session.room.enemies.is_empty(),"confirmed return and section reset keep both passages clear")
+		await session.audio_service.shutdown()
+	session.free()
+	await frames(3)
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load locked catalog")
 	var storage := Storage.new()
@@ -140,6 +245,7 @@ func run() -> void:
 	await session.audio_service.shutdown()
 	session.free()
 	await frames(3)
+	await check_sealed_waves()
 	await check_boss_purse("P21",45)
 	await check_boss_purse("P22",0)
 	print("WORLD ENCOUNTERS failures=",errors)
