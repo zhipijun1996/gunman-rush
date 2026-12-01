@@ -47,6 +47,7 @@ for i in "${!modes[@]}"; do
     local f
     f=$(frame "$1")
     [[ -n "$f" ]]
+    f=$((f + ${3:-0}))
     ffmpeg -nostdin -v error -y -i "$tmp/route.avi" -vf "select=eq(n\,$f)" -frames:v 1 -threads 1 "$tmp/$2.png"
   }
   clip "$first" "$last" "$tmp/${labels[i]}.mp4"
@@ -54,7 +55,7 @@ for i in "${!modes[@]}"; do
     still lower_vent P03-lower-vent
     still windbreak P03-upper-vent
     still firing_window P03-firing-window
-    still upper_cache P03-crest
+    still upper_cache P03-crest -9
   elif [[ "$mode" == "east" ]];then
     clip "$(frame wash_entry)" "$(frame start)" "$tmp/P03-wash.mp4"
     still wash P03-floor
