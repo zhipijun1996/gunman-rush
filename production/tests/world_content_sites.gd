@@ -295,6 +295,12 @@ func run()->void:
 	thresholds.inventory["time_gear"]=36
 	check(s.state.commit(thresholds,s.state.revision),"carry remaining gears after four earlier deliveries")
 	var apprentice:="npc37_town_apprentice"
+	sites.menu.shop(apprentice)
+	var captions:=PackedStringArray()
+	for button:Button in sites.menu.choices.get_children(): captions.append(button.text)
+	for label:String in ["兑取装备容量扣　累计交付 8 枚","兑取生命碎片　累计交付 12 枚","兑取共鸣碎片　累计交付 28 枚","兑取齿轮回礼 · 终章　累计交付 40 枚"]:
+		check(label in captions,"exchange menu shows player-facing reward name: "+label)
+	sites.menu.close()
 	check(not sites.exchange(apprentice,"exchange_EQ_GEAR03",s.state.revision),"unsubmitted gears cannot open a moved milestone")
 	check(sites.deliver_gears(apprentice,s.state.revision) and s.state.value.gear_ids.delivered.size()==40,"eligible apprentice deposits exact remaining identities")
 	for offer: Dictionary in sites.exchange_offers(apprentice):

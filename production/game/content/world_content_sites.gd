@@ -79,6 +79,8 @@ func add_site(row: Dictionary, kind: String, site: Dictionary) -> void:
 		npc.texture=UnderworldActors.icon_texture(&"merchant")
 		UnderworldActors.place_humanoid(npc,Vector2.ZERO)
 		mark.add_child(npc)
+	elif site.get("illustrated",false):
+		pass
 	elif row.get("reward_kind")=="equipment" and EquipmentCatalog.ICONS.has(row.catalog_id):
 		var seat:=RoomWaymarker.new()
 		mark.add_child(seat)
@@ -148,7 +150,13 @@ func interact() -> bool:
 
 static func title(row: Dictionary) -> String:
 	if row.id=="intro_active_skill": return "共鸣脉冲"
-	return str(row.get("label",row.get("display_name",row.get("name",row.get("interaction","调查")))))
+	var label := str(row.get("label",row.get("display_name",row.get("name",row.get("interaction","调查")))))
+	if row.has("reward_kind"):
+		var item := WorldGrantResult.catalog_item(row)
+		if not item.is_empty(): return WorldAcquisitionPresentation.item_title(item.kind,item.id,item.title)
+		if row.reward_kind=="equipment" and row.get("catalog_id") is String:
+			return WorldAcquisitionPresentation.item_title(&"equipment",row.catalog_id,label)
+	return label
 
 func giver_events(npc_id: String) -> Array[String]:
 	var ids: Array[String]=[]
@@ -168,7 +176,7 @@ func pending_gift_names(npc_id: String) -> PackedStringArray:
 			var source := session.content_catalog.lookup("rewards",id)
 			if not source.ok or source.row.get("delivery_mode")!="collection": continue
 			if source.row.get("reward_kind")=="equipment" and session.services.ledger().owned.has(source.row.catalog_id): continue
-			gifts.append(str(source.row.display_name))
+			gifts.append(title(source.row))
 	return gifts
 
 func text_for(id: String) -> String:

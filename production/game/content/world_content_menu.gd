@@ -165,7 +165,7 @@ func workshop(id: String, feedback := "") -> void:
 		var material: String={"attack":"恒时合金","skill":"技能芯"}.get(quote.kind,"专属部件")
 		if quote.kind=="branch":
 			for reward: Dictionary in s.content_catalog.table("rewards").rows:
-				if reward.get("formal_item_id")==quote.item: material=reward.display_name; break
+				if reward.get("formal_item_id")==quote.item: material=WorldContentSites.title(reward); break
 		button.text="%s　%s ×%d" % [quote.label,material,quote.cost]
 		if quote.fee: button.text+="　%d 金币"%quote.fee
 		button.disabled=not WorldWeaponWorkshop.payable(s.state,quote)
