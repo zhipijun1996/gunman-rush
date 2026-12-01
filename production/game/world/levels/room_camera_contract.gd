@@ -100,7 +100,8 @@ static func validate(camera: Variant, bounds: Variant, sites: Variant = {}, enti
 			var id: Variant = zone.encounter
 			if not id is String or id.is_empty() or not sites is Dictionary: return "camera_encounter_invalid:"+zone.id
 			var site: Variant = sites.get(id)
-			if not site is Dictionary or not site.get("waves") is Array or site.waves.is_empty(): return "camera_encounter_unknown:"+str(id)
+			if not site is Dictionary: return "camera_encounter_unknown:"+str(id)
+			if not site.get("boss") is Dictionary and (not site.get("waves") is Array or site.waves.is_empty()): return "camera_encounter_unknown:"+str(id)
 			encounters[zone.id] = id
 		if not zone.has("encounter") and zone.get("requires",[]).is_empty() and not zone.has("mechanism"): available_by_default = true
 	if not triggers.is_empty() and not available_by_default: return "camera_fallback_missing"
