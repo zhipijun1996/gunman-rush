@@ -1,0 +1,595 @@
+{
+  "schema": 3,
+  "room_id": "P13",
+  "bounds": [
+    0,
+    0,
+    1750.0,
+    2150.0
+  ],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        80,
+        750
+      ]
+    }
+  },
+  "exits": {
+    "d017": {
+      "point": [
+        0,
+        750
+      ],
+      "spawn": [
+        80,
+        750
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d018": {
+      "point": [
+        1750,
+        425
+      ],
+      "spawn": [
+        1668,
+        425
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        225,
+        625
+      ]
+    },
+    "d019": {
+      "point": [
+        850,
+        2150
+      ],
+      "spawn": [
+        939,
+        2042
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        650,
+        1050
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "west_backcut": {
+      "id": "west_backcut",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            768
+          ],
+          [
+            643,
+            768
+          ],
+          [
+            643,
+            818
+          ],
+          [
+            618,
+            880
+          ],
+          [
+            542,
+            926
+          ],
+          [
+            503,
+            997
+          ],
+          [
+            493,
+            1072
+          ],
+          [
+            572,
+            1072
+          ],
+          [
+            572,
+            1113
+          ],
+          [
+            504,
+            1163
+          ],
+          [
+            482,
+            1241
+          ],
+          [
+            482,
+            1362
+          ],
+          [
+            525,
+            1422
+          ],
+          [
+            565,
+            1528
+          ],
+          [
+            598,
+            1583
+          ],
+          [
+            627,
+            1650
+          ],
+          [
+            534,
+            1709
+          ],
+          [
+            515,
+            1842
+          ],
+          [
+            553,
+            1894
+          ],
+          [
+            623,
+            1995
+          ],
+          [
+            639,
+            1995
+          ],
+          [
+            639,
+            2092
+          ],
+          [
+            798,
+            2092
+          ],
+          [
+            798,
+            2200
+          ],
+          [
+            -40,
+            2200
+          ]
+        ]
+      }
+    },
+    "east_quarry_road": {
+      "id": "east_quarry_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            817,
+            768
+          ],
+          [
+            976,
+            768
+          ],
+          [
+            976,
+            686
+          ],
+          [
+            1090,
+            686
+          ],
+          [
+            1090,
+            605
+          ],
+          [
+            1210,
+            605
+          ],
+          [
+            1210,
+            525
+          ],
+          [
+            1350,
+            525
+          ],
+          [
+            1350,
+            443
+          ],
+          [
+            1785,
+            443
+          ],
+          [
+            1785,
+            2200
+          ],
+          [
+            902,
+            2200
+          ],
+          [
+            902,
+            2060
+          ],
+          [
+            997,
+            2060
+          ],
+          [
+            997,
+            1876
+          ],
+          [
+            924,
+            1837
+          ],
+          [
+            924,
+            1760
+          ],
+          [
+            1040,
+            1760
+          ],
+          [
+            1040,
+            1610
+          ],
+          [
+            1016,
+            1537
+          ],
+          [
+            893,
+            1500
+          ],
+          [
+            893,
+            1412
+          ],
+          [
+            1017,
+            1412
+          ],
+          [
+            1048,
+            1270
+          ],
+          [
+            1019,
+            1200
+          ],
+          [
+            879,
+            1160
+          ],
+          [
+            879,
+            1082
+          ],
+          [
+            1012,
+            1082
+          ],
+          [
+            1012,
+            972
+          ],
+          [
+            957,
+            910
+          ],
+          [
+            850,
+            873
+          ],
+          [
+            817,
+            820
+          ]
+        ]
+      }
+    },
+    "cutbank_roof": {
+      "id": "cutbank_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -32
+          ],
+          [
+            1785,
+            -32
+          ],
+          [
+            1785,
+            263
+          ],
+          [
+            1538,
+            263
+          ],
+          [
+            1442,
+            228
+          ],
+          [
+            1350,
+            170
+          ],
+          [
+            1060,
+            148
+          ],
+          [
+            832,
+            192
+          ],
+          [
+            707,
+            261
+          ],
+          [
+            611,
+            306
+          ],
+          [
+            545,
+            359
+          ],
+          [
+            466,
+            450
+          ],
+          [
+            395,
+            532
+          ],
+          [
+            302,
+            583
+          ],
+          [
+            168,
+            605
+          ],
+          [
+            -40,
+            605
+          ]
+        ]
+      }
+    },
+    "quarry_creel": {
+      "id": "quarry_creel",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          730,
+          777
+        ],
+        "platform_size": [
+          150,
+          18
+        ],
+        "endpoint": [
+          0,
+          1292
+        ],
+        "period": 8,
+        "motion_mode": "call_dock",
+        "initial_dock": 0,
+        "one_way": true,
+        "call_points": [
+          [
+            -93,
+            -10
+          ],
+          [
+            200,
+            1283
+          ]
+        ],
+        "call_radius": 55,
+        "section_id": "main"
+      }
+    },
+    "grass_grub": {
+      "id": "grass_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          433,
+          754
+        ]
+      }
+    },
+    "turning_scout": {
+      "id": "turning_scout",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1504,
+          428
+        ]
+      }
+    },
+    "deep_grub": {
+      "id": "deep_grub",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          704,
+          2076
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "ridge_crossroad",
+        "trigger": [
+          0,
+          0,
+          1750,
+          965
+        ],
+        "display": [
+          0,
+          198,
+          1750,
+          860
+        ]
+      },
+      {
+        "id": "cut_bottom",
+        "trigger": [
+          0,
+          1488,
+          1750,
+          662
+        ],
+        "display": [
+          339,
+          1090,
+          858,
+          1060
+        ]
+      },
+      {
+        "id": "ropeway",
+        "trigger": [
+          0,
+          965,
+          1750,
+          523
+        ],
+        "display": [
+          310,
+          620,
+          935,
+          1230
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "QuarryFace",
+        "texture": "res://assets/scenery/p13/quarry_backcut.webp",
+        "at": [
+          780,
+          2198
+        ],
+        "z_index": -55
+      },
+      {
+        "name": "Sedge",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          236,
+          768
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "CreelHead",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          546,
+          768
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "RoadFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          1620,
+          443
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "DeepCaps",
+        "texture": "res://assets/scenery/mushroom_caverns/closed_cap.png",
+        "at": [
+          965,
+          2060
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "RockFoot",
+        "texture": "res://assets/scenery/p19/outlet_strata.png",
+        "at": [
+          1095,
+          1848
+        ],
+        "z_index": -17
+      }
+    ]
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "grass_grub": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      },
+      "turning_scout": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
+      },
+      "deep_grub": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      }
+    }
+  }
+}

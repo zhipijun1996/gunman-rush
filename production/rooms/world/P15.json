@@ -1,0 +1,455 @@
+{
+  "schema": 3,
+  "room_id": "P15",
+  "bounds": [
+    0,
+    0,
+    1950.0,
+    1000
+  ],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        700,
+        60
+      ]
+    }
+  },
+  "exits": {
+    "d019": {
+      "point": [
+        700,
+        0
+      ],
+      "spawn": [
+        700,
+        60
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        500,
+        900
+      ]
+    },
+    "d225": {
+      "point": [
+        850,
+        1000
+      ],
+      "spawn": [
+        934,
+        910
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        675,
+        1025
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "root_shoulder": {
+      "id": "root_shoulder",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -42,
+            -35
+          ],
+          [
+            637,
+            -35
+          ],
+          [
+            637,
+            78
+          ],
+          [
+            770,
+            78
+          ],
+          [
+            770,
+            168
+          ],
+          [
+            932,
+            168
+          ],
+          [
+            932,
+            252
+          ],
+          [
+            1098,
+            252
+          ],
+          [
+            1098,
+            338
+          ],
+          [
+            1249,
+            338
+          ],
+          [
+            1249,
+            428
+          ],
+          [
+            1425,
+            428
+          ],
+          [
+            1425,
+            514
+          ],
+          [
+            1488,
+            514
+          ],
+          [
+            1488,
+            540
+          ],
+          [
+            1422,
+            557
+          ],
+          [
+            1331,
+            555
+          ],
+          [
+            1232,
+            530
+          ],
+          [
+            1126,
+            495
+          ],
+          [
+            998,
+            448
+          ],
+          [
+            888,
+            424
+          ],
+          [
+            804,
+            417
+          ],
+          [
+            712,
+            452
+          ],
+          [
+            665,
+            520
+          ],
+          [
+            661,
+            624
+          ],
+          [
+            683,
+            683
+          ],
+          [
+            748,
+            760
+          ],
+          [
+            794,
+            810
+          ],
+          [
+            794,
+            1040
+          ],
+          [
+            -42,
+            1040
+          ]
+        ]
+      }
+    },
+    "hanging_roof": {
+      "id": "hanging_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            767,
+            -35
+          ],
+          [
+            1990,
+            -35
+          ],
+          [
+            1990,
+            580
+          ],
+          [
+            1834,
+            520
+          ],
+          [
+            1774,
+            428
+          ],
+          [
+            1678,
+            328
+          ],
+          [
+            1560,
+            267
+          ],
+          [
+            1470,
+            236
+          ],
+          [
+            1350,
+            216
+          ],
+          [
+            1260,
+            171
+          ],
+          [
+            1174,
+            143
+          ],
+          [
+            1099,
+            115
+          ],
+          [
+            999,
+            90
+          ],
+          [
+            918,
+            76
+          ],
+          [
+            813,
+            47
+          ],
+          [
+            767,
+            20
+          ]
+        ]
+      }
+    },
+    "gallery_tail": {
+      "id": "gallery_tail",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            903,
+            928
+          ],
+          [
+            1028,
+            928
+          ],
+          [
+            1028,
+            844
+          ],
+          [
+            1147,
+            844
+          ],
+          [
+            1147,
+            762
+          ],
+          [
+            1300,
+            762
+          ],
+          [
+            1300,
+            681
+          ],
+          [
+            1414,
+            681
+          ],
+          [
+            1414,
+            608
+          ],
+          [
+            1645,
+            608
+          ],
+          [
+            1645,
+            562
+          ],
+          [
+            1674,
+            509
+          ],
+          [
+            1705,
+            466
+          ],
+          [
+            1990,
+            466
+          ],
+          [
+            1990,
+            1040
+          ],
+          [
+            903,
+            1040
+          ]
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "sunlit_crease",
+        "trigger": [
+          0,
+          0,
+          1005,
+          290
+        ],
+        "display": [
+          181,
+          0,
+          1080,
+          690
+        ]
+      },
+      {
+        "id": "roofed_gallery",
+        "trigger": [
+          1005,
+          0,
+          945,
+          653
+        ],
+        "display": [
+          828,
+          31,
+          1122,
+          858
+        ]
+      },
+      {
+        "id": "fungal_throat",
+        "trigger": [
+          0,
+          290,
+          1005,
+          710
+        ],
+        "display": [
+          343,
+          264,
+          1100,
+          736
+        ]
+      },
+      {
+        "id": "stone_turn",
+        "trigger": [
+          1005,
+          653,
+          945,
+          347
+        ],
+        "display": [
+          552,
+          335,
+          1398,
+          665
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/p15/limestone_gallery.webp",
+    "pieces": [
+      {
+        "name": "RootFibres",
+        "texture": "res://assets/scenery/p17/intake_roots.png",
+        "at": [
+          909,
+          166
+        ],
+        "z_index": -26
+      },
+      {
+        "name": "ReturnFlint",
+        "texture": "res://assets/scenery/p05/seed_light.png",
+        "at": [
+          712,
+          78
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "WetGills",
+        "texture": "res://assets/scenery/mushroom_caverns/wall_gills.png",
+        "at": [
+          1387,
+          573
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "CaveShelf",
+        "texture": "res://assets/scenery/mushroom_caverns/closed_cap.png",
+        "at": [
+          1090,
+          842
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "LightBelow",
+        "texture": "res://assets/scenery/mushroom_caverns/glowcap.png",
+        "at": [
+          952,
+          928
+        ],
+        "z_index": -6
+      }
+    ]
+  }
+}
