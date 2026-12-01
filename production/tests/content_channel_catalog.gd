@@ -54,7 +54,9 @@ func _init() -> void:
 		else: check(false,"development binding in the playable world "+str(room.id))
 	authored.sort()
 	receivers.sort()
-	check(authored==["P01","P02","P03","P04","P05","P06","P07","P08","P16","P17","P19","P20"] and receivers==["F01","F08","F16","P09","P10","P12","P13","P21"],"the twelve playable rooms and eight registered receiving aprons match the release")
+	var plains: Array[String] = []
+	for number in range(1,23): plains.append("P%02d" % number)
+	check(authored==plains and receivers==["F01","F08","F16","G01","G05","M01","Z01"],"all plains rooms and their seven external approaches are registered")
 	check(catalog.load_bindings("res://tests/content_channel_empty_bindings.json").ok,"empty authored bindings accepted")
 	check(not catalog.room_document(group.room).ok,"unbuilt room cannot instantiate")
 	check(not catalog.lookup("rooms","missing").ok,"unknown ID refused")
