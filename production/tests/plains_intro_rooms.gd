@@ -66,14 +66,19 @@ func walk_back_over_fields() -> bool:
 	touch.move(0)
 	touch.jump(false)
 	if not await walk_to(1749) or not await land(635): return false
-	if not await walk_to(1665) or not await land(663): return false
 	var ferry:WorldMovingPlatform=session.room.element_runtime.nodes.gauge_walk
-	# This attempt-scoped handcar returns to its west stop on re-entry.
-	# The east mooring is an actual recoil launch for the return journey.
+	# A fresh attempt returns the ferry to the far bank. The broad lower
+	# terraces provide a visible route back without an edge-perfect jump.
 	if not check(is_zero_approx(ferry.cart_distance),"re-entered handcar is moored on the west"): return false
-	if not await vault(1360,636,Vector2(1,.58),11): return false
-	if not check(ferry.carries_player(),"recoil from the east mooring lands on the returned handcar"): return false
-	if not await vault(1219,657) or not await walk_to(820): return false
+	if not await walk_to(1720) or not await land(759): return false
+	if not await walk_to(1665) or not await land(813): return false
+	await wait_ticks(16)
+	if not destination_in_view(Vector2(1406,917),"the opposite landing from the lower east bank"): return false
+	if not await vault(1406,899,Vector2(1,.55),11): return false
+	if not check(is_zero_approx(ferry.cart_distance) and not ferry.carries_player(),"land on the western channel steps while the ferry stays untouched"): return false
+	for tread:Vector2 in [Vector2(1341,837),Vector2(1278,757)]:
+		if not await bankside_jump(tread.x,tread.y): return false
+	if not await walk_to(1262.5) or not await vault(1226,657) or not await walk_to(820): return false
 	if not await vault(500,677.7655,Vector2(1,.55),11): return false
 	if not await walk_to(48): return false
 	return await side("P01","d001",-1) and await land(918)
