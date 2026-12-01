@@ -110,7 +110,8 @@ func route() -> void:
 	if not proof(await cross("P10","d595") and await stand(58),"drop down the same gap onto the fixed crown step"):return
 
 	# The old lower outlet is a separate route from the same eastern public road.
-	host.enter_room("P10","d012")
+	var road_spawn: Array = host.active_doc.exits.d012.spawn
+	host.active.player.reset_at(Vector2(road_spawn[0],road_spawn[1]))
 	await ticks(8)
 	if not proof(await walk(895) and await stand(2000),"return to the grating above the public downshaft"):return
 	var pad:Vector2=touch.controls.left_center

@@ -19,3 +19,9 @@
 原始木梁和边柱来自 `production/assets/scenery/plains_trail/mill_timber_bent.png`，钟筒灰砖和窄窗来自同目录的 `mill_window_bay.png`。P11 的三段檐下街屋从 P08 的西驿、东作坊和米拉铃铺裁取原生瓦脊与窗格，低段凹台保留挡风檐头，顶层仍是地区统一地形。钟圈、屋群、风车帆和风铃沿用现有平原实物。各房新增的受力构件、晒绳与吊索见同目录 `bake.py`。它按实际世界距离铺接原生纹理，重建命令为 `python art/rooms/rooftop_route/bake.py`，之后用项目的 Godot 导入资源。
 
 逐房运行 `bash tools/godot.sh --headless --path production --fixed-fps 60 -s res://tests/plains_p12.gd`，另两房替换脚本名中的编号。在可渲染的 X11 会话中运行 `bash art/rooms/rooftop_route/record.sh P12 /tmp/P12`，可重录同一条触控实走以及一次原生倍率整图。P11 和 P10 使用相同的入口。测试使用桌面上注入的触屏事件。
+
+三张手机角色镜头分别取自游戏运行时的观景座、背风槽和磨坊轴台，保留场景原有触控层与镜头倍率。
+
+- [P12 观景座](review/P12.webp)
+- [P11 檐下街屋与五币藏处](review/P11.webp)
+- [P10 木轴座与承重脚](review/P10.webp)
