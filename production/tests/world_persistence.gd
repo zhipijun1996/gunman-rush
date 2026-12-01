@@ -59,6 +59,7 @@ func write_first_game() -> void:
 	s.controller.router.request_action(&"interact")
 	await ticks(4)
 	check(s.state.has("gun") and s.state.value.receipts.has(PlainsOpening.TAKE),"claim genuine ground weapon")
+	if s.acquisition.active: await s.acquisition.finished
 	var chest:=s.room.physical_action("p01_loft_coin_chest")
 	s.player.reset_at(chest.position)
 	await ticks(4)
@@ -170,7 +171,9 @@ func equipment_phase(restore: bool) -> void:
 			s.player.reset_at(Vector2(160,366))
 			await ticks(4)
 			var origin:String=EquipmentCatalog.REWARDS.data.find_key("B11")
-			check(s.equipment_transaction("claim",origin,s.state.revision) and s.equipment_transaction("equip","B11",s.state.revision),"physical reward and equipment station accept actual gear")
+			check(s.equipment_transaction("claim",origin,s.state.revision) and s.acquisition.active,"the physical equipment source commits the reward and starts the ceremony")
+			if s.acquisition.active: await s.acquisition.finished
+			check(s.equipment_transaction("equip","B11",s.state.revision),"the station equips the reward after control returns")
 		else:
 			check(s.services.level("B11")==1 and "B11" in s.services.ledger().equipped and s.equipment.has("B11"),"equipped reward restored in separate process and active runtime")
 		await s.audio_service.shutdown()
@@ -189,18 +192,22 @@ func run() -> void:
 			"replace": await replacement()
 			"corrupt": await corrupt_and_recover()
 			"gear_write","gear_read": await equipment_phase(args[0]=="gear_read")
+			"enemy_seed": await preload("res://tests/world_enemy_drop_cycle_cases.gd").seed(self)
+			"enemy_resume": await preload("res://tests/world_enemy_drop_cycle_cases.gd").resume(self)
 		print("WORLD STORAGE PHASE ",args[0]," failures=",failures," checks=",checks)
 		quit(1 if failures else 0)
 		return
 	var path:="user://world_persistence_%d.json"%OS.get_process_id()
-	for phase:String in ["seed","resume","replace","corrupt","gear_write","gear_read"]:
-		var target:=path+".gear" if phase.begins_with("gear") else path
+	for phase:String in ["seed","resume","replace","corrupt","gear_write","gear_read","enemy_seed","enemy_resume"]:
+		var target:=path
+		if phase.begins_with("gear"):target+=".gear"
+		if phase.begins_with("enemy"):target+=".enemy"
 		var output:Array=[]
 		var code:=OS.execute(OS.get_executable_path(),["--headless","--path",ProjectSettings.globalize_path("res://"),"--fixed-fps","60","--script","res://tests/world_persistence.gd","--",phase,target],output,true)
 		var report:=str(output[0]) if not output.is_empty() else ""
 		check(code==0 and "failures=0" in report and "ERROR:" not in report and "leaked at exit" not in report,phase+" native process: "+report)
 		if failures:break
-	for base in [path,path+".gear"]:
+	for base in [path,path+".gear",path+".enemy"]:
 		for suffix in ["",".backup",".corrupt",".tmp"]:
 			var file:String=base+suffix
 			if FileAccess.file_exists(file) or DirAccess.dir_exists_absolute(file): DirAccess.remove_absolute(file)

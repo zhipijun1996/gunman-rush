@@ -67,6 +67,14 @@ func _initialize() -> void:
 	file.close()
 	var changed_disk := Edit.snapshot(temp)
 	check(latest.hash != changed_disk.hash and Edit.execute(temp,latest.hash,assembly,true).get("error")=="room_changed_on_disk" and Edit.snapshot(temp).hash==changed_disk.hash,"外部写入保护")
+	var add_cover := {"kind":"add","id":"layered_cover","definition":"zone.foreground_cover","at":[100,80],"fields":{"approach_bounds":[8,35,80,46]}}
+	var cover_saved := Edit.execute(temp,changed_disk.hash,add_cover,true)
+	check(cover_saved.get("saved",false),"保存带分层观察范围的遮挡")
+	if cover_saved.get("saved",false):
+		var cover_snapshot := Edit.snapshot(temp)
+		check(FixedWorldProvider.rect(cover_snapshot.doc.entities.layered_cover.properties.approach_bounds)==Rect2(108,115,80,46),"观察范围随放置位置平移一次")
+		var no_limit := {"kind":"edit","id":"layered_cover","fields":{"approach_bounds":[0,0,0,0]}}
+		check(Edit.execute(temp,cover_snapshot.hash,no_limit,true).get("saved",false) and not FixedWorldProvider.rect(Edit.snapshot(temp).doc.entities.layered_cover.properties.approach_bounds).has_area(),"重新打开实例并清空观察范围")
 	DirAccess.remove_absolute(temp)
 	print("MECHANISM EDITOR failures=",failures," checks=",checks)
 	quit(0 if failures == 0 else 1)

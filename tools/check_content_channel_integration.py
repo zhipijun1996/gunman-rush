@@ -83,7 +83,7 @@ def source_preserved(source, bundle):
                      ("room", "zone", "reward_key", "reward_kind", "formal_item_id", "catalog_id",
                       "catalog_equipment_id", "source_type", "existing_world_event", "growth_grants",
                       "equipment_level", "quantity", "requires", "completion_requires",
-                      "permanent_unique", "automatic_on_room_entry"), row["reward_key"])
+                      "permanent_unique", "automatic_on_room_entry", "delivery_mode", "shop_offer_id", "quest_id"), row["reward_key"])
     events = by_id(data["events"])
     for row in source["event_interactions"]:
         target = events[row["event"]]
@@ -94,9 +94,9 @@ def source_preserved(source, bundle):
                 == [(line.get("speaker"), line.get("text")) for line in target.get("dialogue", [])],
                 f"{row['event']}: dialogue text changed")
     table_fields = {
-        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward"),
+        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward", "payout_contract", "reward_refs"),
         "dialogues": ("room", "zone", "speaker", "requires", "excludes", "lines", "priority"),
-        "quests": ("accept_event", "completion_event", "steps", "optional", "clues_before_accept"),
+        "quests": ("accept_event", "completion_event", "steps", "optional", "clues_before_accept", "coin_reward", "reward_refs", "reward_claim"),
         "equipment": ("load", "max_level", "upgrade_prices", "effect_levels", "exclusive_group", "gate_rule"),
         "shops": ("npc_id", "reward_key", "price", "requires"),
         "coin_caches": ("room", "zone", "amount", "requires", "completion_requires", "one_time"),
@@ -181,8 +181,18 @@ def main(argv=None):
     results.append("independent_drop_profiles_and_advisory_room_budgets")
 
     sys.path.insert(0, str(importer.parent))
-    from sync import check_room_content_links, ContractError
+    from sync import check_map_coin_chests, check_room_content_links, ContractError
     registry = load(game_root / "production/config/imported_world/bindings.json")
+    chest_room = load(game_root / "production/rooms/world/P16.json")
+    caches = bundle["data"]["coin_caches"]
+    check_map_coin_chests(chest_room, caches)
+    chest_room["entities"].pop("coin20_P16")
+    try:
+        check_map_coin_chests(chest_room, caches)
+    except ContractError as error:
+        require(str(error) == "coin_chest_missing:P16:coin20_P16", "report the omitted fixed map income")
+    else:
+        raise AssertionError("a completed room silently dropped a mapped coin chest")
     encounter = bundle["data"]["encounters"][0]
     test_opponent = {"definition_id": "enemy.test_opponent"}
     site = {"waves": [["opponent"]], "victory_only": ["opponent"]}
@@ -231,6 +241,9 @@ def main(argv=None):
 
         def repack(name, changed_bundle=None, *, raw_override=None, manifest_change=None):
             candidate = deepcopy(bundle) if changed_bundle is None else changed_bundle
+            # A synthetic successor starts at the locked release. Its predecessor's
+            # migration describes a different transition and cannot be replayed.
+            candidate["migration"] = None
             content = encoded(candidate) if raw_override is None else raw_override
             description = deepcopy(manifest)
             description["bundle"]["sha256"] = digest(content)
@@ -260,7 +273,17 @@ def main(argv=None):
         require(error["error"] == f"room_construction_bounds_mismatch:{receiver}"
                 and (staged / "current.lock.json").read_bytes() == staged_lock,
                 "an incompatible receiver displaced the playable release")
-        results.append("active_room_bindings_and_atomic_receiver_geometry_rejection")
+        for name, target, axis, value in (("changed-declared-scale", "construction_scale", "x", 300),
+                                          ("anisotropic-room", "construction", "y", 300)):
+            candidate = deepcopy(bundle)
+            authoring = by_id(candidate["data"]["rooms"])[receiver]["authoring"]
+            scale = authoring[target] if target == "construction_scale" else authoring[target]["scale"]
+            scale[axis] = value if value != scale[axis] else value + 1
+            error = run(repack(name, candidate), dest=staged, ok=False)
+            require(error["error"] == f"room_construction_scale_invalid:{receiver}"
+                    and (staged / "current.lock.json").read_bytes() == staged_lock,
+                    "contradictory room scale displaced the playable release")
+        results.append("active_room_bindings_and_atomic_receiver_geometry_and_scale_rejection")
 
         def rejected(name, mutate=None, *, raw_override=None, manifest_change=None):
             candidate = deepcopy(bundle)
@@ -319,6 +342,16 @@ def main(argv=None):
 
         rejected("negative-upgrade-price", invalid_upgrade)
 
+        if "equipment_upgrade_owners" in bundle["data"]["commerce"]:
+            owner_map = bundle["data"]["commerce"]["equipment_upgrade_owners"]
+            item = next(iter(owner_map))
+            no_bench = next(npc["id"] for npc in bundle["data"]["npcs"]
+                            if "equipment_upgrade" not in npc.get("services", []))
+            rejected("missing-equipment-owner", lambda row: row["data"]["commerce"]["equipment_upgrade_owners"].pop(item))
+            rejected("wrong-equipment-owner", lambda row: row["data"]["commerce"]["equipment_upgrade_owners"].update({item: no_bench}))
+            rejected("unreachable-workbench", lambda row: row["data"]["commerce"].update(equipment_upgrade_rooms=[]))
+            results.append("equipment_workshop_coverage_and_real_service_owners")
+
         def invalid_shortcut(row):
             door = next(door for door in row["data"]["doors"] if door.get("one_way_from"))
             door["unlock_flag"] = "missing_shortcut_flag"
@@ -364,6 +397,17 @@ def main(argv=None):
 
         rejected("undeclared-drop-profile-rename", rename_drop_profile)
         results.append("stable_id_deletions_require_migration")
+
+        migration = bundle.get("migration")
+        if migration and migration["removals"]:
+            parent = package.parent.parent / migration["from_bundle_sha256"] / "manifest.json"
+            if parent.is_file():
+                predecessor_install = base / "previous-version"
+                run(parent, dest=predecessor_install)
+                upgraded = run(dest=predecessor_install)
+                require(upgraded["bundle_sha256"] == digest(raw),
+                        "declared stable-ID migration did not install the current release")
+                results.append("declared_retirement_from_installed_predecessor")
 
         valid_update = deepcopy(bundle)
         valid_update["content_version"] = "channel-verification-economy-change"

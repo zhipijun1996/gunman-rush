@@ -10,6 +10,9 @@ on:
       - 'resources/**'
       - 'assets/**'
       - 'art/**'
+      # Source art for the separate production project.
+      - '!art/rooms/**'
+      - '!art/bosses/**'
       - 'config/**'
       - 'tools/world/**'
       - 'tools/workbench/**'

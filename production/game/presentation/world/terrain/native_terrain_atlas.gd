@@ -30,9 +30,11 @@ static func appearance(id: String) -> Dictionary:
 		material.set_shader_parameter("padding_origin",Vector2(first))
 		material.set_shader_parameter("atlas_pitch",Vector2(next-first))
 		var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://terrain47/manifest.json"))
-		material.set_shader_parameter("surface_trim",float(manifest.regions[id].surfaceY))
+		var atlas_region: String = definition.get("native_atlas_from", id)
+		var surface_y := float(manifest.regions[atlas_region].surfaceY)
+		material.set_shader_parameter("surface_trim",surface_y)
 		_appearances[id] = {"core_material":material, "id":id, "texture":source.texture, "tileset":tiles,
-			"atlas_cells":cells, "atlas_edges":samples, "surface_y":float(manifest.regions[id].surfaceY)}
+			"atlas_cells":cells, "atlas_edges":samples, "surface_y":surface_y}
 	return (_appearances[id] as Dictionary).duplicate()
 
 static func corners(geometry: Dictionary) -> PackedVector4Array:

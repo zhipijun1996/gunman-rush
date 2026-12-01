@@ -29,6 +29,13 @@ func _initialize() -> void:
 
 func run() -> void:
 	var road := WorldRoomDocument.read("res://rooms/world/P03.json")
+	check(Contract.validate(road.camera, road.bounds).is_empty(), "surveyed ravine framing is valid")
+	# Install a blended two-zone camera to exercise editor and save contracts even
+	# when the authored ravine uses discrete camera areas.
+	road.camera = {"zoom":1.6,"zones":[
+		{"id":"valley","trigger":[0,434,840,961],"display":[0,0,840,1395]},
+		{"id":"old_road","trigger":[0,0,840,434],"display":[0,0,840,915],"offset":[0,-52]}],
+		"links":[{"a":"valley","b":"old_road","band":[0,346,840,176],"display":[0,0,840,1395],"axis":"y","direction":-1}]}
 	var compiler := Contract.resolve(road)
 	check(Contract.validate(road.camera,road.bounds).is_empty(),"P03 camera validates")
 	check(compiler.zones[0].zoom==road.camera.zoom and compiler.zones[1].zoom==road.camera.zoom,"both compositions inherit the room zoom")
@@ -69,9 +76,12 @@ func run() -> void:
 		var wrong := camera.duplicate(true)
 		wrong.zones[1][field] = {"trigger":[0,0,0,20],"display":[3800,4200,20,20],"zoom":-1,"look_y":[100,90],"follow_range":[-3,90],"look_down":7,"conceal":[[3800,4200,4,8]],"id":"valley"}[field]
 		reject(road,wrong,field+" rejected")
+	# Keep the negative display inside the room but completely above the current blend band.
+	var band := FixedWorldProvider.rect(camera.links[0].band)
+	var outside_band := [band.position.x, band.position.y - 32, 32, 24]
 	for field: String in ["a","b","band","display","axis","direction"]:
 		var wrong := camera.duplicate(true)
-		wrong.links[0][field] = {"a":"old_road","b":"missing","band":[0,0,4,-12],"display":[0,400,32,32],"axis":"diagonal","direction":1}[field]
+		wrong.links[0][field] = {"a":"old_road","b":"missing","band":[0,0,4,-12],"display":outside_band,"axis":"diagonal","direction":1}[field]
 		reject(road,wrong,"link "+field+" rejected")
 	var forest := preload("system_room_fixture.gd").duel("F11","enc_F11","enemy.forest_antler","hollow_antler")
 	var fight: Dictionary = forest.camera.zones[1]

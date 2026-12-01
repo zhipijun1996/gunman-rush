@@ -4,7 +4,6 @@ extends Node2D
 ## Receipts, story flags, quest items, currency and equipment share one revision.
 signal station_departure(origin: String, destination: String, revision: int)
 const REACH := 44.0
-const INVENTORY := {"health_fragment":"health_shard","resonance_fragment":"resonance_shard","equipment_capacity_collectible":"capacity_upgrades","attack_alloy":"attack_alloy","skill_core":"skill_core"}
 var session: OrdinaryRoomSession
 var rows := {}
 var positions := {}
@@ -27,13 +26,13 @@ func install(host: OrdinaryRoomSession, doc: Dictionary) -> void:
 		if link.get("discovery") is Dictionary: door_events.append(link.discovery.event)
 		if link.get("physical_gate_contract",{}).has("upstream_hatch_event"): door_events.append(link.physical_gate_contract.upstream_hatch_event)
 		if link.get("unlock_flag") is String: door_events.append(link.unlock_flag)
-	for table: String in ["npcs","events","rewards","coin_caches"]:
+	for table: String in ["npcs","events","rewards"]:
 		for row: Dictionary in ctx[table]:
 			if not sites.has(row.id) or (table=="events" and npc_events.has(row.id)): continue
 			if table=="events" and (row.id in door_events or row.get("interaction_kind")=="discovery"): continue
 			if table=="rewards" and (row.get("existing_world_event")!=null or row.delivery_mode not in ["collection","ending_event"]): continue
 			# Existing receipt IDs and visuals for these placed pickups remain authoritative.
-			if doc.has("scenery") and (table=="coin_caches" or row.get("reward_kind") in ["lost_gear","health_fragment"]): continue
+			if host.room_dressing.offers.has(row.id): continue
 			add_site(row,table,sites[row.id])
 	# The traveling smith has a second, explicitly authorized encounter on G08's upper catwalk.
 	if sites.has("smith") and not rows.has("smith"):
@@ -80,6 +79,8 @@ func add_site(row: Dictionary, kind: String, site: Dictionary) -> void:
 		npc.texture=UnderworldActors.icon_texture(&"merchant")
 		UnderworldActors.place_humanoid(npc,Vector2.ZERO)
 		mark.add_child(npc)
+	elif site.get("illustrated",false):
+		pass
 	elif row.get("reward_kind")=="equipment" and EquipmentCatalog.ICONS.has(row.catalog_id):
 		var seat:=RoomWaymarker.new()
 		mark.add_child(seat)
@@ -94,6 +95,9 @@ func add_site(row: Dictionary, kind: String, site: Dictionary) -> void:
 		mark.add_child(signpost)
 
 func eligible(row: Dictionary) -> bool:
+	if row.has("presence"):
+		var presence:=session.content_catalog.condition_match(row.presence,session.state.value.flags,session.services.ledger().equipped)
+		if not presence.ok or not presence.matches: return false
 	var required: Array=row.get("requires",[]).duplicate()
 	for flag: String in row.get("completion_requires",[]):
 		if flag not in required: required.append(flag)
@@ -107,7 +111,7 @@ func refresh(_revision: int) -> void:
 	for id: String in markers:
 		var info: Dictionary=rows[id]
 		var node: Node2D=markers[id]
-		node.visible=not (info.kind in ["rewards","coin_caches"] and done(id))
+		node.visible=not (info.kind=="rewards" and done(id))
 		if info.kind=="npcs" and (not eligible(info.data) or (info.data.services==["dialogue"] and text_for(id).is_empty() and giver_events(id).is_empty())): node.hide()
 		node.modulate=Color.WHITE if eligible(info.data) else Color("9899a0")
 
@@ -146,7 +150,13 @@ func interact() -> bool:
 
 static func title(row: Dictionary) -> String:
 	if row.id=="intro_active_skill": return "共鸣脉冲"
-	return str(row.get("label",row.get("display_name",row.get("name",row.get("interaction","调查")))))
+	var label := str(row.get("label",row.get("display_name",row.get("name",row.get("interaction","调查")))))
+	if row.has("reward_kind"):
+		var item := WorldGrantResult.catalog_item(row)
+		if not item.is_empty(): return WorldAcquisitionPresentation.item_title(item.kind,item.id,item.title)
+		if row.reward_kind=="equipment" and row.get("catalog_id") is String:
+			return WorldAcquisitionPresentation.item_title(&"equipment",row.catalog_id,label)
+	return label
 
 func giver_events(npc_id: String) -> Array[String]:
 	var ids: Array[String]=[]
@@ -156,6 +166,18 @@ func giver_events(npc_id: String) -> Array[String]:
 		if status.ok and status.next is Dictionary and status.next.id in [q.accept_event,q.completion_event] and eligible(status.next) and rows.has(status.next.id):
 			ids.append(status.next.id)
 	return ids
+
+func pending_gift_names(npc_id: String) -> PackedStringArray:
+	var gifts := PackedStringArray()
+	for quest: Dictionary in quests.values():
+		if quest.giver_id!=npc_id or not session.state.has(quest.completion_event): continue
+		for id: String in quest.get("reward_refs",[]):
+			if session.state.value.receipts.has(id): continue
+			var source := session.content_catalog.lookup("rewards",id)
+			if not source.ok or source.row.get("delivery_mode")!="collection": continue
+			if source.row.get("reward_kind")=="equipment" and session.services.ledger().owned.has(source.row.catalog_id): continue
+			gifts.append(title(source.row))
+	return gifts
 
 func text_for(id: String) -> String:
 	var row: Dictionary=rows[id].data
@@ -174,7 +196,6 @@ func text_for(id: String) -> String:
 				if eligible(line): lines.append(str(line.direction)+"　"+str(line.label))
 			lines.append(str(signpost.legend))
 	elif rows[id].kind=="stations": lines.append("站钟已经敲响。")
-	elif rows[id].kind=="coin_caches": lines.append("拾取 %d 金币。" % int(row.amount))
 	else: lines.append(str(row.get("completion_text",row.get("action",row.get("reward_function",title(row))))))
 	return "\n".join(lines)
 
@@ -195,7 +216,7 @@ func interact_site(id: String) -> void:
 	elif row.get("reward_kind")=="ending":
 		menu.endings(id)
 	elif done(id) or claim(id,session.state.revision):
-		menu.notice(title(row),text_for(id))
+		if not session.acquisition.active: menu.notice(title(row),text_for(id))
 	else: menu.notice(title(row),"未能完成这次交互。")
 
 func record(next: Dictionary, row: Dictionary) -> void:
@@ -209,15 +230,15 @@ func grant(next: Dictionary, row: Dictionary) -> bool:
 		var item:=str(row.catalog_id)
 		if EquipmentCatalog.item(item).is_empty() or next.services.owned.has(item): return false
 		next.services.owned[item]=int(row.equipment_level)
-	elif INVENTORY.has(kind):
-		var key: String=INVENTORY[kind]
+	elif WorldGrantResult.COUNTERS.has(kind):
+		var key: String=WorldGrantResult.COUNTERS[kind]
 		next.inventory[key]=int(next.inventory.get(key,0))+quantity
 	elif kind=="lost_gear":
 		var gear:=str(row.formal_item_id)
 		if gear in next.gear_ids.carried or gear in next.gear_ids.delivered: return false
 		next.gear_ids.carried.append(gear)
 		next.inventory["time_gear"]=int(next.inventory.get("time_gear",0))+1
-	elif kind=="branch_material":
+	elif kind in ["branch_material","exploration_tool"]:
 		next.inventory[row.formal_item_id]=int(next.inventory.get(row.formal_item_id,0))+quantity
 	elif kind=="active_skill":
 		if row.id!="wr_P18_intro_skill" or row.existing_world_event!="intro_active_skill": return false
@@ -230,32 +251,36 @@ func claim(id: String, revision: int) -> bool:
 	var row: Dictionary=rows[id].data
 	if not eligible(row): return false
 	var next:=session.state.candidate()
+	var awards: Array[Dictionary]=[]
 	match str(rows[id].kind):
 		"events":
 			if row.get("reward_key")!=null:
 				var source:=session.content_catalog.lookup("rewards",row.reward_key)
 				if not source.ok or source.row.room!=row.room or source.row.existing_world_event!=id or not grant(next,source.row): return false
+				awards.append(WorldGrantResult.catalog_item(source.row))
 			for q: Dictionary in quests.values():
 				for item: Dictionary in q.task_items:
-					if item.acquired_event==id: next.inventory[item.id]=int(item.quantity)
+					if item.acquired_event==id:
+						next.inventory[item.id]=int(item.quantity)
+						awards.append(WorldGrantResult.description("inventory",item.id,&"quest_item",item.id,item.name))
 					if item.delivered_event==id and item.consume_on_delivery:
 						if int(next.inventory.get(item.id,0))<int(item.quantity): return false
 						next.inventory.erase(item.id)
 			if id in ["B","weapon_shuriken"]: next.story_hosts["selected_weapon"]=id
 			if id not in next.flags: next.flags.append(id)
+			var purse := int(row.get("coin_reward",0))
+			if purse>0: next=session.services.earned_candidate(next,id,purse)
 			record(next,row)
 		"stations":
 			if row.has("activate_event") and row.activate_event not in next.flags: next.flags.append(row.activate_event)
 			record(next,row)
 		"rewards":
 			if not grant(next,row): return false
-		"coin_caches":
-			if next.receipts.has("income:"+id): return false
-			next=session.services.earned_candidate(next,id,int(row.amount))
-			record(next,row)
+			awards.append(WorldGrantResult.catalog_item(row))
 		_: return false
-	if not session.state.commit(next,revision): return false
-	GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
+	if not session.state.commit_grants(next,revision,awards): return false
+	if session.acquisition.accepted_revision != session.state.revision:
+		GameAudio.cue_committed_reward(self,&"item_get",&"confirm")
 	return true
 
 func available_endings(site_id: String) -> Array[Dictionary]:
@@ -280,12 +305,24 @@ func confirm_ending(site_id: String, id: String, revision: int) -> bool:
 		return true
 	return false
 
+func equipment_smith_here(id: String) -> bool:
+	if not rows.has(id) or rows[id].kind != "npcs": return false
+	var npc: Dictionary = rows[id].data
+	if "equipment_upgrade" not in npc.services or npc.room != session.room.room_id or not near(id) or not eligible(npc):
+		return false
+	if not session.content_catalog.assigns_upgrade_owners(): return true
+	var zone: String = npc.get("zone","")
+	if zone.is_empty(): return true
+	return session.room.section_at(positions[id]) == zone and session.room.section_at(session.player.position) == zone
+
 func workshop_here(id: String) -> bool:
 	if not near(id) or not eligible(rows[id].data): return false
 	var room_id:=session.room.room_id
 	if room_id not in session.weapon_growth.workshop_rooms: return false
 	var zone: String=session.weapon_growth.workshop_zones.get(room_id,"")
 	if not zone.is_empty() and session.room.section_at(session.player.position)!=zone: return false
+	if session.content_catalog.assigns_upgrade_owners():
+		return equipment_smith_here(id) and session.state.has("smith")
 	return id=="smith" or (rows[id].kind=="npcs" and "equipment_upgrade" in rows[id].data.services)
 
 func smith_available() -> bool:
@@ -293,17 +330,24 @@ func smith_available() -> bool:
 		if rows[id].kind=="npcs" and "equipment_upgrade" in rows[id].data.services and eligible(rows[id].data) and near(id): return true
 	return false
 
+func accepts_gears(npc_id: String) -> bool:
+	if not rows.has(npc_id) or rows[npc_id].kind!="npcs" or "equipment_upgrade" not in rows[npc_id].data.services: return false
+	if session.content_catalog.assigns_upgrade_owners() and not equipment_smith_here(npc_id): return false
+	return session.room.room_id in session.content_catalog.object("growth").value.gear_delivery_rooms
+
 func exchange_offers(npc_id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary]=[]
-	if not rows.has(npc_id) or rows[npc_id].kind!="npcs" or "equipment_upgrade" not in rows[npc_id].data.services: return found
+	if not accepts_gears(npc_id): return found
 	var growth: Dictionary=session.content_catalog.object("growth").value
-	if session.room.room_id not in growth.gear_delivery_rooms: return found
 	for offer: Dictionary in growth.exchanges:
-		if offer.room==session.room.room_id: found.append(offer)
+		if offer.room != session.room.room_id: continue
+		var zone: String = offer.get("zone","")
+		if session.content_catalog.assigns_upgrade_owners() and not zone.is_empty() and session.room.section_at(session.player.position) != zone: continue
+		found.append(offer)
 	return found
 
 func deliver_gears(npc_id: String, revision: int) -> bool:
-	if not near(npc_id) or revision!=session.state.revision or not eligible(rows[npc_id].data) or exchange_offers(npc_id).is_empty(): return false
+	if not near(npc_id) or revision!=session.state.revision or not eligible(rows[npc_id].data) or not accepts_gears(npc_id): return false
 	var next:=session.state.candidate()
 	if next.gear_ids.carried.is_empty(): return false
 	next.gear_ids.delivered.append_array(next.gear_ids.carried)
@@ -320,7 +364,7 @@ func exchange(npc_id: String, offer_id: String, revision: int) -> bool:
 		if next.gear_ids.delivered.size()<int(offer.requires_delivered.lost_gear) or not offer.cost.is_empty(): return false
 		var reward:=session.content_catalog.lookup("rewards",offer.reward_key)
 		if not reward.ok or reward.row.room!=session.room.room_id or reward.row.delivery_mode!="exchange" or not grant(next,reward.row): return false
-		return session.state.commit(next,revision)
+		return session.state.commit_grants(next,revision,[WorldGrantResult.catalog_item(reward.row)])
 	return false
 
 func offers(npc_id: String) -> Array:
@@ -338,4 +382,4 @@ func buy(npc_id: String, offer_id: String, revision: int) -> bool:
 	var next:=session.state.candidate()
 	if next.services.gold<quote.price or not grant(next,reward.row): return false
 	next.services.gold-=int(quote.price)
-	return session.state.commit(next,revision)
+	return session.state.commit_grants(next,revision,[WorldGrantResult.catalog_item(reward.row)])

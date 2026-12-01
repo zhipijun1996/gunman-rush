@@ -146,6 +146,30 @@ def installed(dest: Path) -> tuple[dict, dict] | None:
     return lock, bundle
 
 
+def check_equipment_workshops(bundle: dict) -> None:
+    """Verify that every offered three-level item can reach exactly one actual workbench."""
+    data = bundle["data"]
+    commerce = data["commerce"]
+    owners = commerce.get("equipment_upgrade_owners")
+    if "equipment_upgrade_owners" not in commerce and "equipment_upgrade_rule" not in commerce:
+        version = re.fullmatch(r"world-room-model-(\d+)", bundle["content_version"])
+        if not version or int(version.group(1)) < 38:
+            return
+    upgradeable = {item["id"] for item in data["equipment"] if item["max_level"] == 3}
+    require(isinstance(owners, dict) and set(owners) == upgradeable, "equipment_workshop_coverage_invalid")
+    benches = commerce.get("equipment_upgrade_rooms")
+    require(isinstance(benches, list) and all(isinstance(room, str) for room in benches)
+            and len(set(benches)) == len(benches), "equipment_workshop_rooms_invalid")
+    npcs = {npc["id"]: npc for npc in data["npcs"]}
+    served = set()
+    for item, owner in owners.items():
+        npc = npcs.get(owner) if isinstance(owner, str) else None
+        require(npc is not None and "equipment_upgrade" in npc.get("services", [])
+                and npc["room"] in benches, f"equipment_workshop_owner_invalid:{item}")
+        served.add(npc["room"])
+    require(served == set(benches), "equipment_workshop_rooms_invalid")
+
+
 def check_bindings(bundle: dict, bindings_path: Path) -> None:
     if not bindings_path.exists():
         return
@@ -179,6 +203,8 @@ def check_bindings(bundle: dict, bindings_path: Path) -> None:
                     require(relative == f"{directory}/{identifier}.json", "room_binding_path_invalid")
                     check_room_construction(document, indexed[identifier], status, rows)
                 check_room_content_links(document, bundle, bindings)
+                if status == "authored":
+                    check_map_coin_chests(document, bundle["data"]["coin_caches"])
 
 
 def check_room_construction(document: dict, room: dict, status: str, bindings: dict) -> None:
@@ -188,7 +214,12 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
     construction = authoring.get("construction") if isinstance(authoring, dict) else None
     require(isinstance(construction, dict), f"room_construction_required:{rid}")
     scale = construction.get("scale")
-    require(isinstance(scale, dict) and scale.get("isotropic") is True and scale.get("x") == scale.get("y") == 300,
+    decision = authoring.get("construction_scale")
+    require(isinstance(scale, dict) and isinstance(decision, dict)
+            and scale.get("isotropic") is True and decision.get("isotropic") is True
+            and all(type(row.get(axis)) in (int, float) for row in (scale, decision) for axis in ("x", "y"))
+            and scale["x"] > 0
+            and scale["x"] == scale.get("y") == decision.get("x") == decision.get("y"),
             f"room_construction_scale_invalid:{rid}")
     bounds = construction.get("bounds_world")
     require(isinstance(bounds, list) and len(bounds) == 4 and document.get("bounds") == bounds,
@@ -218,6 +249,24 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
         normal = 1 - along
         require(abs(gate["point"][normal] - endpoints[0][normal]) <= .01
                 and all(abs(gate["span"][i] - endpoints[i][along]) <= .01 for i in (0, 1)), label)
+
+
+def check_map_coin_chests(document: dict, caches: list[dict]) -> None:
+    """Every fixed map income in a completed room has one playable chest."""
+    room = document["room_id"]
+    expected = {cache["id"] for cache in caches if cache["room"] == room}
+    placed = set()
+    for entity in document["entities"].values():
+        if entity.get("definition_id") != "interaction.coin_chest":
+            continue
+        cache = entity.get("properties", {}).get("cache_id")
+        if not cache:  # The room can also have an explicitly authored extra chest.
+            continue
+        require(isinstance(cache, str) and cache in expected, f"coin_chest_wrong_room:{room}:{cache}")
+        require(cache not in placed and cache not in document.get("sites", {}), f"coin_chest_duplicate:{room}:{cache}")
+        placed.add(cache)
+    missing = sorted(expected - placed)
+    require(not missing, f"coin_chest_missing:{room}:{','.join(missing)}")
 
 
 def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> None:
@@ -256,14 +305,36 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
     encounters = {row["id"]: row for row in bundle["data"]["encounters"]}
     assigned = set()
     exclusive = set()
+    gates = set()
     sites = document.get("sites", {})
     require(isinstance(sites, dict), "room_sites_invalid")
     for key, site in sites.items():
-        if not key.startswith("enc_"):
+        if key not in encounters and not (isinstance(site, dict) and "waves" in site) and not key.startswith("enc_"):
             continue
         encounter = encounters.get(key, {})
         require(encounter.get("room") == document["room_id"] and isinstance(site, dict),
                 f"encounter_room_mismatch:{key}")
+        if "arena" in site:
+            arena = site["arena"]
+            trigger = arena.get("trigger") if isinstance(arena, dict) else None
+            require(isinstance(trigger, list) and len(trigger) == 4
+                    and all(type(n) in (float, int) and abs(n) <= 1_000_000 for n in trigger)
+                    and trigger[2] > 0 and trigger[3] > 0, "encounter_arena_trigger_required")
+            warning = arena.get("warning_seconds", 1.0)
+            require(type(warning) in (float, int) and 0 < warning <= 1_000_000, "encounter_arena_warning_invalid")
+            for field in ("entry_gate", "exit_gate"):
+                gate = arena.get(field)
+                entity = entities.get(gate, {}) if isinstance(gate, str) else {}
+                properties = entity.get("properties", {})
+                require(entity.get("definition_id") == "gate.masonry" and gate not in gates
+                        and properties.get("state_scope") == "attempt" and properties.get("gate_mode", "signal") == "signal",
+                        f"encounter_arena_gate_invalid:{gate}")
+                for other in entities.values():
+                    props = other.get("properties", {})
+                    require(props.get("result_target_id") != gate and not any(
+                        isinstance(link, dict) and link.get("target") == gate for link in props.get("links", [])
+                    ), f"encounter_arena_gate_has_driver:{gate}")
+                gates.add(gate)
         waves = site.get("waves")
         require(isinstance(waves, list) and waves, f"encounter_waves_required:{key}")
         members = set()
@@ -278,6 +349,8 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
                 members.add(member)
         purse = site.get("victory_only", [])
         require(isinstance(purse, list), f"encounter_purse_invalid:{key}")
+        if encounter.get("payout_contract", {}).get("disable_legacy_death_drop"):
+            purse = [*purse, *members]
         for member in purse:
             require(isinstance(member, str) and member in members and member not in links,
                     f"encounter_purse_member_invalid:{member}")
@@ -318,6 +391,7 @@ def import_release(bundle: dict, manifest_raw: bytes, raw: bytes, source: str,
     dest = dest.resolve()
     manifest = metadata(manifest_raw)
     bundle = validate_manifest(manifest, raw)
+    check_equipment_workshops(bundle)
     check_bindings(bundle, dest / "bindings.json")
     current = installed(dest)
     sha = manifest["bundle"]["sha256"]

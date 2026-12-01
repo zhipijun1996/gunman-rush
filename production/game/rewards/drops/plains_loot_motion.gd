@@ -12,8 +12,12 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 		var kind := str(reward.kind)
 		var pieces: Array[int] = []
 		if kind == "coin":
-			for _i: int in amount / 5: pieces.append(5)
-			for _i: int in amount % 5: pieces.append(1)
+			# A chest breaks its first five into individual coins for the lid fan.
+			# Enemy drops retain their original five-coin denominations and velocities.
+			var heavy_count:=amount/5
+			if enemy_id.begins_with("chest:"): heavy_count=maxi(0,heavy_count-1)
+			for _i: int in heavy_count: pieces.append(5)
+			for _i: int in amount-heavy_count*5: pieces.append(1)
 		else: pieces.append(amount)
 		for value: int in pieces:
 			var index := result.size()
@@ -25,11 +29,10 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 			var velocity := Vector2(side * (34.0 + rng.next_int(24)), -132.0 - rng.next_int(36))
 			if heavy: velocity *= Vector2(0.84,0.90)
 			if enemy_id.begins_with("chest:"):
-				# Chest fan: distinct lanes and heights, unchanged real denominations.
-				var lane:=float(index)/maxi(1,pieces.size()-1)-.5
-				velocity=Vector2(lane*188,-238-48*(1-absf(lane)*2)-rng.next_int(18))
-			elif enemy_id.begins_with("enemy:"):
-				velocity=Vector2(side*(48+rng.next_int(22)),-198-rng.next_int(28))
+				var richness:=clampf(float(amount)/40.0,0,1)
+				var lane:=float(index)/maxi(1,pieces.size()-1)-.5 if pieces.size()>1 else 0.0
+				var crest:=48.0*(1.0-absf(lane)*2.0)+float(index%3)*17.0*richness
+				velocity=Vector2(lane*lerpf(110,192,richness),-lerpf(165,240,richness)-crest-rng.next_int(26))
 			result.append({"id":identity,"kind":kind,"amount":value,"position":origin,"claimed":false,"source":enemy_id,
 				"spawn_origin":origin,"born_at":now,"ready_at":now+PICKUP_DELAY,"loot_motion":true,"loot_velocity":velocity,
 				"loot_age":0.0,"loot_bounces":0,"loot_settled":false,"loot_safe":safe,"loot_rotation":0.0})

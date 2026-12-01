@@ -26,11 +26,12 @@ static func intensity(distance: float, radius: float, brightness: float, edge: f
 	if edge == 0.0: return brightness
 	return brightness * clampf((radius-distance)/(radius*edge),0.0,1.0)
 
-func clear_light_ray(start: Vector2, end: Vector2) -> bool:
+func clear_light_ray(start: Vector2, end: Vector2, emitter := RID()) -> bool:
 	if start.is_equal_approx(end): return true
 	var room := get_parent() as Node2D
 	var ray := PhysicsRayQueryParameters2D.create(start,end,1)
 	ray.hit_from_inside = true
+	if emitter.is_valid(): ray.exclude = [emitter]
 	return room.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 func active_sources(types: Array) -> Array:
@@ -42,14 +43,14 @@ func active_sources(types: Array) -> Array:
 	var room := get_parent() as FixedWorldRoom
 	if "equipped_light" in types and is_instance_valid(controller) and room.services != null and room.services.active("EQ_LAMP"):
 		var profile: Dictionary = EQUIPMENT_LIGHT.data
-		result.append({"center":controller.motor.global_position,"radius":profile.radius,"brightness":profile.brightness,"edge":profile.edge_falloff})
+		result.append({"center":controller.motor.global_position,"emitter":controller.motor.get_rid(),"radius":profile.radius,"brightness":profile.brightness,"edge":profile.edge_falloff})
 	return result
 
 func sample_sources(at: Vector2, sources: Array) -> float:
 	var level := 0.0
 	for lamp: Dictionary in sources:
 		var value := intensity(at.distance_to(lamp.center),lamp.radius,lamp.brightness,lamp.edge)
-		if value > level and clear_light_ray(lamp.center,at): level = value
+		if value > level and clear_light_ray(lamp.center,at,lamp.get("emitter",RID())): level = value
 	return level
 
 func sample(at: Vector2, types: Array) -> float:

@@ -59,6 +59,62 @@ func interact() -> void:
 	touch.tap(touch.controls.interact_center)
 	await wait_ticks(5)
 
+## Film a real opening, the airborne physical payout and the walking pickup.
+func open_cash_box(id: String, amount: int) -> bool:
+	var session := host.active
+	var box := session.room.physical_action(id) as WorldCoinChest
+	if not check(box != null and not box.opened(), "closed cash box "+id): return false
+	var starting_gold: int = session.services.ledger().gold
+	await wait_ticks(16)
+	still("box_closed")
+	await interact()
+	if not check(box.opened() and starting_gold == session.services.ledger().gold, "opening does not pay directly"): return false
+	await wait_ticks(9)
+	var airborne := 0
+	var source := "chest:%s/%s"%[session.room.room_id,id]
+	for unit: Dictionary in session.room.loot.pickups:
+		if unit.source == source and not unit.claimed and unit.kind == "coin" and unit.position.y < box.position.y:
+			airborne += int(unit.amount)
+	if not check(airborne == amount, "full "+str(amount)+"-coin payout is visibly airborne"): return false
+	still("box_burst")
+	await wait_ticks(72)
+	# Follow settled coins with the same ground movement a player uses.
+	for n in 12:
+		if int(session.services.ledger().gold) >= starting_gold+amount: break
+		var next: Dictionary = {}
+		for unit: Dictionary in session.room.loot.pickups:
+			if unit.source == source and not unit.claimed and unit.kind == "coin":
+				next = unit
+				break
+		if next.is_empty(): break
+		if not await walk_to(next.position.x): return false
+		await wait_ticks(8)
+	if not check(session.services.ledger().gold == starting_gold+amount, "collect the entire cash box payout on foot"): return false
+	still("box_empty")
+	await wait_ticks(12)
+	return true
+
+## Hold through the public gameplay presentation, then verify normal movement resumes.
+func take_major_reward(kind: String, id: String) -> bool:
+	var session := host.active
+	var sequence := session.acquisition
+	if not check(sequence != null and not sequence.active, "acquisition sequence available"): return false
+	var starts: Array = []
+	sequence.started.connect(func(k: StringName, item: String): starts.append([str(k),item]), CONNECT_ONE_SHOT)
+	await interact()
+	if not check(starts.size()==1 and starts[0]==[kind,id] and sequence.active,"acquire "+kind+" "+id): return false
+	await wait_ticks(45)
+	if not check(sequence.active and sequence.presentation.held_texture != null,"the acquired item has a visible held sprite"): return false
+	still("item_raised")
+	for i in 240:
+		if not sequence.active: break
+		await physics_frame
+	if not check(not sequence.active and session.controller.active, "acquisition settles and returns control"): return false
+	await wait_ticks(6)
+	still("control_returned")
+	await wait_ticks(12)
+	return true
+
 func vault(x: float, y: float, shoot := Vector2.ZERO, launch_ticks := 8) -> bool:
 	touch.move(signf(x-host.active.player.position.x))
 	touch.jump(true)
@@ -80,6 +136,10 @@ func collect_weapon() -> bool:
 	await interact()
 	if not check(session.state.has("gun") and session.controller.shoot_ability.enabled,"touch interaction picked up the gun"): return false
 	mark("gun")
+	for i in 180:
+		if not session.acquisition.active: break
+		await physics_frame
+	if not check(not session.acquisition.active and session.controller.active,"restore control after taking the sidearm"): return false
 	await wait_ticks(28)
 	return true
 
@@ -110,11 +170,8 @@ func p01(low_route: bool) -> void:
 		await wait_ticks(30)
 		touch.jump(false)
 		if not await land(342): return
-		if not await walk_to(694): return
-		await interact()
-		await wait_ticks(20)
-		if not await walk_to(738) or not await walk_to(597) or not await walk_to(694): return
-		if not check(host.active.services.ledger().gold==wallet+5,"collect the five coins released by the raised chest"): return
+		if not await walk_to(666): return
+		if not await open_cash_box("p01_loft_coin_chest",5): return
 		if not await walk_to(763) or not await land(342): return
 		await wait_ticks(38)
 		var bank := FixedWorldProvider.rect(host.active_doc.entities.east_crest.properties.rect)
@@ -199,18 +256,17 @@ func wind_exit(x: float, surface: float, photograph := false) -> bool:
 
 func p03() -> void:
 	mark("ravine")
-	if not await switchback(148,239,1272): return
-	var gold: int = host.active.services.ledger().gold
-	await interact()
-	if not check(host.active.services.ledger().gold==gold+5,"collected the actual ravine coins"): return
+	if not await switchback(148,239,957): return
+	if not await walk_to(215) or not await land(939): return
+	if not await open_cash_box("scatter22_P03",5): return
 	still("loading_bank")
 	await wait_ticks(4)
 	var haul: WorldMovingPlatform = host.active.room.element_runtime.nodes.field_haul
 	if not check(haul.dock_progress==1 and not haul.carries_player(),"start with the hoist across the gorge"): return
-	if not await walk_to(305) or not await land(1254): return
+	if not await walk_to(305) or not await land(939): return
 	await interact()
 	if not await wait_for_hoist(haul,0): return
-	if not await walk_to(407) or not await land(1254): return
+	if not await walk_to(407) or not await land(939): return
 	if not check(haul.carries_player(),"both feet aboard the waiting hay cart"): return
 	await interact()
 	for i in 210:
@@ -218,47 +274,40 @@ func p03() -> void:
 		if haul.dock_progress>0.43: break
 	if not check(haul.dock_progress>0.43 and haul.dock_progress<0.8 and haul.carries_player(),"riding the moving hoist"): return
 	still("hoist")
-	if not await wait_for_hoist(haul,1) or not await land(926): return
-	if not await walk_to(241) or not await land(926): return
+	if not await wait_for_hoist(haul,1) or not await land(611): return
+	if not await walk_to(241) or not await land(611): return
 	var guard: EnemyActor = host.active.room.enemies.ridge_watch_sentry
 	touch.fire(host.active.player.position.direction_to(guard.motor.position+Vector2(0,4)))
 	await wait_ticks(31)
 	if not check(guard.health.terminal,"cleared the guard on the unloading quay"): return
-	if not await walk_to(267) or not await land(926): return
+	if not await walk_to(267) or not await land(611): return
 	await wait_ticks(36)
 	still("unloading_quay")
 	await wait_ticks(3)
-	if not await switchback(281,213,820): return
+	if not await switchback(281,213,505): return
 	if not await walk_to(235): return
 	touch.move(1)
 	touch.jump(true)
 	await wait_ticks(10)
 	touch.fire(Vector2(-1,.12))
 	if not await walk_to(433): return
-	if not await wind_exit(326,504,true): return
+	if not await wind_exit(326,390,true): return
 	still("windbreak")
 	await wait_ticks(21)
 	if not await walk_to(347): return
 	touch.move(1)
 	touch.jump(true)
 	if not await walk_to(426): return
-	if not await wind_exit(330,283): return
-	if not await switchback(258,191,168): return
-	if not await walk_to(52) or not await land(150): return
+	if not await wind_exit(330,270): return
+	if not await switchback(258,191,183): return
+	if not await walk_to(52) or not await land(165): return
 	if not check(not host.active.controller.traversal.wall_enabled,"first-visit hoist and wind route without W"): return
 	await wait_ticks(40)
 	still("west_road")
 	await wait_ticks(16)
 	mark("old_road")
 
-func run() -> void:
-	var args := OS.get_cmdline_user_args()
-	var low_route := args == PackedStringArray(["P01","low"])
-	if not low_route and (args.size()!=1 or args[0] not in ["P01","P02","P03"]):
-		printerr("Expected P01, P02 or P03")
-		quit(1)
-		return
-	var id := args[0]
+func start_title() -> bool:
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	shell = scene.instantiate()
 	root.add_child(shell)
@@ -269,8 +318,7 @@ func run() -> void:
 		shell.queue_free()
 		await process_frame
 		await process_frame
-		quit(1)
-		return
+		return false
 	var pos := begin.get_global_rect().get_center()
 	touch.viewport = root
 	touch.finger(Touch.USE,pos,true)
@@ -283,10 +331,22 @@ func run() -> void:
 		shell.queue_free()
 		await process_frame
 		await process_frame
-		quit(1)
-		return
+		return false
 	host.room_changed.connect(session_changed)
 	session_changed("P01")
+	return true
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var low_route := args == PackedStringArray(["P01","low"])
+	if not low_route and (args.size()!=1 or args[0] not in ["P01","P02","P03"]):
+		printerr("Expected P01, P02 or P03")
+		quit(1)
+		return
+	var id := args[0]
+	if not await start_title():
+		quit(1)
+		return
 	if await collect_weapon():
 		if id!="P01":
 			host.enter_room(id,"d001" if id=="P02" else "d002")

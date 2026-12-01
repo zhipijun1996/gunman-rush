@@ -53,6 +53,8 @@ static func authored_defaults(kind: String) -> Dictionary:
 static func view(source: Dictionary) -> Dictionary:
 	if source.get("schema")!=SCHEMA: return {"error":"document_version_unsupported"}
 	if not source.get("root") is Dictionary or not source.root.get("properties") is Dictionary or not source.get("entities") is Dictionary: return {"error":"document_shape_invalid"}
+	if source.has("save_layout_version") and (not WorldRoomValidation.number(source.save_layout_version) or source.save_layout_version != 1):
+		return {"error":"room_save_layout_version_invalid"}
 	for key: Variant in source.entities:
 		var row: Variant = source.entities[key]
 		if not row is Dictionary or row.get("id")!=key or not row.get("properties") is Dictionary: return {"error":"entity_shape_invalid"}
@@ -73,6 +75,8 @@ static func view(source: Dictionary) -> Dictionary:
 		if not camera_error.is_empty(): return {"error":camera_error}
 	var scenery: Variant = source.get("scenery",{})
 	if not scenery is Dictionary: return {"error":"room_scenery_invalid"}
+	if scenery.has("illustrated_rest_station") and not scenery.illustrated_rest_station is bool:
+		return {"error":"room_rest_station_appearance_invalid"}
 	if scenery.has("midground"):
 		var mid: Variant = scenery.midground
 		if not mid is Dictionary or not WorldRoomValidation.vector(mid.get("at")):
@@ -85,6 +89,10 @@ static func view(source: Dictionary) -> Dictionary:
 	var passage_error := WorldRoomValidation.passage_error(source.get("exits", {}))
 	if not passage_error.is_empty(): return {"error":passage_error}
 	if source.has("actions") and not source.actions is Array: return {"error":"invalid_room_actions"}
+	for action: Variant in source.get("actions",[]):
+		if not action is Dictionary: return {"error":"invalid_room_actions"}
+		var grant_error:=WorldGrantResult.action_error(action)
+		if not grant_error.is_empty(): return {"error":grant_error}
 	if source.has("content_bindings") and not source.content_bindings is Dictionary: return {"error":"invalid_content_bindings"}
 	var document := source.duplicate(true)
 	var rows: Array = [document.root]
@@ -339,7 +347,7 @@ static func apply(room: Node, document: Dictionary) -> String:
 	error = WorldElementCatalog.document_error(document,control_order)
 	if not error.is_empty(): return error
 	var header := {}
-	for key: String in ["bounds", "actions", "content_bindings", "exits", "sites", "lesson", "scenery", "zone_areas", "camera"]:
+	for key: String in ["bounds", "actions", "content_bindings", "exits", "sites", "lesson", "scenery", "zone_areas", "camera", "buildings"]:
 		if document.has(key): header[key] = document[key].duplicate(true)
 	room.set_meta("mechanism_control_order",control_order)
 	room.set_meta("editor_room_header",header)
@@ -425,6 +433,30 @@ static func instantiate(document: Dictionary) -> Dictionary:
 		room.free()
 		return {"error":error}
 	return {"room":room}
+
+static func _strip_layout_art(layout: Dictionary) -> void:
+	var scenery: Dictionary = layout.get("scenery", {})
+	for key: String in ["backdrop", "midground", "wall", "pieces", "camera_landmark", "illustrated_rest_station"]:
+		scenery.erase(key)
+	if scenery.is_empty(): layout.erase("scenery")
+	layout.root.properties.erase("terrain_paint")
+	if layout.get("lesson") is Dictionary:
+		for key: String in ["introduce", "practice", "check", "retry"]:
+			if layout.lesson.get(key) is String: layout.lesson.erase(key)
+		if layout.lesson.is_empty(): layout.erase("lesson")
+
+static func save_identity(document: Dictionary, bundle_sha: String) -> String:
+	var layout := document
+	if document.get("save_layout_version") == 1:
+		# Keep unknown fields and interactive dressing such as terrace_lesson.
+		layout = document.duplicate(true)
+		_strip_layout_art(layout)
+		for building: Dictionary in layout.get("buildings", {}).values():
+			_strip_layout_art(building.room)
+			building.room.erase("camera")
+	var identity := JSON.stringify(layout)
+	if not bundle_sha.is_empty(): identity += ":"+bundle_sha
+	return identity.sha256_text()
 
 static func read(path: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

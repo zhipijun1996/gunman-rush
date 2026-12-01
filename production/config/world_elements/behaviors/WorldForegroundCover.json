@@ -48,6 +48,12 @@
     "texture_path": {
       "type": "string",
       "label": "实例前景纹理（留空沿用区域）"
+    },
+    "approach_bounds": {
+      "type": "rect",
+      "label": "可观察范围（空矩形表示任一方向）",
+      "unit": "px",
+      "allow_empty": true
     }
   },
   "inputs": {},

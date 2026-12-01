@@ -14,6 +14,8 @@ const MAP := preload("res://rooms/world/world_map.gd")
 var catalog := WorldContentCatalog.new()
 var active: OrdinaryRoomSession
 var active_doc := {}
+var canonical_doc := {}
+const Buildings := preload("res://game/world/levels/world_building_rooms.gd")
 var last_error := ""
 var follow_camera: WorldCamera
 var passage_sky := {}
@@ -160,7 +162,9 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	active.respawn_requested.connect(_respawn)
 	active.terrain_return_requested.connect(_terrain_failure)
 	if active.content_sites != null: active.content_sites.station_departure.connect(travel_station)
-	active_doc = doc
+	canonical_doc = doc
+	active_doc = active.active_document
+	doc = active_doc
 	# Enter on the destination's receiving apron before its first physics tick.
 	# Keep its document unchanged so every door has the same content identity.
 	if received.is_finite():
@@ -179,6 +183,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	follow_camera.force_update_scroll()
 	panorama = preload("res://rooms/world/world_backdrop.gd").mount(active,doc,passage_sky,sky_offset).panorama
 	var room_name := str(catalog.lookup("rooms",id).row.name)
+	if not active.interior_id.is_empty(): room_name += " · " + str(canonical_doc.buildings[active.interior_id].name)
 	if doc.get("reception",false): room_name += " · 接收段"
 	room_title.text = id+" · "+room_name
 	title_remaining = 2.5
@@ -260,7 +265,8 @@ func _respawn() -> void:
 	while active == source:
 		last_error = str(doc.get("error",""))
 		if last_error.is_empty():
-			last_error = await Passage.validate_landing(self,doc,{"spawn":rest.point},at,source.player)
+			var local := Buildings.id_for(doc, str(rest.get("entry", "")))
+			last_error = await Passage.validate_landing(self,Buildings.view(doc,local),{"spawn":rest.point},at,source.player)
 		if last_error.is_empty():
 			enter_room(rest.room,"",doc,at,true)
 		if active != source: break
@@ -283,7 +289,7 @@ func _respawn() -> void:
 	crossing = false
 
 func enter_interior(door: Dictionary) -> void:
-	if crossing or door.connection_type != "interior": return
+	if crossing or active.acquisition.active or door.connection_type != "interior": return
 	var from := active.room.room_id
 	if from not in [door.a,door.b] or not active_doc.get("sites",{}).has(door.id): return
 	var destination: String = door.b if from == door.a else door.a
@@ -301,6 +307,17 @@ func travel_station(origin: String, target: String, revision: int) -> void:
 	if departure.size() != 1 or arrivals.size() != 1 or not has_room(arrivals[0].room): return
 	await _transfer_to_site(from,origin,arrivals[0].room,target)
 
+func travel_building(id: String) -> void:
+	if crossing or active.acquisition.active or not canonical_doc.get("buildings", {}).has(id): return
+	if not active.interior_id.is_empty() and active.interior_id != id: return
+	var building: Dictionary = canonical_doc.buildings[id]
+	var outside := active.interior_id.is_empty()
+	var at := FixedWorldProvider.point(building.at if outside else building.room.root.properties.start_point)
+	var reach := float(building.get("street_reach",24)) if outside else 24.0
+	if not active.player.is_on_floor() or active.player.position.distance_to(at) > reach: return
+	var arrival := Buildings.entry(id, "inside" if outside else "street")
+	await _transfer_to_site(active.room.room_id, id, active.room.room_id, arrival)
+
 func _transfer_to_site(from: String, departure: String, destination: String, arrival: String) -> void:
 	crossing = true
 	passage_attempts += 1
@@ -313,10 +330,14 @@ func _transfer_to_site(from: String, departure: String, destination: String, arr
 	var doc := read_destination(destination)
 	var at := Vector2.ZERO
 	var site: Dictionary = doc.get("sites",{}).get(arrival,{})
+	var landing_document := doc
+	if from == destination and Buildings.entries(doc).has(arrival):
+		site = {"at":Buildings.entries(doc)[arrival].spawn}
+		landing_document = Buildings.view(doc, Buildings.id_for(doc, arrival))
 	last_error = "receiving_site_missing"
 	if WorldRoomValidation.vector(site.get("at")):
 		at = FixedWorldProvider.point(site.at)
-		last_error = await Passage.validate_landing(self,doc,{"spawn":site.at},at,active.player)
+		last_error = await Passage.validate_landing(self,landing_document,{"spawn":site.at},at,active.player)
 	if last_error.is_empty():
 		enter_room(destination,arrival,doc,at)
 		if last_error.is_empty():
@@ -336,7 +357,7 @@ func _transfer_to_site(from: String, departure: String, destination: String, arr
 	crossing_finished.emit(active.room.room_id,arrival,last_error.is_empty())
 
 func transfer(edge: String, destination: String) -> void:
-	if crossing: return
+	if crossing or active.acquisition.active: return
 	var from: String = active.room.room_id
 	var source_gate: Dictionary = active_doc.exits[edge]
 	var incoming := active.player.velocity
@@ -429,11 +450,17 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 	if direction.y<0:
 		# A paired upward door shows a short, steered physical hop out of the
 		# opening. Its nearest safe shoulder was checked before committing.
-		# Use the incoming ascent with a short arc calculated from the nearest
-		# lip. A long held jump would enter the next recess before this landing.
+		# A crossing near the far edge of an outdoor opening needs enough time
+		# above the bank for the normal airborne stride to reach its surface.
 		var half_height := ((body.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size.y*.5
 		var rise := maxf(half_height,body.position.y-target.y) + half_height
-		var speed := sqrt(2.0*body.tuning.gravity*rise)
+		var gravity := body.tuning.gravity
+		var speed := sqrt(2.0*gravity*rise)
+		var stride_time := absf(body.position.x-target.x)/body.tuning.ground_speed + dt
+		if stride_time > speed/gravity:
+			# y(t) = speed*t - gravity*t²/2. Preserve the short hop when it
+			# already clears the bank at the end of the horizontal approach.
+			speed = maxf(speed, rise/stride_time + .5*gravity*(stride_time+dt))
 		body.normal_velocity.y = -clampf(-incoming.y,speed,speed+65.0)
 	for frame: int in ceili(1.4/dt):
 		await get_tree().physics_frame

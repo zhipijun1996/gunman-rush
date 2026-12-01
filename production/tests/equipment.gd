@@ -94,7 +94,8 @@ func combat_checks() -> void:
 		pickup.global_position = session.player.global_position + Vector2(60,-12)
 		pickup._physics_process(0.016)
 		pickup._physics_process(0.016)
-		check(session.state.value.inventory.get("notes",0) == 1 and not pickup.visible,"magnet claims a permanent note once")
+		check(session.state.value.inventory.get("notes",0) == 1 and not pickup.visible and session.acquisition.active,"magnet claims and presents the permanent note once")
+		if session.acquisition.active: await session.acquisition.finished
 
 	check(submit("unequip","B01") and submit("equip","G19"),"permanent companion equipped")
 	var field := gear.scene
@@ -149,6 +150,7 @@ func run() -> void:
 	var sources: Dictionary = EquipmentCatalog.REWARDS.data
 	for source: String in sources:
 		check(submit("claim",source),source)
+		if session.acquisition.active: await session.acquisition.finished
 		check(not submit("claim",source),"unique "+source)
 	check(session.services.ledger().owned.size() == 60,"collection size")
 	check_artwork()
@@ -172,7 +174,9 @@ func run() -> void:
 		loads[int(item.load)] += 1
 		if item.max_level == 3:
 			upgrades += 1
-			check(submit("upgrade",id) and submit("upgrade",id),"two valid NPC purchases "+id)
+			for level in [2,3]:
+				check(submit("upgrade",id) and session.services.ledger().owned[id]==level and session.acquisition.active,"present the purchased level %d of %s" % [level,id])
+				if session.acquisition.active: await session.acquisition.finished
 		check(not submit("upgrade",id),"no fourth level or fixed-item upgrade "+id)
 	check(loads == [0,18,21,15,3,3] and upgrades == 14 and session.services.ledger().gold == 0,"all prices and loads")
 	var health := session.controller.actor_resources.health

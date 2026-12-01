@@ -57,6 +57,14 @@ func sync_resources(restore: bool = false) -> void:
 	session.focus_heal.settings.heal = p("143","heal",base.heal)
 	session.focus_heal.settings.charge_seconds = p("143","seconds",base.charge_seconds) * p("144","seconds_scale",1)
 
+static func clear_room_effects(effects: Dictionary) -> void:
+	effects.erase("field")
+	effects.guard_hits = []
+	effects.target = {}
+	effects.marks = {}
+	effects.dots = {}
+	effects.time = {}
+
 func snapshot() -> Dictionary:
 	var result := fx.duplicate(true)
 	result.aim_seconds = actor.air_focus_ability.air_time_used

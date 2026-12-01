@@ -2,88 +2,30 @@
   "schema": 3,
   "room_id": "P02",
   "camera": {
-    "zoom": 1.4,
+    "zoom": 1.45,
     "zones": [
       {
-        "id": "terrace",
+        "id": "fields",
         "trigger": [
           0,
           0,
-          1650,
-          845.8593
+          2750,
+          1409.7655
         ],
         "display": [
           0,
           0,
-          1650,
-          845.8593
+          2750,
+          1409.7655
         ]
-      },
-      {
-        "id": "well_shoulder",
-        "trigger": [
-          656,
-          0,
-          392,
-          845.8593
-        ],
-        "display": [
-          0,
-          0,
-          1650,
-          845.8593
-        ],
-        "priority": 1,
-        "offset": [
-          0,
-          94
-        ]
-      }
-    ],
-    "links": [
-      {
-        "a": "terrace",
-        "b": "well_shoulder",
-        "band": [
-          602,
-          0,
-          120,
-          845.8593
-        ],
-        "display": [
-          0,
-          0,
-          1650,
-          845.8593
-        ],
-        "axis": "x",
-        "direction": 1
-      },
-      {
-        "a": "well_shoulder",
-        "b": "terrace",
-        "band": [
-          965,
-          0,
-          124,
-          845.8593
-        ],
-        "display": [
-          0,
-          0,
-          1650,
-          845.8593
-        ],
-        "axis": "x",
-        "direction": 1
       }
     ]
   },
   "bounds": [
     0,
     0,
-    1650,
-    845.8593
+    2750,
+    1409.7655
   ],
   "root": {
     "definition_id": "room.standard",
@@ -92,108 +34,108 @@
       "terrain_material": "windchime_plains",
       "region_id": "windchime_plains",
       "start_point": [
-        60,
-        413.8593
+        68,
+        677.7655
       ]
     }
   },
   "lesson": {
-    "introduce": "西田埂草岸面对悬铃的同高落台，断口下方可落到排水田沟。",
-    "practice": "从西岸跑跳，向身后偏下开枪；若陷入田沟，可沿错开的田阶重试。",
-    "check": "从西岸经反冲落稳钟台，铃响一次。右侧的低田容易越过；下方砖井通向较长的田渠。",
-    "retry": "沟底西侧的土壁封住旧田角，附近草叶掩着下通藏物窝的根洞。两座井口均有独立的回程壁龛。"
+    "introduce": "西岸有一处同高的悬铃田台，沟底是通向低坡草窝的可返实地。",
+    "practice": "西岸反冲越过较宽断面，后段由铃台登上量水渡架，互动后用摇杆拉过渠道；途中松手可以决定是否从中央下井。",
+    "check": "第一次斜向反冲登台会鸣铃。沿量水栈接回东路或降入独立的田渠井。",
+    "retry": "落入低田后可沿两道草肩回到西侧起跳位，或循根际的草缝寻找支路；东路干渠有底，落入后可短跳翻过草沿。"
   },
   "exits": {
     "d001": {
       "point": [
         0,
-        413.8593
-      ],
-      "spawn": [
-        60,
-        413.8593
+        677.7655
       ],
       "direction": [
         -1,
         0
       ],
       "span": [
-        215.8593,
-        455.8593
+        359.7655,
+        759.7655
+      ],
+      "spawn": [
+        68,
+        677.7655
       ]
     },
     "d002": {
       "point": [
-        1650,
-        425.8593
-      ],
-      "spawn": [
-        1590,
-        425.8593
+        2750,
+        719.7655
       ],
       "direction": [
         1,
         0
       ],
       "span": [
-        305.8593,
-        545.8593
+        509.7655,
+        909.7655
+      ],
+      "spawn": [
+        2675,
+        719.7655
       ]
     },
     "d009": {
       "point": [
-        240,
-        785.8593
-      ],
-      "spawn": [
-        304,
-        732
+        400,
+        1309.7655
       ],
       "direction": [
         0,
         1
       ],
       "span": [
-        120,
-        360
+        200,
+        600
+      ],
+      "spawn": [
+        464,
+        1248
       ]
     },
     "d330": {
       "point": [
-        960,
-        845.8593
-      ],
-      "spawn": [
-        896,
-        786.8593
+        1600,
+        1409.7655
       ],
       "direction": [
         0,
         1
       ],
       "span": [
-        840,
-        1080
+        1400,
+        1800
+      ],
+      "spawn": [
+        1664,
+        1348
       ]
     }
   },
   "sites": {
     "discover_p02_low_slope": {
       "at": [
-        304,
-        576
+        477,
+        871
       ],
       "passage_rect": [
-        192,
-        628,
+        351,
+        883,
         96,
-        157.8593
+        422
       ],
       "approach_radius": 20,
       "other_approaches": [
         [
-          186,
-          622
+          345,
+          870
         ]
       ]
     }
@@ -202,31 +144,64 @@
     "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
     "pieces": [
       {
+        "name": "WestFields",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
         "at": [
-          727,
-          432
+          280,
+          697
         ],
+        "z_index": -9
+      },
+      {
+        "name": "CulvertTrestleFoot",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          149,
+          147,
+          47,
+          70
+        ],
+        "at": [
+          628,
+          889
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "TerraceBell",
         "texture": "res://assets/scenery/p02/windchime_plains_v2_chime_span.png",
-        "z_index": -3,
-        "name": "TerraceBell"
+        "at": [
+          925,
+          676
+        ],
+        "z_index": -4
       },
       {
         "name": "CanalReeds",
-        "at": [
-          905,
-          664
-        ],
         "texture": "res://assets/scenery/p02/p02_reed_screen.png",
-        "z_index": -3
+        "at": [
+          1510,
+          1083
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "GaugeWinch",
+        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
+        "at": [
+          1810,
+          653
+        ],
+        "z_index": -5
       },
       {
         "name": "RoadWindbreak",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
         "at": [
-          1377,
-          444
+          2264,
+          738
         ],
-        "texture": "res://assets/scenery/p01/p01_verge_fence.png",
-        "z_index": -3
+        "z_index": -10
       }
     ],
     "terrace_lesson": {
@@ -239,6 +214,100 @@
       "landing": "bell_terrace_pier",
       "cap": "bell_terrace_cap",
       "bell": "TerraceBell"
+    },
+    "wall": {
+      "texture": "res://assets/scenery/p16/loam.webp",
+      "tint": "#879ba2",
+      "points": [
+        [
+          -64,
+          742
+        ],
+        [
+          253,
+          751
+        ],
+        [
+          365,
+          774
+        ],
+        [
+          445,
+          786
+        ],
+        [
+          495,
+          807
+        ],
+        [
+          529,
+          835
+        ],
+        [
+          548,
+          863
+        ],
+        [
+          567,
+          892
+        ],
+        [
+          635,
+          917
+        ],
+        [
+          1100,
+          1052
+        ],
+        [
+          1226,
+          992
+        ],
+        [
+          1322,
+          993
+        ],
+        [
+          1425,
+          1010
+        ],
+        [
+          1478,
+          1044
+        ],
+        [
+          1550,
+          1042
+        ],
+        [
+          1611,
+          1059
+        ],
+        [
+          1674,
+          1039
+        ],
+        [
+          1734,
+          1004
+        ],
+        [
+          2048,
+          940
+        ],
+        [
+          2784,
+          940
+        ],
+        [
+          2784,
+          1450
+        ],
+        [
+          -64,
+          1450
+        ]
+      ]
     }
   },
   "entities": {
@@ -248,24 +317,137 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          0,
-          431.8593,
-          360,
-          64
+          -45,
+          695.7655,
+          565,
+          91
         ]
       }
     },
-    "west_ridge_shoulder": {
-      "id": "west_ridge_shoulder",
-      "definition_id": "platform.solid",
+    "grass_hill_toe": {
+      "id": "grass_hill_toe",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          0,
-          495.8593,
-          140,
-          22
-        ]
+        "points": [
+          [
+            -60,
+            754
+          ],
+          [
+            520,
+            754
+          ],
+          [
+            520,
+            775
+          ],
+          [
+            562,
+            775
+          ],
+          [
+            562,
+            820
+          ],
+          [
+            582,
+            820
+          ],
+          [
+            582,
+            830
+          ],
+          [
+            561,
+            828
+          ],
+          [
+            508,
+            812
+          ],
+          [
+            389,
+            796
+          ],
+          [
+            255,
+            796
+          ],
+          [
+            255,
+            847
+          ],
+          [
+            296,
+            847
+          ],
+          [
+            296,
+            889
+          ],
+          [
+            352,
+            889
+          ],
+          [
+            352,
+            902
+          ],
+          [
+            315,
+            902
+          ],
+          [
+            315,
+            979
+          ],
+          [
+            371,
+            979
+          ],
+          [
+            371,
+            994
+          ],
+          [
+            315,
+            994
+          ],
+          [
+            315,
+            1164
+          ],
+          [
+            371,
+            1164
+          ],
+          [
+            371,
+            1180
+          ],
+          [
+            320,
+            1180
+          ],
+          [
+            320,
+            1240
+          ],
+          [
+            352,
+            1240
+          ],
+          [
+            352,
+            1450
+          ],
+          [
+            -60,
+            1450
+          ]
+        ],
+        "material": "ground"
       }
     },
     "west_upper_return": {
@@ -274,79 +456,24 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          416,
-          512,
-          38,
-          153.8593
+          452,
+          756,
+          138,
+          64
         ]
       }
     },
     "west_lower_return": {
       "id": "west_lower_return",
-      "definition_id": "platform.solid",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          454,
-          560,
-          42,
-          105.8593
+          570,
+          820,
+          78,
+          10
         ]
-      }
-    },
-    "west_grass_apron": {
-      "id": "west_grass_apron",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          120,
-          626,
-          46,
-          219.8593
-        ]
-      }
-    },
-    "grass_runoff": {
-      "id": "grass_runoff",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            166,
-            626
-          ],
-          [
-            175,
-            626
-          ],
-          [
-            185,
-            631
-          ],
-          [
-            192,
-            636
-          ],
-          [
-            192,
-            803
-          ],
-          [
-            120,
-            803
-          ],
-          [
-            120,
-            785.8593
-          ],
-          [
-            166,
-            785.8593
-          ]
-        ],
-        "material": "ground"
       }
     },
     "retry_basin_floor": {
@@ -355,11 +482,73 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          325,
-          594,
-          323,
-          251.8593
+          448,
+          889,
+          357,
+          21
         ]
+      }
+    },
+    "grass_east_niches": {
+      "id": "grass_east_niches",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            501,
+            910
+          ],
+          [
+            805,
+            910
+          ],
+          [
+            805,
+            1435
+          ],
+          [
+            448,
+            1435
+          ],
+          [
+            448,
+            1266
+          ],
+          [
+            501,
+            1266
+          ],
+          [
+            501,
+            1116
+          ],
+          [
+            448,
+            1116
+          ],
+          [
+            448,
+            1101
+          ],
+          [
+            501,
+            1101
+          ],
+          [
+            501,
+            921
+          ],
+          [
+            448,
+            921
+          ],
+          [
+            448,
+            910
+          ]
+        ],
+        "material": "ground"
       }
     },
     "bell_terrace_pier": {
@@ -368,10 +557,10 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          648,
-          431.8593,
-          117,
-          414.0
+          805,
+          675,
+          362,
+          760
         ]
       }
     },
@@ -381,225 +570,259 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          765,
-          431.8593,
-          25,
-          414
+          1167,
+          675,
+          83,
+          760
         ]
       }
     },
-    "well_west_lip": {
-      "id": "well_west_lip",
+    "drain_west_wall": {
+      "id": "drain_west_wall",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            880,
-            664
+            1250,
+            757
           ],
           [
-            912,
-            664
+            1305,
+            757
           ],
           [
-            912,
-            674
+            1305,
+            837
           ],
           [
-            881,
-            674
+            1374,
+            837
           ],
           [
-            881,
-            736
+            1374,
+            917
           ],
           [
-            912,
-            736
+            1438,
+            917
           ],
           [
-            912,
-            743
+            1438,
+            1001
           ],
           [
-            881,
-            743
+            1506,
+            1001
           ],
           [
-            881,
-            804.8593
+            1506,
+            1082
           ],
           [
-            912,
-            804.8593
+            1552,
+            1082
           ],
           [
-            912,
-            864
+            1552,
+            1098
           ],
           [
-            880,
-            864
-          ]
-        ]
-      }
-    },
-    "east_road_pier": {
-      "id": "east_road_pier",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1008,
-          467.8593,
-          192,
-          378
-        ]
-      }
-    },
-    "east_road_cap": {
-      "id": "east_road_cap",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          976,
-          467.8593,
-          32,
-          44
-        ]
-      }
-    },
-    "drain_upper_return": {
-      "id": "drain_upper_return",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          790,
-          496,
-          30,
-          349.8593
-        ]
-      }
-    },
-    "drain_lower_return": {
-      "id": "drain_lower_return",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          850,
-          600,
-          30,
-          245.8593
-        ]
-      }
-    },
-    "drain_middle_return": {
-      "id": "drain_middle_return",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          820,
-          548,
-          30,
-          297.8593
-        ]
-      }
-    },
-    "west_field_seam": {
-      "id": "west_field_seam",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          -48,
-          431.8593,
-          48,
-          86
-        ]
-      }
-    },
-    "east_road_seam": {
-      "id": "east_road_seam",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1650,
-          443.8593,
-          48,
-          222
-        ]
-      }
-    },
-    "grass_return_pockets": {
-      "id": "grass_return_pockets",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            288,
-            594
+            1508,
+            1098
           ],
           [
-            326,
-            594
+            1508,
+            1264
           ],
           [
-            326,
-            804
+            1552,
+            1264
           ],
           [
-            288,
-            804
+            1552,
+            1279
           ],
           [
-            288,
-            750
+            1508,
+            1279
           ],
           [
-            323,
-            750
+            1508,
+            1379
           ],
           [
-            323,
-            682
+            1552,
+            1379
           ],
           [
-            295,
-            682
+            1552,
+            1440
           ],
           [
-            288,
-            679
-          ],
-          [
-            288,
-            672
-          ],
-          [
-            323,
-            672
-          ],
-          [
-            323,
-            604
-          ],
-          [
-            298,
-            604
-          ],
-          [
-            288,
-            600
+            1250,
+            1440
           ]
         ],
         "material": "ground"
+      }
+    },
+    "drain_east_wall": {
+      "id": "drain_east_wall",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1648,
+            965
+          ],
+          [
+            1701,
+            965
+          ],
+          [
+            1701,
+            846
+          ],
+          [
+            1648,
+            846
+          ],
+          [
+            1648,
+            831
+          ],
+          [
+            1700,
+            831
+          ],
+          [
+            1700,
+            777
+          ],
+          [
+            1742,
+            777
+          ],
+          [
+            1742,
+            653
+          ],
+          [
+            1980,
+            653
+          ],
+          [
+            1980,
+            690
+          ],
+          [
+            2033,
+            690
+          ],
+          [
+            2033,
+            738
+          ],
+          [
+            2081,
+            738
+          ],
+          [
+            2081,
+            787
+          ],
+          [
+            2220,
+            787
+          ],
+          [
+            2220,
+            737.7655
+          ],
+          [
+            2802,
+            737.7655
+          ],
+          [
+            2802,
+            1440
+          ],
+          [
+            1648,
+            1440
+          ],
+          [
+            1648,
+            1366
+          ],
+          [
+            1701,
+            1366
+          ],
+          [
+            1701,
+            1182
+          ],
+          [
+            1648,
+            1182
+          ],
+          [
+            1648,
+            1167
+          ],
+          [
+            1701,
+            1167
+          ],
+          [
+            1701,
+            982
+          ],
+          [
+            1648,
+            982
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "gauge_notice": {
+      "id": "gauge_notice",
+      "definition_id": "interaction.sign",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1200,
+          675
+        ],
+        "text": "量水渡架 · 站在车面互动，拖动方向杆过渠。松杆可停下察看下井处，再次互动松开手柄。"
+      }
+    },
+    "gauge_walk": {
+      "id": "gauge_walk",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1339,
+          663
+        ],
+        "platform_size": [
+          126,
+          18
+        ],
+        "motion_mode": "manual_cart",
+        "endpoint": [
+          336,
+          0
+        ],
+        "cart_max_speed": 172,
+        "cart_acceleration": 420,
+        "cart_deceleration": 470,
+        "section_id": "main"
       }
     },
     "grass_cutaway": {
@@ -608,16 +831,22 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          128,
-          562,
-          224,
-          284
+          192,
+          720,
+          448,
+          692
         ],
         "texture_path": "res://assets/scenery/p02/p02_grass_cutaway.png",
-        "reveal_radius": 84,
+        "reveal_radius": 162,
         "revealed_alpha": 0.03,
         "fade_out_s": 0.12,
-        "restore_s": 0.32
+        "restore_s": 0.32,
+        "approach_bounds": [
+          333,
+          844,
+          245,
+          568
+        ]
       }
     },
     "grass_verge_grub": {
@@ -626,8 +855,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          404,
-          578
+          689,
+          873
         ]
       }
     },
@@ -637,139 +866,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          1432,
-          425.8593
-        ]
-      }
-    },
-    "west_hillside_foot": {
-      "id": "west_hillside_foot",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            0,
-            517.8593
-          ],
-          [
-            140,
-            517.8593
-          ],
-          [
-            140,
-            529
-          ],
-          [
-            131,
-            542
-          ],
-          [
-            128,
-            554
-          ],
-          [
-            125,
-            572
-          ],
-          [
-            128,
-            590
-          ],
-          [
-            135,
-            604
-          ],
-          [
-            145,
-            614
-          ],
-          [
-            156,
-            620
-          ],
-          [
-            162,
-            626
-          ],
-          [
-            120,
-            626
-          ],
-          [
-            120,
-            845.8593
-          ],
-          [
-            0,
-            845.8593
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "road_lower_shelf": {
-      "id": "road_lower_shelf",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1200,
-          467.8593,
-          84,
-          378.0
-        ]
-      }
-    },
-    "road_upper_field": {
-      "id": "road_upper_field",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1284,
-          443.8593,
-          366,
-          402.0
-        ]
-      }
-    },
-    "well_east_seam": {
-      "id": "well_east_seam",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1008,
-          845.8593,
-          40,
-          20
-        ]
-      }
-    },
-    "west_shaft_subsoil": {
-      "id": "west_shaft_subsoil",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          120,
-          803,
-          72,
-          42.8593
-        ]
-      }
-    },
-    "east_shaft_subsoil": {
-      "id": "east_shaft_subsoil",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          288,
-          804,
-          38,
-          41.8593
+          2435,
+          721.7655
         ]
       }
     }

@@ -1,0 +1,124 @@
+{
+  "schema": 3,
+  "room_id": "P21",
+  "bounds": [
+    0,
+    0,
+    2000.0,
+    725.0
+  ],
+  "reception": true,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        250.0,
+        62
+      ]
+    }
+  },
+  "exits": {
+    "d400": {
+      "point": [
+        250.0,
+        0.0
+      ],
+      "spawn": [
+        250.0,
+        62
+      ],
+      "span": [
+        75.0,
+        425.0
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    }
+  },
+  "entities": {
+    "cellar_floor": {
+      "id": "cellar_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -32,
+            -48
+          ],
+          [
+            162,
+            -48
+          ],
+          [
+            162,
+            80
+          ],
+          [
+            694,
+            80
+          ],
+          [
+            694,
+            -48
+          ],
+          [
+            820,
+            -48
+          ],
+          [
+            820,
+            570
+          ],
+          [
+            -32,
+            570
+          ]
+        ],
+        "material": "ground"
+      }
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "save_layout_version": 1,
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "threshold",
+        "trigger": [
+          0,
+          0,
+          2000.0,
+          725.0
+        ],
+        "display": [
+          0,
+          0,
+          836,
+          535
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/stone_cellar.webp",
+    "pieces": [
+      {
+        "name": "StoredBarrel",
+        "texture": "res://assets/scenery/plains_trail/barrel.png",
+        "at": [
+          476,
+          81
+        ],
+        "z_index": -7
+      }
+    ]
+  }
+}

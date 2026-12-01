@@ -299,6 +299,7 @@ func bell_and_gear_enchantments() -> void:
 	var bell: WorldElementSwitch = nodes.bell
 	for item: String in ["103","105"]:
 		check(session.equipment_transaction("claim","equipment."+item,session.state.revision),"collect time core "+item)
+		if session.acquisition.active: await session.acquisition.finished
 	check(session.equipment_transaction("equip","103",session.state.revision),"equip time acceleration at station")
 	session.equipment.activate_selected(Vector2.RIGHT)
 	var energy := session.controller.combat_energy.current

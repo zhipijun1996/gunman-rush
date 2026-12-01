@@ -7,6 +7,8 @@ extends Node2D
 @export_enum("whole","local_cells") var break_mode := "whole"
 @export var hits_required := 1
 @export var accepted_attacks: Array[String] = ["shot","explosion"]
+@export_file("*.png", "*.webp") var intact_texture := ""
+var intact_art: Texture2D
 @export var cell_size := 32
 @export var dig_radius := 24.0
 var hp: Array = []
@@ -19,6 +21,8 @@ var controller: PlayerController
 var fragments: Array[Dictionary] = []
 
 func _ready() -> void:
+	if not intact_texture.is_empty():
+		intact_art = load(intact_texture) as Texture2D
 	var count := Vector2i.ONE if break_mode=="whole" else Vector2i(bounds.size/float(cell_size))
 	for y in count.y:
 		for x in count.x:
@@ -103,6 +107,9 @@ func _draw() -> void:
 		if hp[i]<=0: continue
 		var rect := rectangles[i]
 		var strength := float(hp[i])/hits_required
+		if intact_art != null:
+			draw_texture_rect(intact_art,rect,false,Color.WHITE.lerp(Color("a18f91"),1.0-strength))
+			continue
 		MechanismRegionArt.panel(self,rect,Color.WHITE.lerp(Color("a18f91"),1.-strength))
 		var seed_angle := sin(float(i*23+41))
 		var points := PackedVector2Array()

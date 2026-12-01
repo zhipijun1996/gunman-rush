@@ -1,0 +1,335 @@
+{
+  "schema": 3,
+  "room_id": "P16",
+  "bounds": [
+    0,
+    0,
+    1250,
+    800
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        825,
+        115
+      ]
+    }
+  },
+  "exits": {
+    "d009": {
+      "point": [
+        825,
+        0
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        625,
+        1025
+      ],
+      "spawn": [
+        825,
+        115
+      ]
+    }
+  },
+  "sites": {
+    "wr_P16_primary": {
+      "at": [
+        467,
+        285
+      ]
+    }
+  },
+  "entities": {
+    "dry_bank": {
+      "id": "dry_bank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            303
+          ],
+          [
+            595,
+            303
+          ],
+          [
+            641,
+            273
+          ],
+          [
+            738,
+            181
+          ],
+          [
+            789,
+            133
+          ],
+          [
+            929,
+            133
+          ],
+          [
+            966,
+            123
+          ],
+          [
+            1035,
+            94
+          ],
+          [
+            1290,
+            94
+          ],
+          [
+            1290,
+            840
+          ],
+          [
+            -40,
+            840
+          ]
+        ]
+      }
+    },
+    "loam_arch": {
+      "id": "loam_arch",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -32
+          ],
+          [
+            777,
+            -32
+          ],
+          [
+            777,
+            16
+          ],
+          [
+            762,
+            24
+          ],
+          [
+            746,
+            35
+          ],
+          [
+            725,
+            47
+          ],
+          [
+            715,
+            65
+          ],
+          [
+            709,
+            94
+          ],
+          [
+            706,
+            121
+          ],
+          [
+            695,
+            131
+          ],
+          [
+            659,
+            136
+          ],
+          [
+            622,
+            140
+          ],
+          [
+            584,
+            144
+          ],
+          [
+            537,
+            151
+          ],
+          [
+            505,
+            157
+          ],
+          [
+            473,
+            166
+          ],
+          [
+            452,
+            175
+          ],
+          [
+            432,
+            184
+          ],
+          [
+            415,
+            196
+          ],
+          [
+            396,
+            211
+          ],
+          [
+            380,
+            231
+          ],
+          [
+            371,
+            254
+          ],
+          [
+            367,
+            277
+          ],
+          [
+            368,
+            310
+          ],
+          [
+            -40,
+            310
+          ]
+        ]
+      }
+    },
+    "east_rootstock": {
+      "id": "east_rootstock",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            873,
+            -32
+          ],
+          [
+            1290,
+            -32
+          ],
+          [
+            1290,
+            140
+          ],
+          [
+            929,
+            140
+          ],
+          [
+            929,
+            113
+          ],
+          [
+            922,
+            96
+          ],
+          [
+            911,
+            88
+          ],
+          [
+            913,
+            67
+          ],
+          [
+            902,
+            50
+          ],
+          [
+            891,
+            35
+          ],
+          [
+            885,
+            24
+          ],
+          [
+            873,
+            17
+          ]
+        ]
+      }
+    },
+    "coin20_P16": {
+      "id": "coin20_P16",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "cache_id": "coin20_P16",
+        "position": [
+          573,
+          285
+        ],
+        "amount": 0
+      }
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "scenery": {
+    "backdrop": "res://assets/scenery/p16/loam.webp",
+    "pieces": [
+      {
+        "name": "RootCrossSection",
+        "texture": "res://assets/scenery/p16/cellar_face.png",
+        "at": [
+          705,
+          482
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "RootEnds",
+        "texture": "res://assets/scenery/p16/hanging_roots.png",
+        "at": [
+          620,
+          269
+        ],
+        "z_index": -3
+      }
+    ]
+  },
+  "lesson": {
+    "introduce": "从田埂的草根间落在有天光的干土上，脚边的短坡向西下行。",
+    "practice": "顺着根须下坡，干台近端的宝箱与深处的生命碎片可分别调查。",
+    "check": "两件收藏各自入账；只取一件就折返，另一件仍在原处。",
+    "retry": "干台与入口共用一条连续短坡。回到天光下站稳，向上普通跳可回到田埂的草径。"
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "dry_bank",
+        "trigger": [
+          0,
+          0,
+          1250,
+          800
+        ],
+        "display": [
+          305,
+          -12,
+          800,
+          488
+        ]
+      }
+    ]
+  }
+}

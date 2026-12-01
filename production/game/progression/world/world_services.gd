@@ -84,17 +84,23 @@ func equipment_upgrade_quote(id: String, target_level: int) -> Dictionary:
 		return {"ok":false,"error":"equipment_upgrade_price_invalid","equipment_id":id,"target_level":target_level}
 	return {"ok":true,"equipment_id":id,"target_level":target_level,"price":int(price),"bundle_sha256":""}
 
-func transact(kind: String, id: String, receipt: String, expected_revision: int) -> bool:
+func transact(kind: String, id: String, receipt: String, expected_revision: int, npc := "") -> bool:
 	error = ""
 	# Existing local reward sources have no world reward/shop binding yet.
 	if content_catalog != null and kind == "claim":
 		error = "channel_reward_binding_unsupported"
 		return false
+	if kind == "upgrade" and content_catalog != null and not content_catalog.upgrade_owned_by(id,npc):
+		error = "equipment_upgrade_wrong_owner"
+		return false
 	if receipt.is_empty(): return false
 	var key := "equipment:" + receipt
 	var fingerprint := JSON.stringify([kind,id]).sha256_text()
-	if state.value.receipts.has(key): return state.value.receipts[key].source_hash == fingerprint
-	if expected_revision != state.revision or not can_access.is_valid() or not can_access.call(kind, id): return false
+	if state.value.receipts.has(key):
+		if kind == "upgrade" and content_catalog != null and content_catalog.assigns_upgrade_owners():
+			if not can_access.is_valid() or not can_access.call(kind,id,npc): return false
+		return state.value.receipts[key].source_hash == fingerprint
+	if expected_revision != state.revision or not can_access.is_valid() or not can_access.call(kind, id, npc): return false
 	var candidate := state.candidate()
 	var gear: Dictionary = candidate.services
 	var definition := EquipmentCatalog.item(id)
@@ -131,6 +137,7 @@ func transact(kind: String, id: String, receipt: String, expected_revision: int)
 		_: return false
 	if stage_resources.is_valid(): stage_resources.call(candidate, kind, id)
 	candidate.receipts[key] = {"source":key,"source_hash":fingerprint,"revision":state.revision + 1}
+	if kind in ["claim","upgrade"]: return state.commit_grants(candidate,expected_revision)
 	return state.commit(candidate, expected_revision)
 
 func earned_candidate(candidate: Dictionary,id: String,amount: int) -> Dictionary:

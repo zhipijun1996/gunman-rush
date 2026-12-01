@@ -13,6 +13,7 @@ const DEFAULT_VINES := preload("res://assets/world_elements/native/hanging_vines
 	set(value):
 		texture_path = value
 		queue_redraw()
+@export var approach_bounds := Rect2()
 @export var reveal_radius := 80.0
 @export var revealed_alpha := 0.15
 @export var fade_out_s := 0.20
@@ -74,6 +75,7 @@ func make_tile(at: Vector2i) -> Dictionary:
 func _process(delta: float) -> void:
 	if not is_instance_valid(player): return
 	var at := to_local(player.global_position)
+	var can_observe := not approach_bounds.has_area() or approach_bounds.has_point(at)
 	var visible_area := get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()
 	var cropped := visible_area.intersection(bounds)
 	var visible_tiles := {}
@@ -91,14 +93,14 @@ func _process(delta: float) -> void:
 	for key: Vector2i in chunks.keys():
 		var tile: Dictionary = chunks[key]
 		var area: Rect2 = tile.area
-		var intersects := at.distance_to(at.clamp(area.position,area.end)) <= reveal_radius
-		if intersects or tile.open: advance_tile(tile,at,delta)
+		var intersects := can_observe and at.distance_to(at.clamp(area.position,area.end)) <= reveal_radius
+		if intersects or tile.open: advance_tile(tile,at,delta,intersects)
 		if not visible_tiles.has(key) and not tile.open:
 			tile.rect.free(); chunks.erase(key)
 			changed = true
 	if changed: queue_redraw()
 
-func advance_tile(tile: Dictionary, at: Vector2, delta: float) -> void:
+func advance_tile(tile: Dictionary, at: Vector2, delta: float, observing: bool) -> void:
 	var area: Rect2 = tile.area
 	var image: Image = tile.image
 	var levels: PackedFloat32Array = tile.levels
@@ -110,7 +112,7 @@ func advance_tile(tile: Dictionary, at: Vector2, delta: float) -> void:
 		for x: int in size.x:
 			var i := y*size.x+x
 			var point := area.position+(Vector2(x,y)+Vector2(0.5,0.5))*step
-			var reveal := point.distance_squared_to(at) <= reveal_radius*reveal_radius
+			var reveal := observing and point.distance_squared_to(at) <= reveal_radius*reveal_radius
 			var aim := 1.0 if reveal else 0.0
 			var duration := fade_out_s if reveal else restore_s
 			var value := aim if duration == 0 else move_toward(levels[i],aim,delta/duration)

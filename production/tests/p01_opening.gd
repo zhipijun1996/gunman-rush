@@ -81,7 +81,7 @@ func cross_latch(pilot: WorldGameHost, side: float, destination: String) -> bool
 func visit_forest_latch(pilot: WorldGameHost) -> void:
 	var meadow:=pilot.active
 	meadow.controller.router.set_move_axis(-1)
-	await frames(105)
+	await frames(160)
 	meadow.controller.router.set_move_axis(0)
 	meadow.controller.router.request_action(&"interact")
 	await frames(4)
@@ -112,18 +112,9 @@ func visit_forest_latch(pilot: WorldGameHost) -> void:
 		return
 	var home:=pilot.active
 	var start_at:=home.room.start_point
-	home.controller.router.set_move_axis(1)
-	for frame in 65:
-		await physics_frame
-		if home.player.position.x>=132: break
-	home.controller.router.request_action(&"jump")
-	for frame in 85:
-		await physics_frame
-		if home.player.position.x>=start_at.x: break
-	home.controller.router.set_move_axis(0)
-	home.controller.router.request_action(&"jump_release")
+	check(await preload("plains_start_input.gd").follow_steps(home,start_at.x),"climb the two visible forest treads")
 	await frames(28)
-	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with one ordinary jump")
+	check(home.player.is_on_floor() and home.player.position.distance_to(start_at)<12,"a returning player reaches the original training field from the forest tread with ordinary jumps")
 
 func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
 	var direction:=signf(x-room.player.position.x)
@@ -137,26 +128,65 @@ func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
 	return false
 
 func jump_onto_bank(room: OrdinaryRoomSession) -> bool:
-	room.controller.router.request_action(&"jump")
-	var passed:=await walk_to(room,1040)
-	room.controller.router.request_action(&"jump_release")
+	var verge:=FixedWorldProvider.point(WorldRoomDocument.read(P01).sites.east_gate_approach.at)
+	if not await preload("plains_start_input.gd").follow_steps(room,verge.x): return false
 	await frames(60)
-	return passed and room.player.is_on_floor() and absf(room.player.position.y-486)<2
+	return room.player.is_on_floor() and absf(room.player.position.y-verge.y)<2
 
 func missed_crossing(room: OrdinaryRoomSession) -> void:
 	var hp:=room.controller.actor_resources.health.current
-	check(await walk_to(room,674),"walk underneath the chest without opening it")
+	check(await walk_to(room,917),"walk underneath the chest without opening it")
 	room.controller.router.request_action(&"jump")
 	await frames(7)
 	room.controller.router.request_action(&"shoot_release",Vector2.DOWN)
 	await frames(65)
 	room.controller.router.request_action(&"jump_release")
-	check(room.player.is_on_floor() and absf(room.player.position.y-342)<2,"the downshot settles the player on the chest loft")
-	check(await walk_to(room,845),"walk off the eastern lip without making the crossing jump")
+	check(room.player.is_on_floor() and absf(room.player.position.y-693)<2,"the downshot settles the player on the chest loft")
+	check(await walk_to(room,1064),"walk off the loft without making the optional crossing jump")
 	await frames(48)
-	check(room.player.is_on_floor() and absf(room.player.position.y-558)<2 and room.controller.actor_resources.health.current==hp,"a short fall lands unhurt on the real dry grass bed")
-	check(await walk_to(room,902) and await jump_onto_bank(room),"a single ordinary jump from the dry bed rejoins the upper route on the eastern bank")
+	check(room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"the first furrow catches the missed upper takeoff without damage")
+	check(await jump_onto_bank(room),"normal jumps from the furrow pass along the open grass banks and reach the eastern verge")
 	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
+
+# Only the launch position is supplied by this fixture. The touch adapter owns
+# the full jump, aim, shot and first collision, including failed landings.
+func cut_flight(room: OrdinaryRoomSession, launch_x: float, shot_tick: int, direction: Vector2) -> Vector2:
+	var input:=TouchInput.new()
+	input.attach(room)
+	room.player.reset_at(Vector2(launch_x,719))
+	await frames(50)
+	input.move(1)
+	input.jump(true)
+	var airborne:=false
+	for tick in 125:
+		if tick==shot_tick: input.fire(direction)
+		await physics_frame
+		if not room.player.is_on_floor(): airborne=true
+		elif airborne: break
+	input.jump(false)
+	input.move(0)
+	return room.player.position
+
+func eastern_cut_envelope(room: OrdinaryRoomSession) -> void:
+	var deck:=FixedWorldProvider.rect(WorldRoomDocument.read(P01).entities.east_crest.properties.rect)
+	var plain:=await cut_flight(room,1520,-1,Vector2.ZERO)
+	check(plain.x<deck.position.x and plain.y>deck.position.y+60,"a full ordinary jump at the last safe foot position drops into the real channel")
+	for release: Vector2 in [Vector2(1518,14),Vector2(1510,21),Vector2(1518,34)]:
+		var landing:=await cut_flight(room,release.x,int(release.y),Vector2(-1,.52))
+		check(landing.x>=deck.position.x-6 and landing.x<=deck.end.x and absf(landing.y+18-deck.position.y)<2,"backwards shot at tick %d from %.0f reaches the upper trestle on its first landing"%[release.y,release.x])
+
+func ground_contact(room: OrdinaryRoomSession) -> void:
+	room.player.reset_at(Vector2(2120,918))
+	await frames(12)
+	var hp:=room.controller.actor_resources.health
+	var before:=hp.current
+	room.controller.router.set_move_axis(1)
+	for tick in 150:
+		await physics_frame
+		if hp.current<before: break
+	room.controller.router.set_move_axis(0)
+	check(hp.current==before-1 and not room.room.enemies.well_grub.health.terminal,
+		"walking into the live pasture patrol costs one heart")
 
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()
@@ -164,13 +194,13 @@ func route_and_respawn() -> void:
 	root.add_child(pilot)
 	var source:=pilot.active
 	await frames(110)
-	check(await walk_to(source,895),"an unarmed player reaches the broad level bed from the spawning field")
+	check(await walk_to(source,1066),"an unarmed player reaches the broad level bed from the spawning field")
 	await frames(12)
-	check(source.player.is_on_floor() and absf(source.player.position.y-558)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
+	check(source.player.is_on_floor() and absf(source.player.position.y-928)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
 	source.controller.router.set_move_axis(1)
 	await frames(40)
 	source.controller.router.set_move_axis(0)
-	check(source.player.is_on_floor() and source.player.position.x<968 and absf(source.player.position.y-558)<2,"merely holding right stops against the shoulder of the eastern bank")
+	check(source.player.is_on_floor() and source.player.position.x<1114 and absf(source.player.position.y-928)<2,"merely holding right stops against the shoulder of the eastern bank")
 	check(await jump_onto_bank(source),"the unarmed player can jump from the foot of the grass bank onto its wide crown")
 	source.controller.router.set_move_axis(1)
 	for i in 460:
@@ -186,16 +216,14 @@ func route_and_respawn() -> void:
 	pilot.active.controller.router.set_move_axis(0)
 	check(pilot.active.room.room_id=="P01" and pilot.active.opening!=null and not pilot.active.opening.waking,"return to a standing unarmed actor and an available ground gun")
 	source=pilot.active
-	source.controller.router.set_move_axis(-1)
-	for i in 320:
-		await physics_frame
-		if source.player.position.x<source.opening.position.x+8: break
-	source.controller.router.set_move_axis(0)
+	check(await preload("plains_start_input.gd").follow_steps(source,source.opening.position.x),"walk west over the real grass shoulders and reach the unclaimed gun")
 	await frames(2)
 	source.controller.router.request_action(&"interact")
 	await frames(5)
 	check(source.state.has("gun"),"claim ground gun after initially walking past it")
+	if source.acquisition.active: await source.acquisition.finished
 	await missed_crossing(source)
+	await eastern_cut_envelope(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
 	lethal.token=source.lifetime.token()
@@ -262,12 +290,17 @@ func run() -> void:
 	var before:=store.revision
 	input.tap(s.touch_controls.interact_center)
 	await frames(3)
-	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and store.revision==before,"failed pickup save leaves weapon in the grass")
+	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and not s.acquisition.active and store.revision==before,"failed pickup save leaves weapon in the grass")
 	store.writable=true
 	input.tap(s.touch_controls.interact_center)
 	await frames(3)
 	check(s.state.has("gun") and s.controller.shoot_ability.enabled and store.payload.receipts.has(PlainsOpening.TAKE) and store.revision==before+1,"real touch interaction atomically grants ownership and unlocks shooting")
-	check(not s.opening.interact() and store.revision==before+1,"ground weapon cannot be claimed twice")
+	check(s.acquisition.active and not s.controller.active,"after waking and taking the gun, the victory pose owns input")
+	input.fire(Vector2.RIGHT)
+	await frames(3)
+	check(shots==0 and not s.opening.interact() and store.revision==before+1,"ceremony blocks firing and a second ground-weapon claim")
+	if s.acquisition.active: await s.acquisition.finished
+	check(s.controller.active and shots==0,"control returns without buffering the shot")
 	input.fire(Vector2.RIGHT)
 	await frames(3)
 	check(shots==1,"right-thumb release emits a real projectile after pickup")
@@ -275,7 +308,8 @@ func run() -> void:
 	await close_session(s)
 	s=open_room(store)
 	await frames(3)
-	check(s.opening==null and s.controller.active and s.controller.shoot_ability.enabled and store.revision==before,"armed profile skips wake and ground item without writing another claim")
+	check(s.opening==null and not s.acquisition.active and s.controller.active and s.controller.shoot_ability.enabled and store.revision==before,"armed profile skips wake and ground item without writing another claim")
+	await ground_contact(s)
 	await close_session(s)
 	await route_and_respawn()
 	print("P01 OPENING failures=",failures," checks=",checks)

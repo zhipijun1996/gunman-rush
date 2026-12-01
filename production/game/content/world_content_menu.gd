@@ -13,10 +13,10 @@ func _ready() -> void:
 	layer=26
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
-	panel.set_anchor(SIDE_LEFT,.23)
-	panel.set_anchor(SIDE_RIGHT,.77)
-	panel.set_anchor(SIDE_TOP,.23)
-	panel.set_anchor(SIDE_BOTTOM,.89)
+	panel.set_anchor_and_offset(SIDE_RIGHT,.77,0)
+	panel.set_anchor_and_offset(SIDE_BOTTOM,.89,0)
+	panel.set_anchor_and_offset(SIDE_LEFT,.23,0)
+	panel.set_anchor_and_offset(SIDE_TOP,.23,0)
 	var skin := StyleBoxFlat.new()
 	skin.bg_color=Color("21252cf7")
 	skin.border_color=Color("a48a59")
@@ -34,10 +34,15 @@ func _ready() -> void:
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var scroll:=ScrollContainer.new()
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
 	stack.add_child(scroll)
 	var body:=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	var touch_scroll:=preload("res://game/presentation/ui/menu_scroll_touch_adapter.gd").new()
+	touch_scroll.scroll=scroll
+	scroll.add_child(touch_scroll)
 	body.add_child(message)
 	body.add_child(choices)
 	dismiss.text="收起"
@@ -92,6 +97,7 @@ func depart(origin: String, destination: String, revision: int) -> void:
 	sites.station_departure.emit(origin,destination,revision)
 
 func shop(id: String, feedback := "") -> void:
+	if not sites.near(id) or sites.rows[id].kind != "npcs" or not sites.eligible(sites.rows[id].data): return
 	active_npc=id
 	_clear_choices()
 	var revision := sites.session.state.revision
@@ -99,24 +105,25 @@ func shop(id: String, feedback := "") -> void:
 	var note := feedback+"\n" if not feedback.is_empty() else ""
 	var greeting := sites.text_for(id)
 	if not greeting.is_empty(): note+=greeting+"\n"
+	var pending := sites.pending_gift_names(id)
+	if not pending.is_empty(): note+="任务回礼待领取　"+"、".join(pending)+"\n"
 	_show(WorldContentSites.title(sites.rows[id].data),note+"金币　"+str(int(ledger.gold)))
 	for event: String in sites.giver_events(id):
 		var option:=Button.new()
 		option.text=WorldContentSites.title(sites.rows[event].data)
 		option.pressed.connect(sites.interact_site.bind(event))
 		choices.add_child(option)
-	if "equipment_upgrade" in sites.rows[id].data.services:
+	if sites.equipment_smith_here(id):
 		var service:=Button.new()
 		service.text="强化已有装备"
-		service.pressed.connect(func(): close(); sites.session.equipment_menu.open("smith"))
+		service.pressed.connect(func(): close(); sites.session.equipment_menu.open("smith",id))
 		choices.add_child(service)
 	if sites.workshop_here(id) and sites.session.state.has("smith"):
 		var forge:=Button.new()
 		forge.text="武器工坊"
 		forge.pressed.connect(workshop.bind(id))
 		choices.add_child(forge)
-	var exchanges:=sites.exchange_offers(id)
-	if not exchanges.is_empty():
+	if sites.accepts_gears(id):
 		var carried: int=sites.session.state.value.gear_ids.carried.size()
 		var delivered: int=sites.session.state.value.gear_ids.delivered.size()
 		var deposit:=Button.new()
@@ -124,7 +131,7 @@ func shop(id: String, feedback := "") -> void:
 		deposit.disabled=carried==0
 		deposit.pressed.connect(func(): shop(id,"已交付。" if sites.deliver_gears(id,revision) else "未能交付。"))
 		choices.add_child(deposit)
-		for exchange: Dictionary in exchanges:
+		for exchange: Dictionary in sites.exchange_offers(id):
 			var reward:=sites.session.content_catalog.lookup("rewards",exchange.reward_key)
 			var option:=Button.new()
 			option.text="兑取%s　累计交付 %d 枚" % [WorldContentSites.title(reward.row),int(exchange.requires_delivered.lost_gear)]
@@ -158,7 +165,7 @@ func workshop(id: String, feedback := "") -> void:
 		var material: String={"attack":"恒时合金","skill":"技能芯"}.get(quote.kind,"专属部件")
 		if quote.kind=="branch":
 			for reward: Dictionary in s.content_catalog.table("rewards").rows:
-				if reward.get("formal_item_id")==quote.item: material=reward.display_name; break
+				if reward.get("formal_item_id")==quote.item: material=WorldContentSites.title(reward); break
 		button.text="%s　%s ×%d" % [quote.label,material,quote.cost]
 		if quote.fee: button.text+="　%d 金币"%quote.fee
 		button.disabled=not WorldWeaponWorkshop.payable(s.state,quote)
@@ -166,10 +173,12 @@ func workshop(id: String, feedback := "") -> void:
 		choices.add_child(button)
 
 func _install_weapon(npc: String, recipe: String, revision: int) -> void:
-	workshop(npc,"已完成安装。" if WorldWeaponWorkshop.install(sites,npc,recipe,revision) else "安装未能保存。")
+	var installed:=WorldWeaponWorkshop.install(sites,npc,recipe,revision)
+	if not sites.session.acquisition.active: workshop(npc,"已完成安装。" if installed else "安装未能保存。")
 
 func _exchange(npc: String, id: String, revision: int) -> void:
-	shop(npc,"已兑取。" if sites.exchange(npc,id,revision) else "这次未能兑取。")
+	var exchanged := sites.exchange(npc,id,revision)
+	if not sites.session.acquisition.active: shop(npc,"已兑取。" if exchanged else "这次未能兑取。")
 
 func endings(site_id: String) -> void:
 	notice("世界钟心","选择想要完成的结局。")
@@ -197,7 +206,7 @@ func _confirm_page(site_id: String, ending: Dictionary) -> void:
 func _purchase(npc: String, offer: String, revision: int) -> void:
 	if not visible_panel() or npc!=active_npc: return
 	var purchased := sites.buy(npc,offer,revision)
-	shop(npc,"已领取。" if purchased else "交易未完成。")
+	if not sites.session.acquisition.active: shop(npc,"已领取。" if purchased else "交易未完成。")
 
 func close() -> void:
 	if not panel.visible: return

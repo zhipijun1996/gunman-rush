@@ -110,15 +110,28 @@ def godot(*args, env=None):
     return result.stdout
 
 
-def check_player_settings_restart():
-    with tempfile.TemporaryDirectory(prefix="gunman-settings-restart-") as home:
+def native_restart(script, stages, marker, prefix):
+    with tempfile.TemporaryDirectory(prefix=prefix) as home:
         env = {**os.environ, "GUNMAN_DATA_HOME": home}
-        for stage in ("write", "read"):
-            result = godot("--fixed-fps", "60", "--script", "res://tests/player_settings_restart.gd",
+        for stage in stages:
+            result = godot("--fixed-fps", "60", "--script", f"res://tests/{script}.gd",
                            "--", stage, home, env=env)
-            if "SETTINGS RESTART failures=0" not in result:
+            if marker.format(stage=stage) not in result:
                 raise RuntimeError(result)
             print(result.strip())
+
+
+def check_player_settings_restart():
+    native_restart("player_settings_restart", ("write", "read"), "SETTINGS RESTART failures=0", "gunman-settings-restart-")
+
+
+def check_plains_gear_restart():
+    native_restart("plains_tg01", ("collect", "restore"), "PLAINS TG01 {stage} failures=0", "gunman-plains-gear-")
+
+
+def check_plains_branch_restart():
+    native_restart("plains_branch_save_restart", ("import", "reload"),
+                   "BRANCH SAVE RESTART {stage} failures=0", "gunman-branch-save-")
 
 
 if __name__ == "__main__":
@@ -127,6 +140,8 @@ if __name__ == "__main__":
         check_mechanism_libraries()
         godot("--import")
         check_player_settings_restart()
+        check_plains_gear_restart()
+        check_plains_branch_restart()
         check_production_android()
         suites = {
             "world_shell_flow": "WORLD SHELL",
@@ -146,6 +161,7 @@ if __name__ == "__main__":
             "native_terrain_atlas": "NATIVE TERRAIN ATLAS",
             "world_persistence": "WORLD PERSISTENCE",
             "world_save_compatibility": "WORLD SAVE COMPATIBILITY",
+            "world_reviewed_plains_saves": "WORLD REVIEWED PLAINS SAVES",
             "world_station_travel": "WORLD STATION travel",
             "machine_bosses": "MACHINE BOSSES",
             "world_encounters": "WORLD ENCOUNTERS",
@@ -153,7 +169,23 @@ if __name__ == "__main__":
             "world_weapon_workshop": "WORLD WEAPON WORKSHOP",
             "world_interior_doors": "WORLD INTERIOR DOORS",
             "p01_opening": "P01 OPENING",
+            "world_coin_chests": "WORLD COIN CHESTS",
+            "acquisition_presentation": "ACQUISITION PRESENTATION",
+            "shop_acquisition_matrix": "SHOP ACQUISITION",
+            "important_acquisition": "IMPORTANT ACQUISITION",
             "p01_loft_chest": "P01 LOFT CHEST",
+            "plains_ravine": "PLAINS RAVINE",
+            "plains_old_road": "PLAINS OLD ROAD",
+            "plains_p05": "PLAINS P05",
+            "plains_p06": "PLAINS P06",
+            "plains_p07": "PLAINS P07",
+            "plains_p07_retry": "PLAINS P07 RETRY",
+            "plains_p08": "PLAINS P08",
+            "plains_p08_interiors": "PLAINS P08 INTERIORS",
+            "plains_p16": "PLAINS P16",
+            "plains_p17": "PLAINS P17",
+            "plains_p19": "PLAINS P19",
+            "plains_p20": "PLAINS P20",
             "plains_p02_terrace": "P02 TERRACE",
             "p02_connections": "P02 CONNECTIONS",
             "p02_death_recovery": "P02 DEATH RECOVERY",

@@ -96,18 +96,22 @@ func interact() -> bool:
 	if waking or session.state.has("gun") or not session.lifetime.active or not session.controller.active or session.controller.has_pending_damage() or not can_reach(): return false
 	if remember_wake():
 		var next := session.state.action_candidate(TAKE,session.room.room_id)
-		if not next.is_empty() and session.state.commit(next,session.state.revision):
+		if not next.is_empty() and session.state.commit_grants(next,session.state.revision,[WorldGrantResult.description("flags","gun",&"weapon_unlock","gun","脉冲手枪")]):
 			session.controller.router.clear("sidearm_picked_up")
-			GameAudio.cue(session,&"confirm")
-			prompt.text = "枪拿到了。跳起，向下瞄准后松手射击。" if session.controller.router.touch_enabled and session.controller.router.current_device==&"touch" else "枪拿到了。跳起后朝脚下开枪，试试反冲。"
-			prompt.show()
-			pickup_feedback = 2.4
+			prompt.hide()
+			session.acquisition.finished.connect(_teach_recoil,CONNECT_ONE_SHOT)
 			queue_redraw()
 			return true
 	prompt.text = "未能保存拾取，稍后再试。"
 	prompt.show()
 	pickup_feedback = 1.3
 	return true
+
+func _teach_recoil() -> void:
+	if not session.lifetime.active: return
+	prompt.text = "枪拿到了。跳起，向下瞄准后松手射击。" if session.controller.router.touch_enabled and session.controller.router.current_device==&"touch" else "枪拿到了。跳起后朝脚下开枪，试试反冲。"
+	prompt.show()
+	pickup_feedback = 2.4
 
 func _draw() -> void:
 	if session==null or session.state.has("gun"): return

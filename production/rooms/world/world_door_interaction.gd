@@ -20,6 +20,12 @@ func install(owner_node: Node, document: Dictionary) -> void:
 		var site: Dictionary = document.get("sites",{}).get(id,{})
 		if not WorldRoomValidation.vector(site.get("at")): continue
 		handles.append({"at":FixedWorldProvider.point(site.at),"door":door,"covered":covered,"inside":inside})
+	for id: String in host.canonical_doc.get("buildings", {}):
+		var building: Dictionary = host.canonical_doc.buildings[id]
+		if session.interior_id != "" and session.interior_id != id: continue
+		var outside := session.interior_id.is_empty()
+		var at: Array = building.at if outside else building.room.root.properties.start_point
+		handles.append({"building":id,"at":FixedWorldProvider.point(at),"reach":float(building.get("street_reach",24)) if outside else 24.0,"label":("进入" + str(building.name)) if outside else "返回灯市街道"})
 	if handles.is_empty():
 		queue_free()
 		return
@@ -37,6 +43,7 @@ func install(owner_node: Node, document: Dictionary) -> void:
 	hint.add_theme_font_size_override("font_size",22)
 	hint.add_theme_constant_override("outline_size",5)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	session.local_door = use_building
 	session.controller.interact_requested.connect(interact)
 	session.controller.router.set_meta(&"world_up_interaction",true)
 
@@ -47,6 +54,7 @@ func nearby() -> Dictionary:
 	var reach := 44.0 * 44.0
 	for handle: Dictionary in handles:
 		var distance := session.player.position.distance_squared_to(handle.at)
+		if handle.has("building") and distance > float(handle.reach) ** 2: continue
 		if distance <= reach:
 			reach = distance
 			best = handle
@@ -60,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	if message_time > 0:
 		hint.text = message
 		return
+	if handle.has("building"):
+		hint.text = session.controller.router.interact_prompt(handle.label)
+		return
 	var door: Dictionary = handle.door
 	if handle.covered and not session.state.has(door.discovery.event):
 		var event := session.content_catalog.lookup("events",door.discovery.event)
@@ -67,9 +78,15 @@ func _physics_process(delta: float) -> void:
 	elif handle.inside:
 		hint.text = session.controller.router.interact_prompt(door.entrances[session.room.room_id].label)
 
+func use_building() -> bool:
+	var handle := nearby()
+	if not handle.has("building"): return false
+	host.travel_building(handle.building)
+	return true
+
 func interact() -> void:
 	var handle := nearby()
-	if handle.is_empty(): return
+	if not handle.has("door"): return
 	var door: Dictionary = handle.door
 	if handle.covered and not session.state.has(door.discovery.event):
 		var event: Dictionary = session.content_catalog.lookup("events",door.discovery.event).row

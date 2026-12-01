@@ -6,6 +6,8 @@
 
 信号门由输入控制。房内单向门按左、右、上、下标出允许进入的一侧，玩家全身离开后按配置延迟关闭。对侧可连接独立开门机关。关门时使用门体与玩家实际碰撞形状检查占用。限时风铃等待可安全关闭后一起释放，允许玩家留在门中再离开。
 
+封场时，遭遇直接复用两扇信号门。入口在角色完整落入触发区后关闭，波间保持闭合，末波清场后两门打开。胜利收据和世界门口的通行条件由遭遇与地图持有。[房间制作](../../bible/room_authoring.md)
+
 [完整合同](../失序之钟_基本机关库.md#c02) · [行为与字段合同](../../../production/config/world_elements/behaviors/WorldElementGate.json)。输入 set_active (bool)
 
 [版本和默认参数](../../../production/config/world_elements/definitions/gate.masonry.json) · [机关目录](../world_objects.md)

@@ -26,7 +26,14 @@ func boot() -> bool:
 	return host.active != null
 
 func stop_host() -> void:
-	if host.active != null: await host.active.audio_service.shutdown()
+	# A failed crossing can leave a respawn in flight. Its original audio
+	# service is freed on arrival, which would strand a coroutine awaiting it.
+	for frame in 360:
+		if not host.crossing: break
+		await physics_frame
+	check(not host.crossing, "host finished its transition before teardown")
+	if not host.crossing and host.active != null:
+		await host.active.audio_service.shutdown()
 	host.free()
 	await ticks(3)
 
@@ -86,13 +93,16 @@ func west_wall_stops_player() -> void:
 	var space := body.get_world_2d().direct_space_state
 	var query := PhysicsPointQueryParameters2D.new()
 	query.collision_mask = 1
-	for y: float in [265.0,305.0,345.0]:
-		query.position = Vector2(door_x+hull.x,y)
+	var road: Array = host.active_doc.entities.west_road.properties.points
+	var tread: Array = host.active_doc.entities.hay_road_overlook.properties.points
+	var road_top := float(road[0][1])
+	var lower_top := float(tread[0][1])
+	for phase: float in [.2,.5,.8]:
+		query.position = Vector2(door_x+hull.x,lerpf(road_top,lower_top,phase))
 		check(not space.intersect_point(query,1).is_empty(),"solid rock fills the former west-side daylight at "+str(query.position))
 	# Start on the real lower overlook. Sweep the player hull from rest, then
 	# approach on foot and compare its stop with that collision face.
-	var tread: Array = host.active_doc.entities.hay_road_overlook.properties.points
-	var start := Vector2(float(tread[1][0])-hull.x*2,float(tread[0][1])-hull.y*.5)
+	var start := Vector2(float(tread[0][0])+hull.x*2,lower_top-hull.y*.5)
 	body.reset_at(start-Vector2.DOWN*3)
 	for frame in 60:
 		await physics_frame
@@ -103,13 +113,26 @@ func west_wall_stops_player() -> void:
 	var blocked := body.test_move(body.global_transform,motion,impact)
 	check(blocked and impact.get_collider().name=="Polygon_west_road", "the first obstruction from the lower overlook is the actual west road rock")
 	if not blocked: return
+	# The v43 overlook ends across an updraft. Exercise the blocked opening
+	# below the road in descent; a character on this face is airborne.
 	var stop_x := body.position.x+impact.get_travel().x
+	body.reset_at(Vector2(stop_x+hull.x*.4,start.y))
 	session.controller.router.set_move_axis(-1)
-	await ticks(75)
+	var met_rock := false
+	for frame in 16:
+		await physics_frame
+		if host.active != session: break
+		for contact in body.get_slide_collision_count():
+			var slide := body.get_slide_collision(contact)
+			# Compare with the face hit by the hull sweep. An undercut can
+			# block westward travel along an oblique rock face.
+			if slide.get_collider() == impact.get_collider() and slide.get_normal().dot(impact.get_normal()) > .99:
+				met_rock = true
+		if met_rock: break
 	host.active.controller.router.set_move_axis(0)
-	check(host.active==session and body.is_on_floor() and absf(body.position.x-stop_x)<hull.x*.5 and body.position.x<start.x-hull.x,"walking west reaches the surveyed rock and remains in P03 below the road")
+	check(host.active==session and met_rock and absf(body.position.x-stop_x)<hull.x*.5 and body.position.y>road_top+hull.y*.5,"the falling player meets the surveyed west rock below the road and remains in P03")
 
-func walk_through_west_road(side: float) -> void:
+func walk_through_side_door(side: float) -> void:
 	var source := host.active
 	source.controller.router.set_move_axis(side)
 	for frame in 180:
@@ -120,6 +143,9 @@ func walk_through_west_road(side: float) -> void:
 func travel(edge: String, destination: String) -> bool:
 	var session := host.active
 	var source: String = session.room.room_id
+	if not host.active_doc.exits.has(edge):
+		check(false,source+" has no route to "+destination+" through "+edge)
+		return false
 	var gate: Dictionary = host.active_doc.exits[edge]
 	var center := FixedWorldProvider.point(gate.point)
 	var normal := FixedWorldProvider.point(gate.direction)
@@ -131,13 +157,31 @@ func travel(edge: String, destination: String) -> bool:
 	else: off_axis.y = float(gate.span[1])+1
 	check(not WorldPassage.crossed(gate,off_axis-normal*2,off_axis+normal*2), "outside opening cannot cross "+edge)
 	if source == "P03" and edge == "d003": await west_wall_stops_player()
-	session.player.reset_at(FixedWorldProvider.point(gate.spawn))
-	await ticks(3)
-	if source == "P02" and edge == "d002":
-		await cross_with_held_aim()
-	elif edge == "d003":
-		await walk_through_west_road(normal.x)
+	if (source=="P02" and edge=="d002") or normal.y != 0 or edge in ["d003","d004","d222"]:
+		# This suite starts each approach at its surveyed standing pad. Only
+		# player input, gravity and the shipping host can cross these seams.
+		session.player.reset_at(FixedWorldProvider.point(gate.spawn))
+		await ticks(5)
+		if edge=="d002":
+			await cross_with_held_aim()
+		elif normal.y != 0:
+			var towards_shaft := signf(center.x-session.player.position.x)
+			if normal.y < 0:
+				session.controller.router.request_action(&"jump")
+			else:
+				session.controller.router.set_move_axis(towards_shaft)
+			for frame in 180:
+				await physics_frame
+				if host.active != session and not host.crossing: break
+				if host.active == session and normal.y > 0 and (center.x-session.player.position.x)*towards_shaft<=1:
+					session.controller.router.set_move_axis(0)
+			host.active.controller.router.set_move_axis(0)
+			host.active.controller.router.request_action(&"jump_release")
+		else:
+			await walk_through_side_door(normal.x)
 	else:
+		# transfer consumes the crossing position, not the inbound standing pad.
+		session.player.reset_at(center)
 		await host.transfer(edge,destination)
 	await ticks(8)
 	if host.active.room.room_id != destination:
@@ -149,8 +193,22 @@ func travel(edge: String, destination: String) -> bool:
 	check(host.active.player.is_on_floor() and not host.crossing and host.active.controller.active, "restore control on landing "+destination+"/"+edge)
 	return true
 
+func old_road_branches() -> void:
+	if not await travel("d004","P05"): return
+	for branch: Array in [["d222","F01"],["d005","P06"]]:
+		if not await travel(branch[0],branch[1]): return
+		await reopen(branch[1],branch[0])
+		if not await travel(branch[0],"P05"): return
+	if not await travel("d004","P04"): return
+	var flag := "discover_p04_old_road_niche"
+	var site: Dictionary = host.active_doc.sites[flag]
+	host.active.player.reset_at(FixedWorldProvider.point(site.at))
+	await ticks(8)
+	check(host.active.state.has(flag),"the old road reveals its niche before descent")
+	if await travel("d010","P17"): await travel("d010","P04")
+
 func run() -> void:
-	slot.configure_world("user://v29_seams_%d.json"%OS.get_process_id(),false,"seams")
+	slot.configure_world("user://world_seams_%d.json"%OS.get_process_id(),false,"seams")
 	if not await boot():
 		quit(1)
 		return
@@ -167,16 +225,17 @@ func run() -> void:
 	check(host.active.state.has("forest_slope_return_open"),"operate the actual latch inside F08")
 	for step: Array in [["d223","P01"],["d223","F08"],["d223","P01"],["d001","P02"],["d002","P03"],["d003","P04"],["d003","P03"],["d017","P13"],["d017","P03"],["d002","P02"]]:
 		if not await travel(step[0],step[1]): break
+		if step[1] == "P04": await old_road_branches()
 		if step[1] == "P13": await reopen("P13","d017")
 	if host.active.room.room_id == "P02":
 		var site: Dictionary = host.active_doc.sites.discover_p02_low_slope
 		host.active.player.reset_at(FixedWorldProvider.point(site.at))
 		await ticks(6)
 		check(host.active.state.has("discover_p02_low_slope"),"reach the source reveal before using the grassy opening")
-		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d330","P02"],["d001","P01"]]:
+		for step: Array in [["d009","P16"],["d009","P02"],["d330","P19"],["d331","P20"],["d331","P19"],["d330","P02"],["d001","P01"]]:
 			if not await travel(step[0],step[1]): break
 			if step[1] == "P02": await reopen("P02",step[0])
-	check(seen.size()==14,"visited every direction of seven seams")
+	check(seen.size()==24,"visited every direction of twelve seams")
 	await stop_host()
 	for suffix: String in ["",".backup",".tmp",".corrupt"]: DirAccess.remove_absolute(slot.path+suffix)
 	print("WORLD SEAM TRAVEL checks=",checks," failures=",failures)

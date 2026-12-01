@@ -121,6 +121,15 @@
       "type": "number",
       "default": 0.15,
       "label": "归位速率"
+    },
+    "rigging_style": {
+      "type": "string",
+      "choices": [
+        "standard",
+        "stepped_drum"
+      ],
+      "default": "standard",
+      "label": "吊具式样"
     }
   }
 }

@@ -98,7 +98,7 @@ static func validate(camera: Variant, bounds: Variant, sites: Variant = {}, enti
 		if zone.has("encounter"):
 			if zone.get("profile",camera.get("profile","bounded_follow")) != "fixed_arena": return "camera_encounter_profile:"+zone.id
 			var id: Variant = zone.encounter
-			if not id is String or not id.begins_with("enc_") or not sites is Dictionary: return "camera_encounter_invalid:"+zone.id
+			if not id is String or id.is_empty() or not sites is Dictionary: return "camera_encounter_invalid:"+zone.id
 			var site: Variant = sites.get(id)
 			if not site is Dictionary or not site.get("waves") is Array or site.waves.is_empty(): return "camera_encounter_unknown:"+str(id)
 			encounters[zone.id] = id

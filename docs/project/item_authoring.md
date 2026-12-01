@@ -1,6 +1,6 @@
 # 永久装备的制作与接入
 
-[装备系统](../data/items.md)规定攻击归属、三种时钟、强化、装配和保存。重做版的装备 ID、等级参数、负荷、互斥、主动功能和金币价格由[正式目录](../../production/config/equipment.json)持有。角色、武器、空间效果与界面共用这份目录。
+[装备系统](../data/items.md)规定攻击归属、三种时钟、强化、装配和保存。重做版的装备 ID、等级参数、负荷、互斥、主动功能和独立场景的强化价格由[正式目录](../../production/config/equipment.json)持有。角色、武器、空间效果与界面共用这份目录。
 
 ## 装备图像
 
@@ -14,13 +14,16 @@
 | --- | --- | --- |
 | equipment.reward | position、[来源清单](../../production/config/equipment_rewards.json)内的 source_id、可选 requirements | 靠近并交互，一次提交永久所有权和来源收据 |
 | recovery.station | position | 打开装配界面，执行装卸或明确选择休息 |
-| equipment.smith | position | 预览已有装备的当前等级、下一级参数及价格，确认后扣金币 |
+| equipment.smith | position | 独立场景的强化师使用本地价表 |
+| 世界 NPC | 在房间 sites 中填写锁包 NPC ID 和站位，配置 NPC 所属分区的 zone_areas | 工匠到场后，在其身边核验装备归属、进度及世界报价，确认后扣款 |
 | equipment.secret | position、source_id 指向揭示入口的世界旗标 | 装备听壁铜铃时，在未揭示入口附近给出提示 |
 | reward.resource | position、resource_kind、amount | 拾取音符、生命、时间能量或共鸣，拾铃磁盘扩大合法拾取范围 |
 
+v43 的 P08 使用诺拉 `npc37_town_apprentice` 与 `P08_workshop` 分区，G12 使用玛尔塔 `npc20_workshop`。两人分工读取 `commerce.equipment_upgrade_owners`。未定义归属表的冻结旧世界沿用相应版本的工匠规则。
+
 奖励来源和房间实例各自拥有稳定身份。一次世界来源可以在编辑阶段检查，跨房访问仍由同一领取收据去重。正式地图确定位置后，把对应来源放进可达房间，使用该地图的前置条件验证整条路线。直接拾取资源与交互领取装备使用各自的输入条件。
 
-房间条件中用 `equipped:EQ_LAMP`、`equipped:EQ_FILTER` 检查实际装配。容量成长通过世界永久奖励写入 `inventory.capacity_upgrades`。快捷功能在装备界面选择，施放使用玩家的主动装备动作。
+暗区与可过滤雾区按 `EQ_LAMP`、`EQ_FILTER` 的实际装配状态改变视野或伤害。房间作者为未装工具的角色保留基本照明和可通行干路。容量成长通过世界永久奖励写入 `inventory.capacity_upgrades`。快捷功能在装备界面选择，施放使用玩家的主动装备动作。
 
 ## 存储与验证
 

@@ -13,6 +13,8 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 	if not doors.ok: return doors
 	var discoveries := _passage_discoveries(document, context.connections, catalog)
 	if not discoveries.ok: return discoveries
+	var chest_error:=WorldCoinChest.check_catalog(document,catalog)
+	if not chest_error.is_empty(): return {"ok":false,"error":chest_error}
 	var blast:=WorldBlastPassage.prepare(document,context)
 	if blast.has("error"): return {"ok":false,"error":blast.error}
 	var encounter_error := WorldRoomEncounter.check_sites(document,catalog)
@@ -25,11 +27,16 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 	if not bindings is Dictionary: return {"ok": false, "error": "content_enemy_bindings_invalid"}
 	var encounter_members := {}
 	for encounter: Dictionary in context.encounters:
-		for id: String in document.get("sites",{}).get(encounter.id,{}).get("victory_only",[]):
+		var site: Dictionary = document.get("sites",{}).get(encounter.id,{})
+		if encounter.get("payout_contract",{}).get("disable_legacy_death_drop",false):
+			for wave: Array in site.get("waves",[]):
+				for member: String in wave: encounter_members[member] = true
+		for id: String in site.get("victory_only",[]):
 			encounter_members[id] = true
 	var amounts := {}
 	var authored_gold := 0
 	for instance_id: String in bindings:
+		if encounter_members.has(instance_id): return {"ok":false,"error":"encounter_purse_member_invalid:"+instance_id}
 		var link: Variant = bindings[instance_id]
 		if not link is Dictionary or not link.get("drop_profile_id") is String or not link.get("species_id") is String:
 			return {"ok": false, "error": "content_enemy_binding_invalid:" + instance_id}
@@ -121,7 +128,8 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 		if not construction is Dictionary or not WorldRoomValidation.rectangle(construction.get("bounds_world")) or not construction.get("doors") is Array:
 			return {"ok":false,"error":"content_room_construction_invalid:" + room_id}
 		var scale: Variant = construction.get("scale")
-		if not scale is Dictionary or scale.get("x") != 300 or scale.get("y") != 300 or scale.get("isotropic") != true:
+		var declared: Variant = room.row.authoring.get("construction_scale")
+		if not valid_room_scale(scale,declared):
 			return {"ok":false,"error":"content_room_scale_mismatch:" + room_id}
 		var expected_bounds := FixedWorldProvider.rect(construction.bounds_world)
 		if not WorldRoomValidation.rectangle(document.get("bounds")) or not FixedWorldProvider.rect(document.bounds).is_equal_approx(expected_bounds):
@@ -172,3 +180,11 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 				return {"ok":false, "error":"content_door_order_mismatch:" + room_id + "/" + id + "/" + str(other.id)}
 		mouths.append({"id":id, "direction":expected.direction, "start":seam.start, "end":seam.end, "along":along})
 	return {"ok":true}
+
+
+static func valid_room_scale(scale: Variant, declared: Variant) -> bool:
+	for row: Variant in [scale,declared]:
+		if not row is Dictionary or row.get("isotropic")!=true: return false
+		if not WorldRoomValidation.number(row.get("x")) or not WorldRoomValidation.number(row.get("y")): return false
+		if row.x<=0 or row.x!=row.y: return false
+	return scale.x==declared.x

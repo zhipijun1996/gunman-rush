@@ -1,0 +1,182 @@
+{
+  "schema": 3,
+  "room_id": "F01",
+  "bounds": [
+    0,
+    0,
+    2000,
+    1500
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "thorn_forest",
+      "terrain_material": "thorn_forest",
+      "start_point": [
+        1928,
+        1225
+      ]
+    }
+  },
+  "exits": {
+    "d222": {
+      "point": [
+        2000,
+        1225
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        1100,
+        1350
+      ],
+      "spawn": [
+        1928,
+        1225
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "root_back": {
+      "id": "root_back",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1086,
+            898
+          ],
+          [
+            1469,
+            898
+          ],
+          [
+            1469,
+            876
+          ],
+          [
+            1508,
+            876
+          ],
+          [
+            1508,
+            1243
+          ],
+          [
+            2192,
+            1243
+          ],
+          [
+            2192,
+            1409
+          ],
+          [
+            1086,
+            1409
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "western_receiver_limit": {
+      "id": "western_receiver_limit",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1046,
+          479,
+          41,
+          930
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "reception": true,
+  "scenery": {
+    "backdrop": "res://assets/world_elements/forest_stage/thorn_forest_v2.png",
+    "pieces": [
+      {
+        "name": "RootSeam",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "at": [
+          1452,
+          1244
+        ],
+        "z_index": -18
+      },
+      {
+        "name": "UpperRootSeam",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "source_rect": [
+          86,
+          190,
+          66,
+          104
+        ],
+        "at": [
+          1486,
+          980
+        ],
+        "z_index": -18
+      },
+      {
+        "name": "ForestFoot",
+        "texture": "res://assets/scenery/forest/forest_detail.png",
+        "at": [
+          1541,
+          1244
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "CrownRoot",
+        "texture": "res://assets/scenery/forest/forest_detail.png",
+        "at": [
+          1339,
+          899
+        ],
+        "z_index": -9
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "forecourt",
+        "trigger": [
+          0,
+          0,
+          2000,
+          1500
+        ],
+        "display": [
+          1194,
+          669,
+          934,
+          614
+        ],
+        "anchor": [
+          1699,
+          1023
+        ],
+        "follow_range": [
+          34,
+          33
+        ],
+        "offset": [
+          0,
+          -75
+        ]
+      }
+    ]
+  }
+}

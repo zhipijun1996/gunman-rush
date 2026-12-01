@@ -2,6 +2,7 @@ class_name FixedWorldState
 extends RefCounted
 ## One committed world revision. Scene instances never own permanent receipts.
 signal committed(revision: int)
+signal grants_committed(revision: int, awards: Array[Dictionary])
 var storage: WorldSaveService
 var content: FixedWorldProvider
 var revision := 0
@@ -63,6 +64,9 @@ func restore_profile(loaded: Dictionary, catalog: WorldContentCatalog = null) ->
 
 func valid(candidate: Dictionary) -> bool:
 	if not candidate.get("inventory") is Dictionary: return false
+	for id: Variant in candidate.inventory:
+		var quantity: Variant=candidate.inventory[id]
+		if not id is String or not (quantity is int or quantity is float) or not is_finite(quantity) or quantity<0 or floorf(quantity)!=quantity: return false
 	if candidate.has("mechanisms"):
 		if not candidate.mechanisms is Dictionary:return false
 		for id: Variant in candidate.mechanisms:
@@ -88,18 +92,16 @@ func valid(candidate: Dictionary) -> bool:
 	if candidate.has("services") and (not candidate.services is Dictionary or not WorldServices.valid_ledger(WorldServices.normalize(candidate.services))): return false
 	for key: String in ["flags","explored"]:
 		if not candidate.get(key) is Array: return false
-	for key: String in ["receipts","inventory","enemies","rest"]:
-		if not candidate.get(key) is Dictionary: return false
-	for id: Variant in candidate.inventory:
-		var quantity: Variant=candidate.inventory[id]
-		if not id is String or not (quantity is int or quantity is float) or not is_finite(quantity) or quantity<0 or floorf(quantity)!=quantity: return false
 	if maximum_attack_rank>=0:
 		if int(candidate.inventory.get("attack_rank",0))>maximum_attack_rank: return false
 		if "skill_tier_2" in candidate.flags and "skill_tier_1" not in candidate.flags: return false
+	for key: String in ["receipts","inventory","enemies","rest"]:
+		if not candidate.get(key) is Dictionary: return false
 	if candidate.has("services"):
 		var gear := WorldServices.normalize(candidate.services)
 		if not EquipmentCatalog.legal_loadout(gear.owned,gear.equipped,EquipmentCatalog.capacity(candidate.inventory)): return false
 	if not candidate.get("room") is String or not candidate.get("entry") is String: return false
+	if candidate.rest.has("entry") and not candidate.rest.entry is String: return false
 	if not candidate.rest.get("room") is String or not candidate.rest.get("point") is Array or candidate.rest.point.size()!=2: return false
 	for v: Variant in candidate.rest.point:
 		if not (v is float or v is int) or not is_finite(v): return false
@@ -113,8 +115,12 @@ func valid(candidate: Dictionary) -> bool:
 		if not id is String or not receipt is Dictionary or receipt.get("source")!=id: return false
 		if not receipt.get("source_hash") is String or receipt.source_hash.length()!=64: return false
 		if not (receipt.get("revision") is float or receipt.get("revision") is int) or receipt.revision<1: return false
-	for id: Variant in candidate.enemies:
-		var enemy: Variant = candidate.enemies[id]
+	return valid_enemy_snapshots(candidate.enemies)
+
+static func valid_enemy_snapshots(enemies: Variant) -> bool:
+	if not enemies is Dictionary: return false
+	for id: Variant in enemies:
+		var enemy: Variant = enemies[id]
 		if not id is String or not enemy is Dictionary: return false
 		if enemy.has("corpse") and not EnemyFeedback01Remains.valid_presentation_snapshot(enemy.corpse): return false
 		if not (enemy.get("health") is float or enemy.get("health") is int) or not is_finite(enemy.health) or enemy.health<0: return false
@@ -134,6 +140,15 @@ func valid_entry(room_id: String, door_id: String) -> bool:
 	for door: Dictionary in room.get("doors",[]):
 		if door.id == door_id: return true
 	return false
+
+## Shared completion point for collections, purchases and grants authored as world actions.
+## Payment, receipts and rights commit together. No presentation data enters the save.
+func commit_grants(candidate: Dictionary, expected_revision: int, descriptions: Array=[]) -> bool:
+	var before:=value
+	if not commit(candidate,expected_revision): return false
+	var added:=WorldGrantResult.resolve(before,candidate,descriptions)
+	if not added.is_empty(): grants_committed.emit(expected_revision+1,added)
+	return true
 
 func commit(candidate: Dictionary, expected_revision: int) -> bool:
 	if expected_revision != revision or not valid(candidate):
