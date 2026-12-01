@@ -1,0 +1,482 @@
+{
+  "schema": 3,
+  "room_id": "P12",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    0,
+    1600,
+    2300
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        1126,
+        2220
+      ]
+    }
+  },
+  "exits": {
+    "d013": {
+      "point": [
+        0,
+        1550
+      ],
+      "spawn": [
+        48,
+        1550
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        1350,
+        1750
+      ]
+    },
+    "d016": {
+      "point": [
+        1050,
+        2300
+      ],
+      "spawn": [
+        1126,
+        2220
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        875,
+        1225
+      ]
+    }
+  },
+  "entities": {
+    "town_sill": {
+      "id": "town_sill",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1098,
+            2238
+          ],
+          [
+            1175,
+            2238
+          ],
+          [
+            1175,
+            2180
+          ],
+          [
+            1192,
+            2180
+          ],
+          [
+            1192,
+            1950
+          ],
+          [
+            1238,
+            1900
+          ],
+          [
+            1280,
+            1800
+          ],
+          [
+            1301,
+            1750
+          ],
+          [
+            1450,
+            1750
+          ],
+          [
+            1450,
+            2340
+          ],
+          [
+            1098,
+            2340
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "winch_court": {
+      "id": "winch_court",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            680,
+            2176
+          ],
+          [
+            870,
+            2176
+          ],
+          [
+            870,
+            2238
+          ],
+          [
+            1002,
+            2238
+          ],
+          [
+            1002,
+            2340
+          ],
+          [
+            660,
+            2340
+          ],
+          [
+            660,
+            2250
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "lookout_terrace": {
+      "id": "lookout_terrace",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -16,
+            1568
+          ],
+          [
+            790,
+            1568
+          ],
+          [
+            790,
+            1588
+          ],
+          [
+            836,
+            1588
+          ],
+          [
+            836,
+            1640
+          ],
+          [
+            875,
+            1640
+          ],
+          [
+            875,
+            1706
+          ],
+          [
+            847,
+            1735
+          ],
+          [
+            792,
+            1750
+          ],
+          [
+            760,
+            1830
+          ],
+          [
+            670,
+            1900
+          ],
+          [
+            596,
+            1955
+          ],
+          [
+            552,
+            2040
+          ],
+          [
+            512,
+            2150
+          ],
+          [
+            481,
+            2340
+          ],
+          [
+            -16,
+            2340
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "tower_foundation": {
+      "id": "tower_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1018,
+            1640
+          ],
+          [
+            1065,
+            1640
+          ],
+          [
+            1065,
+            1568
+          ],
+          [
+            1100,
+            1568
+          ],
+          [
+            1100,
+            824
+          ],
+          [
+            1268,
+            824
+          ],
+          [
+            1268,
+            882
+          ],
+          [
+            1308,
+            882
+          ],
+          [
+            1308,
+            1250
+          ],
+          [
+            1350,
+            1250
+          ],
+          [
+            1350,
+            1609
+          ],
+          [
+            1398,
+            1675
+          ],
+          [
+            1450,
+            1675
+          ],
+          [
+            1450,
+            1802
+          ],
+          [
+            1372,
+            1850
+          ],
+          [
+            1280,
+            1980
+          ],
+          [
+            1233,
+            2180
+          ],
+          [
+            1210,
+            2240
+          ],
+          [
+            1175,
+            2240
+          ],
+          [
+            1175,
+            1884
+          ],
+          [
+            1150,
+            1764
+          ],
+          [
+            1070,
+            1726
+          ],
+          [
+            1018,
+            1684
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "counterweight": {
+      "id": "counterweight",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          946,
+          2178
+        ],
+        "platform_size": [
+          118,
+          16
+        ],
+        "endpoint": [
+          0,
+          -530
+        ],
+        "period": 3.6,
+        "motion_mode": "call_dock",
+        "initial_dock": 0,
+        "one_way": true,
+        "call_points": [
+          [
+            -16,
+            35
+          ],
+          [
+            -77,
+            -556
+          ]
+        ],
+        "call_radius": 106
+      }
+    },
+    "suspended_bracket": {
+      "id": "suspended_bracket",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          686,
+          540,
+          132,
+          12
+        ],
+        "one_way": true
+      }
+    }
+  },
+  "sites": {
+    "wr_P12_revisit_D": {
+      "at": [
+        752,
+        522
+      ]
+    }
+  },
+  "actions": [],
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "clock_crown",
+        "texture": "res://assets/scenery/plains_trail/clockheart_ruin.png",
+        "at": [
+          1193,
+          827
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "town_winch",
+        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
+        "at": [
+          1194,
+          2240
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "lookout_seat",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          524,
+          1570
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "west_roof",
+        "texture": "res://assets/scenery/p06/town_roofs.webp",
+        "at": [
+          149,
+          1569
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "weigh_rope",
+        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "at": [
+          861,
+          1639
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "suspension",
+        "texture": "res://assets/scenery/p12/suspension_crown.webp",
+        "at": [
+          975,
+          826
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "belfry_face",
+        "texture": "res://assets/scenery/p12/tower_drum.webp",
+        "at": [
+          1184,
+          1575
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "town_winch_frame",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          944,
+          2240
+        ],
+        "z_index": -10
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.4
+  },
+  "zone_areas": {
+    "P12_terrace": [
+      0,
+      1220,
+      1600,
+      1080
+    ],
+    "P12_crown": [
+      0,
+      0,
+      1600,
+      1220
+    ]
+  }
+}

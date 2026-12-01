@@ -1,0 +1,373 @@
+{
+  "schema": 3,
+  "room_id": "P11",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    0,
+    3400,
+    1175
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        3352,
+        750
+      ]
+    }
+  },
+  "exits": {
+    "d013": {
+      "point": [
+        3400,
+        750
+      ],
+      "spawn": [
+        3352,
+        750
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d012": {
+      "point": [
+        0,
+        500
+      ],
+      "spawn": [
+        48,
+        500
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        300,
+        700
+      ]
+    }
+  },
+  "entities": {
+    "western_mill_ridge": {
+      "id": "western_mill_ridge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -16,
+            518
+          ],
+          [
+            635,
+            518
+          ],
+          [
+            635,
+            544
+          ],
+          [
+            756,
+            544
+          ],
+          [
+            756,
+            620
+          ],
+          [
+            941,
+            620
+          ],
+          [
+            941,
+            603
+          ],
+          [
+            1145,
+            603
+          ],
+          [
+            1145,
+            652
+          ],
+          [
+            1478,
+            652
+          ],
+          [
+            1478,
+            796
+          ],
+          [
+            1478,
+            1210
+          ],
+          [
+            -16,
+            1210
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "chime_verge": {
+      "id": "chime_verge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1709,
+            645
+          ],
+          [
+            1886,
+            645
+          ],
+          [
+            1886,
+            668
+          ],
+          [
+            2150,
+            668
+          ],
+          [
+            2150,
+            713
+          ],
+          [
+            2372,
+            713
+          ],
+          [
+            2372,
+            768
+          ],
+          [
+            3416,
+            768
+          ],
+          [
+            3416,
+            942
+          ],
+          [
+            3416,
+            1210
+          ],
+          [
+            1709,
+            1210
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "shelter_trough": {
+      "id": "shelter_trough",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1240,
+            801
+          ],
+          [
+            1530,
+            801
+          ],
+          [
+            1530,
+            845
+          ],
+          [
+            1709,
+            845
+          ],
+          [
+            1709,
+            757
+          ],
+          [
+            1800,
+            757
+          ],
+          [
+            1800,
+            1125
+          ],
+          [
+            1800,
+            1210
+          ],
+          [
+            1240,
+            1210
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "leeward_ledge": {
+      "id": "leeward_ledge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1412,
+          735,
+          97,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "roof_breeze": {
+      "id": "roof_breeze",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1483,
+          460,
+          287,
+          193
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          -1,
+          0
+        ],
+        "wind_acceleration": 430,
+        "wind_speed_cap": 115
+      }
+    },
+    "lee_coins": {
+      "id": "lee_coins",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "cache_id": "scatter22_P11",
+        "position": [
+          1623,
+          827
+        ],
+        "amount": 0
+      }
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "mill_lantern",
+        "texture": "res://assets/scenery/plains_trail/windmill_frame.png",
+        "at": [
+          208,
+          520
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "crossroad_shelter",
+        "texture": "res://assets/scenery/plains_trail/waiting_shelter.png",
+        "at": [
+          1090,
+          606
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "weaver",
+        "texture": "res://assets/scenery/plains_trail/market_stalls.png",
+        "at": [
+          2106,
+          671
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "windbreak_bench",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          1551,
+          803
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "town_chimes",
+        "texture": "res://assets/scenery/plains_trail/clockheart_ruin.png",
+        "at": [
+          3100,
+          768
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "wind_linen",
+        "texture": "res://assets/scenery/p11/wind_laundry.webp",
+        "at": [
+          2627.5,
+          769
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "lee_lintel",
+        "texture": "res://assets/scenery/p11/lee_eaves.webp",
+        "at": [
+          1605,
+          846
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "mill_ward",
+        "texture": "res://assets/scenery/p11/mill_ward.webp",
+        "at": [
+          739,
+          1175
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "leeward_court",
+        "texture": "res://assets/scenery/p11/leeward_court.webp",
+        "at": [
+          1682,
+          1175
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "town_ward",
+        "texture": "res://assets/scenery/p11/town_ward.webp",
+        "at": [
+          2643,
+          1175
+        ],
+        "z_index": 1
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.4
+  }
+}
