@@ -1,6 +1,6 @@
 # 平原起步区的邻房接收段
 
-v43 首访主路已接入 P01–P07。P16、P19、P20、P17 可以完整探索并返回。F01、F08、F16、P08、P10、P13 提供邻房接收段，通行资格与来向由锁定地图决定。[逐房施工与路线](../../../docs/project/worklines/room_rebuild/scope.md) · [接收段场景](../../../production/rooms/world/receivers)
+v43 首访主路已接入 P01–P08。P16、P19、P20、P17 可以完整探索并返回。F01、F08、F16、P09、P10、P12、P13、P21 提供邻房接收段，通行资格与来向由锁定地图决定。[逐房施工与路线](../../../docs/project/worklines/room_rebuild/scope.md) · [接收段场景](../../../production/rooms/world/receivers)
 
 ## 林缘栅门
 

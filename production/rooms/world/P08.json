@@ -1,0 +1,698 @@
+{
+  "schema": 3,
+  "room_id": "P08",
+  "bounds": [
+    0,
+    0,
+    2850,
+    1750
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        78,
+        850
+      ]
+    }
+  },
+  "exits": {
+    "d007": {
+      "point": [
+        0,
+        850
+      ],
+      "spawn": [
+        78,
+        850
+      ],
+      "span": [
+        600,
+        1000
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d008": {
+      "point": [
+        2850,
+        850
+      ],
+      "spawn": [
+        2772,
+        850
+      ],
+      "span": [
+        650,
+        1050
+      ],
+      "direction": [
+        1,
+        0
+      ]
+    },
+    "d016": {
+      "point": [
+        1000,
+        0
+      ],
+      "spawn": [
+        934,
+        54
+      ],
+      "span": [
+        825,
+        1175
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    },
+    "d400": {
+      "point": [
+        1000,
+        1750
+      ],
+      "spawn": [
+        1094,
+        1659
+      ],
+      "span": [
+        825,
+        1175
+      ],
+      "direction": [
+        0,
+        1
+      ]
+    }
+  },
+  "sites": {
+    "tp_P08": {
+      "at": [
+        300,
+        850
+      ]
+    },
+    "read_sign_p08": {
+      "at": [
+        510,
+        850
+      ]
+    },
+    "town_arrival": {
+      "at": [
+        1480,
+        850
+      ]
+    },
+    "npc20_town": {
+      "at": [
+        1550,
+        850
+      ]
+    },
+    "npc37_town_apprentice": {
+      "at": [
+        2450,
+        850
+      ]
+    },
+    "npc37_town_trader": {
+      "at": [
+        1850,
+        850
+      ]
+    },
+    "npc37_town_archivist": {
+      "at": [
+        1840,
+        1042
+      ]
+    },
+    "npc.freight_worker": {
+      "at": [
+        1610,
+        1042
+      ]
+    }
+  },
+  "actions": [],
+  "entities": {
+    "west_street": {
+      "id": "west_street",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          -40,
+          868,
+          1200,
+          24
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "stairhead": {
+      "id": "stairhead",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1160,
+          868,
+          181,
+          12
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "bell_street": {
+      "id": "bell_street",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1341,
+          868,
+          329,
+          24
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "tea_gallery_opening": {
+      "id": "tea_gallery_opening",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1670,
+          868,
+          126,
+          12
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "workshop_street": {
+      "id": "workshop_street",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1796,
+          868,
+          1094,
+          24
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "courtyard_turn": {
+      "id": "courtyard_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          909,
+          1060,
+          64,
+          10
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "hearth_walk": {
+      "id": "hearth_walk",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          973,
+          1060,
+          1157,
+          14
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "market_outer_flight": {
+      "id": "market_outer_flight",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          949,
+          1060
+        ],
+        "rise_to": [
+          363,
+          -192
+        ],
+        "walk_under": true
+      }
+    },
+    "cellar_porch_steps": {
+      "id": "cellar_porch_steps",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          917,
+          1107
+        ],
+        "rise_to": [
+          32,
+          -47
+        ],
+        "walk_under": true
+      }
+    },
+    "cellar_turn_west": {
+      "id": "cellar_turn_west",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1086,
+          1285
+        ],
+        "rise_to": [
+          -169,
+          -178
+        ],
+        "walk_under": true
+      }
+    },
+    "cellar_turn_east": {
+      "id": "cellar_turn_east",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          937,
+          1466
+        ],
+        "rise_to": [
+          149,
+          -181
+        ],
+        "walk_under": true
+      }
+    },
+    "cellar_lower_flight": {
+      "id": "cellar_lower_flight",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1058,
+          1677
+        ],
+        "rise_to": [
+          -121,
+          -211
+        ],
+        "walk_under": true
+      }
+    },
+    "upper_cellar_turn": {
+      "id": "upper_cellar_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          887,
+          1107,
+          43,
+          10
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "barrel_turn": {
+      "id": "barrel_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1080,
+          1285,
+          40,
+          10
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "cool_room_turn": {
+      "id": "cool_room_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          905,
+          1466,
+          42,
+          10
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "cellar_receiving_sill": {
+      "id": "cellar_receiving_sill",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1054,
+          1677,
+          73,
+          20
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "north_receiving_gallery": {
+      "id": "north_receiving_gallery",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          840,
+          72,
+          117,
+          12
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "north_left_cheek": {
+      "id": "north_left_cheek",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          770,
+          -32,
+          190,
+          54
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "north_right_cheek": {
+      "id": "north_right_cheek",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1040,
+          -32,
+          205,
+          54
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "observation_lift": {
+      "id": "observation_lift",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1005,
+          809
+        ],
+        "platform_size": [
+          94,
+          18
+        ],
+        "endpoint": [
+          0,
+          -677
+        ],
+        "period": 4.4,
+        "one_way": true,
+        "motion_mode": "call_dock",
+        "initial_dock": 0,
+        "call_points": [
+          [
+            66,
+            35
+          ],
+          [
+            -75,
+            -748
+          ]
+        ],
+        "call_radius": 82,
+        "section_id": "main"
+      }
+    },
+    "station_rest": {
+      "id": "station_rest",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          384,
+          850
+        ],
+        "parameters": {}
+      }
+    },
+    "lookout_arrival_bridge": {
+      "id": "lookout_arrival_bridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          952,
+          72,
+          66,
+          6
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "bottom_cellar_steps": {
+      "id": "bottom_cellar_steps",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1028,
+          1725
+        ],
+        "rise_to": [
+          30,
+          -48
+        ],
+        "walk_under": true
+      }
+    },
+    "courtyard_east_abutment": {
+      "id": "courtyard_east_abutment",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2128,
+          895,
+          34,
+          178
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/market_field.webp",
+    "pieces": [
+      {
+        "name": "WestStation",
+        "texture": "res://assets/scenery/p08/west_station.webp",
+        "at": [
+          440.5,
+          872
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "ObservationHoist",
+        "texture": "res://assets/scenery/p08/observation_hoist.webp",
+        "at": [
+          1094.5,
+          872
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "MiraArcade",
+        "texture": "res://assets/scenery/p08/mira_arcade.webp",
+        "at": [
+          1692.5,
+          1066
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "EastWorkshop",
+        "texture": "res://assets/scenery/p08/east_workshop.webp",
+        "at": [
+          2421.5,
+          871
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "CourtyardStair",
+        "texture": "res://assets/scenery/p08/courtyard_stair.webp",
+        "at": [
+          1107.0,
+          1105
+        ],
+        "z_index": -10
+      },
+      {
+        "name": "OrchardAndPlain",
+        "texture": "res://assets/scenery/p08/orchard_and_plain.webp",
+        "at": [
+          1425.0,
+          1750
+        ],
+        "z_index": -35
+      },
+      {
+        "name": "GalleryGrating",
+        "texture": "res://assets/scenery/p08/gallery_grating.webp",
+        "at": [
+          1733,
+          882
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "RoadVerge",
+        "texture": "res://assets/scenery/p08/road_verge.webp",
+        "at": [
+          48,
+          877
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "StairheadBoards",
+        "texture": "res://assets/scenery/p08/stairhead_boards.webp",
+        "at": [
+          1250.5,
+          882
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "ObservationLanding",
+        "texture": "res://assets/scenery/p08/observation_landing.webp",
+        "at": [
+          945,
+          137
+        ],
+        "z_index": -8
+      }
+    ],
+    "illustrated_rest_station": true,
+    "midground": {
+      "texture": "res://assets/scenery/p08/valley_depth.webp",
+      "at": [
+        1425,
+        805
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "main",
+        "trigger": [
+          0,
+          0,
+          2850,
+          1750
+        ],
+        "display": [
+          0,
+          0,
+          2850,
+          1750
+        ]
+      }
+    ]
+  },
+  "zone_areas": {
+    "P08_station": [
+      0,
+      530,
+      625,
+      480
+    ],
+    "P08_market": [
+      625,
+      0,
+      1550,
+      985
+    ],
+    "P08_workshop": [
+      2175,
+      530,
+      675,
+      620
+    ],
+    "P08_courtyard": [
+      787,
+      985,
+      1345,
+      765
+    ]
+  },
+  "save_layout_version": 1
+}

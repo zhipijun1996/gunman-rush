@@ -1,6 +1,6 @@
 # Gunman Rush
 
-Godot 4.7.2 类银河恶魔城。此审稿分支从 `production/project.godot` 的标题进入 v43 世界，地图包含 16 区、323 房与 416 条连接。P01–P07 按 500 比例重排。玩家从起身拾枪开始，穿过田渠、风谷和旧路，在运粮场借秤登桥，到驿院打完两波连战后进入 P08 镇口接收段。本分支共接入十一间可玩房和六个接收段。[运行绑定](production/config/imported_world/bindings.json) · [逐房设计与审核](docs/project/worklines/room_rebuild/scope.md)
+Godot 4.7.2 类银河恶魔城。此审稿分支从 `production/project.godot` 的标题进入 v43 世界，地图包含 16 区、323 房与 416 条连接。玩家从 P01 起身拾枪，穿过田渠、风谷和旧路，在 P06 运粮场借秤登桥，在 P07 驿院打完两波连战后进入 P08 钟外小镇。小镇的西驿、铃铺与回乡长桌已接入正式宿主。分支共接入十二间可玩房和八个接收段。[运行绑定](production/config/imported_world/bindings.json) · [逐房设计与审核](docs/project/worklines/room_rebuild/scope.md)
 
 | 目的 | 从哪里开始 |
 | --- | --- |

@@ -3,6 +3,7 @@ extends SceneTree
 ## coins four and five. P08 comes from walking east after the P07 payout.
 const FIXTURES := "res://tests/fixtures/pr175/"
 const ShellScene := preload("res://game/application/world_shell.tscn")
+var serial := 0
 var folder := "user://reviewed_plains_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 var failures := 0
 var checks := 0
@@ -19,11 +20,12 @@ func check(ok: bool, message: String) -> bool:
 func ticks(count: int) -> void:
 	for i in count: await physics_frame
 
-func install(id: String) -> PlayableWorldSave:
-	var source := FIXTURES + id + ".json"
+func install(id: String, source: String = "") -> PlayableWorldSave:
+	if source.is_empty(): source = FIXTURES + id + ".json"
 	var envelope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source))
 	var store := PlayableWorldSave.new()
-	store.configure_world(folder.path_join(id + ".json"), false, envelope.profile_id)
+	serial += 1
+	store.configure_world(folder.path_join("%s-%d.json" % [id, serial]), false, envelope.profile_id)
 	check(DirAccess.copy_absolute(source, store.path) == OK, id + " copy issued checkpoint")
 	return store
 
@@ -71,13 +73,13 @@ func continued(id: String, gold: int) -> void:
 				await ticks(8)
 				check(orchard.open_chest(room.state.revision) and orchard.opened() and not orchard.open_chest(room.state.revision), "new four-coin chest can be opened once after Continue")
 		"P08":
-			check(room.state.value.visited_states.P07.content_version != old.visited_states.P07.content_version, "unchanged P08 authenticates the cached P07 revision")
+			check(room.state.value.visited_states.P07.content_version != old.visited_states.P07.content_version, "the formal town also authenticates the cached P07 revision")
 			room.controller.router.set_move_axis(-1)
 			for frame in 240:
 				await physics_frame
 				if host.active != room and not host.crossing: break
 			host.active.controller.router.set_move_axis(0)
-			check(host.active.room.room_id == "P07" and host.active.state.value.entry == "d007" and host.last_error.is_empty(), "walk back across d007 from the unchanged neighbor")
+			check(host.active.room.room_id == "P07" and host.active.state.value.entry == "d007" and host.last_error.is_empty(), "walk from the rebuilt town back across d007")
 	if id in ["P07", "P08"] and host.active.room.room_id == "P07":
 		var fight: WorldRoomEncounter = host.active.encounters[0]
 		check(fight.arena.cleared and fight.arena.entry_gate.active and fight.arena.exit_gate.active and not fight.battle_active(), "cleared P07 keeps both shutters open after the new wave roster")
@@ -101,12 +103,12 @@ func partial_chest(room: OrdinaryRoomSession, old: Dictionary) -> void:
 	check(room.services.ledger().gold == 8 and room.services.ledger().drops.is_empty() and room.state.value.receipts.has(receipt) and not chest.open_chest(room.state.revision), "physical contact collects the last coin exactly once")
 	check(room.checkpoint() and room.state.storage.load_profile().payload.services.gold == 8, "the completed P03 payout survives checkpoint reload")
 
-func reject(id: String, cached: bool) -> void:
-	var slot := install(id)
+func reject(id: String, cached: bool, neighbor := "P07", source := "") -> void:
+	var slot := install(id, source)
 	var issued := slot.load_profile()
 	var bad: Dictionary = issued.payload
 	var unknown := "unpublished PR175 revision".sha256_text()
-	if cached: bad.visited_states.P07.content_version = unknown
+	if cached: bad.visited_states[neighbor].content_version = unknown
 	else: bad.content_version = unknown
 	slot.content_version = bad.content_version
 	check(slot.commit(bad, issued.revision + 1), "create checksum-valid foreign layout")
@@ -115,17 +117,60 @@ func reject(id: String, cached: bool) -> void:
 	host.storage = slot
 	root.add_child(host)
 	await ticks(8)
-	if cached and host.active: host.enter_room("P07", "d007")
+	if cached and host.active: host.enter_room(neighbor, "d007")
 	check(host.last_error == "room_content_save_version_mismatch" and (host.active == null or (cached and host.active.room.room_id == id)), "refuse unknown active or cached " + id + " layout explicitly")
 	check(FileAccess.get_file_as_bytes(slot.path) == before, "rejection preserves the source envelope")
 	if host.active: await host.active.audio_service.shutdown()
 	host.free()
 	await process_frame
 
+# Two independent checkpoints from v43 before the west apron became the full
+# market. One is parked in the apron; the other has already walked back to P07.
+func town_checkpoint(id: String, file: String) -> void:
+	var source := "res://tests/fixtures/" + file
+	var slot := install(id, source)
+	var original := FileAccess.get_file_as_bytes(slot.path)
+	var old: Dictionary = JSON.parse_string(original.get_string_from_utf8()).payload
+	var shell := await on_title(slot)
+	shell.continue_game()
+	await ticks(10)
+	if not check(shell.page == &"play" and shell.world != null, "restore issued " + file):
+		await release(shell)
+		return
+	var host := shell.world
+	var room := host.active
+	var doc := WorldRoomDocument.read(host.catalog.room_document("P08").path)
+	var target := WorldRoomDocument.save_identity(doc, host.catalog.bundle_sha256)
+	var revised: Dictionary = room.state.value if id == "P08" else room.state.value.visited_states.P08
+	check(revised.content_version == target and target != (old.content_version if id == "P08" else old.visited_states.P08.content_version), "authenticate the issued town apron before upgrading it")
+	check(room.room.room_id == id and room.state.value.entry == "d007" and room.player.is_on_floor(), "resume standing at the original side of d007")
+	check(FileAccess.get_file_as_bytes(slot.path) == original, "Continue preserves the issued file before an actual save")
+	var dest := "P07" if id == "P08" else "P08"
+	room.controller.router.set_move_axis(-1 if id == "P08" else 1)
+	for frame in 240:
+		await physics_frame
+		if host.active != room and not host.crossing: break
+	host.active.controller.router.set_move_axis(0)
+	check(host.active.room.room_id == dest and host.last_error.is_empty() and host.active.player.is_on_floor(), "use the real d007 after Continue")
+	check(host.active.state.value.flags == old.flags and host.active.state.value.receipts == old.receipts and host.active.state.value.rest == old.rest and host.active.services.ledger().gold == 35, "retain gun, victory, wallet and rest without granting town arrival or unlocked doors")
+	var committed: Dictionary = slot.load_profile().payload
+	check(committed.room == dest and (committed if dest == "P08" else committed.visited_states.P08).content_version == target, "the first room transition writes the authenticated town")
+	await release(shell)
+	shell = await on_title(slot)
+	shell.continue_game()
+	await ticks(10)
+	check(shell.page == &"play" and shell.world != null and shell.world.active.room.room_id == dest and shell.world.active.services.ledger().gold == 35, "a fresh title resumes the upgraded checkpoint")
+	await release(shell)
+	check(FileAccess.get_file_as_bytes(source) == original, "source checkpoint remains immutable")
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for row: Array in [["P01",8],["P03",7],["P05",9],["P07",35],["P08",35]]:
 		await continued(row[0], row[1])
+	await town_checkpoint("P08", "v43_town_apron.json")
+	await town_checkpoint("P07", "v43_road_after_town.json")
+	await reject("P08", false)
+	await reject("P07", true, "P08", "res://tests/fixtures/v43_road_after_town.json")
 	await reject("P01", false)
 	await reject("P08", true)
 	for name: String in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))

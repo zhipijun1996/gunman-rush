@@ -75,6 +75,8 @@ static func view(source: Dictionary) -> Dictionary:
 		if not camera_error.is_empty(): return {"error":camera_error}
 	var scenery: Variant = source.get("scenery",{})
 	if not scenery is Dictionary: return {"error":"room_scenery_invalid"}
+	if scenery.has("illustrated_rest_station") and not scenery.illustrated_rest_station is bool:
+		return {"error":"room_rest_station_appearance_invalid"}
 	if scenery.has("midground"):
 		var mid: Variant = scenery.midground
 		if not mid is Dictionary or not WorldRoomValidation.vector(mid.get("at")):
@@ -439,7 +441,7 @@ static func save_identity(document: Dictionary, bundle_sha: String) -> String:
 		# Only presentation fields with no effect on a saved placement are omitted.
 		layout = document.duplicate(true)
 		var scenery: Dictionary = layout.get("scenery", {})
-		for key: String in ["backdrop", "midground", "wall", "pieces", "camera_landmark"]:
+		for key: String in ["backdrop", "midground", "wall", "pieces", "camera_landmark", "illustrated_rest_station"]:
 			scenery.erase(key)
 		if scenery.is_empty(): layout.erase("scenery")
 		layout.root.properties.erase("terrain_paint")

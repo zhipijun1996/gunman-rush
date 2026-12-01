@@ -61,7 +61,9 @@ func enter(id: String, ids: Array, store: Storage, previous: OrdinaryRoomSession
 		doc.erase("content_bindings")
 	doc.sites={}
 	if id == "P08":
-		doc.bounds = WorldRoomDocument.read("res://rooms/world/receivers/P08.json").bounds
+		var town := WorldRoomDocument.read("res://rooms/world/P08.json")
+		doc.bounds = town.bounds
+		doc.exits = town.exits.duplicate(true)
 		doc.zone_areas = {"P08_workshop":[40,250,320,170]}
 	for key: String in ids: doc.sites[key]={"at":[160,366]}
 	var room:=OrdinaryRoomSession.new()

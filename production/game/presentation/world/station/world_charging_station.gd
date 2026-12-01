@@ -3,6 +3,7 @@ extends Node2D
 ## Open brass alcove: back wall, occupant, contact arcs, then stone sill.
 const BACK := preload("res://assets/player_presentation_01/charging/station.png")
 const FRONT := preload("res://assets/player_presentation_01/charging/station_front.png")
+var illustrated := false
 var charge := 0.0
 var success := 0.0
 var age := 0.0
@@ -11,6 +12,7 @@ func _ready() -> void:
 	position.y+=preload("res://game/presentation/world/station/rest_presentation.tres").base_embed
 	z_index=0
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	if illustrated: return
 	var rear:=Sprite2D.new()
 	rear.texture=BACK;rear.centered=false;rear.position=Vector2(-48,-92);rear.z_index=-3
 	add_child(rear)
@@ -24,6 +26,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if illustrated and charge <= .01 and success <= 0: return
 	var light:=.2+charge*.5+success*.2
 	for side:float in [-1.0,1.0]:
 		var contact:=Vector2(side*16,-25)
@@ -50,6 +53,7 @@ func _draw() -> void:
 	if success>0:
 		PixelVfx.arc(self,Vector2(0,-28),22+(1-success)*8,PI*.12,PI*.88,Color(.7,.95,.83,success*.5))
 		PixelVfx.clip(self,&"collect",Vector2(0,-28),1-success,0,Color(.7,.95,.83,.55))
+	if illustrated: return
 	draw_texture(FRONT,Vector2(-48,-92))
 	MechanismRegionArt.panel(self,Rect2(-43,-7,86,8))
 	for side: float in [-1.0,1.0]:

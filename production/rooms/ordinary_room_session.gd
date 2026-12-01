@@ -333,6 +333,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			if node.action_owner_id.is_empty(): room.interaction_hosts.append(node)
 	if room.rest_point != Vector2.ZERO or room.get_meta("editor_element_rows",{}).values().any(func(element): return element.get("definition_id") == "recovery.station"):
 		room.station_animation = WorldChargingStation.new()
+		room.station_animation.illustrated = document.get("scenery", {}).get("illustrated_rest_station", false)
 		room.station_animation.position = room.rest_point
 		room.add_child(room.station_animation)
 	for zone: Dictionary in room.environment_zones:

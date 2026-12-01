@@ -2,14 +2,16 @@ extends RefCounted
 ## A flat test chamber for subsystem regressions whose consumers need a real room.
 ## World services still resolve the supplied identity against the current version lock.
 static func flat(id: String, size := Vector2i(1776,774), ground_y := 603) -> Dictionary:
+	var exits := {}
 	if id == "P08":
-		var town := WorldRoomDocument.read("res://rooms/world/receivers/P08.json")
+		var town := WorldRoomDocument.read("res://rooms/world/P08.json")
 		size = Vector2i(FixedWorldProvider.rect(town.bounds).size)
+		exits = town.exits.duplicate(true)
 	return {
 		"schema":3,"room_id":id,"bounds":[0,0,size.x,size.y],
 		"root":{"definition_id":"room.standard","definition_version":1,"properties":{"start_point":[160,ground_y-18],"terrain_material":"windchime_plains"}},
 		"entities":{"floor":{"id":"floor","definition_id":"platform.solid","definition_version":1,"properties":{"rect":[0,ground_y,size.x,size.y-ground_y]}}},
-		"exits":{}, "sites":{}
+		"exits":exits, "sites":{}
 	}
 
 static func duel(id: String, encounter: String, species: String, member: String) -> Dictionary:

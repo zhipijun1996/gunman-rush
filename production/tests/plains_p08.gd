@@ -1,0 +1,142 @@
+extends "res://tests/plains_route_driver.gd"
+## Walk from an issued, cleared P07 into the station, visit Mira, descend into the
+## courtyard and walk back upstairs. All motion and menu choices use touch input.
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func verify(ok: bool, label: String) -> bool:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("FAIL P08 ", label, " at ", host.active.player.position, " / ", host.last_error)
+	return ok
+
+func tap_button(button: Button) -> bool:
+	var center := button.get_global_transform_with_canvas() * (button.size * 0.5)
+	if not button.is_visible_in_tree() or not button.get_viewport().get_visible_rect().has_point(center): return false
+	touch.finger(touch.USE, center, true)
+	await process_frame
+	touch.lift(touch.USE)
+	for frame in 4: await process_frame
+	return true
+
+func use_site(id: String) -> bool:
+	var sites := host.active.content_sites
+	if not sites.near(id) or not host.active.player.is_on_floor(): return false
+	touch.tap(touch.controls.interact_center)
+	for frame in 6: await process_frame
+	if sites.menu.visible_panel() and sites.menu.heading.text == "交互":
+		var chosen := false
+		for button: Button in sites.menu.choices.get_children():
+			if button.text == WorldContentSites.title(sites.rows[id].data):
+				chosen = await tap_button(button)
+				break
+		if not chosen: return false
+	if sites.menu.visible_panel() and not await tap_button(sites.menu.dismiss): return false
+	return not sites.menu.visible_panel()
+
+func descend() -> void:
+	var center: Vector2 = touch.controls.left_center
+	touch.finger(touch.MOVE, center, true)
+	touch.drag(touch.MOVE, center + Vector2.DOWN * touch.controls.radius)
+	await ticks(2)
+	touch.jump(true)
+	await ticks(3)
+	touch.jump(false)
+	touch.lift(touch.MOVE)
+	await ticks(12)
+
+func enter_stair(x: float) -> bool:
+	var center: Vector2 = touch.controls.left_center
+	var direction := signf(x - host.active.player.position.x)
+	var start_y := host.active.player.position.y
+	touch.finger(touch.MOVE, center, true)
+	touch.drag(touch.MOVE, center + Vector2(direction, -0.8).normalized() * touch.controls.radius)
+	for frame in 100:
+		await physics_frame
+		if direction * (x - host.active.player.position.x) <= 1: break
+	touch.lift(touch.MOVE)
+	return host.active.player.position.y < start_y - 2 and absf(host.active.player.position.x - x) < 6
+
+func cellar() -> bool:
+	# The lower entrance leads off the courtyard through four alternating flights.
+	if not await walk(1720): return false
+	await descend()
+	if not await stand(1042) or not await walk(925): return false
+	await descend()
+	for landing: Vector2 in [Vector2(898,1089), Vector2(1105,1267), Vector2(920,1448), Vector2(1084,1659)]:
+		if not await walk(landing.x) or not await stand(landing.y): return false
+	if not verify(await use_vertical_door("P21", "d400"), "descend past the cellar sill and land in P21"): return false
+	if not verify(await use_vertical_door("P08", "d400"), "jump back through the same seam and land in the cellar"): return false
+	if not await walk(1090) or not await stand(1659): return false
+	for landing: Vector3 in [Vector3(1015,920,1448), Vector3(975,1105,1267), Vector3(1037,898,1089)]:
+		if not await enter_stair(landing.x) or not await walk(landing.y) or not await stand(landing.z): return false
+	return await enter_stair(944) and await walk(960) and await walk(930) and await stand(1042)
+
+func use_observation_lift() -> bool:
+	var deck := host.active.room.element_runtime.nodes.get("observation_lift") as WorldMovingPlatform
+	if deck == null or not deck.carries_player(): return false
+	touch.tap(touch.controls.interact_center)
+	for frame in 320:
+		await physics_frame
+		if deck.carries_player() and absf(host.active.player.position.y - 105) < 1.5:
+			return true
+	return false
+
+func use_vertical_door(destination: String, edge: String) -> bool:
+	var before := host.active
+	var gate: Dictionary = host.active_doc.exits[edge]
+	var upwards := float(gate.direction[1]) < 0
+	if upwards: touch.jump(true)
+	for frame in 350:
+		await physics_frame
+		if host.crossing or before != host.active:
+			touch.move(0)
+			touch.jump(false)
+		elif not upwards:
+			var dx := float(gate.point[0]) - host.active.player.position.x
+			touch.move(signf(dx) if absf(dx) > 2.0 else 0.0)
+		if host.active != before and not host.crossing: break
+	touch.move(0)
+	touch.jump(false)
+	return host.active.room.room_id == destination and host.active.state.value.entry == edge and host.active.player.is_on_floor() and host.last_error.is_empty()
+
+func market() -> void:
+	if not verify(host.active.room.room_id == "P07" and host.active.state.has("encounter_P07_clear"), "continue at the cleared eastern road door"): return
+	if not verify(await side("P08", "d007", 1) and await stand(850), "cross the actual west seam and land at the station"): return
+	var session := host.active
+	if not verify(not session.state.has("town_arrival") and not session.state.has("travel_P08"), "walking into town does not ring the station or speak to Mira"): return
+	if not verify(await walk(300) and await use_site("tp_P08"), "ring the west bell"): return
+	var pin: Vector2 = host.route_map.map_position("P08", FixedWorldProvider.point(host.active_doc.sites.tp_P08.at))
+	if not verify(session.state.has("travel_P08") and host.route_map.known_markers("P08").get("station") == pin and not session.state.has("town_arrival"), "the map gains its station marker independently of town arrival"): return
+	if not verify(await walk(1480) and await stand(850) and await use_site("town_arrival"), "enter the arcade and select Mira's introduction"): return
+	if not verify(session.state.has("town_arrival") and not session.state.has("town_east_wicket_open") and session.services.ledger().gold == 35, "Mira opens the two vertical routes while the east wicket and wallet retain their state"): return
+	if not verify(await walk(1265) and await stand(850), "find the wooden tread beside the street stair"): return
+	await descend()
+	if not verify(await walk(931) and await stand(1042), "pass through the wooden tread and descend the street stair"): return
+	if not verify(await walk(1660) and await stand(1042), "reach the hearth table at the base of the market"): return
+	if not verify(await walk(931) and await stand(1042) and await enter_stair(1010) and await walk(1328) and await stand(850), "walk up the same stair without a weapon or a jump"): return
+	if not verify(await walk(1480) and await stand(850) and session.content_sites.near("town_arrival"), "return on foot to Mira's counter"): return
+	if not verify(await cellar(), "return from P21 up the actual stair landings to the lower town"): return
+	if not verify(await enter_stair(1010) and await walk(1328) and await stand(850), "regain the street on foot after the cellar circuit"): return
+	if not verify(await walk(1005) and await jump(1005, 782) and await use_observation_lift(), "board the hoist with an ordinary jump and ring it to reach the roof"): return
+	if not verify(await use_vertical_door("P12", "d016"), "jump out of the roof and land in P12"): return
+	verify(await use_vertical_door("P08", "d016") and await stand(54) and host.active.state.has("town_arrival"), "walk back into the roof opening and land on its P08 arrival ledge")
+
+func run() -> void:
+	var checkpoint := "res://tests/fixtures/v43_road_after_town.json"
+	if DirAccess.copy_absolute(checkpoint, ProjectSettings.globalize_path(slot)) != OK:
+		printerr("FAIL P08 could not install the native P07 checkpoint")
+		quit(1)
+		return
+	await start_host()
+	if host.active != null: await market()
+	else:
+		failures += 1
+		printerr("FAIL P08 startup ", host.last_error)
+	await stop_host()
+	for suffix in ["", ".backup"]:
+		if FileAccess.file_exists(slot + suffix): DirAccess.remove_absolute(slot + suffix)
+	print("PLAINS P08 checks=", checks, " failures=", failures)
+	quit(1 if failures else 0)
