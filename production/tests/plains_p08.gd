@@ -105,7 +105,7 @@ func jump_and_fire_from_tread() -> bool:
 	await ticks(50)
 	return await walk(931) and await stand(1042) and await enter_stair(980) and await walk(1328) and await stand(850)
 
-func cellar() -> bool:
+func enter_windmill_yard() -> bool:
 	# The lower entrance leads off the courtyard through four alternating flights.
 	if not await walk(1720): return false
 	await descend()
@@ -113,7 +113,10 @@ func cellar() -> bool:
 	await descend()
 	for landing: Vector2 in [Vector2(898,1089), Vector2(1105,1267), Vector2(920,1448), Vector2(1084,1659)]:
 		if not await walk(landing.x) or not await stand(landing.y): return false
-	if not verify(await use_vertical_door("P21", "d400"), "descend past the cellar sill and land in P21"): return false
+	return verify(await use_vertical_door("P21", "d400"), "descend past the cellar sill and land in P21")
+
+func cellar() -> bool:
+	if not await enter_windmill_yard(): return false
 	if not verify(await use_vertical_door("P08", "d400"), "jump back through the same seam and land in the cellar"): return false
 	if not await walk(1090) or not await stand(1659): return false
 	for landing: Vector3 in [Vector3(1015,920,1448), Vector3(975,1105,1267), Vector3(1037,898,1089)]:
