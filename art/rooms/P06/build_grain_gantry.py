@@ -61,3 +61,27 @@ pixels.rectangle((1, 0, 1, 5), fill='#a78054')
 for x, y in [(0, 2), (0, 3), (1, 1), (2, 0), (2, 5)]:
     pixels.point((x, y), fill='#d4ad76' if x != 0 else '#977347')
 cord.save(hardware / 'rigging_hemp.png', optimize=True)
+
+# The outer feed cart runs on an inclined guide. This stationary trestle
+# carries its two guide bearings; the actual rail and cradle draw in front.
+# The near leg sits on the loading floor. The crosshead supports the upper
+# guide under the horizontal delivery sill.
+trestle = Image.new('RGBA', (272, 439))
+post = bent.crop((8, 100, 30, 170))
+beam = bent.crop((75, 28, 122, 40))
+shoe = bent.crop((6, 180, 34, 216))
+for x, top in [(62, 226), (163, 75)]:
+    splice(trestle, post, (x, top), 439-top, True)
+    trestle.alpha_composite(shoe, (x-3, 403))
+for x, top, width in [(60, 232, 120), (157, 84, 67)]:
+    splice(trestle, beam, (x, top), width, False)
+# Braces sit behind the guide, mirroring its pitch without drawing a
+# second, visually traversable platform at the upper stop.
+raker = Image.new('RGBA', (16, 194))
+splice(raker, post.crop((0,0,16,70)), (0,0), 194, True)
+trestle.alpha_composite(raker.rotate(-33, resample=Image.Resampling.NEAREST, expand=True), (65,76))
+trestle.alpha_composite(mill.crop((7,70,34,96)), (163,74))
+trestle.alpha_composite(mill.crop((7,70,34,96)), (63,225))
+from PIL import ImageEnhance
+trestle = ImageEnhance.Brightness(trestle).enhance(.78)
+trestle.save(out / 'feed_hoist.webp', lossless=True)

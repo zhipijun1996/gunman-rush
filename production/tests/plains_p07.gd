@@ -197,23 +197,35 @@ func take_wave_two() -> bool:
 	var s := host.active
 	var actor: EnemyActor = s.room.enemies.ridge_lookout
 	var shuttle: WorldShotRail = s.room.element_runtime.nodes.weighyard_shuttle
-	if not check(await walk(1336) and await land(453), "step from the delivery stop onto the firing bank"): return false
-	await mark("gunner_bank")
-	for shot in 8:
-		if actor.health.terminal:break
-		if s.player.position.x<1295:
-			if not await walk(1336) or not await land(453):return check(false,"recover across the parked shuttle from the near side")
-		if not await walk(1356):return check(false,"stabilise the new high firing position")
+	# The inclined delivery rail stops above the gunner. The right rim is
+	# an unobstructed firing perch; each recoil still has the deck behind it.
+	var health_before := s.controller.actor_resources.health.current
+	for shot in 5:
+		if actor.health.terminal: break
+		if not check(await walk(1274) and shuttle.carries_player(), "take the eastern half of the delivery deck above the high guard"): return false
+		t.jump(true)
+		await ticks(8)
 		t.fire(s.player.position.direction_to(actor.motor.position))
-		await ticks(23)
-		print("LOOKOUT ",s.player.position," target=",actor.motor.position," hp=",actor.health.current)
-	if not check(actor.health.terminal,"clear the final lookout on the town side of the wagon"):return false
-	if s.player.position.x<1296:
-		if not check(await walk(1336) and await land(453),"return to the east bank after the finishing shot"):return false
-	if not check(await vault(1208,445) and shuttle.carries_player(), "board the parked shuttle from the gunner bank"): return false
+		t.jump(false)
+		if not await land(389):return check(false,"land back on the shuttle after an aimed deck shot")
+		print("PERCH SHOT ",s.player.position," target=",actor.motor.position," hp=",actor.health.current)
+	if not check(actor.health.terminal and shuttle.carries_player(), "defeat the high lookout without landing on its bank or entering contact range"):return false
+	await mark("gunner_bank")
+	if not check(s.controller.actor_resources.health.current==health_before,"stay above contact and fan fire for the complete perched exchange"):return false
+	if not check(await walk(1198) and shuttle.carries_player(),"cross the delivery deck to shoot the return plate"):return false
 	if not await ride(shuttle, 0):return false
 	if not check(await walk(1100) and await land(536), "withdraw over the surviving low patrol to wagon cover"): return false
-	if not check(await walk(1138) and await fire_on("reserve_grub"), "aim down from the wagon lip and finish the low reinforcement from cover"): return false
+	var reserve:EnemyActor=s.room.enemies.reserve_grub
+	for shot in 5:
+		if reserve.health.terminal: break
+		if not await walk(1147) or not await land(536): return check(false,"recover on the crate rim")
+		# Wait for the patrol to turn away from the wagon so the shot clears its rim.
+		for frame in 80:
+			if reserve.motor.position.x>1208:break
+			await physics_frame
+		t.fire(s.player.position.direction_to(reserve.motor.position))
+		await ticks(18)
+	if not check(reserve.health.terminal, "finish the reserve from the raised freight crib"):return false
 	if not check(await walk(1199) and await land(616) and await vault(1281,547) and await vault(1351,453), "regain the short east return road"): return false
 	return true
 

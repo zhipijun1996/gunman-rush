@@ -108,27 +108,6 @@ def landing_bearer():
     face.save(OUT / "landing_bearer.png", optimize=True)
 
 
-def recessed_bank():
-    """A shaded continuation of the grass spur, behind the playable lower path."""
-    width, height = 410, 255
-    source = Image.open(ROOT / "art/rooms/P04/earth_section_master.webp").convert("RGB")
-    native = ImageOps.fit(source, (width, height), method=Image.Resampling.LANCZOS)
-    y, x = np.mgrid[:height, :width]
-    levels = [0, 40, 72, 95, 127, 152, 184, 210, 238, 255]
-    west = np.interp(y, levels, [165, 161, 136, 103, 77, 58, 39, 23, 5, 0])
-    east = np.interp(y, levels, [405, 399, 377, 354, 344, 330, 334, 347, 368, 392])
-    rock = np.asarray(native, dtype=float)
-    grain = (rock[..., 1] - 55) * .16 + 2.4 * np.sin(y * .14)
-    depth = np.minimum(x - west + grain, east - x - grain)
-    # The outcrop sits a plane back from the tile edge. Let shale texture on
-    # the lit right edge break its outline, with the foot lost in the meadow.
-    edge_light = np.clip(1 - (east - x) / 42, 0, 1)[..., None]
-    rgb = rock * .74 + np.array([47, 51, 39]) * .58 + edge_light * [11, 12, 7]
-    alpha = 255 * np.clip(depth / 3 + .5, 0, 1)
-    bank = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8))
-    bank.save(OUT / "recessed_bank.webp", lossless=True, method=4)
-
-
 def field_marker():
     # One fence post with its original grass foot, set on the road above the chest.
     fence = Image.open(ROOT / "production/assets/scenery/plains_trail/orchard_fence.png").convert("RGBA")
@@ -141,6 +120,5 @@ if __name__ == "__main__":
     coppice()
     field_marker()
     landing_bearer()
-    recessed_bank()
     summit_tread()
     lower_wood()

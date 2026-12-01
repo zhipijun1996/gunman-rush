@@ -130,7 +130,7 @@ func shaft_motion(id: String, edge: String) -> void:
 		# observation area. Walk off the lip with the actual movement controller.
 		pilot.active.player.reset_at(Vector2(311,871))
 		await frames(6)
-		expect(pilot.active.player.is_on_floor() and not pilot.active.state.has("discover_p02_low_slope"),"opposite grass bank starts outside the watch point")
+		expect(pilot.active.player.is_on_floor() and not pilot.active.state.has("discover_p02_low_slope") and preload("p02_grass_mask.gd").opacity(pilot.active,Vector2(382,898))>.95,"west bank starts outside the observation corridor with the physical root face closed")
 		pilot.active.controller.router.set_move_axis(-1)
 		await frames(28)
 		expect(pilot.active.player.is_on_wall() and pilot.active.room.room_id=="P02" and not pilot.active.state.has("discover_p02_low_slope"),"the lower west bank ends at its solid foot rather than the western room boundary")

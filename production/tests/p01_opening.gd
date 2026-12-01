@@ -128,10 +128,10 @@ func walk_to(room: OrdinaryRoomSession, x: float) -> bool:
 	return false
 
 func jump_onto_bank(room: OrdinaryRoomSession) -> bool:
-	var crest:=FixedWorldProvider.rect(WorldRoomDocument.read(P01).entities.east_crest.properties.rect)
-	if not await preload("plains_start_input.gd").follow_steps(room,crest.get_center().x): return false
+	var verge:=FixedWorldProvider.point(WorldRoomDocument.read(P01).sites.east_gate_approach.at)
+	if not await preload("plains_start_input.gd").follow_steps(room,verge.x): return false
 	await frames(60)
-	return room.player.is_on_floor() and absf(room.player.position.y+18-crest.position.y)<2
+	return room.player.is_on_floor() and absf(room.player.position.y-verge.y)<2
 
 func missed_crossing(room: OrdinaryRoomSession) -> void:
 	var hp:=room.controller.actor_resources.health.current
@@ -142,15 +142,38 @@ func missed_crossing(room: OrdinaryRoomSession) -> void:
 	await frames(65)
 	room.controller.router.request_action(&"jump_release")
 	check(room.player.is_on_floor() and absf(room.player.position.y-693)<2,"the downshot settles the player on the chest loft")
-	var rail:=room.room.element_runtime.nodes.wind_stile as WorldShotRail
-	var boarded:=await walk_to(room,rail.origin.x)
-	await frames(12)
-	check(boarded and rail.carries_player() and rail.station==0,"walking off the loft catches the parked hay cart without firing")
-	var stepped_off:=await walk_to(room,rail.origin.x+rail.platform_size.x*.5+40)
+	check(await walk_to(room,1064),"walk off the loft without making the optional crossing jump")
 	await frames(48)
-	check(stepped_off and room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"walking off the parked cart lands unhurt on the real dry grass bed")
-	check(await walk_to(room,1395) and await jump_onto_bank(room),"ordinary jumps from the dry bed rejoins the upper route on the eastern bank")
+	check(room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"the first furrow catches the missed upper takeoff without damage")
+	check(await jump_onto_bank(room),"normal jumps from the furrow pass the intact plug and reach the eastern verge")
 	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
+
+# Only the launch position is supplied by this fixture. The touch adapter owns
+# the full jump, aim, shot and first collision, including failed landings.
+func cut_flight(room: OrdinaryRoomSession, launch_x: float, shot_tick: int, direction: Vector2) -> Vector2:
+	var input:=TouchInput.new()
+	input.attach(room)
+	room.player.reset_at(Vector2(launch_x,719))
+	await frames(50)
+	input.move(1)
+	input.jump(true)
+	var airborne:=false
+	for tick in 125:
+		if tick==shot_tick: input.fire(direction)
+		await physics_frame
+		if not room.player.is_on_floor(): airborne=true
+		elif airborne: break
+	input.jump(false)
+	input.move(0)
+	return room.player.position
+
+func eastern_cut_envelope(room: OrdinaryRoomSession) -> void:
+	var deck:=FixedWorldProvider.rect(WorldRoomDocument.read(P01).entities.east_crest.properties.rect)
+	var plain:=await cut_flight(room,1520,-1,Vector2.ZERO)
+	check(plain.x<deck.position.x and plain.y>deck.position.y+60,"a full ordinary jump at the last safe foot position drops into the real channel")
+	for release: Vector2 in [Vector2(1518,14),Vector2(1510,21),Vector2(1518,34)]:
+		var landing:=await cut_flight(room,release.x,int(release.y),Vector2(-1,.52))
+		check(landing.x>=deck.position.x-6 and landing.x<=deck.end.x and absf(landing.y+18-deck.position.y)<2,"backwards shot at tick %d from %.0f reaches the upper trestle on its first landing"%[release.y,release.x])
 
 func route_and_respawn() -> void:
 	var pilot:=OpeningHost.new()
@@ -158,13 +181,13 @@ func route_and_respawn() -> void:
 	root.add_child(pilot)
 	var source:=pilot.active
 	await frames(110)
-	check(await walk_to(source,1365),"an unarmed player reaches the broad level bed from the spawning field")
+	check(await walk_to(source,1066),"an unarmed player reaches the broad level bed from the spawning field")
 	await frames(12)
 	check(source.player.is_on_floor() and absf(source.player.position.y-928)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
 	source.controller.router.set_move_axis(1)
 	await frames(40)
 	source.controller.router.set_move_axis(0)
-	check(source.player.is_on_floor() and source.player.position.x<1452 and absf(source.player.position.y-928)<2,"merely holding right stops against the shoulder of the eastern bank")
+	check(source.player.is_on_floor() and source.player.position.x<1114 and absf(source.player.position.y-928)<2,"merely holding right stops against the shoulder of the eastern bank")
 	check(await jump_onto_bank(source),"the unarmed player can jump from the foot of the grass bank onto its wide crown")
 	source.controller.router.set_move_axis(1)
 	for i in 460:
@@ -187,6 +210,7 @@ func route_and_respawn() -> void:
 	check(source.state.has("gun"),"claim ground gun after initially walking past it")
 	if source.acquisition.active: await source.acquisition.finished
 	await missed_crossing(source)
+	await eastern_cut_envelope(source)
 	var health:=source.controller.actor_resources.health
 	var lethal:=DamageRequest.new()
 	lethal.token=source.lifetime.token()

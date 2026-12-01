@@ -43,7 +43,7 @@
     "introduce": "西岸有一处同高的悬铃田台，沟底是通向低坡草窝的可返实地。",
     "practice": "西岸反冲越过较宽断面，后段由铃台登上量水渡架，互动后用摇杆拉过渠道；途中松手可以决定是否从中央下井。",
     "check": "第一次斜向反冲登台会鸣铃。沿量水栈接回东路或降入独立的田渠井。",
-    "retry": "两级小岸使跌入田沟的人能回到起跳处；两井的交错退台向上回接原来的水田。"
+    "retry": "落入低田后可沿两道草肩回到西侧起跳位，或循根际的草缝寻找支路；东路干渠有底，落入后可短跳翻过草沿。"
   },
   "exits": {
     "d001": {
@@ -153,6 +153,21 @@
         "z_index": -9
       },
       {
+        "name": "CulvertTrestleFoot",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          149,
+          147,
+          47,
+          70
+        ],
+        "at": [
+          628,
+          889
+        ],
+        "z_index": -6
+      },
+      {
         "name": "TerraceBell",
         "texture": "res://assets/scenery/p02/windchime_plains_v2_chime_span.png",
         "at": [
@@ -174,8 +189,8 @@
         "name": "GaugeWinch",
         "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
         "at": [
-          1741,
-          654
+          1810,
+          653
         ],
         "z_index": -5
       },
@@ -183,8 +198,8 @@
         "name": "RoadWindbreak",
         "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
         "at": [
-          2368,
-          739
+          2264,
+          738
         ],
         "z_index": -10
       }
@@ -206,39 +221,39 @@
       "points": [
         [
           -64,
-          842
+          742
         ],
         [
-          238,
-          842
+          253,
+          751
         ],
         [
-          294,
-          861
+          365,
+          774
         ],
         [
-          338,
-          865
+          445,
+          786
         ],
         [
-          370,
-          887
+          495,
+          807
         ],
         [
-          442,
+          529,
+          835
+        ],
+        [
+          548,
+          863
+        ],
+        [
+          567,
           892
         ],
         [
-          481,
-          872
-        ],
-        [
-          555,
-          887
-        ],
-        [
-          647,
-          911
+          635,
+          917
         ],
         [
           1100,
@@ -320,8 +335,44 @@
             754
           ],
           [
-            255,
+            520,
             754
+          ],
+          [
+            520,
+            775
+          ],
+          [
+            562,
+            775
+          ],
+          [
+            562,
+            820
+          ],
+          [
+            582,
+            820
+          ],
+          [
+            582,
+            830
+          ],
+          [
+            561,
+            828
+          ],
+          [
+            508,
+            812
+          ],
+          [
+            389,
+            796
+          ],
+          [
+            255,
+            796
           ],
           [
             255,
@@ -414,14 +465,14 @@
     },
     "west_lower_return": {
       "id": "west_lower_return",
-      "definition_id": "platform.solid",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
           570,
           820,
           78,
-          16
+          10
         ]
       }
     },
@@ -659,27 +710,35 @@
             653
           ],
           [
-            2002,
+            1980,
             653
           ],
           [
-            2002,
-            683
+            1980,
+            690
           ],
           [
-            2106,
-            683
+            2033,
+            690
           ],
           [
-            2106,
-            712
+            2033,
+            738
           ],
           [
-            2215,
-            712
+            2081,
+            738
           ],
           [
-            2215,
+            2081,
+            787
+          ],
+          [
+            2220,
+            787
+          ],
+          [
+            2220,
             737.7655
           ],
           [
@@ -766,35 +825,28 @@
         "section_id": "main"
       }
     },
-    "east_dock_lip": {
-      "id": "east_dock_lip",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1660,
-          681,
-          88,
-          10
-        ]
-      }
-    },
     "grass_cutaway": {
       "id": "grass_cutaway",
       "definition_id": "zone.foreground_cover",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          298,
-          833,
-          224,
-          284
+          192,
+          720,
+          448,
+          692
         ],
         "texture_path": "res://assets/scenery/p02/p02_grass_cutaway.png",
-        "reveal_radius": 88,
+        "reveal_radius": 162,
         "revealed_alpha": 0.03,
         "fade_out_s": 0.12,
-        "restore_s": 0.32
+        "restore_s": 0.32,
+        "approach_bounds": [
+          333,
+          844,
+          245,
+          568
+        ]
       }
     },
     "grass_verge_grub": {

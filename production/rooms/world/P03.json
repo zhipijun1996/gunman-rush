@@ -14,9 +14,9 @@
         ],
         "display": [
           0,
-          1670,
+          1660,
           1400,
-          860
+          1190
         ]
       },
       {
@@ -81,14 +81,42 @@
       "start_point": [
         70,
         2260
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 3,
+        "regions": [
+          {
+            "id": "lower_vent_sill",
+            "bounds": [
+              366,
+              1362,
+              92,
+              30
+            ],
+            "material_id": "mill_masonry",
+            "priority": 2
+          },
+          {
+            "id": "upper_vent_sill",
+            "bounds": [
+              215,
+              950,
+              77,
+              28
+            ],
+            "material_id": "mill_masonry",
+            "priority": 2
+          }
+        ]
+      }
     }
   },
   "lesson": {
     "introduce": "沟口看见搁在对岸的运草斗。到收草台叫车，仓台下面的旧车辙通向岩壁。",
     "practice": "车到对岸，先在卸货岸观察哨兵，再往西进入山口风带。第一股风从右岸贴崖上升。绕过顶上的石帽，停在西侧风旗，再跳进左岸上风道。",
     "check": "高处向西折回旧路；拿到壁攀后沿沟底的两面石壁换边，上东龛取齿轮。",
-    "retry": "错过装货台可沿浅阶返场；途中错过风肩会被风送起，或落回风井旁的木台。"
+    "retry": "失足落进干涧，可沿西岸横向错开的石阶返回绞盘；东岸树根和采石口标出壁攀的两处歇脚点。风井中途可向右落在短石肩，重新起跳再换风道。"
   },
   "exits": {
     "d002": {
@@ -172,11 +200,20 @@
     "backdrop": "res://assets/scenery/p02/irrigation_panorama.webp",
     "pieces": [
       {
+        "name": "alluvial_cut",
+        "texture": "res://assets/scenery/p03/wash_cutbank.webp",
+        "at": [
+          700,
+          2784
+        ],
+        "z_index": -62
+      },
+      {
         "name": "loading_crane",
         "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
         "at": [
-          505,
-          2338
+          433,
+          2188
         ],
         "z_index": -5
       },
@@ -202,7 +239,7 @@
         "name": "windbreak_grass",
         "texture": "res://rooms/world/p02_connections/seed_stems.png",
         "at": [
-          569,
+          370,
           772
         ],
         "z_index": -5
@@ -226,20 +263,136 @@
         "z_index": -5
       },
       {
-        "name": "wind_sill",
+        "name": "wash_sedge",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          643,
+          2752
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "flood_grass",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          569,
+          2679
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "floor_silt",
+        "texture": "res://assets/scenery/p19/silt_grass.png",
+        "at": [
+          1050,
+          2782
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "east_root",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          1210,
+          1624
+        ],
+        "z_index": -3,
+        "flip": true
+      },
+      {
+        "name": "shepherd_shelf",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          975,
+          2195
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "catch_reeds",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          525,
+          1067
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "wash_west_post",
         "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
         "at": [
-          481,
-          1384
+          751,
+          2752
         ],
-        "z_index": -5,
         "source_rect": [
-          121,
-          12,
-          60,
-          69
+          110,
+          40,
+          48,
+          114
         ],
-        "flip": true
+        "flip": false,
+        "z_index": -3
+      },
+      {
+        "name": "wash_east_post",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          866,
+          2752
+        ],
+        "source_rect": [
+          110,
+          40,
+          48,
+          114
+        ],
+        "flip": true,
+        "z_index": -3
+      },
+      {
+        "name": "loading_pier_top",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          435,
+          2340
+        ],
+        "source_rect": [
+          115,
+          12,
+          15,
+          130
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "loading_pier_middle",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          435,
+          2470
+        ],
+        "source_rect": [
+          115,
+          12,
+          15,
+          130
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "loading_pier_foot",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          435,
+          2510
+        ],
+        "source_rect": [
+          110,
+          114,
+          24,
+          40
+        ],
+        "z_index": -3
       }
     ],
     "camera_landmark": {
@@ -279,11 +432,67 @@
           ],
           [
             225,
-            2338
+            2354
+          ],
+          [
+            294,
+            2354
+          ],
+          [
+            294,
+            2430
+          ],
+          [
+            372,
+            2430
+          ],
+          [
+            372,
+            2510
+          ],
+          [
+            446,
+            2510
+          ],
+          [
+            446,
+            2594
+          ],
+          [
+            519,
+            2594
+          ],
+          [
+            519,
+            2676
+          ],
+          [
+            598,
+            2676
+          ],
+          [
+            598,
+            2752
           ],
           [
             1122,
-            2338
+            2752
+          ],
+          [
+            1122,
+            1624
+          ],
+          [
+            1260,
+            1624
+          ],
+          [
+            1260,
+            1542
+          ],
+          [
+            1122,
+            1542
           ],
           [
             1122,
@@ -344,19 +553,35 @@
           ],
           [
             1022,
-            2220
+            2074
+          ],
+          [
+            950,
+            2074
+          ],
+          [
+            950,
+            2188
+          ],
+          [
+            1022,
+            2188
+          ],
+          [
+            1022,
+            2540
           ],
           [
             990,
-            2234
+            2554
           ],
           [
             962,
-            2247
+            2567
           ],
           [
             918,
-            2220
+            2540
           ]
         ]
       }
@@ -458,27 +683,27 @@
     },
     "loading_foot": {
       "id": "loading_foot",
-      "definition_id": "platform.solid",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          266,
+          223,
           2278,
-          84,
-          68
+          125,
+          14
         ]
       }
     },
     "loading_bank": {
       "id": "loading_bank",
-      "definition_id": "platform.solid",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          350,
+          338,
           2188,
-          155,
-          180
+          167,
+          19
         ]
       }
     },
@@ -575,41 +800,45 @@
             1362
           ],
           [
-            355,
+            460,
             1362
           ],
           [
-            355,
-            1423
+            460,
+            1401
           ],
           [
-            314.74,
-            1485
+            428,
+            1431
           ],
           [
-            226.9,
-            1485
+            350,
+            1457
+          ],
+          [
+            286,
+            1490
           ],
           [
             172,
-            1448.1
+            1455
           ]
         ]
       }
     },
-    "low_windbreak": {
-      "id": "low_windbreak",
+    "high_windbreak": {
+      "id": "high_windbreak",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            466,
-            1060
+            468,
+            490
           ],
           [
             928,
-            1060
+            490
           ],
           [
             928,
@@ -638,43 +867,26 @@
           [
             466,
             1116
-          ]
-        ]
-      }
-    },
-    "high_windbreak": {
-      "id": "high_windbreak",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            321,
-            771
           ],
           [
-            928,
-            771
+            466,
+            1060
           ],
           [
-            928,
-            1005
+            565,
+            1060
           ],
           [
-            792,
-            949
+            565,
+            985
           ],
           [
-            701,
-            926
-          ],
-          [
-            610,
-            865
+            540,
+            937
           ],
           [
             510,
-            830
+            918
           ],
           [
             510,
@@ -683,6 +895,18 @@
           [
             321,
             819
+          ],
+          [
+            321,
+            771
+          ],
+          [
+            437,
+            771
+          ],
+          [
+            468,
+            698
           ]
         ]
       }
@@ -720,51 +944,6 @@
           [
             155,
             1102
-          ]
-        ]
-      }
-    },
-    "road_approach": {
-      "id": "road_approach",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            468,
-            490
-          ],
-          [
-            925,
-            490
-          ],
-          [
-            925,
-            698
-          ],
-          [
-            817,
-            679
-          ],
-          [
-            750,
-            621
-          ],
-          [
-            646,
-            610
-          ],
-          [
-            585,
-            558
-          ],
-          [
-            517,
-            550
-          ],
-          [
-            468,
-            526
           ]
         ]
       }
@@ -820,9 +999,9 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          345,
+          460,
           1362,
-          293,
+          178,
           16
         ]
       }
@@ -870,7 +1049,7 @@
           358,
           815,
           108,
-          566
+          547
         ],
         "mode": "wind",
         "wind_pattern": "directional",
@@ -891,7 +1070,7 @@
           206,
           312,
           95,
-          537
+          638
         ],
         "mode": "wind",
         "wind_pattern": "directional",
@@ -909,8 +1088,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          760,
-          2322
+          850,
+          2736
         ]
       }
     },
@@ -948,6 +1127,19 @@
           2278
         ],
         "text": "收草场：在绞盘旁叫车，登车后再摇一次。\n东风井顶被檐石截住。横移到西侧测风台，再跳入上风井。"
+      }
+    },
+    "wash_trestle": {
+      "id": "wash_trestle",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          695,
+          2638,
+          236,
+          12
+        ]
       }
     }
   },

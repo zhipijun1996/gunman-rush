@@ -45,9 +45,9 @@ static func follow_steps(room: OrdinaryRoomSession, x: float, limit := 700) -> b
 static func climb_east_bank(pilot: WorldGameHost) -> bool:
 	if not is_instance_valid(pilot.active) or pilot.active.room.room_id!="P01": return false
 	var room:=pilot.active
-	var crown:=FixedWorldProvider.rect(pilot.active_doc.entities.east_crest.properties.rect)
-	if not await follow_steps(room,crown.get_center().x): return false
+	var verge:=FixedWorldProvider.point(pilot.active_doc.sites.east_gate_approach.at)
+	if not await follow_steps(room,verge.x): return false
 	for frame in 100:
 		await room.get_tree().physics_frame
-		if room.player.is_on_floor(): return absf(room.player.position.y+18-crown.position.y)<2
+		if room.player.is_on_floor(): return absf(room.player.position.y-verge.y)<2
 	return false

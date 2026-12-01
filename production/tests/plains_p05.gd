@@ -115,23 +115,55 @@ func later_wall_visit() -> bool:
 	touch.move(0)
 	return kicks>0 and await walk(1428) and await stand(880)
 
+func hillside_turn() -> bool:
+	if not verify(await walk(1237) and await jump(1144,702),"leave the downhill fork and land on the braced orchard board"): return false
+	if not verify(await walk(1072) and await jump(975,602),"cross west onto the orchard shelter bank"): return false
+	if not verify(await jump(1066,496),"turn east and take the exposed inner shelf"): return false
+	return verify(await walk(1148) and await jump(1270,441),"follow the eastward shelf above the first crossing to the wind-bell spring")
+
+func try_unassisted(delay: int) -> float:
+	var player:=host.active.player
+	var start:=player.position.y
+	var apex:=start
+	touch.jump(true)
+	for frame in 112:
+		if frame==delay:touch.fire(Vector2.DOWN)
+		await physics_frame
+		apex=minf(apex,player.position.y)
+		if frame>4 and player.is_on_floor(): break
+	touch.jump(false)
+	return start-apex
+
 func ride_kicker(check_recovery := false) -> bool:
 	var spring: WorldLauncher=host.active.room.element_runtime.nodes.orchard_kicker
-	if not verify(spring.serial==0,"steady ordinary jumps away from the orchard spring do not engage it"): return false
+	if not verify(spring.serial==0,"the side of the road leaves the spring idle"): return false
 	if check_recovery:
+		var rise:=await try_unassisted(22)
+		if not verify(rise<335 and rise>280 and await stand(441),"late downward recoil from the eastern shelf cannot reach the final summit tread"): return false
+		var serial:=spring.serial
 		touch.move(-1)
-		for i in 160:
+		for i in 100:
 			await physics_frame
-			if spring.serial>0: break
-		if not verify(spring.serial==1 and await walk(1100) and await stand(613),"steer back toward the lower bank in the air and recover without gaining the summit"): return false
+			if spring.serial>serial: break
+		if not verify(spring.serial>serial and await walk(1271) and await stand(441),"drift east to miss the far bank and return to the same spring shelf"): return false
 	var previous:=spring.serial
 	touch.move(-1)
-	for i in 160:
+	for i in 100:
 		await physics_frame
 		if spring.serial>previous: break
-	if not verify(spring.serial>previous and host.active.player.velocity.y < -900,"stepping into the spring releases the upward impulse"): return false
-	if not verify(await walk(933) and await stand(318),"steer west during the launch to catch the ridge shoulder"): return false
-	return await jump(905,214) and await jump(875,106)
+	if not verify(spring.serial>previous and host.active.player.velocity.y < -900,"step on the flush spring and receive its real impulse"): return false
+	if not verify(await walk(1006) and await stand(220),"steer west above the valley and land on the high windward cornice"): return false
+	return verify(await walk(960) and await jump(905,106),"jump back west to the short plank below the only sky opening")
+
+func western_boundary() -> bool:
+	var space:=host.active.room.get_world_2d().direct_space_state
+	var query:=PhysicsPointQueryParameters2D.new()
+	query.collision_mask=1
+	for y in range(8,1425,8):
+		query.position=Vector2(8,y)
+		var solid:=not space.intersect_point(query,1).is_empty()
+		if y<937 and not solid or y>1044 and not solid or y>953 and y<1040 and solid: return false
+	return true
 
 func route() -> void:
 	if not verify(host.active!=null,"start the native game"): return
@@ -139,6 +171,7 @@ func route() -> void:
 	host.enter_room("P04","d004")
 	await ticks(10)
 	if not verify(await side("P05","d004",-1) and await stand(700),"cross from the actual P04 west road onto P05's eastern bank"): return
+	if not verify(western_boundary(),"the west wall has a single body-height forest opening, with real terrain above and below"):return
 	if not verify(banks_match_across_d005(),"both banks and the beam underside line up across the shared d005 seam"): return
 	var hp := host.active.controller.actor_resources.health.current
 	var gold: int = host.active.services.ledger().gold
@@ -192,18 +225,16 @@ func route() -> void:
 	if not verify(host.active.services.ledger().gold==gold+6 and host.active.services.ledger().get("drops",{}).is_empty(),"opening again cannot issue a second batch"): return
 	if not verify(await jump(1240,1008) and await jump(1169,915),"leave the cul-de-sac and return to the fork"): return
 	if not verify(await jump(1271,819) and await walk(1237),"ordinary jump back onto the high road"): return
-	if not verify(await jump(1148,719),"jump west from the fork to the first grass shoulder"): return
-	if not verify(await jump(1100,613),"continue west to the chime on the second shoulder"): return
-	if not verify(await ordinary_jump_stays(613),"a normal jump from the lower shoulder returns to the hill"): return
-	if not verify(await ride_kicker(true),"follow the folded ridge to the summit tread"): return
+	if not verify(await hillside_turn() and await ride_kicker(true),"cross the shelf twice and finish the ridge return"):return
 	if not verify(await visible_before_moving([host.active.player.position,Vector2(900,48)]),"the north door is visible from the windward tread"): return
 	if not verify(await walk(932) and await ordinary_jump_stays(106),"the receiving board blocks the east side of the opening"): return
 	if not await walk(898): return
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"cross up onto the receiving board"): return
 	if not verify(await walk(885) and await cross("P05","d005") and await stand(106),"drop back to the launch foot"): return
-	if not verify(await walk(1006) and await stand(505),"descend to the broad trail shoulder"): return
-	if not verify(await walk(1123) and await stand(719) and await jump(1236,819),"return to the eastern track"): return
+	if not verify(await walk(1006) and await stand(220) and await walk(1085) and await stand(496),"step down first to the cornice, then onto the east bank"): return
+	if not verify(await walk(1021) and await stand(1025),"the open fold drops safely onto the low forest floor"): return
+	if not verify(await jump(1078,993) and await jump(1179,915) and await jump(1271,819),"climb back onto the east road"): return
 	if not verify(await walk(1800) and await side("P04","d004",1),"exit back to P04 after the summit circuit"): return
 	if not verify(await reload_cache(gold+6),"reopen the disk slot at P04 and visit the empty open chest with the original six coins"): return
 	verify(await later_wall_visit(),"with carried W, wall-kick over the actual F01 root and set both feet on its rear trail")

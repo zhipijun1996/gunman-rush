@@ -77,14 +77,12 @@ func try_paths() -> void:
 	if not check(host.active.room.room_id=="P01" and not host.active.state.has("gun"),"new player wakes unarmed"): return
 	var props: Dictionary=host.active_doc.entities
 	var deck:=FixedWorldProvider.rect(props.practice_loft.properties.rect)
-	var rail:WorldShotRail=host.active.room.element_runtime.nodes.wind_stile
-	var low_x:=rail.origin.x+150
 	var crest:=FixedWorldProvider.rect(props.east_crest.properties.rect)
-	var low:=await ground_at(low_x)
-	if not check(low.is_finite() and low.y>crest.position.y+140,"the unarmed low road reaches the real furrow"): return
-	if not check(await follow_steps(crest.get_center().x),"ordinary jumps climb the two grass shoulders"): return
-	var upper:=await ground_at(crest.get_center().x)
-	if not check(upper.is_finite() and absf(upper.y-crest.position.y)<1,"the eastern crest supports the player"): return
+	var verge:=FixedWorldProvider.point(host.active_doc.sites.east_gate_approach.at)
+	var low:=await ground_at(1065)
+	if not check(low.is_finite() and absf(low.y-946)<1,"the unarmed low road starts in the furrow"): return
+	if not check(await follow_steps(verge.x),"ordinary jumps go beneath the upper trestles and over the closed silt plug"): return
+	if not check(host.active.room.element_runtime.nodes.silt_plug.hp[0]==1,"the unarmed route kept the barrier intact"): return
 	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"unarmed low road enters P02"): return
 	if not check(await walk_through(-1,"P01"),"re-enter P01 from its east side"): return
 	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return
@@ -102,24 +100,23 @@ func try_paths() -> void:
 	if not check(launch.is_finite() and absf(launch.y-deck.position.y)<1,"a downward shot reaches the practice loft"): return
 	fingers.move(1)
 	fingers.jump(true)
-	rail=host.active.room.element_runtime.nodes.wind_stile
-	var near:=await ground_at(rail.origin.x+38)
+	var shoulder:=await ground_at(1242)
 	fingers.jump(false)
-	if not check(near.is_finite() and rail.carries_player() and rail.station==0,"board the stopped hay rail"): return
-	fingers.move(1)
-	fingers.fire(Vector2.RIGHT)
-	await ticks(18)
-	fingers.move(0)
-	for frame in 180:
-		await physics_frame
-		if rail.station==1: break
-	if not check(rail.station==1 and rail.carries_player(),"shoot the noseplate and travel to the far stop"): return
-	if not check(await walk_to(rail.position.x+54),"line up on the far cart for the final ordinary jump"): return
+	if not check(shoulder.is_finite() and absf(shoulder.y-737)<1,"normal jump reaches the west takeoff from the loft"): return
+	if not check(await walk_to(1518),"stand on the windmarked lip"): return
 	fingers.move(1)
 	fingers.jump(true)
-	var top:=await ground_at(crest.position.x+29)
+	await ticks(14)
+	fingers.fire(Vector2(-1,.52))
+	var landing:=await ground_at(crest.position.x+25)
 	fingers.jump(false)
-	if not check(top.is_finite() and absf(top.y-upper.y)<1,"the upper crossing rejoins the same crest"): return
+	if not check(landing.is_finite() and absf(landing.y-crest.position.y)<1,"recoil clears the drainage cut onto the elevated road"): return
+	if not check(await walk_to(2049),"walk to the next shed view"): return
+	fingers.move(1)
+	fingers.jump(true)
+	var eave:=await ground_at(2263)
+	fingers.jump(false)
+	if not check(eave.is_finite() and absf(eave.y-798)<1,"ordinary descent lands on the second shed over the unopened plug"): return
 	check(await walk_through(1,"P02") and host.active.state.has("gun"),"armed high road re-enters P02")
 
 func run() -> void:

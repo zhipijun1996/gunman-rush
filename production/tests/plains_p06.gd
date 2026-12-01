@@ -102,6 +102,22 @@ func feed_hoist() -> bool:
 	if not verify(await walk(1020) and await jump(1131,1554),"jump past the feed clutch onto the parked loading cradle"): return false
 	await ticks(50)
 	if not verify(lift.carries_player() and not clutch.active and not lift.motion_running and lift.position.is_equal_approx(lift.origin),"boarding alone leaves the transfer cradle parked below the grainyard"): return false
+	# Try the delivery shelf directly from the highest resting surface.
+	var start := lift.position
+	var high_foot := player.position.y+18
+	touch.move(1)
+	touch.jump(true)
+	for frame in 115:
+		if frame == 22: touch.fire(Vector2.DOWN)
+		await physics_frame
+		high_foot = minf(high_foot,player.position.y+18)
+		if player.position.x >= 1260: touch.move(0)
+		if frame>30 and player.is_on_floor(): break
+	touch.move(0)
+	touch.jump(false)
+	if not verify(high_foot>1219 and not lift.motion_running and lift.position.is_equal_approx(start) and await stand(1638),
+			"full jump and late recoil from the parked cradle miss the delivery shelf and return to the loading floor"): return false
+	if not verify(await walk(1132) and await jump(1056,1581), "recover directly to the clutch from the failed approach"): return false
 	if not verify(await walk(1056) and await stand(1581),"step down onto the feed clutch"): return false
 	await ticks(4)
 	if not verify(clutch.occupied and lift.motion_running,"the weight of a player on the clutch releases the hoist"): return false
@@ -138,7 +154,7 @@ func grainyard() -> bool:
 	if not verify(is_zero_approx(balance.progress),"unattended balance returns to its low loading position (%.4f, blocked=%s)"%[balance.progress,balance.blocked]): return false
 	if not verify(await jump_onto_pan(1540,balance.carriers[1]),"reboard B from the freight floor"): return false
 	if not verify(await loaded_transfer() and await walk(1583) and await jump(1700,834,Vector2(-.3,1),16),"transfer to B and recoil through the upper bridge"): return false
-	if not verify(await walk(2060) and await jump(2250,860) and await jump(2370,834) and await jump(2525,891) and await jump(2625,834),"cross two grass cuttings into the town commons"): return false
+	if not verify(await walk(2060) and await jump(2250,860) and await jump(2370,834) and await walk(2625) and await stand(834),"cross the mill drain and follow the level fence line into the town commons"): return false
 	if not verify(await side("P07","d006",1) and await stand(484),"enter town across the upper east road"): return false
 	return verify(await side("P06","d006",-1) and await stand(834),"walk back from P07 on the matching bridge")
 
@@ -160,7 +176,7 @@ func wall_climb(start_x: float, facing: int, finish_x: float, center_y: float) -
 	return kicks>0 and await walk(finish_x) and await stand(center_y)
 
 func tower() -> bool:
-	if not verify(await walk(2520) and await jump(2410,834) and await walk(2200) and await jump(2070,834),"return over both field drains"): return false
+	if not verify(await walk(2200) and await jump(2070,834),"return along the field lane and across the mill drain"): return false
 	if not verify(await walk(1587) and await jump(1554,774) and await jump(1515,710) and await jump(1470,638) and await jump(1431,497) and await walk(1387),"climb the orchard terraces from the bridge to the mill"): return false
 	if not verify(await walk(1344) and await stand(497),"follow the upper road to the mill tower"): return false
 	touch.jump(true)
@@ -178,8 +194,33 @@ func tower() -> bool:
 	touch.jump(true)
 	if not verify(await cross("P10","d014") and await stand(2927),"jump up through the roof opening into P10"): return false
 	if not verify(await walk(840) and await cross("P06","d014") and await stand(82),"drop back through P10 onto the P06 crown"): return false
+	if not await roof_without_hook():return false
 	if not verify(await walk(1427) and await stand(497) and await wall_climb(1273,1,1275,145),"enter the pay chamber from below and climb onto its tray"): return false
 	return verify(await collect("scatter22_P06",12),"actively claim and physically collect the separate twelve wages just once")
+
+func roof_without_hook() -> bool:
+	# Start at the highest accessible western edge, already carrying W.
+	if not await walk(1192) or not await stand(82): return false
+	touch.move(-1)
+	for i in 60:
+		if player.position.x<1174:break
+		await physics_frame
+	print("P06 roof takeoff ",player.position," room=",host.active.room.room_id)
+	touch.fire(Vector2(1,.44))
+	for frame in 220:
+		await physics_frame
+		if player.is_on_floor():break
+	touch.move(0)
+	touch.jump(false)
+	print("P06 western crown recoil first landing ",player.position)
+	if not verify(host.active.room.room_id=="P06" and not traversal.hook_enabled and player.position.x>410 and player.is_on_floor(), "W and initial-gun recoil from the roof fail to reach the F16 bank"):return false
+	# Follow the terrain back up; each target is a real horizontal step.
+	var route := [[726,1086],[789,1012],[844,938],[893,858],[949,794],
+			[1036,724],[1090,645],[1140,577],[1181,517],[1220,507],[1255,497]]
+	for target: Array in route:
+		if target[0] > player.position.x+4:
+			if not verify(await jump(target[0],target[1]),"recover east from the blind flight on a real grass step"):return false
+	return true
 
 func cast(anchor: Vector2) -> void:
 	var aim := (anchor-player.position-Vector2.UP*6).normalized()
@@ -249,9 +290,22 @@ func roots() -> bool:
 	if not verify(await side("P06","d224",1) and await stand(750),"return from F16 onto the west grass bank"): return false
 	return verify(await hook_span(true),"hook back across both roots and recover the mill-side road")
 
+func windward_arrival() -> bool:
+	# Entry fixture from a different route, still using the unmodified starter save.
+	host.enter_room("P10","d014")
+	await ticks(12)
+	if not verify(await stand(2927) and await walk(840) and await cross("P06","d014") and await stand(82),
+			"a visitor from P10 can drop onto the mill crown before acquiring W"): return false
+	if not verify(await walk(1272),"stand above the pay tray on the mill crown"): return false
+	await use_chest()
+	var chest := host.active.room.physical_action("scatter22_P06") as WorldCoinChest
+	if not verify(chest!=null and not chest.opened() and not traversal.wall_enabled and not host.active.state.value.receipts.has("income:scatter22_P06"),
+			"pressing interact on the landing directly above the wages leaves the locked-in challenge unpaid"): return false
+	return verify(await walk(1427) and await stand(497),"the first-time visitor can step off onto the observation road")
+
 func run() -> void:
 	await start_host()
-	if verify(await preload("plains_start_input.gd").take_ground_gun(host),"obtain the initial gun at the P01 opening"):
+	if verify(await preload("plains_start_input.gd").take_ground_gun(host),"obtain the initial gun at the P01 opening") and await windward_arrival():
 		# The prior room's real d005 approach is the integration starting fixture.
 		host.enter_room("P05","d005")
 		await ticks(12)

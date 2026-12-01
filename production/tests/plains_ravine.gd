@@ -96,7 +96,35 @@ func p03_main()->bool:
 	if not verify(await shoot_enemy("ridge_watch_sentry"),"counter the gallery sentry"):return false
 	return await switch_winds()
 
+func supported_wind_source(id: String) -> bool:
+	var footprint := FixedWorldProvider.rect(host.active_doc.entities[id].properties.bounds)
+	var mounted := false
+	for node in room.room.get_children():
+		if node is WorldEnvironmentZone and node.mode == "wind" and node.bounds.is_equal_approx(footprint):
+			mounted = node.wind_direction.is_equal_approx(Vector2.UP) and node.wind_at(footprint.get_center()).y<0
+	if not mounted:return false
+	var space := actor.get_world_2d().direct_space_state
+	for fraction: float in [.15,.5,.85]:
+		var foot := Vector2(lerpf(footprint.position.x,footprint.end.x,fraction),footprint.end.y)
+		var ray := PhysicsRayQueryParameters2D.create(foot-Vector2(0,12),foot+Vector2(0,12),1,[actor.get_rid()])
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or absf(Vector2(hit.position).y-foot.y)>1 or Vector2(hit.normal).y>-.95:
+			return false
+	return true
+
 func switch_winds()->bool:
+	if not verify(supported_wind_source("cut_wind") and supported_wind_source("return_jet"),"each wind mouth meets a real floor across its full grille"):return false
+	if not await walk(506):return false
+	touch.jump(true)
+	var ordinary_apex:=actor.position.y
+	for frame in 55:
+		await physics_frame
+		ordinary_apex=minf(ordinary_apex,actor.position.y)
+	touch.jump(false)
+	if not verify(ordinary_apex>1060 and await stand(1344),"ordinary jump outside the lower air current returns to the gallery"):return false
+	mark("lower_vent")
+	if not verify(await enter_wind(1100),"the lower vent lifts above ordinary jump height"):return false
+	if not verify(await walk(506) and await stand(1042),"leave the current early and rest on the short eastern wind shoulder"):return false
 	if not verify(await enter_wind(897),"rise into the lower jet"):return false
 	var closest:=INF
 	var touches_hood:=false
@@ -119,11 +147,19 @@ func p03_east()->bool:
 	if not await load_bank("P03","d002") or not await stand(2260):return false
 	if not await walk(197) or not await climb(311,2260):return false
 	if not await climb(470,2170):return false
-	if not await walk(625) or not await stand(2320):return false
+	mark("wash_entry")
+	if not verify(await walk(665) and await stand(2734),"walk off the freight shelf into the dry riverbed"):return false
+	mark("wash")
+	if not verify(await walk(629) and await climb(566,2658) and await climb(492,2576),"missed freight crossing has climbable west bank return steps"):return false
+	if not verify(await climb(413,2492) and await climb(337,2412) and await climb(261,2336),"dry returns between the freight pier and the sloping west bank"):return false
+	if not verify(await climb(194,2260),"the complete recovery route reaches the original valley entry"):return false
+	if not verify(await climb(311,2260) and await climb(470,2170) and await walk(650) and await stand(2734),"take the loading road again and descend to the riverbed"):return false
+	if not verify(await walk(675) and await climb(730,2620) and await walk(907) and await stand(2620),"the grounded freight trestle lets the player cross above the live patrol"):return false
+	if not verify(await walk(968) and await stand(2734),"leave the trestle at the right end of the wash"):return false
 	if not verify(await shoot_enemy("ravine_floor_grub"),"clear the lower rut"):return false
-	if not await walk(1104) or not await stand(2320):return false
+	if not await walk(1104) or not await stand(2734):return false
 	touch.jump(true);await ticks(21);touch.fire(Vector2.DOWN);await ticks(85);touch.jump(false)
-	if not verify(not room.controller.traversal.wall_enabled and await stand(2320) and not room.state.value.receipts.has("wr_TG02"),"recoil alone returns to the hollow floor"):return false
+	if not verify(not room.controller.traversal.wall_enabled and await stand(2734) and not room.state.value.receipts.has("wr_TG02"),"recoil alone returns to the hollow floor"):return false
 	var candidate:=room.state.candidate();candidate.flags.append("W")
 	if not verify(room.state.commit(candidate,room.state.revision) and room.controller.traversal.wall_enabled,"later W save enables wall contact"):return false
 	mark("start")
@@ -143,40 +179,31 @@ func p03_east()->bool:
 	if room.acquisition.active:await room.acquisition.finished
 	mark("relic")
 	if not verify(await side("P13","d017",1) and await side("P03","d017",-1),"ordinary d017 works both ways"):return false
-	if not verify(await walk(1090) and await stand(2320),"drop from W shelf into safe field rut"):return false
+	if not await walk(1090):return false
+	for frame in 100:
+		await physics_frame
+		if actor.position.y>1535:break
+	if not verify(await walk(1190) and await stand(1606),"step into the recessed east rest shelf on the way down"):return false
+	mark("root_refuge")
+	if not verify(await walk(1088) and await stand(2734),"drop from the W respite to the same dry riverbed"):return false
 	mark("end")
 	return true
 
-func turnpike() -> bool:
-	var beam:WorldRotatingBeam=room.room.element_runtime.nodes.turnpike_leaf
-	if not verify(await walk(2960) and await stand(925) and beam.pose==0,"face the raised bridge from the safe east lane"):return false
-	# A normal jump at the folded leaf lands on the rescue shelf without crossing.
-	if not await walk(2918):return false
-	touch.move(-1);touch.jump(true);await ticks(28);touch.jump(false)
-	if not await walk(2775):return false
-	if not verify(await stand(1047) and beam.pose==0,"miss the raised bridge and recover on the ditch floor"):return false
-	if not await walk(2784) or not await climb(2850,987) or not await climb(2938,925):return false
-	mark("axle")
-	touch.fire(actor.position.direction_to(beam.global_position))
-	await ticks(62)
-	if not verify(beam.pose==1,"shoot the axle from the east return lip to deploy the leaf"):return false
-	if not await walk(2911) or not verify(await climb(2800,826),"jump from the east lane onto the lowered leaf"):return false
-	if not verify(await walk(2635) and await stand(839),"cross its full length onto the high west road"):return false
-	mark("bridge")
-	return true
+func take_old_road() -> bool:
+	if not verify(await walk(2740) and await stand(844),"pass the old cart onto the sloping field road"):return false
+	if not verify(await walk(2577) and await climb(2457,764),"jump up to the resting place above the orchard fence"):return false
+	return verify(await walk(2372) and await climb(2280,692),"ordinary movement reaches the upper field road")
 
 func p04_west()->bool:
 	if not await load_bank("P03","d003") or not verify(await side("P04","d003",-1) and await stand(925),"walk west from the summit into P04"):return false
 	mark("start")
 	if not verify(await walk(3280) and await shoot_enemy("road_grub"),"shoot or retreat on the long eastern bank"):return false
-	if not await turnpike():return false
-	if not await walk(2550) or not await climb(2440,762):return false
-	if not await walk(2398) or not await climb(2290,692):return false
+	if not await take_old_road():return false
 	if not verify(await walk(2130) and await shoot_enemy("bridge_scout"),"separate scout defends the upper field road"):return false
 	if not await walk(2050):return false
 	touch.jump(true);await ticks(19);touch.jump(false)
-	if not verify(await stand(623) and await walk(2008),"mount the timber launch rail"):return false
-	if not verify(await jump(1858,412,Vector2(.52,1),14),"diagonal recoil catches the western beam"):return false
+	if not verify(await stand(623) and await walk(2030),"mount the timber launch rail"):return false
+	if not verify(await jump(1864,376,Vector2(.2,1),20),"diagonal recoil catches the western beam"):return false
 	if not verify(await walk(1892) and await climb(2043,299),"reverse the jump to the actual gear"):return false
 	await use()
 	if not verify(room.state.value.gear_ids.carried.count("TG01")==1,"collect high gear independently"):return false
@@ -192,14 +219,28 @@ func p04_west()->bool:
 	mark("end")
 	return true
 
+func grass_frame(_phase: String) -> void:
+	pass
+
+func grass_at(point: Vector2) -> float:
+	return preload("res://tests/p04_grass_approach.gd").opacity(room.room.element_runtime.nodes.grass_screen,point)
+
 func hidden_road()->bool:
-	if not await load_bank("P04","d004") or not await stand(425):return false
+	if room.room.room_id!="P05" and not await load_bank("P05","d004"):return false
+	if not verify(await side("P04","d004",1) and await stand(425),"walk back from the forest junction through d004 onto the bridge approach"):return false
 	if not await walk(875) or not await stand(682):return false
 	if not await walk(1072) or not await stand(682):return false
 	mark("start")
 	if not verify(await walk(1158) and await stand(774),"step down from the bridge onto the first pier"):return false
-	if not verify(await walk(1064) and await stand(858) and await walk(974) and await stand(940),"follow the timber marks below the deck"):return false
+	if not verify(await walk(1064) and await stand(858),"look down from the first grass shoulder"):return false
+	await ticks(24)
+	if not verify(grass_at(Vector2(925,1041))>.98 and grass_at(Vector2(980,1100))>.98 and grass_at(Vector2(999,1234))>.98 and not room.state.has("discover_p04_old_road_niche"),"ordinary opaque sod conceals the whole well from above"):return false
+	await grass_frame("closed")
+	if not verify(await walk(974) and await stand(940),"descend to the wheel-rut level"):return false
 	if not verify(not room.state.has("discover_p04_old_road_niche") and await walk(921) and await stand(1030) and room.state.has("discover_p04_old_road_niche"),"walking through grass reveals the culvert on its own shelf"):return false
+	await ticks(20)
+	if not verify(grass_at(Vector2(925,1041))<.08 and grass_at(Vector2(980,1100))<.08 and grass_at(Vector2(999,1234))>.98,"only nearby turf opens over the actual entrance and successive stone tread"):return false
+	await grass_frame("open")
 	if not verify(await walk(984) and await stand(1124),"turn onto the lower east shelf"):return false
 	if not verify(await walk(900) and await stand(1176) and await walk(931) and await stand(1247),"return west to the last stable lip"):return false
 	if not verify(await walk(1000) and await cross("P17","d010"),"descend from the middle of the throat"):return false
@@ -213,6 +254,13 @@ func hidden_road()->bool:
 	var returned:=await walk(906)
 	touch.jump(false)
 	if not verify(returned and await stand(1030),"jump west onto the grass entrance"):return false
+	await ticks(24)
+	if not verify(grass_at(Vector2(925,1041))<.08,"return path reopens around the player's feet"):return false
+	await grass_frame("return")
+	if not verify(await climb(991,940) and await walk(1007) and await climb(1070,858),"climb from the well mouth to the outer grass shoulder"):return false
+	await ticks(24)
+	if not verify(grass_at(Vector2(925,1041))>.98 and room.state.has("discover_p04_old_road_niche"),"turf closes after the return and discovery persists"):return false
+	await grass_frame("closed-again")
 	mark("end")
 	return true
 

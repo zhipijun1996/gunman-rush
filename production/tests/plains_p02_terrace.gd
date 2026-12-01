@@ -278,6 +278,13 @@ func run() -> void:
 	var view:=root.get_visible_rect().size/camera.zoom
 	var rect:=Rect2(camera.get_screen_center_position()-view*.5,view)
 	check(rect.has_point(Vector2(1339,654)) and rect.has_point(Vector2(1280,757)),"both ferry and first lower stair are visible before the fork")
+	var cart:WorldMovingPlatform=host.active.room.element_runtime.nodes.gauge_walk
+	check(await walk(1283) and await stand(739),"walk off the bell bank and stand on the open irrigation stairs without boarding")
+	check(await walk(1338) and await stand(819),"a second true step leads down the irrigation cut while the ferry stays above")
+	check(is_zero_approx(cart.cart_distance) and host.active.controller.driven_cart==null and not cart.carries_player(),"lower path leaves the ferry untouched at the west anchorage")
+	await climb(1280,739,"return from the irrigation cut to the first step")
+	check(await walk(1262.5),"reach the clear part of the first step outside the stationary ferry deck")
+	await climb(1224,657,"reach the bell bank again without the ferry")
 	await refused_and_held_input()
 	await host.active.audio_service.shutdown()
 	host.free()

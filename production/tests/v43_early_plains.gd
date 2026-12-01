@@ -218,11 +218,12 @@ func first(high: bool, return_home := true) -> void:
 		touch.jump(false)
 		if not await land(693) or not await walk_to(919): return
 		if not await open_cash_box("p01_loft_coin_chest",5): return
-		if not await push_hay_cart(): return
+		if not await cross_eastern_cut(): return
 
 	else:
-		if not await walk_to(1390) or not await land(928): return
-		if not await vault(1500,844) or not await vault(1580,767): return
+		if not await walk_to(1070) or not await land(928): return
+		if not await vault(1164,820) or not await vault(1254,719): return
+		if not await take_ditch(): return
 	if not check(int(host.active.services.ledger().gold)==wallet+(5 if high else 0),"only the upper route paid the five physical coins"): return
 	if not await walk_to(2555): return
 	if not await side("P02","d001",1) or not await land(677.7655): return
@@ -231,6 +232,10 @@ func first(high: bool, return_home := true) -> void:
 	if not await side("P01","d001",-1) or not await land(918): return
 	if high:
 		if not check(host.active.room.physical_action("p01_loft_coin_chest").opened(),"re-entered chest stays empty"): return
+		if not check(host.active.room.element_runtime.nodes.silt_plug.hp[0]==1,"the high route leaves the lower plug intact"): return
+	else:
+		var plug:BreakableTerrain=host.active.room.element_runtime.nodes.silt_plug
+		if not check(plug.hp[0]==0 and plug.pieces[0].collision_layer==0,"the cleared lower lane stays open on the way back"): return
 	mark("finished")
 
 func bell() -> bool:
@@ -260,24 +265,37 @@ func destination_in_view(target: Vector2, label: String) -> bool:
 	var projected:=root.canvas_transform*target
 	return check(root.get_visible_rect().grow(-6).has_point(projected),"normal camera previews "+label)
 
-func push_hay_cart() -> bool:
-	var rail:WorldShotRail=host.active.room.element_runtime.nodes.wind_stile
-	if not await walk_to(996) or not await read_route_notice("运草小车"): return false
-	if not await vault(1172,736,Vector2.ZERO,9): return false
-	if not check(rail.station==0 and rail.carries_player(),"board the real hay rail at its west stop"): return false
-	if not destination_in_view(Vector2(1548,785),"eastern crest from the car"): return false
-	still("cart_boarded")
+func cross_eastern_cut() -> bool:
+	if not await walk_to(1001) or not await vault(1240,719): return false
+	if not await walk_to(1518) or not await land(719): return false
+	await wait_ticks(15)
+	if not destination_in_view(Vector2(1850,719),"drying loft across the irrigation cut"): return false
+	if not destination_in_view(Vector2(1573,865),"the first safe catch shelf below the same jump"): return false
+	still("field_choice")
+	if not await vault(1870,701,Vector2(-1,.52),14): return false
+	still("high_cut")
+	if not await walk_to(2049) or not await vault(2263,780): return false
+	still("shed")
+	return await walk_to(2445) and await land(918)
+
+func take_ditch() -> bool:
+	if not await walk_to(1513): return false
 	touch.move(1)
-	touch.fire(Vector2.RIGHT)
+	touch.jump(true)
 	await wait_ticks(18)
-	touch.move(0)
-	for frame in 180:
-		await physics_frame
-		if rail.station==1: break
-	if not check(rail.station==1 and rail.carries_player() and host.active.player.position.x>1335,"shoot the brass nose and ride the hay cart to the east stop"): return false
-	still("stile")
-	if not await walk_to(1411): return false
-	return await vault(1575,767,Vector2.ZERO,13)
+	if not await walk_to(1710): return false
+	touch.jump(false)
+	if not await land(934): return false
+	still("cut_floor")
+	if not await vault(1783,859) or not await vault(1859,824): return false
+	if not await walk_to(2097) or not await land(918): return false
+	var plug:BreakableTerrain=host.active.room.element_runtime.nodes.silt_plug
+	if not check(plug.hp[0]==1 and plug.pieces[0].collision_layer==1,"the intact silt plug closes the bed"): return false
+	touch.fire(Vector2.RIGHT)
+	await wait_ticks(24)
+	if not check(plug.hp[0]==0 and plug.pieces[0].collision_layer==0,"a real ground shot opens the lower return"): return false
+	still("open_watercourse")
+	return await walk_to(2445) and await land(918)
 
 func cross_gauge() -> bool:
 	if not await walk_to(1200) or not await read_route_notice("量水渡架"): return false
@@ -302,13 +320,20 @@ func cross_gauge() -> bool:
 func field() -> void:
 	if not await bell(): return
 	if not await cross_gauge(): return
-	if not await walk_to(2246) or not await land(719.7655): return
+	# The east field is an open, dry furrow. Both lips share this line of sight.
+	if not await walk_to(2172) or not await land(769): return
+	still("furrow")
+	if not await vault(2310,719.7655): return
 	if not await fight("east_road_grub"): return
 	if not await walk_to(2718) or not await side("P03","d002",1): return
 	if not await land(float(host.active_doc.exits.d002.spawn[1])): return
 	mark("d002")
 	if not await side("P02","d002",-1) or not await land(719.7655): return
 	if not check(host.active.room.enemies.east_road_grub.health.terminal,"defeated guard remains down after d002 round-trip"): return
+	if not await walk_to(2237) or not await land(719.7655): return
+	if not await vault(2054,720): return
+	if not await vault(2243,719.7655): return
+	if not check(host.active.player.is_on_floor(),"both directions can clear the dry furrow in a plain jump above the bed"): return
 	mark("finished")
 
 func bankside_jump(x:float,foot:float) -> bool:
@@ -350,14 +375,34 @@ func grass() -> void:
 	touch.jump(false)
 	if not await land(871): return
 	if not check(not host.active.state.has("discover_p02_low_slope"),"ordinary jump falls short; remote grass stays closed"): return
+	var mask := preload("p02_grass_mask.gd")
+	var mouth := Vector2(414,896)
+	for recess: Vector2 in [Vector2(300,822),Vector2(417,833),Vector2(515,850),Vector2(562,867)]:
+		if not check(mask.opacity(host.active,recess)>.95,"covered lateral root room has no exposed back wall or daylight"): return
+	for depth: float in [896,970,1066,1169,1272,1360]:
+		if not check(mask.opacity(host.active,Vector2(406,depth))>.95,"whole hidden channel is clad through depth %.0f"%depth): return
 	if not await fight("grass_verge_grub"): return
+	if not await walk_to(584) or not await land(871): return
+	await wait_ticks(32)
+	still("covered")
+	if not check(mask.opacity(host.active,mouth)>.95 and not host.active.state.has("discover_p02_low_slope"),"grass and map stay closed at the lower combat shoulder"): return
 	if not await walk_to(477) or not await land(871): return
-	await wait_ticks(12)
+	await wait_ticks(18)
 	still("grass")
-	if not check(host.active.state.has("discover_p02_low_slope"),"near grass reveal saved"): return
+	if not check(mask.opacity(host.active,mouth)<.1 and host.active.state.has("discover_p02_low_slope") and not host.active.state.value.explored.has("P16"),"close inspection reveals physical entrance before the map reports a visit"): return
+	if not await walk_to(584) or not await land(871): return
+	await wait_ticks(42)
+	still("reclosed")
+	if not check(mask.opacity(host.active,mouth)>.95 and host.active.state.has("discover_p02_low_slope"),"same lower shoulder restores the grass and preserves discovery"): return
+	if not await walk_to(477) or not await land(871): return
+	await wait_ticks(16)
+	if not check(mask.opacity(host.active,mouth)<.1,"second approach reopens the same mouth"): return
 	if not await down("P16","d009",400): return
 	if not await land(float(host.active_doc.exits.d009.spawn[1])): return
 	if not await up("P02","d009") or not await land(1248): return
+	await wait_ticks(22)
+	if not check(host.active.state.value.explored.has("P16") and host.active.state.has("discover_p02_low_slope") and mask.opacity(host.active,Vector2(440,1240))<.1,"upward return reveals its own tread and keeps discovery"): return
+	still("root_return")
 	for step: Vector2 in [Vector2(350,1164),Vector2(468,1101),Vector2(350,979),Vector2(465,889)]:
 		if not await walk_to(445 if step.x<400 else 370): return
 		mark("grass_tread")

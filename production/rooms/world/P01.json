@@ -58,19 +58,27 @@
             946
           ],
           [
-            1452,
+            1114,
             946
           ],
           [
-            1452,
-            862
+            1114,
+            838
           ],
           [
-            1546,
-            862
+            1182,
+            838
           ],
           [
-            1546,
+            1182,
+            737
+          ],
+          [
+            1525,
+            737
+          ],
+          [
+            1525,
             1430
           ],
           [
@@ -108,18 +116,6 @@
         "amount": 0
       }
     },
-    "stile_notice": {
-      "id": "stile_notice",
-      "definition_id": "interaction.sign",
-      "definition_version": 1,
-      "properties": {
-        "point": [
-          1006,
-          711
-        ],
-        "text": "运草小车 · 对准车头铜片开枪，可连车渡过东沟。"
-      }
-    },
     "practice_notice": {
       "id": "practice_notice",
       "definition_id": "interaction.sign",
@@ -129,46 +125,19 @@
           744,
           886
         ],
-        "text": "晾草架上的风铃\n起跳后朝脚下开枪，可登上木架。沿沟底也能往东。"
-      }
-    },
-    "wind_stile": {
-      "id": "wind_stile",
-      "definition_id": "platform.shot_rail",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          1134,
-          761
-        ],
-        "platform_size": [
-          180,
-          14
-        ],
-        "stations": [
-          [
-            0,
-            0
-          ],
-          [
-            223,
-            0
-          ]
-        ],
-        "move_speed": 190,
-        "section_id": "main"
+        "text": "晾草架 · 起跳后向脚下开枪，反冲可把人送上木架。"
       }
     },
     "east_crest": {
       "id": "east_crest",
-      "definition_id": "platform.solid",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          1546,
-          785,
-          252,
-          645
+          1845,
+          719,
+          219,
+          13
         ]
       }
     },
@@ -179,31 +148,7 @@
       "properties": {
         "points": [
           [
-            1798,
-            825
-          ],
-          [
-            1932,
-            825
-          ],
-          [
-            1932,
-            865
-          ],
-          [
-            2048,
-            865
-          ],
-          [
-            2048,
-            902
-          ],
-          [
-            2230,
-            902
-          ],
-          [
-            2230,
+            2406,
             936
           ],
           [
@@ -212,14 +157,112 @@
           ],
           [
             2652,
-            1428
+            1430
           ],
           [
-            1798,
-            1428
+            2406,
+            1430
           ]
         ],
         "material": "ground"
+      }
+    },
+    "cut_floor": {
+      "id": "cut_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1525,
+            865
+          ],
+          [
+            1608,
+            865
+          ],
+          [
+            1608,
+            952
+          ],
+          [
+            1744,
+            952
+          ],
+          [
+            1744,
+            877
+          ],
+          [
+            1825,
+            877
+          ],
+          [
+            1825,
+            842
+          ],
+          [
+            1948,
+            842
+          ],
+          [
+            1948,
+            895
+          ],
+          [
+            2070,
+            895
+          ],
+          [
+            2070,
+            936
+          ],
+          [
+            2406,
+            936
+          ],
+          [
+            2406,
+            1430
+          ],
+          [
+            1525,
+            1430
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "drying_shed_eave": {
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "id": "drying_shed_eave",
+      "properties": {
+        "rect": [
+          2228,
+          798,
+          177,
+          12
+        ]
+      }
+    },
+    "silt_plug": {
+      "definition_id": "terrain.breakable",
+      "definition_version": 1,
+      "id": "silt_plug",
+      "properties": {
+        "bounds": [
+          2140,
+          848,
+          48,
+          88
+        ],
+        "state_scope": "permanent",
+        "break_mode": "whole",
+        "accepted_attacks": [
+          "shot"
+        ],
+        "hits_required": 1
       }
     }
   },
@@ -270,8 +313,14 @@
     },
     "east_bank_landing": {
       "at": [
-        1612,
-        767
+        1886,
+        701
+      ]
+    },
+    "east_gate_approach": {
+      "at": [
+        2440,
+        918
       ]
     }
   },
@@ -324,70 +373,121 @@
         "z_index": -4
       },
       {
-        "name": "CrestBell",
-        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "name": "WestHedge",
+        "texture": "res://assets/scenery/p01/p01_verge_fence.png",
         "at": [
-          1658,
-          786
-        ],
-        "z_index": -4
-      },
-      {
-        "name": "FieldFence",
-        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
-        "at": [
-          2084,
-          903
+          1308,
+          737
         ],
         "z_index": -9
+      },
+      {
+        "name": "HarvestWindRibbon",
+        "texture": "res://assets/scenery/p01/p01_wind_ribbon.png",
+        "at": [
+          1505,
+          738
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "ReedBed",
+        "texture": "res://assets/scenery/p02/p02_reed_screen.png",
+        "at": [
+          1655,
+          954
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "EastBankBell",
+        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "at": [
+          1878,
+          720
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "ThickWestBearing",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          1905,
+          842
+        ],
+        "z_index": -7,
+        "source_rect": [
+          0,
+          33,
+          43,
+          123
+        ]
+      },
+      {
+        "name": "ThickEastBearing",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          2013,
+          895
+        ],
+        "z_index": -7,
+        "source_rect": [
+          150,
+          31,
+          42,
+          176
+        ]
+      },
+      {
+        "name": "ShedGable",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          2318,
+          936
+        ],
+        "z_index": -7,
+        "source_rect": [
+          0,
+          26,
+          196,
+          138
+        ]
+      },
+      {
+        "name": "EaveStooks",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          2358,
+          799
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "FieldGate",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          2501,
+          937
+        ],
+        "z_index": -10
       },
       {
         "name": "BoundaryHedge",
         "texture": "res://assets/scenery/p02/p02_reed_screen.png",
         "at": [
-          2450,
+          2474,
           937
         ],
-        "z_index": -7
-      },
-      {
-        "name": "NearRailBent",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          0,
-          31,
-          45,
-          186
-        ],
-        "at": [
-          1134,
-          946
-        ],
-        "z_index": -7
-      },
-      {
-        "name": "FarRailBent",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          151,
-          31,
-          45,
-          186
-        ],
-        "at": [
-          1357,
-          946
-        ],
-        "z_index": -7
+        "z_index": -8
       }
     ],
     "camera_landmark": {
       "site": "east_bank_landing",
       "bounds": [
-        808,
-        635,
-        207,
-        105
+        1376,
+        638,
+        170,
+        145
       ],
       "approach_width": 125,
       "framing": 0.46,
@@ -423,9 +523,9 @@
     }
   ],
   "lesson": {
-    "introduce": "林门东面的安全草场起身，自行走到草地上的枪前拾取。",
-    "practice": "朝下开枪登晾草架开箱，上旧运草车后平射车头黄铜撞板，可连人带车送到东坡。",
-    "check": "跨架和西沟底两条线路都在东岸风铃处重新会合；东岸逐级下田。",
-    "retry": "失手回到完整草沟，可从两级实岸继续向东。"
+    "introduce": "醒来后可自行拾枪。站在晾草架下起跳，向脚下开枪登架开五币箱。",
+    "practice": "架上普通跳可接到西岸；西岸的风旗和对岸风铃之间是一处灌溉缺口。",
+    "check": "向东起跳，向身后斜下射击，越过渠底直接落上东岸。干渠两侧的矮草肩构成普通跳回路。",
+    "retry": "失手落在渠底芦苇床或下一级实肩。低路从栈下经过积土梗，可普通跳过或射碎土梗留下通路；高路从风铃栈普通跳到晒棚，棚后落在出口草地。"
   }
 }

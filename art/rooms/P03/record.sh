@@ -33,11 +33,33 @@ for i in "${!modes[@]}"; do
     last=$(awk '$1=="ROAD_FRAME" && $2=="end"{print $3}' "$tmp/$mode.log")
   fi
   [[ -n "$first" && -n "$last" && "$last" -gt "$first" ]]
-  audio_start=$(awk -v f="$first" 'BEGIN{print f/30}')
-  audio_end=$(awk -v f="$last" 'BEGIN{print f/30}')
-  ffmpeg -nostdin -v error -y -i "$tmp/route.avi" -vf "trim=start_frame=$first:end_frame=$last,setpts=PTS-STARTPTS" -af "atrim=start=$audio_start:end=$audio_end,asetpts=PTS-STARTPTS" -c:v libx264 -crf 23 -maxrate 850k -bufsize 1000k -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 80k -movflags +faststart "$tmp/${labels[i]}.mp4"
+  clip(){
+    local first=$1 last=$2 target=$3
+    local audio_start audio_end
+    audio_start=$(awk -v f="$first" 'BEGIN{print f/30}')
+    audio_end=$(awk -v f="$last" 'BEGIN{print f/30}')
+    ffmpeg -nostdin -v error -y -i "$tmp/route.avi" -vf "trim=start_frame=$first:end_frame=$last,setpts=PTS-STARTPTS" -af "atrim=start=$audio_start:end=$audio_end,asetpts=PTS-STARTPTS" -c:v libx264 -crf 23 -maxrate 850k -bufsize 1000k -preset veryfast -threads 2 -pix_fmt yuv420p -c:a aac -b:a 80k -movflags +faststart "$target"
+  }
+  frame(){
+    awk -v label="$1" '$1=="ROAD_FRAME" && $2==label {print $3;exit}' "$tmp/$mode.log"
+  }
+  still(){
+    local f
+    f=$(frame "$1")
+    [[ -n "$f" ]]
+    ffmpeg -nostdin -v error -y -i "$tmp/route.avi" -vf "select=eq(n\,$f)" -frames:v 1 -threads 1 "$tmp/$2.png"
+  }
+  clip "$first" "$last" "$tmp/${labels[i]}.mp4"
+  if [[ "$mode" == "P03" ]];then
+    still lower_vent P03-lower-vent
+    still windbreak P03-upper-vent
+  elif [[ "$mode" == "east" ]];then
+    clip "$(frame wash_entry)" "$(frame start)" "$tmp/P03-wash.mp4"
+    still start P03-floor
+    still root_refuge P03-refuge
+  fi
   rm -- "$tmp/route.avi"
 done
 python3 "$driver/sources.py" "$room" | cmp - "$tmp/sources.json"
-cp "$tmp/$room.png" "$tmp/"*.mp4 "$out/"
+cp "$tmp/"*.png "$tmp/"*.mp4 "$out/"
 cp "$tmp/sources.json" "$out/$room-sources.json"
