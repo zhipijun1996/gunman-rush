@@ -22,6 +22,7 @@ func _ready() -> void:
 		body.position = Vector2(step.x * (index + 0.5), step.y * (index + 1) + 1.5)
 		body.collision_layer = 1
 		body.collision_mask = 0
+		body.set_meta(&"stair_flight", self)
 		var shape := CollisionShape2D.new()
 		shape.shape = tread
 		shape.one_way_collision = true
@@ -29,6 +30,30 @@ func _ready() -> void:
 		body.add_child(shape)
 		add_child(body)
 	process_physics_priority = 5
+
+## The floor solver may only reach the next tread inside this flight. Once
+## the trailing foot passes the last edge, walking off is an ordinary fall.
+## The player traverses these treads at a measured walking pace along their
+## incline. Feet still land on the individual, horizontal collision shapes.
+func walking_speed(horizontal_speed: float) -> float:
+	return horizontal_speed * 0.78 * absf(step.x) / step.length()
+
+func surface_at(world_x: float) -> float:
+	var index := clampi(floori((world_x - global_position.x) / step.x) + 1, 0, count)
+	return global_position.y + index * step.y
+
+## Interpolate between tread centres for the hips. The soles use surface_at()
+## separately. At either end both height functions meet the adjoining landing.
+func weight_height(world_x: float) -> float:
+	var phase := (world_x - global_position.x) / step.x + 0.5
+	return global_position.y + clampf(phase, 0.0, count) * step.y
+
+func descending_snap(foot: Rect2, stride: float) -> float:
+	if stride * step.x >= 0.0: return 0.0
+	var uphill_edge := foot.end.x if step.x > 0.0 else foot.position.x
+	var index := (uphill_edge + stride - global_position.x) / step.x
+	if index < 0.0 or index >= count: return 0.0
+	return -step.y * ceilf(absf(stride / step.x)) + 0.5
 
 func element_bind(context: Dictionary) -> void:
 	controller = context.controller

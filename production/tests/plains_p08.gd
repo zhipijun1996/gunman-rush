@@ -59,6 +59,52 @@ func enter_stair(x: float) -> bool:
 	touch.lift(touch.MOVE)
 	return host.active.player.position.y < start_y - 2 and absf(host.active.player.position.x - x) < 6
 
+## Sample physics and the actual avatar anchor at 60 Hz across the shared
+## interior of the flight, excluding the deliberate down+jump at its head.
+func measure_stair_walk(destination: float) -> bool:
+	var motor := host.active.player
+	var avatar := PlayerPresentationRuntime.current_body(motor)
+	var direction := signf(destination - motor.position.x)
+	var samples := 0
+	var previous_y := INF
+	var largest_shift := 0.0
+	var failed_ground := false
+	touch.move(direction)
+	for tick in 330:
+		await physics_frame
+		if motor.position.x >= 990 and motor.position.x <= 1225:
+			samples += 1
+			if not motor.is_on_floor() or not is_instance_valid(motor.stair_support) or avatar.animation_state != "run":
+				failed_ground = true
+			if is_finite(previous_y):
+				largest_shift = maxf(largest_shift, absf(avatar.global_position.y - previous_y))
+			previous_y = avatar.global_position.y
+		if direction * (destination - motor.position.x) <= 1: break
+	touch.move(0)
+	print("P08 stair ", "up" if direction > 0 else "down", " frames=", samples, " body_dy_max=", largest_shift)
+	return absf(motor.position.x - destination) < 6 and samples >= 40 and not failed_ground and largest_shift <= 3.0
+
+func jump_and_fire_from_tread() -> bool:
+	if not await walk(1265) or not await stand(850): return false
+	await descend()
+	if not await walk(1092): return false
+	await ticks(8)
+	var motor := host.active.player
+	if not motor.is_on_floor() or not is_instance_valid(motor.stair_support): return false
+	var start := motor.position
+	var weapon := host.active.controller.shoot_ability
+	var old_packet := weapon.packet_id
+	touch.jump(true)
+	await ticks(5)
+	touch.jump(false)
+	if motor.is_on_floor() or is_instance_valid(motor.stair_support) or motor.position.y >= start.y - 18: return false
+	touch.fire(Vector2.RIGHT)
+	await ticks(3)
+	if weapon.packet_id <= old_packet or motor.recoil_velocity.x >= -30 or is_instance_valid(motor.stair_support): return false
+	# Walk the rest of the way to the landing, then choose the upper flight again.
+	await ticks(50)
+	return await walk(931) and await stand(1042) and await enter_stair(980) and await walk(1328) and await stand(850)
+
 func cellar() -> bool:
 	# The lower entrance leads off the courtyard through four alternating flights.
 	if not await walk(1720): return false
@@ -114,10 +160,11 @@ func market() -> void:
 	if not verify(session.state.has("town_arrival") and not session.state.has("town_east_wicket_open") and session.services.ledger().gold == 35, "Mira opens the two vertical routes while the east wicket and wallet retain their state"): return
 	if not verify(await walk(1265) and await stand(850), "find the wooden tread beside the street stair"): return
 	await descend()
-	if not verify(await walk(931) and await stand(1042), "pass through the wooden tread and descend the street stair"): return
+	if not verify(await measure_stair_walk(931) and await stand(1042), "descend continuously on grounded treads with a walking pose"): return
 	if not verify(await walk(1660) and await stand(1042), "reach the hearth table at the base of the market"): return
-	if not verify(await walk(931) and await stand(1042) and await enter_stair(1010) and await walk(1328) and await stand(850), "walk up the same stair without a weapon or a jump"): return
+	if not verify(await walk(931) and await stand(1042) and await enter_stair(980) and await measure_stair_walk(1328) and await stand(850), "walk up the same treads with continuous weight transfer"): return
 	if not verify(await walk(1480) and await stand(850) and session.content_sites.near("town_arrival"), "return on foot to Mira's counter"): return
+	if not verify(await jump_and_fire_from_tread(), "jump and fire freely from an actual tread, then regain the street"): return
 	if not verify(await cellar(), "return from P21 up the actual stair landings to the lower town"): return
 	if not verify(await enter_stair(1010) and await walk(1328) and await stand(850), "regain the street on foot after the cellar circuit"): return
 	if not verify(await walk(1005) and await jump(1005, 782) and await use_observation_lift(), "board the hoist with an ordinary jump and ring it to reach the roof"): return

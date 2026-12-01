@@ -154,9 +154,7 @@ func _draw() -> void:
 		var pivot: Array = entry.pivot
 		var factor := UnderworldActors.HUMANOID_HEIGHT / float(_clips.reference_body_height)
 		var target := Rect2(Vector2(-float(pivot[0]),-float(pivot[1])) * factor + Vector2(0,18), Vector2(r[2],r[3]) * factor)
-		draw_set_transform(Vector2.ZERO,0,Vector2(facing,1))
-		draw_texture_rect_region(CANDIDATE_TEXTURE,target,Rect2(r[0],r[1],r[2],r[3]))
-		draw_set_transform(Vector2.ZERO)
+		draw_body_frame(CANDIDATE_TEXTURE, target, Rect2(r[0],r[1],r[2],r[3]))
 	else:
 		# Existing run pixels remain the fallback after two source-art rejections.
 		var frames: Array = _frames_by_state[render_state]
@@ -167,9 +165,7 @@ func _draw() -> void:
 		var canvas: Array = _build.canvas
 		var pivot: Array = _build.anchor
 		var target := Rect2(Vector2(-float(pivot[0]),-float(pivot[1])) * factor + Vector2(0,18),Vector2(canvas[0],canvas[1]) * factor)
-		draw_set_transform(Vector2.ZERO,0,Vector2(facing,1))
-		draw_texture_rect_region(RUN_SHEET if entry.atlas == "run_sheet.png" else STATES_SHEET,target,Rect2(r[0],r[1],r[2],r[3]))
-		draw_set_transform(Vector2.ZERO)
+		draw_body_frame(RUN_SHEET if entry.atlas == "run_sheet.png" else STATES_SHEET, target, Rect2(r[0],r[1],r[2],r[3]))
 	if _dead: return
 	# Preserve the actual formal upper-body and grapple anchor, without setters.
 	if _hurt_remaining > 0:

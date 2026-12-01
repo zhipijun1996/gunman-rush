@@ -6,6 +6,7 @@ var weapon_pause_remaining := 0.0
 var weapon_apex_remaining := 0.0
 var _weapon_drive_end_pending := false
 var tuning: PlayerTuning
+var stair_support: Node2D
 var normal_velocity := Vector2.ZERO
 var recoil_velocity := Vector2.ZERO
 var recoil_burst_remaining := 0.0
@@ -73,10 +74,18 @@ func step(move_axis: float, delta: float) -> void:
 				best_id = id
 		if wall_transport and body.has_meta("conveyor"):
 			conveyor = body.get_meta("conveyor").transport(normal,true)
+	var walk_speed := tuning.ground_speed
+	var flight: Node = null
+	if support != null and support.has_meta(&"stair_flight"):
+		flight = support.get_meta(&"stair_flight")
+	elif support == null and grounded_contact() and normal_velocity.y >= 0:
+		flight = stair_support
+	if is_instance_valid(flight):
+		walk_speed = flight.walking_speed(walk_speed)
 	if support != null and support.has_meta("motion_surface"):
 		normal_velocity.x = support.get_meta("motion_surface").walk_velocity(normal_velocity.x,move_axis,tuning.ground_speed,acceleration,delta)
 	else:
-		normal_velocity.x = move_toward(normal_velocity.x, move_axis * tuning.ground_speed, acceleration * delta)
+		normal_velocity.x = move_toward(normal_velocity.x, move_axis * walk_speed, acceleration * delta)
 	if support != null and support.has_meta("conveyor"):
 		conveyor = support.get_meta("conveyor").transport(Vector2.UP,false)
 	if _horizontal_lock > 0:
@@ -138,10 +147,21 @@ func step(move_axis: float, delta: float) -> void:
 		velocity = bubble_carrier.passenger_velocity(self,delta)
 		if is_instance_valid(bubble_carrier): normal_velocity = Vector2.ZERO
 	motion_steps += 1
+	var ordinary_snap := floor_snap_length
+	if is_instance_valid(flight) and velocity.y >= 0 and not bursting and not ability_takes_step and damage_remaining <= 0:
+		var feet := get_node("CollisionShape2D") as CollisionShape2D
+		var footprint := feet.global_transform * feet.shape.get_rect()
+		floor_snap_length = maxf(ordinary_snap, flight.descending_snap(footprint, velocity.x * delta))
 	move_and_slide()
+	floor_snap_length = ordinary_snap
 	contacts_current = true
+	stair_support = null
 	for index: int in get_slide_collision_count():
-		var normal := get_slide_collision(index).get_normal()
+		var hit := get_slide_collision(index)
+		var normal := hit.get_normal()
+		var ground := hit.get_collider() as Node
+		if normal.y < -0.7 and ground != null and ground.has_meta(&"stair_flight"):
+			stair_support = ground.get_meta(&"stair_flight")
 		if wind_velocity.dot(normal) < 0.0:
 			wind_velocity = wind_velocity.slide(normal)
 		if damage_velocity.dot(normal) < 0.0:
@@ -150,6 +170,15 @@ func step(move_axis: float, delta: float) -> void:
 			normal_velocity -= normal * normal_velocity.dot(normal)
 		if recoil_velocity.dot(normal) < 0.0:
 			recoil_velocity -= normal * recoil_velocity.dot(normal)
+
+	# Godot can report on_floor after a snap without appending that contact
+	# to the slide list. Confirm the actual supporting body beneath the sole.
+	if stair_support == null and is_instance_valid(flight) and is_on_floor():
+		var contact := KinematicCollision2D.new()
+		if test_move(global_transform, Vector2.DOWN * 0.5, contact):
+			var ground := contact.get_collider() as Node
+			if ground != null and ground.has_meta(&"stair_flight") and contact.get_normal().y < -0.7:
+				stair_support = ground.get_meta(&"stair_flight")
 
 	if bursting:
 		recoil_burst_remaining = maxf(0.0, recoil_burst_remaining - delta)
@@ -168,6 +197,7 @@ func reset_at(location: Vector2) -> void:
 	repositioned.emit()
 
 func reset_motion() -> void:
+	stair_support = null
 	exit_bubble()
 	wind_velocity = Vector2.ZERO
 	wind_acceleration = Vector2.ZERO
