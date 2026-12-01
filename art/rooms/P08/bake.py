@@ -106,8 +106,48 @@ def timber_opening(width):
     return wood
 
 
+def bake_stair_rail(stair):
+    # Only the street-facing timber passes in front of the boots. The stone
+    # treads and the flowerbed stay in the stair's original rear layer.
+    timber = Image.new("L", stair.size)
+    pen = ImageDraw.Draw(timber)
+    pen.polygon([(130,149),(143,142),(180,113),(199,98),(233,70),(276,57),
+                 (349,34),(402,18),(440,10),(440,17),(404,25),(351,42),
+                 (278,64),(236,78),(203,105),(181,122),(146,149),(131,154)], fill=255)
+    for x, top, width, bottom in [(141,146,10,197),(165,130,7,171),(184,113,10,149),
+                                   (203,106,7,138),(220,91,6,127),(235,76,10,119),
+                                   (275,63,9,105),(309,52,9,93),(345,41,8,83),
+                                   (378,35,7,72),(399,26,8,67),(436,14,7,52)]:
+        pen.rectangle((x, top, x+width-1, bottom), fill=255)
+    pen.polygon([(146,179),(174,161),(205,137),(236,115),(275,105),(347,81),
+                 (440,51),(443,52),(440,69),(348,96),(281,119),(240,134),
+                 (207,156),(177,181),(150,197)], fill=255)
+    rail = stair.copy()
+    rail.putalpha(ImageChops.multiply(timber, stair.getchannel("A")))
+    rail.save(OUTPUT / "courtyard_stair_rail.webp", lossless=True)
+
+
+def bake_interiors():
+    # Register the painted threshold and service furniture at character scale.
+    # Wider scenery bays absorb the difference; door leaves keep their width.
+    plates = {
+        "west_station": ((0, 159, 222, 401, 528, 832), (0, 100, 163, 440, 567, 832), 381),
+        "mira_shop": ((0, 137, 181, 341, 645, 832), (0, 110, 154, 341, 645, 832), 391),
+    }
+    for name, (painted_x, world_x, threshold) in plates.items():
+        with Image.open(SOURCE / (name + "_interior.webp")) as image:
+            plate = image.resize((832, 480), Image.Resampling.LANCZOS)
+        result = Image.new("RGB", plate.size)
+        for left, right, x, end_x in zip(painted_x, painted_x[1:], world_x, world_x[1:]):
+            for top, bottom, y, end_y in ((0, threshold, 0, 384), (threshold, 480, 384, 480)):
+                part = plate.crop((left, top, right, bottom))
+                result.paste(part.resize((end_x - x, end_y - y), Image.Resampling.LANCZOS), (x, y))
+        result.save(OUTPUT / (name + "_interior.webp"), quality=94, method=6)
+
+
 def bake():
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    bake_interiors()
     original = Image.open(SOURCE / "street_elevation.webp").convert("RGB")
     valley = Image.open(SOURCE / "open_valley.webp").convert("RGB").resize(original.size)
     landscape = original.copy()
@@ -122,6 +162,8 @@ def bake():
         layer = color.copy().convert("RGBA")
         layer.putalpha(register(Image.composite(mask, Image.new("L", original.size), available)))
         anchors[name] = save_piece(name, layer)
+        if name == "courtyard_stair":
+            bake_stair_rail(layer.crop(layer.getchannel("A").getbbox()))
         landscape.paste(valley, mask=mask)
         available = ImageChops.subtract(available,mask)
     # The skyline is free to scroll. The gardens in front, which include the
