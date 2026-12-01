@@ -1,0 +1,250 @@
+{
+  "schema": 3,
+  "room_id": "P18",
+  "bounds": [
+    0,
+    0,
+    1075,
+    875
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        74,
+        437
+      ]
+    }
+  },
+  "exits": {
+    "d401": {
+      "point": [
+        0,
+        437
+      ],
+      "spawn": [
+        74,
+        437
+      ],
+      "span": [
+        75,
+        475
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d011": {
+      "point": [
+        450,
+        0
+      ],
+      "spawn": [
+        450,
+        62
+      ],
+      "span": [
+        250,
+        650
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    }
+  },
+  "sites": {
+    "intro_active_skill": {
+      "at": [
+        425,
+        544
+      ],
+      "illustrated": true
+    }
+  },
+  "actions": [],
+  "entities": {
+    "shed_yard": {
+      "id": "shed_yard",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -48,
+            455
+          ],
+          [
+            244,
+            455
+          ],
+          [
+            244,
+            507
+          ],
+          [
+            355,
+            507
+          ],
+          [
+            355,
+            562
+          ],
+          [
+            535,
+            562
+          ],
+          [
+            535,
+            613
+          ],
+          [
+            646,
+            613
+          ],
+          [
+            646,
+            665
+          ],
+          [
+            1120,
+            665
+          ],
+          [
+            1120,
+            920
+          ],
+          [
+            -48,
+            920
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "low_tuning_rail": {
+      "id": "low_tuning_rail",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          349,
+          441,
+          150,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "fork_gallery": {
+      "id": "fork_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          462,
+          327,
+          151,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "bell_loft": {
+      "id": "bell_loft",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          339,
+          211,
+          143,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "roof_receiving_sill": {
+      "id": "roof_receiving_sill",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          399,
+          80,
+          118,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "test_bell": {
+      "id": "test_bell",
+      "definition_id": "enemy.chime_target",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          844,
+          645
+        ]
+      }
+    },
+    "test_gallery": {
+      "id": "test_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          699,
+          530,
+          271,
+          12
+        ],
+        "one_way": true
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "TuningShed",
+        "texture": "res://assets/scenery/p18/tuning_shed.webp",
+        "at": [
+          667,
+          665
+        ],
+        "z_index": -5
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "work_yard",
+        "trigger": [
+          0,
+          0,
+          1075,
+          875
+        ],
+        "display": [
+          0,
+          0,
+          1075,
+          875
+        ],
+        "offset": [
+          0,
+          6
+        ]
+      }
+    ]
+  },
+  "save_layout_version": 1
+}

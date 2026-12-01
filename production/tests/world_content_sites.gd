@@ -60,10 +60,11 @@ func enter(id: String, ids: Array, store: Storage, previous: OrdinaryRoomSession
 		doc.entities={"floor":doc.entities.floor}
 		doc.erase("content_bindings")
 	doc.sites={}
+	if id in ["P08","P18"]:
+		var world_room := WorldRoomDocument.read("res://rooms/world/%s.json" % id)
+		doc.bounds = world_room.bounds
+		doc.exits = world_room.exits.duplicate(true)
 	if id == "P08":
-		var town := WorldRoomDocument.read("res://rooms/world/P08.json")
-		doc.bounds = town.bounds
-		doc.exits = town.exits.duplicate(true)
 		doc.zone_areas = {"P08_workshop":[40,250,320,170]}
 	for key: String in ids: doc.sites[key]={"at":[160,366]}
 	var room:=OrdinaryRoomSession.new()

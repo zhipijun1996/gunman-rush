@@ -1,0 +1,724 @@
+{
+  "schema": 3,
+  "room_id": "P09",
+  "bounds": [
+    0,
+    0,
+    1900,
+    2000
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        412,
+        1936
+      ]
+    }
+  },
+  "exits": {
+    "d011": {
+      "point": [
+        350,
+        2000
+      ],
+      "spawn": [
+        412,
+        1936
+      ],
+      "span": [
+        150,
+        550
+      ],
+      "direction": [
+        0,
+        1
+      ]
+    },
+    "d008": {
+      "point": [
+        0,
+        850
+      ],
+      "spawn": [
+        84,
+        850
+      ],
+      "span": [
+        650,
+        1050
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d220": {
+      "point": [
+        1900,
+        1250
+      ],
+      "spawn": [
+        1816,
+        1250
+      ],
+      "span": [
+        1075,
+        1425
+      ],
+      "direction": [
+        1,
+        0
+      ]
+    },
+    "d246": {
+      "point": [
+        650,
+        0
+      ],
+      "spawn": [
+        650,
+        62
+      ],
+      "span": [
+        475,
+        825
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    }
+  },
+  "sites": {
+    "d008": {
+      "at": [
+        92,
+        850
+      ]
+    }
+  },
+  "actions": [],
+  "entities": {
+    "west_furrow": {
+      "id": "west_furrow",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -48,
+            1954
+          ],
+          [
+            125,
+            1954
+          ],
+          [
+            125,
+            2048
+          ],
+          [
+            -48,
+            2048
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "shed_pit_apron": {
+      "id": "shed_pit_apron",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            578,
+            1954
+          ],
+          [
+            688,
+            1954
+          ],
+          [
+            688,
+            1848
+          ],
+          [
+            855,
+            1848
+          ],
+          [
+            855,
+            1680
+          ],
+          [
+            1047,
+            1680
+          ],
+          [
+            1047,
+            1552
+          ],
+          [
+            1274,
+            1552
+          ],
+          [
+            1274,
+            1450
+          ],
+          [
+            1510,
+            1450
+          ],
+          [
+            1510,
+            1338
+          ],
+          [
+            1714,
+            1338
+          ],
+          [
+            1714,
+            1268
+          ],
+          [
+            1950,
+            1268
+          ],
+          [
+            1950,
+            2048
+          ],
+          [
+            578,
+            2048
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "work_road": {
+      "id": "work_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            800,
+            1268
+          ],
+          [
+            1718,
+            1268
+          ],
+          [
+            1718,
+            1356
+          ],
+          [
+            1550,
+            1375
+          ],
+          [
+            1290,
+            1375
+          ],
+          [
+            1240,
+            1405
+          ],
+          [
+            1036,
+            1390
+          ],
+          [
+            889,
+            1450
+          ],
+          [
+            810,
+            1393
+          ],
+          [
+            800,
+            1358
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "town_shoulder": {
+      "id": "town_shoulder",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -48,
+            868
+          ],
+          [
+            296,
+            868
+          ],
+          [
+            296,
+            950
+          ],
+          [
+            284,
+            973
+          ],
+          [
+            250,
+            1016
+          ],
+          [
+            102,
+            1016
+          ],
+          [
+            -48,
+            1057
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "cellar_turn": {
+      "id": "cellar_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          155,
+          1700,
+          124,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "base_porch": {
+      "id": "base_porch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          482,
+          1460,
+          104,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "road_landing": {
+      "id": "road_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          166,
+          1268,
+          653,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "orchard_turn": {
+      "id": "orchard_turn",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          470,
+          1074,
+          125,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "orchard_crown": {
+      "id": "orchard_crown",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          284,
+          868,
+          160,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "tower_east_return": {
+      "id": "tower_east_return",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          642,
+          639,
+          112,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "tower_west_return": {
+      "id": "tower_west_return",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          457,
+          447,
+          103,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "upper_counterweight": {
+      "id": "upper_counterweight",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          689,
+          245,
+          101,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "north_sill": {
+      "id": "north_sill",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          531,
+          80,
+          169,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "lower_well_flight": {
+      "id": "lower_well_flight",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          543,
+          1954
+        ],
+        "rise_to": [
+          -328,
+          -254
+        ],
+        "walk_under": false
+      }
+    },
+    "clerk_steps": {
+      "id": "clerk_steps",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          240,
+          1700
+        ],
+        "rise_to": [
+          284,
+          -240
+        ],
+        "walk_under": false
+      }
+    },
+    "plaza_arrival": {
+      "id": "plaza_arrival",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          537,
+          1460
+        ],
+        "rise_to": [
+          233,
+          -192
+        ],
+        "walk_under": false
+      }
+    },
+    "orchard_lower": {
+      "id": "orchard_lower",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          775,
+          1268
+        ],
+        "rise_to": [
+          -238,
+          -194
+        ],
+        "walk_under": true
+      }
+    },
+    "orchard_upper": {
+      "id": "orchard_upper",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          533,
+          1074
+        ],
+        "rise_to": [
+          -197,
+          -206
+        ],
+        "walk_under": false
+      }
+    },
+    "tower_entry": {
+      "id": "tower_entry",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          385,
+          868
+        ],
+        "rise_to": [
+          295,
+          -229
+        ],
+        "walk_under": true
+      }
+    },
+    "tower_east": {
+      "id": "tower_east",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          700,
+          639
+        ],
+        "rise_to": [
+          -201,
+          -192
+        ],
+        "walk_under": true
+      }
+    },
+    "tower_west": {
+      "id": "tower_west",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          505,
+          447
+        ],
+        "rise_to": [
+          217,
+          -202
+        ],
+        "walk_under": true
+      }
+    },
+    "crown_access": {
+      "id": "crown_access",
+      "definition_id": "platform.stairs",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          730,
+          245
+        ],
+        "rise_to": [
+          -172,
+          -165
+        ],
+        "walk_under": true
+      }
+    },
+    "west_shaft_curb": {
+      "id": "west_shaft_curb",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          125,
+          1954,
+          176,
+          12
+        ],
+        "one_way": true,
+        "masonry": true
+      }
+    },
+    "east_shaft_curb": {
+      "id": "east_shaft_curb",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          392,
+          1954,
+          186,
+          12
+        ],
+        "one_way": true,
+        "masonry": true
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "ClockFoundation",
+        "texture": "res://assets/scenery/p09/clock_foundation.webp",
+        "at": [
+          648,
+          1268
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "TownAppleTree",
+        "texture": "res://assets/scenery/p09/orchard_boundary.webp",
+        "at": [
+          216,
+          870
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "OrchardFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          366,
+          869
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "IndustrialHeadworks",
+        "texture": "res://assets/scenery/p09/industrial_headworks.webp",
+        "at": [
+          1750,
+          1268
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "LowerTuningShoring",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          446,
+          1954
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "CourtGalleries",
+        "texture": "res://assets/scenery/p09/court_galleries.webp",
+        "at": [
+          515,
+          1957
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "FoundationVaults",
+        "texture": "res://assets/scenery/p09/foundation_vaults.webp",
+        "at": [
+          490,
+          1954
+        ],
+        "z_index": -14
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "courtyard",
+        "trigger": [
+          0,
+          0,
+          1900,
+          2000
+        ],
+        "display": [
+          0,
+          0,
+          1900,
+          2000
+        ]
+      },
+      {
+        "id": "clock_steps",
+        "priority": 3,
+        "trigger": [
+          375,
+          0,
+          480,
+          835
+        ],
+        "display": [
+          170,
+          0,
+          1120,
+          1140
+        ],
+        "offset": [
+          0,
+          -18
+        ]
+      },
+      {
+        "id": "tuning_approach",
+        "priority": 3,
+        "trigger": [
+          0,
+          1475,
+          688,
+          525
+        ],
+        "display": [
+          0,
+          1160,
+          1030,
+          840
+        ],
+        "offset": [
+          0,
+          -20
+        ]
+      }
+    ]
+  },
+  "save_layout_version": 1
+}
