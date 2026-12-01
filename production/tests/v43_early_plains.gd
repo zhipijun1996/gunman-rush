@@ -290,7 +290,9 @@ func take_ditch() -> bool:
 	if not await vault(1783,859) or not await vault(1859,824): return false
 	if not await walk_to(2097) or not await land(918): return false
 	var plug:BreakableTerrain=host.active.room.element_runtime.nodes.silt_plug
-	if not check(plug.hp[0]==1 and plug.pieces[0].collision_layer==1,"the intact silt plug closes the bed"): return false
+	if not check(plug.intact_art != null and plug.hp[0]==1 and plug.pieces[0].collision_layer==1,"the intact silt plug closes the bed"): return false
+	still("cracked_silt")
+	await wait_ticks(25)
 	touch.fire(Vector2.RIGHT)
 	await wait_ticks(24)
 	if not check(plug.hp[0]==0 and plug.pieces[0].collision_layer==0,"a real ground shot opens the lower return"): return false
@@ -385,14 +387,17 @@ func grass() -> void:
 	if not await walk_to(584) or not await land(871): return
 	await wait_ticks(32)
 	still("covered")
+	await wait_ticks(6)
 	if not check(mask.opacity(host.active,mouth)>.95 and not host.active.state.has("discover_p02_low_slope"),"grass and map stay closed at the lower combat shoulder"): return
 	if not await walk_to(477) or not await land(871): return
 	await wait_ticks(18)
 	still("grass")
+	await wait_ticks(6)
 	if not check(mask.opacity(host.active,mouth)<.1 and host.active.state.has("discover_p02_low_slope") and not host.active.state.value.explored.has("P16"),"close inspection reveals physical entrance before the map reports a visit"): return
 	if not await walk_to(584) or not await land(871): return
 	await wait_ticks(42)
 	still("reclosed")
+	await wait_ticks(6)
 	if not check(mask.opacity(host.active,mouth)>.95 and host.active.state.has("discover_p02_low_slope"),"same lower shoulder restores the grass and preserves discovery"): return
 	if not await walk_to(477) or not await land(871): return
 	await wait_ticks(16)
@@ -403,6 +408,7 @@ func grass() -> void:
 	await wait_ticks(22)
 	if not check(host.active.state.value.explored.has("P16") and host.active.state.has("discover_p02_low_slope") and mask.opacity(host.active,Vector2(440,1240))<.1,"upward return reveals its own tread and keeps discovery"): return
 	still("root_return")
+	await wait_ticks(6)
 	for step: Vector2 in [Vector2(350,1164),Vector2(468,1101),Vector2(350,979),Vector2(465,889)]:
 		if not await walk_to(445 if step.x<400 else 370): return
 		mark("grass_tread")

@@ -37,4 +37,4 @@ func evade_cart_patrol() -> bool:
 	touch.jump(false)
 	if not verify(await stand(925) and actor.position.x<grub.motor.position.x and not grub.health.terminal and room.controller.actor_resources.health.current==initial_hp,"recoil past the live patrol and land unhurt on the west side of it"):return false
 	if not verify(await shoot_enemy("road_grub"),"clear the patrol from the opposite bank"):return false
-	return verify(await side("P03","d003",1) and await stand(250),"retrace the eastern P04 apron into the P03 summit")
+	return verify(await walk(3350) and await side("P03","d003",1) and await stand(250),"retrace the eastern P04 apron into the P03 summit")

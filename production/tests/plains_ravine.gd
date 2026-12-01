@@ -93,6 +93,8 @@ func p03_main()->bool:
 	if not verify(actor.position.x<918 and not room.controller.traversal.wall_enabled and not room.state.value.receipts.has("wr_TG02"),"the real divider stops a direct crossing from the high unloading road"):return false
 	if not await walk(740) or not verify(await climb(637,1434),"take the western shoulder from the quay"):return false
 	if not await walk(565) or not verify(await climb(471,1344),"reach watch gallery"):return false
+	var sentry:EnemyActor=room.room.enemies.ridge_watch_sentry
+	if not verify(actor.position.distance_to(sentry.motor.position)<=actor.tuning.projectile_range,"the gallery offers a firing position inside the original sidearm range"):return false
 	if not verify(await shoot_enemy("ridge_watch_sentry"),"counter the gallery sentry"):return false
 	return await switch_winds()
 
@@ -151,7 +153,7 @@ func p03_east()->bool:
 	if not verify(await walk(665) and await stand(2734),"walk off the freight shelf into the dry riverbed"):return false
 	mark("wash")
 	if not verify(await walk(629) and await climb(566,2658) and await climb(492,2576),"missed freight crossing has climbable west bank return steps"):return false
-	if not verify(await climb(413,2492) and await climb(337,2412) and await climb(261,2336),"dry returns between the freight pier and the sloping west bank"):return false
+	if not verify(await climb(413,2492) and await climb(337,2412) and await climb(261,2336),"follow the next three return ledges beneath the loading deck"):return false
 	if not verify(await climb(194,2260),"the complete recovery route reaches the original valley entry"):return false
 	if not verify(await climb(311,2260) and await climb(470,2170) and await walk(650) and await stand(2734),"take the loading road again and descend to the riverbed"):return false
 	if not verify(await walk(675) and await climb(730,2620) and await walk(907) and await stand(2620),"the grounded freight trestle lets the player cross above the live patrol"):return false
@@ -160,6 +162,9 @@ func p03_east()->bool:
 	if not await walk(1104) or not await stand(2734):return false
 	touch.jump(true);await ticks(21);touch.fire(Vector2.DOWN);await ticks(85);touch.jump(false)
 	if not verify(not room.controller.traversal.wall_enabled and await stand(2734) and not room.state.value.receipts.has("wr_TG02"),"recoil alone returns to the hollow floor"):return false
+	var safe_frame:=root.get_visible_rect().grow(-8)
+	for point:Vector2 in [actor.position-Vector2(12,18),actor.position+Vector2(12,18),Vector2(810,2638),Vector2(1074,2540)]:
+		if not verify(safe_frame.has_point(actor.get_canvas_transform()*point),"the settled floor camera includes the player, trestle and climbing entrance"):return false
 	var candidate:=room.state.candidate();candidate.flags.append("W")
 	if not verify(room.state.commit(candidate,room.state.revision) and room.controller.traversal.wall_enabled,"later W save enables wall contact"):return false
 	mark("start")
@@ -190,7 +195,7 @@ func p03_east()->bool:
 	return true
 
 func take_old_road() -> bool:
-	if not verify(await walk(2740) and await stand(844),"pass the old cart onto the sloping field road"):return false
+	if not verify(await walk(2800) and await climb(2710,844),"leave the cart road and jump up the first level orchard bank"):return false
 	if not verify(await walk(2577) and await climb(2457,764),"jump up to the resting place above the orchard fence"):return false
 	return verify(await walk(2372) and await climb(2280,692),"ordinary movement reaches the upper field road")
 

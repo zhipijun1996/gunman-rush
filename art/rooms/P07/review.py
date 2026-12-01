@@ -38,7 +38,7 @@ def main():
     start, end = frames[0], frames[-1] + 10
     seconds = (end - start) / fps
     video_kbps = min(1500, int(22500 / seconds) - 80)
-    filtering = (f"[0:v]trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS[v];"
+    filtering = (f"[0:v]trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS,scale=960:-2[v];"
                  f"[0:a]atrim=start={start/fps:.8f}:end={end/fps:.8f},asetpts=PTS-STARTPTS[a]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-filter_complex", filtering,
                     "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-threads", "2",
