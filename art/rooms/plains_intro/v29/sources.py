@@ -57,7 +57,6 @@ if sys.argv[1] == "P05":
             appearance = entity["properties"].get("appearance") or default
             files.update(resources(surfaces["styles"][appearance]))
 if sys.argv[1] == "P04":
-    files.update(map(Path, ("game/world/elements/rotating_beam.gd", "config/world_elements/definitions/platform.rotating_beam.json")))
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})
 if sys.argv[1] == "P06":
@@ -77,7 +76,11 @@ if sys.argv[1] == "P06":
     files.update(map(Path, re.findall(r'preload\("res://([^"]+)"\)', (production / rig).read_text())))
 if sys.argv[1] == "P03":
     files.update(map(Path, ("game/world/components/world_moving_platform.gd",
-                            "game/world/components/world_environment_zone.gd")))
+                            "game/world/components/world_environment_zone.gd",
+                            "game/world/components/world_shot_rail.gd",
+                            "game/world/mechanisms/hazards/retracting_spikes.gd",
+                            "config/world_elements/definitions/platform.shot_rail.json",
+                            "config/world_elements/definitions/hazard.retracting_spikes.json")))
 side_neighbours = {"P03": ("P02", "P04", "P13"), "P04": ("P03", "P05", "P17"), "P06": ("P05", "P07", "P10", "F16"), "P05": ("P04", "F01", "P06"), "P16": ("P02",), "P17": ("P04",), "P19": ("P02", "P20"), "P20": ("P19",)}
 if sys.argv[1] in side_neighbours:
     for neighbour in side_neighbours[sys.argv[1]]:
@@ -88,6 +91,7 @@ if sys.argv[1] in side_neighbours:
         if sys.argv[1] in ("P05", "P06"):
             # The forest forecourt and the road have different regional atlases.
             shown_rooms.append(linked_room)
+catalog = json.loads((production / "config/world_elements/index.json").read_text())
 material_ids = set()
 for shown in shown_rooms:
     root = shown["root"]["properties"]
@@ -104,7 +108,16 @@ for shown in shown_rooms:
     files.add(skin_path)
     skins = json.loads((production / skin_path).read_text())["skins"]
     for entity in entities:
-        files.update(resources(skins.get(entity["definition_id"], {})))
+        element_id = entity["definition_id"]
+        files.update(resources(skins.get(element_id, {})))
+        definition_path = Path(catalog["definitions"][element_id].removeprefix("res://"))
+        files.add(definition_path)
+        definition = json.loads((production / definition_path).read_text())
+        behavior_resource = catalog["behaviors"].get(definition.get("component"))
+        if behavior_resource:
+            behavior_path = Path(behavior_resource.removeprefix("res://"))
+            files.add(behavior_path)
+            files.update(resources(json.loads((production / behavior_path).read_text())))
     if "midground" in shown.get("scenery", {}):
         files.add(Path("rooms/world/world_backdrop.gd"))
 if any(row["definition_id"] == "interaction.coin_chest" for row in document["entities"].values()):
@@ -158,9 +171,13 @@ recordings = {
         "production/tests/plains_touch_driver.gd", "art/rooms/plains_intro/v29/record_windward.sh")
     for r in ("P05", "P06")
 }
-for room in ("P03", "P04"):
-    recordings[room] = ("art/rooms/P03/record.sh", "production/tests/plains_ravine.gd",
-                        "production/tests/plains_touch_driver.gd", "production/tests/plains_route_driver.gd")
+recordings["P03"] = ("art/rooms/P03/record.sh", "production/tests/plains_ravine.gd",
+                     "production/tests/plains_touch_driver.gd", "production/tests/plains_route_driver.gd")
+recordings["P04"] = ("art/rooms/P04/record.sh", "art/rooms/P04/compare.py", "production/tests/plains_ravine.gd",
+                     "production/tests/p04_grass_camera.gd", "production/tests/p04_grass_approach.gd",
+                     "production/tests/plains_touch_driver.gd", "production/tests/plains_route_driver.gd")
+recordings["P05"] = ("art/rooms/P05/record.sh", "art/rooms/P05/play.gd", "production/tests/plains_p05.gd",
+                     "production/tests/plains_route_driver.gd", "production/tests/plains_touch_driver.gd")
 print(json.dumps({
     "room": sys.argv[1],
     "world_bundle": lock["bundle_sha256"],

@@ -12,10 +12,18 @@ func route() -> void:
 	host.enter_room("P04","d004")
 	await ticks(10)
 	if not verify(await side("P05","d004",-1) and await stand(700),"cross from P04 into P05"):return
-	if not verify(await walk(1308) and await stand(819),"approach the split above the chest"):return
+	if not await approach_fork_guard():return
+	print("REVIEW_BEGIN ",Engine.get_process_frames())
+	await still("P05-fork")
+	if not await dodge_patrol():return
 	if "west" in OS.get_cmdline_user_args():
-		if not verify(await walk(1181) and await stand(915) and await walk(1020) and await stand(1025),"take the lower road"):return
-		if not verify(await dodge_patrol() and await walk(210),"approach the west face along the low road"):return
+		if not verify(await walk(1181) and await stand(915),"choose the lower road"):return
+		print("FOREST_BEGIN ",Engine.get_process_frames())
+		if not await draw_forest_forager():return
+		await still("P05-lure")
+		if not await pass_forest_forager():return
+		await still("P05-forest-passage")
+		if not verify(await walk(210),"follow the low road to the root opening"):return
 		await ticks(45)
 		await still("P05-west")
 		if not verify(await walk(96),"stand directly outside the forest roots"):return
@@ -24,6 +32,7 @@ func route() -> void:
 		if not verify(await side("F01","d222",-1) and await stand(1225),"walk into the real F01 roots"):return
 		await ticks(45)
 		await still("P05-forest-arrival")
+		print("REVIEW_END ",Engine.get_process_frames())
 		return
 	if "envelope" in OS.get_cmdline_user_args():
 		if not await hillside_turn():return
@@ -39,15 +48,18 @@ func route() -> void:
 		print("P05_ENVELOPE ordinary=%.2f recoil=%.2f shot_frame=%d shelf_to_summit=335.00 physical_trials=65"%[ordinary,highest,best])
 		verify(highest>295 and highest<335,"every initial sidearm timing at the field shelf falls below the summit")
 		return
-	print("REVIEW_BEGIN ",Engine.get_process_frames())
-	await ticks(20)
-	await still("P05-fork")
-	if not verify(await hillside_turn(),"take the orchard fold"):return
-	await still("P05-fold")
-	if not verify(await ride_kicker(),"bank west off the spring"):return
+	if not await hillside_turn(): return
+	await ticks(23)
+	await still("P05-closed")
+	if not await miss_and_recover(): return
+	await ticks(22)
+	await still("P05-retry")
+	if not await shoot_bud(): return
+	await still("P05-growth")
+	if not await reach_spring() or not await reach_tread():return
 	await ticks(15)
 	await still("P05-summit")
-	if not verify(await walk(898),"take the hole alongside the receiving beam"):return
+	if not verify(await walk(898),"take the hole beside the receiving beam"):return
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"reach the upper room"):return
 	await ticks(25)

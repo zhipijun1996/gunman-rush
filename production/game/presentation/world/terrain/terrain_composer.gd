@@ -93,8 +93,9 @@ func replace_paint(paint: Dictionary) -> String:
 		if _signatures.get(key,"") == signature: continue
 		if _layers.has(key):
 			remove_child(_layers[key]);_layers[key].free();_layers.erase(key)
-		var native_atlas: bool = group.material_id == _region and TerrainMaterialRegistry.definition(_region).get("runtime_native_atlas",false)
-		var appearance := NativeTerrainAtlas.appearance(_region) if native_atlas else TerrainMaterialRegistry.appearance(str(group.material_id))
+		var atlas_region: String = TerrainMaterialRegistry.definition(group.material_id).get("native_atlas_from", group.material_id)
+		var native_atlas: bool = atlas_region == _region and TerrainMaterialRegistry.definition(_region).get("runtime_native_atlas",false)
+		var appearance := NativeTerrainAtlas.appearance(group.material_id) if native_atlas else TerrainMaterialRegistry.appearance(str(group.material_id))
 		if native_atlas: appearance["corners"] = geometry.corners
 		appearance["seed"] = seed
 		appearance["bare"] = bool(group.bare)

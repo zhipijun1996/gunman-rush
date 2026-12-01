@@ -21,39 +21,75 @@ def save(image, name):
     image.save(OUT/(name+".png"), optimize=True)
 
 
+def bank_tile(column, row):
+    atlas = Image.open(ROOT/"production/terrain47/textures/windchime_plains.png").convert("RGBA")
+    return atlas.crop((column*32,row*32,column*32+32,row*32+32))
+
+
 def cracked_silt():
-    # Keep the lock's 48 x 88 footprint. Individual clods share the field's
-    # limestone grain, with exposed sunlit edges along the open fissure.
-    rock = Image.open(ROOT/"production/assets/plains_v8/painted_limestone_material.png")
-    grain = rock.crop((290,270,780,990)).resize((48,88),Image.Resampling.LANCZOS)
-    clay = ImageOps.colorize(grain.convert("L"),(49,39,37),(202,163,107),mid=(130,94,68))
-    crest = [(0,31),(2,19),(5,18),(5,8),(11,5),(14,6),(17,1),(23,0),
-             (27,2),(30,1),(34,3),(36,10),(41,14),(41,21),(45,24),
-             (45,39),(47,42),(47,87),(0,87)]
-    mask = Image.new("L",clay.size)
-    ImageDraw.Draw(mask).polygon(crest,fill=255)
-    clay = clay.convert("RGBA")
-    edges = ImageDraw.Draw(clay)
-    edges.line(crest[:16],fill=(200,164,112),width=2)
-    # A broken seam forks into the two outer edges. The open cuts expose the
-    # moving scenery behind them; a narrow lip belongs to each adjacent clod.
-    seams = [
-        [(31,1),(29,16),(33,26),(23,37),(25,47),(15,57),(19,70),(13,86)],
-        [(0,23),(8,26),(14,34),(23,37)],
-        [(25,47),(34,44),(40,47),(47,40)],
-        [(0,64),(6,60),(15,57)],
-    ]
-    for seam in seams:
-        edges.line([(x+2,y+1) for x,y in seam],fill=(203,165,115),width=3)
-        edges.line(seam,fill=(50,38,32),width=4)
-        ImageDraw.Draw(mask).line(seam,fill=0,width=2)
-    clay.putalpha(mask)
-    save(clay,"p01_cracked_silt")
+    # The actual shoulder uses these 47-neighbour side and interior cells.
+    # Shift the exposed side along its height; top and foot tuck into real turf.
+    west = bank_tile(4,1)
+    core = bank_tile(6,5)
+    art = Image.new("RGBA",(32,57))
+    offsets = [(0,1),(7,0),(11,2),(17,4),(20,3),(25,8),(30,7),
+               (36,2),(41,4),(45,7),(49,5),(53,1),(56,0)]
+    for y in range(57):
+        a,b=next((a,b) for a,b in zip(offsets,offsets[1:]) if a[0]<=y<=b[0])
+        inset=round(a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]))
+        for x in range(inset,32):
+            sample=west if x-inset<19 else core
+            art.putpixel((x,y),sample.getpixel(((x-inset)%32,(y+9)%32)))
+    lines = ImageDraw.Draw(art)
+    for seam in [[(10,12),(15,18),(12,25),(19,31),(16,37),(23,45)],
+                 [(12,25),(9,24),(7,27)],[(19,31),(26,26),(29,27)]]:
+        lines.line([(x+1,y) for x,y in seam],fill=(71,74,77),width=1)
+        lines.line(seam,fill=(9,14,22),width=2)
+    lines.line([(10,12),(13,16),(14,17)],fill=(105,99,86),width=1)
+    lines.line([(19,32),(17,36)],fill=(94,88,77),width=1)
+    save(art.resize((48,88),Image.Resampling.NEAREST),"p01_cracked_silt")
+
+
+def culvert():
+    core=bank_tile(6,5)
+    face=Image.new("RGBA",(176,86))
+    for x in range(0,face.width,32):
+        for y in range(0,face.height,32):
+            face.paste(core,(x,y))
+    # Only fill the bore below the actual crown's underside. A ragged east end
+    # lets the light well meet the underground face without a vertical seam.
+    underside = [(1744,897),(1777,897),(1810,889),(1829,875),(1860,873),
+                 (1891,864),(1927,869),(1948,865)]
+    alpha=Image.new("L",face.size)
+    for x in range(face.width):
+        wx=1771+x
+        left,right=next((a,b) for a,b in zip(underside,underside[1:]) if a[0]<=wx<=b[0])
+        top=left[1]+(right[1]-left[1])*(wx-left[0])/(right[0]-left[0])
+        for y in range(face.height):
+            east=176-x-(952-(866+y))*.14
+            fade=max(0,min(1,(866+y-top+5)/5,east/13))
+            alpha.putpixel((x,y),round(255*fade))
+    face.putalpha(alpha)
+    save(face, "p01_culvert_face")
+    # A slice of the original field cellar, gated by the foreground earth.
+    # Feather only its exposed ends where the bore opens back onto farmland.
+    cellar = Image.open(ROOT/"production/assets/scenery/plains_trail/stone_cellar.webp")
+    cellar = cellar.crop((44,50,1040,547)).resize((273,105),Image.Resampling.LANCZOS).convert("RGBA")
+    for x in range(cellar.width):
+        for y in range(cellar.height):
+            wx=1748+x
+            # Begin inside the bank and submerge into the well's daylight.
+            roof=879 if wx<1825 else (852 if wx<1948 else 898+(wx-1948)*.37)
+            fade=max(0,min(1,(x+1)/18,(cellar.width-x)/36,(849+y-roof)/10))
+            r,g,b,_=cellar.getpixel((x,y))
+            cellar.putpixel((x,y),(r,g,b,round(255*fade)))
+    save(cellar,"p01_culvert_masonry")
 
 
 def build():
     OUT.mkdir(parents=True,exist_ok=True)
     cracked_silt()
+    culvert()
     # Native forest silhouettes frame the west boundary. Their feet and exposed
     # roots share the low ground under the fence on both approaches.
     tree = native(ROOT/"assets/forest_bible_v2/source/midtree_v2.original.png",285)

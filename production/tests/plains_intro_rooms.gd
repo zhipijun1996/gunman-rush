@@ -89,7 +89,7 @@ func run() -> void:
 	if not await start_title(): quit(1);return
 	if await collect_weapon():
 		var first_cycle:=int(host.active.state.value.cycle)
-		await first(true,false)
+		await first(true,false,mobile)
 		if not failed: await field()
 		if not failed:
 			check(await walk_back_over_fields(),"physically return to the meadow from P03")

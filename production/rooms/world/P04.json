@@ -16,7 +16,23 @@
       "start_point": [
         3370,
         925
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "regions": [
+          {
+            "id": "culvert_exposed_subsoil",
+            "bounds": [
+              784,
+              1000,
+              344,
+              350
+            ],
+            "material_id": "plains_exposed_subsoil",
+            "priority": 1
+          }
+        ]
+      }
     }
   },
   "entities": {
@@ -108,14 +124,86 @@
     },
     "east_meadow_road": {
       "id": "east_meadow_road",
-      "definition_id": "platform.solid",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          1220,
-          710,
-          410,
-          658
+        "points": [
+          [
+            1220,
+            710
+          ],
+          [
+            1630,
+            710
+          ],
+          [
+            1630,
+            1380
+          ],
+          [
+            1060,
+            1380
+          ],
+          [
+            1060,
+            1213
+          ],
+          [
+            984,
+            1189
+          ],
+          [
+            945,
+            1160
+          ],
+          [
+            945,
+            1142
+          ],
+          [
+            1090,
+            1142
+          ],
+          [
+            1090,
+            1058
+          ],
+          [
+            1076,
+            1014
+          ],
+          [
+            987,
+            994
+          ],
+          [
+            947,
+            974
+          ],
+          [
+            947,
+            958
+          ],
+          [
+            1030,
+            958
+          ],
+          [
+            1030,
+            876
+          ],
+          [
+            1100,
+            876
+          ],
+          [
+            1100,
+            792
+          ],
+          [
+            1220,
+            792
+          ]
         ]
       }
     },
@@ -198,11 +286,63 @@
           ],
           [
             820,
-            1370
+            1048
+          ],
+          [
+            947,
+            1048
+          ],
+          [
+            947,
+            1071
+          ],
+          [
+            921,
+            1088
+          ],
+          [
+            888,
+            1101
+          ],
+          [
+            844,
+            1122
+          ],
+          [
+            844,
+            1194
+          ],
+          [
+            910,
+            1194
+          ],
+          [
+            910,
+            1212
+          ],
+          [
+            883,
+            1225
+          ],
+          [
+            842,
+            1238
+          ],
+          [
+            842,
+            1265
+          ],
+          [
+            940,
+            1265
+          ],
+          [
+            940,
+            1380
           ],
           [
             -48,
-            1370
+            1380
           ]
         ]
       }
@@ -220,237 +360,25 @@
         ]
       }
     },
-    "pier_stoop": {
-      "id": "pier_stoop",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1100,
-            792
-          ],
-          [
-            1220,
-            792
-          ],
-          [
-            1220,
-            828
-          ],
-          [
-            1193.6,
-            864
-          ],
-          [
-            1136.0,
-            864
-          ],
-          [
-            1100,
-            842.4
-          ]
-        ]
-      }
-    },
-    "pier_spur": {
-      "id": "pier_spur",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1030,
-            876
-          ],
-          [
-            1220,
-            876
-          ],
-          [
-            1220,
-            957
-          ],
-          [
-            1114,
-            957
-          ],
-          [
-            1065,
-            935
-          ],
-          [
-            1030,
-            916
-          ]
-        ]
-      }
-    },
-    "underbridge_walk": {
-      "id": "underbridge_walk",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          947,
-          958,
-          229,
-          12
-        ]
-      }
-    },
-    "niche_lip": {
-      "id": "niche_lip",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            812,
-            1048
-          ],
-          [
-            947,
-            1048
-          ],
-          [
-            947,
-            1064
-          ],
-          [
-            928,
-            1086
-          ],
-          [
-            892,
-            1101
-          ],
-          [
-            812,
-            1117
-          ]
-        ]
-      }
-    },
-    "niche_tread": {
-      "id": "niche_tread",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            945,
-            1142
-          ],
-          [
-            1120,
-            1142
-          ],
-          [
-            1120,
-            1224
-          ],
-          [
-            1015,
-            1193
-          ],
-          [
-            965,
-            1170
-          ],
-          [
-            945,
-            1159
-          ]
-        ]
-      }
-    },
-    "return_sill": {
-      "id": "return_sill",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          820,
-          1265,
-          120,
-          100
-        ]
-      }
-    },
-    "sill_shoulder": {
-      "id": "sill_shoulder",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          816,
-          1194,
-          94,
-          12
-        ]
-      }
-    },
-    "east_niche_back": {
-      "id": "east_niche_back",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1060,
-            1179
-          ],
-          [
-            1098,
-            1179
-          ],
-          [
-            1098,
-            1112
-          ],
-          [
-            1153,
-            1112
-          ],
-          [
-            1153,
-            901
-          ],
-          [
-            1220,
-            901
-          ],
-          [
-            1220,
-            1370
-          ],
-          [
-            1060,
-            1370
-          ]
-        ]
-      }
-    },
     "grass_screen": {
       "id": "grass_screen",
       "definition_id": "zone.foreground_cover",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          803,
-          842,
-          426,
-          487
+          820,
+          902,
+          288,
+          427
         ],
         "texture_path": "res://assets/scenery/p04/grass_bank.png",
         "approach_bounds": [
-          814,
-          900,
-          354,
-          425
+          817,
+          909,
+          287,
+          416
         ],
-        "reveal_radius": 165,
+        "reveal_radius": 188,
         "revealed_alpha": 0.02,
         "fade_out_s": 0.2,
         "restore_s": 0.3
@@ -699,7 +627,7 @@
         "name": "old_culvert",
         "texture": "res://assets/scenery/p04/buried_track.png",
         "at": [
-          1016,
+          964,
           1329
         ],
         "z_index": -13
@@ -749,7 +677,7 @@
     "introduce": "东来是能后撤的宽田路。能看清巡虫和田坎，可以站射清路，也可以借反冲越过去。",
     "practice": "三级田肩接上旧路。田柳上的齿轮要先上草车踏板，向西反冲接住横梁，再转身跳上东侧的采收台。",
     "check": "可直接从桥面去林缘，或沿桥墩走到下层草丛，在近处辨出井肩通往 P17。",
-    "retry": "错过采收台会落回田路。出支龛先在西井肩站稳，再沿两侧踏面折返到草口。"
+    "retry": "错过采收台会落回田路。支龛回程先站上西井肩，再依次踏西壁、东壁和草口的土阶，回到桥下。"
   },
   "content_bindings": {
     "enemy_instances": {

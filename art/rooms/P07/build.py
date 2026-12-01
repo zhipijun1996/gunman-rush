@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image,ImageOps
+from PIL import Image,ImageEnhance,ImageOps
 import argparse
 
 parser = argparse.ArgumentParser(description="Build the native freight-crib and gatehouse details for the P07 draft.")
@@ -7,18 +7,32 @@ parser.add_argument("--project", type=Path, required=True, help="Godot project d
 root = parser.parse_args().project / "assets/scenery"
 src=root/'plains_trail'
 out=root/'p07';out.mkdir(exist_ok=True)
-gallery=Image.open(src/'opening_guard_gallery.png').convert('RGBA')
+stalls=Image.open(src/'market_stalls.png').convert('RGBA')
+crates=Image.open(src/'storage_crates.png').convert('RGBA')
 bent=Image.open(src/'mill_timber_bent.png').convert('RGBA')
 mill=Image.open(src/'mill_drive_frame.png').convert('RGBA')
-# Full-height opaque goods plinth and a level, colliding cap.
-crib=Image.new('RGBA',(72,80))
-crib.alpha_composite(gallery.crop((44,112,116,162)),(0,30))
-crib.alpha_composite(gallery.crop((90,116,162,151)),(0,2))
-crib.alpha_composite(bent.crop((63,27,135,39)),(0,0))
-for x in (3,62):
- for y in (9,37):
-  crib.alpha_composite(mill.crop((15,61,22,96)),(x,y))
- crib.alpha_composite(mill.crop((7,73,20,82)),(x-2,63))
+# The solid is [1074,536,72,80]. The sprite starts at (1068,535):
+# x=6..77 is the working edge; only the footings and loose grass project.
+# Re-use the local loading counter's planks behind two courses of freight.
+crib = Image.new('RGBA', (84,83))
+back = ImageEnhance.Brightness(stalls.crop((44,105,92,139))).enhance(.78)
+for left in [8,51]:
+    for top in [8,40]:
+        width = min(back.width,76-left)
+        crib.alpha_composite(back.crop((0,0,width,back.height)),(left,top))
+# Crates include their own native joinery, nail heads and differences in wear.
+upper = crates.crop((14,1,48,23))
+crib.alpha_composite(upper,(10,8))
+crib.alpha_composite(stalls.crop((150,109,185,145)),(42,8))
+crib.alpha_composite(stalls.crop((21,126,64,149)),(10,28))
+crib.alpha_composite(crates,(4,24))
+# The load rests on a full-width timber sill. Two strapped uprights carry
+# the walking board on either side, outside the stacked goods.
+post = bent.crop((16,100,23,169))
+for left in [8,69]:
+    crib.alpha_composite(post,(left,8))
+    crib.alpha_composite(bent.crop((10,193,24,217)),(left-3,58))
+crib.alpha_composite(bent.crop((61,28,133,36)),(6,1))
 crib.save(out/'toll_crib.png',optimize=True)
 # Native solid lintel and its recessed posts. Clear central opening, no false
 # shutter in the open pose. The moving shutter is drawn by gate.masonry.
@@ -42,5 +56,4 @@ for x, ceiling, rail in [(17, 31, 235), (259, 14, 179)]:
         suspension.alpha_composite(strap.crop((0, 0, strap.width, lower)), (x-4,y))
     suspension.alpha_composite(bent.crop((70,26,100,37)), (x-15,ceiling-5))
     suspension.alpha_composite(mill.crop((8,72,24,85)), (x-8,rail-7))
-from PIL import ImageEnhance
 ImageEnhance.Brightness(suspension).enhance(.76).save(out/'rail_hangers.webp',lossless=True)

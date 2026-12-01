@@ -81,8 +81,8 @@ func try_paths() -> void:
 	var verge:=FixedWorldProvider.point(host.active_doc.sites.east_gate_approach.at)
 	var low:=await ground_at(1065)
 	if not check(low.is_finite() and absf(low.y-946)<1,"the unarmed low road starts in the furrow"): return
-	if not check(await follow_steps(verge.x),"ordinary jumps go beneath the upper trestles and over the closed silt plug"): return
-	if not check(host.active.room.element_runtime.nodes.silt_plug.hp[0]==1,"the unarmed route kept the barrier intact"): return
+	if not check(await follow_steps(verge.x),"ordinary jumps go beneath the upper trestles and over the unopened culvert"): return
+	if not check(host.active.room.element_runtime.nodes.culvert_seal.hp[0]==1 and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"the unarmed route passes above the live patrol at full health"): return
 	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"unarmed low road enters P02"): return
 	if not check(await walk_through(-1,"P01"),"re-enter P01 from its east side"): return
 	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return

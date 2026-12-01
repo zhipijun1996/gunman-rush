@@ -29,21 +29,52 @@ func visible_before_moving(points: Array[Vector2]) -> bool:
 		if not view.has_point(transform*point): return false
 	return true
 
+func approach_fork_guard() -> bool:
+	if not verify(await walk(1514) and await stand(819),"arrive on the safe side above the forest and chest fork"):return false
+	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
+	return verify(await visible_before_moving([host.active.player.position,grub.motor.position,Vector2(1241,837)]),"before contact the standing camera shows the moving guard and the far takeoff lip")
+
 func dodge_patrol() -> bool:
 	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
-	var hp:=host.active.controller.actor_resources.health.current
-	for i in 240:
-		if grub.motor.position.x>=930 and grub.brain.direction>0: break
+	var health:=host.active.controller.actor_resources.health
+	var hp:=health.current
+	for frame in 285:
+		if grub.motor.position.x>1400 and grub.brain.direction<0:break
 		await physics_frame
-	return await jump(790,1025) and not grub.health.terminal and host.active.controller.actor_resources.health.current==hp
+	if not verify(grub.motor.position.x>1400 and grub.brain.direction<0,"see the guard turn back through the shared approach"):return false
+	return verify(await jump(1251,819,Vector2(.95,.30),12) and health.current==hp and not grub.health.terminal,"jump and recoil past the live guard to choose the wooden board or the safe downhill path")
 
-func stop_patrol() -> bool:
+func clear_from_board() -> bool:
+	if not await walk(1237) or not await jump(1144,702):return false
 	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
-	for i in 12:
-		if grub.health.terminal: break
-		touch.fire(host.active.player.position.direction_to(grub.motor.position))
-		await ticks(24)
-	return grub.health.terminal and host.active.state.value.receipts.has("income:enemy:P05/ditch_patrol:cycle:1")
+	for shot in 7:
+		if grub.health.terminal:break
+		if not await walk(1200) or not await stand(702):return false
+		var source:=host.active.player.position
+		var lead:=grub.motor.velocity * source.distance_to(grub.motor.position) / 1200.0
+		touch.fire(source.direction_to(grub.motor.position+lead))
+		await ticks(31)
+	return verify(grub.health.terminal and host.active.state.value.receipts.has("income:enemy:P05/ditch_patrol:cycle:1"),"the braced timber provides a second, unobstructed firing position above the guard")
+
+func draw_forest_forager() -> bool:
+	var session:=host.active
+	var grub:EnemyActor=session.room.enemies.forest_forager
+	var charm:WorldSoundLure=session.room.element_runtime.nodes.forest_charm
+	if not verify(await walk(1076) and await stand(993),"the forest shoulder provides a safe place to watch the second patrol"):return false
+	if not verify(await visible_before_moving([session.player.position,charm.global_position,grub.motor.position]),"from the shoulder see the fruit and the animal before stepping onto the forest trail"):return false
+	if not verify(charm.serial==0 and grub.investigation_owner==null,"passive observation leaves the animal on its home route"):return false
+	touch.fire(session.player.position.direction_to(charm.global_position))
+	for frame in 265:
+		await physics_frame
+		if grub.investigation_owner==charm and absf(grub.motor.position.x-charm.position.x)<3:break
+	return verify(charm.serial==1 and grub.investigation_owner==charm and absf(grub.motor.position.x-charm.position.x)<4,"shoot the hanging rattle and draw the live forager east beyond its usual patrol")
+
+func pass_forest_forager() -> bool:
+	var session:=host.active
+	var hp:=session.controller.actor_resources.health.current
+	var grub:EnemyActor=session.room.enemies.forest_forager
+	if not verify(await walk(1064) and await stand(993),"use the higher side of the drainage shoulder for takeoff"):return false
+	return verify(await jump(844,1025) and not grub.health.terminal and session.controller.actor_resources.health.current==hp,"jump over the distracted animal and reach the open forest road unharmed")
 
 func safe_retry() -> bool:
 	var room:=host.active
@@ -115,11 +146,17 @@ func later_wall_visit() -> bool:
 	touch.move(0)
 	return kicks>0 and await walk(1428) and await stand(880)
 
-func hillside_turn() -> bool:
+func reach_orchard() -> bool:
 	if not verify(await walk(1237) and await jump(1144,702),"leave the downhill fork and land on the braced orchard board"): return false
-	if not verify(await walk(1072) and await jump(975,602),"cross west onto the orchard shelter bank"): return false
-	if not verify(await jump(1066,496),"turn east and take the exposed inner shelf"): return false
-	return verify(await walk(1148) and await jump(1270,441),"follow the eastward shelf above the first crossing to the wind-bell spring")
+	return verify(await walk(1072) and await jump(975,602),"cross west onto the orchard shelter bank")
+
+func reach_spring() -> bool:
+	if not verify(await walk(974) and await stand(602),"regain firm footing on the orchard bank after shooting"):return false
+	if not verify(await jump(1066,496),"turn east and take the inner shelf"): return false
+	return verify(await walk(1148) and await jump(1270,441),"reach the wind-bell spring from the shelter")
+
+func hillside_turn() -> bool:
+	return await reach_orchard() and await reach_spring()
 
 func try_unassisted(delay: int) -> float:
 	var player:=host.active.player
@@ -134,26 +171,54 @@ func try_unassisted(delay: int) -> float:
 	touch.jump(false)
 	return start-apex
 
-func ride_kicker(check_recovery := false) -> bool:
+func launch_west() -> bool:
 	var spring: WorldLauncher=host.active.room.element_runtime.nodes.orchard_kicker
-	if not verify(spring.serial==0,"the side of the road leaves the spring idle"): return false
-	if check_recovery:
-		var rise:=await try_unassisted(22)
-		if not verify(rise<335 and rise>280 and await stand(441),"late downward recoil from the eastern shelf cannot reach the final summit tread"): return false
-		var serial:=spring.serial
-		touch.move(-1)
-		for i in 100:
-			await physics_frame
-			if spring.serial>serial: break
-		if not verify(spring.serial>serial and await walk(1271) and await stand(441),"drift east to miss the far bank and return to the same spring shelf"): return false
 	var previous:=spring.serial
 	touch.move(-1)
-	for i in 100:
+	for frame in 100:
 		await physics_frame
 		if spring.serial>previous: break
-	if not verify(spring.serial>previous and host.active.player.velocity.y < -900,"step on the flush spring and receive its real impulse"): return false
-	if not verify(await walk(1006) and await stand(220),"steer west above the valley and land on the high windward cornice"): return false
-	return verify(await walk(960) and await jump(905,106),"jump back west to the short plank below the only sky opening")
+	return verify(spring.serial>previous and host.active.player.velocity.y < -900,"the spring launches the player west")
+
+func miss_and_recover() -> bool:
+	var branch: WorldExtendingTerrain=host.active.room.element_runtime.nodes.orchard_root
+	var hp:=host.active.controller.actor_resources.health.current
+	if not verify(is_equal_approx(branch.length_now,branch.initial_length),"the resting bud has no length at the usual landing"):return false
+	if not await launch_west():return false
+	if not verify(await walk(984) and await stand(602),"the same spring jump misses the closed branch and falls back to the orchard"):return false
+	return verify(host.active.controller.actor_resources.health.current==hp,"the orchard catches the miss without costing health")
+
+func shoot_bud() -> bool:
+	var branch: WorldExtendingTerrain=host.active.room.element_runtime.nodes.orchard_root
+	var bud:=branch.hit_part.global_position
+	if not verify(await visible_before_moving([host.active.player.position,bud,Vector2(1214,459)]),"on the orchard bank see the target, the spring and your own footing together"):return false
+	var receipts:=branch.shot_receipts.size()
+	touch.fire(host.active.player.position.direction_to(bud))
+	for frame in 90:
+		await physics_frame
+		if branch.length_now>=branch.max_length-.1:break
+	return verify(branch.shot_receipts.size()==receipts+1 and is_equal_approx(branch.length_now,branch.max_length),"one real hit grows a continuous branch from 22 to 153 units")
+
+func reach_tread() -> bool:
+	var branch: WorldExtendingTerrain=host.active.room.element_runtime.nodes.orchard_root
+	if not await launch_west():return false
+	if not verify(await walk(1006) and await stand(220),"steer west and land on the branch before it retracts"):return false
+	var motor:=host.active.player
+	var on_branch:=false
+	for i in motor.get_slide_collision_count():
+		if motor.get_slide_collision(i).get_collider()==branch.body:on_branch=true
+	if not verify(on_branch,"the live branch actually carries the standing player"):return false
+	return verify(await walk(960) and await jump(905,106),"jump west from the living branch to the summit tread")
+
+func orchard_challenge() -> bool:
+	if not await hillside_turn():return false
+	var rise:=await try_unassisted(22)
+	if not verify(rise<335 and rise>280 and await stand(441),"the initial gun cannot lift the player directly to the summit"):return false
+	if not await miss_and_recover() or not await shoot_bud():return false
+	var branch: WorldExtendingTerrain=host.active.room.element_runtime.nodes.orchard_root
+	await ticks(252)
+	if not verify(is_equal_approx(branch.length_now,branch.initial_length),"waiting at the shelter lets the green branch shrink fully, with the path still open below"):return false
+	return await walk(974) and await shoot_bud() and await reach_spring() and await reach_tread()
 
 func western_boundary() -> bool:
 	var space:=host.active.room.get_world_2d().direct_space_state
@@ -175,15 +240,17 @@ func route() -> void:
 	if not verify(banks_match_across_d005(),"both banks and the beam underside line up across the shared d005 seam"): return
 	var hp := host.active.controller.actor_resources.health.current
 	var gold: int = host.active.services.ledger().gold
-	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.size()==1,"one low-road patrol leaves the pre-W upper fork open"): return
+	if not verify(not host.active.controller.traversal.wall_enabled and host.active.room.enemies.has("ditch_patrol") and host.active.room.enemies.has("forest_forager") and host.active.room.enemies.size()==2,"one guard on the fork and one foraging below leave both real doors accessible before W"): return
+	if not await approach_fork_guard() or not await dodge_patrol() or not await clear_from_board():return
+	if not verify(await walk(1366) and await stand(819) and await walk(1470) and await walk(1370),"drop back onto the road and collect the guard's own coins"):return
+	var patrol_gold:=int(host.active.content_enemy_gold.ditch_patrol)
+	if not verify(host.active.services.ledger().gold==gold+patrol_gold,"guard loot is separate from the unopened six-coin box directly below"):return
+	gold+=patrol_gold
 	if not verify(await walk(1370) and await stand(819),"stand directly over the post alcove on the main road"): return
 	await use_chest()
 	if not verify(not host.active.state.has("income:scatter22_P05") and not host.active.state.value.receipts.has("income:scatter22_P05"),"interacting on the upper path does not open the chest below"): return
 	if not verify(await walk(1181) and await stand(915),"walking past the first gap leads to the lower lookout"): return
-	if not verify(await walk(1078) and await stand(993) and await walk(1020) and await stand(1025),"follow the descent toward the forest"): return
-	var grub: EnemyActor=host.active.room.enemies.ditch_patrol
-	if not verify(await visible_before_moving([host.active.player.position,grub.motor.position]),"both the forest-side patrol and the player are in view before contact"): return
-	if not verify(await dodge_patrol(),"wait on the east side and jump across the live patrol unharmed"): return
+	if not await draw_forest_forager() or not await pass_forest_forager():return
 	if not verify(await walk(200) and await side("F01","d222",-1) and await stand(1225),"the low road enters the real F01 forecourt without W"): return
 	if not verify(await forecourt_framing(),"entry camera includes the player and a length of usable trail beyond the roots"): return
 	if not verify(await walk(1526) and await stand(1225),"approach the root wall on level ground"): return
@@ -201,11 +268,7 @@ func route() -> void:
 	if not verify(highest>890 and await stand(1225) and host.active.player.position.x>1508,"jump and downward recoil cannot crest the solid F01 root wall before W"): return
 	if not verify(await side("P05","d222",1) and await stand(1025),"turn back through the same unrestricted forest opening"): return
 	if not verify(not host.active.state.value.receipts.has("income:scatter22_P05"),"the forest detour preserves the unopened six-coin cache"): return
-	if not verify(await walk(688) and await stand(1025) and await stop_patrol(),"return from the forest, shoot the ordinary patrol and record its own drop"): return
-	if not verify(await walk(1001) and await stand(1025) and await jump(1078,993) and await jump(1179,915),"climb back from the low road to the fork"): return
-	var patrol_gold:=int(host.active.content_enemy_gold.ditch_patrol)
-	if not verify(host.active.services.ledger().gold==gold+patrol_gold,"collect the patrol's ordinary loot separately from the fixed cache"): return
-	gold+=patrol_gold
+	if not verify(await walk(1001) and await stand(1025) and await jump(1078,993) and await jump(1179,915),"climb back from the forest road to the cache fork"): return
 	if not verify(await walk(1241) and await stand(1008),"turn back east under the old road to the takeoff shoulder"): return
 	if not verify(await visible_before_moving([host.active.player.position,Vector2(1301,1062),Vector2(1372,933)]),"see the thorn tips and the cache from the takeoff shoulder"): return
 	if not verify(await walk(1275) and await stand(1068),"the near side of the thorn bed has a safe standing strip"): return
@@ -225,14 +288,14 @@ func route() -> void:
 	if not verify(host.active.services.ledger().gold==gold+6 and host.active.services.ledger().get("drops",{}).is_empty(),"opening again cannot issue a second batch"): return
 	if not verify(await jump(1240,1008) and await jump(1169,915),"leave the cul-de-sac and return to the fork"): return
 	if not verify(await jump(1271,819) and await walk(1237),"ordinary jump back onto the high road"): return
-	if not verify(await hillside_turn() and await ride_kicker(true),"cross the shelf twice and finish the ridge return"):return
+	if not verify(await orchard_challenge(),"cross the shelf twice and finish the ridge return"):return
 	if not verify(await visible_before_moving([host.active.player.position,Vector2(900,48)]),"the north door is visible from the windward tread"): return
 	if not verify(await walk(932) and await ordinary_jump_stays(106),"the receiving board blocks the east side of the opening"): return
 	if not await walk(898): return
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"cross up onto the receiving board"): return
 	if not verify(await walk(885) and await cross("P05","d005") and await stand(106),"drop back to the launch foot"): return
-	if not verify(await walk(1006) and await stand(220) and await walk(1085) and await stand(496),"step down first to the cornice, then onto the east bank"): return
+	if not verify(await walk(984) and await stand(602),"when returning from P06 the retracted root leaves a drop to the orchard shelter"): return
 	if not verify(await walk(1021) and await stand(1025),"the open fold drops safely onto the low forest floor"): return
 	if not verify(await jump(1078,993) and await jump(1179,915) and await jump(1271,819),"climb back onto the east road"): return
 	if not verify(await walk(1800) and await side("P04","d004",1),"exit back to P04 after the summit circuit"): return

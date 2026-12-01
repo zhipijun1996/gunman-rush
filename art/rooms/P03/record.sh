@@ -53,9 +53,11 @@ for i in "${!modes[@]}"; do
   if [[ "$mode" == "P03" ]];then
     still lower_vent P03-lower-vent
     still windbreak P03-upper-vent
+    still firing_window P03-firing-window
+    still upper_cache P03-crest
   elif [[ "$mode" == "east" ]];then
     clip "$(frame wash_entry)" "$(frame start)" "$tmp/P03-wash.mp4"
-    still start P03-floor
+    still wash P03-floor
     still root_refuge P03-refuge
   fi
   rm -- "$tmp/route.avi"

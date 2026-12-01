@@ -152,23 +152,21 @@ def verge():
 def earth():
     # The real back of the bank follows the same crest as its foreground.
     # Shallow light reveals the earth grain; no outdoor horizon comes through
-    # between the west wall and the descending timber and stone steps.
+    # between the west wall and the connected gravel benches.
     from bake_grass import crest_by_x
 
     x0,y0,width,height=ROOM["entities"]["grass_screen"]["properties"]["bounds"]
     yy,xx=np.indices((height,width))
     x,y=xx+x0,yy+y0
     depth=y-crest_by_x(x)
-    earth=Image.open(HERE/"earth_section_master.webp").convert("RGB")
-    sample=np.asarray(resize(earth,(width,height)),dtype=float)
-    atlas=Image.open(ROOT/"production/terrain47/textures/windchime_plains.png").convert("RGB")
-    masks=json.loads((ROOT/"production/terrain47/manifest.json").read_text())["maskToAtlas"]
-    tx,ty=masks["255"]
-    core=np.asarray(atlas.crop((32*tx,32*ty,32*(tx+1),32*(ty+1))),dtype=float)
-    native=core[y%32,x%32]
-    light=.14+.60*np.exp(-np.maximum(depth,0)/93)
-    light+=.13*np.exp(-((x-963)/92)**2)*np.exp(-((depth-182)/105)**2)
-    rgb=native+(sample-native)*light[:,:,None]
+    # Use the plains' own shaded silt for the rear cut. The near surfaces
+    # and their collision are drawn by the room's native 47-cell TileSet.
+    loam=np.asarray(Image.open(ROOT/"production/assets/scenery/p16/loam.webp").convert("RGB"),dtype=float)
+    row=(y-960)%(2*loam.shape[0])
+    row=np.minimum(row,2*loam.shape[0]-1-row)
+    sample=loam[row,(x-820)%loam.shape[1]]
+    light=np.exp(-np.maximum(depth,0)/130)
+    rgb=sample*np.array([1.05,1.15,1.27])+np.array([14,17,20])+light[:,:,None]*np.array([20,15,6])
     painted=Image.fromarray(np.uint8(np.clip(rgb,0,255))).convert("RGBA")
     painted.putalpha(Image.fromarray(np.uint8(255*np.clip((depth+1)/7,0,1))))
     save(painted,"buried_track")
@@ -201,10 +199,10 @@ def crossing():
     span.alpha_composite(resize(source.crop((18,23,55,54)),(46,28)),(0,4))
     span.alpha_composite(resize(source.crop((69,23,99,55)),(40,28)),(196,4))
     # Keep the upper knee braces unscaled. Splice the shafts down to the two
-    # actual feet in the culvert: west earth at 1048, east timber at 958.
+    # actual feet in the culvert: west earth at 1048, east earth at 958.
     deck_y = 703
     complete = Image.new("RGBA", (span.width, 1050-deck_y))
-    complete.alpha_composite(span.crop((0, 0, span.width, 73)))
+    complete.alpha_composite(resize(span.crop((0, 13, span.width, 73)), (span.width, 67)), (0, 6))
     for x0, x1, ground in [(80,107,1049),(158,184,959)]:
         stock = span.crop((x0, 37, x1, 71))
         shoe = span.crop((x0, 74, x1, 114))

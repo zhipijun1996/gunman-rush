@@ -10,6 +10,11 @@ func run_all() -> void:
 	if ok:ok=await p04_west()
 	if ok:ok=await hidden_road()
 	if ok:
+		var terrain:=room.room.get_node("TerrainComposer") as TerrainComposer
+		for test_point:Vector2 in [Vector2(946,1050),Vector2(1091,1144),Vector2(909,1196),Vector2(939,1267)]:
+			ok=verify(terrain.material_at(test_point,"")=="plains_exposed_subsoil","the tread and its inside corner share exposed regional subsoil") and ok
+		ok=verify(terrain.material_at(Vector2(980,960),"")=="windchime_plains","surface grass belongs only to the outer bank") and ok
+	if ok:
 		ok=verify(room.state.value.gear_ids.carried.count("TG01")==1 and room.state.has("discover_p04_old_road_niche") and not room.services.ledger().owned.has("G02"),"the return retains the gear and its separate map discovery")
 	if ok:
 		await stop_host()
