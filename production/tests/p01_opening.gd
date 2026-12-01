@@ -142,9 +142,13 @@ func missed_crossing(room: OrdinaryRoomSession) -> void:
 	await frames(65)
 	room.controller.router.request_action(&"jump_release")
 	check(room.player.is_on_floor() and absf(room.player.position.y-693)<2,"the downshot settles the player on the chest loft")
-	check(await walk_to(room,1100),"walk off the eastern lip without making the crossing jump")
+	var rail:=room.room.element_runtime.nodes.wind_stile as WorldShotRail
+	var boarded:=await walk_to(room,rail.origin.x)
+	await frames(12)
+	check(boarded and rail.carries_player() and rail.station==0,"walking off the loft catches the parked hay cart without firing")
+	var stepped_off:=await walk_to(room,rail.origin.x+rail.platform_size.x*.5+40)
 	await frames(48)
-	check(room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"a short fall lands unhurt on the real dry grass bed")
+	check(stepped_off and room.player.is_on_floor() and absf(room.player.position.y-928)<2 and room.controller.actor_resources.health.current==hp,"walking off the parked cart lands unhurt on the real dry grass bed")
 	check(await walk_to(room,1395) and await jump_onto_bank(room),"ordinary jumps from the dry bed rejoins the upper route on the eastern bank")
 	check(not room.state.value.receipts.has("p01_loft_coin_chest") and room.services.ledger().gold==0,"the chest stays optional throughout the recovery")
 
