@@ -191,6 +191,7 @@ func miss_and_recover() -> bool:
 func shoot_bud() -> bool:
 	var branch: WorldExtendingTerrain=host.active.room.element_runtime.nodes.orchard_root
 	var bud:=branch.hit_part.global_position
+	if not verify(await walk(959) and await stand(602),"choose a sheltered firing spot with room for the recoil"):return false
 	if not verify(await visible_before_moving([host.active.player.position,bud,Vector2(1214,459)]),"on the orchard bank see the target, the spring and your own footing together"):return false
 	var receipts:=branch.shot_receipts.size()
 	touch.fire(host.active.player.position.direction_to(bud))
