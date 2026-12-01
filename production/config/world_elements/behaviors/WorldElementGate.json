@@ -26,7 +26,8 @@
       "type": "string",
       "choices": [
         "signal",
-        "directional"
+        "directional",
+        "portcullis"
       ],
       "label": "门控制方式"
     },
@@ -42,6 +43,11 @@
     "close_delay": {
       "type": "number",
       "min": 0
+    },
+    "tether_reach": {
+      "type": "number",
+      "min": 0,
+      "label": "闸塔上端锁索行程"
     }
   },
   "inputs": {
@@ -57,5 +63,6 @@
   "state_version": 1,
   "category": "interaction",
   "root": false,
-  "default_definition": "gate.masonry"
+  "default_definition": "gate.masonry",
+  "validator_script": "res://game/world/elements/world_element_gate.gd"
 }

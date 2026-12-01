@@ -2,6 +2,9 @@ extends Node2D
 ## A sealed attempt borrows two assembled room gates. Its approach, warning
 ## and release are local; only the encounter's confirmed victory is persistent.
 
+var drop_warning := 0.0
+var sealed := false
+var failed := false
 var trigger: Rect2
 var entry_gate: WorldElementGate
 var exit_gate: WorldElementGate
@@ -18,19 +21,34 @@ static func check(site: Dictionary, entities: Dictionary, used: Dictionary) -> S
 		return "encounter_arena_trigger_required"
 	var seconds: Variant = spec.get("warning_seconds", 1.0)
 	if not WorldRoomValidation.number(seconds) or seconds <= 0: return "encounter_arena_warning_invalid"
+	var drop_modes: Array[bool] = []
+	var bounds: Array[Rect2] = []
 	for field: String in ["entry_gate", "exit_gate"]:
 		var id: Variant = spec.get(field)
 		if not id is String or used.has(id): return "encounter_arena_gate_invalid:" + str(id)
 		var entity: Dictionary = entities.get(id, {})
 		var props: Dictionary = entity.get("properties", {})
-		if entity.get("definition_id") != "gate.masonry" or props.get("state_scope") != "attempt" or props.get("gate_mode", "signal") != "signal":
+		if entity.get("definition_id") != "gate.masonry" or props.get("state_scope") != "attempt" or props.get("gate_mode", "signal") not in ["signal","portcullis"]:
 			return "encounter_arena_gate_invalid:" + id
+		var drop: bool = props.get("gate_mode")=="portcullis"
+		drop_modes.append(drop)
+		if drop:
+			if not WorldRoomValidation.rectangle(props.get("bounds")): return "encounter_arena_gate_bounds:"+id
+			var box:=FixedWorldProvider.rect(props.bounds)
+			if box.size.x<12 or box.size.x>64 or box.size.y<56: return "encounter_arena_gate_bounds:"+id
+			bounds.append(box)
 		for other: Dictionary in entities.values():
 			var properties: Dictionary = other.get("properties",{})
 			if properties.get("result_target_id") == id: return "encounter_arena_gate_has_driver:" + id
 			for link: Variant in properties.get("links",[]):
 				if link is Dictionary and link.get("target") == id: return "encounter_arena_gate_has_driver:" + id
 		used[id] = true
+	if drop_modes[0]!=drop_modes[1]: return "encounter_arena_gate_pair_mismatch"
+	if drop_modes[0]:
+		var zone:=FixedWorldProvider.rect(spec.trigger)
+		bounds.sort_custom(func(a:Rect2,b:Rect2)->bool:return a.position.x<b.position.x)
+		if zone.position.x<bounds[0].end.x+24 or zone.end.x>bounds[1].position.x-24:
+			return "encounter_arena_trigger_at_gate"
 	return ""
 
 func bind(spec: Dictionary, runtime: WorldElementRuntime, won: bool) -> void:
@@ -49,10 +67,32 @@ func bind(spec: Dictionary, runtime: WorldElementRuntime, won: bool) -> void:
 func update_gates() -> void:
 	var entry_open := not started or cleared
 	if entry_gate.active != entry_open: entry_gate.set_open(entry_open)
-	if exit_gate.active != cleared: exit_gate.set_open(cleared)
+	var exit_open:=entry_open if exit_gate.portcullis else cleared
+	if exit_gate.active != exit_open: exit_gate.set_open(exit_open)
 
 func entered(session: OrdinaryRoomSession) -> bool:
-	if started: return true
+	if failed: return false
+	if cleared: return true
+	if started:
+		if not entry_gate.portcullis or sealed: return true
+		var motor:=session.player
+		var shape:=motor.get_node("CollisionShape2D") as CollisionShape2D
+		var player_box: Rect2=(session.room.global_transform.affine_inverse()*shape.global_transform)*shape.shape.get_rect()
+		var west:=entry_gate.bounds if entry_gate.bounds.position.x<exit_gate.bounds.position.x else exit_gate.bounds
+		var east:=exit_gate.bounds if entry_gate.bounds.position.x<exit_gate.bounds.position.x else entry_gate.bounds
+		# A player who changes their mind during warning can still leave. Never
+		# drop through a body or spawn the boss with the player outside.
+		if player_box.position.x<west.end.x+2 or player_box.end.x>east.position.x-2:
+			reset_drop()
+			return false
+		if drop_warning>0:
+			drop_warning=maxf(0,drop_warning-get_physics_process_delta_time())
+			if drop_warning==0: update_gates()
+		if not entry_gate.portcullis.seated() or not exit_gate.portcullis.seated(): return false
+		sealed=true
+		GameAudio.cue(self,&"boss_gate")
+		session.camera.shake(2.5,.14)
+		return true
 	var shape := session.player.get_node("CollisionShape2D") as CollisionShape2D
 	var footprint := (session.room.global_transform.affine_inverse() * shape.global_transform) * shape.shape.get_rect()
 	if not session.player.is_on_floor() or not trigger.encloses(footprint): return false
@@ -60,8 +100,28 @@ func entered(session: OrdinaryRoomSession) -> bool:
 	if not session.recovery.safe(session.room,session.player,session.player.position): return false
 	landing = session.player.position
 	started = true
+	if entry_gate.portcullis:
+		drop_warning = warning_seconds
+		entry_gate.portcullis.arm()
+		exit_gate.portcullis.arm()
+		if not session.controller.died.is_connected(abandon): session.controller.died.connect(abandon)
+		GameAudio.cue(self,&"bell")
+		return false
 	update_gates()
 	return true
+
+func reset_drop() -> void:
+	started=false
+	sealed=false
+	drop_warning=0.0
+	landing=Vector2.INF
+	entry_gate.set_open(true)
+	exit_gate.set_open(true)
+
+func abandon() -> void:
+	if cleared: return
+	failed=true
+	reset_drop()
 
 func wave_ready(delta: float, wave: Array, placements: Dictionary) -> bool:
 	if warning_points.is_empty():

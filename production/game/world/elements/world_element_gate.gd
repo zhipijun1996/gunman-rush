@@ -1,5 +1,7 @@
 class_name WorldElementGate
 extends Node2D
+
+const DropGate := preload("res://game/world/elements/arena_portcullis.gd")
 @export var element_id := ""
 @export_enum("permanent", "attempt") var state_scope := "permanent"
 @export var section_id := "main"
@@ -7,7 +9,9 @@ extends Node2D
 @export var close_delay := 0.30
 var requested_open := false
 var release_remaining := 0.0
-@export_enum("signal","directional") var gate_mode := "signal"
+var portcullis: DropGate
+@export var tether_reach := 0.0
+@export_enum("signal","directional","portcullis") var gate_mode := "signal"
 @export var bounds := Rect2(0,0,32,128)
 @export var appearance := "inherit"
 var active := false
@@ -21,6 +25,13 @@ var creation_frame := -1
 
 func _ready() -> void:
 	creation_frame = Engine.get_physics_frames()
+	if gate_mode == "portcullis":
+		portcullis = DropGate.new()
+		add_child(portcullis)
+		portcullis.configure(bounds,tether_reach)
+		body=portcullis.leaf
+		active=true
+		return
 	body = StaticBody2D.new(); body.collision_layer = 1; body.collision_mask = 0
 	body.position = bounds.get_center()
 	var collision := CollisionShape2D.new()
@@ -39,6 +50,7 @@ func _ready() -> void:
 
 func element_bind(context: Dictionary) -> void:
 	controller = context.controller
+	if portcullis: portcullis.controller = controller
 	set_physics_process(gate_mode == "directional")
 
 func element_state() -> Dictionary:
@@ -48,6 +60,9 @@ func element_can_receive(input: String, value: bool) -> bool:
 	if input != "set_active": return false
 	if value or not is_instance_valid(controller): return true
 	var player_shape := controller.motor.get_node("CollisionShape2D") as CollisionShape2D
+	if portcullis:
+		var occupied: Rect2 = (global_transform.affine_inverse()*player_shape.global_transform)*player_shape.shape.get_rect()
+		return not occupied.intersects(bounds.grow(2.0))
 	var gate_shape := body.get_child(0) as CollisionShape2D
 	return not gate_shape.shape.collide(gate_shape.global_transform, player_shape.shape, player_shape.global_transform)
 
@@ -62,6 +77,9 @@ func element_restore(data: Dictionary) -> void:
 func set_open(value: bool) -> void:
 	var changed := value != active
 	active = value
+	if portcullis:
+		portcullis.request(value)
+		return
 	if changed and creation_frame == Engine.get_physics_frames():
 		set_winding_pose(1.0 if active else 0.0)
 	elif changed:
@@ -121,3 +139,11 @@ func result_at_terminal(kind: String) -> bool:
 
 func install_terminal(kind: String) -> void:
 	if kind == "open_gate": element_restore({"active":true})
+
+static func validate_configuration(properties: Dictionary, _row: Dictionary, _doc: Dictionary) -> String:
+	if properties.get("gate_mode","signal") != "portcullis":
+		return "tether_requires_portcullis" if properties.get("tether_reach",0.0)>0.0 else ""
+	if properties.get("state_scope","permanent") != "attempt": return "portcullis_requires_attempt"
+	var box := FixedWorldProvider.rect(properties.bounds)
+	if box.size.x < 12.0 or box.size.x > 64.0 or box.size.y < 56.0: return "portcullis_bounds"
+	return ""
