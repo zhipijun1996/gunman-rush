@@ -185,6 +185,7 @@ if __name__ == "__main__":
             "arena_portcullis": "ARENA PORTCULLIS",
             "plains_bellstrider": "PLAINS BELLSTRIDER",
             "plains_windkeeper": "PLAINS P22",
+            "plains_windkeeper_retry": "PLAINS P22",
             "plains_p18": "P18 TUNING",
             "plains_p09": "P09 COURTYARD",
             "plains_p21_route": "PLAINS YARD ROUTE",
