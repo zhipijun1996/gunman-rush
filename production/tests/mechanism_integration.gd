@@ -210,7 +210,13 @@ func services() -> void:
 	check(not session.recovery.selected.is_empty(),"register actual entry anchor")
 	session._interact()
 	check(session.sign_reader.reading and session.sign_reader.message.text=="门后可返程","read sign in room")
-	session.sign_reader.close()
+	check("Esc" in session.sign_reader.close_button.text, "keyboard shows the dismissal key")
+	var dismiss := InputEventKey.new()
+	dismiss.keycode = KEY_ESCAPE
+	dismiss.physical_keycode = KEY_ESCAPE
+	dismiss.pressed = true
+	root.push_input(dismiss, true)
+	await process_frame
 	check(not paused and session.state.value.receipts.is_empty(),"reading closes without reward")
 	var lever: WorldReturnLatch = session.room.interaction_hosts[0]
 	check(lever.closed_bodies[0].collision_layer == 1 and lever.opened_bodies[0].collision_layer == 0,"return gate closed initially")

@@ -4,6 +4,7 @@ extends CanvasLayer
 var message := Label.new()
 var panel := PanelContainer.new()
 var hint := Label.new()
+var close_button := Button.new()
 var session: OrdinaryRoomSession
 var reading := false
 
@@ -34,7 +35,6 @@ func _ready() -> void:
 	message.add_theme_font_override("font", EquipmentMenu.UI_FONT)
 	message.add_theme_font_size_override("font_size",20)
 	layout.add_child(message)
-	var close_button := Button.new()
 	close_button.add_theme_font_override("font", EquipmentMenu.UI_FONT)
 	close_button.text = "收起"
 	close_button.pressed.connect(close)
@@ -49,6 +49,7 @@ func _physics_process(_delta: float) -> void:
 func open(content: String) -> void:
 	if get_tree().paused: return
 	message.text = content
+	close_button.text = "收起　Esc" if session.controller.router.current_device == &"keyboard_mouse" else "收起"
 	reading = true
 	hint.hide()
 	panel.show()

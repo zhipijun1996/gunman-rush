@@ -1,0 +1,86 @@
+{
+  "room": "P14",
+  "stage": "implementation",
+  "accepted_stages": [
+    "design"
+  ],
+  "approval": [
+    {
+      "scope": "试做高台哨兵，送审实机对照；这轮尚未确认采用正式。",
+      "source": "2026-12-02 本任务 P14 方案选择，用户答复「试做高台哨兵，送审实机对照」。"
+    }
+  ],
+  "design": {
+    "scope": "高台哨兵试作已确认。候选保留正式地形、东闸 W、两门接收岸和状态。",
+    "goal": "从旧卸货台进入工城接收段，比较有交锋的站位取舍与安静过渡。",
+    "obstacle": "正式房源只有两块地形。现阶段实际阻碍是高差与东闸资格；旧表所提守闸敌不在绑定房源。",
+    "clue_feedback": "选案 A 把单发哨兵置于东侧台，玩家从西侧可先看见高台，等可见预告后换中踏面。选案 B 保留空房，把构图焦点交给闸口和层间曲折。",
+    "decision": "优先审 A 是否确实要求换位。若最有利低位已有完全无风险射线，或者同一入场无预读，重新选站位或保留 B。",
+    "payoff": "在合适的射位解开交锋，再自然到 W 东闸；未取得 W 的回退由正式门规则保持。",
+    "recovery": "保留西侧低位。高岸反击可因反冲滑回中阶，实际已验证再次登台及过门。",
+    "actions": [
+      "观察落点",
+      "普通跳跃",
+      "越过实体门线"
+    ],
+    "composition": "现有门两侧及两级踏面保留。保护上台敌情预告与回退视线。"
+  },
+  "selected": [
+    "enemy.sentry",
+    "interaction.sign",
+    "terrain.polygon"
+  ],
+  "conditions": [
+    "d018 从 P13 西来，d221 从 G05 东来；G05 当前只绑定接收段。独立比较档以持枪、W 的合法 P03 回访状态从接收岸起步。"
+  ],
+  "notes": [
+    "低岸 x≈942、979 的站射打不掉哨兵；上 x≈1192 后实际可交锋。击倒后反冲掉回中台，拉开再跳回高岸可继续。",
+    "候选可不射击直接过 W 门，测试路径从 5/5 降到 4/5 血，保留无封门替代。逆向正常机位看到活哨兵并可无伤退回。",
+    "一眼可见的东高岸哨兵与传动带 2D 装饰重叠，触控图标覆盖脚边。预警在复杂背景的辨识和实际手持设备仍待复核。"
+  ],
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P14-sketch.svg",
+          "sha256": "ef592c1fff5a8215ea9b4c42531394f53006592e5e89f26dba8a9e38d8bd7b97"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P14-outline.svg",
+          "sha256": "7b9a06a1557c6397327095977321e65c1f25390ff15658c4b1e840635fb2100b"
+        }
+      ],
+      "input_sha256": "b313946594c4ce5c29017a728c50c4767037dbb89b697ba7109933a02d2c9aeb"
+    },
+    "approval": {
+      "status": "未验",
+      "next": "用户已确认制作试验候选；正式纳入范围待核。"
+    },
+    "runtime": {
+      "status": "未验",
+      "next": "候选运行通过见 trial 和送审片。正式房源采用前重新按双来向和当前资源验收。"
+    }
+  },
+  "next": "看基线、候选、逆向的原速短片，审定交锋是否进正式房。若保留，先复核预警与传动带背景，再走触屏及奖励掉落。",
+  "trial": {
+    "scope": "由普通 WorldGameHost 装配候选，额外实例 enemy.sentry，位置 (1280,502)，原 P14 房源为基线。",
+    "baseline_sha256": "218b60fc77fc3434baa7bba91141cd82076bd522c77625133a31ecb704159b4f",
+    "source": "production/tests/p14_sentry_trial.gd",
+    "run": "bash tools/godot.sh --path production --script res://tests/p14_sentry_trial.gd -- manual",
+    "compare_args": [
+      "baseline",
+      "candidate",
+      "reverse",
+      "bypass"
+    ],
+    "evidence": {
+      "baseline": 6,
+      "candidate": 13,
+      "reverse": 4,
+      "bypass": 6
+    }
+  }
+}

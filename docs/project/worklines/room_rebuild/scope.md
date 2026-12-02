@@ -17,7 +17,7 @@
 | P11 | 3400 × 1175 | 走风铃屋脊，观察侧风，折入背风凹台取五币箱，再回到屋顶主路。 |
 | P12 | 1600 × 2300 | 从镇口踏上配重笼，乘至观景座向西。回访用壁攀登钟冠，二段跳配合反冲登悬架领取装备。 |
 | P13 | 1750 × 2150 | 从 P03 东壁回到旧货路，过井唇和守路敌去 P14；乘吊斗下井可换至 P15，下岸可召斗返回。 |
-| P14 | 1500 × 950 | 沿旧卸货台走到工城闸口。守闸敌占据高差，有壁攀可以通过东闸到 G05。 |
+| P14 | 1500 × 950 | 沿旧卸货台走到工城闸口。现行房源保留两级踏面与东闸，未放守闸敌；持壁攀资格可越门进入 G05 接收段。 |
 | P15 | 1950 × 1000 | 从岩脊落入石隙，沿石舌绕向东，再折回下层菌光口进入 M01。可沿原层次跳回上岸。 |
 | P16 | 1250 × 800 | 从 P02 草径落至土窝，沿原有干岸分别领取 HP01、打开四十币箱，再回井口。 |
 | P17 | 1925 × 725 | 从 P04 草径进入旧路支龛，沿桥腹走到旅人安身的东台，领取 G02「无忧余音」。泥床的木箱开出七币，回程走同一草径。 |
@@ -60,3 +60,70 @@ P05 和 P06 共用一条南北门线。P06 通往 P10 的 d014 是普通门，W 
 第二次返工出在验收取样上。上一版 P01 只验证障碍打碎后碰撞消失，实际从旁边一跳就能去同一处。P05 只测了弹板必需的高度与三段回折，两种走法的敌情和收益没有进入送审片。P03 只截了两个风口与沟底木架；同房六处轮廓、整片暗色以及下半空间怎样游玩都遗漏了。P04 的四态图能看出草幕开合，却没核对井内每处可见踏面是谁画的。P07 的战斗回放能证明换轨避敌，无法替中央石块的选材作判断。以后收到局部反馈，回到原坐标、分离相关图层，沿相邻空间继续看；路线则要实走玩家考虑的另一选择。[逐房审看表](../../../bible/room_authoring.md#布局与构图)
 
 v27 的房间与原验收记录可按[冻结提交](https://github.com/zhipijun1996/gunman-rush/tree/24e5957206d3e966e7c7a9e98ce4982fb28c2a8b)复现；该次 P02 的认可属于当时版本。根工程里的旧平原 demo 另有[归档入口](../plains_bible_v2_01/scope.md)。
+
+## 逐房生产入口
+
+本轮以 `1cd6605e5d6af048b95902b09c9eaa30b658c636` 的 main 为起点。正式引擎是工具链锁定的 `4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf`；世界锁指向 `world-room-model-43`，本次抽查房源的横纵比例为 500/500。规则、技能、对象索引、房间记录和检查入口随源码。现有世界、奖励、角色物理和怪物合同照现行来源使用。正式游戏改动限于房间告示对键盘显示现有 Esc 收起操作。经用户确认试作的 P14 高台哨兵走独立试验入口。
+
+| 来源 | 负责内容 | 消费者 |
+| --- | --- | --- |
+| [锁包](../../../../production/config/imported_world/current.lock.json) · [运行绑定](../../../../production/config/imported_world/bindings.json) | 世界身份、接缝、来向资格、奖励身份；绑定决定正式房源或接收段 | [WorldContentCatalog](../../../../production/game/content/world_content_catalog.gd) · [WorldGameHost](../../../../production/rooms/world/world_game_host.gd) |
+| [P01 房源](../../../../production/rooms/world/P01.json) · [P14 房源](../../../../production/rooms/world/P14.json) · [P15 房源](../../../../production/rooms/world/P15.json) | schema 3 实例、位置、相机和造景；房间文档中的物种与掉落档案绑定 | [房间解码](../../../../production/game/world/levels/world_room_document.gd) · [共享装配](../../../../production/game/world/elements/world_room_assembly.gd) · [普通房会话](../../../../production/rooms/ordinary_room_session.gd) |
+| [Definition 与行为注册](../../../../production/config/world_elements/index.json) · [设计用途摘要](object_intent.tsv) · [公共机关目录](../../../data/world_objects.md) | 正式配置拥有参数、可用区域、模式、状态和端口；用途摘要组织可检索的选择，详细互动与证据仍由对象页维护 | [运行与机关目录](../../../../production/game/world/elements/world_element_catalog.gd) · [生产查询](../../../../tools/room_review/room_production.py) |
+| [正式物种](../../../../production/game/enemies/enemy_behavior_registry.gd) · [工城设计认可](../regional_enemy_design/scope.md#当前认可记录) | 运行资源、脚本和世界物种映射；工城 12 条设计已审，未登记对应实现 | [怪物工厂](../../../../production/game/enemies/enemy_factory.gd) · [原生遭遇](../../../../production/game/content/world_native_boss.gd) |
+| [区域材质](../../../../production/config/terrain_materials.json) · [视觉规范](../../../bible/visual_bible.md) | 区域注册、正常机位、层级可读性与造景来源 | [地形表现](../../../../production/game/presentation/world/terrain) · schema 3 造景与 [按房构图](../../../bible/room_authoring.md#构图与运动可读性) |
+| [PlayerMotor](../../../../production/game/player/player_motor.gd) · [键鼠适配](../../../../production/game/platform/input/keyboard_mouse_adapter.gd) · [保存](../../../../production/game/platform/persistence/playable_world_save.gd) | 输入、位移、状态进入与保存。伤害、恢复与通行由普通房／世界主持有 | [普通房检查](../../../../tools/check_ordinary_rooms.py) · [当前绑定与掉落](../../../../tools/check_content_channel.py) |
+
+```sh
+python3 tools/setup_environment.py --engine-only
+bash tools/godot.sh --headless --path production --import
+
+python3 tools/room_review/room_production.py context P14 --stage design --intent '对照低位安全射线和高台交锋'
+python3 tools/room_review/room_production.py catalog
+python3 tools/room_review/room_production.py search '主动布置落点' --region windchime_plains
+python3 tools/room_review/room_production.py detail 'platform.moving@motion_mode=follow_water'
+python3 tools/room_review/room_production.py detail enemy.sentry
+python3 tools/room_review/room_production.py usage
+python3 tools/room_review/room_production.py check P14 --stage design
+
+python3 tools/room_review/room_production.py play P01 --run-dir build/room-review-p01
+```
+
+用 `--kind enemy` 浏览物种；`detail` 接受 Definition、稳定物种 ID 和已有世界物种映射。使用 `--json` 保存完整条目及范围。引用空值表示缺少已核对资料。按区域筛的是正式运行许可；已定稿且未实现的物种标为设计候选。进入后续房间用由真实来向取得的存档 `play 房号 --run-dir 新目录 --save 存档路径`；存档由正式标题校验，不补能力。作者整图复核入口为 `bash tools/godot.sh --path production --script "$PWD/tools/room_review/production_overview.gd" -- P14 /绝对路径/P14.png`，需图形设备，首遇阶段不发送该整图。
+
+房间阶段定义来自[统一制作方法](../../../bible/room_authoring.md#接续与阶段验收)。两个制作 skill 在新房设计共用草图，局部美术只恢复 `art` 所需内容。独立首遇读取[审核 skill](../../../../.agents/skills/godot-room-playtest-review/SKILL.md)和筛过的玩家输入；`compare` 用于首遇封存后。上下文打印仓库 skill 路径和文件哈希，账号同名安装版不自动参与本仓库路由。
+
+阶段 `check` 以退出码阻断；检查当前来源指纹、可核对证据、必要认可、封存前后关系。每次 CI 的普通房作业导入 production 后自动核对覆盖、正式生效模式、已声明接受的阶段及其证据，并运行已有实机套件。直接调用游戏或编辑器时执行者仍应在提交前主动运行负责阶段的检查。发布与分支规则见[协作入口](../../cloud_production.md)。
+
+### 样房接续
+
+| 房间 | 产物与适用结果 | 下一步 |
+| --- | --- | --- |
+| P01 练习 | [现行记录](rooms/P01.json) · [同尺度草图](rooms/P01-sketch.svg) · [无字轮廓](rooms/P01-outline.svg)。首遇独立新档实际拾枪，只跳未登架，按游戏内告示向下射击落稳，开箱 0→5 币；揭示后独立复核从低路普通跳至 P02，未开枪、未开箱、5/5 血。首遇报告 SHA-256 `58d52a2e7a22f61dc708f0bb6aa6b449a4b980998cfc6069dab140b147ebdd2f`，封存后才给对照输入。当前版实际以 Esc 收起告示，朝上试射落回后再向下射击登架。新的人类首玩与西侧回访未验。 | 更开放的教学提示属于关键表达变更，保留为后续待比较思路。 |
+| P14 资格过渡 | [现行记录](rooms/P14.json) · [有敌方案草图](rooms/P14-sketch.svg) · [现行无字轮廓](rooms/P14-outline.svg)。正式图形端回放 `freight` 与 `locked`，从 P13 来往 G05；缺 W 被拒并站回安全岸。最新正式房源没有守闸敌。经用户确认试作，临时版只添加高台站射哨兵。 | 查看三段实机录像，审定高台哨兵是否进入正式房。局部辨识和真机触控待审。 |
+| P15 探索 | [现行记录](rooms/P15.json) · [同尺度草图](rooms/P15-sketch.svg) · [无字轮廓](rooms/P15-outline.svg)。`grotto` 以正式控制器从 P13 走东侧换层，过 M01 门，再按台阶回 P13。此段的判断是看见下一落点并认得回路。正常机位及同机位造景对照均已取样。 | 修改布景时保护下岸草沿和菌盖边缘；按 art 只复查受影响范围。 |
+
+复验后岭的三段可分别运行 `bash tools/godot.sh --path production --fixed-fps 30 --script res://tests/plains_backridge.gd -- freight`、`-- locked` 或 `-- grotto`，需要图形设备。脚本预置路线合法旗标以校验指定来向与反例，随后通行动作由正式触控接口产生。它们是知情技术回放。用户设备触感、音效和首次发现另行观察。
+
+使用量以 authored 房源实例为单位，将预组组实例与展开成员分别报告。动作概要缺失的房间在 `usage` 输出中列明。P14 与 P15 都用观察落脚、普通跳跃和过门，P14 的双岸高差与东闸检查集中在短货路，P15 的东折下探和返程是另一种观察节奏。是否有无效重复需要沿 P13 两个分支的连续机位审看，不能仅用交集或次数判断。单房 AI 互动、基线反例、键盘界面差异和两种职责的回放提供对应条件下的局部证据，样房体验整体改善与批量生产依据待真实玩家和后续房间检验。
+
+
+### P14 试作与验收记录
+
+试作获用户明确选择「试做高台哨兵，送审实机对照」。作为工作线的可重现候选，[试作入口](../../../../production/tests/p14_sentry_trial.gd) 使用正式 P14、固定基线哈希、实际哨兵 Definition 与其既有掉落绑定，经普通房解码、装配和角色输入运行。实例为 `p14_trial_high_sentry`，坐标 (1280,502)。P14 的正式绑定以原房源继续运行，正式采用属于下一审查点。
+
+```sh
+bash tools/godot.sh --path production --script res://tests/p14_sentry_trial.gd -- manual
+bash tools/godot.sh --path production --script res://tests/p14_sentry_trial.gd -- manual reverse
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/p14_sentry_trial.gd -- candidate
+```
+
+试验从持枪与 W 的 P03 合法回访状态布置接收岸，随后用正式输入。可分别传 `baseline`、`candidate`、`reverse` 和 `bypass` 重跑。基线 6 项、候选 13 项、逆向 4 项、未射击绕行 6 项通过。低台约 x=942、979 直接开枪均未击倒哨兵；升到高岸约 x=1192 后，正式哨兵进入攻击循环，可用同一枪击倒。反冲落回中台后再次登高，原 W 门可通。未开火可通过，实测损失一点生命。逆向看得到活哨兵且可无伤退回；本次截图触控标记及传送带饰件在哨兵脚边与身后，后续应审看预警在该构图的辨识。该对照支持本段战术取舍，具体的首遇理解、最优打法、真人体验和设备表现仍待试玩。
+
+### 无历史接续与门槛
+
+独立任务仅给 AGENTS、P14 design 和 P15 art 的目标。P14 实际展开单发哨兵、核对资源；P15 沿阶段路由查看镜头、实体与区域素材，重跑正式 `grotto` 17 项并审看六个正常机位。该次独立执行在高台试作确认之前，其 P14 建议按当时状态记录。本轮随后把 art 上下文改为读取指定房源与相邻门；无须启动 Godot 或打开完整用途索引。内部计算证据哈希仍读取相关 Definition 和行为文件。独立跟踪中 P15 art 成功打开的仓库文件从 1,207 个降为 33 个，上下文从 7,744 B 降至 7,010 B；此后合并了上下文内部的重复指纹读取。记录的实际路径、版本、命令和字节口径随交付证据。
+
+使用量核对覆盖 22 个 authored 房源和 280 个展开实例；其中配重双台按一个预组来源单独计数。正式载台解析到驾驶 1、呼叫 5、循环 3。现有结构化动作摘要为 P01、P13、P14、P15，其他 18 房语义待首次接续时恢复。P13 的两个分支共享观察落点与越门，实际一侧是带资格的高岸换位，另一侧是层间回折与入穴观察。
+
+本轮零散画面、回放、原始观察及运行日志置于交付证据包。包内 `build/room-production/` 可在对应检出恢复局部证据文件；没有包时按入口复拍并更新本地证据哈希。仓库存放含现行草图的记录，已声明接受的 design 阶段由 CI 校验。对 P14 验证副本移除草图并改指纹，交付命令退出 1；恢复副本再验退出 0。P15 的当前低风险美术换层无需追加独立死亡重试，也不因此豁免其他阶段必需项。

@@ -1,0 +1,89 @@
+{
+  "room": "P15",
+  "stage": "art",
+  "accepted_stages": [
+    "design"
+  ],
+  "approval": [],
+  "design": {
+    "scope": "现行入穴空间复原、相邻路线与构图迁移校准。",
+    "goal": "从亮岸看清东侧折返点，下探菌光，再认回原上岸。",
+    "obstacle": "地形遮挡下层，长降落需要能看清下一段实际支撑。",
+    "clue_feedback": "石舌在东侧结束，洞顶与可站面的轮廓分别引向下层和回程台阶。",
+    "decision": "从上岸停步观察后继续下探或原路回去，重试时利用真实下层岸。",
+    "payoff": "从狭槽转为天然洞口，前往 M01 接收段或返到 P13。",
+    "recovery": "下层可站岸与东侧台阶已经过实际往返；无独立致死惩罚或作战消耗声明。",
+    "actions": [
+      "观察落点",
+      "降层",
+      "沿地形折返",
+      "普通跳跃",
+      "越过实体门线"
+    ],
+    "composition": "保持看见东端转折、下层踏面和材质过渡，专项美术避免造出假踏面。"
+  },
+  "selected": [
+    "terrain.polygon"
+  ],
+  "conditions": [
+    "从 P13/d019 与 M01/d225 的接收岸出发。M01 是接收段，实际世界进展按锁包。"
+  ],
+  "applicability": {
+    "recovery": {
+      "applicable": false,
+      "reason": "本轮仅复看下层落点和原路回升，没有战斗、机制失败或死亡恢复变化。"
+    }
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P15-sketch.svg",
+          "sha256": "095f51231a0f4cf040163c9e423547df438f8fb4f2df3fe2a928ba3b4d834400"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P15-outline.svg",
+          "sha256": "b75ca80a6ac781b09bb5470291956c9a34cf0c1e87dfb43c021b218b79e70c38"
+        }
+      ],
+      "input_sha256": "d6b917ecaeb3c65f36725ded4b764bd3dbcd94b97ac0bde8fc563dadcf004f62"
+    },
+    "recovery": {
+      "status": "不适用"
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "034f6d59c431dfa9a08b20939243f0582cb3dfd604c97da2c7f0763e6126cadb",
+      "artifacts": [
+        {
+          "path": "build/room-production/P15-lower-bank-full.png",
+          "sha256": "36f7a160be9b2287fba8df668015086d58579e32835cd37293cbac9cc51412bf"
+        },
+        {
+          "path": "build/room-production/P15-lower-bank-no-dressing.png",
+          "sha256": "61b74d43ace339602e62f6b0934e214a0d37425c20901e47c567eec45c41591b"
+        }
+      ],
+      "next": "覆盖 x≈929.67、y≈909.93 的下岸画面和图层切换。独立正常机位还覆盖东端和过 d225。"
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "034f6d59c431dfa9a08b20939243f0582cb3dfd604c97da2c7f0763e6126cadb",
+      "artifacts": [
+        {
+          "path": "build/room-production/grotto.mp4",
+          "sha256": "0e136d6d789eadca0f7cb2d7e71dd9e32a6ef776844a3022c0aaaba7ad84c1cf"
+        }
+      ],
+      "next": "正式输入回放覆盖 d019 起点、落岸、M01 接收及返 P13。真实设备和声音另验。"
+    }
+  },
+  "next": "按已核机位保护草沿和形体辨识。下次改造景只重看受影响机位，改地形则复走往返。",
+  "notes": [
+    "无历史美术接续实走了 d019→东折→d225→M01→原路返回共 17 项；实体材质在 P15 仍是平原，进入 M01 才切换。",
+    "下岸同机位对照移去造景后，草沿、实体、主角轮廓位置一致。菌盖靠近真实脚点，后续修改保留草沿辨识。"
+  ]
+}

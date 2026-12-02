@@ -8,7 +8,7 @@
 
 ## 布局与构图
 
-关卡与美术在同一张草图上决定地形、视线和操作。每开一间先重读仓库的关卡设计和房间美术两份 skill，再读锁包里的首访、回访意图及直接邻房，沿玩家来向画出实际门线、接收岸和本阶段能站到的地方。新做的平原房沿用同一套草岸与岩体 TileSet。镇墙、木工和机关可以有各自的结构材质，放到玩家机位核实脚下没有第二条假踏面。内部逐房核对无字整图与实走短片。
+关卡与美术在同一张草图上决定地形、视线和操作。设计时按阶段入口恢复锁包中的首访、回访意图和直接邻房。沿玩家来向画出实际门线、接收岸与本阶段能站到的地方。新做的平原房沿用同一套草岸与岩体 TileSet。镇墙、木工和机关可以有各自的结构材质，放到玩家机位核实脚下没有第二条假踏面。内部逐房核对无字整图与实走短片。
 
 | 到这一步 | 需要回答的问题 | 用什么判断 |
 | --- | --- | --- |
@@ -24,6 +24,35 @@
 能力锁在同尺度截面量起跳点、高差、净空和对岸。钩索分开量捕获距离与松钩余程；反冲实测连续轨迹。可用 `bash tools/godot.sh --headless --path production --fixed-fps 60 --script "$PWD/tools/room_review/measure_jump.gd"` 取当前控制器开阔场地的单发样本，再到房内实走最有利绕行与正解。区分碰到台边、站稳及能从那里继续。机关作为可选解时，检查它改变的风险或收益。
 
 跨区门只在接缝过渡，从该区域已认可的正常镜头比对明暗、像素与构件尺度。奖励先隐藏物品检查周围地形。隐路的可走面用区域普通 TileSet 连续铺到遮挡后；靠近能看清下一步，退远恢复遮挡。区域材质与相邻变体见[地形与材质](terrain_materials.md)。
+
+## 接续与阶段验收
+
+从仓库根目录使用 `python3 tools/room_review/room_production.py context 房号 --stage design --intent '本次意图'`。引擎以 [工具链锁](../../config/toolchain.json) 为准。首次使用先运行 `python3 tools/setup_environment.py --engine-only` 与 `bash tools/godot.sh --headless --path production --import`。上下文指向本仓库的 skill 版本和现行记录。表内 `read` 按入口与本房条件使用；实现、美术和对照按已选对象展开。首遇审核使用独立任务与筛过的玩家输入。
+
+<!-- room-stage-routes -->
+| 阶段 | 仓库 skill | 本阶段入口 | 必需证据 | 下一步 |
+| --- | --- | --- | --- | --- |
+| `design` | `godot-recoil-level-design,godot-room-art` | `docs/bible/room_authoring.md#布局与构图,docs/project/worklines/room_rebuild/scope.md` | `sketch` | 从可用来向画共用草图，比较关系，按原确认规则送审。 |
+| `implementation` | `godot-recoil-level-design` | `docs/bible/room_authoring.md#普通房间组装,docs/project/module_map.md` | `sketch,approval,runtime,recovery` | 对确认草图和对象查完整合同，从真实来向实走关键段及恢复。 |
+| `art` | `godot-room-art` | `docs/bible/visual_bible.md,docs/bible/terrain_materials.md` | `normal_camera,motion` | 按实际材质与关键机位组装和复看，保护路线、信号与轮廓。 |
+| `compare` | `godot-room-playtest-review` | `.agents/skills/godot-room-playtest-review/review.md,docs/project/worklines/room_rebuild/scope.md` | `first_encounter,comparison` | 核对已封存首遇、目标和认可范围，落实针对性复核。 |
+<!-- /room-stage-routes -->
+
+`catalog` 显示全库范围，`search` 可按判断、改变的条件、能力和环境检索，`detail ID@字段=模式` 展开该选择及其必要依赖。区域筛选使用正式运行区域，例如 `--region windchime_plains`。在进入施工前打开详情指向的对象页，再按 Definition 和运行合同确认默认值、端口、实际互作、恢复与状态寿命。完整入口和样例结果见[房间生产交接](../project/worklines/room_rebuild/scope.md#逐房生产入口)。
+
+房间记录保留现行目标、简短决定、受影响证据和认可来源。可保留既有认可的具体范围。实现从已经确认的草图继续；主路线、出口读法或关键体验发生实质变化时把受影响内容送审。技术检查与专业判断分别记录；独立 AI 审核和人类首玩分别归档。声明阶段已接受时，`check ROOM --stage STAGE` 会核对必需证据、内容指纹和产物哈希。对选定风险设置不适用时，应说明实际空间或机制为什么不触发该风险。CI 的普通房检查拒绝仓库记录中无证据的阶段接受声明。
+
+### 关键判断与反例
+
+挑战段用一小段及草图说明目标、真正阻碍、可读线索、行动变化、成功反馈、重试成本。按实际来向核对已掌握的规则，再独立调节理解门槛、动作容错、同时注意与失败代价。普通连接、观察和休息按自身职责保留节奏。
+
+从位置的价值构思组合。找可看见的位置、可射或被威胁的射线、下一处可站空间与可用恢复。设计时可对照顺序、射位、路径、照明窗口或先后状态变化。射击分别看弹道和对身体的反冲。检查最有利的替代路线；关键组合可尝试拿掉一项，观察判断或代价是否改变。承诺攻击看最远合法射位、预告、取消和恢复；依赖目标续枪则试漏枪、暂时失去目标与重入。合理先手、替代解和回访成长可以保留。
+
+真实邻接中的重复由玩家实际做什么来检查，包括等待、停步观察、撤退和失误重做的段落。使用量命令只统计正式 authored 绑定，区分生效模式和预组来源，缺少设计记录时报告缺口。用邻接、来向、动作和画面核对相似性；有目的的巩固可以重复。
+
+### 构图与运动可读性
+
+和关卡共用标注与无字草图。独立悬台可以留空，根部与基座只对齐实际附着或承托的对象。先定位可站面、净空、预警、尺度或构图问题，再调整现有素材。装饰保持既定碰撞、弹道、钩点、恢复和门台；几何变化须复验受影响动作。检查无字整图、普通机位与运动中的遮挡、接缝、露底、光照及前后景分离。首遇者先从游戏里获取信息，封存观察后再揭示这些制作材料。
 
 ## 普通房间组装
 
@@ -44,7 +73,7 @@
 3. 选择「编辑现有成员」调整已展开的单个实例。选择整个预组可以平移、复制或解除分组；复制会重接内部连线。外部引用映射按“旧外部实例 ID → 新外部实例 ID”填写，世界行动使用 `action:<旧行动 ID>` 作键。解除分组保留实际位置、参数和连线。
 4. 打开引用该 JSON 的试玩场景，重新进入房间，用真实控制器走一遍改动的路线与失败恢复。
 
-命令行可用 `bash tools/godot.sh --headless --path production --script res://scripts/list_mechanisms.gd -- <region_id>` 检索区域，或在 `--` 后传入 `--describe <definition_id>` 查看定义。[机关目录](../data/world_objects.md)
+定义原始视图可用 `bash tools/godot.sh --headless --path production --script res://scripts/list_mechanisms.gd -- <region_id>` 列出区域，或在 `--` 后传入 `--describe <definition_id>` 查看定义。[机关目录](../data/world_objects.md)
 
 ## 接入世界设计
 

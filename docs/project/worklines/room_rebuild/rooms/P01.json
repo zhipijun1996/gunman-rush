@@ -1,0 +1,96 @@
+{
+  "room": "P01",
+  "stage": "compare",
+  "accepted_stages": [
+    "design"
+  ],
+  "approval": [
+    {
+      "scope": "保留原起身拾枪体验与人物素材；认可按继承记录落位。",
+      "source": "docs/project/worklines/room_rebuild/runtime-inheritance.md#退出正式游戏的内容"
+    }
+  ],
+  "design": {
+    "scope": "现行空间复原与迭代校准，沿用原房源。",
+    "goal": "从醒来到拾枪，理解向下射击可将身体向上推，可自选晾草架练习或走普通东路。",
+    "obstacle": "晾草架高于单次普通跳跃可达的台面。",
+    "clue_feedback": "草地上拾枪提示与晾草架前独立告示，开枪后的反向位移和落点都可见。",
+    "decision": "选择简单探索或练习；对比只跳和起跳后向下射击。",
+    "payoff": "落稳架顶看见箱子就能拿五币，也可以从架顶普通跳到对岸。",
+    "recovery": "架下平地允许落回并再次试跳；比起开箱后续存档，先确认当前位置是否落稳且资源恢复。",
+    "actions": [
+      "观察落点",
+      "普通跳跃",
+      "起跳后向下射击",
+      "落稳",
+      "任选回退或前进"
+    ],
+    "composition": "保护枪、告示和高架箱的同时可见性。架下不以装饰填掉宽地和反冲留空。"
+  },
+  "selected": [
+    "interaction.sign",
+    "interaction.coin_chest",
+    "enemy.patrol",
+    "platform.timber"
+  ],
+  "conditions": [
+    "标题新档从起点未拾枪；d001 从 P02 折返、d223 打开后从 F08 回访以门资格和存档为准。"
+  ],
+  "notes": [
+    "旧版理论、旧素材或 v27 认可仅适用其记录范围。当前没有可追溯的整房或新版提示认可。",
+    "实机首遇读了游戏内告示，上架开箱；知情复核未读、未开枪，从下路走到 P02。",
+    "键盘告示补出 Esc。保持原有收起操作与触控按钮。",
+    "当前键鼠实机对照：先朝上射落回架下，再向下射击登架，5/5 血。历史首遇记录仍保留旧构建身份。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/game/platform/input/keyboard_mouse_adapter.gd",
+      "production/game/player/player_motor.gd"
+    ],
+    "visual": [
+      "production/rooms/room_sign_reader.gd"
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P01-sketch.svg",
+          "sha256": "2c0b8bad1909e60c54648aaa693b38751fa2be6c9b937e903082c180acf4628b"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P01-outline.svg",
+          "sha256": "949935b689fa549d832d43c44c312185b44cc0c947d11a591f5e44bc72b00e9a"
+        }
+      ],
+      "input_sha256": "4d0a4340ee107714f3cfe999826738a98b749b0ebf9d532bf907e6d03106df8b"
+    },
+    "runtime": {
+      "status": "未验",
+      "next": "基线正式新档与当前告示收起已有分项证据；整套实现验收依当前认可与恢复证据。"
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "038a8bfc6b0399a21cb124b72af27f59127a8279ebbd23ca402e9278018edf8c",
+      "artifacts": [
+        {
+          "path": "build/room-production/p01-recoil-retry.mp4",
+          "sha256": "2159921e837bc3db1802c745d7c0d0f7d2a50834fe7d4d84cef86717a59a1ef8"
+        }
+      ],
+      "next": "当前版实测朝上失手后原岸重试成功；覆盖反冲练习，无死亡或跨房重试。"
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "基线首遇已封存。Esc 文案变更已实机复核；需要新版本未知解法证据时另启独立首遇。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "基线已有揭示后对照；当前提示文案差异见工作线。用户首玩和新版本完整首遇待验。"
+    }
+  },
+  "next": "P01 已补低风险反冲重试。若要改变教学提示，另作未知解法首玩比较。下一间接续 P14 送审候选。"
+}

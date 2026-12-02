@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from check_production_android import run as check_production_android
+from room_review.room_production import check as check_room_production
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "production"
@@ -139,6 +140,7 @@ if __name__ == "__main__":
         check_catalog()
         check_mechanism_libraries()
         godot("--import")
+        print("ROOM PRODUCTION", check_room_production())
         check_player_settings_restart()
         check_plains_gear_restart()
         check_plains_branch_restart()
