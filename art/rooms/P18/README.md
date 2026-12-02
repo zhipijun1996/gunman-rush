@@ -20,3 +20,5 @@ bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://t
 ```
 
 [手机审核和实录](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p18/)
+
+右下练习铃由浮铃芽的原位重凝规则负责。用同一实际 d401 存档传 `reform`，检查真实脉冲击倒、约 2 秒满血复活、再次命中及练习全程生命和金币相同。

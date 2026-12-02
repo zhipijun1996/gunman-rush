@@ -1,0 +1,57 @@
+{
+  "room": "P09",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "整房重做，覆盖南、西、北、东四门，两处跨区入口及其直接接收岸。",
+    "goal": "从 P18 上到检修岔台，走进巨塔底门廊，去 Z01 检修后从初见的工城检修关口进入 G01。",
+    "obstacle": "首访需看懂两个门户的先后。工城 d220 按正式检修读数放行。前庭的高度差需要有可见的中间落点。",
+    "clue_feedback": "石墩与深门廊指向塔底。远货桥和轨道指向工城。击铃能看到维护升降台开始运动。",
+    "decision": "从岔台按石阶上行。可从安全下站位击铃，等平台到站后搭到靠镇侧的上层回路。",
+    "payoff": "塔门兑现巨塔建筑的尺度，静止主轴提供去工城的理由。工城入口兑现首访的货流和工业建筑；西闩由本人开启回镇。",
+    "recovery": "每处分岔和站位有回到原路线的可站面。误射或错过载台后等下一班或走石阶。两个跨区门分别验双向落稳和撤回。",
+    "actions": [
+      "沿石阶上行",
+      "观察塔底与工城两个方向",
+      "可选射铃和登台",
+      "调查钟心",
+      "携检修读数进城",
+      "开启回镇近路"
+    ],
+    "composition": "巨塔底部为静止承重墩和内廊，城市方向为连续工城砖、轨道结构和检查口。南面草阶接旧调律棚，中部保留普通操作空间。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.stairs",
+    "assembly.bell_carrier"
+  ],
+  "conditions": [
+    "P09 仍按 v43 的 1900×2000 范围。d011 要共鸣脉冲，d220 要 heart_inspected，西 d008 从 P09 开，北 d246 配对 Z01 塔基。首访无 W。",
+    "P09 现行实机与本次概念为两份证据。Z01、G01 当前为接收段。"
+  ],
+  "next": "收到共用草图确认后，使用 P18 经 d011 生成的原生存档进入白盒，先验证双入口步行、净空和接收，再搭主路和可选升降台。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "839ae048a8fa5b48c1d1230b81bdaced6cd2cc5dc8ffa997a52d3a6b65357f76",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
+          "sha256": "eae597d7bd9a0213e50aaf5d2af01baa5dc546a1c8eabae816bb6b2a8c54bf68",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
+          "sha256": "6d97ffbb771e77e1237914346245b999cc99505dd693f0494c911a53083becaf",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
+          "sha256": "56fdbe28282d76733a51e095e9289986610da76400ed952022e6c77816a49e59",
+          "role": "annotated"
+        }
+      ]
+    }
+  }
+}

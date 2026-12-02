@@ -14,6 +14,7 @@ func run() -> void:
 			"lock": ok = await check_roof_lock()
 			"skip": ok = await claim_and_leave(false)
 			"full": ok = await claim_and_leave(true)
+			"reform": ok = await claim_pulse() and await practice_reform()
 			_: ok = false
 	if ok and args.size() >= 3:
 		ok = DirAccess.copy_absolute(ProjectSettings.globalize_path(slot), args[2]) == OK
@@ -53,6 +54,18 @@ func claim_and_leave(practice: bool) -> bool:
 	if practice:
 		if not milestone(await side("P21", "d401", -1) and await stand(687), "west return to cleared yard"): return false
 		if not milestone(await side("P18", "d401", 1) and await stand(437), "second genuine d401 arrival"): return false
+	if not await claim_pulse(): return false
+	var receipt: Dictionary = host.active.state.value.receipts[PULSE].duplicate()
+	if practice and not await practice_retry(): return false
+	if not await climb_gallery(): return false
+	if not milestone(await use_vertical_door("P09","d011") and await stand(1936), "reach P09 and stand on the entrance curb"): return false
+	if not verify(host.active.state.has(PULSE) and host.active.state.value.receipts[PULSE] == receipt, "award survives the real door"): return false
+	if practice:
+		if not milestone(await use_vertical_door("P18","d011") and await stand(62), "reverse falls back onto the workshop roof"): return false
+		return milestone(await use_vertical_door("P09","d011") and await stand(1936), "repeat the real exit for the next-room save")
+	return true
+
+func claim_pulse() -> bool:
 	if not await walk(425) or not await stand(544): return false
 	if not verify(not host.active.state.has(PULSE), "walking by leaves the pulse unclaimed"): return false
 	if not milestone(await use_site(PULSE) and host.active.state.has(PULSE), "deliberately claim the pulse"): return false
@@ -62,15 +75,38 @@ func claim_and_leave(practice: bool) -> bool:
 	if not milestone(host.active.controller.active, "movement returns after the award"): return false
 	var state := host.active.state
 	var receipt: Dictionary = state.value.receipts[PULSE].duplicate()
-	if not verify(await use_site(PULSE) and state.value.receipts[PULSE] == receipt, "workbench cannot pay or grant twice"): return false
-	if practice and not await practice_retry(): return false
-	if not await climb_gallery(): return false
-	if not milestone(await use_vertical_door("P09","d011") and await stand(1936), "reach P09 and stand on the entrance curb"): return false
-	if not verify(host.active.state.has(PULSE) and host.active.state.value.receipts[PULSE] == receipt, "award survives the real door"): return false
-	if practice:
-		if not milestone(await use_vertical_door("P18","d011") and await stand(62), "reverse falls back onto the workshop roof"): return false
-		return milestone(await use_vertical_door("P09","d011") and await stand(1936), "repeat the real exit for the next-room save")
-	return true
+	return verify(await use_site(PULSE) and state.value.receipts[PULSE] == receipt, "workbench cannot pay or grant twice")
+
+func practice_reform() -> bool:
+	var session := host.active
+	var bell: EnemyActor = session.room.enemies.test_bell
+	var defeated := [-1]
+	var reformed := [-1]
+	bell.defeated.connect(func(_actor: EnemyActor) -> void:
+		defeated[0] = Engine.get_physics_frames()
+		print("P18 TARGET defeated frame=", Engine.get_process_frames()), CONNECT_ONE_SHOT)
+	bell.health.changed.connect(func(result: ActorResourceResult) -> void:
+		if result.operation == &"initialize": reformed[0] = Engine.get_physics_frames())
+	var wallet: int = session.services.ledger().gold
+	var hp := session.controller.actor_resources.health.current
+	for shot in 5:
+		if not await walk(710) or not await stand(647): return false
+		if not await pulse(bell.motor.global_position-session.player.global_position): return false
+		if defeated[0] >= 0: break
+		await ticks(150)
+	if not milestone(defeated[0] >= 0 and bell.health.terminal, "real shots dissolve the target"): return false
+	for frame in 140:
+		await physics_frame
+		if not bell.health.terminal: break
+	var elapsed := int(reformed[0]) - int(defeated[0])
+	var expected := roundi(bell.definition.recovery_duration * Engine.physics_ticks_per_second)
+	print("P18 TARGET reformed physics ticks=", elapsed, " frame=", Engine.get_process_frames())
+	if not milestone(absi(elapsed-expected) <= 1 and bell.health.current == bell.health.capacity, "the target reforms at full health on its timer"): return false
+	if not await walk(710) or not await stand(647): return false
+	await ticks(30)
+	if not await pulse(bell.motor.global_position-session.player.global_position): return false
+	if not milestone(bell.health.current < bell.health.capacity, "a real shot hits the reformed target"): return false
+	return verify(session.services.ledger().gold == wallet and session.controller.actor_resources.health.current == hp, "the loop changes neither wallet nor courier health")
 
 func climb_gallery() -> bool:
 	for step: Vector2 in [Vector2(476,423), Vector2(484,309), Vector2(464,193), Vector2(451,62)]:

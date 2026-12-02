@@ -115,13 +115,17 @@ python3 tools/room_review/room_production.py check P21 --stage delivery
 
 ### P18 旧调律棚交付接续
 
-从 P21 胜利后经 d401 实走生成的存档出发，现行候选明确接近时的调律台用途、工作台待领取装置、领招时的设备操作提示、右下安全练习铃和未领招的屋顶门提示。保留四个上行木台与实际门资格。专项三路 49 项通过，加跑 P09 钟心联通，41 项通过。[房间说明](../../../../art/rooms/P18/README.md) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p18/)
+从 P21 胜利后经 d401 实走生成的存档出发，现行候选明确接近时的调律台用途、工作台待领取装置、领招时的设备操作提示、右下安全练习铃和未领招的屋顶门提示。保留四个上行木台与实际门资格。专项三路 49 项通过，浮铃芽击倒、重凝和再命中另 13 项通过，加跑 P09 钟心联通，41 项通过。[房间说明](../../../../art/rooms/P18/README.md) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p18/)
 
 下一房使用 P18 经 d011 实走生成的 P09 存档。
 
 ```sh
 python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09-next --save build/plains-final/P18/final/P09-d011.json
 ```
+
+### P09 果篱前庭重做送审
+
+塔底入口先让人沿踏面走进巨塔门洞，再从门内短阶抵达 d246。工城 d220 使用检修读数与双侧相续的货道，展示 G01 第一次进城的空间。前庭中段由无壁攀可走的石阶和可射铃启动的回程升降台形成选择。当前阶段为共用草图，用户确认后进入四门白盒和两个接收岸的施工。[重做交接](../../../../art/rooms/P09/redesign.md) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/)
 
 ### 基础工具接续
 
