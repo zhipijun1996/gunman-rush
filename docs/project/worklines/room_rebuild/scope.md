@@ -153,6 +153,12 @@ bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://t
 
 试作的运行检查用于验证在原有地形上增加单发哨兵后的射位与绕行。正式 P14 数据、美术、地形、相机均沿用基线；传动带是静态景物，本轮没有物流操作。P14 通过的 design 项只校验草图与来源，未产生整房美术通过或正式采用结论。
 
+### G05 外街折返台接续
+
+P14 经 d221 进入的第一间是 G05。锁包同时指定从 G04 经 d023 首访和从下门 d024 进出 G06。草图从东来先读下探踏台和西闸回访线索，从 P14 来保留安全岸，以同一门槛与厂厅飞轮接住工城预告。现行 G05 房源是接收段，只有 d221 可运行。[房间记录](rooms/G05.json) · [共用草图](rooms/G05-sketch.svg) · [无字轮廓](rooms/G05-outline.svg)
+
+按现行 Godot 以 `bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_backridge.gd -- freight locked` 重跑，11 项通过。范围为现有 d221 有壁攀往返及从 P14 无壁攀时拦回安全岸。草图证据通过来源与哈希检查，等用户确认。白盒阶段要实走从 G04 接收、下探和回升，复核去 G06 的下门，以及 P14 双向的普通机位。[手机审核页](https://gunman-room-review.zhipijun1996.chatgpt.site/)
+
 ### 无历史接续与门槛
 
 独立任务仅给 AGENTS、P14 design 和 P15 art 的目标。P14 实际展开单发哨兵、核对资源；P15 沿阶段路由查看镜头、实体与区域素材，重跑正式 `grotto` 17 项并审看六个正常机位。该次独立执行在高台试作确认之前，其 P14 建议按当时状态记录。本轮随后把 art 上下文改为读取指定房源与相邻门；无须启动 Godot 或打开完整用途索引。内部计算证据哈希仍读取相关 Definition 和行为文件。独立跟踪中 P15 art 成功打开的仓库文件从 1,207 个降为 33 个，上下文从 7,744 B 降至 7,010 B；此后合并了上下文内部的重复指纹读取。记录的实际路径、版本、命令和字节口径随交付证据。

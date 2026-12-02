@@ -1,0 +1,52 @@
+{
+  "room": "G05",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "外街折返台共用草图。保留锁包三门与壁攀条件，重做当前接收段并预留工城首访。",
+    "goal": "从 G04 首访直接下探 G06；从 P14 回访落稳后认出飞轮并可以原路返回。",
+    "obstacle": "西货闸的暖光可能吸引无壁攀首访者错走，飞轮和设备也可能被误读为踏面或机关。",
+    "clue_feedback": "完整东岸和下一块连续可见的踏面提示向下。遮挡深处露出闸外平原光线，等到回访再跨过同一石槛。飞轮由前景结构遮挡并压低对比。",
+    "decision": "东侧先看下探与西口，按当前资格下探或回访。西侧越门后先停稳，从宽台选择折返或下探。",
+    "payoff": "在工城内兑现 P14 的飞轮预告。首访记住平原光，壁攀回访时认出同一道门。",
+    "recovery": "初访下探前能停步。白盒验证失手后的落点、回升和门线的两侧恢复。",
+    "actions": [
+      "辨认可站踏面",
+      "阶梯下探",
+      "认出回访口",
+      "壁攀资格通行",
+      "安全折返"
+    ],
+    "composition": "灯与真实门线绑定。槛面锚点连续跨 d221，左暖近景、厂厅背景低对比飞轮、右下冷光可站台。无新增遭遇。",
+    "alternatives": [
+      "继续用直货廊会把首访注意力拉向西闸。折角台把下探落点放在首访来向上，并保留回望。"
+    ]
+  },
+  "selected": [
+    "terrain.polygon"
+  ],
+  "conditions": [
+    "规划首访 G04/d023，无 W。回访 P14/d221，需 W。下门 G06/d024 无门资格，邻房 G04 与 G06 尚未接入。",
+    "当前试走覆盖 d221，左门保留现有落点 (84,325)。锁包开口：西 [150,500]、东 [400,750]、下 [1350,1700]。"
+  ],
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/G05-sketch.svg",
+          "sha256": "8b442ecb22cea1dc392a934df9d56176d4dda5bd3f241d159e8d034e005c5c33"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/G05-outline.svg",
+          "sha256": "b86547c4007a3dddd1643d09dd03e0fe1023f997b2eeb087d370cbdd367b945b"
+        }
+      ],
+      "input_sha256": "ac24c21d34e2d23a0c17285fd51812e6099c80b1c7e321b52067c0f620dde359"
+    }
+  },
+  "next": "手机网页确认共用草图后，从东岸、下探台、西回访岸做可运行白盒。分别走无 W 首访及带 W 回访，补 G04 与 G06 接收依据和真实接缝。"
+}
