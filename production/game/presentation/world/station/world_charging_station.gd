@@ -4,12 +4,14 @@ extends Node2D
 const BACK := preload("res://assets/player_presentation_01/charging/station.png")
 const FRONT := preload("res://assets/player_presentation_01/charging/station_front.png")
 var illustrated := false
+var indoors := false
 var charge := 0.0
 var success := 0.0
 var age := 0.0
 
 func _ready() -> void:
-	position.y+=preload("res://game/presentation/world/station/rest_presentation.tres").base_embed
+	if not indoors:
+		position.y+=preload("res://game/presentation/world/station/rest_presentation.tres").base_embed
 	z_index=0
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	if illustrated: return
@@ -55,6 +57,7 @@ func _draw() -> void:
 		PixelVfx.clip(self,&"collect",Vector2(0,-28),1-success,0,Color(.7,.95,.83,.55))
 	if illustrated: return
 	draw_texture(FRONT,Vector2(-48,-92))
+	if indoors: return
 	MechanismRegionArt.panel(self,Rect2(-43,-7,86,8))
 	for side: float in [-1.0,1.0]:
 		MechanismRegionArt.panel(self,Rect2(side*32-4,-58,8,49))

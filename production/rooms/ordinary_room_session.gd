@@ -360,6 +360,10 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		room.station_animation = WorldChargingStation.new()
 		room.station_animation.illustrated = document.get("scenery", {}).get("illustrated_rest_station", false)
 		room.station_animation.position = room.rest_point
+		if not interior_id.is_empty() and not room.station_animation.illustrated:
+			room.station_animation.indoors = true
+			var body := player.get_node("CollisionShape2D") as CollisionShape2D
+			room.station_animation.position.y += body.position.y + body.shape.get_rect().end.y
 		room.add_child(room.station_animation)
 	for zone: Dictionary in room.environment_zones:
 		var fixture := WorldEnvironmentZone.new()

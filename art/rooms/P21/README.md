@@ -8,7 +8,7 @@
 
 入场、交战和退场都沿用普通房 1.6 倍镜头。封场时固定取景范围为 x600–1400、y165–615。两座闸塔的卷扬轮低于生命栏和小地图，落铃从炮口越过台面后砸地，完整抛物线都能从这一屏看清。
 
-首次击败后到院底确认 45 币赏金，沿 y650、705 两级走出东门。主动技由 P18 的工作台发放。回访保留战果。
+首次击败后到院底确认 45 币赏金，沿 y650、705 两级走出东门。主动技由 P18 的工作台发放。回访保留战果。失败回最近启用的休息处。可在 P08 西驿室内使用充电站，战败后在西驿复活，从原井口再挑战。
 
 ## 地形与景深
 
@@ -22,4 +22,5 @@
 ```sh
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_bellstrider.gd
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p21_route.gd
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p21_recovery.gd
 ```

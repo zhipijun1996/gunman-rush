@@ -85,3 +85,38 @@ altitude = np.linspace(0, 1, bridge.height)[:, None]
 alpha = np.clip((alpha-24) / (255-24), 0, 1) * (0.63 - .30 * np.clip((altitude-.54)/.46, 0, 1))
 bridge.putalpha(Image.fromarray(np.uint8(255*alpha)))
 bridge.save(scenery / "p14/freight_viaduct.webp", "WEBP", lossless=True, method=6)
+
+# Native 32 px visual join. Upper row is the shared walkable cap, lower row is
+# the buried foundation. Dovetailed courses carry grit into the brick joints.
+def bake_freight_threshold():
+    plains = Image.open(root.parent / "terrain47/textures/windchime_plains.png").convert("RGBA")
+    gear = Image.open(root / "region_thresholds/native/gear_city_source.png").convert("RGBA")
+    grass_cap = plains.crop((7*32, 3*32, 8*32, 4*32))
+    soil_body = plains.crop((6*32, 5*32, 7*32, 6*32))
+    atlas = Image.new("RGBA", (96, 64))
+    joints = (
+        (15, 13, 10, 12, 17, 19, 16, 11),
+        (15, 17, 20, 18, 13, 10, 12, 16),
+        (15, 12, 14, 18, 21, 16, 12, 14),
+    )
+    for tile, joint in enumerate(joints):
+        offset = tile * 352
+        for band in (0, 1):
+            for y in range(32):
+                split = joint[y // 4]
+                for x in range(32):
+                    rock = (grass_cap if band == 0 and y < 16 else soil_body).getpixel(
+                        (x, y + 8 if band == 0 and y < 16 else (y + 6) % 32))
+                    gear_top = band == 0 and y < 16
+                    brick = gear.getpixel((offset + 64 + x, y if gear_top else 32 + (y + 6) % 32))
+                    amount = min(1.0, max(0.0, (x - split + 2) / 4))
+                    color = tuple(round(a * (1-amount) + b * amount) for a, b in zip(rock[:3], brick[:3]))
+                    # Leave the outer columns to the real neighboring tiles.
+                    alpha = min(255, min(x, 31 - x) * 43)
+                    if x in (split - 1, split) and (x + y + tile) % 4 == 0:
+                        color = tuple(value + 14 for value in color)
+                    atlas.putpixel((tile*32 + x, band*32 + y), (*color, alpha))
+    atlas.save(root / "region_thresholds/native/plains_gear_city_transitions.png")
+
+
+bake_freight_threshold()

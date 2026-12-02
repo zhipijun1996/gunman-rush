@@ -2,7 +2,12 @@
   "room": "P21",
   "stage": "compare",
   "accepted_stages": [],
-  "approval": [],
+  "approval": [
+    {
+      "scope": "P21 失败回休息处，西驿的休息设施使用充电站。",
+      "source": "用户本轮反馈「p21失败回休息处。休息处应该是一个充电站不是长凳，需要修改」。"
+    }
+  ],
   "design": {
     "scope": "恢复当前镇下首战与两侧门线。验证起始武器、真实落点、单屏交战、复活与一次首赏。",
     "goal": "从高木台观察风车院，走下踏台试读巡航机，用初始枪在两阶段命中铃体，主动领赏后进 P18。",
@@ -10,7 +15,7 @@
     "clue_feedback": "看前庭右下木板与实际草肩，入院后读炮位、闸与出招动势。装甲弹开时改瞄上部铃体。",
     "decision": "走下木台或向上回镇；在车道与两侧矮台之间换位；按清场回执主动领取 45 币。",
     "payoff": "击败首领、取得一次赏金、经东侧台阶落入调律棚。",
-    "recovery": "死亡回最近休息点。实测未休息回 P01，实际坐过长凳后回 P08 西驿，沿原井重进时首领重置。用户待决定最终重试距离。",
+    "recovery": "启用西驿充电站后，P21 战败回西驿。用真实输入复验充电、正式首领伤害、复活、原井重新入院和首领重置。",
     "actions": [
       "走落平台",
       "普通跳跃",
@@ -32,11 +37,11 @@
     "真实首访从 P08 经 d400，已有镇到达和初始枪；返向 d401 要 P21 胜利。",
     "使用已发放 P07 清场档实走到 P21，无授予后期能力。"
   ],
-  "next": "先用手机审核确认重试距离。保留休息规则时，打磨入场落点和返跑提示；改为短程重试时，先确认规则与场地再实装。",
+  "next": "从现行西驿充电站继续 P21 体验复审，确认首战读招和入场方向。下一房使用经 d401 进入 P18 的正式战后存档。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "9664a79c48efd9995f7f44812946bd4e4088970436186569e03ed885f7387264",
+      "input_sha256": "b975387e9d3cd373e5173930c2287615680f84ecf5fa982aba2c6739b26e7798",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P21-sketch.svg",
@@ -52,7 +57,7 @@
     },
     "runtime": {
       "status": "通过",
-      "input_sha256": "88bd899718364d5671bc120082aa5366af0743304efb53b6091f1a97b3fbc63a",
+      "input_sha256": "99a052593bd1e11328184e41ddfaeb5e97036ea70e825c6417198fb7bf54dc4f",
       "artifacts": [
         {
           "path": "build/plains-final/P21/P21-fight.mp4",
@@ -65,13 +70,24 @@
       ]
     },
     "recovery": {
-      "status": "未验",
-      "next": "两种复活路径已实测。最终重试距离需确认，再按正式选案通过恢复与重访。"
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "build/plains-final-revision/p21-return.mp4",
+          "sha256": "e9cd5389771dcc6b0b8340b4d64f146184dfb5d803dfc3323a73da1090bb7749"
+        },
+        {
+          "path": "build/plains-final-revision/p21-retry.mp4",
+          "sha256": "565eccd25a6a487a33cd232c20b8befc439dd35b92b8654fc0c83ddc4a9d5024"
+        }
+      ],
+      "next": "实际充电、战败原位复活和再入院 21 项通过。",
+      "input_sha256": "99a052593bd1e11328184e41ddfaeb5e97036ea70e825c6417198fb7bf54dc4f"
     },
     "normal_camera": {
       "status": "通过",
       "next": "起步、战斗视角已取证。修完入院方向提示后再次审看。",
-      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
       "artifacts": [
         {
           "path": "build/plains-final/P21/first/p21-first-entry.png",
@@ -80,12 +96,16 @@
         {
           "path": "build/plains-final/P21/retry-first/p21-retry-lob.png",
           "sha256": "0f3787dd4e52362c9303ee81c7e7ee7659654199464bfa0458990effcce0474f"
+        },
+        {
+          "path": "build/plains-final-revision/p08-charging.png",
+          "sha256": "172db9cab7060de54cc158ccb1d071488fbf3b5ec71f58cf8fb75c4cd0e07a6f"
         }
       ]
     },
     "motion": {
       "status": "通过",
-      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
       "artifacts": [
         {
           "path": "build/plains-final/P21/P21-fight.mp4",
@@ -99,7 +119,7 @@
     },
     "first_encounter": {
       "status": "通过",
-      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
       "artifacts": [
         {
           "path": "build/plains-final/P21/first/first-observation.md",
@@ -110,13 +130,27 @@
     "comparison": {
       "status": "通过",
       "seal_receipt": "build/plains-final/P21/first/first-seal.json",
-      "input_sha256": "7bdd55fbe68dba51c657588b76e8a3955d0fc17d032be11142ef25f596e7c52a",
+      "input_sha256": "faa92f208a65d0e9b657b5e8d16fe8426b97709e76aa0172e8b3ea5b129ecfca",
       "artifacts": [
         {
-          "path": "build/plains-final/P21/comparison.md",
-          "sha256": "f01e56cc3d894d42e5b8390b39047680c2734185ce33ce1d146eb2f9d62090bb"
+          "path": "build/plains-final-revision/p21-comparison.md",
+          "sha256": "cc95bbbd3be9a2eaf652afbe9b9cb4f19380db44f7d7806c6ca8297264b62b53"
         }
       ]
+    },
+    "approval": {
+      "status": "未验",
+      "next": "本轮已确认复活规则与充电站方向，整房体验仍按最终审核记录。"
     }
+  },
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/P08.json",
+      "production/game/application/world_rest_sequence.gd"
+    ],
+    "visual": [
+      "production/assets/scenery/p08/west_station_interior.webp",
+      "production/game/presentation/world/station/world_charging_station.gd"
+    ]
   }
 }

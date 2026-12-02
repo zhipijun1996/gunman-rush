@@ -577,7 +577,13 @@
     "mill_masonry|windchime_plains": {
       "texture": "res://assets/plains_v07/native/grass_masonry_transitions.png",
       "axis": "vertical",
+      "left_material": "mill_masonry",
       "horizontal_texture": "res://assets/world_elements/native/stacked_materials.png"
+    },
+    "gear_city|windchime_plains": {
+      "texture": "res://assets/region_thresholds/native/plains_gear_city_transitions.png",
+      "axis": "vertical",
+      "left_material": "windchime_plains"
     }
   },
   "fallback": "native_hard_seam"

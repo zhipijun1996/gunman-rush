@@ -42,7 +42,8 @@
     "候选可不射击直接过 W 门，测试路径从 5/5 降到 4/5 血，保留无封门替代。逆向正常机位看到活哨兵并可无伤退回。",
     "一眼可见的东高岸哨兵与传动带 2D 装饰重叠，触控图标覆盖脚边。预警在复杂背景的辨识和实际手持设备仍待复核。",
     "旧机位只隐藏 FreightArch 即消除已指出的右侧硬切。现行正式候选换成嵌岩后壁、远处货桥和与接收端相同材质的实际石槛。",
-    "定向复拍覆盖西岸、低台、高台、临门、G05 落稳与反向接回。运行结论保留既有能力门，游戏存档房源身份哈希一致。"
+    "定向复拍覆盖西岸、低台、高台、临门、G05 落稳与反向接回。运行结论保留既有能力门，游戏存档房源身份哈希一致。",
+    "用户要求草沿／工城砖接触处使用过渡 Tile。登记 32px 地表与实体内切片，x=1328、y=518 触发，热区 P13 至 G05 双向和无壁攀回退实测通过。"
   ],
   "checks": {
     "sketch": {
@@ -67,45 +68,45 @@
     },
     "runtime": {
       "status": "通过",
-      "next": "正式双向过门与 W 回退另见 final-route.log。",
-      "input_sha256": "ee05743f708b5f09d7ae7863f744e2220ab5d9cb6de0d73b0606c6da2a0f4fa4",
+      "next": "原接缝、W 门、两级踏面与返程实测见本轮 p14-route.log。",
+      "input_sha256": "227333bab1a1b6f35821d067ee7cc33b37af2b14d1d0c96a656445b90d4b5494",
       "artifacts": [
         {
-          "path": "build/plains-final/P14/P14-crossing.mp4",
-          "sha256": "b6d5a68524ae26039a3df2e783c8b58766d1a757b85bf0a852ff08c5d1e9cacc"
+          "path": "build/plains-final-revision/p14-crossing.mp4",
+          "sha256": "28b730b6d26a8a6fe3cb1c4cfad93ca4bbb3c05f3b079cc074ea2ccd27ac5924"
         }
       ]
     },
     "normal_camera": {
       "status": "通过",
-      "input_sha256": "230788522406815372d0daf5dbaab62fadba99dd340e74d5f3d0268ef7634f22",
+      "input_sha256": "8968502a57474829e9e74a2c5d0f6b19107741665dce22b8df56b662bd439e0a",
       "artifacts": [
         {
-          "path": "build/plains-final/P14/approach-west.png",
-          "sha256": "b453572adb5270f3d8e9823b62b1e0fa73027bcad4dfaed79075e6de030f5993"
+          "path": "build/plains-final-revision/approach-west.png",
+          "sha256": "36f2fa0635c6e2a07ba3a4ed0237307531f99cf721f5a259c19f4ede3fa4c5db"
         },
         {
-          "path": "build/plains-final/P14/threshold.png",
-          "sha256": "e7d1c889391866a2a30d2e1865354ed838f75c1fd2f91892389dac5be6519639"
+          "path": "build/plains-final-revision/threshold.png",
+          "sha256": "8782a1e5e8d11fac158505f683bac1f30610a3bd109d41201abd74414b9a9304"
         },
         {
-          "path": "build/plains-final/P14/receiver.png",
-          "sha256": "94a154703c17406d964575e655d2bc7c08983395e46e3c38aa6bb0033d006c3f"
+          "path": "build/plains-final-revision/receiver.png",
+          "sha256": "4ae3e156c848400745f94472dbc4026c9f3a66c59bda3ecf1545256e210ee978"
         },
         {
-          "path": "build/plains-final/P14/reverse.png",
-          "sha256": "092596c6ed27e8f61535645cbdbb5d8c66819fa81613b66afa27f58e6b9d56c4"
+          "path": "build/plains-final-revision/reverse.png",
+          "sha256": "842a9a525cd6a70439bdca1113e02cbcdc0d1af7679a60bbfab6515fc914d756"
         }
       ]
     },
     "motion": {
       "status": "通过",
       "next": "G05 为接收段。最后用手机审核入口第一印象与双向连续。",
-      "input_sha256": "230788522406815372d0daf5dbaab62fadba99dd340e74d5f3d0268ef7634f22",
+      "input_sha256": "8968502a57474829e9e74a2c5d0f6b19107741665dce22b8df56b662bd439e0a",
       "artifacts": [
         {
-          "path": "build/plains-final/P14/P14-crossing.mp4",
-          "sha256": "b6d5a68524ae26039a3df2e783c8b58766d1a757b85bf0a852ff08c5d1e9cacc"
+          "path": "build/plains-final-revision/p14-crossing.mp4",
+          "sha256": "28b730b6d26a8a6fe3cb1c4cfad93ca4bbb3c05f3b079cc074ea2ccd27ac5924"
         }
       ]
     }
@@ -128,5 +129,12 @@
       "reverse": 4,
       "bypass": 6
     }
+  },
+  "source_dependencies": {
+    "visual": [
+      "production/assets/region_thresholds/native/plains_gear_city_transitions.png",
+      "production/game/presentation/world/terrain/terrain_transition_resolver.gd",
+      "production/game/presentation/world/terrain/terrain_transitions.gd"
+    ]
   }
 }
