@@ -377,10 +377,11 @@ func transfer(edge: String, destination: String) -> void:
 	var doc := read_destination(destination)
 	var at := Vector2.ZERO
 	var contract: Dictionary = catalog.lookup("doors",edge).row
+	var access := catalog.passage_access(from,edge,active.state.value.flags,active.state.value.services.equipped)
 	var cover: String = contract.get("discovery",{}).get("runtime_plan",{}).get("kind","")
 	if cover == "breakable_cover" and not active.state.value.receipts.has("passage_break:"+edge):
 		last_error = "passage_requirements_unmet"
-	elif not catalog.passage_access(from,edge,active.state.value.flags,active.state.value.services.equipped).matches:
+	elif not access.matches:
 		last_error = "passage_requirements_unmet"
 	elif doc.has("error") or not doc.get("exits") is Dictionary or not doc.exits.has(edge):
 		last_error = "passage_destination_missing"
@@ -406,10 +407,11 @@ func transfer(edge: String, destination: String) -> void:
 		issue_remaining = 2.5
 		notice.text = "入口暂不可通行。可离开门口，再走回来重试。"
 		if last_error == "passage_requirements_unmet":
-			var door: Dictionary = catalog.lookup("doors",edge).row
-			if door.get("one_way_from") != null and not active.state.has(door.unlock_flag):
-				var latch_side: Dictionary = catalog.lookup("rooms",door.one_way_from).row
+			if contract.get("one_way_from") != null and not active.state.has(contract.unlock_flag):
+				var latch_side: Dictionary = catalog.lookup("rooms",contract.one_way_from).row
 				notice.text = "门闩需要从「%s」一侧开启。" % latch_side.name
+			elif WorldContentSites.INTRO_PULSE in access.get("missing", []) and active_doc.get("sites", {}).has(WorldContentSites.INTRO_PULSE):
+				notice.text = "先到下层工作台领取共鸣脉冲。"
 		notice.modulate.a = 1.0
 		notice.show()
 		_lock_session(false)

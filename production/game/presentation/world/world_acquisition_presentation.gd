@@ -76,7 +76,10 @@ static func show_for(session: OrdinaryRoomSession,kind: StringName,item_id: Stri
 	view.z_index = 35
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	session.player.add_child(view)
-	view.make_caption(item_title(kind,item_id,display_name))
+	var title := item_title(kind,item_id,display_name)
+	if kind == &"ability" and item_id == WorldContentSites.INTRO_PULSE:
+		title += "\n瞄准右下练习铃，%s。" % session.controller.router.weapon_skill_prompt("脉冲")
+	view.make_caption(title)
 	view.present(0.0)
 	GameAudio.cue_acquisition(view)
 	return view
