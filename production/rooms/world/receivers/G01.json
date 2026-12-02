@@ -42,72 +42,64 @@
     }
   },
   "entities": {
-    "freight_dock": {
-      "id": "freight_dock",
+    "street": {
+      "id": "street",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "material": "ground",
         "points": [
           [
             -40,
             668
           ],
           [
-            470,
+            950,
             668
           ],
           [
-            470,
-            620
+            950,
+            725
           ],
           [
-            594,
-            620
+            1120,
+            725
           ],
           [
-            594,
-            482
-          ],
-          [
-            716,
-            482
-          ],
-          [
-            716,
+            1120,
             1057
           ],
           [
             -40,
             1057
           ]
-        ]
+        ],
+        "material": "ground"
       }
     },
-    "warehouse_wall": {
-      "id": "warehouse_wall",
+    "workshop_boundary": {
+      "id": "workshop_boundary",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "material": "ground",
         "points": [
           [
-            594,
-            -32
+            950,
+            268
           ],
           [
-            716,
-            -32
+            1120,
+            268
           ],
           [
-            716,
-            482
+            1120,
+            725
           ],
           [
-            594,
-            482
+            950,
+            725
           ]
-        ]
+        ],
+        "material": "ground"
       }
     }
   },
@@ -127,7 +119,7 @@
         "display": [
           0,
           230,
-          864,
+          1040,
           540
         ]
       }
@@ -137,20 +129,38 @@
     "backdrop": "res://assets/scenery/gear_city/bridge_district.webp",
     "pieces": [
       {
-        "name": "dock_lamp",
-        "texture": "res://assets/scenery/gear_city/gear_lamp.png",
+        "name": "first_workshop_street",
+        "texture": "res://assets/scenery/gear_city/first_street.webp",
         "at": [
-          270,
+          655,
+          668
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "inner_gate_and_street",
+        "texture": "res://assets/scenery/gear_city/city_gate_inner.webp",
+        "at": [
+          180.0,
           668
         ],
         "z_index": -8
       },
       {
-        "name": "valve_panel",
+        "name": "street_lamp",
+        "texture": "res://assets/scenery/gear_city/gear_lamp.png",
+        "at": [
+          515,
+          668
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "factory_service_valve",
         "texture": "res://assets/scenery/gear_city/gear_city_v2_valve_panel.png",
         "at": [
-          501,
-          620
+          876,
+          668
         ],
         "z_index": -8
       }

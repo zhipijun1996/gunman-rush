@@ -178,7 +178,10 @@ func promoted_apron(id: String) -> void:
 		var current := WorldRoomDocument.save_identity(doc, shell.world.catalog.bundle_sha256)
 		check(room.room.room_id == id and room.state.value.content_version == current and current != before.content_version, id + " loaded the authored layout")
 		check(room.state.value.entry == before.entry and room.player.is_on_floor() and room.player.position.distance_to(FixedWorldProvider.point(doc.exits[before.entry].spawn)) < 3, id + " kept the issued door and landed safely")
-		check(room.state.value.flags == before.flags and room.state.value.receipts == before.receipts and room.state.value.rest == before.rest, id + " kept progress and the rest point")
+		var rest: Dictionary = before.rest.duplicate(true)
+		if id == "P09":
+			rest.point = doc.exits.d008.spawn
+		check(room.state.value.flags == before.flags and room.state.value.receipts == before.receipts and room.state.value.rest == rest, id + " kept progress and restored the rest on the current floor")
 		check(room.checkpoint() and slot.load_profile().payload.content_version == current, id + " saves the authenticated layout")
 	await release(shell)
 

@@ -3,6 +3,7 @@ extends SceneTree
 ## ravine wall. --render-soil also compares real framebuffer pixels before and
 ## after hiding only TerrainComposer; foreground/HUD/props stay in place.
 const MATERIAL := "windchime_plains"
+const REGIONAL_SEAMS := {"P09":"d220","P12":"d246","P14":"d221"}
 var catalog := WorldContentCatalog.new()
 var failures := 0
 var render_soil := false
@@ -129,7 +130,22 @@ func check_new_plains_ground() -> void:
 		var props: Dictionary = doc.root.properties
 		check(props.get("region_id") == MATERIAL and props.get("terrain_material") == MATERIAL, id + " uses the regional ground")
 		for area: Dictionary in props.get("terrain_paint", {}).get("regions", []):
-			check(area.get("material_id") == MATERIAL, id + " has a second terrain atlas in " + str(area.id))
+			if area.get("material_id") == MATERIAL: continue
+			var edge: String = REGIONAL_SEAMS.get(id,"")
+			var passage := catalog.physical_passage(id,edge)
+			var gate: Dictionary = doc.exits.get(edge,{})
+			var valid := false
+			if passage.ok and not gate.is_empty():
+				var destination := catalog.room_document(passage.destination)
+				if destination.ok:
+					var neighbor := WorldRoomDocument.read(destination.path)
+					var apron := FixedWorldProvider.rect(area.bounds)
+					var plane := FixedWorldProvider.point(gate.point)
+					var foot := FixedWorldProvider.point(gate.spawn).y+18.0
+					var reaches_plane := apron.position.x <= plane.x and apron.end.x >= plane.x
+					var reaches_foot := apron.position.y <= foot and apron.end.y > foot
+					valid = reaches_plane and reaches_foot and area.material_id == neighbor.root.properties.terrain_material
+			check(valid, id + " uses neighbor ground only at the regional threshold " + str(area.id))
 		for entity: Dictionary in doc.entities.values():
 			if entity.definition_id == "terrain.polygon":
 				check(entity.properties.get("material", "ground") == "ground", id + " overrides a terrain face on " + str(entity.id))

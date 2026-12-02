@@ -1,53 +1,51 @@
 {
   "room": "P09",
-  "stage": "design",
+  "stage": "implementation",
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "整房重做，覆盖南、西、东三条门线、原北口封合和 G01 直接接收岸。钟心塔底入口划到 P21。",
-    "goal": "从 P18 沿草阶走到前庭，沿外城墙第一次进齿轮工城，或从观城台走回镇近路。",
+    "scope": "v45 三条门线及 G01 首街接收，P09 作为工城入口。",
+    "goal": "从 P18 经石阶到果园岔台，东行进城，或西登坡沿果园走回镇近路。",
     "obstacle": "前庭高度差需要有可见的中间落点。首访需从石阶岔台辨别进城和回镇两个方向。",
-    "clue_feedback": "果篱、矮墙和连贯的外城墙指向石拱门楼，门内能看见街面。击铃能看到维护升降台开始运动。",
-    "decision": "可沿石阶直接进城，或沿支阶去上层观城台。也可从安全下站位击铃，等平台到站后搭到靠镇侧的上层回路。",
-    "payoff": "穿过工城深门廊后看到第一条街。观城台能先看清外城墙和门楼，西闩由本人开启回镇。",
-    "recovery": "分岔和升降台两端保留可站面。误射或错过载台后等下一班或走石阶。城门与回镇闩分别验双向落稳。",
+    "clue_feedback": "果树和矮墙逐步把视线交给外城墙与门楼。城内的灯和街面从石拱后可见。",
+    "decision": "从岔台沿石路直接进城，或走果园支阶去西闩形成回镇捷径。",
+    "payoff": "穿过门廊后看到第一条街。西侧由本人开闩并保存。",
+    "recovery": "阶面留宽落脚。城门和镇门从两边经实际越门验证落稳。",
     "actions": [
       "沿石阶上行",
-      "观察城墙和门楼",
-      "沿外城墙穿城门",
-      "可选射铃和登台",
-      "开启回镇近路"
+      "看见城墙与门楼",
+      "沿街面进城",
+      "可选从内侧开回镇闩"
     ],
-    "composition": "果篱过渡到矮墙和外城墙，G01 的街面从门廊后展开。南面草阶接旧调律棚，上层是观城台与回镇闩。"
+    "composition": "东侧果园接石墙、门楼和 G01 首街。西侧果篱上方接回镇闩。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.stairs",
-    "assembly.bell_carrier"
+    "platform.stairs"
   ],
   "conditions": [
-    "当前世界运行仍为 v43。草图沿用 P09 的 1900×2000 范围及 d011、d008、d220 门线，首访无 W。",
-    "新版把 Z01 接到 P21 东侧，P09 北门封合，P09 东门取消 heart_inspected 前置，剧情锁放在 P08 到 P21 的 d400。现有实录作为旧版基线。"
+    "world-room-model-45：P09 1900×1500。南 d011 需已领招；西 d008 从 P09 开；东 d220 直接接 G01。",
+    "钟塔首访经 P12 到 Z01，检修记录用于 P08 下到 P21。"
   ],
-  "next": "收到草图确认后先同步新版地图的门线和准入条件，再沿用 P18 经 d011 的首访路线搭接收岸、工城门楼与白盒。",
+  "next": "用 v45 的 d011 原生档审看前庭台阶、工城门廊和返身后的街面，确认后从 G01 接收岸继续。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "b5d792126df18ec2c9e8ac0dd164124478d8975f0b49a0ded091249ef0492044",
+      "input_sha256": "4030994318efcf6ee88e2506395f58c167d087cdaea753d2eb68ee031df463c6",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
-          "sha256": "2a376ea132587b6ec8081a7ff51de76cf989b960f0c257d922f2536e3abe60fe",
+          "sha256": "6fa060aff085751c7595acabb7351e989c59faa34500a9a27a6d9723c1b98211",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
-          "sha256": "7b60563f9c25ed11c241e0cfc83d8dc5d9703fc31082000afd14d12827632855",
+          "sha256": "9a7bdc84fc77d6ceae0d00563fb1683e4ba49165bc3ba87b84146e69c2df4365",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
-          "sha256": "885eae12183874e3f16d46561598632c48886dc9acffe03382cdea91357617e8",
+          "sha256": "cd763d59051cd7a9a5e28053e98a8ce736fedc8600051e922f9cbf0aa1b609a4",
           "role": "annotated"
         }
       ]

@@ -69,9 +69,15 @@ func run() -> void:
 	physics_frame.connect(observe_yard_scale)
 	var ready := is_instance_valid(host.active)
 	if ready and host.active.room.room_id=="P07":
-		ready = await side("P08","d007",1) and await walk(740) and await walk(1480) and await use_site("town_arrival") and await enter_windmill_yard()
+		ready = await side("P08","d007",1) and await walk(740) and await walk(1480) and await use_site("town_arrival")
+		if ready:
+			ready = await inspect_clock_from_town() and await leave_north_apron() and await enter_windmill_yard()
+	if ready and host.active.room.room_id == "P21" and args.size() > 2:
+		verify(DirAccess.copy_absolute(ProjectSettings.globalize_path(slot), args[2]) == OK, "write the actual d400 checkpoint")
 	var ok := ready and host.active.room.room_id=="P21" and await fight_in_yard()
 	verify(ok, "walk through d401 and land in P18 after the fight")
+	if ok and args.size() > 1:
+		verify(DirAccess.copy_absolute(ProjectSettings.globalize_path(slot), args[1]) == OK, "write the actual d401 checkpoint")
 	physics_frame.disconnect(observe_yard_scale)
 	verify(yard_ticks > 0 and scale_held, "ordinary zoom remains constant through approach, shutters, fight, claim and departure")
 	await stop_host()

@@ -412,6 +412,11 @@ func transfer(edge: String, destination: String) -> void:
 				notice.text = "门闩需要从「%s」一侧开启。" % latch_side.name
 			elif WorldContentSites.INTRO_PULSE in access.get("missing", []) and active_doc.get("sites", {}).has(WorldContentSites.INTRO_PULSE):
 				notice.text = "先到下层工作台领取共鸣脉冲。"
+			elif edge == "d400" and from == "P08":
+				if "town_arrival" in access.get("missing", []):
+					notice.text = "先到铃铺找米拉。"
+				elif "heart_inspected" in access.get("missing", []):
+					notice.text = "旧院需要检修记录。沿北边外阶走到观景台，从右侧进塔。"
 		notice.modulate.a = 1.0
 		notice.show()
 		_lock_session(false)

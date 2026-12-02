@@ -224,6 +224,10 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		var saved := storage.load_profile()
 		if catalog != null and storage is PlayableWorldSave:
 			saved = SAVE_REVISIONS.restore(saved, canonical, content_identity, catalog)
+		if not saved.get("accepted",false) and saved.get("reason") == "room_content_save_version_mismatch":
+			room.free()
+			room = null
+			return "room_content_save_version_mismatch"
 		if catalog != null and saved.get("payload") is Dictionary and not saved.payload.is_empty():
 			var saved_version: String=str(saved.payload.get("content_version",""))
 			var current_version: String=state.content.data.content_version

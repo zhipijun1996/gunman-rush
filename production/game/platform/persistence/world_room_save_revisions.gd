@@ -1,8 +1,8 @@
 extends RefCounted
-## Earlier slots retain their published signatures. Reviewed changes within the v43
-## slot require an exact source and destination layout pair in the same bundle.
-const TARGET_BUNDLE := "93e31e06adca48802b15334885c2586220951c75eddb0a58964fb8848bf052b7"
-const RELEASES := [42,41,38,37,34,29]
+## Earlier slots retain their published signatures.
+const TARGET_BUNDLE := "e84e9d7f71b31c109122051100a830d03cff20636584060d26b7b919ec4205ac"
+const REVIEWED_BUNDLE := "93e31e06adca48802b15334885c2586220951c75eddb0a58964fb8848bf052b7"
+const RELEASES := [43,42,41,38,37,34,29]
 static var _issued := {}
 
 static func issued() -> Dictionary:
@@ -17,9 +17,10 @@ static func accepts_visit(_id: String, visit: Dictionary, current: String) -> bo
 static func restore(saved: Dictionary, doc: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
 	if not saved.get("accepted",false) or saved.get("payload",{}).is_empty(): return saved
 	var before: Dictionary=saved.payload
-	if before.room!=doc.room_id or catalog.bundle_sha256!=TARGET_BUNDLE: return saved
-	var reviewed := restore_reviewed_rooms(saved, doc, current, catalog)
-	if not is_same(reviewed, saved) or before.content_version==current: return reviewed
+	if before.room!=doc.room_id: return saved
+	if catalog.bundle_sha256==REVIEWED_BUNDLE:
+		return restore_reviewed_rooms(saved, doc, current, catalog)
+	if catalog.bundle_sha256!=TARGET_BUNDLE or before.content_version==current: return saved
 	for version: int in RELEASES:
 		if before.content_version in issued().get(str(version),{}).get(before.room,[]):
 			return migrate(saved,version,catalog)
@@ -129,20 +130,27 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 		var doc:=WorldRoomDocument.read(binding.path)
 		if doc.get("room_id")!=id or not WorldContentRoomBridge.check_passages(doc,catalog,binding.status=="authored").ok: return mismatch
 		var tag:=WorldRoomDocument.save_identity(doc,catalog.bundle_sha256)
+		var previous_identity: String = old.content_version if id == old.room else past.get("content_version", allowed[id][0])
+		var same_layout := release == 43 and previous_identity == WorldRoomDocument.save_identity(doc,REVIEWED_BUNDLE)
 		if old_visits.has(id):
-			next.visited_states[id]={"content_version":tag,"enemies":actors_on_terrain(past.get("enemies",{}),doc),"mechanisms":retained_mechanisms(past.get("mechanisms",{}),doc)}
-			if past.has("refresh_on_leave"): next.visited_states[id].refresh_on_leave=past.refresh_on_leave
+			if past == {"refresh_on_leave":true}:
+				next.visited_states[id] = past.duplicate()
+			elif same_layout:
+				next.visited_states[id].content_version = tag
+			else:
+				next.visited_states[id]={"content_version":tag,"enemies":actors_on_terrain(past.get("enemies",{}),doc),"mechanisms":retained_mechanisms(past.get("mechanisms",{}),doc)}
+				if past.has("refresh_on_leave"): next.visited_states[id].refresh_on_leave=past.refresh_on_leave
 		var start: Array=doc.root.properties.start_point
 		if id==old.room:
 			next.content_version=tag
 			next.entry=arrival(doc,next.entry)
-			next.enemies=actors_on_terrain(old.enemies,doc)
-			next.mechanisms=retained_mechanisms(old.get("mechanisms",{}),doc)
+			if not same_layout:
+				next.enemies=actors_on_terrain(old.enemies,doc)
+				next.mechanisms=retained_mechanisms(old.get("mechanisms",{}),doc)
 			if next.has("services"): EquipmentRuntime.clear_room_effects(next.services.effects)
 		if id==old.rest.room:
-			var gate:=arrival(doc,old.rest.get("entry",""))
-			var point:Array=doc.exits.get(gate,{}).get("spawn",doc.get("sites",{}).get(gate,{}).get("at",start))
-			next.rest={"room":id,"entry":gate,"point":point.duplicate()}
+			next.rest=restore_rest(old.rest,doc,release)
+		if same_layout: continue
 		for coin: Dictionary in coins.values():
 			if coin.room!=id: continue
 			var origin:=coin_origin(coin.source,doc,start)
@@ -153,8 +161,20 @@ static func migrate(saved: Dictionary, release: int, catalog: WorldContentCatalo
 			coin.returning=false
 	return {"accepted":true,"revision":saved.revision,"payload":next,"envelope_content":next.content_version}
 
+static func restore_rest(previous: Dictionary, doc: Dictionary, release: int) -> Dictionary:
+	# The v45 release preserves v43 checkpoints except in the two rooms
+	# where the accessible floor and physical arrivals moved.
+	if release == 43 and doc.room_id not in ["P09","Z01"]: return previous.duplicate(true)
+	var gate := arrival(doc, previous.get("entry",""))
+	var entry: Dictionary = WorldBuildingRooms.entries(doc).get(gate,doc.exits.get(gate,{}))
+	var fallback: Array = doc.root.properties.start_point
+	if release == 43 and doc.room_id == "P09" and previous.point[1] >= 500:
+		fallback = [previous.point[0], float(previous.point[1])-500]
+	var point: Array = entry.get("spawn",doc.get("sites",{}).get(gate,{}).get("at",fallback))
+	return {"room":doc.room_id,"entry":gate,"point":point.duplicate()}
+
 static func arrival(doc: Dictionary, previous: String) -> String:
-	if doc.exits.has(previous): return previous
+	if doc.exits.has(previous) or WorldBuildingRooms.entries(doc).has(previous): return previous
 	var site: Dictionary=doc.get("sites",{}).get(previous,{})
 	if (previous.begins_with("tp_") or (previous.begins_with("d") and previous.substr(1).is_valid_int())) and WorldRoomValidation.vector(site.get("at")): return previous
 	# Older receiver-only rooms could save their default landing with no entry.

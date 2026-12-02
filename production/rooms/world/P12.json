@@ -5,7 +5,7 @@
   "bounds": [
     0,
     0,
-    1600,
+    2075,
     2300
   ],
   "root": {
@@ -17,7 +17,24 @@
       "start_point": [
         1126,
         2220
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 12,
+        "regions": [
+          {
+            "id": "stone_threshold",
+            "bounds": [
+              1700,
+              1566,
+              430,
+              275
+            ],
+            "material_id": "world_clockheart",
+            "priority": 2
+          }
+        ]
+      }
     }
   },
   "exits": {
@@ -55,6 +72,24 @@
       "span": [
         875,
         1225
+      ]
+    },
+    "d246": {
+      "point": [
+        2075,
+        1550
+      ],
+      "spawn": [
+        1993,
+        1550
+      ],
+      "span": [
+        1350,
+        1750
+      ],
+      "direction": [
+        1,
+        0
       ]
     }
   },
@@ -225,6 +260,54 @@
         "material": "ground"
       }
     },
+    "counterweight": {
+      "id": "counterweight",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          946,
+          2178
+        ],
+        "platform_size": [
+          118,
+          16
+        ],
+        "endpoint": [
+          0,
+          -530
+        ],
+        "period": 3.6,
+        "motion_mode": "call_dock",
+        "initial_dock": 0,
+        "one_way": true,
+        "call_points": [
+          [
+            -16,
+            35
+          ],
+          [
+            -10,
+            -556
+          ]
+        ],
+        "call_radius": 175
+      }
+    },
+    "suspended_bracket": {
+      "id": "suspended_bracket",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          686,
+          540,
+          132,
+          12
+        ],
+        "one_way": true
+      }
+    },
     "tower_foundation": {
       "id": "tower_foundation",
       "definition_id": "terrain.polygon",
@@ -236,67 +319,47 @@
             1640
           ],
           [
-            1065,
+            1420,
             1640
           ],
           [
-            1065,
+            1420,
+            1604
+          ],
+          [
+            1475,
+            1604
+          ],
+          [
+            1475,
             1568
           ],
           [
-            1100,
+            2115,
             1568
           ],
           [
-            1100,
-            824
+            2115,
+            1839
           ],
           [
-            1268,
-            824
+            1510,
+            1839
           ],
           [
-            1268,
-            882
-          ],
-          [
-            1308,
-            882
-          ],
-          [
-            1308,
-            1250
+            1430,
+            1787
           ],
           [
             1350,
-            1250
+            1862
           ],
           [
-            1350,
-            1609
+            1300,
+            1990
           ],
           [
-            1398,
-            1675
-          ],
-          [
-            1450,
-            1675
-          ],
-          [
-            1450,
-            1802
-          ],
-          [
-            1372,
-            1850
-          ],
-          [
-            1280,
-            1980
-          ],
-          [
-            1233,
+            1230,
             2180
           ],
           [
@@ -327,49 +390,57 @@
         "material": "ground"
       }
     },
-    "counterweight": {
-      "id": "counterweight",
-      "definition_id": "platform.moving",
+    "belfry_support": {
+      "id": "belfry_support",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "position": [
-          946,
-          2178
-        ],
-        "platform_size": [
-          118,
-          16
-        ],
-        "endpoint": [
-          0,
-          -530
-        ],
-        "period": 3.6,
-        "motion_mode": "call_dock",
-        "initial_dock": 0,
-        "one_way": true,
-        "call_points": [
+        "points": [
           [
-            -16,
-            35
+            1100,
+            824
           ],
           [
-            -77,
-            -556
+            1268,
+            824
+          ],
+          [
+            1268,
+            882
+          ],
+          [
+            1308,
+            882
+          ],
+          [
+            1308,
+            1250
+          ],
+          [
+            1350,
+            1250
+          ],
+          [
+            1350,
+            1568
+          ],
+          [
+            1100,
+            1568
           ]
         ],
-        "call_radius": 106
+        "material": "ground"
       }
     },
-    "suspended_bracket": {
-      "id": "suspended_bracket",
+    "climbing_footing": {
+      "id": "climbing_footing",
       "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          686,
-          540,
-          132,
+          1056,
+          1568,
+          44,
           12
         ],
         "one_way": true
@@ -443,15 +514,6 @@
         "z_index": -9
       },
       {
-        "name": "belfry_face",
-        "texture": "res://assets/scenery/p12/tower_drum.webp",
-        "at": [
-          1184,
-          1575
-        ],
-        "z_index": 1
-      },
-      {
         "name": "town_winch_frame",
         "texture": "res://assets/scenery/p12/dock_frame.webp",
         "at": [
@@ -459,6 +521,24 @@
           2240
         ],
         "z_index": -10
+      },
+      {
+        "name": "belfry_face",
+        "texture": "res://assets/scenery/p12/tower_drum.webp",
+        "at": [
+          1184,
+          1568
+        ],
+        "z_index": 1
+      },
+      {
+        "name": "tower_threshold",
+        "texture": "res://assets/scenery/p12/clock_gate.webp",
+        "at": [
+          1842.5,
+          1568
+        ],
+        "z_index": -7
       }
     ]
   },
@@ -469,7 +549,7 @@
     "P12_terrace": [
       0,
       1220,
-      1600,
+      2075,
       1080
     ],
     "P12_crown": [

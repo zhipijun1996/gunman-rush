@@ -19,6 +19,7 @@ func recover_after_death() -> bool:
 	if not verify(host != null and host.active.room.room_id == "P07" and await side("P08", "d007", 1), "arrive from the issued west road"): return false
 	if not await visit(WEST) or not await do_rest() or not await leave(WEST): return false
 	if not await walk(1480) or not await use_site("town_arrival"): return false
+	if not await inspect_clock_from_town() or not await leave_north_apron(): return false
 	if not await enter_windmill_yard() or not await stand(62): return false
 	var initial := host.active
 	var rest: Dictionary = initial.state.value.rest

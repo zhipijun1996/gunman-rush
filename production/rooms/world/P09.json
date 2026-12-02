@@ -5,7 +5,7 @@
     0,
     0,
     1900,
-    2000
+    1500
   ],
   "root": {
     "definition_id": "room.standard",
@@ -15,19 +15,36 @@
       "terrain_material": "windchime_plains",
       "start_point": [
         412,
-        1936
-      ]
+        1436
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 9,
+        "regions": [
+          {
+            "id": "stone_threshold",
+            "bounds": [
+              1620,
+              767,
+              330,
+              733
+            ],
+            "material_id": "gear_city",
+            "priority": 2
+          }
+        ]
+      }
     }
   },
   "exits": {
     "d011": {
       "point": [
         350,
-        2000
+        1500
       ],
       "spawn": [
         412,
-        1936
+        1436
       ],
       "span": [
         150,
@@ -41,15 +58,15 @@
     "d008": {
       "point": [
         0,
-        850
+        350
       ],
       "spawn": [
         84,
-        850
+        350
       ],
       "span": [
-        650,
-        1050
+        150,
+        550
       ],
       "direction": [
         -1,
@@ -59,37 +76,19 @@
     "d220": {
       "point": [
         1900,
-        1250
+        750
       ],
       "spawn": [
         1816,
-        1250
+        750
       ],
       "span": [
-        1075,
-        1425
+        575,
+        925
       ],
       "direction": [
         1,
         0
-      ]
-    },
-    "d246": {
-      "point": [
-        650,
-        0
-      ],
-      "spawn": [
-        650,
-        62
-      ],
-      "span": [
-        475,
-        825
-      ],
-      "direction": [
-        0,
-        -1
       ]
     }
   },
@@ -97,7 +96,7 @@
     "d008": {
       "at": [
         92,
-        850
+        350
       ]
     }
   },
@@ -111,19 +110,19 @@
         "points": [
           [
             -48,
-            1954
+            1454
           ],
           [
             125,
-            1954
+            1454
           ],
           [
             125,
-            2048
+            1548
           ],
           [
             -48,
-            2048
+            1548
           ]
         ],
         "material": "ground"
@@ -137,67 +136,67 @@
         "points": [
           [
             578,
-            1954
+            1454
           ],
           [
             688,
-            1954
+            1454
           ],
           [
             688,
-            1848
+            1348
           ],
           [
             855,
-            1848
+            1348
           ],
           [
             855,
-            1680
+            1180
           ],
           [
             1047,
-            1680
+            1180
           ],
           [
             1047,
-            1552
+            1052
           ],
           [
             1274,
-            1552
+            1052
           ],
           [
             1274,
-            1450
+            950
           ],
           [
             1510,
-            1450
+            950
           ],
           [
             1510,
-            1338
+            838
           ],
           [
             1714,
-            1338
+            838
           ],
           [
             1714,
-            1268
+            768
           ],
           [
             1950,
-            1268
+            768
           ],
           [
             1950,
-            2048
+            1548
           ],
           [
             578,
-            2048
+            1548
           ]
         ],
         "material": "ground"
@@ -211,43 +210,43 @@
         "points": [
           [
             800,
-            1268
+            768
           ],
           [
             1718,
-            1268
+            768
           ],
           [
             1718,
-            1356
+            856
           ],
           [
             1550,
-            1375
+            875
           ],
           [
             1290,
-            1375
+            875
           ],
           [
             1240,
-            1405
+            905
           ],
           [
             1036,
-            1390
+            890
           ],
           [
             889,
-            1450
+            950
           ],
           [
             810,
-            1393
+            893
           ],
           [
             800,
-            1358
+            858
           ]
         ],
         "material": "ground"
@@ -261,31 +260,31 @@
         "points": [
           [
             -48,
-            868
+            368
           ],
           [
             296,
-            868
+            368
           ],
           [
             296,
-            950
+            450
           ],
           [
             284,
-            973
+            473
           ],
           [
             250,
-            1016
+            516
           ],
           [
             102,
-            1016
+            516
           ],
           [
             -48,
-            1057
+            557
           ]
         ],
         "material": "ground"
@@ -298,7 +297,7 @@
       "properties": {
         "rect": [
           155,
-          1700,
+          1200,
           124,
           12
         ],
@@ -312,7 +311,7 @@
       "properties": {
         "rect": [
           482,
-          1460,
+          960,
           104,
           12
         ],
@@ -326,7 +325,7 @@
       "properties": {
         "rect": [
           166,
-          1268,
+          768,
           653,
           12
         ],
@@ -340,7 +339,7 @@
       "properties": {
         "rect": [
           470,
-          1074,
+          574,
           125,
           12
         ],
@@ -354,64 +353,8 @@
       "properties": {
         "rect": [
           284,
-          868,
+          368,
           160,
-          12
-        ],
-        "one_way": true
-      }
-    },
-    "tower_east_return": {
-      "id": "tower_east_return",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          642,
-          639,
-          112,
-          12
-        ],
-        "one_way": true
-      }
-    },
-    "tower_west_return": {
-      "id": "tower_west_return",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          457,
-          447,
-          103,
-          12
-        ],
-        "one_way": true
-      }
-    },
-    "upper_counterweight": {
-      "id": "upper_counterweight",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          689,
-          245,
-          101,
-          12
-        ],
-        "one_way": true
-      }
-    },
-    "north_sill": {
-      "id": "north_sill",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          531,
-          80,
-          169,
           12
         ],
         "one_way": true
@@ -424,7 +367,7 @@
       "properties": {
         "position": [
           543,
-          1954
+          1454
         ],
         "rise_to": [
           -328,
@@ -440,7 +383,7 @@
       "properties": {
         "position": [
           240,
-          1700
+          1200
         ],
         "rise_to": [
           284,
@@ -456,7 +399,7 @@
       "properties": {
         "position": [
           537,
-          1460
+          960
         ],
         "rise_to": [
           233,
@@ -472,7 +415,7 @@
       "properties": {
         "position": [
           775,
-          1268
+          768
         ],
         "rise_to": [
           -238,
@@ -488,77 +431,13 @@
       "properties": {
         "position": [
           533,
-          1074
+          574
         ],
         "rise_to": [
           -197,
           -206
         ],
         "walk_under": false
-      }
-    },
-    "tower_entry": {
-      "id": "tower_entry",
-      "definition_id": "platform.stairs",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          385,
-          868
-        ],
-        "rise_to": [
-          295,
-          -229
-        ],
-        "walk_under": true
-      }
-    },
-    "tower_east": {
-      "id": "tower_east",
-      "definition_id": "platform.stairs",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          700,
-          639
-        ],
-        "rise_to": [
-          -201,
-          -192
-        ],
-        "walk_under": true
-      }
-    },
-    "tower_west": {
-      "id": "tower_west",
-      "definition_id": "platform.stairs",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          505,
-          447
-        ],
-        "rise_to": [
-          217,
-          -202
-        ],
-        "walk_under": true
-      }
-    },
-    "crown_access": {
-      "id": "crown_access",
-      "definition_id": "platform.stairs",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          730,
-          245
-        ],
-        "rise_to": [
-          -172,
-          -165
-        ],
-        "walk_under": true
       }
     },
     "west_shaft_curb": {
@@ -568,7 +447,7 @@
       "properties": {
         "rect": [
           125,
-          1954,
+          1454,
           176,
           12
         ],
@@ -583,7 +462,7 @@
       "properties": {
         "rect": [
           392,
-          1954,
+          1454,
           186,
           12
         ],
@@ -593,23 +472,14 @@
     }
   },
   "scenery": {
-    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
     "pieces": [
-      {
-        "name": "ClockFoundation",
-        "texture": "res://assets/scenery/p09/clock_foundation.webp",
-        "at": [
-          648,
-          1268
-        ],
-        "z_index": -11
-      },
       {
         "name": "TownAppleTree",
         "texture": "res://assets/scenery/p09/orchard_boundary.webp",
         "at": [
           216,
-          870
+          370
         ],
         "z_index": -6
       },
@@ -618,25 +488,16 @@
         "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
         "at": [
           366,
-          869
+          369
         ],
         "z_index": -8
-      },
-      {
-        "name": "IndustrialHeadworks",
-        "texture": "res://assets/scenery/p09/industrial_headworks.webp",
-        "at": [
-          1750,
-          1268
-        ],
-        "z_index": -6
       },
       {
         "name": "LowerTuningShoring",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
           446,
-          1954
+          1454
         ],
         "z_index": -12
       },
@@ -645,18 +506,54 @@
         "texture": "res://assets/scenery/p09/court_galleries.webp",
         "at": [
           515,
-          1957
+          1457
         ],
         "z_index": -3
       },
       {
-        "name": "FoundationVaults",
+        "name": "lower_hillside",
         "texture": "res://assets/scenery/p09/foundation_vaults.webp",
         "at": [
           490,
-          1954
+          1454
         ],
         "z_index": -14
+      },
+      {
+        "name": "approach_hedge",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          1073,
+          767
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "near_orchard",
+        "texture": "res://assets/scenery/p09/orchard_boundary.webp",
+        "at": [
+          909,
+          768
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "outer_city_wall",
+        "texture": "res://assets/scenery/p09/city_gate.webp",
+        "at": [
+          1565.0,
+          768
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "hall_lamp",
+        "texture": "res://assets/scenery/gear_city/gear_lamp.png",
+        "at": [
+          1712,
+          767
+        ],
+        "z_index": -6
       }
     ]
   },
@@ -664,52 +561,32 @@
     "zoom": 1.6,
     "zones": [
       {
-        "id": "courtyard",
+        "id": "forecourt",
         "trigger": [
           0,
           0,
           1900,
-          2000
+          1500
         ],
         "display": [
           0,
           0,
           1900,
-          2000
+          1500
         ]
       },
       {
-        "id": "clock_steps",
-        "priority": 3,
-        "trigger": [
-          375,
-          0,
-          480,
-          835
-        ],
-        "display": [
-          170,
-          0,
-          1120,
-          1140
-        ],
-        "offset": [
-          0,
-          -18
-        ]
-      },
-      {
-        "id": "tuning_approach",
-        "priority": 3,
+        "id": "shed_mouth",
+        "priority": 2,
         "trigger": [
           0,
-          1475,
+          975,
           688,
           525
         ],
         "display": [
           0,
-          1160,
+          660,
           1030,
           840
         ],

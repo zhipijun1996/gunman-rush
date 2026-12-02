@@ -58,11 +58,11 @@ func claim_and_leave(practice: bool) -> bool:
 	var receipt: Dictionary = host.active.state.value.receipts[PULSE].duplicate()
 	if practice and not await practice_retry(): return false
 	if not await climb_gallery(): return false
-	if not milestone(await use_vertical_door("P09","d011") and await stand(1936), "reach P09 and stand on the entrance curb"): return false
+	if not milestone(await use_vertical_door("P09","d011") and await stand(1436), "reach P09 and stand on the entrance curb"): return false
 	if not verify(host.active.state.has(PULSE) and host.active.state.value.receipts[PULSE] == receipt, "award survives the real door"): return false
 	if practice:
 		if not milestone(await use_vertical_door("P18","d011") and await stand(62), "reverse falls back onto the workshop roof"): return false
-		return milestone(await use_vertical_door("P09","d011") and await stand(1936), "repeat the real exit for the next-room save")
+		return milestone(await use_vertical_door("P09","d011") and await stand(1436), "repeat the real exit for the next-room save")
 	return true
 
 func claim_pulse() -> bool:

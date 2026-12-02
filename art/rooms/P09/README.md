@@ -1,11 +1,11 @@
-# P09 钟心前庭引道
+# P09 果篱前庭引道
 
-以下是现行实机基线。新的双入口及整房设计在[重做草图](redesign.md)送审。
+v45 的 P09 从调律棚的顶门接住玩家。三段石阶上到岔台，东行经石拱城门进入 G01。西侧果园的回镇闩从 P09 一侧首次开启。门线、景片复用和实际取景见[入城说明](redesign.md)。
 
-棚顶从左下井进庭。下方调律旧道的石阶沿基座内侧转到检修大路。朝西是果木篱边的回镇手闩，登塔沿铜轮两侧的检修阶上行，从顶界进入 Z01；朝东沿水平货道可看到停机闸机。前庭不授予检修结果，玩家在 Z01 实际检修后，原东路才通往 G01。
+在仓库根目录运行触控路线实测。
 
-地表与承接岸面来自平原统一 TileSet。塔基、果树界柱、工业闸机取自本目录的独立去底原画。压重基座的券孔仍可透见平原，前侧梯面的每一级按 `platform.stairs` 的起终点分布。完整渲染用生产房源，重建梯面与券石分别运行 `python art/rooms/P09/stairs.py`、`python art/rooms/P09/vault.py`。钟轴保持静止，只有 Z01 正式检修发给玩家通行凭据。
+```sh
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p09.gd
+```
 
-建筑原画由本房委托 ImageGen 生成，母版单独保留三件正侧视图。钟心基座位于路阶转折，果树石柱落在镇门一侧，工城铁闸保留实际门线的开口。下方基座取样自同幅原画的受光石块，前侧分离短栏以露出角色脚底。
-
-运行 `bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p09.gd` 复验。导出原速触控片时设 `COURTYARD_REVIEW_FRAMES` 为独立目录，使用同一工程、固定 60 物理帧与 `art/rooms/P09/play.gd` 启动，传 `-- --clip`。录像只采连续实走中的若干段落，每三帧保存一张，按每秒 20 帧编码。
+传入 `-- --checkpoint "$PWD/build/plains-v45/P09-d011.json"` 可复走实际从 P18 过门生成的存档。[手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/)
