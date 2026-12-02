@@ -29,8 +29,10 @@ func milestone(ok: bool, label: String) -> bool:
 func arrival() -> bool:
 	if not milestone(host.active.room.room_id == "P18" and host.active.state.value.entry == "d401" and await stand(437), "authored d401 landing"): return false
 	var state := host.active.state
-	var diaphragm := host.active.content_sites.pulse_diaphragm
+	var sites := host.active.content_sites
+	var diaphragm := sites.pulse_diaphragm
 	if not verify(is_instance_valid(diaphragm) and diaphragm.visible, "the unclaimed diaphragm identifies the actual workbench"): return false
+	if not verify(sites.hint.visible and sites.hint.text == "调律台 · 领取共鸣脉冲" and not sites.near(PULSE), "the approach identifies the workbench before the player reaches its interaction radius"): return false
 	if not verify(state.has("gun") and state.has("encounter_P21_clear") and state.value.receipts.has("income:enc_P21") and not state.has(PULSE), "native reward and no unearned pulse"): return false
 	return true
 

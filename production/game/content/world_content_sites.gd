@@ -136,12 +136,28 @@ func near(id: String) -> bool:
 
 func _physics_process(_delta: float) -> void:
 	if menu==null: return
+	if menu.visible_panel():
+		hint.hide()
+		return
 	var nearby:=choices()
-	hint.visible=not nearby.is_empty() and not menu.visible_panel()
-	if hint.visible:
+	if not nearby.is_empty():
 		var id:=nearby[0]
-		hint.text=session.controller.router.interact_prompt(title(rows[id].data))
-		hint.position=positions[id]-Vector2(hint.get_minimum_size().x*.5,68)
+		_show_hint(positions[id],session.controller.router.interact_prompt(title(rows[id].data)))
+	elif _pulse_in_approach():
+		_show_hint(positions[INTRO_PULSE],"调律台 · 领取共鸣脉冲")
+	else:
+		hint.hide()
+
+func _pulse_in_approach() -> bool:
+	if not is_instance_valid(pulse_diaphragm) or not pulse_diaphragm.visible or not session.controller.active:
+		return false
+	var difference: Vector2 = session.player.position - positions[INTRO_PULSE]
+	return session.player.is_on_floor() and absf(difference.x) <= 380 and absf(difference.y) <= 160
+
+func _show_hint(point: Vector2, text: String) -> void:
+	hint.text = text
+	hint.position = point - Vector2(hint.get_minimum_size().x * .5, 68)
+	hint.show()
 
 func choices() -> Array[String]:
 	var ids: Array[String]=[]
