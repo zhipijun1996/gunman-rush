@@ -1,20 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="P09 至 Z01 和 G01 的门线对照">
-  <rect width="960" height="720" fill="#101922"/>
-  <g font-family="sans-serif" font-size="26">
-    <text x="36" y="45" fill="#efc187" font-weight="700">d246 · 巨塔塔底</text>
-    <path d="M60 286H294V199Q430 82 559 199V286H854" fill="none" stroke="#c4a073" stroke-width="10"/>
-    <path d="M60 275H405V251H455V226H505V201H549V172H623" fill="none" stroke="#eeca94" stroke-width="6"/>
-    <path d="M393 184H591" stroke="#90b6bd" stroke-width="5" stroke-dasharray="8 6"/>
-    <text x="65" y="257" fill="#dbd6ca">P09 门外</text><text x="616" y="172" fill="#dbd6ca">Z01 塔底内廊</text>
-    <text x="610" y="223" fill="#9dcad0">门内台阶向上抵达原门线</text>
-    <text x="37" y="342" fill="#dbd6ca">P09 顶 x475–825 · Z01 底 x1300–1650</text>
-    <path d="M35 373H925" stroke="#50606d" stroke-width="2"/>
-    <text x="36" y="422" fill="#a5d6df" font-weight="700">d220 · 工城检修关口</text>
-    <path d="M47 580H912M410 580V485H586V580" stroke="#7793a5" stroke-width="9" fill="none"/>
-    <path d="M505 470V610" stroke="#90b6bd" stroke-width="5" stroke-dasharray="8 6"/>
-    <path d="M420 526H492M520 526H905" stroke="#acbdc4" stroke-width="5" opacity=".7"/>
-    <text x="64" y="553" fill="#dbd6ca">P09 检修门前</text><text x="638" y="554" fill="#dbd6ca">G01 同一踏面进货场</text>
-    <text x="37" y="657" fill="#dbd6ca">P09 东 y1075–1425 · G01 西 y475–825</text>
-    <text x="37" y="697" fill="#a5d6df">脚下实体均低于各自门中心 18 世界单位</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 474 960 426" role="img" aria-labelledby="title">
+  <title id="title">P09 工城外城门与 G01 第一条街的接收剖面</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f0c587"/></marker>
+    <linearGradient id="street"><stop stop-color="#a2ad83"/><stop offset=".46" stop-color="#464f50"/><stop offset=".70" stop-color="#24333d"/><stop offset="1" stop-color="#939eaa"/></linearGradient>
+  </defs>
+  <rect y="474" width="960" height="426" fill="#101922"/>
+  <g font-family="sans-serif" fill="#e4ded2" font-size="26">
+    <text x="36" y="515" fill="#a5d6df" font-weight="700">d220 · 齿轮工城外城门</text>
+    <path d="M49 733V720H171V707H239V684H305V654H359V622H400V591H425V564H456V591H489V564H520V591H551V564H582V591H621V624H684V733Z" fill="#556461" stroke="#81928c" stroke-width="6"/>
+    <path d="M684 733V669H733V622H790V648H815V606L843 584L874 606V632H911V733Z" fill="#526676" stroke="#798c95" stroke-width="5"/>
+    <path d="M414 733V669Q447 615 488 640H556Q594 632 628 669V733Z" fill="#17252d" stroke="#adb5a2" stroke-width="7"/>
+    <path d="M629 733V667H693V733M753 734V694H782V733M836 733V680H867V733" fill="#25343d" stroke="#8a9c9c" stroke-width="4"/>
+    <path d="M47 733H914V768H47Z" fill="url(#street)"/>
+    <path d="M47 733H914" fill="none" stroke="#b4b499" stroke-width="5"/>
+    <path d="M524 611V770" stroke="#9dd1d7" stroke-width="4" stroke-dasharray="8 6"/>
+    <path d="M193 708H758" fill="none" stroke="#f0c587" stroke-width="5" marker-end="url(#arrow)"/>
+    <text x="60" y="645">果篱与矮墙</text>
+    <text x="425" y="804">厚城墙门洞</text>
+    <text x="719" y="565">G01 城内第一条街</text>
+    <text x="36" y="845">P09 东 y1075–1425 · G01 西 y475–825</text>
+    <text x="36" y="881" fill="#a5d6df">门洞内连续踏面 · 两岸均在各自门中心下方 18 世界单位</text>
   </g>
 </svg>

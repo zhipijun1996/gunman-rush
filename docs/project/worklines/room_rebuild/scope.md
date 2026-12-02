@@ -123,9 +123,9 @@ python3 tools/room_review/room_production.py check P21 --stage delivery
 python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09-next --save build/plains-final/P18/final/P09-d011.json
 ```
 
-### P09 果篱前庭重做送审
+### P21 钟塔塔底与 P09 工城入口分设
 
-塔底入口先让人沿踏面走进巨塔门洞，再从门内短阶抵达 d246。工城 d220 使用检修读数与双侧相续的货道，展示 G01 第一次进城的空间。前庭中段由无壁攀可走的石阶和可射铃启动的回程升降台形成选择。当前阶段为共用草图，用户确认后进入四门白盒和两个接收岸的施工。[重做交接](../../../../art/rooms/P09/redesign.md) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/)
+新草图采用 P08 检修井剧情锁 → P21。风车院战后向右从岩台进入 Z01 的钟塔第一层，沿低阶仍接 P18，领招后经 P09 进 G01。P09 专注果篱、矮墙、外城墙、暖灯深门廊到城内街道的过渡，上层观城台连回镇闩和射铃近路。当前运行地图和实录沿用 v43。新版门线需核定 P21 东侧分区、Z01 双向落点、P09 北口封合和东门准入规则。[P21 分路](../../../../art/rooms/P21/tower-approach.md) · [P09 入城](../../../../art/rooms/P09/redesign.md) · [手机路线审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#route-plan)
 
 ### 基础工具接续
 
