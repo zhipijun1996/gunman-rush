@@ -1,0 +1,160 @@
+{
+  "room": "P18",
+  "stage": "compare",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "恢复战后领招房间的真实接缝和上行。修订调律台识别、领招用法、未领取时屋顶门反馈。",
+    "goal": "从 P21 胜利门走到工作台主动领取共鸣脉冲。可以在右下练习铃试射，再上屋顶落到 P09。",
+    "obstacle": "西侧初见钟楼容易把攀登当作第一动作。领招后只有名称时不容易知道如何使用。",
+    "clue_feedback": "接近时提前看到实际调律台的用途，靠近后出现交互提示。领招说明瞄准右下练习铃并显示当前操作。屋顶被拦时指向下方工作台。",
+    "decision": "练习打空可回站位重试。领取后可以试射或沿木台直接去 P09。",
+    "payoff": "获得基础主动招式，短蓄力后能从安全站位看见练习铃受击。",
+    "recovery": "屋顶未领取时落回可站台。试射打空保持生命和钱包，允许技能就绪后在实地清线命中。",
+    "actions": [
+      "走到调律台",
+      "主动领取",
+      "瞄准短蓄力脉冲",
+      "打空后重试",
+      "普通跳跃逐层上行",
+      "安全过门"
+    ],
+    "composition": "工作台、下层射线与四层木台分别服务停留；钟楼是高处出口标志。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "enemy.chime_target"
+  ],
+  "conditions": [
+    "P21/d401 战后实档含初始枪和已领首赏。开场未学习脉冲。P09/d011 两向按锁包核对脉冲事件。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/game/content/world_content_sites.gd",
+      "production/game/enemies/behaviors/chime_target_behavior.gd"
+    ],
+    "visual": [
+      "production/game/presentation/world/world_acquisition_presentation.gd",
+      "production/assets/world_traversal/native/pulse_diaphragm.png"
+    ]
+  },
+  "next": "在手机复核调律台首见、领招与试射。用户认可后使用 d011 的 P09 原生档进入果篱前庭。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "bbffa8079db1ce600a5c6dc68e7d7f5b6f38c3b240bf2021ace95bb3a1f4faf0",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P18-sketch.svg",
+          "sha256": "62c2bcb515525179842fca5854273e5d47289e6722aeed9885462696ac69e880",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P18-outline.svg",
+          "sha256": "773920f5644019830972f9c59e4b3a12b2353c612a823a62dbd10fa86b05faa9",
+          "role": "silhouette"
+        }
+      ]
+    },
+    "approval": {
+      "status": "未验",
+      "next": "手机审核确认整房的提示和体验。"
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "fe65f4eb7e3e4090daf208cbbaa0b9c2ab47efc54d142356542e0b13d1d8bd3f",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/claim.mp4",
+          "sha256": "a048cdb585f64e6349f90818f93564137953de70bca83e923b07d53d8271b3b1"
+        },
+        {
+          "path": "build/plains-final/P18/final/practice.mp4",
+          "sha256": "7921a294447243fce58f80626c2f2e0d336ff8d261eed8e1652d9e430c852539"
+        },
+        {
+          "path": "build/plains-final/P18/final/roof.mp4",
+          "sha256": "9eb538e56f3ed974a80bcb89743ad521501d522294e4a14a2257915e5f8cf95e"
+        }
+      ],
+      "next": "三路使用 P21 真实 d401 战后存档，49 项通过。"
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "fe65f4eb7e3e4090daf208cbbaa0b9c2ab47efc54d142356542e0b13d1d8bd3f",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/practice.mp4",
+          "sha256": "7921a294447243fce58f80626c2f2e0d336ff8d261eed8e1652d9e430c852539"
+        },
+        {
+          "path": "build/plains-final/P18/final/lock.mp4",
+          "sha256": "918edd32aa3c4747410ba4d0d071e7b9d6c9f65ea1222979b415164620d2bafb"
+        }
+      ],
+      "next": "打空后重试命中，屋顶未领招落回安全台。"
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "830cd25f13c6d9cf2cc54041e9e7ba8d6f4f48afcbf419f95f4ce0e9b315af75",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/workbench.png",
+          "sha256": "d366c6678907e9418c197039128ffb2232fe62c92d88a5568d6730848d9781bc"
+        },
+        {
+          "path": "build/plains-final/P18/final/award.png",
+          "sha256": "bf6616eeaa3e842dc24492130732e5aaed174c508ba4acae0497f92cb428aa89"
+        },
+        {
+          "path": "build/plains-final/P18/final/practice.png",
+          "sha256": "63fb3fcf9fb637c675362532e53f70f69b264600108bbad2cc2633bd3c844e39"
+        },
+        {
+          "path": "build/plains-final/P18/final/lock-after.png",
+          "sha256": "25151712ed7be091725bbcc2cc14e3f5b3e1b83d05971753e9d3027e9c1159d9"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "830cd25f13c6d9cf2cc54041e9e7ba8d6f4f48afcbf419f95f4ce0e9b315af75",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/claim.mp4",
+          "sha256": "a048cdb585f64e6349f90818f93564137953de70bca83e923b07d53d8271b3b1"
+        },
+        {
+          "path": "build/plains-final/P18/final/practice.mp4",
+          "sha256": "7921a294447243fce58f80626c2f2e0d336ff8d261eed8e1652d9e430c852539"
+        },
+        {
+          "path": "build/plains-final/P18/final/roof.mp4",
+          "sha256": "9eb538e56f3ed974a80bcb89743ad521501d522294e4a14a2257915e5f8cf95e"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "通过",
+      "input_sha256": "830cd25f13c6d9cf2cc54041e9e7ba8d6f4f48afcbf419f95f4ce0e9b315af75",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/current-first/first-observation.md",
+          "sha256": "3d39bce8bc9e369c01899de82e75f78cff87e0ae8d9e58b7988c6c1f24be0a93"
+        }
+      ]
+    },
+    "comparison": {
+      "status": "通过",
+      "input_sha256": "13719f29bd26cf4fc1ade3ffda0c8873bdb82c00f6f92d0833791ca40dc264e6",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P18/final/comparison.md",
+          "sha256": "5b03369f0e8d5a236ccf8126d536a2d2248c257c253ff785b0544bec66dcf18f"
+        }
+      ],
+      "seal_receipt": "build/plains-final/P18/final/current-first/first-seal.json"
+    }
+  }
+}

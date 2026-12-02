@@ -113,6 +113,16 @@ python3 tools/room_review/room_production.py check P21 --stage delivery
 ```
 
 
+### P18 旧调律棚交付接续
+
+从 P21 胜利后经 d401 实走生成的存档出发，现行候选明确接近时的调律台用途、工作台待领取装置、领招时的设备操作提示、右下安全练习铃和未领招的屋顶门提示。保留四个上行木台与实际门资格。专项三路 49 项通过，加跑 P09 钟心联通，41 项通过。[房间说明](../../../../art/rooms/P18/README.md) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p18/)
+
+下一房使用 P18 经 d011 实走生成的 P09 存档。
+
+```sh
+python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09-next --save build/plains-final/P18/final/P09-d011.json
+```
+
 ### 基础工具接续
 
 机关短索引按 75 个对象列出 144 条可查选择，含对象模式、预组与内部服务；整体共 103 个实质模式。怪物短索引列出 38 个可放置物种定义、2 个原生战场入口和 12 个已定稿、未注册的工城物种。索引以实际 Definition、物种注册、设计认可与现行用途摘要生成。已审范围、运行实现和验证入口分别显示，专项测试路径供合适范围复验。[机关入口](../../../data/world_objects.md) · [怪物入口](../../../data/enemies/regional_monsters.md)
