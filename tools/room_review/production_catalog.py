@@ -120,6 +120,10 @@ class Catalog:
             "name": (annotation.get("name") or self.design[identity]["name"] or
                      (definition["name"] if definition else self.title(identity, doc))),
             "verification_entry": note,
+            "verification_basis": (
+                "docs/project/worklines/mechanism_libraries/scope.md"
+                if note and definition and definition["library"] == "mechanisms" else doc
+            ),
             "verification": "有专项入口，按版本和范围复验" if note else "当前范围未验",
             "design": ("已审定稿" if approved else "认可范围见正文；未单独核对"
                        if not definition or definition["library"] != "mechanisms" else "公共库定稿"),
@@ -236,6 +240,30 @@ class Catalog:
 
         visit(identity, mode)
         return result
+
+    def contract_texts(self, details):
+        """Read the current prose once per page or selected species section."""
+        contracts = {}
+        documents = {}
+        for row in details.values():
+            document = row["documentation"].split("#", 1)[0]
+            if document not in documents:
+                documents[document] = (ROOT / document).read_text(encoding="utf-8")
+            content = documents[document]
+            if document == "docs/data/enemies/regional_monsters.md":
+                species = row["id"].removeprefix("enemy.")
+                section = re.search(
+                    r"^### [^\n]*`" + re.escape(species) + r"`[^\n]*\n.*?(?=^#{2,3} |\Z)",
+                    content, re.M | re.S,
+                )
+                shared = content.partition("\n## 2.")[0]
+                contracts.setdefault(document + "#共用约定", shared.strip())
+                if not section:
+                    raise ValueError(f"怪物正文缺失：{species}")
+                contracts[document + "#" + species] = section[0].strip()
+            else:
+                contracts.setdefault(document, content)
+        return contracts
 
     def check(self):
         registered = set(self.definitions)

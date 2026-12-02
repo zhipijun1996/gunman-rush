@@ -14,6 +14,7 @@ if not __package__:
 
 from room_review.production_catalog import Catalog
 from room_review.production_context import RECORDS, context, evaluate, read_record, routes, usage
+from room_review import production_review
 from room_review.production_sources import ROOT, World, process, read_json, snapshot
 
 
@@ -31,7 +32,7 @@ def check(world=None, catalog=None, record_dir=RECORDS):
         if path.stem not in world.rooms:
             raise ValueError(f"未知房号记录：{path}")
         _, record = read_record(path.stem, record_dir)
-        if record["stage"] not in routes() or set(record.get("accepted_stages", [])) - routes().keys():
+        if record["stage"] not in routes() or set(record.get("accepted_stages", [])) - {*routes(), "delivery"}:
             raise ValueError(f"记录阶段未知：{path}")
         if set(record.get("checks", {})) - kinds:
             raise ValueError(f"记录证据类别未知：{path}")
@@ -44,7 +45,7 @@ def check(world=None, catalog=None, record_dir=RECORDS):
     return counts | {"authored": stats["authored_room_count"], "profile": world.lock["content_version"]}
 
 
-def play(world, room, run_dir, save):
+def prepare_slot(world, room, run_dir, save):
     if world.bindings["rooms"].get(room, {}).get("status") != "authored":
         raise ValueError(f"{room} 缺少正式 authored 房源")
     project = ROOT / "production"
@@ -66,7 +67,12 @@ def play(world, room, run_dir, save):
             raise ValueError("目标试玩目录已有存档。请传入新路径，或省略 --save 继续原试玩。")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(save, target)
-    process(["bash", "tools/godot.sh", "--path", str(project)],
+    return read_json(target)["payload"] if target.is_file() else {}
+
+
+def play(world, room, run_dir, save):
+    prepare_slot(world, room, run_dir, save)
+    process(["bash", "tools/godot.sh", "--path", str(ROOT / "production")],
             env={**os.environ, "GUNMAN_DATA_HOME": str(run_dir.resolve())})
 
 
@@ -81,7 +87,9 @@ def main():
         if action == "search":
             p.add_argument("terms", nargs="*", help="多个条件取交集")
             p.add_argument("--ability", help="锁包的能力事件 ID，如 H")
-    subs.add_parser("detail").add_argument("key", help="ID 或 ID@字段=模式，亦可用世界物种 ID")
+    detail = subs.add_parser("detail")
+    detail.add_argument("key", help="ID 或 ID@字段=模式，亦可用世界物种 ID")
+    detail.add_argument("--read-contract", action="store_true", help="读取选中项及必要依赖的正式正文")
     ctx = subs.add_parser("context")
     ctx.add_argument("room")
     ctx.add_argument("--stage", required=True, choices=tuple(routes()))
@@ -90,15 +98,40 @@ def main():
     stats.add_argument("rooms", nargs="*")
     gate = subs.add_parser("check")
     gate.add_argument("room", nargs="?")
-    gate.add_argument("--stage", choices=tuple(routes()))
+    gate.add_argument("--stage", choices=(*routes(), "delivery"))
     gate.add_argument("--record-dir", type=Path, default=RECORDS)
     start = subs.add_parser("play")
     start.add_argument("room")
     start.add_argument("--run-dir", type=Path, required=True)
     start.add_argument("--save", type=Path)
+    review = subs.add_parser("review")
+    review_steps = review.add_subparsers(dest="step", required=True)
+    for action in ("prepare", "play", "seal", "reveal"):
+        stage = review_steps.add_parser(action)
+        stage.add_argument("--run-dir", type=Path, required=True)
+        if action == "prepare":
+            stage.add_argument("room")
+            stage.add_argument("--save", type=Path)
+        if action == "seal":
+            stage.add_argument("observation", type=Path)
     args = parser.parse_args()
     try:
         world = World()
+        if args.command == "review":
+            if args.step == "prepare":
+                output(production_review.prepare(world, args.room, args.run_dir, args.save, prepare_slot))
+            elif args.step == "play":
+                packet = production_review.verify_packet(world, args.run_dir)
+                play(world, packet["room"], args.run_dir, None)
+            elif args.step == "seal":
+                output(production_review.seal(world, args.run_dir, args.observation))
+            else:
+                receipt = production_review.sealed(world, args.run_dir)
+                room = receipt["room"]
+                catalog = Catalog(world, snapshot(room))
+                result = context(world, catalog, room, "compare", "核对封存首遇与作者目标")
+                output({"first_seal": receipt, "reveal": result})
+            return
         if args.command == "play":
             play(world, args.room, args.run_dir, args.save)
             return
@@ -139,7 +172,8 @@ def main():
             if ability and ability not in world.abilities:
                 raise ValueError(f"未知能力：{ability}；可选 {', '.join(sorted(world.abilities))}")
             rows = catalog.search(args.kind, args.region, getattr(args, "terms", None), ability)
-            scope = {"total": len(catalog.search()), "returned": len(rows), "kind": args.kind,
+            scope = {"total": len(catalog.search()), "kind_total": len(catalog.search(args.kind)),
+                     "returned": len(rows), "identities": len({row["id"] for row in rows}), "kind": args.kind,
                      "region": args.region, "remainder": "切换筛选或运行 catalog 显示全库；用 detail 展开"}
             if args.json:
                 output(scope | {"entries": rows})
@@ -150,7 +184,11 @@ def main():
                     print(f"{key} {row['name']} · {row['effect']} → {row['judgment']} · {row['conditions']} "
                           f"· {row['implementation']} · {row['design']} · {row['verification']}")
         elif args.command == "detail":
-            output(catalog.detail(args.key))
+            details = catalog.detail(args.key)
+            if args.read_contract:
+                output({"entries": details, "contracts": catalog.contract_texts(details)})
+            else:
+                output(details)
         elif args.command == "usage":
             output(usage(world, catalog, args.rooms))
         else:

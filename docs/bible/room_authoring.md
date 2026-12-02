@@ -27,7 +27,7 @@
 
 ## 接续与阶段验收
 
-从仓库根目录使用 `python3 tools/room_review/room_production.py context 房号 --stage design --intent '本次意图'`。引擎以 [工具链锁](../../config/toolchain.json) 为准。首次使用先运行 `python3 tools/setup_environment.py --engine-only` 与 `bash tools/godot.sh --headless --path production --import`。上下文指向本仓库的 skill 版本和现行记录。表内 `read` 按入口与本房条件使用；实现、美术和对照按已选对象展开。首遇审核使用独立任务与筛过的玩家输入。
+从仓库根目录使用 `python3 tools/room_review/room_production.py context 房号 --stage design --intent '本次意图'`。引擎以 [工具链锁](../../config/toolchain.json) 为准。首次使用先运行 `python3 tools/setup_environment.py --engine-only` 与 `bash tools/godot.sh --headless --path production --import`。上下文指向本仓库的 skill 版本和现行记录。表内 `read` 按入口与本房条件使用；实现、美术和对照按已选对象展开。首遇审核按[独立审核 skill](../../.agents/skills/godot-room-playtest-review/SKILL.md)使用独立任务与筛过的玩家输入。
 
 <!-- room-stage-routes -->
 | 阶段 | 仓库 skill | 本阶段入口 | 必需证据 | 下一步 |
@@ -38,9 +38,9 @@
 | `compare` | `godot-room-playtest-review` | `.agents/skills/godot-room-playtest-review/review.md,docs/project/worklines/room_rebuild/scope.md` | `first_encounter,comparison` | 核对已封存首遇、目标和认可范围，落实针对性复核。 |
 <!-- /room-stage-routes -->
 
-`catalog` 显示全库范围，`search` 可按判断、改变的条件、能力和环境检索，`detail ID@字段=模式` 展开该选择及其必要依赖。区域筛选使用正式运行区域，例如 `--region windchime_plains`。在进入施工前打开详情指向的对象页，再按 Definition 和运行合同确认默认值、端口、实际互作、恢复与状态寿命。完整入口和样例结果见[房间生产交接](../project/worklines/room_rebuild/scope.md#逐房生产入口)。
+`catalog --kind object` 浏览机关与预组，`catalog --kind enemy` 浏览怪物与首领。`catalog` 显示全库范围，`search` 可按判断、改变的条件、能力和环境检索，`detail ID@字段=模式` 展开该选择及其必要依赖；加 `--read-contract` 一并读取选中项目和依赖的现行正文。区域筛选使用正式运行区域，例如 `--region windchime_plains`。在进入施工前打开详情指向的对象页，再按 Definition 和运行合同确认默认值、端口、实际互作、恢复与状态寿命。完整入口和样例结果见[房间生产交接](../project/worklines/room_rebuild/scope.md#逐房生产入口)。
 
-房间记录保留现行目标、简短决定、受影响证据和认可来源。可保留既有认可的具体范围。实现从已经确认的草图继续；主路线、出口读法或关键体验发生实质变化时把受影响内容送审。技术检查与专业判断分别记录；独立 AI 审核和人类首玩分别归档。声明阶段已接受时，`check ROOM --stage STAGE` 会核对必需证据、内容指纹和产物哈希。对选定风险设置不适用时，应说明实际空间或机制为什么不触发该风险。CI 的普通房检查拒绝仓库记录中无证据的阶段接受声明。
+房间记录保留现行目标、简短决定、受影响证据和认可来源。可保留既有认可的具体范围。实现从已经确认的草图继续；主路线、出口读法或关键体验发生实质变化时把受影响内容送审。技术检查与专业判断分别记录；独立 AI 审核和人类首玩分别归档。声明阶段已接受时，`check ROOM --stage STAGE` 会核对必需证据、内容指纹和产物哈希。对选定风险设置不适用时，应说明实际空间或机制为什么不触发该风险。CI 的普通房检查拒绝仓库记录中无证据的阶段接受声明。新建或实质重做的整房用 `check ROOM --stage delivery` 一起检查四阶段；工作线只有在此门槛成立后才记录整房接受 `delivery`。局部修改继续走受影响阶段。独立对照的通过记录应引用首遇工具的封存收据，保证房号和首遇原件哈希一致。
 
 ### 关键判断与反例
 

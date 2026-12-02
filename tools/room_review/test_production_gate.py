@@ -33,3 +33,13 @@ class PhaseAcceptance(unittest.TestCase):
         self.assertEqual(result["recovery"], "不适用")
         self.assertEqual(result["approval"], "未验")
         self.assertEqual(result["runtime"], "未验")
+
+
+    def test_whole_room_gate_exposes_a_visual_failure(self):
+        _, record = read_record("P14")
+        record["checks"]["normal_camera"] = {"status": "失败", "next": "复核右侧拱门硬边"}
+        results = {row["item"]: row for row in evaluate(self.world, "P14", record, "delivery")}
+        self.assertEqual(results["sketch"]["status"], "通过")
+        self.assertEqual(results["normal_camera"]["stage"], "art")
+        self.assertEqual(results["normal_camera"]["status"], "失败")
+        self.assertIn("first_encounter", results)

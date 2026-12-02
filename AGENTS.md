@@ -5,7 +5,7 @@
 1. 读[当前状态](docs/project/current_state.md)、[任务表](docs/project/tasks.md)对应行及其 `docs/project/worklines/` 交接。
 2. 逐房从 `python3 tools/room_review/room_production.py context 房号 --stage design --intent "本次意图"` 进入。按[统一制作方法](docs/bible/room_authoring.md#接续与阶段验收)加载返回的仓库内 skill，具体版本以打印的路径和哈希为准。同名账号安装版不用于本项目阶段路由。首遇试玩由制作方另启任务，只给玩家可知信息及[独立审核 skill](.agents/skills/godot-room-playtest-review/SKILL.md)。
 3. 按[模块导航](docs/project/module_map.md)修改真正消费内容的代码和资源。玩家运动归 PlayerMotor，伤害、掉落和存档由对应系统提交，特效只观察已接受事件。
-4. 在仓库根目录运行 `python3 tools/check_ordinary_rooms.py`。它也检查逐房交付门槛和对象覆盖。用 `python3 tools/room_review/room_production.py check 房号 --stage 阶段` 检查待接受的单房阶段。冻结试玩的检查单独运行 `python3 tools/ci.py`。文档链接运行 `python3 tools/check_docs.py`。
+4. 在仓库根目录运行 `python3 tools/check_ordinary_rooms.py`。它也检查逐房交付门槛和对象覆盖。用 `python3 tools/room_review/room_production.py check 房号 --stage 阶段` 检查待接受的单房阶段，整房交付用 `--stage delivery`。冻结试玩的检查单独运行 `python3 tools/ci.py`。文档链接运行 `python3 tools/check_docs.py`。
 
 世界设计输入来自[内容通道](docs/data/world/content_channel.md)。v43 的横纵比例均为 500 世界单位／地图单位。改版时重新读取 construction_scale，并按原角色、相机和机关的实际尺度重排路线。以房间 construction 的 bounds_world、opening_world 锁定实体边界与接缝，落脚和镜头按实机设计。在[游戏版本锁](production/config/imported_world/current.lock.json)对应的内容包内取房号、区块、来向、能力条件和事件。按[运行绑定](production/config/imported_world/bindings.json)定位实机关卡。历史门侧接收段和测试夹具仅覆盖各自的验证路径。用 `python3 tools/content_channel/sync.py --check` 检查网页更新，再显式导入版本；游戏读取已锁定的本地包。房间 schema 3 持有实际地形、怪物组合、数量和位置，网页敌群只作规划预算。修改接入、绑定或掉落消费者后运行 `python3 tools/check_content_channel.py`。
 

@@ -95,6 +95,29 @@ python3 tools/room_review/room_production.py play P01 --run-dir build/room-revie
 
 阶段 `check` 以退出码阻断；检查当前来源指纹、可核对证据、必要认可、封存前后关系。每次 CI 的普通房作业导入 production 后自动核对覆盖、正式生效模式、已声明接受的阶段及其证据，并运行已有实机套件。直接调用游戏或编辑器时执行者仍应在提交前主动运行负责阶段的检查。发布与分支规则见[协作入口](../../cloud_production.md)。
 
+### 基础工具接续
+
+机关短索引按 75 个对象列出 144 条可查选择，含对象模式、预组与内部服务；整体共 103 个实质模式。怪物短索引列出 38 个可放置物种定义、2 个原生战场入口和 12 个已定稿、未注册的工城物种。索引以实际 Definition、物种注册、设计认可与现行用途摘要生成。已审范围、运行实现和验证入口分别显示，专项测试路径供合适范围复验。[机关入口](../../../data/world_objects.md) · [怪物入口](../../../data/enemies/regional_monsters.md)
+
+```sh
+python3 tools/room_review/room_production.py catalog --kind object
+python3 tools/room_review/room_production.py catalog --kind enemy
+python3 tools/room_review/room_production.py detail 'platform.moving@motion_mode=follow_water' --read-contract
+python3 tools/room_review/room_production.py detail enemy.gc_disc_guard --read-contract
+python3 tools/room_review/room_production.py check P14 --stage delivery
+```
+
+整房交付检查并列显示四个阶段的证据及阻断。P14 的草图核对通过和正常机位失败同时可见，整房交付退出 1。局部的 `check ROOM --stage art` 等入口继续只检查对应阶段。指纹纳入现行 PlayerMotor、房间组装、恢复、镜头和造景消费者；补入代码指纹时核对了原实测的运行源码与证据文件哈希。
+
+首遇由制作方准备独立目录。P01 可从新档开始；其他房传实际来向存档 `--save`。启动时正式标题读取档案。首遇任务只获得生成的 `first-input.json`、可玩入口和独立审核 skill。收据关联首遇资料、原件哈希和固定构建；在缺收据、原件被改动或运行源码变化时，揭示命令退出 1。共享环境按独立会话和访问约定隔离作者资料。再次以 P01 正式新档实走待封存流程，独立审核者实际拾枪、读告示、试跳、用反冲登架并开箱。原件 SHA-256 为 `07f75799f6534088e2d24d88954676e2a0ae9c93a734f1c6301c467f0eb7854e`；揭示在收据保存后生成。未封存的会话和篡改原件的受控副本均被拒绝。
+
+```sh
+python3 tools/room_review/room_production.py review prepare P01 --run-dir build/room-review-p01
+python3 tools/room_review/room_production.py review play --run-dir build/room-review-p01
+python3 tools/room_review/room_production.py review seal /path/to/first-observation.md --run-dir build/room-review-p01
+python3 tools/room_review/room_production.py review reveal --run-dir build/room-review-p01
+```
+
 ### 样房接续
 
 | 房间 | 产物与适用结果 | 下一步 |

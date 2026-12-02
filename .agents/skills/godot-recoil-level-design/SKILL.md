@@ -7,7 +7,7 @@ description: 为《失序之钟》/ gunman-rush 及 Godot 类银河恶魔城规�
 
 ## 适用任务
 
-新建或重做房间，按[普通房间制作 · 布局与构图](../../../docs/bible/room_authoring.md#布局与构图)与[房间美术](../godot-room-art/SKILL.md)共用一张草图、一个房间数据源。先核对 `AGENTS.md`、[工作线和运行入口](../../../docs/project/module_map.md)、锁定世界包与直接邻房。正式房由 `production/` 的共享控制器、机关、怪物与状态系统运行。 从[按房阶段入口](../../../docs/bible/room_authoring.md#接续与阶段验收)恢复房号、已确认范围与真实来向。设计阶段浏览生产命令的全库短索引，围绕站位、落点、射线、时间窗口或状态查询，再只展开选中对象的合同和必要依赖。
+新建或重做房间，按[普通房间制作 · 布局与构图](../../../docs/bible/room_authoring.md#布局与构图)与[房间美术](../godot-room-art/SKILL.md)共用一张草图、一个房间数据源。先核对 `AGENTS.md`、[工作线和运行入口](../../../docs/project/module_map.md)、锁定世界包与直接邻房。正式房由 `production/` 的共享控制器、机关、怪物与状态系统运行。 从[按房阶段入口](../../../docs/bible/room_authoring.md#接续与阶段验收)恢复房号、已确认范围与真实来向。设计阶段用 `catalog --kind object` 和 `catalog --kind enemy` 浏览短索引，围绕站位、落点、射线、时间窗口或状态查询。用 `detail ID@字段=模式 --read-contract` 只展开选中对象的合同和必要依赖。
 
 ## 操作
 

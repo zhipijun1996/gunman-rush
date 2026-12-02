@@ -2,6 +2,8 @@
 
 本文件保存已确认的新增区域怪物设计，按区域持续整理完整现行正文。齿轮工城现收录 12 只物种，包含首访怪物、齿轮空中敌军与深入探索怪物；正文和配套 SVG 为设计定稿，正式玩法、美术、房间配置与 Godot 实机验证待后续实施。现有[风铃平原](plains.md)、[平原冲锋怪](plains_charger.md)和[森林物种](forest.md)沿用各自对象规范，本文件不复制其行为规则。具体采用房间、组合、数量和位置由正式房间数据决定。
 
+逐房选怪先运行 `python3 tools/room_review/room_production.py catalog --kind enemy`。短索引一起覆盖正式物种、原生战场以及已审但尚未实现的区域设计，分别标记设计、实现和验证。用 `search --kind enemy 关键词` 选候选，再用 `detail 物种ID --read-contract` 阅读选中合同与必要依赖。按[统一房间方法](../../bible/room_authoring.md#接续与阶段验收)进入施工。
+
 ## 1. 共用约定
 
 ### 尺度、表现与攻击

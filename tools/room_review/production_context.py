@@ -81,6 +81,11 @@ def source_signatures(world, room, record):
         PROJECT / "rooms/world/world_game_host.gd", PROJECT / "rooms/ordinary_room_session.gd",
         PROJECT / "game/world/levels/world_room_document.gd",
         PROJECT / "game/content/world_content_catalog.gd",
+        PROJECT / "game/player/player_motor.gd",
+        PROJECT / "game/platform/input/input_router.gd",
+        PROJECT / "game/platform/input/keyboard_mouse_adapter.gd",
+        PROJECT / "game/world/elements/world_room_assembly.gd",
+        PROJECT / "game/world/levels/room_recovery.gd",
         ROOT / "config/toolchain.json",
     ]
     ids = {r["definition_id"] for r in room_source.get("entities", {}).values()}
@@ -106,8 +111,14 @@ def source_signatures(world, room, record):
         {"world": world_inputs, "room": all_gameplay, "binding": world.bindings["rooms"].get(room)},
         critical + [ROOT / p for p in paths.get("gameplay", [])],
     )
-    visuals = [PROJECT / "config/terrain_materials.json",
-               *[ROOT / p for p in paths.get("visual", [])]]
+    visuals = [
+        PROJECT / "config/terrain_materials.json",
+        PROJECT / "game/presentation/ui/world/world_camera.gd",
+        PROJECT / "game/presentation/ui/world/world_camera_zones.gd",
+        PROJECT / "rooms/world/world_backdrop.gd",
+        PROJECT / "rooms/world/world_room_dressing.gd",
+        *[ROOT / p for p in paths.get("visual", [])],
+    ]
     for value in re.findall(r'"(res://assets/[^"]+)"', json.dumps(room_source.get("scenery", {}))):
         visuals.append(resource(value))
     current_view = fingerprint(
@@ -260,6 +271,13 @@ def validate_file(path, kind):
 
 
 def evaluate(world, room, record, stage, signatures=None):
+    if stage == "delivery":
+        shared = source_signatures(world, room, record) if record else None
+        result = {}
+        for phase in routes():
+            for row in evaluate(world, room, record, phase, shared):
+                result.setdefault(row["item"], row | {"stage": phase})
+        return list(result.values())
     if not record:
         return [{"item": item, "status": "未验", "action": "建立现行房间记录并登记当前来源与证据"}
                 for item in routes()[stage]["required"]]
@@ -296,8 +314,15 @@ def evaluate(world, room, record, stage, signatures=None):
                 errors.append("需要用户确认的具体范围和来源")
             if kind == "comparison":
                 first = checks.get("first_encounter", {}).get("artifacts", [])
-                if not first or evidence.get("sealed_first_sha256") != first[0].get("sha256"):
-                    errors.append("需要已封存首遇的原件 SHA-256")
+                seal_ref = evidence.get("seal_receipt")
+                seal_path = ROOT / seal_ref if seal_ref else None
+                if not seal_path or not seal_path.is_file() or not seal_path.resolve().is_relative_to(ROOT):
+                    errors.append("需要 review seal 生成的首遇封存收据")
+                else:
+                    receipt = read_json(seal_path)
+                    if (not first or receipt.get("observation_sha256") != first[0].get("sha256")
+                            or receipt.get("room") != room or not receipt.get("sealed_at")):
+                        errors.append("首遇封存收据与房号或观察原件不符")
             if errors:
                 state, action = "失败", "；".join(errors)
             elif not evidence.get("next"):

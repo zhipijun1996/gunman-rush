@@ -8,7 +8,9 @@
 
 正式房间在 `root.properties.region_id` 指定所属区域。可摆放清单从[机关定义](../../production/config/world_elements/definitions)的 `usable_regions` 生成。`["*"]` 向所有区域开放；具体区域列表可以覆盖一个或多个区域。预组取自身和全部成员可用范围的交集。未指定区域的房间只取公有清单，未知区域或越区引用会在装配前报错。区域 ID 与[地形登记表](../../production/config/terrain_materials.json)一致。房间可独立选择地形材质。
 
-在仓库根目录查询作者可用的机关，每项输出定义 ID、中文名和对象页。省略区域只列公有库。
+设计选型从正式运行目录派生的短索引开始。在仓库根目录用 `python3 tools/room_review/room_production.py catalog --kind object` 浏览机关、实质模式和预组。用 `search --kind object 关键词` 找条件、判断或环境，用 `detail '定义ID@字段=模式' --read-contract` 打开选定模式与必要依赖。逐房的适用阶段和写入前确认见[统一房间方法](../bible/room_authoring.md#接续与阶段验收)。
+
+按定义 ID 查底层配置时，以下 Godot 命令列出作者可用的机关、名称和对象页。省略区域只列公有库。
 
 ```sh
 bash tools/godot.sh --headless --path production --script res://scripts/list_mechanisms.gd -- --regions
