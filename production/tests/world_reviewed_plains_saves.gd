@@ -1,6 +1,7 @@
 extends SceneTree
 ## Native d7c183c0 checkpoints. P03 is the backup between collecting crest
 ## coins four and five. P08 comes from walking east after the P07 payout.
+const BOSS_SLOTS := "res://tests/fixtures/v43_boss_arenas/"
 const FIXTURES := "res://tests/fixtures/pr175/"
 const ShellScene := preload("res://game/application/world_shell.tscn")
 var serial := 0
@@ -117,8 +118,8 @@ func reject(id: String, cached: bool, neighbor := "P07", source := "") -> void:
 	host.storage = slot
 	root.add_child(host)
 	await ticks(8)
-	if cached and host.active: host.enter_room(neighbor, "d007")
-	check(host.last_error == "room_content_save_version_mismatch" and (host.active == null or (cached and host.active.room.room_id == id)), "refuse unknown active or cached " + id + " layout explicitly")
+	if cached and id != neighbor and host.active: host.enter_room(neighbor, str(bad.entry))
+	check(host.last_error == "room_content_save_version_mismatch" and (host.active == null or (cached and id != neighbor and host.active.room.room_id == id)), "refuse unknown active or cached " + id + " layout explicitly")
 	check(FileAccess.get_file_as_bytes(slot.path) == before, "rejection preserves the source envelope")
 	if host.active: await host.active.audio_service.shutdown()
 	host.free()
@@ -181,6 +182,91 @@ func promoted_apron(id: String) -> void:
 		check(room.checkpoint() and slot.load_profile().payload.content_version == current, id + " saves the authenticated layout")
 	await release(shell)
 
+# Captured before resizing either boss arena. The P21/P18 pair straddles
+# d401 after the 45-coin victory. P22 samples come from the shipping H-return
+# route at the bench, after the kill, and after collecting the separate B28.
+func boss_checkpoint(name: String, arena_id: String) -> void:
+	var slot := install(name, BOSS_SLOTS + name + ".json")
+	var original := FileAccess.get_file_as_bytes(slot.path)
+	var before: Dictionary = slot.load_profile().payload
+	var shell := await on_title(slot)
+	shell.continue_game()
+	await ticks(12)
+	if not check(shell.page == &"play" and is_instance_valid(shell.world) and is_instance_valid(shell.world.active), name + " continues from the old slot"):
+		await release(shell)
+		return
+	var host := shell.world
+	var room := host.active
+	var target := WorldRoomDocument.save_identity(host.read_destination(arena_id), host.catalog.bundle_sha256)
+	var active: bool = before.room == arena_id
+	var issued: Dictionary = before if active else before.visited_states[arena_id]
+	var restored: Dictionary = room.state.value if active else room.state.value.visited_states[arena_id]
+	check(issued.content_version != target and restored.content_version == target, name + " authenticates the previous boss layout")
+	check(before.room == room.room.room_id and room.state.value.entry == before.entry and room.player.is_on_floor(), name + " resumes at the same entry with floor support")
+	check(room.state.value.rest == before.rest and room.state.value.cycle == before.cycle, name + " keeps the saved rest and death cycle")
+	check(FileAccess.get_file_as_bytes(slot.path) == original, name + " Continue leaves the original slot intact")
+	if not active:
+		room.controller.router.set_move_axis(-1)
+		if arena_id == "P22":
+			# Continue places the player on the P10 crown's receiving lip.
+			# Step under its opening before jumping through d595.
+			var lip := FixedWorldProvider.point(host.active_doc.exits.d595.point).x + 18.0
+			for frame in 45:
+				if room.player.position.x <= lip: break
+				await physics_frame
+			room.controller.router.set_move_axis(0)
+			room.controller.router.set_jump_held(&"keyboard_mouse", true)
+		for frame in 240:
+			await physics_frame
+			if host.active != room and not host.crossing: break
+		if not check(host.active.room.room_id == arena_id and host.active.state.value.entry == before.entry and host.last_error.is_empty() and host.active.player.is_on_floor(), name + " reenters the updated arena through the paired door"):
+			await release(shell)
+			return
+		room = host.active
+	var fight: WorldRoomEncounter = room.encounters[0]
+	var paid: bool = before.flags.has("encounter_" + arena_id + "_clear")
+	check(fight.arena.cleared == paid and (fight.boss == null) == paid and not fight.confirm(), name + " neither refights a cleared boss nor pays on restore")
+	check(room.state.value.flags == before.flags and room.state.value.receipts == before.receipts and room.services.ledger().gold == before.services.gold, name + " preserves all flags, receipts and gold")
+	check(room.services.ledger().owned == before.services.owned and not room.services.active("B28"), name + " retains the independent spring claim and loadout")
+	if name == "P22-rest": await death_at_migrated_bench(host)
+	if name == "P22-cleared":
+		# The old checkpoint is on the bench; test the actual current pickup
+		# at its moved alcove after Continue has established the old victory.
+		var reward := FixedWorldProvider.point(host.active_doc.sites.wr20_equipment_B28.at)
+		room.player.reset_at(reward)
+		await ticks(12)
+		room.controller.router.request_action(&"interact")
+		await ticks(12)
+		if room.acquisition.active: await room.acquisition.finished
+		room.controller.router.request_action(&"interact")
+		await ticks(12)
+		check(room.state.value.receipts.has("wr20_equipment_B28") and room.services.ledger().owned.get("B28") == 1 and room.services.ledger().gold == before.services.gold, "the old victory unlocks one deliberate spring pickup in the resized alcove")
+	check(host.active.checkpoint() and slot.load_profile().payload.content_version == target, name + " commits the updated arena identity on a real checkpoint")
+	await release(shell)
+
+func death_at_migrated_bench(host: WorldGameHost) -> void:
+	var life := host.active
+	var saved: Dictionary = life.state.value
+	var bench := FixedWorldProvider.point(saved.rest.point)
+	check(life.player.position.distance_to(bench) < 3 and saved.visited_states.P22 == {"refresh_on_leave":true}, "the previous P22 bench and first-visit marker survive Continue")
+	await ticks(45)
+	var health := life.controller.actor_resources.health
+	var hit := DamageRequest.new()
+	hit.target_id = &"player"
+	hit.source_id = &"migration_regression"
+	hit.event_id = &"migrated_bench_fatal"
+	hit.actor_epoch = life.lifetime.actor_epoch
+	hit.token = life.lifetime.token()
+	hit.health_epoch = health.epoch
+	hit.amount = health.capacity
+	if not check(life.policy.submit(hit), "submit fatal damage to the restored session"): return
+	for frame in 550:
+		await physics_frame
+		if host.active != life and not host.crossing and host.active.controller.active: break
+	var retry := host.active
+	check(retry != life and retry.state.value.cycle == saved.cycle + 1 and retry.player.is_on_floor() and retry.player.position.distance_to(bench) < 4, "death returns to the original supported P22 bench exactly once")
+	check(retry.encounters[0].boss != null and not retry.encounters[0].boss.engaged and not retry.state.has("encounter_P22_clear") and not retry.services.ledger().owned.has("B28"), "restored defeat retries the guardian with both rewards outstanding")
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for row: Array in [["P01",8],["P03",7],["P05",9],["P07",35],["P08",35]]:
@@ -189,6 +275,11 @@ func run() -> void:
 		await promoted_apron(id)
 	await town_checkpoint("P08", "v43_town_apron.json")
 	await town_checkpoint("P07", "v43_road_after_town.json")
+	for fixture: String in ["P21-paid", "P18-return"]: await boss_checkpoint(fixture, "P21")
+	for fixture: String in ["P22-rest", "P22-cleared", "P10-return"]: await boss_checkpoint(fixture, "P22")
+	await reject("P21", false, "", BOSS_SLOTS + "P21-paid.json")
+	await reject("P22", true, "P22", BOSS_SLOTS + "P22-rest.json")
+	await reject("P10", true, "P22", BOSS_SLOTS + "P10-return.json")
 	await reject("P08", false)
 	await reject("P07", true, "P08", "res://tests/fixtures/v43_road_after_town.json")
 	await reject("P01", false)

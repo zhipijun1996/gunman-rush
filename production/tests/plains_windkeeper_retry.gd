@@ -28,7 +28,7 @@ func run() -> void:
 		await physics_frame
 		if not paused and host.active.controller.active and host.active.state.value.rest.room=="P22":break
 	if not proof(host.active.state.value.rest.room=="P22","persist the actual local bench"):await finish();return
-	if not proof(await climb_court() and await walk(1670) and await stand(1152),"choose a new trial after sitting at the bench"):await finish();return
+	if not proof(await climb_court() and await walk(1660) and await stand(1152),"choose a new trial after sitting at the bench"):await finish();return
 	await use_chest()
 	var old=host.active
 	var mob:WindkeeperPressureEncounter=old.encounters[0].boss.encounter

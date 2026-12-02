@@ -26,6 +26,40 @@ func descend_court() -> bool:
 		if not await walk(p.x) or not await stand(p.y): return false
 	return true
 
+func deck_crossings() -> bool:
+	var deck: Rect2 = boss._support_rects[0]
+	var middle: Rect2 = boss._support_rects[1]
+	var gap := (deck.end.x + middle.position.x) * 0.5
+	var foot := deck.position.y - 18
+	if not await jump(deck.get_center().x, foot):
+		return false
+	if not await walk(gap) or not await stand(1152):
+		return false
+	if not await jump(deck.get_center().x, foot):
+		return false
+	return await jump(middle.position.x + 38, foot)
+
+func visible_duel() -> bool:
+	var viewport := host.get_viewport()
+	var frame: Rect2 = viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
+	# Planted toes extend through the turf. Only their above-ground contact
+	# shape is visible or reachable by the player.
+	var hull := boss.body_contact_rect()
+	hull.end.y = minf(hull.end.y, boss._floor_y)
+	var player_shape: CollisionShape2D = host.active.player.get_node("CollisionShape2D")
+	hull = hull.merge(player_shape.global_transform * player_shape.shape.get_rect())
+	for gate: WorldElementGate in [fight.arena.entry_gate, fight.arena.exit_gate]:
+		hull = hull.merge(gate.global_transform * gate.bounds)
+	if boss.stage_phase > 1:
+		var rotor := boss.motor.position + PlainsBossViewPose.windmill_origin(boss.rig_pose())
+		hull = hull.merge(Rect2(rotor - Vector2(65,65), Vector2(130,130)))
+	# Check the actual canvas, including impact shake and player recoil.
+	var same_scale := frame.size.distance_to(viewport.get_visible_rect().size / 1.6) < 0.1
+	if not same_scale or not frame.encloses(hull):
+		printerr("P22 screen ",frame," hull ",hull," phase ",boss.stage_phase," action ",boss.mode)
+		return false
+	return true
+
 func battle() -> bool:
 	var room:=host.active
 	var entered_phases:={}
@@ -34,22 +68,23 @@ func battle() -> bool:
 		await physics_frame
 		if host.active!=room or room.controller.actor_resources.health.terminal:break
 		if boss.health.terminal:break
+		if not visible_duel():return false
 		var at:=room.player.position
 		var delta_x:=boss.motor.position.x-at.x
 		var side:=signf(delta_x)
 		var axis:=side if absf(delta_x)>235 else -side if absf(delta_x)<140 else 0.0
 		if boss.stage_phase<3 and at.y>1090 and room.player.is_on_floor():
-			for x:float in [1740.,2060.,2380.]:
+			for x:float in [1636.,1852.,2068.]:
 				if absf(x-at.x)<70:
 					touch.jump(true)
 					break
 		if at.x<1605 and delta_x>0:axis=1.
-		if at.x>2520 and delta_x<0:axis=-1.
+		if at.x>2145 and delta_x<0:axis=-1.
 		if boss.stage_phase>=3:
-			var target_x:=1740.0 if boss.motor.position.x<1960.0 else 2060.0 if boss.motor.position.x<2280.0 else 2380.0
-			if absf(target_x-boss.motor.position.x)<110: target_x=2060.0 if target_x!=2060.0 else 1740.0
+			var target_x:=1636.0 if boss.motor.position.x<1755.0 else 1852.0 if boss.motor.position.x<1949.0 else 2068.0
+			if absf(target_x-boss.motor.position.x)<110: target_x=1852.0 if target_x!=1852.0 else 1636.0
 			axis=signf(target_x-at.x) if absf(target_x-at.x)>45 else 0.0
-			if room.player.is_on_floor() and (at.y>1080 or absf(target_x-at.x)>130):
+			if room.player.is_on_floor() and (at.y>1090 or absf(target_x-at.x)>130):
 				touch.jump(true)
 		elif room.player.is_on_floor() and (boss.mode in [&"lunge",&"stomp_warning"] or absf(delta_x)<125):
 			touch.jump(true)
@@ -63,7 +98,7 @@ func battle() -> bool:
 			var sight:=at.direction_to(target)
 			var muzzle:Vector2=room.player.get_node("CourierVisual").muzzle_position(sight)
 			touch.fire(muzzle.direction_to(target))
-		if boss.stage_phase>=3 and room.player.is_on_floor() and at.y<1040:took_perch=true
+		if boss.stage_phase>=3 and room.player.is_on_floor() and at.y<1090:took_perch=true
 		entered_phases[boss.stage_phase]=true
 
 	touch.move(0)
@@ -90,20 +125,21 @@ func route() -> void:
 	fight=host.active.encounters.front()
 	boss=fight.boss.encounter
 	if not proof(boss != null and boss._supports_bound and boss.reward_stands.size()==3 and not boss.active,"original Windkeeper waits over three measured maintenance decks"):return
-	if not proof(await walk(1670) and await stand(1152) and not fight.battle_active(),"enter the arena without obliging the returning player to fight"):return
+	if not proof(await walk(1660) and await stand(1152) and not fight.battle_active(),"enter the arena without obliging the returning player to fight"):return
 	await use_chest()
 	for i in 200:
 		await physics_frame
 		if boss.active:break
 	if not proof(boss.active and not fight.arena.entry_gate.active and not fight.arena.exit_gate.active,"accept the challenge and see both real shutters seal"):return
 	var before:int=host.active.services.ledger().gold
-	if not proof(await battle(),"fight through three phases with the actual service pistol"):return
+	if not proof(await battle() and took_perch,"fight three phases at ordinary scale with both shutters, the player, the guardian and its rotor in view, and land on a safe perch"):return
 	for i in 300:
 		await physics_frame
 		if fight.arena.cleared:break
 	if not proof(fight.arena.cleared and host.active.services.ledger().gold==before and host.active.state.has("encounter_P22_clear"),"the last bell impact persists victory and opens both gates without the legacy twenty coins"):return
 	if not proof(not host.active.services.ledger().owned.has("B28") and not host.active.state.value.receipts.has("wr20_equipment_B28"),"the alcove's loot stays unclaimed after victory"):return
-	if not proof(await walk(2715) and await stand(1152),"walk through the open east shutter to the spring alcove"):return
+	if not proof(await deck_crossings(),"walk off a real maintenance-deck gap onto the grass, then jump from the same deck to the next"):return
+	if not proof(await walk(2310) and await stand(1152),"walk through the open east shutter to the spring alcove"):return
 	await use_chest()
 	if host.active.acquisition.active:await host.active.acquisition.finished
 	if not proof(host.active.state.value.receipts.has("wr20_equipment_B28") and host.active.services.ledger().owned.has("B28") and not host.active.services.active("B28"),"take B28 by a separate deliberate interaction"):return

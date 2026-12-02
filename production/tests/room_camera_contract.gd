@@ -27,7 +27,32 @@ func reject(source: Dictionary, camera: Variant, label: String) -> void:
 func _initialize() -> void:
 	run.call_deferred()
 
+func check_plains_boss_frame(room_id: String) -> void:
+	var doc := WorldRoomDocument.read("res://rooms/world/%s.json" % room_id)
+	var normal_zoom: float = doc.camera.zoom
+	var viewport_size := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var view_size := viewport_size / normal_zoom
+	var encounter_frames := 0
+	for zone: Dictionary in Contract.resolve(doc).zones:
+		check(is_equal_approx(zone.zoom, normal_zoom), room_id + " keeps the normal character scale through the encounter")
+		if not zone.has("encounter"): continue
+		encounter_frames += 1
+		var display := FixedWorldProvider.rect(zone.display)
+		var visible := Rect2(display.get_center() - view_size * 0.5, view_size)
+		check(visible.encloses(display), room_id + " arena has one fixed screen")
+		var site: Dictionary = doc.sites[zone.encounter]
+		check(visible.encloses(FixedWorldProvider.rect(site.boss.bounds)), room_id + " fully frames the boss movement bounds")
+		for key: String in ["entry_gate", "exit_gate"]:
+			var gate := FixedWorldProvider.rect(doc.entities[site.arena[key]].properties.bounds)
+			check(gate.position.x >= visible.position.x and gate.end.x <= visible.end.x
+				and gate.end.y <= visible.end.y and gate.end.y > visible.position.y,
+				room_id + " shows the closed " + key + " at floor level")
+	check(encounter_frames == 1, room_id + " has an encounter frame")
+
 func run() -> void:
+	for room_id: String in ["P21", "P22"]:
+		check_plains_boss_frame(room_id)
 	var road := WorldRoomDocument.read("res://rooms/world/P03.json")
 	check(Contract.validate(road.camera, road.bounds).is_empty(), "surveyed ravine framing is valid")
 	# Install a blended two-zone camera to exercise editor and save contracts even

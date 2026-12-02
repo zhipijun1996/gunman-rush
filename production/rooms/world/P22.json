@@ -163,47 +163,47 @@
             1170
           ],
           [
-            2772,
+            2368,
             1170
           ],
           [
-            2772,
+            2368,
             1081
           ],
           [
-            2785,
+            2381,
             1040
           ],
           [
-            2814,
+            2410,
             1004
           ],
           [
-            2844,
+            2440,
             909
           ],
           [
-            2860,
+            2456,
             886
           ],
           [
-            2884,
+            2480,
             832
           ],
           [
-            2896,
+            2492,
             814
           ],
           [
-            2938,
+            2534,
             746
           ],
           [
-            2966,
+            2562,
             712
           ],
           [
-            3000,
+            2596,
             655
           ],
           [
@@ -254,10 +254,10 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1640,
-          1040,
-          200,
-          20
+          1554,
+          1098,
+          164,
+          16
         ],
         "one_way": true
       }
@@ -268,10 +268,10 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1960,
-          1040,
-          200,
-          20
+          1770,
+          1098,
+          164,
+          16
         ],
         "one_way": true
       }
@@ -282,10 +282,10 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          2280,
-          1040,
-          200,
-          20
+          1986,
+          1098,
+          164,
+          16
         ],
         "one_way": true
       }
@@ -303,7 +303,7 @@
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 1000
+        "tether_reach": 252
       }
     },
     "east_wind_shutter": {
@@ -312,14 +312,53 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          2620,
+          2204,
           1000,
           32,
           170
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 1000
+        "tether_reach": 252
+      }
+    },
+    "west_cable_mast": {
+      "id": "west_cable_mast",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1477,
+          732,
+          14,
+          268
+        ]
+      }
+    },
+    "east_cable_mast": {
+      "id": "east_cable_mast",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2213,
+          732,
+          14,
+          268
+        ]
+      }
+    },
+    "cable_headbeam": {
+      "id": "cable_headbeam",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1474,
+          732,
+          756,
+          16
+        ]
       }
     }
   },
@@ -340,41 +379,41 @@
   "sites": {
     "enc_P22": {
       "at": [
-        2500,
+        2150,
         1152
       ],
       "start_at": [
-        1670,
+        1660,
         1152
       ],
       "arena": {
         "trigger": [
           1636,
-          1065,
-          810,
-          128
+          1050,
+          432,
+          140
         ],
         "entry_gate": "west_wind_shutter",
         "exit_gate": "east_wind_shutter",
-        "warning_seconds": 1.55
+        "warning_seconds": 1.92
       },
       "boss": {
         "id": "windkeeper",
         "at": [
-          2360,
+          2036,
           1105
         ],
         "bounds": [
           1500,
-          570,
-          1120,
-          600
+          736,
+          704,
+          434
         ]
       }
     },
     "wr20_equipment_B28": {
       "at": [
-        2715,
+        2310,
         1152
       ]
     }
@@ -415,36 +454,35 @@
       {
         "id": "storm_court",
         "trigger": [
-          1436,
-          420,
-          1400,
-          838
+          1450,
+          540,
+          725,
+          745
         ],
         "display": [
-          1450,
-          500,
-          1340,
-          782
+          1452,
+          736,
+          800,
+          450
         ]
       },
       {
         "id": "storm_standing",
         "trigger": [
-          1488,
-          450,
-          1166,
-          760
+          1430,
+          0,
+          860,
+          1240
         ],
         "display": [
-          1472,
-          565,
-          1176,
-          662
+          1452,
+          736,
+          800,
+          450
         ],
         "profile": "fixed_arena",
         "encounter": "enc_P22",
-        "priority": 3,
-        "zoom": 1.085
+        "priority": 3
       }
     ]
   },
@@ -473,34 +511,52 @@
         "name": "WestDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          1740,
-          1245
+          1636,
+          1303
         ],
-        "z_index": -7
+        "z_index": -7,
+        "source_rect": [
+          16,
+          0,
+          164,
+          217
+        ]
       },
       {
         "name": "CentreDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          2060,
-          1245
+          1852,
+          1303
         ],
-        "z_index": -7
+        "z_index": -7,
+        "source_rect": [
+          16,
+          0,
+          164,
+          217
+        ]
       },
       {
         "name": "EastDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          2380,
-          1245
+          2068,
+          1303
         ],
-        "z_index": -7
+        "z_index": -7,
+        "source_rect": [
+          16,
+          0,
+          164,
+          217
+        ]
       },
       {
         "name": "WindwardGallery",
         "texture": "res://assets/scenery/p22/wind_gallery.webp",
         "at": [
-          2050,
+          1852,
           1172
         ],
         "z_index": -22
@@ -509,10 +565,19 @@
         "name": "SpringAlcove",
         "texture": "res://assets/scenery/plains_trail/storage_crates.png",
         "at": [
-          2720,
+          2312,
           1170
         ],
         "z_index": -7
+      },
+      {
+        "name": "CourtHeadbeam",
+        "texture": "res://assets/scenery/p22/court_headbeam.png",
+        "at": [
+          1852,
+          1002
+        ],
+        "z_index": 1
       }
     ],
     "illustrated_rest_station": true

@@ -1,6 +1,6 @@
 # 风铃平原逐房施工
 
-本审稿分支从标题页进入 v43。地图含 16 区、323 房、416 条连接；风铃平原规划 22 房。风铃平原 P01–P22 已登记为正式房，30 个实体门均有两侧落点。F01、F08、F16、G01、G05、M01、Z01 提供跨区接收；Z01 的检修互动与 P09 的东门共用世界事件。[地图版本锁](../../../../production/config/imported_world/current.lock.json) · [运行绑定](../../../../production/config/imported_world/bindings.json) · [十房整图与实录](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-plains/) · [四房实录、公共宝箱与 P08 构图](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r4/) · [上版五房](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r3/) · [上一版七房](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r2/)
+正式主线从标题页进入 v43。地图含 16 区、323 房、416 条连接；风铃平原规划 22 房。本轮新增十房已接入主线，关卡设计与美术质量仍待迭代。风铃平原 P01–P22 已登记为正式房，30 个实体门均有两侧落点。F01、F08、F16、G01、G05、M01、Z01 提供跨区接收；Z01 的检修互动与 P09 的东门共用世界事件。[地图版本锁](../../../../production/config/imported_world/current.lock.json) · [运行绑定](../../../../production/config/imported_world/bindings.json) · [十房初版整图与实录](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-plains/) · [四房实录、公共宝箱与 P08 构图](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r4/) · [上版五房](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r3/) · [上一版七房](https://clock-world-v29-review.zhipijun1996.chatgpt.site/v43-r2/)
 
 | 房间 | v43 实体边界（世界单位） | 首访判断、支路与回返 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 | P21 | 2000 × 725 | 从前庭观察停放的巡航机。进院双闸落下，用低台避波、读滚冲，击中车顶主铃。胜后确认 45 币再出东门。 |
 | P22 | 3000 × 1700 | 从 P10 钩索门到检修台，沿阶至挑战点。读牧风者的风场、投射与荆棘，胜后在场内单独领取逐风鞋簧。 |
 
-P08 后的首访与回访路线见下表。[风车院实装与镜头](../../../../art/rooms/P21/README.md)
+P21、P22 的两道闸与战场现在收进普通倍率的一屏，门外的前庭和休息点继续使用跟随镜头。[双首领当前整图与实录](https://clock-windchime-plains-v43.zhipijun1996.chatgpt.site/boss-camera/) · [风车院实装与镜头](../../../../art/rooms/P21/README.md)
 
 ## P08 钟外小镇
 
