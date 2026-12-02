@@ -56,11 +56,48 @@ func approach() -> bool:
 		if machine.active: break
 	return check(fight.boss.encounter==machine and machine.active and not fight.arena.entry_gate.active and not fight.arena.exit_gate.active,"same rig starts only behind both closed gates")
 
+func camera_frame() -> Rect2:
+	var size := room.camera.get_viewport_rect().size / room.camera.zoom
+	return Rect2(room.camera.get_screen_center_position() - size * .5, size).grow(.1)
+
+func high_dodge() -> void:
+	# Start under the west inspection deck from the same admission as combat.
+	# Jump onto the deck, then rise again and fire down while ascending.
+	var deck := FixedWorldProvider.rect(room.active_document.entities.west_inspection.properties.rect)
+	var standing_y := deck.position.y - 18.0
+	room.controller.router.request_action(&"jump")
+	var landed := false
+	for step in 100:
+		await physics_frame
+		if room.player.is_on_floor() and absf(room.player.position.y - standing_y) < 2:
+			landed = true
+			break
+	if not check(landed, "ordinary jump lands on the west inspection deck inside the sealed arena"): return
+	room.controller.router.request_action(&"jump")
+	await frames(8)
+	var fired := [false]
+	room.controller.shoot_ability.shot_fired.connect(func(_aim: Vector2, _id: int): fired[0] = true, CONNECT_ONE_SHOT)
+	room.controller.router.request_action(&"shoot_release", Vector2.DOWN)
+	var highest := room.player.position.y
+	var framed := true
+	for step in 75:
+		await physics_frame
+		var view := camera_frame()
+		highest = minf(highest, room.player.position.y)
+		framed = framed and room.camera.zones.active_id == "sealed_court" and room.camera.zoom.is_equal_approx(Vector2(1.6,1.6))
+		framed = framed and view.encloses(Rect2(room.player.position-Vector2(12,18),Vector2(24,36)))
+		framed = framed and view.encloses(fight.arena.entry_gate.bounds) and view.encloses(fight.arena.exit_gate.bounds)
+	print("P21_RECOIL_APEX ", highest)
+	check(fired[0] and highest < standing_y-130 and framed, "deck jump and downward recoil keep the player, both gates and courtyard on screen; highest y="+str(highest))
+
 func defeat_player() -> void:
 	var seen := {}
 	var braked := false
 	var reached_edge := false
 	var wheel_clear := true
+	var framed := true
+	var saw_ring := false
+	var saw_lob := false
 	var before: int = room.services.ledger().gold
 	# Remain on the west side long enough for a real roll to run into the
 	# end of its authored lane. The body, ring and falling bells cause damage.
@@ -68,6 +105,19 @@ func defeat_player() -> void:
 	for i in 7000:
 		await physics_frame
 		seen[machine.mode]=true
+		var view := camera_frame()
+		framed = framed and view.encloses(fight.arena.entry_gate.bounds) and view.encloses(fight.arena.exit_gate.bounds)
+		framed = framed and view.encloses(machine.body_contact_rect()) and view.has_point(machine._core.global_position)
+		for shot: BossProjectile in machine._projectiles:
+			if not is_instance_valid(shot) or shot.spent: continue
+			var area := shot._shape.get_rect() if shot._shape else Rect2(Vector2.ZERO,Vector2.ONE)
+			if shot is BellstriderRingProjectile:
+				saw_ring = true
+				if shot.local_surface:
+					area = Transform2D(shot.surface_normal.angle()+PI*.5, Vector2.ZERO)*shot._local_shape.get_rect()
+			elif shot is BellstriderBellProjectile: saw_lob = true
+			area.position += shot.global_position
+			framed = framed and view.encloses(area)
 		if machine.mode==&"roll":
 			var half_width:=machine.definition.collision_size.x*.5
 			wheel_clear = wheel_clear and machine.motor.position.x-half_width >= fight.arena.entry_gate.bounds.end.x-.01 and machine.motor.position.x+half_width <= fight.arena.exit_gate.bounds.position.x+.01
@@ -75,6 +125,7 @@ func defeat_player() -> void:
 		if reached_edge and machine.motor.velocity.is_zero_approx() and machine.mode!=&"roll":braked=true
 		if room.controller.actor_resources.health.terminal:break
 	room.controller.router.set_move_axis(0)
+	check(framed and saw_ring and saw_lob, "both real gates, armoured body, weak bell, ground waves and complete thrown-bell arcs stay inside the ordinary viewport")
 	check(wheel_clear and reached_edge and braked,"roll physically reaches the west end and brakes")
 	check(seen.has(&"rings") and seen.has(&"lob") and seen.has(&"roll"),"live ring, aimed lob and rolling attacks all execute")
 	check(room.controller.actor_resources.health.terminal and not room.lifetime.active,"actual enemy attacks kill the player")
@@ -83,6 +134,8 @@ func defeat_player() -> void:
 func fight_with_sidearm() -> bool:
 	var phase_two := false
 	var saw_armour := false
+	var west := fight.arena.entry_gate.bounds.end.x + 45.0
+	var east := fight.arena.exit_gate.bounds.position.x - 45.0
 
 	for i in 1700:
 		await physics_frame
@@ -90,8 +143,8 @@ func fight_with_sidearm() -> bool:
 		var at:=room.player.position
 		var gap:=machine.motor.position.x-at.x
 		var shoulder:=signf(at.x-machine.motor.position.x)
-		if machine.motor.position.x+shoulder*180<630 or machine.motor.position.x+shoulder*180>1370: shoulder = -shoulder
-		var target:=clampf(machine.motor.position.x+shoulder*180,630,1370)
+		if machine.motor.position.x+shoulder*180<west or machine.motor.position.x+shoulder*180>east: shoulder = -shoulder
+		var target:=clampf(machine.motor.position.x+shoulder*180,west,east)
 		room.controller.router.set_move_axis(signf(target-at.x) if absf(target-at.x)>14 else 0.0)
 		if machine.mode in [&"roll",&"lob_lock"] and room.player.is_on_floor() and absf(gap)<170:room.controller.router.request_action(&"jump")
 		if not machine.accepts_combat_damage() or absf(gap)>310:continue
@@ -134,6 +187,10 @@ func proof() -> void:
 	prior=room.state.candidate()
 	prior.flags.append("town_arrival")
 	check(room.state.commit(prior,room.state.revision),"persist town rights independently of the encounter")
+	if not await approach():return
+	await high_dodge()
+	await retire()
+	if not await open():return
 	if not await approach():return
 	await defeat_player()
 	await retire()

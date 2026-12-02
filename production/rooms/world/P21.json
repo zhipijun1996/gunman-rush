@@ -170,7 +170,7 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          548,
+          692,
           491,
           156,
           12
@@ -186,7 +186,7 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1300,
+          1152,
           479,
           156,
           12
@@ -202,14 +202,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          484,
-          75,
+          624,
+          253,
           32,
-          500
+          322
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 75
+        "tether_reach": 253
       }
     },
     "yard_east_gate": {
@@ -218,14 +218,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          1484,
-          75,
+          1344,
+          253,
           32,
-          500
+          322
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 75
+        "tether_reach": 253
       }
     }
   },
@@ -237,10 +237,10 @@
       ],
       "arena": {
         "trigger": [
-          660,
-          382,
-          640,
-          194
+          718,
+          380,
+          564,
+          196
         ],
         "entry_gate": "yard_west_gate",
         "exit_gate": "yard_east_gate",
@@ -253,10 +253,10 @@
           510
         ],
         "bounds": [
-          500,
-          75,
-          1000,
-          500
+          640,
+          199,
+          720,
+          376
         ]
       }
     }
@@ -299,21 +299,20 @@
       {
         "id": "sealed_court",
         "trigger": [
-          480,
-          30,
-          1040,
-          560
+          600,
+          0,
+          800,
+          610
         ],
         "display": [
-          500,
-          27,
-          1000,
-          596
+          600,
+          165,
+          800,
+          450
         ],
         "profile": "fixed_arena",
         "encounter": "enc_P21",
-        "priority": 2,
-        "zoom": 1.2
+        "priority": 2
       },
       {
         "id": "workshop_road",
@@ -375,7 +374,7 @@
         "name": "west_gallery",
         "texture": "res://assets/scenery/p21/west_gallery.webp",
         "at": [
-          626.0,
+          770,
           577
         ],
         "z_index": -6
@@ -384,7 +383,7 @@
         "name": "east_gallery",
         "texture": "res://assets/scenery/p21/east_gallery.webp",
         "at": [
-          1378.0,
+          1230,
           577
         ],
         "z_index": -6
@@ -397,15 +396,6 @@
           707
         ],
         "z_index": -6
-      },
-      {
-        "name": "lower_gate_pier",
-        "texture": "res://assets/scenery/p21/lower_gate_pier.webp",
-        "at": [
-          1511,
-          651
-        ],
-        "z_index": -5
       }
     ]
   },

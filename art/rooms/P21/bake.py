@@ -95,11 +95,3 @@ place(lintel, post, 17, 10, 12, 111)
 place(lintel, bent.crop((24, 24, 169, 43)), 0, 0, 95, 14)
 place(lintel, post, 83, 5, 12, 118)
 save(lintel, "east_lintel")
-
-# The east tower stands across the 75-unit drop. Its outer guide transfers
-# the load to a timber upright on the lower terrace and a brace into the bank.
-pier = blank((44, 82))
-place(pier, post, 26, 1, 9, 77)
-place(pier, bent.crop((112, 32, 168, 87)), 0, 4, 31, 46)
-place(pier, bent.crop((11, 195, 31, 212)), 21, 70, 19, 12)
-save(pier, "lower_gate_pier")
