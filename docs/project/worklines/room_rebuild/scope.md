@@ -95,6 +95,24 @@ python3 tools/room_review/room_production.py play P01 --run-dir build/room-revie
 
 阶段 `check` 以退出码阻断；检查当前来源指纹、可核对证据、必要认可、封存前后关系。每次 CI 的普通房作业导入 production 后自动核对覆盖、正式生效模式、已声明接受的阶段及其证据，并运行已有实机套件。直接调用游戏或编辑器时执行者仍应在提交前主动运行负责阶段的检查。发布与分支规则见[协作入口](../../cloud_production.md)。
 
+### P09–P22 最终交付接续
+
+当前从 main `74796d0`、`world-room-model-43` 起步。先沿 P08 来向实走 P21 → P18 → P09，再验屋脊 P12 → P11 → P10、持钩索 P10 → P22、壁攀 P13 → P14／P15，并从原门验证 P16、P19 → P20、P17 的探索支路。P01–P08 仅作现行邻接、存档及恢复来源。[手机审核与逐房证据](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/)
+
+- 主线从已发放的 P07 清场档出发，实际对话取得镇资格，经 P08 d400 从高木台落稳。初始枪打完 P21 两阶段，主动领 45 币后以 d401 保存 P18。读该存档领招、打靶、上 P09，再取 Z01 检修读数并往返 G01。主线续走 41 项通过。P21 另有 31 项定向检查覆盖失败、状态、招式、装甲、弱点和一次性领奖。
+- P21 的独立键鼠首遇从 3/5 血的同一来向误跳回镇，补试走落成功并读到抛铃。未在小镇休息时战败回 P01。另一真实路线先坐西驿长凳，战败回西驿并可原井重试。首遇原件已封存。下一步由用户选择重试距离，再验首访预读和正常设备。
+- P14 以 [独立入口设计](../../../../art/rooms/backridge/P14-entrance.md) 实装侧向货廊与远处货桥。返程仍认得同一处暖灯和承载面。P13–P15 连续专项 49 项通过，d221 新造景已采集六个普通机位与往返实录。工城 G05 只作为当前接收端。
+- 其它支路完成当前专项技术回归，逐房设计、美术和首遇确认按路线排入审核，待全部门槛完成再登记整房交付。
+
+复用证据包的原生存档启动，两个试玩目录独立。P18 使用通过 P21 后生成的 d401 原生档。
+
+```sh
+python3 tools/room_review/room_production.py play P21 --run-dir build/plains-P21-play --save build/plains-final/P21/P21-d400.json
+python3 tools/room_review/room_production.py play P18 --run-dir build/plains-P18-play --save build/plains-final/P21/P18-d401.json
+python3 tools/room_review/room_production.py check P21 --stage delivery
+```
+
+
 ### 基础工具接续
 
 机关短索引按 75 个对象列出 144 条可查选择，含对象模式、预组与内部服务；整体共 103 个实质模式。怪物短索引列出 38 个可放置物种定义、2 个原生战场入口和 12 个已定稿、未注册的工城物种。索引以实际 Definition、物种注册、设计认可与现行用途摘要生成。已审范围、运行实现和验证入口分别显示，专项测试路径供合适范围复验。[机关入口](../../../data/world_objects.md) · [怪物入口](../../../data/enemies/regional_monsters.md)
@@ -133,7 +151,7 @@ python3 tools/room_review/room_production.py review reveal --run-dir build/room-
 
 ### P14 试作与验收记录
 
-试作获用户明确选择「试做高台哨兵，送审实机对照」。作为工作线的可重现候选，[试作入口](../../../../production/tests/p14_sentry_trial.gd) 使用正式 P14、固定基线哈希、实际哨兵 Definition 与其既有掉落绑定，经普通房解码、装配和角色输入运行。实例为 `p14_trial_high_sentry`，坐标 (1280,502)。P14 的正式绑定以原房源继续运行，正式采用属于下一审查点。
+试作获用户明确选择「试做高台哨兵，送审实机对照」。作为工作线的可重现候选，[试作入口](../../../../production/tests/p14_sentry_trial.gd) 使用正式 P14、固定当前基线房源哈希、实际哨兵 Definition 与其既有掉落绑定，经普通房解码、装配和角色输入运行。实例为 `p14_trial_high_sentry`，坐标 (1280,502)。P14 正式房源使用下节的货闸造景，正式采用哨兵属于独立审查点。
 
 ```sh
 bash tools/godot.sh --path production --script res://tests/p14_sentry_trial.gd -- manual
@@ -145,9 +163,9 @@ bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://t
 
 ### P14 正常机位补审
 
-以 G05 接收岸实际越过 d221，在 P14 东岸角色约 (1471,500)、镜头约 (1100,460) 取同机位图。完整画面右侧的岩顶、拱柱与竖直石壁之间有明显断边；只隐藏 `FreightArch` 后这段硬切消失，草沿、台阶和门标仍在。绑定的 `freight_arch.webp` 来自 [P17 拱门切片与蒙版](../../../../art/rooms/backridge/bake.py)。关闭传动带装饰可单独观察哨兵轮廓，拱门断边仍能看到。美术的正常机位项判为失败，修整后再复验 d221 双向接续和预警。G05 当前依旧是接收段，曾通过的检查覆盖门线与实际通行。
+以 G05 接收岸实际越过 d221，在 P14 东岸角色约 (1471,500)、镜头约 (1100,460) 取同机位图。完整画面右侧的岩顶、拱柱与竖直石壁之间有明显断边；只隐藏 `FreightArch` 后这段硬切消失，草沿、台阶和门标仍在。旧版的 `freight_arch.webp` 来自 [P17 拱门切片与蒙版](../../../../art/rooms/backridge/bake.py)。关闭传动带装饰可单独观察哨兵轮廓，拱门断边仍能看到。旧图的美术正常机位项判为失败。现行候选更换了该层，实机重拍入口与过门。G05 当前依旧是接收段，曾通过的检查覆盖门线与实际通行。
 
-试作的运行检查用于验证在原有地形上增加单发哨兵后的射位与绕行。正式 P14 数据、美术、地形、相机均沿用基线；传动带是静态景物，本轮没有物流操作。P14 通过的 design 项只校验草图与来源，未产生整房美术通过或正式采用结论。
+试作的运行检查用于验证在原有地形上增加单发哨兵后的射位与绕行。正式 P14 采用新货廊美术，地形和相机沿用基线。传动带是静态景物。P14 通过的 design 项只校验草图与来源，未产生整房美术通过或正式采用结论。
 
 ### 无历史接续与门槛
 

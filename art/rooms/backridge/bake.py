@@ -56,3 +56,32 @@ opening=[(167,516),(167,276),(154,276),(154,271),(161,248),(169,227),(182,204),(
 pen.polygon(opening,fill=0)
 bay.putalpha(mask)
 bay.save(scenery/"p14/freight_arch.webp","WEBP",lossless=True,method=6)
+
+# Scale the cutaway to the east bank. The baked bottom sits behind the real
+# terrain, so the dark inner wall cannot introduce a visible second footline.
+plates = Path(__file__).resolve().parent / "source"
+freight = Image.open(plates / "p14-freight-channel.webp").convert("RGBA")
+freight = freight.crop((0, 0, 1536, 918)).resize((612, 427), Image.Resampling.LANCZOS)
+# Fill the join above the weathered rock from its own pixels. The existing
+# cave collision silhouettes it. Keep the open underside and side edges.
+rock_join = np.array(freight)
+for column in range(freight.width):
+    solid_rows = np.flatnonzero(rock_join[:96, column, 3] > 230)
+    if not solid_rows.size:
+        continue
+    top = int(solid_rows[0])
+    for row in range(top):
+        sample = rock_join[min(top + (top-row)//3, freight.height-1), column]
+        rock_join[row, column] = (sample[0], sample[1], sample[2], 255)
+freight = Image.fromarray(rock_join)
+freight.save(scenery / "p14/freight_channel.webp", "WEBP", lossless=True, method=6)
+
+# Recess the viaduct behind the grass and retaining cliff. Fade pier bottoms
+# into the valley air and suppress the source's bright alpha fringe.
+bridge = Image.open(plates / "p14-viaduct.webp").convert("RGBA")
+bridge = bridge.resize((1004, 337), Image.Resampling.LANCZOS)
+alpha = np.asarray(bridge.getchannel("A"), dtype=np.float32)
+altitude = np.linspace(0, 1, bridge.height)[:, None]
+alpha = np.clip((alpha-24) / (255-24), 0, 1) * (0.63 - .30 * np.clip((altitude-.54)/.46, 0, 1))
+bridge.putalpha(Image.fromarray(np.uint8(255*alpha)))
+bridge.save(scenery / "p14/freight_viaduct.webp", "WEBP", lossless=True, method=6)

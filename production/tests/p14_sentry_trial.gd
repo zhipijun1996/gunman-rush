@@ -5,7 +5,7 @@ extends "res://tests/plains_route_driver.gd"
 const ROOM := "P14"
 const EDGE := "d018"
 const SENTRY := "p14_trial_high_sentry"
-const BASELINE := "218b60fc77fc3434baa7bba91141cd82076bd522c77625133a31ecb704159b4f"
+const BASELINE := "1322a0b7a37a1da52ae5f15eb91ad8e96f21826ca2eca352d1bed421bb756616"
 
 class TrialHost extends WorldGameHost:
 	var candidate := true

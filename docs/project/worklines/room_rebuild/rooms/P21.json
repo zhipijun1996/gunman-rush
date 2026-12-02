@@ -1,0 +1,122 @@
+{
+  "room": "P21",
+  "stage": "compare",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "恢复当前镇下首战与两侧门线。验证起始武器、真实落点、单屏交战、复活与一次首赏。",
+    "goal": "从高木台观察风车院，走下踏台试读巡航机，用初始枪在两阶段命中铃体，主动领赏后进 P18。",
+    "obstacle": "d400 起步处上跳可回镇；两座闸锁住战场，滚冲、地波和抛铃使近身停留危险。",
+    "clue_feedback": "看前庭右下木板与实际草肩，入院后读炮位、闸与出招动势。装甲弹开时改瞄上部铃体。",
+    "decision": "走下木台或向上回镇；在车道与两侧矮台之间换位；按清场回执主动领取 45 币。",
+    "payoff": "击败首领、取得一次赏金、经东侧台阶落入调律棚。",
+    "recovery": "死亡回最近休息点。实测未休息回 P01，实际坐过长凳后回 P08 西驿，沿原井重进时首领重置。用户待决定最终重试距离。",
+    "actions": [
+      "走落平台",
+      "普通跳跃",
+      "换位反冲",
+      "观察预警",
+      "瞄准弱点",
+      "主动领赏",
+      "越过实体门线"
+    ],
+    "composition": "入口、停放预读、单屏战场与东侧出口分别取景，主角倍率 1.6。首玩有一次把上沿当成前进落点。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.beam",
+    "platform.timber",
+    "gate.masonry@gate_mode=portcullis"
+  ],
+  "conditions": [
+    "真实首访从 P08 经 d400，已有镇到达和初始枪；返向 d401 要 P21 胜利。",
+    "使用已发放 P07 清场档实走到 P21，无授予后期能力。"
+  ],
+  "next": "先用手机审核确认重试距离。保留休息规则时，打磨入场落点和返跑提示；改为短程重试时，先确认规则与场地再实装。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "9664a79c48efd9995f7f44812946bd4e4088970436186569e03ed885f7387264",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-sketch.svg",
+          "sha256": "e2f6fc65fd8b7eca8d42121a97a756736b4eb6539554ce0bf6a04a847ba0af16",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-outline.svg",
+          "sha256": "c8e35b06cf40a0239c1a33120bc97e8f054d9f4ba656f062c73d7d259eb7c2a7",
+          "role": "silhouette"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "88bd899718364d5671bc120082aa5366af0743304efb53b6091f1a97b3fbc63a",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P21/P21-fight.mp4",
+          "sha256": "583ff70c299cc8e90d424cfaa31e3ba5b2ab5b5ee0d3e00a4a2194bcc2e92d93"
+        },
+        {
+          "path": "build/plains-final/P21/P21-payout.mp4",
+          "sha256": "91b9abccc2eb43ba60813bb55fae6846d00ccdd483ebe324a83e0437735ba229"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "两种复活路径已实测。最终重试距离需确认，再按正式选案通过恢复与重访。"
+    },
+    "normal_camera": {
+      "status": "通过",
+      "next": "起步、战斗视角已取证。修完入院方向提示后再次审看。",
+      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P21/first/p21-first-entry.png",
+          "sha256": "c0151e2cf74482202e60bffd8b6cfa76b7b3af01600d7f92dd782e73bb309e80"
+        },
+        {
+          "path": "build/plains-final/P21/retry-first/p21-retry-lob.png",
+          "sha256": "0f3787dd4e52362c9303ee81c7e7ee7659654199464bfa0458990effcce0474f"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P21/P21-fight.mp4",
+          "sha256": "583ff70c299cc8e90d424cfaa31e3ba5b2ab5b5ee0d3e00a4a2194bcc2e92d93"
+        },
+        {
+          "path": "build/plains-final/P21/P21-payout.mp4",
+          "sha256": "91b9abccc2eb43ba60813bb55fae6846d00ccdd483ebe324a83e0437735ba229"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "通过",
+      "input_sha256": "47d8c2489299daa6c63b6c638c32511a62c6d28087d4a4bfcdf74e2046f2fd0d",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P21/first/first-observation.md",
+          "sha256": "b99682de65854c87c5851adea31deaab7fc7d694982403e3fb8415d5c5664a9d"
+        }
+      ]
+    },
+    "comparison": {
+      "status": "通过",
+      "seal_receipt": "build/plains-final/P21/first/first-seal.json",
+      "input_sha256": "7bdd55fbe68dba51c657588b76e8a3955d0fc17d032be11142ef25f596e7c52a",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P21/comparison.md",
+          "sha256": "f01e56cc3d894d42e5b8390b39047680c2734185ce33ce1d146eb2f9d62090bb"
+        }
+      ]
+    }
+  }
+}

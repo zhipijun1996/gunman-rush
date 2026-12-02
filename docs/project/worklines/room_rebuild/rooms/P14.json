@@ -8,6 +8,10 @@
     {
       "scope": "试做高台哨兵，送审实机对照；这轮尚未确认采用正式。",
       "source": "2026-12-02 本任务 P14 方案选择，用户答复「试做高台哨兵，送审实机对照」。"
+    },
+    {
+      "scope": "认可跨区货闸设计方向，含远处货桥、嵌岩侧门与飞轮兑现。",
+      "source": "本任务的 P14 概念送审后，用户反馈「这次做的不错。」"
     }
   ],
   "design": {
@@ -37,8 +41,8 @@
     "低岸 x≈942、979 的站射打不掉哨兵；上 x≈1192 后实际可交锋。击倒后反冲掉回中台，拉开再跳回高岸可继续。",
     "候选可不射击直接过 W 门，测试路径从 5/5 降到 4/5 血，保留无封门替代。逆向正常机位看到活哨兵并可无伤退回。",
     "一眼可见的东高岸哨兵与传动带 2D 装饰重叠，触控图标覆盖脚边。预警在复杂背景的辨识和实际手持设备仍待复核。",
-    "送审补查以 G05 经 d221 进入 P14 的正常机位冻结同一帧。东侧洞顶与石壁出现硬切，拱脚轮廓和远景之间有竖直断边。仅隐藏 FreightArch，断边随该层消失；两级踏面、门标和角色位置保持一致。素材由 P17 拱门切片和透明蒙版生成，需复核蒙版轮廓与本房岩顶、东墙、地面和门台的接续。",
-    "玩法候选只新增一个现成单发哨兵实例。录像验证低位的问题、高岸射位、回台和可付出生命直接通过。原两级踏面、门与造景继续作为试作基线；传动带只作装饰，玩法候选没有物流交互。"
+    "旧机位只隐藏 FreightArch 即消除已指出的右侧硬切。现行正式候选换成嵌岩后壁、远处货桥和与接收端相同材质的实际石槛。",
+    "定向复拍覆盖西岸、低台、高台、临门、G05 落稳与反向接回。运行结论保留既有能力门，游戏存档房源身份哈希一致。"
   ],
   "checks": {
     "sketch": {
@@ -59,25 +63,57 @@
     },
     "approval": {
       "status": "未验",
-      "next": "用户已确认制作试验候选；正式纳入范围待核。"
+      "next": "草图中的哨兵试作与跨区入口方向得到分范围确认。正式整房接受及哨兵正式采用分别待审。"
     },
     "runtime": {
-      "status": "未验",
-      "next": "候选运行通过见 trial 和送审片。正式房源采用前重新按双来向和当前资源验收。"
+      "status": "通过",
+      "next": "正式双向过门与 W 回退另见 final-route.log。",
+      "input_sha256": "ee05743f708b5f09d7ae7863f744e2220ab5d9cb6de0d73b0606c6da2a0f4fa4",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P14/P14-crossing.mp4",
+          "sha256": "b6d5a68524ae26039a3df2e783c8b58766d1a757b85bf0a852ff08c5d1e9cacc"
+        }
+      ]
     },
     "normal_camera": {
-      "status": "失败",
-      "next": "东侧正常机位的 FreightArch 与岩顶、东墙出现硬切，哨兵身后 Roller 同时干扰轮廓。修整造景接续与预警的背景后，在 P14 东岸和 G05 接收岸拍同机位对照。"
+      "status": "通过",
+      "input_sha256": "230788522406815372d0daf5dbaab62fadba99dd340e74d5f3d0268ef7634f22",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P14/approach-west.png",
+          "sha256": "b453572adb5270f3d8e9823b62b1e0fa73027bcad4dfaed79075e6de030f5993"
+        },
+        {
+          "path": "build/plains-final/P14/threshold.png",
+          "sha256": "e7d1c889391866a2a30d2e1865354ed838f75c1fd2f91892389dac5be6519639"
+        },
+        {
+          "path": "build/plains-final/P14/receiver.png",
+          "sha256": "94a154703c17406d964575e655d2bc7c08983395e46e3c38aa6bb0033d006c3f"
+        },
+        {
+          "path": "build/plains-final/P14/reverse.png",
+          "sha256": "092596c6ed27e8f61535645cbdbb5d8c66819fa81613b66afa27f58e6b9d56c4"
+        }
+      ]
     },
     "motion": {
-      "status": "未验",
-      "next": "构图修整后用双向原速过 d221，检查亮度、轮廓和预警，另复核触控覆盖。"
+      "status": "通过",
+      "next": "G05 为接收段。最后用手机审核入口第一印象与双向连续。",
+      "input_sha256": "230788522406815372d0daf5dbaab62fadba99dd340e74d5f3d0268ef7634f22",
+      "artifacts": [
+        {
+          "path": "build/plains-final/P14/P14-crossing.mp4",
+          "sha256": "b6d5a68524ae26039a3df2e783c8b58766d1a757b85bf0a852ff08c5d1e9cacc"
+        }
+      ]
     }
   },
-  "next": "先处理东侧拱门与岩顶、东墙的割接并复查哨兵预警背景，再做双向普通机位复验。正式采用前还需审查关卡取舍是否值得保留。",
+  "next": "从 P13/d018 与 G05/d221 复审新入口。纸面能力与实际玩法沿现行，独立首玩与最后认可仍需登记。",
   "trial": {
     "scope": "由普通 WorldGameHost 装配候选，额外实例 enemy.sentry，位置 (1280,502)，原 P14 房源为基线。",
-    "baseline_sha256": "218b60fc77fc3434baa7bba91141cd82076bd522c77625133a31ecb704159b4f",
+    "baseline_sha256": "1322a0b7a37a1da52ae5f15eb91ad8e96f21826ca2eca352d1bed421bb756616",
     "source": "production/tests/p14_sentry_trial.gd",
     "run": "bash tools/godot.sh --path production --script res://tests/p14_sentry_trial.gd -- manual",
     "compare_args": [

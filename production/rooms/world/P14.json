@@ -17,7 +17,19 @@
       "start_point": [
         80,
         525
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 14,
+        "regions": [
+          {
+            "id": "freight_threshold",
+            "bounds": [1328, 517, 212, 473],
+            "material_id": "gear_city",
+            "priority": 2
+          }
+        ]
+      }
     }
   },
   "exits": {
@@ -292,22 +304,16 @@
         "z_index": -6
       },
       {
-        "name": "FreightArch",
-        "texture": "res://assets/scenery/p14/freight_arch.webp",
-        "at": [
-          1242,
-          657
-        ],
-        "z_index": -28
+        "name": "FreightViaduct",
+        "texture": "res://assets/scenery/p14/freight_viaduct.webp",
+        "at": [750, 649],
+        "z_index": -72
       },
       {
-        "name": "GateGauge",
-        "texture": "res://assets/scenery/gear_city/shortcut_post.png",
-        "at": [
-          1428,
-          518
-        ],
-        "z_index": -6
+        "name": "FreightChannel",
+        "texture": "res://assets/scenery/p14/freight_channel.webp",
+        "at": [1234, 600],
+        "z_index": -28
       }
     ]
   }
