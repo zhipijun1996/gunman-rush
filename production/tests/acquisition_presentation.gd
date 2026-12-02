@@ -30,7 +30,10 @@ func run() -> void:
 		var view:=WorldAcquisitionPresentation.show_for(room,spec[0],spec[1],spec[2])
 		view.present(.55)
 		check(not body.visible and view.is_visible_in_tree() and view.held_texture!=null and view.held_region.has_area(),"a held object and the two-hand body replace idle: "+spec[1])
-		check(view.caption.text=="获得了"+spec[2] and view.caption.modulate.a==1,"show the committed object's title")
+		var caption: String = "获得了"+spec[2]
+		if spec[1] == "intro_active_skill":
+			caption += "\n瞄准右下练习铃，%s。" % room.controller.router.weapon_skill_prompt("脉冲")
+		check(view.caption.text==caption and view.caption.modulate.a==1,"show the committed object's title and its practice cue")
 		if spec[0]==&"equipment": check(view.held_texture==EquipmentCatalog.ICONS[spec[1]],"use the same equipment icon as the inventory")
 		if spec[0]==&"ability":
 			var key := view.held_texture.resource_path+str(view.held_region)
