@@ -119,9 +119,25 @@ func check_sediment_variant() -> void:
 	check(crown_matches and normal.get_region(core).get_data() != sediment.get_region(core).get_data(),
 		"the exposed face changes the solid grain and retains every native grass crown's pixels")
 
+func check_new_plains_ground() -> void:
+	for id: String in ["P09","P10","P11","P12","P13","P14","P15","P18","P21","P22"]:
+		var binding := catalog.room_document(id)
+		if not binding.ok:
+			check(false, id + " must have a room document")
+			continue
+		var doc := WorldRoomDocument.read(binding.path)
+		var props: Dictionary = doc.root.properties
+		check(props.get("region_id") == MATERIAL and props.get("terrain_material") == MATERIAL, id + " uses the regional ground")
+		for area: Dictionary in props.get("terrain_paint", {}).get("regions", []):
+			check(area.get("material_id") == MATERIAL, id + " has a second terrain atlas in " + str(area.id))
+		for entity: Dictionary in doc.entities.values():
+			if entity.definition_id == "terrain.polygon":
+				check(entity.properties.get("material", "ground") == "ground", id + " overrides a terrain face on " + str(entity.id))
+
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load shipping catalog")
 	if not failures:
+		check_new_plains_ground()
 		check_sediment_variant()
 		await inspect("P02","d002")
 		await inspect("P03","d017")

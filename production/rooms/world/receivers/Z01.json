@@ -1,0 +1,219 @@
+{
+  "schema": 3,
+  "room_id": "Z01",
+  "save_layout_version": 1,
+  "reception": true,
+  "bounds": [
+    0,
+    0,
+    2475,
+    3000
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "world_clockheart",
+      "terrain_material": "world_clockheart",
+      "start_point": [
+        1537,
+        2936
+      ]
+    }
+  },
+  "exits": {
+    "d246": {
+      "point": [
+        1475,
+        3000
+      ],
+      "spawn": [
+        1537,
+        2936
+      ],
+      "span": [
+        1300,
+        1650
+      ],
+      "direction": [
+        0,
+        1
+      ]
+    }
+  },
+  "entities": {
+    "service_floor": {
+      "id": "service_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1518,
+            2954
+          ],
+          [
+            1958,
+            2954
+          ],
+          [
+            1958,
+            2910
+          ],
+          [
+            2040,
+            2910
+          ],
+          [
+            2040,
+            3020
+          ],
+          [
+            1518,
+            3020
+          ]
+        ]
+      }
+    },
+    "instrument_wall": {
+      "id": "instrument_wall",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1958,
+            -40
+          ],
+          [
+            2040,
+            -40
+          ],
+          [
+            2040,
+            2910
+          ],
+          [
+            1958,
+            2910
+          ]
+        ]
+      }
+    },
+    "shaft_left": {
+      "id": "shaft_left",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1090,
+            2750
+          ],
+          [
+            1396,
+            2750
+          ],
+          [
+            1396,
+            3020
+          ],
+          [
+            1090,
+            3020
+          ]
+        ]
+      }
+    },
+    "west_shaft_shoulder": {
+      "id": "west_shaft_shoulder",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1060,
+            -40
+          ],
+          [
+            1152,
+            -40
+          ],
+          [
+            1152,
+            2750
+          ],
+          [
+            1060,
+            2750
+          ]
+        ]
+      }
+    }
+  },
+  "sites": {
+    "heart_inspected": {
+      "at": [
+        1785,
+        2936
+      ],
+      "illustrated": true
+    }
+  },
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "landing",
+        "trigger": [
+          0,
+          0,
+          2475,
+          3000
+        ],
+        "display": [
+          1110,
+          2420,
+          935,
+          580
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/gear_city/wheel_hall.webp",
+    "pieces": [
+      {
+        "name": "stopped_shaft",
+        "texture": "res://assets/scenery/clockheart/weights.png",
+        "at": [
+          1910,
+          2875
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "inspection_gauge",
+        "texture": "res://assets/scenery/clockheart/gauge.png",
+        "at": [
+          1785,
+          2954
+        ],
+        "z_index": -8
+      }
+    ]
+  },
+  "zone_areas": {
+    "Z01_hall": [
+      1110,
+      2420,
+      935,
+      580
+    ]
+  }
+}

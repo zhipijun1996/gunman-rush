@@ -1,0 +1,177 @@
+{
+  "schema": 3,
+  "room_id": "M01",
+  "save_layout_version": 1,
+  "reception": true,
+  "bounds": [
+    0,
+    0,
+    2250,
+    1500
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "mushroom_caverns",
+      "terrain_material": "mushroom_caverns",
+      "start_point": [
+        1250,
+        60
+      ]
+    }
+  },
+  "exits": {
+    "d225": {
+      "point": [
+        1250,
+        0
+      ],
+      "spawn": [
+        1250,
+        60
+      ],
+      "span": [
+        1075,
+        1425
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    }
+  },
+  "entities": {
+    "entrance_ledge": {
+      "id": "entrance_ledge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            855,
+            78
+          ],
+          [
+            1518,
+            78
+          ],
+          [
+            1518,
+            40
+          ],
+          [
+            1586,
+            40
+          ],
+          [
+            1586,
+            850
+          ],
+          [
+            855,
+            850
+          ]
+        ]
+      }
+    },
+    "rock_stop": {
+      "id": "rock_stop",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            855,
+            -38
+          ],
+          [
+            931,
+            -38
+          ],
+          [
+            931,
+            78
+          ],
+          [
+            855,
+            78
+          ]
+        ]
+      }
+    },
+    "east_rock_stop": {
+      "id": "east_rock_stop",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1520,
+            -40
+          ],
+          [
+            1586,
+            -40
+          ],
+          [
+            1586,
+            41
+          ],
+          [
+            1520,
+            41
+          ]
+        ]
+      }
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "landing",
+        "trigger": [
+          0,
+          0,
+          2250,
+          1500
+        ],
+        "display": [
+          810,
+          0,
+          872,
+          546
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/mushroom_caverns/entrance.webp",
+    "pieces": [
+      {
+        "name": "glowcap",
+        "texture": "res://assets/scenery/mushroom_caverns/glowcap.png",
+        "at": [
+          1012,
+          78
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "tall_cap",
+        "texture": "res://assets/scenery/mushroom_caverns/cap_cluster.png",
+        "at": [
+          1492,
+          78
+        ],
+        "z_index": -8
+      }
+    ]
+  }
+}

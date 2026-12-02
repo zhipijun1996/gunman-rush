@@ -94,7 +94,7 @@ def source_preserved(source, bundle):
                 == [(line.get("speaker"), line.get("text")) for line in target.get("dialogue", [])],
                 f"{row['event']}: dialogue text changed")
     table_fields = {
-        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward", "payout_contract", "reward_refs"),
+        "encounters": ("room", "zone", "requires", "minimum_abilities", "completion_flag", "coin_reward", "appearance_contract", "payout_contract", "reward_refs"),
         "dialogues": ("room", "zone", "speaker", "requires", "excludes", "lines", "priority"),
         "quests": ("accept_event", "completion_event", "steps", "optional", "clues_before_accept", "coin_reward", "reward_refs", "reward_claim"),
         "equipment": ("load", "max_level", "upgrade_prices", "effect_levels", "exclusive_group", "gate_rule"),
@@ -195,7 +195,7 @@ def main(argv=None):
         raise AssertionError("a completed room silently dropped a mapped coin chest")
     encounter = bundle["data"]["encounters"][0]
     test_opponent = {"definition_id": "enemy.test_opponent"}
-    site = {"waves": [["opponent"]], "victory_only": ["opponent"]}
+    site = {"at": [0, 0], "waves": [["opponent"]], "victory_only": ["opponent"]}
     fixture = {"room_id": encounter["room"], "sites": {encounter["id"]: site},
                "entities": {"target": {"definition_id": "enemy.chime_target"}, "opponent": test_opponent}}
     check_room_content_links(fixture, bundle, registry)
@@ -208,6 +208,64 @@ def main(argv=None):
         raise AssertionError("a wave member without a species or victory purse was accepted")
     results.append("practice_targets_and_declared_encounter_purses")
 
+
+    # Exercise the very documents consumed by the native encounter. Corrupt a
+    # single field per probe so a different failure cannot mask a bad import.
+    bell_room = load(game_root / "production/rooms/world/P21.json")
+    wind_room = load(game_root / "production/rooms/world/P22.json")
+    for room in (bell_room, wind_room):
+        check_room_content_links(room, bundle, registry)
+
+    site = bell_room["sites"]["enc_P21"]
+    west_id = site["arena"]["entry_gate"]
+    west = ("entities", west_id, "properties")
+    fight = ("sites", "enc_P21")
+    arena = (*fight, "arena")
+    boss = (*fight, "boss")
+    right_edge = site["boss"]["bounds"][0] + site["boss"]["bounds"][2]
+    deleted = object()
+
+    def expect_refusal(changes, error):
+        room = deepcopy(bell_room)
+        for path, value in changes:
+            parent = room
+            for field in path[:-1]:
+                parent = parent[field]
+            if value is deleted:
+                del parent[path[-1]]
+            else:
+                parent[path[-1]] = value
+        try:
+            check_room_content_links(room, bundle, registry)
+        except ContractError as caught:
+            require(str(caught) == error, f"expected {error}; got {caught}")
+        else:
+            raise AssertionError(f"invalid encounter escaped check: {error}")
+
+    invalid_panel = f"encounter_arena_gate_invalid:{west_id}"
+    invalid_bounds = f"encounter_arena_gate_bounds:{west_id}"
+    outside = "native_boss_outside_room:enc_P21"
+    exclusive = "native_boss_requires_exclusive_arena:enc_P21"
+    for path, value, error in (
+        ((*west, "gate_mode"), "directional", invalid_panel),
+        ((*west, "state_scope"), "permanent", invalid_panel),
+        ((*west, "gate_mode"), "signal", f"tether_requires_portcullis:{west_id}"),
+        ((*west, "bounds", 2), 65, invalid_bounds),
+        ((*west, "bounds", 3), 55, invalid_bounds),
+        ((*arena, "trigger", 0), bell_room["entities"][west_id]["properties"]["bounds"][0], "encounter_arena_trigger_at_gate"),
+        ((*boss, "id"), "windkeeper", "native_boss_contract_mismatch:enc_P21"),
+        ((*boss, "id"), [], "invalid_native_boss:enc_P21"),
+        ((*boss, "bounds", 2), 0, "invalid_native_boss:enc_P21"),
+        ((*boss, "bounds", 0), bell_room["bounds"][0] - 1, outside),
+        ((*boss, "at", 0), right_edge, outside),  # Rect2.has_point excludes the right edge.
+        (arena, deleted, exclusive),
+        ((*fight, "waves"), [], exclusive),
+        ((*fight, "victory_only"), [], exclusive),
+    ):
+        expect_refusal([(path, value)], error)
+    expect_refusal([((*west, "gate_mode"), "signal"), ((*west, "tether_reach"), 0)],
+                   "encounter_arena_gate_pair_mismatch")
+    results.append("native_encounter_factory_bounds_exclusive_arena_and_paired_portcullises")
 
     with tempfile.TemporaryDirectory(prefix="clock-content-check-") as temporary:
         base = Path(temporary)

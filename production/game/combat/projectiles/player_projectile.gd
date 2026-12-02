@@ -40,6 +40,7 @@ var _pierced := 0
 var _hit_targets: Dictionary = {}
 var spent := false
 var fired_airborne := false
+var fired_from := Vector2.ZERO
 var _age := 0.0
 var _visual_launched := false
 var launch_motion := Vector2.ZERO
@@ -54,6 +55,7 @@ var rebound_ratio := 1.0
 var _shape := CircleShape2D.new()
 
 func _ready() -> void:
+	fired_from = owner_body.global_position if is_instance_valid(owner_body) else global_position
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	z_index = 8
 	_shape.radius = radius
@@ -202,7 +204,7 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 			event.bullet = art_kind == &"bullet"
 			if items != null and event.bullet: owner_controller.item_runtime.scene.mark(query.transform.origin,receiver)
 			event.chill_seconds=chill_seconds;event.chill_speed_scale=chill_speed_scale
-			var context := {"session_id": session_id, "event_id": "%d:%d:%d" % [owner_id, session_id, shot_id], "source_actor_id": owner_id, "target_actor_id": receiver.actor_id, "target_epoch": receiver.damage_epoch, "attack_id": shot_id, "shot_id": shot_id, "amount": amount, "damage_type": &"projectile", "skill_attack": skill_attack, "hit_direction": direction, "fired_airborne": fired_airborne, "source_faction": faction, "hit_point": query.transform.origin, "on_committed": owner_controller.shoot_ability.item_hit_committed.bind(event)}
+			var context := {"session_id": session_id, "event_id": "%d:%d:%d" % [owner_id, session_id, shot_id], "source_actor_id": owner_id, "target_actor_id": receiver.actor_id, "target_epoch": receiver.damage_epoch, "attack_id": shot_id, "shot_id": shot_id, "amount": amount, "damage_type": &"projectile", "skill_attack": skill_attack, "hit_direction": direction, "fired_airborne": fired_airborne, "fired_from": fired_from, "source_faction": faction, "hit_point": query.transform.origin, "on_committed": owner_controller.shoot_ability.item_hit_committed.bind(event)}
 			var accepted := receiver.receive_damage(context)
 			_hit_targets[receiver.get_instance_id()] = true
 			can_pierce = accepted and receiver.faction == &"enemy" and (pierce_enemies or (not skill_attack and art_kind == &"bullet" and _pierced < extra_enemy_pierces))

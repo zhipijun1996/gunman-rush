@@ -1,0 +1,520 @@
+{
+  "schema": 3,
+  "room_id": "P22",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    0,
+    3000,
+    1700
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        585,
+        1620
+      ]
+    }
+  },
+  "exits": {
+    "d595": {
+      "point": [
+        550,
+        1700
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        375,
+        725
+      ],
+      "spawn": [
+        585,
+        1620
+      ]
+    }
+  },
+  "actions": [],
+  "entities": {
+    "crown_west_cheek": {
+      "id": "crown_west_cheek",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            905
+          ],
+          [
+            148,
+            905
+          ],
+          [
+            159,
+            920
+          ],
+          [
+            174,
+            953
+          ],
+          [
+            198,
+            985
+          ],
+          [
+            218,
+            1034
+          ],
+          [
+            262,
+            1090
+          ],
+          [
+            285,
+            1137
+          ],
+          [
+            346,
+            1220
+          ],
+          [
+            390,
+            1318
+          ],
+          [
+            436,
+            1380
+          ],
+          [
+            467,
+            1418
+          ],
+          [
+            502,
+            1458
+          ],
+          [
+            502,
+            1750
+          ],
+          [
+            -40,
+            1750
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "crown_east_bank": {
+      "id": "crown_east_bank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            598,
+            1638
+          ],
+          [
+            721,
+            1638
+          ],
+          [
+            721,
+            1550
+          ],
+          [
+            846,
+            1550
+          ],
+          [
+            846,
+            1458
+          ],
+          [
+            952,
+            1458
+          ],
+          [
+            952,
+            1366
+          ],
+          [
+            1044,
+            1366
+          ],
+          [
+            1044,
+            1274
+          ],
+          [
+            1212,
+            1274
+          ],
+          [
+            1212,
+            1170
+          ],
+          [
+            2772,
+            1170
+          ],
+          [
+            2772,
+            1081
+          ],
+          [
+            2785,
+            1040
+          ],
+          [
+            2814,
+            1004
+          ],
+          [
+            2844,
+            909
+          ],
+          [
+            2860,
+            886
+          ],
+          [
+            2884,
+            832
+          ],
+          [
+            2896,
+            814
+          ],
+          [
+            2938,
+            746
+          ],
+          [
+            2966,
+            712
+          ],
+          [
+            3000,
+            655
+          ],
+          [
+            3060,
+            655
+          ],
+          [
+            3060,
+            1750
+          ],
+          [
+            598,
+            1750
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "receiving_tread": {
+      "id": "receiving_tread",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          562,
+          1638,
+          74,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "lee_bench": {
+      "id": "lee_bench",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          690,
+          1620
+        ],
+        "parameters": {}
+      }
+    },
+    "service_deck_1": {
+      "id": "service_deck_1",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1640,
+          1040,
+          200,
+          20
+        ],
+        "one_way": true
+      }
+    },
+    "service_deck_2": {
+      "id": "service_deck_2",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1960,
+          1040,
+          200,
+          20
+        ],
+        "one_way": true
+      }
+    },
+    "service_deck_3": {
+      "id": "service_deck_3",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2280,
+          1040,
+          200,
+          20
+        ],
+        "one_way": true
+      }
+    },
+    "west_wind_shutter": {
+      "id": "west_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1468,
+          1000,
+          32,
+          170
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 1000
+      }
+    },
+    "east_wind_shutter": {
+      "id": "east_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          2620,
+          1000,
+          32,
+          170
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 1000
+      }
+    }
+  },
+  "zone_areas": {
+    "P22_entry": [
+      0,
+      0,
+      1500,
+      1700
+    ],
+    "P22_arena": [
+      1500,
+      0,
+      1500,
+      1700
+    ]
+  },
+  "sites": {
+    "enc_P22": {
+      "at": [
+        2500,
+        1152
+      ],
+      "start_at": [
+        1670,
+        1152
+      ],
+      "arena": {
+        "trigger": [
+          1636,
+          1065,
+          810,
+          128
+        ],
+        "entry_gate": "west_wind_shutter",
+        "exit_gate": "east_wind_shutter",
+        "warning_seconds": 1.55
+      },
+      "boss": {
+        "id": "windkeeper",
+        "at": [
+          2360,
+          1105
+        ],
+        "bounds": [
+          1500,
+          570,
+          1120,
+          600
+        ]
+      }
+    },
+    "wr20_equipment_B28": {
+      "at": [
+        2715,
+        1152
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "reception",
+        "trigger": [
+          0,
+          1130,
+          1010,
+          570
+        ],
+        "display": [
+          255,
+          1068,
+          1060,
+          632
+        ]
+      },
+      {
+        "id": "gate_approach",
+        "trigger": [
+          930,
+          800,
+          639,
+          800
+        ],
+        "display": [
+          768,
+          770,
+          1040,
+          740
+        ]
+      },
+      {
+        "id": "storm_court",
+        "trigger": [
+          1436,
+          420,
+          1400,
+          838
+        ],
+        "display": [
+          1450,
+          500,
+          1340,
+          782
+        ]
+      },
+      {
+        "id": "storm_standing",
+        "trigger": [
+          1488,
+          450,
+          1166,
+          760
+        ],
+        "display": [
+          1472,
+          565,
+          1176,
+          662
+        ],
+        "profile": "fixed_arena",
+        "encounter": "enc_P22",
+        "priority": 3,
+        "zoom": 1.085
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "WindbreakPavilion",
+        "texture": "res://assets/scenery/p22/bench_arch.webp",
+        "at": [
+          798,
+          1639
+        ],
+        "z_index": -15
+      },
+      {
+        "name": "ShelteredBench",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          690,
+          1639
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "WestDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          1740,
+          1245
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "CentreDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          2060,
+          1245
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "EastDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          2380,
+          1245
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "WindwardGallery",
+        "texture": "res://assets/scenery/p22/wind_gallery.webp",
+        "at": [
+          2050,
+          1172
+        ],
+        "z_index": -22
+      },
+      {
+        "name": "SpringAlcove",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          2720,
+          1170
+        ],
+        "z_index": -7
+      }
+    ],
+    "illustrated_rest_station": true
+  }
+}

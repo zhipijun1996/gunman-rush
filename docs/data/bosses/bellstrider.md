@@ -1,8 +1,8 @@
-# 鸣铃巡游机
+# 鸣铃巡航机
 
-本页记录冻结工程的 Boss 设计与当时采用的资源。重做版对应房间的遭遇身份、完成条件和实体实现按[锁定世界包](../world/README.md)、[运行绑定](../../../production/config/imported_world/bindings.json)和[遭遇消费者](../../../production/game/content/world_room_encounter.gd)核对。
+风车庭院 P21 的首领使用原巡游机的分件车架、铃体、轮组和声源。玩家从前庭可以观察同一台停放的机器。进入主场并等两扇战闸落定后，车体开始活动。上铃接收场内真实攻击，车甲只反馈碰撞。场外发射的弹体与场外玩家的攻击不结算伤害。[正式房间](../../../production/rooms/world/P21.json) · [装配与伤害事务](../../../production/game/content/world_native_boss.gd)
 
-平原鸣铃巡游机，固定房间位置以世界源为准。外观沿PR142现行平原的建筑与材质语言重绘，以完整、厚重的承重轮组、车体和外露主铃建立Boss体量与压迫感，避免空架、细杆及废铁堆叠。体型可重新适配，与主角同屏判断；B/C静态造型及关卡明暗分离已获用户批准，按同体制作分层铰接动画。上端主风铃是唯一可受伤部位，其他部件只产生装甲反馈。移动、攻击与收势期间都可击中主铃。
+外观沿PR142现行平原的建筑与材质语言重绘，以完整、厚重的承重轮组、车体和外露主铃建立Boss体量与压迫感，避免空架、细杆及废铁堆叠。体型可重新适配，与主角同屏判断；B/C静态造型及关卡明暗分离已获用户批准，按同体制作分层铰接动画。上端主风铃是唯一可受伤部位，其他部件只产生装甲反馈。移动、攻击与收势期间都可击中主铃。
 
 ## 攻防节奏
 
@@ -24,10 +24,10 @@
 
 装甲命中为局部铜片震动、小火星和闷金属声；主铃命中为偏摆、短亮、少量碎屑和清晰共鸣。关键预告优先于连续命中声。
 
-死亡立即停止威胁，依次表现末铃／裂铃、齿轮卡停、车架侧沉、钟架松脱和尾响消退，留下低矮、不挡路的残骸。金币从钟腔或破壳喷出并落到可拾取平台，演出、胜利和奖励各只触发一次。
+死亡立即停止威胁，依次表现末铃／裂铃、齿轮卡停、车架侧沉、钟架松脱和尾响消退，留下低矮、不挡路的残骸。装甲失去碰撞后，车架继续完成卡停、砸地和尾响。玩家到结算点主动确认后，正式遭遇将首胜收据和 45 金币同时写入存档。重试、回访和重复确认都不会再发放。
 
 ## 数值与关联
 
-数值唯一见 [Boss配置](../../../resources/bosses/bellstrider.tres) 及其 [生命配置](../../../resources/bosses/bellstrider_health.tres)。区域意图见 [平原圣经](../../bible/regions/windchime_plains.md)，实现和验证入口见 [模块导航](../../project/module_map.md)。
+首访使用基础移动、射击和反冲。转阶段与各招式速度由[正式首领资源](../../../production/resources/bosses/bellstrider.tres)定义。生命值由[生命资源](../../../production/resources/bosses/bellstrider_health.tres)定义。关卡通过[首胜事务](../../../production/game/content/world_room_encounter.gd)消费锁定世界包中 enc_P21 的赏金。普通敌人的掉落登记独立于这项奖励。
 
-新世界永久胜利与唯一奖励遵守 [世界推进](../../bible/world_progression.md)。现有资源HP是原型参数，首访攻击档与新战斗HP须后续实战标定；保留招式与表现不代表新平衡已验收。
+[分件场景](../../../production/game/presentation/actors/art/bellstrider_rig.tscn)和[战斗音效](../../../production/game/presentation/audio/bellstrider_audio.gd)沿用平原实机原资源。冻结版的[旧场景](../../../scenes/bosses/bellstrider.tscn)保留用于复玩。[正式战斗与读档回归](../../../production/tests/plains_bellstrider.gd)

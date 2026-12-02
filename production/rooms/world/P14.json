@@ -1,0 +1,314 @@
+{
+  "schema": 3,
+  "room_id": "P14",
+  "bounds": [
+    0,
+    0,
+    1500,
+    950.0
+  ],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        80,
+        525
+      ]
+    }
+  },
+  "exits": {
+    "d018": {
+      "point": [
+        0,
+        525
+      ],
+      "spawn": [
+        80,
+        525
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        325,
+        725
+      ]
+    },
+    "d221": {
+      "point": [
+        1500,
+        500
+      ],
+      "spawn": [
+        1420,
+        500
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        325,
+        675
+      ]
+    }
+  },
+  "sites": {},
+  "entities": {
+    "quay": {
+      "id": "quay",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            543
+          ],
+          [
+            379,
+            543
+          ],
+          [
+            379,
+            600
+          ],
+          [
+            599,
+            600
+          ],
+          [
+            599,
+            651
+          ],
+          [
+            999,
+            651
+          ],
+          [
+            999,
+            590
+          ],
+          [
+            1140,
+            590
+          ],
+          [
+            1140,
+            518
+          ],
+          [
+            1540,
+            518
+          ],
+          [
+            1540,
+            990
+          ],
+          [
+            -40,
+            990
+          ]
+        ]
+      }
+    },
+    "rubble_lintel": {
+      "id": "rubble_lintel",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -35
+          ],
+          [
+            1540,
+            -35
+          ],
+          [
+            1540,
+            360
+          ],
+          [
+            1334,
+            360
+          ],
+          [
+            1295,
+            318
+          ],
+          [
+            1264,
+            285
+          ],
+          [
+            1204,
+            248
+          ],
+          [
+            1119,
+            228
+          ],
+          [
+            1030,
+            215
+          ],
+          [
+            914,
+            221
+          ],
+          [
+            812,
+            245
+          ],
+          [
+            755,
+            267
+          ],
+          [
+            688,
+            310
+          ],
+          [
+            601,
+            333
+          ],
+          [
+            514,
+            337
+          ],
+          [
+            405,
+            316
+          ],
+          [
+            290,
+            286
+          ],
+          [
+            193,
+            290
+          ],
+          [
+            103,
+            330
+          ],
+          [
+            -40,
+            345
+          ]
+        ]
+      }
+    }
+  },
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "freight_apron",
+        "trigger": [
+          0,
+          0,
+          890,
+          950
+        ],
+        "display": [
+          0,
+          213,
+          1313,
+          579
+        ]
+      },
+      {
+        "id": "old_lock",
+        "trigger": [
+          890,
+          0,
+          610,
+          950
+        ],
+        "display": [
+          542,
+          197,
+          958,
+          590
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "BoundaryBell",
+        "texture": "res://assets/scenery/p05/road_stake.png",
+        "at": [
+          175,
+          543
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "RoadGrass",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          287,
+          543
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "ScaleCrane",
+        "texture": "res://assets/scenery/plains_trail/longbridge_crane.png",
+        "at": [
+          754,
+          651
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "WeighedFreight",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          932,
+          651
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "Roller",
+        "texture": "res://assets/scenery/gear_city/gear_city_v2_gear_conveyor.png",
+        "at": [
+          1283,
+          518
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "FreightArch",
+        "texture": "res://assets/scenery/p14/freight_arch.webp",
+        "at": [
+          1242,
+          657
+        ],
+        "z_index": -28
+      },
+      {
+        "name": "GateGauge",
+        "texture": "res://assets/scenery/gear_city/shortcut_post.png",
+        "at": [
+          1428,
+          518
+        ],
+        "z_index": -6
+      }
+    ]
+  }
+}

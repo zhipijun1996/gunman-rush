@@ -1,0 +1,159 @@
+{
+  "schema": 3,
+  "room_id": "G05",
+  "save_layout_version": 1,
+  "reception": true,
+  "bounds": [
+    0,
+    0,
+    2050,
+    975
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "gear_city",
+      "terrain_material": "gear_city",
+      "start_point": [
+        84,
+        325
+      ]
+    }
+  },
+  "exits": {
+    "d221": {
+      "point": [
+        0,
+        325
+      ],
+      "spawn": [
+        84,
+        325
+      ],
+      "span": [
+        150,
+        500
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    }
+  },
+  "entities": {
+    "freight_dock": {
+      "id": "freight_dock",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            -40,
+            343
+          ],
+          [
+            470,
+            343
+          ],
+          [
+            470,
+            295
+          ],
+          [
+            594,
+            295
+          ],
+          [
+            594,
+            157
+          ],
+          [
+            716,
+            157
+          ],
+          [
+            716,
+            1007
+          ],
+          [
+            -40,
+            1007
+          ]
+        ]
+      }
+    },
+    "warehouse_wall": {
+      "id": "warehouse_wall",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            594,
+            -32
+          ],
+          [
+            716,
+            -32
+          ],
+          [
+            716,
+            157
+          ],
+          [
+            594,
+            157
+          ]
+        ]
+      }
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "landing",
+        "trigger": [
+          0,
+          0,
+          2050,
+          975
+        ],
+        "display": [
+          0,
+          0,
+          864,
+          540
+        ]
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/gear_city/pump_gallery.webp",
+    "pieces": [
+      {
+        "name": "dock_lamp",
+        "texture": "res://assets/scenery/gear_city/gear_lamp.png",
+        "at": [
+          270,
+          343
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "valve_panel",
+        "texture": "res://assets/scenery/gear_city/gear_city_v2_valve_panel.png",
+        "at": [
+          501,
+          295
+        ],
+        "z_index": -8
+      }
+    ]
+  }
+}

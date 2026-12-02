@@ -89,13 +89,13 @@ production/config/imported_world/
 
 ## 实机绑定
 
-绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01–P08、P16、P17、P19、P20 有独立的正式房间文档。F01、F08、F16、P09、P10、P12、P13、P21 登记为已施工房的接收段。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
+绑定表有 `rooms`、`npcs`、`enemy_species`、`equipment_effects`、`event_triggers` 五个部分。P01–P22 各有独立的正式房间文档。F01、F08、F16、G01、G05、M01、Z01 登记为跨区接收段。Z01 的检修台可提交主轴检修事件，回到 P09 后凭据开启东路。接收段标记 `status: placeholder`，文档带 `reception: true`，地图与 HUD 显示“接收段”。d223 的开启侧由锁定地图提供，开栅后两侧共用同一持久旗标。d017 是普通门，东龛的墙面承担壁攀条件，齿轮领取另核其世界奖励条件。绑定使宿主能够装载此房间；试玩评审及发布状态见[当前开发基线](../../project/current_state.md)。
 
 房间绑定示例：
 
 ```json
 {
-  "document_path": "res://rooms/world/receivers/P09.json",
+  "document_path": "res://rooms/world/receivers/G01.json",
   "status": "placeholder"
 }
 ```

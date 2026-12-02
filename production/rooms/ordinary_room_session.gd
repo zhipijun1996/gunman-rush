@@ -174,7 +174,8 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			var visit: Dictionary = previous.state.value.get("visited_states", {}).get(room.room_id, {})
 			# A first rest creates this marker before the first departure has a
 			# room snapshot. The current, authenticated room owns that marker.
-			var rest_marker: bool = local_change and visit == {"refresh_on_leave":true} and previous.state.value.content_version == content_identity
+			var same_room_respawn := respawning and previous.room.room_id == room.room_id
+			var rest_marker: bool = (local_change or same_room_respawn) and visit == {"refresh_on_leave":true} and previous.state.value.content_version == content_identity
 			if not rest_marker and not SAVE_REVISIONS.accepts_visit(room.room_id, visit, content_identity):
 				room.free()
 				room = null
