@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="650" viewBox="0 0 1360 650" font-family="Noto Sans CJK SC, sans-serif">
+<defs>
+ <linearGradient id="sky"><stop offset="0" stop-color="#dec98b"/><stop offset=".42" stop-color="#b9ab89"/><stop offset=".65" stop-color="#5f7276"/><stop offset="1" stop-color="#2a4454"/></linearGradient>
+ <linearGradient id="rocks"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#1f2f39"/></linearGradient>
+ <linearGradient id="ground"><stop offset="0" stop-color="#465247"/><stop offset=".60" stop-color="#333e41"/><stop offset="1" stop-color="#283740"/></linearGradient>
+ <pattern id="stone" width="46" height="22" patternUnits="userSpaceOnUse"><rect width="46" height="22" fill="#546569"/><path d="M0 0H46M0 11H46M23 0V11M11 11V22" fill="none" stroke="#74817c" stroke-width=".8"/></pattern>
+ <marker id="east" viewBox="0 0 10 6" refX="8" refY="3" markerWidth="12" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 3 0 6Z" fill="#f2c15a"/></marker>
+ <marker id="west" viewBox="0 0 10 6" refX="8" refY="3" markerWidth="12" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 3 0 6Z" fill="#a9e2da"/></marker>
+ <clipPath id="crop"><rect x="24" y="78" width="1312" height="442" rx="7"/></clipPath>
+</defs>
+<rect width="1360" height="650" fill="#162226"/>
+<g clip-path="url(#crop)">
+<rect x="24" y="78" width="1312" height="442" fill="url(#sky)"/>
+<g transform="translate(750 356) scale(.88)">
+ <!-- distant form only -->
+ <path d="M-830 45Q-710-3-643 27T-466-63Q-382-36-335-54T-200-109V185H-830Z" fill="#768177" opacity=".60"/>
+ <path d="M-653-62L-236-131M-637-47L-219-116M-602-50V57M-501-69V32M-397-87V44M-298-107V16M-567-67L-500-69M-450-78L-393-88M-353-100L-295-108" stroke="#777969" fill="none" stroke-width="7" opacity=".68"/>
+ <path d="M-376-109v-28m41 16v-42m45 33v-51" stroke="#777969" stroke-width="9" opacity=".62"/>
+ <g transform="translate(379 -96)" fill="none" stroke="#789297" opacity=".45">
+   <circle r="117" stroke-width="16"/><circle r="93" stroke-width="6"/>
+   <path d="M-118 0H118M0-118V118M-83-83L83 83M83-83L-83 83" stroke-width="11"/>
+   <circle r="23" stroke-width="8"/>
+ </g>
+ <path d="M258-210V100M459-210V136M572-220V147M235-199H620" stroke="#516a74" stroke-width="11" opacity=".58"/>
+ <!-- proposed shared rear structure. The receiving-side portion is scenery. -->
+ <path d="M-249-218L-224-248H239V-78H190L155-107H-77L-120-79H-206L-249-45Z" fill="url(#stone)"/>
+ <path d="M-198-167v186H-158v-144Q-126-132-108-149H141Q161-123 190-120V18H231V-169Z" fill="url(#stone)" opacity=".72"/>
+ <path d="M-196-149H235M-190-141H230" stroke="#937651" stroke-width="4" opacity=".75"/>
+ <path d="M-183-117H217M-179-110H217" stroke="#9b7e51" stroke-width="3" opacity=".77"/>
+ <path d="M-180-58q14 0 18 12v18" stroke="#d5a65b" stroke-width="4" fill="none"/>
+ <circle cx="-161" cy="-30" r="7" fill="#ffce69"/>
+ <circle cx="-161" cy="-30" r="22" fill="#df9e44" opacity=".20"/>
+ <path d="M125-113v35h29v42" stroke="#bd9765" stroke-width="4" fill="none" opacity=".72"/>
+ <!-- two currently authored physical silhouettes -->
+ <path d="M-860-550H0V-140H-166L-205-182L-236-215L-296-252L-381-272L-470-285L-586-279L-688-255L-745-233L-812-190H-860Z" fill="url(#rocks)"/>
+ <path d="M-860 151H-501V90H-360V18H0V220H-860Z" fill="url(#ground)"/>
+ <path d="M0 18H470V-30H594V-168H716V230H0Z" fill="url(#ground)"/>
+ <path d="M594-357H716V-167H594Z" fill="#263942"/>
+ <path d="M-830 151H-501M-501 90H-360M-360 18H-236" fill="none" stroke="#9da270" stroke-width="5"/>
+ <path d="M-236 18H470M470-30H594M594-168H620" fill="none" stroke="#a68f61" stroke-width="5"/>
+ <path d="M-222 30H231" stroke="#607175" stroke-width="5"/>
+ <!-- player reference: 24 × 36 -->
+ <rect x="-180" y="-18" width="24" height="36" rx="5" fill="#f0b750" stroke="#70471e" stroke-width="2"/>
+ <rect x="72" y="-18" width="24" height="36" rx="5" fill="#d6d9c6" stroke="#535c53" stroke-width="2" opacity=".80"/>
+</g>
+</g>
+<rect x="24" y="78" width="1312" height="442" rx="7" fill="none" stroke="#516161" stroke-width="2"/>
+<g fill="#f2e5c7" font-size="24" font-weight="600">
+<text x="24" y="42">P14 平原 → G05 工城 · d221 两侧共用剖面</text>
+</g>
+<text x="24" y="66" fill="#b7c3bb" font-size="13">真实门线、踏面和房界来自现行数据。门廊、背墙、灯与远景为提案示意。</text>
+<g font-size="16" fill="#ede9d8" stroke="#203237" stroke-width="3" paint-order="stroke" stroke-linejoin="round">
+ <text x="43" y="121">P13 来向 · 露天货道</text>
+ <text x="58" y="257">第一次认出工城 · 低对比高架货桥</text>
+ <text x="469" y="198">嵌岩的外闸与短侧廊</text>
+ <text x="830" y="135">G05 接收岸 · 空间打开</text>
+ <text x="991" y="201">门外只露少量轮缘</text>
+ <text x="994" y="224">越门后看到完整设备尺度</text>
+ <text x="548" y="306">检修灯 · 停步观察</text>
+ <text x="840" y="323">既有接收点</text>
+</g>
+<path d="M750 202V510" fill="none" stroke="#e8b652" stroke-width="2.6" stroke-dasharray="8 5"/>
+<path d="M592 333H731M776 333H858" fill="none" stroke="#f2c15a" stroke-width="3" marker-end="url(#east)"/>
+<path d="M862 392H778M723 392H606" fill="none" stroke="#a9e2da" stroke-width="3" marker-end="url(#west)"/>
+<path d="M543 404V427H955V404" fill="none" stroke="#e0d3ab" stroke-width="2"/>
+<g fill="#e0d3ab" stroke="#263332" stroke-width="3" paint-order="stroke" font-size="14">
+ <text x="755" y="489">d221 · 原 W 资格</text>
+ <text x="575" y="449">两侧共用石槛与铜边钢肋 · 踏面同高</text>
+</g>
+<g fill="#bfc9be" font-size="14">
+ <text x="24" y="554">共同原点为 d221。横轴右向；每画面单位约 1.14 世界单位；门线 y=-175 至 +175，脚下均为 +18。</text>
+ <text x="24" y="585">黄色前行 · 青色回望；橙色框为实际角色尺度 24 × 36。G05 是接收段，背墙构件按景深和遮挡验证。</text>
+ <text x="24" y="616">试验优先核对正向临门、落稳与逆向回望。屋外暖天光与室内蓝灰底光由岩顶遮蔽、侧廊深度和灯位衔接。</text>
+</g>
+</svg>

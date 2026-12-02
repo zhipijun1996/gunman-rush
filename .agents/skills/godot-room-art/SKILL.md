@@ -21,6 +21,7 @@ description: 为失序之钟制作和审查整房空间美术：构图、Underwo
 
 | 遇到的问题 | 再读 |
 | --- | --- |
+| 新区入口的第一印象、双向门廊和视差接续 | [跨区入口美术设计](../../../docs/bible/region_entrances.md) |
 | 坐标、入口、图层、灯光或风的实现 | [Godot组装](references/godot-assembly.md) |
 | 新绘、裁切、原生烘焙及来源 | [素材合同](references/asset-contract.md) |
 | 复用验证、粒子感知检查 | [质量与复用](references/quality-and-reuse.md) |
