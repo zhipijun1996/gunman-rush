@@ -326,7 +326,8 @@ def evaluate(world, room, record, stage, signatures=None):
             if errors:
                 state, action = "失败", "；".join(errors)
             elif not evidence.get("next"):
-                action = "来源指纹与证据哈希匹配"
+                action = ("草图文件和来源匹配；构图与玩法需单独审看"
+                          if kind == "sketch" else "来源指纹与证据哈希匹配")
         elif state not in ("失败", "未验"):
             state, action = "失败", f"{kind} 对此阶段必需，按实际范围提供证据"
         result.append({"item": kind, "status": state, "action": action})
