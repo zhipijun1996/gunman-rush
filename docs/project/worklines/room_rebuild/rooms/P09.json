@@ -4,50 +4,63 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重做 P09 进工厂的引道、可选高线和 G01 封闭收料厅的直接接收岸。",
-    "goal": "从调律棚上来，沿粗管与轨道找到工厂收料门，并在完全有顶的接收厅看懂货流。",
-    "obstacle": "高线要从起跳台反冲跨装卸槽。首访可走下层工班坡道，东门为基础通行。",
-    "clue_feedback": "粗管、旧轨道和有顶罩棚先后进入视野。高台可直接看到吊装结构，西闩由暖灯提示。",
-    "decision": "沿工班用的慢路绕槽或向背后开枪反冲抢高台；之后可立即进厂，也可走上层开镇闩。",
-    "payoff": "高站位先见入口并缩短绕行；越门进入有连续屋盖、灯和货车的厂房，可面向工位或回门外。",
-    "recovery": "高线失手落在下层地面；可以继续前进，也可以回上高线。d220 两侧踏面留足停步与回走。",
+    "scope": "重做 P09 工厂装卸前坪的掩体、运料轨和哨兵射线，接 G01 封闭收料厅。",
+    "goal": "沿粗管寻找工厂收料门，并通过移动货车改变本次接敌方式。",
+    "obstacle": "哨兵照看固定掩体间的通道；货车的位置决定前段射线是否遮断、检修台能否上去。",
+    "clue_feedback": "预警与实弹让玩家读火线；车端耳板受击后，货车沿轨停在可见的远站挡块。",
+    "decision": "可以推进货车作遮挡并选择登车取高射线，也可按哨兵的恢复节拍在固定掩体间通行。",
+    "payoff": "近远站改变安全点和能到达的检修台；无击杀也可穿过收料门走进全封闭厂房。",
+    "recovery": "瞄空退回固定墙边；登车失手落至低路掩体；进厂回程亦有第一块硬掩体和反向操作。",
     "actions": [
-      "从井肩站稳",
-      "读取粗管与镇灯",
-      "绕槽或反冲上高台",
-      "跨收料门进工厂",
-      "从内侧开镇闩"
+      "在掩体后读预警和货轨",
+      "瞄车端耳板或等恢复",
+      "推进并贴车穿行，或登车用高位反击",
+      "穿过门槛，在收料厅接稳",
+      "从同一门安全逆行"
     ],
-    "composition": "草岸收向粗管、长外墙、平罩棚和承重门梁，G01 屋盖接住镜头，接收道看见悬钩和收料车辆。"
+    "composition": "草坡收进粗管、厂房外墙与装卸罩棚，G01 全幅屋盖下可见货道、行车和工灯。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.stairs"
+    "platform.stairs",
+    "platform.shot_rail",
+    "enemy.sentry"
   ],
   "conditions": [
-    "锁定地图为 v45。d011 要共鸣脉冲；d220 直入 G01；d008 从 P09 首开。",
-    "d220 两边以同一地面穿过有顶的厚墙门，P09 首访可走下路。"
+    "锁定地图 v45。d011 要共鸣脉冲；d220 同一踏面进入 G01；d008 从 P09 首开。",
+    "哨兵不锁门。车还在近站时仍能用固定掩体节拍通行，两个方向都要成立。",
+    "同一低站位比较两种火线；同一高台比较有车与无车的可达性。"
   ],
-  "next": "共用草图确认后，复用 d011 首访档量高低路线、失误接脚和 d220 两侧的厂房接续。",
+  "next": "草图确认后，用 d011 首访档测普通射击命中窗口、动掩体、高台实际反击和双向无击杀过门。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "3b11a080e4ba0adb5d3502e24a5624c03c5af98cfeb6c3faca1c4aed8515edab",
+      "input_sha256": "85c1baedc3793ca675a49cc6ecc2a6d9177be976edbcc063c6fefd1970bb5636",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
-          "sha256": "3602b1f5c6e499cfa4526521115a12f8bd1dd0f68625fe25a318b9cb594959e5",
+          "sha256": "8734d6d307c07e03359005715faddcdb960a4d822fac65c5315d1750ccf0cc9d",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
-          "sha256": "4ea87677284f88d061e4799324831882d8882216062ffd2b669668de21eea548",
+          "sha256": "b620d453b6d913da008a96286b23bfa75ee0afd8d2ea3ba0b867428681cd835c",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
           "sha256": "fbcdd2562b5268dc5b64fc4222d84dbe8c032b4aae76bf04f676e456ede2eb83",
           "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-state-near.svg",
+          "role": "annotated",
+          "sha256": "7d1993837ee9e10116ddef2519d0483895a21a453626b87204fb3ed6dcba1fb5"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-state-far.svg",
+          "role": "annotated",
+          "sha256": "b0db3070f6dbdede5a9955ea690889b425e0b63f2f92051e9949cdbac2b1ca68"
         }
       ]
     }
