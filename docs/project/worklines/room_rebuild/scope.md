@@ -127,9 +127,17 @@ python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09
 
 P12 下部观景台新增 d246，基础动作可从岩台水平走入 Z01 塔脚，也可原门折返。P08 d400 同时读取米拉对话和塔底现场调查，拒绝时回井肩并显示路径。P21 东侧短阶接 P18。P09 缩短北侧空间，沿外城墙经过石拱门到 G01 首街，西闩在 P09 内侧首次操作。G01、Z01 施工到本次直接接收范围。桌面 Godot 触控验证了 60 个门端、P08 井锁前后、P21 战败回西驿、战后存档续到 P18、P09 双向进城及开闩。旧版存档回归 180 项通过。实机画面与录像在手机页等待审看。[塔底接缝](../../../../art/rooms/P12/tower-entry.md) · [P09 入城](../../../../art/rooms/P09/redesign.md) · [手机路线审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#route-plan)
 
-### P12 与 P09 重做草图送审
+### P12 与 P09 草图退回后的实机截面
 
-P12 从西岸沿 A 桥登固定石岛，射共轴铃组才会收起 A 并铺出通塔门的 B 桥。错射可在岸上补救，回镇能从东岸逆向换桥。正面门仍参照冻结 Demo C07 主动进入 Z01 前厅。P09 在厂门外放入一段装卸交锋，射中货车端板可把车移到前方遮住火线，车顶提供到检修台的起跳位。玩家也能留车在近站，依哨兵恢复节拍穿过固定掩体。两房用共用草图确认玩法和入口，再搭正式白盒。[P12 关卡与 Demo 参照](../../../../art/rooms/P12/redesign.md) · [P09 装卸交锋](../../../../art/rooms/P09/redesign.md)
+用户指出两张整图的轮廓和玩法单调。上一版 P12 把一段岩脊拆成多排阶台，P09 将上行路径、罩棚和接收墙堆在同一区间却缺少结构关系。文件与来源校验曾通过，整房草图现记为失败。
+
+两间独立截面复用生产控制器和同一角色尺度。P12 从固定石岛射铃放下东桥。对照同一桥面起跳点，普通早跳掉入荆棘并返回西岸，向左开枪的反冲越过对岸荆棘。P09 用一层进料底板和承重门柱解释罩棚与检修台。近站时下层冲锋怪能看到测试站位并发起冲锋；推车到远站后，同一个地面点获得遮挡，也能从远站车面跳上哨兵所在的检修台。入口仍分别按正面入塔和进入封闭厂房处理。
+
+从仓库根目录运行原型。去掉 `--headless` 打开图形环境可在 `build/plains-quality/` 保存原型画面。起点选择使用分段定位，整房来向和跨门、完整双向路线、首次可读性仍待施工后验证。[手机 P12](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/) · [手机 P09](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/)
+
+```sh
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script "$PWD/tools/room_review/study_plains_pressure.gd"
+```
 
 实机对照仍可从 v45 同源档运行 P09。
 
