@@ -1,24 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 474 960 426" role="img" aria-labelledby="title">
-  <title id="title">P09 工城外城门与 G01 第一条街的接收剖面</title>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f0c587"/></marker>
-    <linearGradient id="street"><stop stop-color="#a2ad83"/><stop offset=".46" stop-color="#464f50"/><stop offset=".70" stop-color="#24333d"/><stop offset="1" stop-color="#939eaa"/></linearGradient>
-  </defs>
-  <rect y="474" width="960" height="426" fill="#101922"/>
-  <g font-family="sans-serif" fill="#e4ded2" font-size="26">
-    <text x="36" y="515" fill="#a5d6df" font-weight="700">d220 · 齿轮工城外城门</text>
-    <path d="M49 733V720H171V707H239V684H305V654H359V622H400V591H425V564H456V591H489V564H520V591H551V564H582V591H621V624H684V733Z" fill="#556461" stroke="#81928c" stroke-width="6"/>
-    <path d="M684 733V669H733V622H790V648H815V606L843 584L874 606V632H911V733Z" fill="#526676" stroke="#798c95" stroke-width="5"/>
-    <path d="M414 733V669Q447 615 488 640H556Q594 632 628 669V733Z" fill="#17252d" stroke="#adb5a2" stroke-width="7"/>
-    <path d="M629 733V667H693V733M753 734V694H782V733M836 733V680H867V733" fill="#25343d" stroke="#8a9c9c" stroke-width="4"/>
-    <path d="M47 733H914V768H47Z" fill="url(#street)"/>
-    <path d="M47 733H914" fill="none" stroke="#b4b499" stroke-width="5"/>
-    <path d="M524 611V770" stroke="#9dd1d7" stroke-width="4" stroke-dasharray="8 6"/>
-    <path d="M193 708H758" fill="none" stroke="#f0c587" stroke-width="5" marker-end="url(#arrow)"/>
-    <text x="60" y="645">果篱与矮墙</text>
-    <text x="425" y="804">厚城墙门洞</text>
-    <text x="719" y="565">G01 城内第一条街</text>
-    <text x="36" y="845">P09 东 y575–925 · G01 西 y475–825</text>
-    <text x="36" y="881" fill="#a5d6df">门洞内连续踏面 · 两岸均在各自门中心下方 18 世界单位</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 574" role="img"><title>P09 工厂罩棚到 G01 封闭收料厅</title>
+<defs>
+  <marker id="gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f1c683"/></marker>
+  <marker id="aqua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#96cdd2"/></marker>
+  <marker id="violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#c6acd9"/></marker>
+  <pattern id="layers" width="96" height="44" patternUnits="userSpaceOnUse"><path d="M0 36L34 28L70 32L96 23" fill="none" stroke="#675b46" stroke-width="3"/></pattern>
+  <linearGradient id="tower" x2="1"><stop stop-color="#3d4a4a"/><stop offset="1" stop-color="#747463"/></linearGradient>
+  <linearGradient id="loading"><stop stop-color="#171f28"/><stop offset="1" stop-color="#465a65"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1120" height="574" fill="#121b24"/>
+<g font-family="sans-serif" font-size="29">
+  <text x="37" y="55" fill="#efd4aa" font-weight="650">P09 · 外侧装卸罩棚</text>
+  <text x="630" y="55" fill="#c1dde0" font-weight="650">G01 · 厂房收料厅</text>
+  <path d="M28 410H1092V490H28Z" fill="#45524f" stroke="#819085" stroke-width="6"/>
+  <path d="M32 410V384H175V393H300V410M291 409V318H416V205H492V168H596V408" fill="#4b5854" stroke="#788981" stroke-width="8"/>
+  <path d="M413 407V292H501V407M513 162H1092V215H513M559 201V407M1061 201V406" fill="none" stroke="#758488" stroke-width="11"/>
+  <path d="M591 220H1087V410H590Z" fill="url(#loading)"/>
+  <path d="M675 240H960M743 240V307Q743 338 768 333" fill="none" stroke="#99a7a0" stroke-width="8"/>
+  <path d="M871 406V343H963V406Z" fill="#63665b" stroke="#9b9d8b" stroke-width="6"/>
+  <path d="M678 406V354M795 405V362" stroke="#5e7481" stroke-width="9"/>
+  <circle cx="708" cy="339" r="11" fill="#e6bb72"/>
+  <circle cx="1005" cy="339" r="11" fill="#e6bb72"/>
+  <path d="M278 388H874" stroke="#f1c683" stroke-width="5" marker-end="url(#gold)"/>
+  <path d="M559 140V473" fill="none" stroke="#96cdd2" stroke-width="5" stroke-dasharray="10 8"/>
+  <text x="486" y="522" fill="#a6d3d6">d220 · 厚墙内切房</text>
+  <text x="35" y="559" fill="#abbcc1" font-size="24">P09 东 y575–925 · G01 西 y475–825 · 两侧踏面连续</text>
+</g>
 </svg>

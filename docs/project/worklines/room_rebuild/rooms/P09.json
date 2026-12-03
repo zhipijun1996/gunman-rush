@@ -1,51 +1,52 @@
 {
   "room": "P09",
-  "stage": "implementation",
+  "stage": "design",
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "v45 三条门线及 G01 首街接收，P09 作为工城入口。",
-    "goal": "从 P18 经石阶到果园岔台，东行进城，或西登坡沿果园走回镇近路。",
-    "obstacle": "前庭高度差需要有可见的中间落点。首访需从石阶岔台辨别进城和回镇两个方向。",
-    "clue_feedback": "果树和矮墙逐步把视线交给外城墙与门楼。城内的灯和街面从石拱后可见。",
-    "decision": "从岔台沿石路直接进城，或走果园支阶去西闩形成回镇捷径。",
-    "payoff": "穿过门廊后看到第一条街。西侧由本人开闩并保存。",
-    "recovery": "阶面留宽落脚。城门和镇门从两边经实际越门验证落稳。",
+    "scope": "重做 P09 进工厂的引道、可选高线和 G01 封闭收料厅的直接接收岸。",
+    "goal": "从调律棚上来，沿粗管与轨道找到工厂收料门，并在完全有顶的接收厅看懂货流。",
+    "obstacle": "高线要从起跳台反冲跨装卸槽。首访可走下层工班坡道，东门为基础通行。",
+    "clue_feedback": "粗管、旧轨道和有顶罩棚先后进入视野。高台可直接看到吊装结构，西闩由暖灯提示。",
+    "decision": "沿工班用的慢路绕槽或向背后开枪反冲抢高台；之后可立即进厂，也可走上层开镇闩。",
+    "payoff": "高站位先见入口并缩短绕行；越门进入有连续屋盖、灯和货车的厂房，可面向工位或回门外。",
+    "recovery": "高线失手落在下层地面；可以继续前进，也可以回上高线。d220 两侧踏面留足停步与回走。",
     "actions": [
-      "沿石阶上行",
-      "看见城墙与门楼",
-      "沿街面进城",
-      "可选从内侧开回镇闩"
+      "从井肩站稳",
+      "读取粗管与镇灯",
+      "绕槽或反冲上高台",
+      "跨收料门进工厂",
+      "从内侧开镇闩"
     ],
-    "composition": "东侧果园接石墙、门楼和 G01 首街。西侧果篱上方接回镇闩。"
+    "composition": "草岸收向粗管、长外墙、平罩棚和承重门梁，G01 屋盖接住镜头，接收道看见悬钩和收料车辆。"
   },
   "selected": [
     "terrain.polygon",
     "platform.stairs"
   ],
   "conditions": [
-    "world-room-model-45：P09 1900×1500。南 d011 需已领招；西 d008 从 P09 开；东 d220 直接接 G01。",
-    "钟塔首访经 P12 到 Z01，检修记录用于 P08 下到 P21。"
+    "锁定地图为 v45。d011 要共鸣脉冲；d220 直入 G01；d008 从 P09 首开。",
+    "d220 两边以同一地面穿过有顶的厚墙门，P09 首访可走下路。"
   ],
-  "next": "用 v45 的 d011 原生档审看前庭台阶、工城门廊和返身后的街面，确认后从 G01 接收岸继续。",
+  "next": "共用草图确认后，复用 d011 首访档量高低路线、失误接脚和 d220 两侧的厂房接续。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "4030994318efcf6ee88e2506395f58c167d087cdaea753d2eb68ee031df463c6",
+      "input_sha256": "3b11a080e4ba0adb5d3502e24a5624c03c5af98cfeb6c3faca1c4aed8515edab",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
-          "sha256": "6fa060aff085751c7595acabb7351e989c59faa34500a9a27a6d9723c1b98211",
+          "sha256": "3602b1f5c6e499cfa4526521115a12f8bd1dd0f68625fe25a318b9cb594959e5",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
-          "sha256": "9a7bdc84fc77d6ceae0d00563fb1683e4ba49165bc3ba87b84146e69c2df4365",
+          "sha256": "4ea87677284f88d061e4799324831882d8882216062ffd2b669668de21eea548",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
-          "sha256": "cd763d59051cd7a9a5e28053e98a8ce736fedc8600051e922f9cbf0aa1b609a4",
+          "sha256": "fbcdd2562b5268dc5b64fc4222d84dbe8c032b4aae76bf04f676e456ede2eb83",
           "role": "annotated"
         }
       ]

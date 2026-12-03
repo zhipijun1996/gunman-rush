@@ -127,7 +127,11 @@ python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09
 
 P12 下部观景台新增 d246，基础动作可从岩台水平走入 Z01 塔脚，也可原门折返。P08 d400 同时读取米拉对话和塔底现场调查，拒绝时回井肩并显示路径。P21 东侧短阶接 P18。P09 缩短北侧空间，沿外城墙经过石拱门到 G01 首街，西闩在 P09 内侧首次操作。G01、Z01 施工到本次直接接收范围。桌面 Godot 触控验证了 60 个门端、P08 井锁前后、P21 战败回西驿、战后存档续到 P18、P09 双向进城及开闩。旧版存档回归 180 项通过。实机画面与录像在手机页等待审看。[塔底接缝](../../../../art/rooms/P12/tower-entry.md) · [P09 入城](../../../../art/rooms/P09/redesign.md) · [手机路线审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#route-plan)
 
-从 v45 同源档运行 P09，下一处可从城内接收段延展 G01 的内街。
+### P12 与 P09 重做草图送审
+
+P12 从镇口增加一段可读的射铃登台。弹丸启动载台，同枪将身体反冲送向台面；踏空后槽底接脚，右侧石阶在首访及回镇时提供稳定走法。沿冻结 Demo C07 的正面交互进 Z01 室内，同一门主动退出。P09 把上行引道与 G01 的接收面按封闭工厂重画，下路沿工班坡道，选高台时用反冲跨过装卸槽。等待确认本轮共用草图、两处入口与邻房接收再进入白盒。[P12 关卡与 Demo 参照](../../../../art/rooms/P12/redesign.md) · [P09 工厂引道](../../../../art/rooms/P09/redesign.md)
+
+实机对照仍可从 v45 同源档运行 P09。
 
 ```sh
 python3 tools/room_review/room_production.py play P09 --run-dir build/plains-v45-P09-play --save build/plains-v45/P09-d011.json

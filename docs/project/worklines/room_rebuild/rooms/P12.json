@@ -1,0 +1,57 @@
+{
+  "room": "P12",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "重做 2075×2300 房内低层主路和塔脚正面门。直接接 P08、P11 与 Z01 接收厅。",
+    "goal": "通过检修槽到塔前坪，读懂主动交互入塔；调查后从同一正门退出。",
+    "obstacle": "槽宽、高度和吊台起步相位要求判断站位与射击时机。初始枪支持首访，回访原收藏用 W 和 D。",
+    "clue_feedback": "锡铃在准备台身后，台轨和槽底接脚同时入画。第一次入塔以正面黑拱、门楣、停步面和交互提示定位。",
+    "decision": "可先射再选台的低位相位，或腾空回身用同一枪启台和反冲登台；石阶给首访及回返独立的安全路线。",
+    "payoff": "在观景台同一高度辨认向西风车线和向右塔门；走进正面塔门后先落稳，再到检修台。",
+    "recovery": "漏射、错过载台或误停时落在槽底接脚台，可从近处回起跳位或沿右阶重走。塔门双向交互后落在清晰肩台。",
+    "actions": [
+      "看见铃和载台",
+      "跳起回身射铃",
+      "登台或沿石阶",
+      "站稳后通过正面门交互",
+      "从原门退回 P12",
+      "回镇或去屋脊与高台"
+    ],
+    "composition": "塔体沿岩台落地向上出画，正面拱门在右，台槽与阶道侧开。Z01 使用独立有顶暗厅机位，保留内侧门楣与灯。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.stairs",
+    "assembly.bell_carrier"
+  ],
+  "conditions": [
+    "锁定地图为 v45。保留 d016（P08 来向米拉对话）与 d013（P11）。d246 本轮拟正面触发，正式数据仍按同层物理共边。",
+    "首访无后期移动能力；W 和 D 只在原高处收藏回访使用。"
+  ],
+  "next": "共用草图确认后，将 v45 首访档从 P08 引入白盒，检查回身射铃、接脚退路、双向主动交互和控制归还。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "ae434b147541bca2bfa9dbaf953b56e639c77f693e8bda808a05075127339432",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
+          "sha256": "1de34e31855ebe94b2c448c54fce6c31b91dbf14ce2a95a7110982a650e33ef3",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
+          "sha256": "321b093bca10bb388787246fc62b223fdee8d78e86bd6414f7ba04aeb7070589",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-door.svg",
+          "sha256": "308005f0839916b4450954807208540544a89c86c53c99337652eb7cc5c23ad4",
+          "role": "annotated"
+        }
+      ]
+    }
+  }
+}
