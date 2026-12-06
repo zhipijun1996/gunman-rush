@@ -49,7 +49,6 @@ func tower() -> Dictionary:
 func factory() -> Dictionary:
 	var doc := room_doc("gear_city",[188,518])
 	polygon(doc,"quarry",[[0,536],[144,536],[144,560],[312,560],[312,536],[1184,536],[1184,704],[0,704]],"windchime_plains")
-	polygon(doc,"canopy",[[204,251],[378,251],[378,227],[903,227],[903,208],[1184,208],[1184,259],[804,259],[769,277],[382,277],[382,292],[204,292]],"gear_city")
 	polygon(doc,"jamb",[[1012,255],[1073,255],[1073,427],[1120,427],[1120,446],[1012,446]],"gear_city")
 	polygon(doc,"perch",[[805,416],[1015,416],[1015,445],[950,445],[910,434],[861,434],[805,455]],"gear_city")
 	solid(doc,"pier",314,448,50,88)
@@ -240,6 +239,95 @@ func run_counterexamples() -> void:
 			"identical straight run from the near-station probe / charger="+str(has_charger))
 		await close(session)
 
+func jump_towards(session: OrdinaryRoomSession, target_x: float, frames: int) -> void:
+	var direction := signf(target_x-session.player.position.x)
+	session.controller.router.set_move_axis(direction)
+	session.controller.router.request_action(&"jump")
+	for i in frames:
+		await physics_frame
+		if direction*(target_x-session.player.position.x)<5:
+			session.controller.router.set_move_axis(0)
+		if i>14 and session.player.is_on_floor() and absf(target_x-session.player.position.x)<29: break
+	session.controller.router.request_action(&"jump_release")
+	session.controller.router.set_move_axis(0)
+	await ticks(3)
+
+func run_tower_arrival() -> void:
+	var doc := room_doc("windchime_plains",[1126,2220])
+	doc.bounds = [0,0,2075,2300]
+	polygon(doc,"west",[[0,1568],[273,1568],[273,1643],[461,1643],[461,1724],[636,1724],[636,1814],[725,1814],[725,1866],[801,1866],[814,1897],[790,1941],[799,1966],[887,1966],[864,1995],[838,2059],[943,2059],[916,2107],[905,2165],[1016,2165],[985,2214],[974,2300],[0,2300]],"windchime_plains")
+	polygon(doc,"east",[[988,1844],[1117,1844],[1129,1894],[1103,1942],[1139,1989],[1156,2023],[1297,2023],[1313,1973],[1299,1922],[1331,1840],[1505,1840],[1505,1802],[1540,1802],[1540,1740],[1640,1740],[1640,1664],[1754,1664],[1754,1568],[2075,1568],[2075,2300],[1086,2300],[1075,2244],[1172,2244],[1181,2191],[1126,2151],[1085,2070],[1034,1985],[1032,1930],[987,1886]],"windchime_plains")
+	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/clock_horizon.webp"}
+	var session := open(doc,"P12 SOUTH")
+	if session == null: return
+	recording = "film-p12-south"
+	await ticks(16)
+	for step: Vector2 in [Vector2(992,2165),Vector2(920,2059),Vector2(857,1966),Vector2(775,1866)]:
+		await jump_towards(session,step.x,66)
+		var sole := session.player.position.y + 18.0
+		print("P12 south step ",step," actual ",session.player.position)
+		test(session.player.is_on_floor() and absf(sole-step.y) < 4.0,
+			"normal jump lands on the next attached rock shelf at y="+str(step.y))
+		await ticks(7)
+	await ticks(24)
+	recording = ""
+	await close(session)
+
+func factory_air(include_diver: bool) -> Dictionary:
+	var doc := room_doc("windchime_plains",[645,679])
+	doc.bounds = [0,0,1150,1000]
+	polygon(doc,"landing",[[0,374],[214,374],[195,415],[137,415],[121,455],[0,455]],"gear_city")
+	polygon(doc,"upper",[[270,463],[414,463],[414,483],[383,483],[349,497],[295,497]],"gear_city")
+	polygon(doc,"lower",[[599,697],[735,697],[735,718],[662,718],[628,729],[599,729]],"gear_city")
+	polygon(doc,"return_bank",[[0,860],[158,860],[158,843],[338,843],[338,860],[565,860],[543,884],[485,900],[409,929],[274,943],[189,943],[159,978],[0,978]],"windchime_plains")
+	var lift := WorldElementCatalog.instantiate_definition("platform.moving","air_lift",Vector2(532,628),"windchime_plains")
+	lift.entities.air_lift.properties.merge({
+		"motion_mode":"cycle","platform_size":[106,16],"endpoint":[-71,-100],
+		"period":5.4,"endpoint_dwell":0.6,"one_way":true
+	},true)
+	doc.entities.merge(lift.entities)
+	if include_diver: element(doc,"diver","enemy.diver",{"point":[414,399]})
+	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/lowlands.webp"}
+	return doc
+
+func run_factory_air() -> void:
+	var session := open(factory_air(false),"P09 AIR PLATFORM")
+	if session == null: return
+	var lift: WorldMovingPlatform = session.room.element_runtime.nodes.air_lift
+	recording = "film-p09-air"
+	await ticks(12)
+	await jump_towards(session,535,45)
+	print("P09 air board player ",session.player.position," air lift ",lift.position)
+	test(lift.carries_player(),"normal jump boards the moving platform from the fixed launch deck")
+	for i in 150:
+		await physics_frame
+		if lift.position.y <= 551: break
+	test(lift.position.y<=551 and lift.carries_player(),"platform carries the player up and left while running")
+	await jump_towards(session,371,55)
+	print("P09 air exit player ",session.player.position," air lift ",lift.position)
+	test(session.player.position.y < 449 and session.player.position.x < 414 and session.player.is_on_floor(),"player dismounts on the next fixed deck")
+	session.controller.router.set_move_axis(-1)
+	for i in 24:
+		await physics_frame
+		if session.player.position.x <= 318: break
+	await jump_towards(session,188,61)
+	test(session.player.position.y < 365 and session.player.position.x < 214 and session.player.is_on_floor(),"room-scale route reaches the town latch landing")
+	await ticks(15)
+	recording = ""
+	await close(session)
+	for includes_diver in [true,false]:
+		session = open(factory_air(includes_diver),"P09 AERIAL PRESSURE / DIVER="+str(includes_diver))
+		if session == null: return
+		var health: HealthState = session.controller.actor_resources.health
+		var before := health.current
+		if includes_diver: recording = "film-p09-diver"
+		session.player.reset_at(Vector2(350,445))
+		await ticks(105)
+		test((health.current < before) == includes_diver,
+			"same pause on the upper deck / diver="+str(includes_diver))
+		recording = ""
+		await close(session)
+
 func run() -> void:
 	var capture_directory := OS.get_environment("GUNMAN_ROOM_STUDY_OUTPUT")
 	if not capture_directory.is_empty(): output = capture_directory
@@ -248,5 +336,7 @@ func run() -> void:
 	await run_tower()
 	await run_factory()
 	await run_counterexamples()
+	await run_tower_arrival()
+	await run_factory_air()
 	print("PLAIN STUDIES FAILURES=",failures)
 	quit(failures)

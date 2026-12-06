@@ -4,20 +4,20 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "完整重画 P08 外阶、P11 风车岸、同一片岩体的双桥裂隙和塔脚正面门。",
+    "scope": "从 P08 接收岩肩至西岸以两片连续岩体重新组织下部，保留 P11、双桥与塔脚正面门。",
     "goal": "初访沿固定岸操作桥组，读出荆棘后的安全落点，进入 Z01 正面门并能返镇。",
     "obstacle": "互斥桥板改变可达岸。B 的对岸前缘和下方裂隙带有真实荆棘，太早落地会扣血并复位。",
-    "clue_feedback": "双桥使用同材质铰轴，三处铃由同一支架联动。清洁的东岸受光，前缘荆棘可见。",
+    "clue_feedback": "P08 落点面朝受光左岩层。下方净空保持贯通，几道踏面都从同一面岩壁露出。双桥共用铰轴，东岸干净岩肩受光。",
     "decision": "先选择站稳处打铃。到东桥端需要判断起跳位置，或向左开枪以反冲向右越过危险前缘。",
     "payoff": "从荆棘后的岩肩上行到安静前坪，再主动过正面门切进室内。",
     "recovery": "短跳触荆棘后按共享规则回安全面。东岸可用同一桥轴叫回 B，再在石岛换 A 西返。",
     "actions": [
-      "从 P08 接收岩肩或 P11 风车岸汇入",
-      "沿 A 登上石岛并射换向铃",
-      "从 B 判断落脚和开枪时机",
-      "站稳后交互入塔，返程从东岸叫桥"
+      "从 P08 在右下岩肩站稳",
+      "向左连续四跳落到西岸，汇合 P11",
+      "上石岛后换桥，在 B 端处理荆棘",
+      "在正面门交互进塔，回程由东岸叫桥"
     ],
-    "composition": "连续低岩脊让两岸、石岛与大塔基成组。适用横向踏面，保留 W+D 回访高处，降低非首访构件对比。"
+    "composition": "下半部用一片西侧岩壁与连续塔基夹出向上的负形；移除互叠的短台和封闭孔洞。塔脚门前留安静空间。"
   },
   "selected": [
     "terrain.polygon",
@@ -25,39 +25,39 @@
     "zone.environment@mode=thorns"
   ],
   "conditions": [
-    "地图 v45。d016、d013、d246 房间关系不变。首访仅需初始枪，W+D 留给原收藏。",
-    "正面门沿冻结 Demo C07 的主动互动，d246 的正式接缝需要配对。",
-    "已验证局部桥端起跳及荆棘回退。P08 来向、原路西返、早期最大普通跳绕行须在白盒验证。"
+    "地图 v45，保留 d016、d013、d246 及原高处收藏。",
+    "P08 来向用普通跳即可到西岸；桥端反冲验证沿用，W+D 留原收藏。",
+    "正面门按 Demo C07，正式状态和双向过门仍待白盒。"
   ],
-  "next": "确认草图后把同尺度桥与荆棘放入正式 v45 白盒，通过 P08 首访档检查桥端和回程，再将正面门与 Z01 配对。",
+  "next": "草图确认后从 P08 实际存档验证南口双向、连续岩阶的首次可读性及 Z01 交互，复查桥端失败后的恢复。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "c393b597036e4637425137908a2aa889267418d80bfdbc380f2fd5caa3567fc1",
+      "input_sha256": "96180d0cfa2aa4c1edef815061882270461fd409b3b5868d94f7799f2bed8677",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
-          "sha256": "20b976f4bf3591d0928fbf4c26808a762861810248f398970e91e31a13fa2eb3",
+          "sha256": "46475d6a59e157d5310c40c6e071d930e48ed3fd2010415d4773bb5415c9cd5f",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
-          "sha256": "d1195d90814400e6a88dd5eea9a67023c27954cfcd031db04c344f85c8877020",
+          "sha256": "1f724844deb27f3ee99c57e286c2147e03cd57e96be1b24b19c9597e9bb72a20",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-arrival.svg",
-          "sha256": "6823a918f2ce75842867e8ed6a63c971cbda44b381a222e3f6db95852550236a",
+          "sha256": "574c170e200e8850491c49b87e4ce1fa5ac14e1ae6dba44b3ec0d24c02a9bea3",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-incoming.svg",
-          "sha256": "b9d26def795ebbc106875b41d3375ce63567c67379a2203ba66b3d46fe3d7283",
+          "sha256": "cf063b1bb2d22087bfe27871b040c581f715d0fff30e9a39995171e8146c9c3c",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outgoing.svg",
-          "sha256": "110ce7f584a2c0c575130fcfa34112eab032a97bc601a0267fa162aab3039bd3",
+          "sha256": "0ca92d5b559931d47113061e5859240bd5223960c1d2ee9ff5a3d61b27146ed5",
           "role": "silhouette"
         },
         {
@@ -69,7 +69,7 @@
     }
   },
   "notes": [
-    "初审把折起的桥看成柱，未定位干净落点；新版外露桥轴，加宽落点并照亮边缘，后续无说明审看能够从荆棘后找到目标踏面。",
-    "预审记录与反例见工作线。南来向的固定岩肩使用单角色位置。"
+    "用户指出下方岩块冗余、叠画及空洞。重画为两片相离的整体岩面。静态审看能从南口读到先左后上的走向。",
+    "房间尺度的输入试跑发现第二跳撞岩嘴，收回岩角后完成从南口到西岸的四次连续站稳。"
   ]
 }
