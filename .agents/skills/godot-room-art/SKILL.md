@@ -13,7 +13,7 @@ description: 为失序之钟制作和审查整房空间美术：构图、Underwo
 
 1. **定尺度与选材。** 核对目标房和邻房实际加载的资源、镜头及[视觉圣经](../../../docs/bible/visual_bible.md)。首次校准画风见[视觉基准](references/versioned-style-standard.md)及 `assets/approved-five-regions.png`、`approved-tiles-and-props.png`、`current-plains-forest-v2.png`。按角色尺度、像素密度和场所选材；缺件再绘，保留源图、提示词、裁切、锚点及哈希。
 2. **先做体量。** 和关卡一起在玩家尺度的无字图上决定主岩体或建筑结构、下一落脚点及危险边界，再补短台。沿构件找支撑和接缝，复看连续阶梯或突兀断口是否把主形切碎。地形使用[区域 TileSet](../../../docs/bible/terrain_materials.md#材质与区域)，水平草冠与可站面吻合。独立悬台可保留；基座、根部与真正承托物对齐。按需使用[房间简报](assets/room-brief.template.json)。
-3. **定保护区域。** 标出主角、敌情、互动、落点、门台和预警需要保留的轮廓。独立悬台允许背景留空。真实承托和附着处检查贴合；纯装饰不引入碰撞或假踏面。
+3. **定保护区域。** 标出主角、敌情、互动、落点、门台和预警需要保留的轮廓。独立悬台允许背景留空。固定地刺按[表面规则](../../../docs/bible/terrain_materials.md#表面)选承托地形的同系原生片，刺根与危险边共用几何。真实承托和其他附着处检查贴合；纯装饰不引入碰撞或假踏面。
 
 ## 验证与交付
 
