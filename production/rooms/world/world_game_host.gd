@@ -152,7 +152,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		return
 	var sky_offset := Vector2.INF
 	if active != null:
-		if not edge.is_empty() and active_doc.exits.has(edge):
+		if not edge.is_empty() and active_doc.exits.has(edge) and not active_doc.exits[edge].has("interaction"):
 			sky_offset = passage_sky.get("offset",Vector2.ZERO) + FixedWorldProvider.point(active_doc.exits[edge].point) - FixedWorldProvider.point(doc.exits[edge].point)
 		else:
 			passage_sky.clear()
@@ -214,7 +214,7 @@ func _physics_process(delta: float) -> void:
 			waiting_for_clearance = ""
 	for id: String in active_doc.exits:
 		var gate: Dictionary = active_doc.exits[id]
-		if not gate.has("span") or waiting_for_clearance==id or not Passage.crossed(gate,before,at):
+		if not gate.has("span") or gate.has("interaction") or waiting_for_clearance==id or not Passage.crossed(gate,before,at):
 			continue
 		var passage := catalog.physical_passage(active.room.room_id,id)
 		if not passage.ok: continue
@@ -360,6 +360,7 @@ func transfer(edge: String, destination: String) -> void:
 	if crossing or active.acquisition.active: return
 	var from: String = active.room.room_id
 	var source_gate: Dictionary = active_doc.exits[edge]
+	var uses_handle := source_gate.has("interaction")
 	var incoming := active.player.velocity
 	var current := active.player.position
 	var rollback := FixedWorldProvider.point(source_gate.spawn)
@@ -389,10 +390,12 @@ func transfer(edge: String, destination: String) -> void:
 		last_error = "passage_geometry_invalid"
 	else:
 		var receiving: Dictionary = doc.exits[edge]
-		if FixedWorldProvider.point(receiving.direction)!=-FixedWorldProvider.point(source_gate.direction):
+		if receiving.has("interaction") != uses_handle:
+			last_error = "passage_interaction_mismatch"
+		elif FixedWorldProvider.point(receiving.direction)!=-FixedWorldProvider.point(source_gate.direction):
 			last_error = "passage_direction_mismatch"
 		else:
-			at = Passage.mapped_position(source_gate,receiving,current)
+			at = FixedWorldProvider.point(receiving.spawn) if uses_handle else Passage.mapped_position(source_gate,receiving,current)
 			last_error = await Passage.validate_landing(self,doc,receiving,at,active.player)
 	if last_error.is_empty():
 		enter_room(destination,edge,doc,at)
@@ -428,7 +431,7 @@ func transfer(edge: String, destination: String) -> void:
 	await _uncover()
 	var target := FixedWorldProvider.point(doc.exits[edge].spawn)
 	entry_trace = [at]
-	var stable := await land_after_crossing(direction,incoming,target)
+	var stable := await land_after_crossing(Vector2.ZERO,Vector2.ZERO,target) if uses_handle else await land_after_crossing(direction,incoming,target)
 	if not stable:
 		# The fallback was checked in the destination physics world before the
 		# commit. Re-cover any interrupted entry before restoring its safe apron.

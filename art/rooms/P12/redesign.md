@@ -1,5 +1,7 @@
 # P12 岩口、双桥与塔底正面门
 
+用户在手机页审看双桥、塔门与地刺后回复「开始正式制作」。认可范围是以当前整房草图开始施工，整房体验、美术和正式跨房由实机结果再审。
+
 | 来向 | 玩家动作与反馈 |
 | --- | --- |
 | P11 西口 | 从高岩岸看见下方接脚面，在开口直接落到低处。返程在下方叫回吊篮，乘至 P11 原高程后步行离开。 |
@@ -9,12 +11,14 @@
 
 门坪刺与下方刺均使用风铃平原在 TileSet 材质表里登记的附着图集。刺根嵌进实际承托面，刺段覆盖原草冠，危险矩形用同一段边界。西岸的吊篮用于返程接续，挑战集中在南口高差、换桥和东岸刺沿。
 
-独立 Godot 截面实测 P11 下落及吊篮上返、南口起跳失败与反冲上岸、A 桥登岛。桥 B 的对照从同一个位置起跳，普通早跳触刺并回岛，反冲过刺并可一路走到门槛，移除刺带后相同普通跳也能落稳。v45 的 d016、d013、d246 与原高处收藏仍在。正式门线、整房首访和从 Z01 返程留待白盒。
+正式 P12 由 v45 房源装配。南来从宽岩台用一次普通枪反冲上西岸，靠 A 跳到石岛再切 B，越过刺条后停在塔门前坪。P11 方向实际出房并返入，从高岸下落与召回吊篮的动作分离。室内前厅从画面中的门交互返回，过门不赠送检修记录，需走到台前调查后才开放 P08 镇下路线。高处钟冠路径保留壁攀和二段跳资格。d016、d013、d246 的世界门线未移位。
 
-从仓库根目录运行同尺度实机对照。
+从仓库根目录用真实触控回归复验全房，并可用标题页的继续游戏载入从实际来向取得的正式存档。
 
 ```bash
-bash tools/godot.sh --path production --fixed-fps 60 --script "$PWD/tools/room_review/study_p12_overlook.gd"
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p12.gd
 ```
+
+入口正面拱券和塔内停摆分别使用[门与厂门制作源](production-entry-source.png)和[前厅制作源](tower-hall-source.webp)，由[烘焙入口](../../../tools/art/bake_plains_entrances.sh)生成。
 
 [无字整房](../../../docs/project/worklines/room_rebuild/rooms/P12-outline.svg) · [标注整房](../../../docs/project/worklines/room_rebuild/rooms/P12-sketch.svg) · [手机审核与实录](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/)

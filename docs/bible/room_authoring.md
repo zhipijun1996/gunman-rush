@@ -93,6 +93,8 @@
 
 在[运行绑定](../../production/config/imported_world/bindings.json)登记稳定房号与正式文档，在 [world.tscn](../../production/rooms/world/world.tscn) 从实际邻房越门。单房装配可用 `open_content(room_id)` 定位验证。[内容通道](../data/world/content_channel.md)说明版本与联接规则。`content_bindings.enemy_instances` 为各实际敌人引用 `species_id` 与 `drop_profile_id`；单只掉币从统一档案读取。
 
+跨房正面门仍使用世界地图登记的成对通道。在两侧现有 `exits` 同时填写 `interaction.at` 与 `interaction.label`。`at` 对准角色停在正面门口的身体中心，`spawn` 给出另一端回来的可站落点。玩家站稳后用互动进入，运行时沿用成对通道的资格、清晰落脚与提交检查，以遮幕切换到另一侧。
+
 房间作者根据地形、镜头、战斗和动作节奏决定怪物组合、数量及位置，可以选择该房间候选组以外的已注册物种。网页敌群数量和总金币是规划估算，允许增减、换组或保留空房；`enemy_budget_review` 返回实际实例与候选预算的差异用于路线经济复核，不作为房间装载门槛。金币宝箱的规划锚点也是参考，实际位置应服务观察、绕路和失败恢复。
 
 封闭连战在同一片场地里换波。把入口落脚点留在触发区外，让玩家能看清场内并退回准备房。触发区要容得下落地角色的完整碰撞体；两扇战闸与实墙接合，防止从门顶或背面越界。在遭遇的 `sites` 项下，用 `arena.trigger` 描述开战区域，用 `arena.entry_gate`、`arena.exit_gate` 引用同房的两扇 `gate.masonry` 信号门，门状态设为 `state_scope: attempt`。波次沿用 `waves`，`arena.warning_seconds` 决定铃声到出怪的间隔。为后一波安排能改变站位选择的出怪点，在普通镜头里检查玩家能否预判并避让。

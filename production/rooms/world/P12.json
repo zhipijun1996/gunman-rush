@@ -16,19 +16,19 @@
       "terrain_material": "windchime_plains",
       "start_point": [
         1126,
-        2220
+        2226
       ],
       "terrain_paint": {
         "version": 1,
         "seed": 12,
         "regions": [
           {
-            "id": "stone_threshold",
+            "id": "tower_footing",
             "bounds": [
-              1700,
-              1566,
-              430,
-              275
+              1520,
+              1738,
+              570,
+              152
             ],
             "material_id": "world_clockheart",
             "priority": 2
@@ -63,7 +63,7 @@
       ],
       "spawn": [
         1126,
-        2220
+        2226
       ],
       "direction": [
         0,
@@ -80,8 +80,8 @@
         1550
       ],
       "spawn": [
-        1993,
-        1550
+        1910,
+        1722
       ],
       "span": [
         1350,
@@ -90,304 +90,283 @@
       "direction": [
         1,
         0
-      ]
+      ],
+      "interaction": {
+        "at": [
+          1910,
+          1722
+        ],
+        "label": "进入塔底前厅"
+      }
     }
   },
   "entities": {
-    "town_sill": {
-      "id": "town_sill",
+    "west_crown": {
+      "id": "west_crown",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            1098,
-            2238
+            0,
+            1568
           ],
           [
-            1175,
-            2238
+            414,
+            1568
           ],
           [
-            1175,
-            2180
-          ],
-          [
-            1192,
-            2180
-          ],
-          [
-            1192,
-            1950
-          ],
-          [
-            1238,
-            1900
-          ],
-          [
-            1280,
+            408,
             1800
           ],
           [
-            1301,
-            1750
+            409,
+            1914
           ],
           [
-            1450,
-            1750
+            533,
+            1914
           ],
           [
-            1450,
-            2340
+            533,
+            1890
           ],
           [
-            1098,
-            2340
+            825,
+            1890
+          ],
+          [
+            811,
+            1939
+          ],
+          [
+            776,
+            1978
+          ],
+          [
+            797,
+            2030
+          ],
+          [
+            752,
+            2090
+          ],
+          [
+            785,
+            2135
+          ],
+          [
+            995,
+            2135
+          ],
+          [
+            986,
+            2175
+          ],
+          [
+            929,
+            2243
+          ],
+          [
+            962,
+            2280
+          ],
+          [
+            962,
+            2300
+          ],
+          [
+            0,
+            2300
           ]
         ],
         "material": "ground"
       }
     },
-    "winch_court": {
-      "id": "winch_court",
+    "tower_gorge": {
+      "id": "tower_gorge",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            680,
-            2176
+            988,
+            1844
           ],
           [
-            870,
-            2176
+            1045,
+            1844
           ],
           [
-            870,
-            2238
+            1045,
+            1740
           ],
           [
-            1002,
-            2238
+            1117,
+            1740
           ],
           [
-            1002,
-            2340
+            1129,
+            1894
           ],
           [
-            660,
-            2340
+            1103,
+            1942
           ],
           [
-            660,
-            2250
+            1139,
+            1989
+          ],
+          [
+            1156,
+            2065
+          ],
+          [
+            1297,
+            2065
+          ],
+          [
+            1313,
+            1973
+          ],
+          [
+            1299,
+            1922
+          ],
+          [
+            1331,
+            1870
+          ],
+          [
+            2075,
+            1870
+          ],
+          [
+            2075,
+            2300
+          ],
+          [
+            1196,
+            2300
+          ],
+          [
+            1180,
+            2244
+          ],
+          [
+            1181,
+            2191
+          ],
+          [
+            1126,
+            2151
+          ],
+          [
+            1085,
+            2070
+          ],
+          [
+            1034,
+            1985
+          ],
+          [
+            1032,
+            1930
+          ],
+          [
+            987,
+            1886
           ]
         ],
         "material": "ground"
       }
     },
-    "lookout_terrace": {
-      "id": "lookout_terrace",
-      "definition_id": "terrain.polygon",
+    "forecourt": {
+      "id": "forecourt",
+      "definition_id": "platform.solid",
       "definition_version": 1,
       "properties": {
-        "points": [
-          [
-            -16,
-            1568
-          ],
-          [
-            790,
-            1568
-          ],
-          [
-            790,
-            1588
-          ],
-          [
-            836,
-            1588
-          ],
-          [
-            836,
-            1640
-          ],
-          [
-            875,
-            1640
-          ],
-          [
-            875,
-            1706
-          ],
-          [
-            847,
-            1735
-          ],
-          [
-            792,
-            1750
-          ],
-          [
-            760,
-            1830
-          ],
-          [
-            670,
-            1900
-          ],
-          [
-            596,
-            1955
-          ],
-          [
-            552,
-            2040
-          ],
-          [
-            512,
-            2150
-          ],
-          [
-            481,
-            2340
-          ],
-          [
-            -16,
-            2340
-          ]
-        ],
-        "material": "ground"
+        "rect": [
+          1331,
+          1740,
+          744,
+          130
+        ]
       }
     },
-    "counterweight": {
-      "id": "counterweight",
+    "ravine_socket": {
+      "id": "ravine_socket",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1156,
+          2023,
+          141,
+          43
+        ]
+      }
+    },
+    "forecourt_spikes": {
+      "id": "forecourt_spikes",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1331,
+          1716,
+          96,
+          24
+        ],
+        "facing": "up",
+        "host_id": "forecourt"
+      }
+    },
+    "ravine_spikes": {
+      "id": "ravine_spikes",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1160,
+          1999,
+          128,
+          24
+        ],
+        "facing": "up",
+        "host_id": "ravine_socket"
+      }
+    },
+    "west_lift": {
+      "id": "west_lift",
       "definition_id": "platform.moving",
       "definition_version": 1,
       "properties": {
         "position": [
-          946,
-          2178
-        ],
-        "platform_size": [
-          118,
-          16
+          473,
+          1898
         ],
         "endpoint": [
           0,
-          -530
+          -322
         ],
-        "period": 3.6,
+        "platform_size": [
+          104,
+          16
+        ],
+        "initial_dock": 1,
+        "period": 3.0,
         "motion_mode": "call_dock",
-        "initial_dock": 0,
-        "one_way": true,
         "call_points": [
           [
-            -16,
-            35
+            88,
+            -26
           ],
           [
-            -10,
-            -556
+            -84,
+            -348
           ]
-        ],
-        "call_radius": 175
-      }
-    },
-    "suspended_bracket": {
-      "id": "suspended_bracket",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          686,
-          540,
-          132,
-          12
-        ],
-        "one_way": true
-      }
-    },
-    "tower_foundation": {
-      "id": "tower_foundation",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1018,
-            1640
-          ],
-          [
-            1420,
-            1640
-          ],
-          [
-            1420,
-            1604
-          ],
-          [
-            1475,
-            1604
-          ],
-          [
-            1475,
-            1568
-          ],
-          [
-            2115,
-            1568
-          ],
-          [
-            2115,
-            1839
-          ],
-          [
-            1510,
-            1839
-          ],
-          [
-            1430,
-            1787
-          ],
-          [
-            1350,
-            1862
-          ],
-          [
-            1300,
-            1990
-          ],
-          [
-            1230,
-            2180
-          ],
-          [
-            1210,
-            2240
-          ],
-          [
-            1175,
-            2240
-          ],
-          [
-            1175,
-            1884
-          ],
-          [
-            1150,
-            1764
-          ],
-          [
-            1070,
-            1726
-          ],
-          [
-            1018,
-            1684
-          ]
-        ],
-        "material": "ground"
+        ]
       }
     },
     "belfry_support": {
@@ -432,18 +411,284 @@
         "material": "ground"
       }
     },
+    "suspended_bracket": {
+      "id": "suspended_bracket",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          686,
+          540,
+          132,
+          12
+        ],
+        "one_way": true
+      }
+    },
     "climbing_footing": {
       "id": "climbing_footing",
       "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          1056,
-          1568,
-          44,
+          1048,
+          1606,
+          52,
           12
         ],
         "one_way": true
+      }
+    },
+    "bridge/bell": {
+      "assembly_definition_id": "assembly.windchime_flip_bridge",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "bridge",
+      "component": "WorldElementSwitch",
+      "definition_id": "switch.shot",
+      "definition_version": 1.0,
+      "id": "bridge/bell",
+      "node_name": "Element_e0fcfaaabe2c351e",
+      "order": 0,
+      "parent": "",
+      "properties": {
+        "access_points": [
+          [
+            779.0,
+            1830.0
+          ],
+          [
+            1498.0,
+            1698.0
+          ]
+        ],
+        "duration": 0,
+        "element_id": "bridge/bell",
+        "initial_active": false,
+        "links": [
+          {
+            "input": "set_active",
+            "output": "active",
+            "target": "bridge/drive"
+          }
+        ],
+        "position": [
+          1016,
+          1769
+        ],
+        "repeat_enabled": true,
+        "section_id": "P12_terrace",
+        "state_scope": "attempt"
+      }
+    },
+    "bridge/bridge_a": {
+      "assembly_definition_id": "assembly.windchime_flip_bridge",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "bridge",
+      "component": "WorldRotatingBeam",
+      "definition_id": "platform.rotating_beam",
+      "definition_version": 1.0,
+      "id": "bridge/bridge_a",
+      "node_name": "Element_477ce1c0fe880baa",
+      "order": 2,
+      "parent": "",
+      "properties": {
+        "angles_deg": [
+          180,
+          270
+        ],
+        "angular_speed_deg": 45.0,
+        "balance_half_width": 12.0,
+        "beam_length": 60,
+        "beam_thickness": 16,
+        "contact_delay_s": 0.6,
+        "danger_hold_s": 1.5,
+        "drive_id": "bridge/drive",
+        "element_id": "bridge/bridge_a",
+        "hazard_depth": 12.0,
+        "initial_angle_deg": 0.0,
+        "initial_pose": 0,
+        "initial_running": true,
+        "max_tilt_deg": 25.0,
+        "pivot_fraction": 0.0,
+        "position": [
+          978.0,
+          1838.0
+        ],
+        "rest_angle_deg": 0.0,
+        "return_speed_deg": 20.0,
+        "rotate_s": 0.35,
+        "rotation_direction": "clockwise",
+        "rotation_mode": "step",
+        "section_id": "P12_terrace",
+        "state_scope": "attempt",
+        "tilt_speed_deg": 30.0,
+        "warning_s": 0.2
+      }
+    },
+    "bridge/bridge_b": {
+      "assembly_definition_id": "assembly.windchime_flip_bridge",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "bridge",
+      "component": "WorldRotatingBeam",
+      "definition_id": "platform.rotating_beam",
+      "definition_version": 1.0,
+      "id": "bridge/bridge_b",
+      "node_name": "Element_66476fd44ef94e45",
+      "order": 3,
+      "parent": "",
+      "properties": {
+        "angles_deg": [
+          0,
+          -90
+        ],
+        "angular_speed_deg": 45.0,
+        "balance_half_width": 12.0,
+        "beam_length": 152,
+        "beam_thickness": 16,
+        "contact_delay_s": 0.6,
+        "danger_hold_s": 1.5,
+        "drive_id": "bridge/drive",
+        "element_id": "bridge/bridge_b",
+        "hazard_depth": 12.0,
+        "initial_angle_deg": 0.0,
+        "initial_pose": 1,
+        "initial_running": true,
+        "max_tilt_deg": 25.0,
+        "pivot_fraction": 0.0,
+        "position": [
+          1131.0,
+          1735.0
+        ],
+        "rest_angle_deg": 0.0,
+        "return_speed_deg": 20.0,
+        "rotate_s": 0.35,
+        "rotation_direction": "clockwise",
+        "rotation_mode": "step",
+        "section_id": "P12_terrace",
+        "state_scope": "attempt",
+        "tilt_speed_deg": 30.0,
+        "warning_s": 0.2
+      }
+    },
+    "bridge/drive": {
+      "assembly_definition_id": "assembly.windchime_flip_bridge",
+      "assembly_definition_version": 1.0,
+      "assembly_id": "bridge",
+      "component": "WorldRouteSwitch",
+      "definition_id": "internal.route_switch",
+      "definition_version": 1.0,
+      "id": "bridge/drive",
+      "node_name": "Element_48be4c63d92fe8bc",
+      "order": 1,
+      "parent": "",
+      "properties": {
+        "element_id": "bridge/drive",
+        "groups": {
+          "A": [
+            "bridge/bridge_a"
+          ],
+          "B": [
+            "bridge/bridge_b"
+          ]
+        },
+        "initial_route": "A",
+        "motion_mode": "synchronized_beams",
+        "position": [
+          1053.0,
+          1779.0
+        ],
+        "section_id": "P12_terrace",
+        "state_scope": "attempt",
+        "target_bindings": {},
+        "turn_duration": 0.4,
+        "warning_duration": 0.25
+      }
+    },
+    "town_sill": {
+      "id": "town_sill",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1077,
+          2244,
+          116,
+          14
+        ],
+        "one_way": true,
+        "masonry": true
+      }
+    },
+    "shore_retry": {
+      "id": "shore_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          548,
+          1851,
+          116,
+          37
+        ],
+        "point": [
+          587,
+          1872
+        ],
+        "section": "P12_terrace"
+      }
+    },
+    "town_retry": {
+      "id": "town_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1079,
+          2206,
+          92,
+          37
+        ],
+        "point": [
+          1126,
+          2225
+        ],
+        "section": "P12_terrace"
+      }
+    },
+    "island_retry": {
+      "id": "island_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1050,
+          1646,
+          61,
+          87
+        ],
+        "point": [
+          1074,
+          1721
+        ],
+        "section": "P12_terrace"
+      }
+    },
+    "forecourt_retry": {
+      "id": "forecourt_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1442,
+          1708,
+          65,
+          30
+        ],
+        "point": [
+          1473,
+          1722
+        ],
+        "section": "P12_terrace"
       }
     }
   },
@@ -469,38 +714,11 @@
         "z_index": -6
       },
       {
-        "name": "town_winch",
-        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
-        "at": [
-          1194,
-          2240
-        ],
-        "z_index": -6
-      },
-      {
-        "name": "lookout_seat",
-        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
-        "at": [
-          524,
-          1570
-        ],
-        "z_index": -6
-      },
-      {
         "name": "west_roof",
         "texture": "res://assets/scenery/p06/town_roofs.webp",
         "at": [
           149,
           1569
-        ],
-        "z_index": -6
-      },
-      {
-        "name": "weigh_rope",
-        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
-        "at": [
-          861,
-          1639
         ],
         "z_index": -6
       },
@@ -514,33 +732,81 @@
         "z_index": -9
       },
       {
-        "name": "town_winch_frame",
-        "texture": "res://assets/scenery/p12/dock_frame.webp",
-        "at": [
-          944,
-          2240
-        ],
-        "z_index": -10
-      },
-      {
-        "name": "belfry_face",
-        "texture": "res://assets/scenery/p12/tower_drum.webp",
-        "at": [
-          1184,
-          1568
-        ],
-        "z_index": 1
-      },
-      {
         "name": "tower_threshold",
-        "texture": "res://assets/scenery/p12/clock_gate.webp",
+        "texture": "res://assets/scenery/p12/tower_front.webp",
         "at": [
-          1842.5,
-          1568
+          1910,
+          1740
         ],
         "z_index": -7
+      },
+      {
+        "name": "west_lift_dock",
+        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
+        "at": [
+          475,
+          1568
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "lookout_lamp",
+        "texture": "res://assets/scenery/clockheart/lamp.png",
+        "at": [
+          864,
+          2135
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "west_bridge_lamp",
+        "texture": "res://assets/scenery/clockheart/lamp.png",
+        "at": [
+          788,
+          1890
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "tower_approach_lamp",
+        "texture": "res://assets/scenery/clockheart/lamp.png",
+        "at": [
+          1588,
+          1740
+        ],
+        "z_index": -8
       }
-    ]
+    ],
+    "wall": {
+      "texture": "res://assets/scenery/p12/tower_shaft.webp",
+      "tint": "ffffff",
+      "points": [
+        [
+          1728,
+          0
+        ],
+        [
+          2075,
+          0
+        ],
+        [
+          2075,
+          1740
+        ],
+        [
+          1580,
+          1740
+        ],
+        [
+          1610,
+          1370
+        ],
+        [
+          1728,
+          1241
+        ]
+      ]
+    }
   },
   "camera": {
     "zoom": 1.4

@@ -7,7 +7,7 @@ static func document_geometry(bounds: Array, exits: Dictionary) -> Dictionary:
 	var outer := FixedWorldProvider.rect(bounds).grow(EXTERIOR_DEPTH)
 	var channels: Array[Rect2] = []
 	for gate: Dictionary in exits.values():
-		if not gate.has("span"): continue
+		if not gate.has("span") or gate.has("interaction"): continue
 		var point := FixedWorldProvider.point(gate.point)
 		var extent := FixedWorldProvider.point(gate.span)
 		var direction := FixedWorldProvider.point(gate.direction)

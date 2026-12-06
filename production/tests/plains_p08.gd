@@ -1,4 +1,4 @@
-extends "res://tests/plains_route_driver.gd"
+extends "res://tests/plains_p12_route.gd"
 ## Walk from an issued, cleared P07 into the station, visit Mira, descend into the
 ## courtyard and walk back upstairs. All motion and menu choices use touch input.
 
@@ -133,29 +133,14 @@ func cellar() -> bool:
 func inspect_clock_from_town() -> bool:
 	if not await walk(1005) or not await jump(1005, 782) or not await use_observation_lift():
 		return verify(false, "reach the north exit by the observation lift")
-	if not verify(await use_vertical_door("P12", "d016") and await stand(2220), "reach the lookout from town"): return false
-	if not verify(await jump(952, 2152), "board the lookout counterweight"): return false
-	await use_chest()
-	if not verify(await stand(1622), "ride to the lower lookout"): return false
-	if not await jump(1040, 1622) or not await walk(1394) or not await jump(1510, 1550) or not await walk(2000):
-		return verify(false, "walk beneath the belfry to the tower threshold")
-	if not verify(await side("Z01", "d246", 1) and await stand(2250), "walk into the ground-level tower hall"): return false
+	if not verify(await use_vertical_door("P12", "d016") and await stand(2226), "reach the lookout from town"): return false
+	save_review_arrival("P12")
+	if not verify(await p12_south_to_shore() and await p12_shore_to_bridge() and await p12_bridge_to_door(), "climb the lookout and clear the bridge spikes"): return false
+	if not verify(await p12_enter_tower(), "actively enter the ground-level tower hall"): return false
 	if not verify(not host.active.state.has("heart_inspected"), "entering the tower does not award inspection"): return false
 	if not verify(await walk(640) and await use_site("heart_inspected") and host.active.state.has("heart_inspected"), "inspect the stopped axle in person"): return false
-	if not verify(await walk(130) and await side("P12", "d246", -1) and await stand(1550), "walk back to the lookout through the tower door"): return false
-	if not await walk(1040) or not await stand(1622):
-		return verify(false, "reach the counterweight call point")
-	var lift := host.active.room.element_runtime.nodes.get("counterweight") as WorldMovingPlatform
-	if lift.dock_progress < .99:
-		await use_chest()
-		for frame in 260:
-			await physics_frame
-			if lift.dock_progress >= .99: break
-	if not await jump(952, 1622):
-		return verify(false, "reboard the counterweight from the tower side")
-	await use_chest()
-	if not await stand(2152) or not await jump(1120, 2220):
-		return verify(false, "return to the town-side hatch")
+	if not verify(await p12_leave_tower(), "actively return through the same tower door"): return false
+	if not verify(await p12_door_to_shore() and await p12_return_south(), "recall the bridge and return to the next safe western bank"): return false
 	return verify(await use_vertical_door("P08", "d016") and await stand(54), "return to town with the inspection record")
 
 func use_observation_lift() -> bool:

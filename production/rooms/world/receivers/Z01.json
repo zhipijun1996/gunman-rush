@@ -16,7 +16,7 @@
       "region_id": "world_clockheart",
       "terrain_material": "world_clockheart",
       "start_point": [
-        82,
+        170,
         2250
       ]
     }
@@ -28,7 +28,7 @@
         2250
       ],
       "spawn": [
-        82,
+        170,
         2250
       ],
       "span": [
@@ -38,7 +38,14 @@
       "direction": [
         -1,
         0
-      ]
+      ],
+      "interaction": {
+        "at": [
+          170,
+          2250
+        ],
+        "label": "返回观景台"
+      }
     }
   },
   "entities": {
@@ -134,25 +141,16 @@
     ]
   },
   "scenery": {
-    "backdrop": "res://assets/scenery/gear_city/wheel_hall.webp",
+    "backdrop": "res://assets/scenery/clockheart/tower_entry_hall.webp",
     "pieces": [
       {
         "name": "tower_threshold",
-        "texture": "res://assets/scenery/clockheart/clock_gate_inner.webp",
+        "texture": "res://assets/scenery/clockheart/tower_inside.webp",
         "at": [
-          81.0,
+          170,
           2268
         ],
         "z_index": -7
-      },
-      {
-        "name": "stopped_shaft",
-        "texture": "res://assets/scenery/clockheart/weights.png",
-        "at": [
-          864,
-          2220
-        ],
-        "z_index": -8
       },
       {
         "name": "inspection_gauge",

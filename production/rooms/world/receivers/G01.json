@@ -101,15 +101,49 @@
         ],
         "material": "ground"
       }
+    },
+    "receiving_hall_ceiling": {
+      "id": "receiving_hall_ceiling",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            950,
+            0
+          ],
+          [
+            950,
+            453
+          ],
+          [
+            587,
+            453
+          ],
+          [
+            587,
+            412
+          ],
+          [
+            0,
+            412
+          ]
+        ],
+        "material": "ground"
+      }
     }
   },
   "sites": {},
   "actions": [],
   "camera": {
-    "zoom": 1.6,
+    "zoom": 1.4,
     "zones": [
       {
-        "id": "landing",
+        "id": "receiving_hall",
         "trigger": [
           0,
           0,
@@ -118,34 +152,16 @@
         ],
         "display": [
           0,
-          230,
-          1040,
-          540
+          352,
+          1080,
+          420
         ]
       }
     ]
   },
   "scenery": {
-    "backdrop": "res://assets/scenery/gear_city/bridge_district.webp",
+    "backdrop": "res://assets/scenery/gear_city/wheel_hall.webp",
     "pieces": [
-      {
-        "name": "first_workshop_street",
-        "texture": "res://assets/scenery/gear_city/first_street.webp",
-        "at": [
-          655,
-          668
-        ],
-        "z_index": -12
-      },
-      {
-        "name": "inner_gate_and_street",
-        "texture": "res://assets/scenery/gear_city/city_gate_inner.webp",
-        "at": [
-          180.0,
-          668
-        ],
-        "z_index": -8
-      },
       {
         "name": "street_lamp",
         "texture": "res://assets/scenery/gear_city/gear_lamp.png",
@@ -163,6 +179,33 @@
           668
         ],
         "z_index": -8
+      },
+      {
+        "name": "interior_loading_frame",
+        "texture": "res://assets/scenery/p09/factory_loading_door.webp",
+        "at": [
+          -90,
+          668
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "ceiling_pipe",
+        "texture": "res://assets/scenery/gear_city/gear_city_v2_pipe_junction.png",
+        "at": [
+          570,
+          443
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "overhead_loader",
+        "texture": "res://assets/scenery/gear_city/gear_city_v2_piston_press.png",
+        "at": [
+          755,
+          457
+        ],
+        "z_index": -6
       }
     ]
   }

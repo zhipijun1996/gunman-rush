@@ -160,6 +160,8 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 			return {"ok":false, "error":"content_door_direction_mismatch:" + room_id + "/" + id}
 		var point := FixedWorldProvider.point(gate.point)
 		var landing := FixedWorldProvider.point(gate.spawn)
+		if gate.has("interaction") and not FixedWorldProvider.rect(document.bounds).has_point(FixedWorldProvider.point(gate.interaction.at)):
+			return {"ok":false, "error":"content_door_handle_outside:" + room_id + "/" + id}
 		if (landing - point).dot(expected.direction) >= 0:
 			return {"ok":false, "error":"content_door_landing_outside:" + room_id + "/" + id}
 		var seam: Dictionary = expected.seam

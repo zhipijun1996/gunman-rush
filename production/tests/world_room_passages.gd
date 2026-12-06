@@ -54,6 +54,10 @@ func check_rooms() -> void:
 				continue
 			check(exists and neighbor.exits.has(link.id),
 				"%s/%s must pair with %s" % [room_id, link.id, expected.destination])
+			if exists and neighbor.exits.has(link.id):
+				var local_interaction: bool = doc.exits[link.id].has("interaction")
+				var neighbor_interaction: bool = neighbor.exits[link.id].has("interaction")
+				check(local_interaction == neighbor_interaction, "%s pairs the same passage input from both rooms" % link.id)
 			checked_ends += 1
 
 func counterexamples() -> void:

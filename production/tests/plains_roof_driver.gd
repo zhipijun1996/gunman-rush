@@ -27,8 +27,7 @@ func record(segment: String) -> void:
 	capturing=not capture_dir.is_empty() and capture_segment==segment
 	if not capture_dir.is_empty(): RenderingServer.render_loop_enabled=capturing
 
-func prepare(id: String,edge: String) -> bool:
-	working_room=id
+func configure_capture() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--frames="):capture_dir=arg.trim_prefix("--frames=")
 		if arg.begins_with("--clip="):capture_segment=arg.trim_prefix("--clip=")
@@ -36,6 +35,15 @@ func prepare(id: String,edge: String) -> bool:
 		DirAccess.make_dir_recursive_absolute(capture_dir)
 		RenderingServer.frame_post_draw.connect(frame_drawn)
 		RenderingServer.render_loop_enabled=false
+func save_review_arrival(id: String) -> void:
+	var destination := OS.get_environment("GUNMAN_REVIEW_ARRIVAL_" + id)
+	if not destination.is_empty():
+		if DirAccess.copy_absolute(ProjectSettings.globalize_path(slot), destination) != OK:
+			push_error("Cannot preserve the authored arrival save: " + id)
+
+func prepare(id: String,edge: String) -> bool:
+	working_room=id
+	configure_capture()
 	await start_host()
 	if not await preload("plains_start_input.gd").take_ground_gun(host):return proof(false,"opening service weapon")
 	host.enter_room(id,edge)

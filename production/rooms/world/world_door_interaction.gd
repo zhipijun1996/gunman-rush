@@ -12,6 +12,11 @@ func install(owner_node: Node, document: Dictionary) -> void:
 	host = owner_node
 	session = host.active
 	for door: Dictionary in session.content_context.connections:
+		var gate: Dictionary = document.get("exits",{}).get(door.id,{})
+		if door.connection_type == "physical" and gate.has("interaction"):
+			var destination: String = door.b if document.room_id == door.a else door.a
+			handles.append({"at":FixedWorldProvider.point(gate.interaction.at),"edge":door.id,"destination":destination,"label":gate.interaction.label})
+			continue
 		var discovery: Dictionary = door.get("discovery",{})
 		var inside: bool = door.connection_type == "interior"
 		var covered: bool = discovery.get("source_room") == document.room_id and discovery.get("runtime_plan",{}).get("kind") == "interact_cover"
@@ -68,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	if message_time > 0:
 		hint.text = message
 		return
-	if handle.has("building"):
+	if handle.has("building") or handle.has("edge"):
 		hint.text = session.controller.router.interact_prompt(handle.label)
 		return
 	var door: Dictionary = handle.door
@@ -86,6 +91,9 @@ func use_building() -> bool:
 
 func interact() -> void:
 	var handle := nearby()
+	if handle.has("edge"):
+		host.transfer(handle.edge, handle.destination)
+		return
 	if not handle.has("door"): return
 	var door: Dictionary = handle.door
 	if handle.covered and not session.state.has(door.discovery.event):

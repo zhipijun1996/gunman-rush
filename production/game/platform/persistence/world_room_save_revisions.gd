@@ -19,8 +19,10 @@ static func restore(saved: Dictionary, doc: Dictionary, current: String, catalog
 	var before: Dictionary=saved.payload
 	if before.room!=doc.room_id: return saved
 	if catalog.bundle_sha256==REVIEWED_BUNDLE:
-		return restore_reviewed_rooms(saved, doc, current, catalog)
-	if catalog.bundle_sha256!=TARGET_BUNDLE or before.content_version==current: return saved
+		return restore_reviewed_rooms(saved, doc, current, catalog, "v43_room_revisions")
+	if catalog.bundle_sha256 != TARGET_BUNDLE: return saved
+	var reviewed := restore_reviewed_rooms(saved, doc, current, catalog, "v45_room_revisions")
+	if not is_same(reviewed, saved) or before.content_version == current: return reviewed
 	for version: int in RELEASES:
 		if before.content_version in issued().get(str(version),{}).get(before.room,[]):
 			return migrate(saved,version,catalog)
@@ -28,8 +30,8 @@ static func restore(saved: Dictionary, doc: Dictionary, current: String, catalog
 
 # An in-slot revision can affect a visited room even when Continue loads an
 # unchanged neighbor. Authenticate each end of the change before moving facts.
-static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, current: String, catalog: WorldContentCatalog) -> Dictionary:
-	var history: Dictionary = issued().get("v43_room_revisions", {})
+static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, current: String, catalog: WorldContentCatalog, certificate_set: String) -> Dictionary:
+	var history: Dictionary = issued().get(certificate_set, {})
 	var before: Dictionary = saved.payload
 	var visits: Variant = before.get("visited_states", {})
 	if not visits is Dictionary: return saved
@@ -44,7 +46,7 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 		var cached: bool = visit.get("content_version", "") in predecessors
 		# The active certificate cannot vouch for a different room-cache
 		# certificate. A first rest can legitimately precede the first visit.
-		if id in ["P21", "P22"] and active and before.content_version == pair.previous and not visit.is_empty():
+		if (id in ["P21", "P22"] or certificate_set == "v45_room_revisions") and active and before.content_version == pair.previous and not visit.is_empty():
 			if not cached and visit.get("content_version") != pair.current and visit != {"refresh_on_leave": true}:
 				# Leave the old signature intact; the normal active-room version
 				# check will reject this slot without writing a new certificate.
@@ -58,14 +60,16 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 			return {"accepted": false, "reason": "room_content_save_version_mismatch"}
 		if is_same(next, saved): next = saved.duplicate(true)
 		if active:
-			update_reviewed_room_state(next.payload, doc)
+			if certificate_set == "v45_room_revisions":
+				next.payload.entry = arrival(doc, next.payload.entry)
+			update_reviewed_room_state(next.payload, doc, certificate_set)
 			next.payload.content_version = target
 			next.envelope_content = target
 		if cached:
 			var destination: Dictionary = next.payload.visited_states[id]
 			if not FixedWorldState.valid_enemy_snapshots(destination.get("enemies", {})) or not destination.get("mechanisms", {}) is Dictionary:
 				return {"accepted": false, "reason": "room_content_save_version_mismatch"}
-			update_reviewed_room_state(destination, doc)
+			update_reviewed_room_state(destination, doc, certificate_set)
 			destination.content_version = target
 		for drop: Dictionary in next.payload.get("services", {}).get("drops", {}).values():
 			if drop.room != id: continue
@@ -80,7 +84,11 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 				drop.settled = false
 	return next
 
-static func update_reviewed_room_state(room_state: Dictionary, doc: Dictionary) -> void:
+static func update_reviewed_room_state(room_state: Dictionary, doc: Dictionary, certificate_set: String) -> void:
+	if certificate_set == "v45_room_revisions":
+		room_state.enemies = actors_on_terrain(room_state.get("enemies",{}), doc)
+		room_state.mechanisms = retained_mechanisms(room_state.get("mechanisms",{}), doc)
+		return
 	if doc.room_id != "P01": return
 	var mechanisms: Dictionary = room_state.get("mechanisms", {})
 	for retired: String in ["culvert_seal", "culvert_face", "well_grating"]:
