@@ -17,7 +17,7 @@ func setup(room: FixedWorldRoom) -> void:
 		var normal: Vector2 = inward[face]
 		var root_point := rect.get_center() + normal * (rect.size * 0.5 + Vector2.ONE)
 		var material_id := composer.material_at(root_point, room.terrain_material)
-		var style := WorldSurfaceStyles.choose(str(strip.get("appearance", "")), material_id)
+		var atlas := TerrainMaterialRegistry.spike_atlas(material_id)
 		# Adjacent authored strips share one run, without internal end caps.
 		var changed:=true
 		while changed:
@@ -26,9 +26,9 @@ func setup(room: FixedWorldRoom) -> void:
 				var other: Rect2=bands[i].rect
 				var horizontal:=face in ["up","down"]
 				var aligned: bool=(is_equal_approx(rect.position.y,other.position.y) and is_equal_approx(rect.size.y,other.size.y)) if horizontal else (is_equal_approx(rect.position.x,other.position.x) and is_equal_approx(rect.size.x,other.size.x))
-				if bands[i].face==face and bands[i].style==style and aligned and rect.grow(.01).intersects(other):
+				if bands[i].face==face and bands[i].atlas==atlas and aligned and rect.grow(.01).intersects(other):
 					rect=rect.merge(other);bands.remove_at(i);changed=true;break
-		bands.append({"face":face,"rect":rect,"style":style})
+		bands.append({"face":face,"rect":rect,"atlas":atlas})
 	queue_redraw()
 
 func _draw() -> void:
@@ -37,7 +37,7 @@ func _draw() -> void:
 		var drawn:=false
 		for host: Rect2 in hosts:
 			if not (band.rect as Rect2).grow(8).intersects(host): continue
-			UnderworldHazardTiles.draw_band(self,band.rect,face,host,WorldSurfaceStyles.texture(band.style))
+			UnderworldHazardTiles.draw_band(self,band.rect,face,host,TerrainMaterialRegistry.texture(band.atlas))
 			for part: Dictionary in UnderworldHazardTiles.surface_plan(band.rect,face,host):
 				var foot: Rect2 = part.root_world
 				if not foot.has_area(): continue
@@ -45,4 +45,4 @@ func _draw() -> void:
 				var join := Vector2(minf(14,foot.size.x),minf(6,foot.size.y)) if band.face in ["up","down"] else Vector2(minf(6,foot.size.x),minf(14,foot.size.y))
 				MechanismRegionArt.stamp(self,"mount",foot.get_center(),join)
 			drawn=true
-		if not drawn: UnderworldHazardTiles.draw_band(self,band.rect,face,Rect2(),WorldSurfaceStyles.texture(band.style))
+		if not drawn: UnderworldHazardTiles.draw_band(self,band.rect,face,Rect2(),TerrainMaterialRegistry.texture(band.atlas))

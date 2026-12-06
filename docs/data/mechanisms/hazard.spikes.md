@@ -4,7 +4,7 @@
 
 固定夹座按每段针床的实际根部裁切，朝下和侧向布置也不会盖住对面的安全落脚点。
 
-尖刺按根部接触的地形材质选择外观，局部涂层参与选择。可用 `appearance` 为实例指定已登记的样式；未登记专用样式的地形使用[外观配置](../../../production/config/surface_styles.json)中的通用岩刺。
+尖刺图集和 TileSet 在同一条[地形材质定义](../../../production/config/terrain_materials.json)中登记。运行时从刺根接触的实际材质取图，局部涂层参与选择。
 
 [行为与字段合同](../../../production/config/world_elements/behaviors/array_spike_strips.json)
 

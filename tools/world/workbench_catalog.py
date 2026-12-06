@@ -61,7 +61,7 @@ def descriptors(runtime):
                                    help="留空使用该怪物正式配置的生命值。")],
                             field="enemy_placements", kind="enemy", identity="id", point_key="point", size=[28, 32],
                             translation_fields=translated(("point", "point")), help="行为与美术使用主游戏的真实物种。"))
-    result.append(component("spikes", "荆棘尖刺", "危险", "property_array", "bounds",
+    result.append(component("spikes", "TileSet 附着尖刺", "危险", "property_array", "bounds",
                             {"id": "", "bounds": [0, 0, 160, 24], "facing": "up"},
                             [identity, bounds, field("facing", "朝向", "select", options=options(("up", "上"), ("down", "下"), ("left", "左"), ("right", "右")))],
                             field="spike_strips", kind="hazard", identity="id", rect_key="bounds", anchor="top_left",
@@ -85,7 +85,7 @@ def descriptors(runtime):
     result.append(component("environment", "环境区域", "危险", "property_array", "bounds",
                             {"id": "", "bounds": [0, 0, 256, 128], "mode": "water"},
                             [identity, bounds, field("mode", "环境类型", "select", options=options(
-                                ("water", "水域"), ("thorns", "荆棘"), ("gas", "毒气"), ("dark", "黑暗"), ("phase_light", "相位光障")))],
+                                ("water", "水域"), ("gas", "毒气"), ("dark", "黑暗"), ("phase_light", "相位光障")))],
                             field="environment_zones", kind="zone", identity="id", rect_key="bounds", anchor="top_left",
                             translation_fields=translated(("bounds", "rect"))))
     result.append(component("sign", "告示牌", "叙事", "property_array", "point", {"point": [0, 0], "text": "路标说明"},

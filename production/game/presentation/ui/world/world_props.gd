@@ -14,11 +14,3 @@ static func prop(id: String) -> Texture2D:
 		atlas.filter_clip=true
 		_props[id]=atlas
 	return _props[id]
-static func draw_thorns(canvas: Node2D,bounds: Rect2) -> void:
-	var texture:=preload("res://assets/forest_bible_v2/native/fine_32/thorn_briar_atlas.png")
-	# Native up-facing strip, clipped horizontally rather than stretched.
-	var x:=bounds.position.x
-	while x<bounds.end.x:
-		var width:=minf(128,bounds.end.x-x)
-		canvas.draw_texture_rect_region(texture,Rect2(x,bounds.position.y,width,24),Rect2(0,0,width,24))
-		x+=width

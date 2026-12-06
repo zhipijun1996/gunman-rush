@@ -33,26 +33,35 @@ func check_spike_materials(source: Dictionary) -> void:
 	doc.root.properties.terrain_paint = {"version": 1, "regions": [
 		{"id": "inlay", "material_id": "mill_masonry", "bounds": [640, 384, 64, 64]}
 	]}
-	var strips := {"forest": 576, "inlay_tip": 640, "explicit": 736}
+	var strips := {"forest": 576, "inlay_tip": 640, "forest_far": 736}
 	for id: String in strips:
 		doc.entities[id] = {"id": id, "definition_id": "hazard.spikes", "definition_version": 1,
 			"properties": {"bounds": [strips[id], 360, 32, 24]}}
-	doc.entities.explicit.properties.appearance = "stone_spikes"
 
 	var session := OrdinaryRoomSession.new()
 	root.add_child(session)
 	var error := session.open(doc)
 	check(error.is_empty(), "spike material room opens: " + error)
 	if error.is_empty():
-		var styles := {}
+		var atlases := {}
 		for node in session.room.get_children():
 			if node is WorldSpikeArt:
 				for band: Dictionary in node.bands:
-					styles[int(band.rect.position.x)] = band.style
-		check(styles == {576: "forest_bramble", 640: "metal_spikes", 736: "stone_spikes"},
-			"assembled strips respect base material, local paint and explicit appearance")
+					atlases[int(band.rect.position.x)] = band.atlas
+		var forest_atlas := TerrainMaterialRegistry.spike_atlas("thorn_forest")
+		var masonry_atlas := TerrainMaterialRegistry.spike_atlas("mill_masonry")
+		check(forest_atlas != masonry_atlas and atlases == {576: forest_atlas, 640: masonry_atlas, 736: forest_atlas},
+			"assembled strips inherit the atlas of base material or local paint")
 		check(await session.audio_service.shutdown(), "spike room audio released")
 	session.free()
+
+	doc.entities.forest.properties.appearance = "stone_spikes"
+	check(not WorldRoomDocument.instantiate(doc).get("error", "").is_empty(), "reject independent spike appearance")
+	doc.entities.forest.properties.erase("appearance")
+	doc.entities.legacy_thorns = {"id":"legacy_thorns", "definition_id":"zone.environment", "definition_version":1,
+		"properties":{"bounds":[510,360,64,24], "mode":"thorns"}}
+	check(not WorldRoomDocument.instantiate(doc).get("error", "").is_empty(), "reject legacy thorn zones")
+
 
 func check_door_channels() -> void:
 	var exits := {

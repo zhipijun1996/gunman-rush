@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if mode=="dark":
 		had_lights = preload("res://game/world/elements/perception/dark_zone_light.gd").update(self,bounds,light_image,light_texture,had_lights)
 		return
-	if mode not in ["gas","phase_light","thorns","water"] or not bounds.intersects(Rect2(controller.motor.position-Vector2(12,18),Vector2(24,36))): return
+	if mode not in ["gas","phase_light","water"] or not bounds.intersects(Rect2(controller.motor.position-Vector2(12,18),Vector2(24,36))): return
 	if mode=="gas" and services.active("EQ_FILTER"): return
 	# A light curtain is solid danger whenever actual recoil protection is absent.
 	# A rejected protected request must not leave a half-second pass for the next
@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	request.token=lifetime.token();request.actor_epoch=lifetime.actor_epoch
 	request.health_epoch=controller.actor_resources.health.epoch
 	request.kind=DamageRequest.Kind.ENVIRONMENT;request.amount=1
-	request.return_to_safety=mode in ["phase_light","thorns"]
+	request.return_to_safety=mode=="phase_light"
 	request.hazard_category=&"phase_light" if mode=="phase_light" else &"solid"
 	if mode=="water":request.on_damage_applied=_water_accepted
 	policy.submit(request)
@@ -85,9 +85,6 @@ func _draw() -> void:
 	match mode:
 		"wind": draw_wind()
 		"water": draw_water()
-		"thorns":
-			WorldProps.draw_thorns(self,bounds)
-			MechanismRegionArt.stamp(self,"hazard",bounds.position+Vector2(7,bounds.size.y-5),Vector2(15,13))
 		"gas": draw_gas()
 		"phase_light": draw_phase()
 		"dark":
