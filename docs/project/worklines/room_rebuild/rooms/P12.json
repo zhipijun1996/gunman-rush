@@ -4,60 +4,60 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "从 P08 接收岩肩至西岸以两片连续岩体重新组织下部，保留 P11、双桥与塔脚正面门。",
-    "goal": "初访沿固定岸操作桥组，读出荆棘后的安全落点，进入 Z01 正面门并能返镇。",
-    "obstacle": "互斥桥板改变可达岸。B 的对岸前缘和下方裂隙带有真实荆棘，太早落地会扣血并复位。",
-    "clue_feedback": "P08 落点面朝受光左岩层。下方净空保持贯通，几道踏面都从同一面岩壁露出。双桥共用铰轴，东岸干净岩肩受光。",
-    "decision": "先选择站稳处打铃。到东桥端需要判断起跳位置，或向左开枪以反冲向右越过危险前缘。",
-    "payoff": "从荆棘后的岩肩上行到安静前坪，再主动过正面门切进室内。",
-    "recovery": "短跳触荆棘后按共享规则回安全面。东岸可用同一桥轴叫回 B，再在石岛换 A 西返。",
+    "scope": "拆除 P08 外阶的短台，以天然上升风道连接南侧接收面与西岸。保留双桥和塔脚正面门。",
+    "goal": "用初始跳枪从 P08 上到西岸，过桥并到 Z01 正面门，保留 P11 与回访收藏。",
+    "obstacle": "风道中可以向上移动。只在 A 桥板左侧有上方净空，太早向左射向反侧出风会回到底部。",
+    "clue_feedback": "南侧石肩能见上升风与西岸出口标志；桥板从风道顶让出宽口，底部接脚岩层受光。",
+    "decision": "先待在气流中上升，再往左校正通过 A 的净空，达到西岸高程时向右开枪反冲向左。早射会失去高度和目标落点。",
+    "payoff": "出风落在西岸，可向 P11 或上桥向塔。前坪留停步空间，单独交互正面门进前厅。",
+    "recovery": "早出风落到底部固定接脚处，可再跳回南口重新进入。东岸叫回 B、在石岛换 A 的返程关系保留。",
     "actions": [
-      "从 P08 在右下岩肩站稳",
-      "向左连续四跳落到西岸，汇合 P11",
-      "上石岛后换桥，在 B 端处理荆棘",
-      "在正面门交互进塔，回程由东岸叫桥"
+      "从 P08 南岩肩跳进风道",
+      "沿风上升并移到 A 桥左侧净空",
+      "到西岸高度后向右开枪，反冲落西岸",
+      "跳上 A，依既有桥组过荆棘，沿塔脚正面门交互"
     ],
-    "composition": "下半部用一片西侧岩壁与连续塔基夹出向上的负形；移除互叠的短台和封闭孔洞。塔脚门前留安静空间。"
+    "composition": "下部只有两岸连续岩体与一条向上开口的风道。没有排列的小台；西岸的轮廓与塔体、安静门台的体量分开。"
   },
   "selected": [
     "terrain.polygon",
+    "zone.environment@mode=wind",
     "assembly.windchime_flip_bridge",
     "zone.environment@mode=thorns"
   ],
   "conditions": [
-    "地图 v45，保留 d016、d013、d246 及原高处收藏。",
-    "P08 来向用普通跳即可到西岸；桥端反冲验证沿用，W+D 留原收藏。",
-    "正面门按 Demo C07，正式状态和双向过门仍待白盒。"
+    "v45 保留 d016、d013、d246，W+D 仅用于高处原收藏。",
+    "以当前上升气流、A 桥收短后的实体包络和初始枪做局部对照。正式风声音画、南缘返程与 Z01 交互待连进白盒。"
   ],
-  "next": "草图确认后从 P08 实际存档验证南口双向、连续岩阶的首次可读性及 Z01 交互，复查桥端失败后的恢复。",
+  "next": "草图确认后将风道和 A 桥同房装配，用 P08 真实存档走初访、返程、门前读取及接续。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "96180d0cfa2aa4c1edef815061882270461fd409b3b5868d94f7799f2bed8677",
+      "input_sha256": "224ee0755fa4365c1e113f19a727f82a6b80712145b03d6b04fdb80c051322ec",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
-          "sha256": "46475d6a59e157d5310c40c6e071d930e48ed3fd2010415d4773bb5415c9cd5f",
+          "sha256": "5d9d26ea077581fd38fc2ea6fc6256ec3a654df5c61cb45ad1bade3571833c45",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
-          "sha256": "1f724844deb27f3ee99c57e286c2147e03cd57e96be1b24b19c9597e9bb72a20",
+          "sha256": "2f83cac5b253628d002752130111c7ecc6b17259516b5d6f9583265c813f1613",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-arrival.svg",
-          "sha256": "574c170e200e8850491c49b87e4ce1fa5ac14e1ae6dba44b3ec0d24c02a9bea3",
+          "sha256": "cb3d877cafd10ad6a43f7cc13c8a705479957f3e129b726f0eb2eecd75747f42",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-incoming.svg",
-          "sha256": "cf063b1bb2d22087bfe27871b040c581f715d0fff30e9a39995171e8146c9c3c",
+          "sha256": "971ebe5be97031374605a593c831b28c1d217c97d49e258fe5d2607dbd2a0021",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outgoing.svg",
-          "sha256": "0ca92d5b559931d47113061e5859240bd5223960c1d2ee9ff5a3d61b27146ed5",
+          "sha256": "22823b70c2fc7b1b3942c51836b8caae8242f18834af0269473ce077dc8fb7ad",
           "role": "silhouette"
         },
         {
@@ -69,7 +69,7 @@
     }
   },
   "notes": [
-    "用户指出下方岩块冗余、叠画及空洞。重画为两片相离的整体岩面。静态审看能从南口读到先左后上的走向。",
-    "房间尺度的输入试跑发现第二跳撞岩嘴，收回岩角后完成从南口到西岸的四次连续站稳。"
+    "首轮盲看指出上升线顶端像被 A 桥封死。缩短 A 并把它的实体厚度加入风道测试，测试早出风、正确高度和移除气流。",
+    "实测早出风落到下方并能回到入口，正确高度反冲站到西岸，移除气流则同一起跳输入够不到。验证缩短 A 仍可以用普通跳到达石岛。"
   ]
 }

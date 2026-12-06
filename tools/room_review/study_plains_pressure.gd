@@ -42,6 +42,7 @@ func tower() -> Dictionary:
 		"folded_angles_deg":{"bridge_a":270,"bridge_b":-90},
 		"bell.access_points":[[-274,5],[427,-58]]
 	})
+	placed.entities["bridge/bridge_a"].properties.beam_length = 60
 	doc.entities.merge(placed.entities)
 	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/clock_horizon.webp"}
 	return doc
@@ -128,6 +129,13 @@ func run_tower() -> void:
 	if session==null: return
 	var health: HealthState = session.controller.actor_resources.health
 	var bridge: WorldRotatingBeam = session.room.element_runtime.nodes["bridge/bridge_b"]
+	await at(session,Vector2(287,428))
+	await jump_towards(session,429,57)
+	test(session.player.is_on_floor() and session.player.position.y<399 and session.player.position.x>414,
+		"ordinary jump from the west bank reaches shortened A")
+	await jump_towards(session,549,57)
+	test(session.player.is_on_floor() and session.player.position.x>493,
+		"shortened A still joins the fixed island")
 	await at(session,Vector2(561,406))
 	await screenshot("p12-island")
 	var bell: WorldElementSwitch = session.room.element_runtime.nodes["bridge/bell"]
@@ -252,26 +260,162 @@ func jump_towards(session: OrdinaryRoomSession, target_x: float, frames: int) ->
 	session.controller.router.set_move_axis(0)
 	await ticks(3)
 
-func run_tower_arrival() -> void:
+func tower_gust(with_wind: bool) -> Dictionary:
 	var doc := room_doc("windchime_plains",[1126,2220])
 	doc.bounds = [0,0,2075,2300]
-	polygon(doc,"west",[[0,1568],[273,1568],[273,1643],[461,1643],[461,1724],[636,1724],[636,1814],[725,1814],[725,1866],[801,1866],[814,1897],[790,1941],[799,1966],[887,1966],[864,1995],[838,2059],[943,2059],[916,2107],[905,2165],[1016,2165],[985,2214],[974,2300],[0,2300]],"windchime_plains")
-	polygon(doc,"east",[[988,1844],[1117,1844],[1129,1894],[1103,1942],[1139,1989],[1156,2023],[1297,2023],[1313,1973],[1299,1922],[1331,1840],[1505,1840],[1505,1802],[1540,1802],[1540,1740],[1640,1740],[1640,1664],[1754,1664],[1754,1568],[2075,1568],[2075,2300],[1086,2300],[1075,2244],[1172,2244],[1181,2191],[1126,2151],[1085,2070],[1034,1985],[1032,1930],[987,1886]],"windchime_plains")
+	polygon(doc,"west",[[0,1568],[273,1568],[273,1643],[461,1643],[461,1724],[636,1724],[636,1814],[725,1814],[725,1866],[807,1866],[823,1904],[806,1967],[815,2024],[797,2118],[845,2189],[875,2250],[991,2250],[991,2300],[0,2300]],"windchime_plains")
+	polygon(doc,"east",[[988,1844],[1117,1844],[1129,1894],[1103,1942],[1139,1989],[1156,2023],[1297,2023],[1313,1973],[1299,1922],[1331,1840],[1505,1840],[1505,1802],[1540,1802],[1540,1740],[1640,1740],[1640,1664],[1754,1664],[1754,1568],[2075,1568],[2075,2300],[1090,2300],[1075,2244],[1172,2244],[1181,2191],[1126,2151],[1085,2070],[1034,1985],[1032,1930],[987,1886]],"windchime_plains")
+	# Deployed A spans the right half of the wind throat when arriving from P08.
+	solid(doc,"bridge_a_profile",918,1830,60,16)
+	if with_wind:
+		element(doc,"gust","zone.environment",{
+			"mode":"wind","bounds":[886,1762,95,528],"wind_direction":[0,-1],
+			"wind_acceleration":2810.0,"wind_speed_cap":1180.0
+		})
 	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/clock_horizon.webp"}
-	var session := open(doc,"P12 SOUTH")
+	return doc
+
+func enter_gust(session: OrdinaryRoomSession, y_target: float) -> bool:
+	var input := session.controller.router
+	input.set_move_axis(-1)
+	await ticks(10)
+	input.request_action(&"jump")
+	var edging_left := false
+	for i in 170:
+		await physics_frame
+		if session.player.position.y < 2005 and y_target < 1900 and not edging_left:
+			edging_left = true
+			input.set_move_axis(-1)
+		if session.player.position.x < (900 if edging_left else 946): input.set_move_axis(0)
+		if session.player.position.y < y_target:
+			input.request_action(&"jump_release")
+			return true
+	input.request_action(&"jump_release")
+	input.set_move_axis(0)
+	return false
+
+func run_tower_arrival() -> void:
+	for condition: String in ["timed","early","no wind"]:
+		var session := open(tower_gust(condition != "no wind"),"P12 UPDRAFT / "+condition)
+		if session == null: return
+		if condition != "no wind": recording = "film-p12-gust-" + condition
+		await ticks(14)
+		var departure_height := 2060.0 if condition == "early" else 1800.0
+		var reached := await enter_gust(session,departure_height)
+		var departure := session.player.position
+		if reached:
+			session.controller.router.request_action(&"shoot_release",Vector2.RIGHT)
+			session.controller.router.set_move_axis(-1)
+			for i in (36 if condition == "early" else 24):
+				await physics_frame
+				if session.player.position.x < 772: break
+			session.controller.router.set_move_axis(0)
+		await ticks(100 if condition == "early" else 60)
+		var arrived := session.player.position.y < 1853 and session.player.position.x < 807 and session.player.is_on_floor()
+		print("P12 gust ",condition," reached=",reached," departure=",departure," settle=",session.player.position)
+		test(arrived == (condition == "timed") and reached == (condition != "no wind"),
+			"updraft and exit timing control access to the west landing / "+condition)
+		if condition == "early":
+			test(session.player.is_on_floor() and session.player.position.y > 2150,"early exit drops into the safe catch")
+			session.controller.router.set_move_axis(1)
+			for i in 40:
+				await physics_frame
+				if session.player.position.x >= 959: break
+			await jump_towards(session,1131,67)
+			test(session.player.is_on_floor() and session.player.position.x >= 1089,
+				"from the safe catch the player can return to the wind entrance")
+		await ticks(16)
+		recording = ""
+		await close(session)
+
+func add_climb_carrier(doc: Dictionary, identity: String, origin: Vector2, delta: Vector2, size: Array) -> void:
+	var made := WorldElementCatalog.instantiate_definition("platform.moving",identity,origin,"windchime_plains")
+	made.entities[identity].properties.merge({
+		"motion_mode":"cycle","platform_size":size,"endpoint":[delta.x,delta.y],
+		"period":5.4,"endpoint_dwell":0.65,"one_way":true
+	},true)
+	doc.entities.merge(made.entities)
+
+func factory_lower(with_diver: bool) -> Dictionary:
+	var doc := room_doc("windchime_plains",[412,1436])
+	doc.bounds = [0,0,1024,1500]
+	polygon(doc,"left_boundary",[[0,374],[179,374],[204,572],[171,828],[209,989],[180,1099],[232,1243],[320,1243],[296,1301],[267,1320],[235,1455],[235,1500],[0,1500]],"windchime_plains")
+	polygon(doc,"arrival",[[388,1454],[498,1454],[498,1362],[659,1362],[659,1383],[551,1430],[557,1500],[388,1500]],"gear_city")
+	polygon(doc,"transfer_deck",[[292,1084],[426,1084],[426,1105],[374,1122],[335,1117],[292,1107]],"gear_city")
+	polygon(doc,"junction",[[646,854],[788,854],[788,768],[1024,768],[1024,1500],[554,1500],[554,1418],[723,1418],[829,1321],[767,1161],[783,1035],[722,972],[646,907]],"windchime_plains")
+	add_climb_carrier(doc,"lower_air",Vector2(625,1288),Vector2(-145,-112),[114,16])
+	add_climb_carrier(doc,"middle_air",Vector2(455,1036),Vector2(137,-110),[106,16])
+	if with_diver: element(doc,"lower_diver","enemy.diver",{"point":[255,1010]})
+	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/lowlands.webp"}
+	return doc
+
+func board_when_low(session: OrdinaryRoomSession, lift: WorldMovingPlatform, x: float, cutoff: float) -> void:
+	for i in 410:
+		await physics_frame
+		if lift.position.y >= cutoff: break
+	await jump_towards(session,x,47)
+
+func run_factory_climb() -> void:
+	var doc := factory_lower(false)
+	var upper_layout := factory_air(false)
+	for id in ["landing","upper","lower","air_lift"]: doc.entities[id] = upper_layout.entities[id]
+	var session := open(doc,"P09 LOWER TO UPPER CLIMB")
 	if session == null: return
-	recording = "film-p12-south"
-	await ticks(16)
-	for step: Vector2 in [Vector2(992,2165),Vector2(920,2059),Vector2(857,1966),Vector2(775,1866)]:
-		await jump_towards(session,step.x,66)
-		var sole := session.player.position.y + 18.0
-		print("P12 south step ",step," actual ",session.player.position)
-		test(session.player.is_on_floor() and absf(sole-step.y) < 4.0,
-			"normal jump lands on the next attached rock shelf at y="+str(step.y))
-		await ticks(7)
-	await ticks(24)
+	var lower: WorldMovingPlatform = session.room.element_runtime.nodes.lower_air
+	var middle: WorldMovingPlatform = session.room.element_runtime.nodes.middle_air
+	recording = "film-p09-lower-climb"
+	await ticks(15)
+	await jump_towards(session,551,55)
+	test(session.player.is_on_floor() and session.player.position.y < 1350,"rise from P18 to the first fixed takeoff")
+	await board_when_low(session,lower,625,1285)
+	print("P09 lower board ",session.player.position," deck=",lower.position)
+	test(lower.carries_player(),"lands on first diagonal moving platform")
+	for i in 160:
+		await physics_frame
+		if lower.position.y <= 1190: break
+	await jump_towards(session,396,59)
+	print("P09 lower deck ",session.player.position," deck=",lower.position)
+	test(session.player.position.y < 1071 and session.player.is_on_floor(),"uses first moving platform to reach the transfer deck")
+	await board_when_low(session,middle,466,1034)
+	print("P09 middle board ",session.player.position," deck=",middle.position)
+	test(middle.carries_player(),"lands on second diagonal moving platform")
+	for i in 160:
+		await physics_frame
+		if middle.position.y <= 937: break
+	await jump_towards(session,695,65)
+	print("P09 junction ",session.player.position," deck=",middle.position)
+	test(session.player.position.y < 844 and session.player.is_on_floor(),"leaves the second platform at the factory junction")
+	session.controller.router.set_move_axis(1)
+	for i in 46:
+		await physics_frame
+		if session.player.position.x >= 760: break
+	await jump_towards(session,821,56)
+	print("P09 clears the overhang at the junction ",session.player.position)
+	test(session.player.position.y<757 and session.player.is_on_floor(),"junction joins the exterior factory grade")
+	await jump_towards(session,697,62)
+	print("P09 upper takeoff ",session.player.position)
+	test(session.player.position.y<683 and session.player.is_on_floor(),"jumps from the junction to the first platform on the upper climb")
+	session.controller.router.set_move_axis(-1)
+	for i in 28:
+		await physics_frame
+		if session.player.position.x <= 646: break
+	session.controller.router.set_move_axis(0)
+	await ticks(6)
+	recording = "film-p09-air"
+	await climb_factory_upper(session)
 	recording = ""
 	await close(session)
+	for includes_diver in [true,false]:
+		session = open(factory_lower(includes_diver),"P09 LOWER DIVER / "+str(includes_diver))
+		if session == null: return
+		var health: HealthState = session.controller.actor_resources.health
+		var before := health.current
+		if includes_diver: recording = "film-p09-lower-diver"
+		session.player.reset_at(Vector2(345,1066))
+		await ticks(105)
+		test((health.current < before) == includes_diver,"same lower transfer-deck pause / diver="+str(includes_diver))
+		recording = ""
+		await close(session)
 
 func factory_air(include_diver: bool) -> Dictionary:
 	var doc := room_doc("windchime_plains",[645,679])
@@ -290,13 +434,9 @@ func factory_air(include_diver: bool) -> Dictionary:
 	doc.scenery = {"backdrop":"res://assets/scenery/plains_trail/lowlands.webp"}
 	return doc
 
-func run_factory_air() -> void:
-	var session := open(factory_air(false),"P09 AIR PLATFORM")
-	if session == null: return
+func climb_factory_upper(session: OrdinaryRoomSession) -> void:
 	var lift: WorldMovingPlatform = session.room.element_runtime.nodes.air_lift
-	recording = "film-p09-air"
-	await ticks(12)
-	await jump_towards(session,535,45)
+	await board_when_low(session,lift,535,625)
 	print("P09 air board player ",session.player.position," air lift ",lift.position)
 	test(lift.carries_player(),"normal jump boards the moving platform from the fixed launch deck")
 	for i in 150:
@@ -313,10 +453,10 @@ func run_factory_air() -> void:
 	await jump_towards(session,188,61)
 	test(session.player.position.y < 365 and session.player.position.x < 214 and session.player.is_on_floor(),"room-scale route reaches the town latch landing")
 	await ticks(15)
-	recording = ""
-	await close(session)
+
+func run_factory_diver() -> void:
 	for includes_diver in [true,false]:
-		session = open(factory_air(includes_diver),"P09 AERIAL PRESSURE / DIVER="+str(includes_diver))
+		var session := open(factory_air(includes_diver),"P09 AERIAL PRESSURE / DIVER="+str(includes_diver))
 		if session == null: return
 		var health: HealthState = session.controller.actor_resources.health
 		var before := health.current
@@ -337,6 +477,7 @@ func run() -> void:
 	await run_factory()
 	await run_counterexamples()
 	await run_tower_arrival()
-	await run_factory_air()
+	await run_factory_climb()
+	await run_factory_diver()
 	print("PLAIN STUDIES FAILURES=",failures)
 	quit(failures)

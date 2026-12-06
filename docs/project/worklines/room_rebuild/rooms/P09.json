@@ -4,24 +4,23 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "P18 至 G01 主路改成露天装卸场，左上回镇近路改成空中平台挑战。",
-    "goal": "从 P18 沿货运维修设施抵达装卸层，读出工厂收料口与回镇分岔。",
-    "obstacle": "支路必须判断斜行载台何时离台；上层俯冲怪锁定站位。装卸场原低位冲锋与高位哨兵保留。",
-    "clue_feedback": "左上暖门、两端固定平台和有行程的橙色载台在开敞空域，俯冲轨迹指向预警开始时的站位。右侧真实厂门透室内暖光。",
-    "decision": "可走露天底板进厂，也可上空中支路。支路可提早离台避俯冲、等怪扑空再跳或先击落；地面货车可作掩护或登高。",
-    "payoff": "截断地面冲锋视线，从远站车顶可到达高处；两路汇到封闭工厂的收料门。",
-    "recovery": "落空时下方连续岩岸接脚，回主底板重试。厂门前留宽踏面，进退不取决于清怪。",
+    "scope": "完整左侧改为从 P18 接收岸到镇闩的空中攀登，右侧露天货场接封闭 G01。",
+    "goal": "从 P18 在真实来向上依次搭三座斜行载台，分岔去开西侧回镇闩或从东侧进工厂。",
+    "obstacle": "三台各自斜行，前两台先左后右送到货场分岔，第三台回到上层西侧。固定接力点受俯冲怪威胁。",
+    "clue_feedback": "空中仅用载台边缘、轨道定位钉与固定接力台引路。仅在真实边界门标亮框；下部除 P18 返井之外都是实体回收面。",
+    "decision": "看准台端位置换乘，在中途固定台先避过俯冲锁点或打断，然后选去右侧工厂或继续向左攀登。",
+    "payoff": "上层左闩开通回镇近路；东侧继续由露天走向封闭的厂房。",
+    "recovery": "错过第一座移动台有实体接脚面；穿越时可退到固定接力台。白盒再实走带怪的连续失误重试。",
     "actions": [
-      "自 P18 接货运升降台",
-      "上装卸层后向右去厂或左跳固定起点",
-      "登移动台并避俯冲，跳到镇侧闩",
-      "从露天货场通过厚门槛切进 G01"
+      "从 P18 接收岸跳到固定出发台",
+      "搭第一座载台向左上到中段固定台",
+      "搭第二座载台向右上到分岔",
+      "从露天货场进厂，或过第三座载台和俯冲怪到左上镇闩"
     ],
-    "composition": "以左侧两块固定悬台、中段移动载台与右侧裸露厂墙留出大块天空。压暗背墙装饰，短检修台可读，完整屋盖出现在 G01。"
+    "composition": "左缘是连续岩壁，唯一穿过墙体的是高处镇门。底部只留 P18 井口。右部沿露天货轨接实体厂墙，室内屋盖止于门内。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.moving@motion_mode=call_dock",
     "platform.moving@motion_mode=cycle",
     "platform.shot_rail",
     "enemy.diver",
@@ -29,39 +28,38 @@
     "enemy.sentry"
   ],
   "conditions": [
-    "地图 v45。d011 共鸣脉冲、d008 房内首开、d220 物理门线不变。",
-    "空中支路不要求墙跳、二段跳或击杀，G01 保持封闭厂房。",
-    "Godot 验证移台路线及俯冲差异；带怪整段容错与双向接缝待白盒。"
+    "v45 门线。d008 西边且房内首开，d011 南边且需共鸣脉冲，d220 东边。",
+    "几何连续路线用真实输入实走，无怪版本和俯冲怪对照分开；整房带怪、返程、世界状态未联测。"
   ],
-  "next": "草图确认后实走 P18 → 露天装卸场 → G01，并复核 P09 左上带怪完整支路、失手回到接脚岩岸及原路返回。",
+  "next": "确认草图后，带真实 P18 档跑左侧带怪连续攀登与失手恢复，然后检查 d008 回镇和 d220 正反向过门。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "ef53d329bff6a4cf340ec273b96fec8941aa2b426f3066de9557236c6c29c5e2",
+      "input_sha256": "a96020083f33691dea1b6d7b0b314dcbc267618a466cdfa7d4d097469d440b4b",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
-          "sha256": "f39a64d89373c5d86041a5a52ef5dc13e620776fed927516cab9774147f62e16",
+          "sha256": "8395fe6b0a5f382ac5d5c180096936fb0b7e246ce8e7969cd6886d6538accdbf",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
-          "sha256": "130bfa94a17b7096fbf33d36cdb7dc9bf9d6b80fbe6706e253b69afe4676b31a",
+          "sha256": "247b6dfabcbd854a177e31928450195723f643a6a81bbbc8caea51ac09a5355f",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-incoming.svg",
-          "sha256": "00fd38d7448a61285c9abe4b091a2c5e44669fa2d9fbdf0cd1d25120b3c6c39e",
+          "sha256": "67de3ef323444af215a396d98c4600a238044b37896633fd0d72aed58422ab62",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-junction.svg",
-          "sha256": "67deee49fc8924066449f9c5d9a07af453cd3b52cdcd0a86b6755d82f83d0d81",
+          "sha256": "b39dbcb7a8d8e27b1dd6dac825e5565f3418b72afff1a8754bd176ebaf4de686",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outgoing.svg",
-          "sha256": "b0dcc325826c21cca9d850e8aa63dfa5e76bf82f7f4c59794a044a6d29f2f61f",
+          "sha256": "e452b67a7bce6771471e333b92256b5ad950bb1e976f63784801881ea94e2160",
           "role": "silhouette"
         },
         {
@@ -72,13 +70,18 @@
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-air-high.svg",
           "role": "silhouette",
-          "sha256": "decd4f30826f3e6742054794836be47db0201290e25a3e9c6453604bd0406d5c"
+          "sha256": "376ff46861a7115603a68df520b0c9045b797917b5b2ecd06b051f4294d16082"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-lower-transfer.svg",
+          "role": "silhouette",
+          "sha256": "dac3f0a93f2dbeb5bad4dfcfc9892b644e73f6ac8e4e89db7ab3d10a0d4841d4"
         }
       ]
     }
   },
   "notes": [
-    "用户将左上碎阶改为空中平台挑战，取消右侧罩棚。静态审看能辨认两条主导方向，反馈厂墙构件与站台轮廓竞争，已压暗背层。",
-    "同尺度路段通过登台、随台、离台和过到镇侧门岸；俯冲怪在同一停留点有无造成不同结果。"
+    "按无字图先分别盘点左缘、下缘和右缘。第一轮审查看见底部有两条竖缝，将第二条封成落脚岩体；复核逐边计数为一、一、一。",
+    "左侧三个移动台的连续无怪路线从 P18 接收坐标到镇闩落点。中转与高台分别测试俯冲怪对同一停位的影响。"
   ]
 }
