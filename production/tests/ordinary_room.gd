@@ -28,6 +28,9 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func check_spike_materials(source: Dictionary) -> void:
+	for id: String in TerrainMaterialRegistry.catalog().materials:
+		var atlas := TerrainMaterialRegistry.texture(TerrainMaterialRegistry.spike_atlas(id))
+		check(atlas != null and atlas.get_size() == Vector2(128, 32), "terrain material has a complete spike atlas: " + id)
 	var doc := source.duplicate(true)
 	doc.root.properties.terrain_material = "thorn_forest"
 	doc.root.properties.terrain_paint = {"version": 1, "regions": [
