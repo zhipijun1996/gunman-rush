@@ -30,7 +30,7 @@ func tower() -> Dictionary:
 	# the neck of one ravine, with stone ramparts rather than a staircase puzzle.
 	polygon(doc,"west",[[0,446],[296,446],[316,469],[307,520],[351,566],[368,704],[0,704]],"windchime_plains")
 	polygon(doc,"island",[[483,424],[612,424],[624,474],[598,522],[634,637],[721,704],[404,704],[438,599],[421,555],[474,510]],"windchime_plains")
-	polygon(doc,"east",[[826,420],[955,420],[955,382],[1184,382],[1184,704],[760,704],[780,613],[808,553],[794,502]],"windchime_plains")
+	polygon(doc,"east",[[826,420],[1000,420],[1000,382],[1184,382],[1184,704],[760,704],[780,613],[808,553],[794,502]],"windchime_plains")
 	polygon(doc,"bed",[[296,604],[413,604],[427,629],[635,629],[652,605],[796,605],[834,704],[270,704]],"windchime_plains")
 	polygon(doc,"roof",[[650,0],[1184,0],[1184,231],[976,231],[963,212],[862,212],[832,258],[757,258],[738,221],[692,200]],"windchime_plains")
 	element(doc,"ravine_thorns","zone.environment",{"bounds":[651,568,115,35],"mode":"thorns"})
@@ -48,7 +48,7 @@ func tower() -> Dictionary:
 
 func factory() -> Dictionary:
 	var doc := room_doc("gear_city",[188,518])
-	polygon(doc,"quarry",[[0,536],[144,536],[144,560],[288,560],[312,536],[1184,536],[1184,704],[0,704]],"windchime_plains")
+	polygon(doc,"quarry",[[0,536],[144,536],[144,560],[312,560],[312,536],[1184,536],[1184,704],[0,704]],"windchime_plains")
 	polygon(doc,"canopy",[[204,251],[378,251],[378,227],[903,227],[903,208],[1184,208],[1184,259],[804,259],[769,277],[382,277],[382,292],[204,292]],"gear_city")
 	polygon(doc,"jamb",[[1012,255],[1073,255],[1073,427],[1120,427],[1120,446],[1012,446]],"gear_city")
 	polygon(doc,"perch",[[805,416],[1015,416],[1015,445],[950,445],[910,434],[861,434],[805,455]],"gear_city")
@@ -209,10 +209,44 @@ func run_factory() -> void:
 	recording = ""
 	await close(session)
 
+func run_counterexamples() -> void:
+	var cleared := tower()
+	cleared.entities.erase("lip_thorns")
+	var session := open(cleared,"P12 WITHOUT LIP THORNS")
+	if session == null: return
+	var health: HealthState = session.controller.actor_resources.health
+	await at(session,Vector2(561,406))
+	await shoot_bell(session,session.room.element_runtime.nodes["bridge/bell"])
+	await at(session,Vector2(752,389))
+	var before := health.current
+	await push_jump(session,false)
+	test(health.current == before and session.player.position.x >= 905 and session.player.is_on_floor(),
+		"removing only east-lip thorns makes the identical early ordinary jump land")
+	await close(session)
+	for has_charger in [true,false]:
+		var aisle := factory()
+		if not has_charger: aisle.entities.erase("runner")
+		session = open(aisle,"P09 SAME AISLE / CHARGER="+str(has_charger))
+		if session == null: return
+		var guard: EnemyAttackBehavior = session.room.enemies.guard.attack_behavior
+		guard.cooldown = 20.0
+		health = session.controller.actor_resources.health
+		await at(session,Vector2(575,518))
+		before = health.current
+		session.controller.router.set_move_axis(1)
+		await ticks(65)
+		session.controller.router.set_move_axis(0)
+		test((health.current < before) == has_charger,
+			"identical straight run from the near-station probe / charger="+str(has_charger))
+		await close(session)
+
 func run() -> void:
+	var capture_directory := OS.get_environment("GUNMAN_ROOM_STUDY_OUTPUT")
+	if not capture_directory.is_empty(): output = capture_directory
 	DirAccess.make_dir_recursive_absolute(output)
 	if DisplayServer.get_name() != "headless": physics_frame.connect(capture)
 	await run_tower()
 	await run_factory()
+	await run_counterexamples()
 	print("PLAIN STUDIES FAILURES=",failures)
 	quit(failures)

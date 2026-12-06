@@ -4,68 +4,72 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重做房内双状态过槽、东西返岸与塔脚正面门。直接接 P08、P11 与 Z01 接收厅。",
-    "goal": "用初始枪在固定石岛主动换向，抵达塔脚后由正面门进入 Z01；回来能原路换桥。",
-    "obstacle": "两块桥板互斥，过早翻动会收掉当前来路。石岛把一次通行拆成两次明确选择。",
-    "clue_feedback": "两块桥板与岸铃以共轴支架和同色金属标示。开枪立刻看到另一侧桥板放下。",
-    "decision": "从西岸先沿 A 进固定岛；岛上保留 A 可退西，拨至 B 才能去东岸。东岸可反向解一次同题。",
-    "payoff": "开枪改变能去的岸；成功后在安静前坪识别正面门，主动进 Z01 前厅。",
-    "recovery": "漏跳落同侧槽，从同侧阶道回岸。误在岸上切换，用岸铃恢复，不需死亡或等计时。",
+    "scope": "完整重画 P08 外阶、P11 风车岸、同一片岩体的双桥裂隙和塔脚正面门。",
+    "goal": "初访沿固定岸操作桥组，读出荆棘后的安全落点，进入 Z01 正面门并能返镇。",
+    "obstacle": "互斥桥板改变可达岸。B 的对岸前缘和下方裂隙带有真实荆棘，太早落地会扣血并复位。",
+    "clue_feedback": "双桥使用同材质铰轴，三处铃由同一支架联动。清洁的东岸受光，前缘荆棘可见。",
+    "decision": "先选择站稳处打铃。到东桥端需要判断起跳位置，或向左开枪以反冲向右越过危险前缘。",
+    "payoff": "从荆棘后的岩肩上行到安静前坪，再主动过正面门切进室内。",
+    "recovery": "短跳触荆棘后按共享规则回安全面。东岸可用同一桥轴叫回 B，再在石岛换 A 西返。",
     "actions": [
-      "读 A/B 与共轴铃",
-      "西岸经 A 到固定岛",
-      "在固定岛射铃换至 B",
-      "经 B 走到塔前坪并主动交互",
-      "从塔侧换桥返回"
+      "从 P08 接收岩肩或 P11 风车岸汇入",
+      "沿 A 登上石岛并射换向铃",
+      "从 B 判断落脚和开枪时机",
+      "站稳后交互入塔，返程从东岸叫桥"
     ],
-    "composition": "双桥与固定石岛集中入画；塔沿岩台落地向上出画，东岸正面拱门接有顶暗厅。"
+    "composition": "连续低岩脊让两岸、石岛与大塔基成组。适用横向踏面，保留 W+D 回访高处，降低非首访构件对比。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.stairs",
-    "assembly.windchime_flip_bridge"
+    "assembly.windchime_flip_bridge",
+    "zone.environment@mode=thorns"
   ],
   "conditions": [
-    "锁定地图 v45。d016 保留米拉对话来向，d013 在西岸汇合，d246 正面交互待白盒接通现有世界事务。",
-    "首访只用初始枪；W 和 D 留给原高处收藏。实测初始最大反冲不能跳过收起的桥板，也不能从 P11 绕开。",
-    "东岸的岸铃可触发同一换向开关；桥重置为 A 时也能从 Z01 回返。取消互锁时中央决策应消失。"
+    "地图 v45。d016、d013、d246 房间关系不变。首访仅需初始枪，W+D 留给原收藏。",
+    "正面门沿冻结 Demo C07 的主动互动，d246 的正式接缝需要配对。",
+    "已验证局部桥端起跳及荆棘回退。P08 来向、原路西返、早期最大普通跳绕行须在白盒验证。"
   ],
-  "next": "以连续岩脊和塔基重画整房，把已验证的荆棘与反冲演练放回 P08/P11/Z01 的实际比例，复核桥端、失败返回和进门留白。",
+  "next": "确认草图后把同尺度桥与荆棘放入正式 v45 白盒，通过 P08 首访档检查桥端和回程，再将正面门与 Z01 配对。",
   "checks": {
     "sketch": {
-      "status": "失败",
-      "input_sha256": "0ff6050af2bef4c3cf0e3713a2478a5a1f624cf9dfe83abd02d6e0984d34b169",
+      "status": "通过",
+      "input_sha256": "c393b597036e4637425137908a2aa889267418d80bfdbc380f2fd5caa3567fc1",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
-          "sha256": "c74c22c0123d40b893caf3ec2af21b378f34ff679f475b1774afec50c0cac872",
+          "sha256": "20b976f4bf3591d0928fbf4c26808a762861810248f398970e91e31a13fa2eb3",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
-          "sha256": "05491e51603185ee22b635d8359e053f7348f0b8a9cea3fc49fa2e629c59967b",
+          "sha256": "d1195d90814400e6a88dd5eea9a67023c27954cfcd031db04c344f85c8877020",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-arrival.svg",
+          "sha256": "6823a918f2ce75842867e8ed6a63c971cbda44b381a222e3f6db95852550236a",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-incoming.svg",
+          "sha256": "b9d26def795ebbc106875b41d3375ce63567c67379a2203ba66b3d46fe3d7283",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-outgoing.svg",
+          "sha256": "110ce7f584a2c0c575130fcfa34112eab032a97bc601a0267fa162aab3039bd3",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-door.svg",
           "sha256": "308005f0839916b4450954807208540544a89c86c53c99337652eb7cc5c23ad4",
           "role": "annotated"
-        },
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P12-state-a.svg",
-          "role": "annotated",
-          "sha256": "fbd7e6aecd01c414a18e63292a74417c129c44a75e9af5fafc276ff4bde8772d"
-        },
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P12-state-b.svg",
-          "role": "annotated",
-          "sha256": "b078803ca9eadb708eb3c1b1b73328dc68b9e5bba472579f2ab3fb6259398103"
         }
-      ],
-      "next": "整房地形被等距小阶和两组返岸梯切碎，西岸、双桥与塔脚没有共同的岩体关系。桥端缺少会改变落点或开枪时机的威胁。以连续岩脊和塔基重画整房，把已验证的荆棘与反冲演练放回 P08/P11/Z01 的实际比例，复核桥端、失败返回和进门留白。"
+      ]
     }
   },
   "notes": [
-    "上一轮整房草图退回。当前 Godot 截面为独立房间实验，记录在工作线和手机审核页。"
+    "初审把折起的桥看成柱，未定位干净落点；新版外露桥轴，加宽落点并照亮边缘，后续无说明审看能够从荆棘后找到目标踏面。",
+    "预审记录与反例见工作线。南来向的固定岩肩使用单角色位置。"
   ]
 }

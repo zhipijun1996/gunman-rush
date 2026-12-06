@@ -4,69 +4,74 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重做 P09 工厂装卸前坪的掩体、运料轨和哨兵射线，接 G01 封闭收料厅。",
-    "goal": "沿粗管寻找工厂收料门，并通过移动货车改变本次接敌方式。",
-    "obstacle": "哨兵照看固定掩体间的通道；货车的位置决定前段射线是否遮断、检修台能否上去。",
-    "clue_feedback": "预警与实弹让玩家读火线；车端耳板受击后，货车沿轨停在可见的远站挡块。",
-    "decision": "可以推进货车作遮挡并选择登车取高射线，也可按哨兵的恢复节拍在固定掩体间通行。",
-    "payoff": "近远站改变安全点和能到达的检修台；无击杀也可穿过收料门走进全封闭厂房。",
-    "recovery": "瞄空退回固定墙边；登车失手落至低路掩体；进厂回程亦有第一块硬掩体和反向操作。",
+    "scope": "用同一井壁、上层底板和厂房门柱重画调律棚到 G01 的整房，保留西边回镇闩。",
+    "goal": "从 P18 沿货运维修设施抵达装卸层，读出工厂收料口与回镇分岔。",
+    "obstacle": "冲锋怪占据暴露底板，高处留一只哨兵；货车的位置改变能否安全接近检修台。",
+    "clue_feedback": "连贯的受光踏面引向罩棚。轨在脚下，耳板在车两端，收料口内沿连续地面透暖光。",
+    "decision": "在固定墩处引冲锋后趁恢复走低层，或射耳板把货车推入火线后借车遮挡并取得高站位。",
+    "payoff": "截断地面冲锋视线，从远站车顶可到达高处；两路汇到封闭工厂的收料门。",
+    "recovery": "可退回第一块固定墩或升降台上岸缓冲面。返程从 G01 门槛看清对面遮挡。",
     "actions": [
-      "在掩体后读预警和货轨",
-      "瞄车端耳板或等恢复",
-      "推进并贴车穿行，或登车用高位反击",
-      "穿过门槛，在收料厅接稳",
-      "从同一门安全逆行"
+      "自 P18 从井肩接货运升降台",
+      "在上岸分清镇侧检修道与工厂方向",
+      "观察冲锋预警或从固定墩射车耳板",
+      "低位绕过或登台，再进收料门"
     ],
-    "composition": "草坡收进粗管、厂房外墙与装卸罩棚，G01 全幅屋盖下可见货道、行车和工灯。"
+    "composition": "大形由西侧旧支护、井壁轮廓、同一装卸底板及承重门柱形成。竖井支架退到后层，门的内外材料在同一地点接续。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.stairs",
+    "platform.moving@motion_mode=call_dock",
     "platform.shot_rail",
+    "enemy.charger",
     "enemy.sentry"
   ],
   "conditions": [
-    "锁定地图 v45。d011 要共鸣脉冲；d220 同一踏面进入 G01；d008 从 P09 首开。",
-    "哨兵不锁门。车还在近站时仍能用固定掩体节拍通行，两个方向都要成立。",
-    "同一低站位比较两种火线；同一高台比较有车与无车的可达性。"
+    "地图 v45。d011 的共鸣脉冲资格、d008 房内首开、d220 物理门线不变。",
+    "货车有实体，不能从车身下面穿过。低位与高位都不锁击杀。",
+    "危险移除对照为局部 Godot 验证。升降台的实际两岸交接和双向无击杀整段待白盒。"
   ],
-  "next": "把低层冲锋空间与同一屋盖下的上层检修台纳入整房，复核 P18 来向、掩体、双向退路和 G01 的封闭室内接收。",
+  "next": "在草图确认后接通 P18 实际存档、升降台上下岸和 G01 接收厅，先跑双向通行再调两层遭遇。",
   "checks": {
     "sketch": {
-      "status": "失败",
-      "input_sha256": "85c1baedc3793ca675a49cc6ecc2a6d9177be976edbcc063c6fefd1970bb5636",
+      "status": "通过",
+      "input_sha256": "96314ead826ae51d6df06fb64b59b3ee79f771af66807743e206e81df05a485f",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
-          "sha256": "8734d6d307c07e03359005715faddcdb960a4d822fac65c5315d1750ccf0cc9d",
+          "sha256": "54d8d93ceb3f4c1de4d822f6b24e27ac93a2a067f81ef935e94da22e03488a1d",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
-          "sha256": "b620d453b6d913da008a96286b23bfa75ee0afd8d2ea3ba0b867428681cd835c",
+          "sha256": "6cf6ecfa2a7fef9550e7fde6ac89fc328a2b222dca01f07eba58681f3d29b0ae",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-incoming.svg",
+          "sha256": "59c7dc63b8a6ebaa4ad61104c4aca30cfcb144fb0f565fe31e25f8d063086ec4",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-junction.svg",
+          "sha256": "bd9a849be8cb3c9e287c31c1e6bdf5167fc78c0e05fd2ab87fb004905455685b",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-outgoing.svg",
+          "sha256": "c358e2b5e912c3c50f75189ba19cdaab66d93bc078755bc69ff55736dedc0f64",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
           "sha256": "fbcdd2562b5268dc5b64fc4222d84dbe8c032b4aae76bf04f676e456ede2eb83",
           "role": "annotated"
-        },
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P09-state-near.svg",
-          "role": "annotated",
-          "sha256": "7d1993837ee9e10116ddef2519d0483895a21a453626b87204fb3ed6dcba1fb5"
-        },
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P09-state-far.svg",
-          "role": "annotated",
-          "sha256": "b0db3070f6dbdede5a9955ea690889b425e0b63f2f92051e9949cdbac2b1ca68"
         }
-      ],
-      "next": "上行长阶、罩棚与脚下台面缺少结构连续，上一轮只验证单哨挡弹，地面路径缺少实质压力。把低层冲锋空间与同一屋盖下的上层检修台纳入整房，复核 P18 来向、掩体、双向退路和 G01 的封闭室内接收。"
+      ]
     }
   },
   "notes": [
-    "上一轮整房草图退回。当前 Godot 截面为独立房间实验，记录在工作线和手机审核页。"
+    "初审误读下行检修井和右侧卷闸，低处敌人像杂物。第二次无说明审看发现两处角色位置被岩体图案压住，第三版切开真实接收井、移开检修步道末端并把角色放上有效踏面。",
+    "预审记录与反例见工作线。角色人形为同尺度草图表达。"
   ]
 }
