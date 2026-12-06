@@ -1,8 +1,16 @@
 {
   "room": "P09",
-  "stage": "design",
-  "accepted_stages": [],
-  "approval": [],
+  "stage": "art",
+  "accepted_stages": [
+    "design",
+    "implementation"
+  ],
+  "approval": [
+    {
+      "scope": "按手机已展示的整房草图范围开工",
+      "source": "用户在对话中补充「还有p09」"
+    }
+  ],
   "design": {
     "scope": "完整左侧改为从 P18 接收岸到镇闩的空中攀登，右侧露天货场接封闭 G01。",
     "goal": "从 P18 在真实来向上依次搭三座斜行载台，分岔去开西侧回镇闩或从东侧进工厂。",
@@ -28,10 +36,9 @@
     "enemy.sentry"
   ],
   "conditions": [
-    "v45 门线。d008 西边且房内首开，d011 南边且需共鸣脉冲，d220 东边。",
-    "几何连续路线用真实输入实走，无怪版本和俯冲怪对照分开；整房带怪、返程、世界状态未联测。"
+    "v45 门线。d008 西边且房内首开，d011 南边且需共鸣脉冲，d220 东边。"
   ],
-  "next": "确认草图后，带真实 P18 档跑左侧带怪连续攀登与失手恢复，然后检查 d008 回镇和 d220 正反向过门。",
+  "next": "以手机正常镜头与实机短片审看正式房源。完成独立首玩记录后，按实际反馈调整受影响的环节。",
   "checks": {
     "sketch": {
       "status": "通过",
@@ -78,10 +85,87 @@
           "sha256": "dac3f0a93f2dbeb5bad4dfcfc9892b644e73f6ac8e4e89db7ab3d10a0d4841d4"
         }
       ]
+    },
+    "approval": {
+      "status": "通过",
+      "input_sha256": "a96020083f33691dea1b6d7b0b314dcbc267618a466cdfa7d4d097469d440b4b",
+      "artifacts": [
+        {
+          "path": "art/rooms/P09/redesign.md",
+          "sha256": "3f12029dc2d826ab0e391025003f92f82ab37ededeb583e522c48237e9b23cc7"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "72433971925cab3276c336dd261efb31e485559c4e263c311b1ba2078bfffd27",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/factory.mp4",
+          "sha256": "78bbf29ed55f18eddcf3399d2520aa33b136b7ab231d2eaeefc214c8459bdbc6"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/west.mp4",
+          "sha256": "e9d5a366abc6afab1a263bc242a1bfda7d52b507996dc449d02093e52cfba5e2"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "72433971925cab3276c336dd261efb31e485559c4e263c311b1ba2078bfffd27",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/climb.mp4",
+          "sha256": "e553e8236d4fbef253890fdd5ab2bbf5ab7be5f3f8c907f21b5fdde656335311"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "9170cded04fe154ff84adb6aa24abb635514bdad50bbeecbb220ddfa702f3ca3",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/outside.webp",
+          "sha256": "8cee5e3b09e9910a71c95d9ea94b3ea5e802714ef475e0eecfcf2e09448904dd"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/inside.webp",
+          "sha256": "16e6c94a884e21a414f955dbae61edf2de246c6534a83150252af737a7263f04"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "9170cded04fe154ff84adb6aa24abb635514bdad50bbeecbb220ddfa702f3ca3",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/factory.mp4",
+          "sha256": "78bbf29ed55f18eddcf3399d2520aa33b136b7ab231d2eaeefc214c8459bdbc6"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "首遇报告在末次井口立面修订前，保留原件与构建标记。现版路线用正式触控重新验证。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "作者对照已保存。手机页继续审看复杂路线与过门。见 docs/project/worklines/room_rebuild/evidence/P09/comparison.md。"
     }
   },
   "notes": [
     "按无字图先分别盘点左缘、下缘和右缘。第一轮审查看见底部有两条竖缝，将第二条封成落脚岩体；复核逐边计数为一、一、一。",
     "左侧三个移动台的连续无怪路线从 P18 接收坐标到镇闩落点。中转与高台分别测试俯冲怪对同一停位的影响。"
-  ]
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/receivers/G01.json",
+      "production/tests/plains_p09.gd",
+      "production/rooms/world/P08.json",
+      "production/rooms/world/P18.json"
+    ],
+    "visual": [
+      "production/rooms/world/receivers/G01.json"
+    ]
+  }
 }

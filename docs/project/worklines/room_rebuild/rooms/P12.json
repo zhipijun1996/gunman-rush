@@ -1,8 +1,16 @@
 {
   "room": "P12",
-  "stage": "design",
-  "accepted_stages": [],
-  "approval": [],
+  "stage": "art",
+  "accepted_stages": [
+    "design",
+    "implementation"
+  ],
+  "approval": [
+    {
+      "scope": "按手机已展示的整房草图范围开工",
+      "source": "用户在对话中回复「开始正式制作」"
+    }
+  ],
   "design": {
     "scope": "用 P11 岩口下落与回程吊篮、南侧宽岩台和反冲、东侧抬高的 B 桥及一段连续门坪连接三处来向。",
     "goal": "用初始跳枪从 P08 经西岸和双桥抵达塔底正面门，保留 P11 返程及高处收藏。",
@@ -24,13 +32,13 @@
     "platform.solid",
     "platform.moving@motion_mode=call_dock",
     "assembly.windchime_flip_bridge",
-    "hazard.spikes"
+    "hazard.spikes",
+    "recovery.anchor"
   ],
   "conditions": [
-    "保留 v45 的 d016、d013、d246，W 与 D 仅用于原高处收藏。",
-    "独立 Godot 截面已验证三个来向相关局部动作。整房首次可读性、正式 Z01 正面门交互、由 Z01 返回及塔内调查仍需白盒验证。"
+    "保留 v45 的 d016、d013、d246，W 与 D 仅用于原高处收藏。"
   ],
-  "next": "草图确认后装进正式白盒，用 P08、P11 与 Z01 的实际入场逐向联测、记录首次可读性并核对现场调查。",
+  "next": "以手机正常镜头与实机短片审看正式房源。完成独立首玩记录后，按实际反馈调整受影响的环节。",
   "checks": {
     "sketch": {
       "status": "通过",
@@ -72,10 +80,95 @@
           "role": "silhouette"
         }
       ]
+    },
+    "approval": {
+      "status": "通过",
+      "input_sha256": "c8e25080543ce2b9d3baebe46c618a9c52f4486c82ebe3204743bf9d29516a84",
+      "artifacts": [
+        {
+          "path": "art/rooms/P12/redesign.md",
+          "sha256": "681ad7c1905d45d725ec77ef1f224b783b954b2642579b7b29b9ad45001c467a"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "9e78edb8522eb4104733458ae3a99c5ed80e257f25fa6aa23b9dd13772ee84cf",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
+          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
+          "sha256": "656bb39e44ab40d70ba2ff3be3d7dbcd1d5556cb9562cad7ca89a52503020f3f"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "9e78edb8522eb4104733458ae3a99c5ed80e257f25fa6aa23b9dd13772ee84cf",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/terrace.mp4",
+          "sha256": "cc16f15155d63c8251020e1b3dca08b45437bf31b49e00b9e2017c155b0f38a2"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/outside.webp",
+          "sha256": "be1594074833300ed21a8770244b9ce122be1ecc30b1ea70c56dff595bf6daed"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/inside.webp",
+          "sha256": "a5336b909f434408c94e18a5c87ab2495549dbdc8765b75a7692b8fabd4a0a6d"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
+          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "通过",
+      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/first-observation.md",
+          "sha256": "994cd4f017b0e9b864d4ef4968a45aef01d903514cf34e5388910a018d3f5fe7"
+        }
+      ],
+      "next": "已封存正常镜头首遇。观察者覆盖南口、西侧升降台和双桥左半段，未到塔门。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "作者对照已保存。手机页继续审看复杂路线与过门。见 docs/project/worklines/room_rebuild/evidence/P12/comparison.md。"
     }
   },
   "notes": [
     "局部旧案西侧连续小台并入下口；东侧抬高 B 桥，使刺后直接接上整段门坪。",
     "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。"
-  ]
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/receivers/Z01.json",
+      "production/tests/plains_p12.gd",
+      "production/rooms/world/P08.json",
+      "production/rooms/world/P11.json",
+      "production/tests/plains_p12_route.gd"
+    ],
+    "visual": [
+      "production/rooms/world/receivers/Z01.json"
+    ]
+  }
 }

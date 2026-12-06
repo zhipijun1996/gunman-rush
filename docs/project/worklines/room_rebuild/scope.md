@@ -127,6 +127,14 @@ python3 tools/room_review/room_production.py play P09 --run-dir build/plains-P09
 
 P12 下部观景台新增 d246，基础动作可从岩台水平走入 Z01 塔脚，也可原门折返。P08 d400 同时读取米拉对话和塔底现场调查，拒绝时回井肩并显示路径。P21 东侧短阶接 P18。P09 缩短北侧空间，沿外城墙经过石拱门到 G01 首街，西闩在 P09 内侧首次操作。G01、Z01 施工到本次直接接收范围。桌面 Godot 触控验证了 60 个门端、P08 井锁前后、P21 战败回西驿、战后存档续到 P18、P09 双向进城及开闩。旧版存档回归 180 项通过。实机画面与录像在手机页等待审看。[塔底接缝](../../../../art/rooms/P12/tower-entry.md) · [P09 入城](../../../../art/rooms/P09/redesign.md) · [手机路线审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#route-plan)
 
+### P09 工城入口与 P12 塔底正式房源
+
+P09 用经过中段俯冲怪、货场分岔和高处俯冲怪的三段载台组织左侧。P18 的两种实际井肩起跳都能落在正式接岸，失手回固定脚面后可再登。向右进 G01 的厂厅，向左从本房开闩回 P08。三向都用正式宿主和有怪房源实走。
+
+P12 从 P08 的宽岩台反冲入双桥，从 P11 的高岸下落并用吊篮返回。东岸早跳触刺后回石岛并可再次过桥。d246 原成对世界接线改用正面门互动，双方有独立安全落点。从 Z01 调查再回 P08，验证镇下院条件和回路。壁攀及二段跳回访收藏实走通过。
+
+[手机 P09](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/) · [手机 P12](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/) · [P09 复现入口](../../../../art/rooms/P09/redesign.md) · [P12 复现入口](../../../../art/rooms/P12/redesign.md)
+
 ### P12 西岸落差与塔前坪
 
 整房送审草图将 P11 岩口改为直接下落与吊篮上返，把南口分为宽岩台和一次反冲。抬高 B 桥后，越过 TileSet 地刺即落到连续塔前坪。真实 Godot 截面已验证吊篮返程、桥端普通早跳受伤、反冲安全落地及去刺对照。正式来向、Z01 正面门及返程随白盒核对。[P12 设计与手机实录](../../../../art/rooms/P12/redesign.md)
