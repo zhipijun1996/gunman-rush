@@ -14,3 +14,14 @@
 v45 保留 d016、d013、d246 及原 W 加 D 收藏。正式跨房、向 P08 返回和 Z01 门的状态配对待白盒联测。
 
 [无字整房](../../../docs/project/worklines/room_rebuild/rooms/P12-outline.svg) · [标注整房](../../../docs/project/worklines/room_rebuild/rooms/P12-sketch.svg) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/)
+
+
+## 下部对照稿 · 岩台与一次反冲
+
+P12 南来向与西岸之间的高差先分成两段。右下接收岸跳到宽岩台的一段用普通跳；玩家能站稳，看到塔基外侧，再决定何时起跳。上段沿开口用初始枪向下稍偏右开一枪，身体抬升后向左落到西岸。枪的使用沿用此前已有的反冲，宽台同时接住尝试失败与从西岸下行的玩家。
+
+独立静态首看能找到中间宽台，将上方中心石岛误作下一落点的风险仍在。候选提高了正确西岸岩沿的亮边，对齐画面中的稳定踏面。Godot 同尺度实际输入证实普通跳先上宽台，向上普通跳在同一宽台落回，三个采样开枪时机均到达西岸。由西岸向右逐段落回宽台和南接收岸，也能站稳。整体镜头首次辨识和正式门线仍待整房验证。
+
+对照研究取泪水之城升降机与捷径、真菌荒地的下劈弹跳、远野气流与漂泊者披风、Shellwood 的花和攀墙，分别判断通行、能力应用与首次到达的空间节奏。参见 [泪水之城路线](https://gamerwalkthroughs.com/hollow-knight/city-of-tears/)、[骨钉弹跳](https://hollowknight.wiki/w/Nail)、[远野](https://hollowknight.wiki/w/Far_Fields) 和 [Shellwood](https://hollowknight.wiki/w/Shellwood)。
+
+[手机同尺度对照](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/#height-compare) · [候选整房图](../../../docs/project/worklines/room_rebuild/rooms/P12-overlook-sketch.svg)
