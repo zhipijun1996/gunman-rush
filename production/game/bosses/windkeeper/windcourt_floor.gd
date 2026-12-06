@@ -28,7 +28,7 @@ func bind(native_boss: WindkeeperPressureEncounter, room: OrdinaryRoomSession, b
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.z_index = 2
 	art.hosts = [Rect2(bounds.position.x,bounds.end.y,bounds.size.x,48)]
-	art.bands = [{"rect":band,"face":"up","style":"forest_bramble"}]
+	art.bands = [{"rect":band,"face":"up","atlas":WorldSpikeArt.atlas_for(session.room, band, "up")}]
 	art.hide()
 	add_child(art)
 	boss.phase_changed.connect(_phase)

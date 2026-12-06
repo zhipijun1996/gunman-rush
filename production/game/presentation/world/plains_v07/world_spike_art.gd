@@ -4,20 +4,22 @@ extends Node2D
 var bands: Array[Dictionary] = []
 var hosts: Array[Rect2] = []
 
+static func atlas_for(room: FixedWorldRoom, danger: Rect2, facing: String) -> String:
+	var composer := room.get_node("TerrainComposer") as TerrainComposer
+	var inward := {"up": Vector2.DOWN, "down": Vector2.UP, "left": Vector2.RIGHT, "right": Vector2.LEFT}
+	var normal: Vector2 = inward[facing]
+	var root := danger.get_center() + normal * (danger.size * 0.5 + Vector2.ONE)
+	return TerrainMaterialRegistry.spike_atlas(composer.material_at(root, room.terrain_material))
+
 func setup(room: FixedWorldRoom) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 1
 	hosts = room.platforms.duplicate()
 	bands.clear()
-	var composer := room.get_node("TerrainComposer") as TerrainComposer
-	var inward := {"up": Vector2.DOWN, "down": Vector2.UP, "left": Vector2.RIGHT, "right": Vector2.LEFT}
 	for strip: Dictionary in room.spike_strips:
 		var face := str(strip.get("facing", "up"))
 		var rect := FixedWorldProvider.rect(strip.bounds)
-		var normal: Vector2 = inward[face]
-		var root_point := rect.get_center() + normal * (rect.size * 0.5 + Vector2.ONE)
-		var material_id := composer.material_at(root_point, room.terrain_material)
-		var atlas := TerrainMaterialRegistry.spike_atlas(material_id)
+		var atlas := atlas_for(room, rect, face)
 		# Adjacent authored strips share one run, without internal end caps.
 		var changed:=true
 		while changed:
