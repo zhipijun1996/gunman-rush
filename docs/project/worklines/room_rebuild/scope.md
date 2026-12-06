@@ -135,6 +135,13 @@ P12 从 P08 的宽岩台反冲入双桥，从 P11 的高岸下落并用吊篮返
 
 [手机 P09](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/) · [手机 P12](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/) · [P09 复现入口](../../../../art/rooms/P09/redesign.md) · [P12 复现入口](../../../../art/rooms/P12/redesign.md)
 
+从对应手机页下载正式入场档并保存到仓库外。以 P09 为例，运行下面两条命令，在标题页选择「继续游戏」。换 P12 时使用对应的房号、存档和新试玩目录。
+
+```bash
+python3 tools/room_review/room_production.py review prepare P09 --save /path/to/p09-arrival.json --run-dir build/review/P09
+python3 tools/room_review/room_production.py review play --run-dir build/review/P09
+```
+
 ### P12 西岸落差与塔前坪
 
 整房送审草图将 P11 岩口改为直接下落与吊篮上返，把南口分为宽岩台和一次反冲。抬高 B 桥后，越过 TileSet 地刺即落到连续塔前坪。真实 Godot 截面已验证吊篮返程、桥端普通早跳受伤、反冲安全落地及去刺对照。正式来向、Z01 正面门及返程随白盒核对。[P12 设计与手机实录](../../../../art/rooms/P12/redesign.md)
