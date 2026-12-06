@@ -4,72 +4,78 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "拆除 P08 外阶的短台，以天然上升风道连接南侧接收面与西岸。保留双桥和塔脚正面门。",
-    "goal": "用初始跳枪从 P08 上到西岸，过桥并到 Z01 正面门，保留 P11 与回访收藏。",
-    "obstacle": "风道中可以向上移动。只在 A 桥板左侧有上方净空，太早向左射向反侧出风会回到底部。",
-    "clue_feedback": "南侧石肩能见上升风与西岸出口标志；桥板从风道顶让出宽口，底部接脚岩层受光。",
-    "decision": "先待在气流中上升，再往左校正通过 A 的净空，达到西岸高程时向右开枪反冲向左。早射会失去高度和目标落点。",
-    "payoff": "出风落在西岸，可向 P11 或上桥向塔。前坪留停步空间，单独交互正面门进前厅。",
-    "recovery": "早出风落到底部固定接脚处，可再跳回南口重新进入。东岸叫回 B、在石岛换 A 的返程关系保留。",
+    "scope": "用 P11 岩口下落与回程吊篮、南侧宽岩台和反冲、东侧抬高的 B 桥及一段连续门坪连接三处来向。",
+    "goal": "用初始跳枪从 P08 经西岸和双桥抵达塔底正面门，保留 P11 返程及高处收藏。",
+    "obstacle": "南侧上段需要反冲高度。石岛要射铃切换桥面。东侧 B 桥与门坪齐平，入口前的 TileSet 地刺使过早的普通跳失去落脚。",
+    "clue_feedback": "P11 岩口看得到固定接脚岸与吊篮缆绳。南口可看到宽台和上方亮岩沿。东边刺沿连接真实门坪，刺后留完整安全面和正面门。",
+    "decision": "从宽台用初始枪向下略偏右射击上岸，在石岛切换到 B，再向左开枪借反冲越过刺带。",
+    "payoff": "过刺落到连续前坪，停步辨认塔门。西侧回程吊篮连接 P11 高程和西岸，无需另外攀爬。",
+    "recovery": "南侧尝试不足时落回宽台；桥端早跳中刺回石岛。西岸可召回吊篮，向南逐段落回 P08 接收岸。",
     "actions": [
-      "从 P08 南岩肩跳进风道",
-      "沿风上升并移到 A 桥左侧净空",
-      "到西岸高度后向右开枪，反冲落西岸",
-      "跳上 A，依既有桥组过荆棘，沿塔脚正面门交互"
+      "由 P08 普通跳上宽岩台，向下略偏右射击反冲到西岸",
+      "由 P11 下落到西侧固定接脚岸，返程召吊篮回原高度",
+      "经 A 到固定石岛，射铃切换 B 并越过门坪刺带",
+      "沿连续门坪走到塔底正面门"
     ],
-    "composition": "下部只有两岸连续岩体与一条向上开口的风道。没有排列的小台；西岸的轮廓与塔体、安静门台的体量分开。"
+    "composition": "由西岸完整岩脊、固定石岛和东侧塔基把挑战分段。两侧以大块可站面和直接高差建立轮廓，刺根取自承托地形 TileSet。"
   },
   "selected": [
     "terrain.polygon",
-    "zone.environment@mode=wind",
+    "platform.solid",
+    "platform.moving@motion_mode=call_dock",
     "assembly.windchime_flip_bridge",
-    "zone.environment@mode=thorns"
+    "hazard.spikes"
   ],
   "conditions": [
-    "v45 保留 d016、d013、d246，W+D 仅用于高处原收藏。",
-    "以当前上升气流、A 桥收短后的实体包络和初始枪做局部对照。正式风声音画、南缘返程与 Z01 交互待连进白盒。"
+    "保留 v45 的 d016、d013、d246，W 与 D 仅用于原高处收藏。",
+    "独立 Godot 截面已验证三个来向相关局部动作。整房首次可读性、正式 Z01 正面门交互、由 Z01 返回及塔内调查仍需白盒验证。"
   ],
-  "next": "草图确认后将风道和 A 桥同房装配，用 P08 真实存档走初访、返程、门前读取及接续。",
+  "next": "草图确认后装进正式白盒，用 P08、P11 与 Z01 的实际入场逐向联测、记录首次可读性并核对现场调查。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "224ee0755fa4365c1e113f19a727f82a6b80712145b03d6b04fdb80c051322ec",
+      "input_sha256": "c8e25080543ce2b9d3baebe46c618a9c52f4486c82ebe3204743bf9d29516a84",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
-          "sha256": "5d9d26ea077581fd38fc2ea6fc6256ec3a654df5c61cb45ad1bade3571833c45",
+          "sha256": "f6b193e26629f487f35c81c38710e04edce6c620c825b1461bb714d9bd0a94e2",
           "role": "annotated"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
-          "sha256": "2f83cac5b253628d002752130111c7ecc6b17259516b5d6f9583265c813f1613",
+          "sha256": "4b14547c32819f4d6b6f35c0d434a6e1ee3bfe492731840b2efd743db2902c0d",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-arrival.svg",
-          "sha256": "cb3d877cafd10ad6a43f7cc13c8a705479957f3e129b726f0eb2eecd75747f42",
+          "sha256": "962fea37017baebc340eeed16f0787b04722af9167e35afe68f2467005185458",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-incoming.svg",
-          "sha256": "971ebe5be97031374605a593c831b28c1d217c97d49e258fe5d2607dbd2a0021",
+          "sha256": "6ade6613a06efcf43695a870a988cf4935838469e1dbea95701076a249053286",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-outgoing.svg",
-          "sha256": "22823b70c2fc7b1b3942c51836b8caae8242f18834af0269473ce077dc8fb7ad",
+          "sha256": "03f8c7d3633904edc63523bdc26442bdc9aa02a0596bcaec57ac2ff844bb3574",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/P12-door.svg",
           "sha256": "308005f0839916b4450954807208540544a89c86c53c99337652eb7cc5c23ad4",
           "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-west-link.svg",
+          "sha256": "8867ddc993213267c33aac0572238b0033b11909ea24c623e9544c65a9962c34",
+          "role": "silhouette"
         }
       ]
     }
   },
   "notes": [
-    "首轮盲看指出上升线顶端像被 A 桥封死。缩短 A 并把它的实体厚度加入风道测试，测试早出风、正确高度和移除气流。",
-    "实测早出风落到下方并能回到入口，正确高度反冲站到西岸，移除气流则同一起跳输入够不到。验证缩短 A 仍可以用普通跳到达石岛。"
+    "局部旧案西侧连续小台并入下口；东侧抬高 B 桥，使刺后直接接上整段门坪。",
+    "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。"
   ]
 }

@@ -33,8 +33,8 @@ func tower() -> Dictionary:
 	polygon(doc,"east",[[826,420],[1000,420],[1000,382],[1184,382],[1184,704],[760,704],[780,613],[808,553],[794,502]],"windchime_plains")
 	polygon(doc,"bed",[[296,604],[413,604],[427,629],[635,629],[652,605],[796,605],[834,704],[270,704]],"windchime_plains")
 	polygon(doc,"roof",[[650,0],[1184,0],[1184,231],[976,231],[963,212],[862,212],[832,258],[757,258],[738,221],[692,200]],"windchime_plains")
-	element(doc,"ravine_thorns","zone.environment",{"bounds":[651,568,115,35],"mode":"thorns"})
-	element(doc,"lip_thorns","zone.environment",{"bounds":[826,391,76,29],"mode":"thorns"})
+	element(doc,"ravine_thorns","hazard.spikes",{"bounds":[651,581,115,24],"facing":"up"})
+	element(doc,"lip_thorns","hazard.spikes",{"bounds":[826,396,76,24],"facing":"up"})
 	# Folds pivot upward into open air. Short beams end before the stone polygon.
 	var placed := WorldElementCatalog.instantiate_definition("assembly.windchime_flip_bridge","bridge",Vector2(548,423),"windchime_plains",{
 		"beam_size":[152,16],"member_offsets":{"bridge_a":[-75,-5],"bridge_b":[78,-8],"bell":[30,-73]},
