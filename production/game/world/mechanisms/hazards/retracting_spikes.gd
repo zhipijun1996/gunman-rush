@@ -76,7 +76,7 @@ func element_bind(context: Dictionary) -> void:
 	var composer := room.get_node("TerrainComposer") as TerrainComposer
 	var material_id := composer.material_at(base.get_center(),room.terrain_material)
 	material_id = WorldElementCatalog.skin_value(self,"hazard.retracting_spikes","material",material_id)
-	atlas = WorldSurfaceStyles.texture(WorldSurfaceStyles.choose("",material_id))
+	atlas = TerrainMaterialRegistry.texture(TerrainMaterialRegistry.spike_atlas(material_id))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	process_physics_priority = 910
 	reset_attempt()

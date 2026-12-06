@@ -133,26 +133,3 @@ static func draw_gate(node: CanvasItem, rect: Rect2) -> void:
 	var lock_at := rect.get_center() - Vector2(5, 7)
 	_inside(node, rect, Rect2(lock_at, Vector2(10, 14)), BRASS)
 	_inside(node, rect, Rect2(rect.get_center() - Vector2(1, 3), Vector2(2, 6)), CREAM)
-
-static func draw_thorns(node: CanvasItem, danger: Rect2, face: int = PlatformThornDefinition.Face.TOP) -> void:
-	# Full connected root band remains visible: gaps between tips are not safe.
-	var horizontal := face in [PlatformThornDefinition.Face.TOP, PlatformThornDefinition.Face.BOTTOM]
-	var length := danger.size.x if horizontal else danger.size.y
-	var depth := danger.size.y if horizontal else danger.size.x
-	var count := maxi(1, int(ceil(length / 16.0)))
-	for i: int in count:
-		var a := length * i / count
-		var b := length * (i + 1) / count
-		# Stair-step pixel silhouettes rather than vector triangles.
-		for step: int in 4:
-			var inset := (b - a) * step / 8.0
-			var near := a + inset
-			var far := b - inset
-			var h := depth / 4.0
-			var local := Rect2(near, depth - (step + 1) * h, far - near, h)
-			var at: Rect2
-			if face == PlatformThornDefinition.Face.TOP: at = Rect2(danger.position + local.position, local.size)
-			elif face == PlatformThornDefinition.Face.BOTTOM: at = Rect2(danger.position + Vector2(local.position.x, depth - local.end.y), local.size)
-			elif face == PlatformThornDefinition.Face.LEFT: at = Rect2(danger.position + Vector2(local.position.y, local.position.x), Vector2(local.size.y, local.size.x))
-			else: at = Rect2(danger.position + Vector2(depth - local.end.y, local.position.x), Vector2(local.size.y, local.size.x))
-			node.draw_rect(at, ROSE if step < 3 else CREAM)

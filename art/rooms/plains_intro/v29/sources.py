@@ -47,15 +47,11 @@ if sys.argv[1] == "P05":
         "game/enemies/scenes/patrol_drone.tscn", "resources/enemies/patrol_drone.tres",
         "config/world_elements/definitions/traversal.launcher.json", "game/world/elements/world_launcher.gd",
         "config/world_elements/definitions/enemy.patrol.json", "assets/plains_v4/spatial/actors.png",
-        "config/world_elements/definitions/hazard.spikes.json", "config/surface_styles.json",
+        "config/world_elements/definitions/hazard.spikes.json",
         "game/presentation/world/plains_v07/world_spike_art.gd",
     )))
-    surfaces = json.loads((production / "config/surface_styles.json").read_text())
-    for entity in document["entities"].values():
-        if entity["definition_id"] == "hazard.spikes":
-            default = surfaces["materials"].get(document["root"]["properties"]["terrain_material"], surfaces["default"])
-            appearance = entity["properties"].get("appearance") or default
-            files.update(resources(surfaces["styles"][appearance]))
+    material = document["root"]["properties"]["terrain_material"]
+    files.update(resources(registry["materials"][material]["spike_atlas"]))
 if sys.argv[1] == "P04":
     files.update({Path("game/world/elements/perception/foreground_cover.gd"),
                   Path("game/world/elements/perception/foreground_cover.gdshader")})

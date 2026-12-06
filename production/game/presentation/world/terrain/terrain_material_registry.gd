@@ -20,6 +20,9 @@ static func texture(path: String) -> Texture2D:
 	if not _textures.has(path): _textures[path] = load(path) as Texture2D
 	return _textures[path]
 
+static func spike_atlas(id: String) -> String:
+	return definition(id).spike_atlas
+
 static func appearance(id: String) -> Dictionary:
 	var row := definition(id)
 	assert(not row.is_empty(), "Unregistered terrain material: "+id)

@@ -56,7 +56,7 @@ func safe(room: FixedWorldRoom, player: PlayerMotor, point: Vector2, check_appro
 	for strip: Dictionary in room.spike_strips:
 		if rest_box.intersects(room.global_transform * FixedWorldProvider.rect(strip.bounds)): return false
 	for zone: Dictionary in room.environment_zones:
-		if zone.mode in ["phase_light","thorns","water","gas"] and rest_box.intersects(room.global_transform * FixedWorldProvider.rect(zone.bounds)): return false
+		if zone.mode in ["phase_light","water","gas"] and rest_box.intersects(room.global_transform * FixedWorldProvider.rect(zone.bounds)): return false
 	for component: Node in room.element_runtime.nodes.values():
 		if component is WorldHazardArea and rest_box.intersects(component.global_transform * component.rect): return false
 	# Both feet must be supported. A narrow corner cannot serve as a safe restart.

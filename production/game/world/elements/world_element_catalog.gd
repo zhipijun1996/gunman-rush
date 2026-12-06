@@ -202,9 +202,6 @@ static func document_error(document: Dictionary, control_order: Array[String] = 
 		if behavior.has("state") and properties.get("element_id") != id: return "element_identity_mismatch:"+id
 		if kind == "WorldResourcePickup" and properties.get("resource_kind") == "note" and float(properties.amount) != floorf(properties.amount): return "note_quantity_invalid:"+id
 		if kind=="WorldElementGate" and properties.get("appearance","inherit") != "inherit" and not TerrainMaterialRegistry.known(str(properties.get("appearance","inherit"))): return "gate_material_unknown:"+id
-		if kind=="array:spike_strips" and not str(properties.get("appearance", "")).is_empty():
-			error = WorldSurfaceStyles.error(str(properties.appearance),str(properties.get("facing","up")))
-			if not error.is_empty(): return error+":"+id
 		for key: String in ["host_id","surface_platform_id"]:
 			if properties.has(key) and not entities.has(str(properties[key])): return "host_missing:"+id
 		if kind=="array:spike_strips" and properties.has("host_id"):
