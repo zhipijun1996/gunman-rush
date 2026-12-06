@@ -445,11 +445,20 @@ static func _strip_layout_art(layout: Dictionary) -> void:
 			if layout.lesson.get(key) is String: layout.lesson.erase(key)
 		if layout.lesson.is_empty(): layout.erase("lesson")
 
+# These issued layouts included the old, visual-only spike field in their checksum.
+# Keep that checksum input for the published instance IDs without restoring the field to room data.
+const ISSUED_SPIKE_SKINS := {"P05":"marker_briar", "P06":"underroot_thorns", "P19":"tailrace_briar"}
+
 static func save_identity(document: Dictionary, bundle_sha: String) -> String:
 	var layout := document
+	var spike_id: String = ISSUED_SPIKE_SKINS.get(document.get("room_id", ""), "")
+	var spike: Dictionary = document.get("entities", {}).get(spike_id, {})
+	if spike.get("definition_id") == "hazard.spikes" and not spike.properties.has("appearance"):
+		layout = document.duplicate(true)
+		layout.entities[spike_id].properties.appearance = "forest_bramble"
 	if document.get("save_layout_version") == 1:
 		# Keep unknown fields and interactive dressing such as terrace_lesson.
-		layout = document.duplicate(true)
+		if is_same(layout, document): layout = document.duplicate(true)
 		_strip_layout_art(layout)
 		for building: Dictionary in layout.get("buildings", {}).values():
 			_strip_layout_art(building.room)
