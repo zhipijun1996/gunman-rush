@@ -72,11 +72,7 @@ func element_bind(context: Dictionary) -> void:
 	var hit_shape := WorldHazardGeometry.rectangle_shape(Vector2(width,6) if horizontal else Vector2(6,width))
 	socket.add_child(hit_shape)
 	add_child(socket)
-	var room: FixedWorldRoom = context.room
-	var composer := room.get_node("TerrainComposer") as TerrainComposer
-	var material_id := composer.material_at(base.get_center(),room.terrain_material)
-	material_id = WorldElementCatalog.skin_value(self,"hazard.retracting_spikes","material",material_id)
-	atlas = TerrainMaterialRegistry.texture(TerrainMaterialRegistry.spike_atlas(material_id))
+	atlas = TerrainMaterialRegistry.texture(WorldSpikeArt.atlas_for(context.room, bounds, facing))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	process_physics_priority = 910
 	reset_attempt()
