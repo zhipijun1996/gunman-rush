@@ -11,4 +11,10 @@
 
 独立 Godot 截面实测 P11 下落及吊篮上返、南口起跳失败与反冲上岸、A 桥登岛。桥 B 的对照从同一个位置起跳，普通早跳触刺并回岛，反冲过刺并可一路走到门槛，移除刺带后相同普通跳也能落稳。v45 的 d016、d013、d246 与原高处收藏仍在。正式门线、整房首访和从 Z01 返程留待白盒。
 
+从仓库根目录运行同尺度实机对照。
+
+```bash
+bash tools/godot.sh --path production --fixed-fps 60 --script "$PWD/tools/room_review/study_p12_overlook.gd"
+```
+
 [无字整房](../../../docs/project/worklines/room_rebuild/rooms/P12-outline.svg) · [标注整房](../../../docs/project/worklines/room_rebuild/rooms/P12-sketch.svg) · [手机审核与实录](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/)
