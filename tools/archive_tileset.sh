@@ -21,7 +21,7 @@ paths=(
     assets/underworld_plains/hazards assets/underworld_plains/mechanisms
     'assets/plains_v07/native/mill_masonry*' 'assets/plains_v07/native/grass_masonry_transitions*'
     'assets/plains_v07/source/grass-masonry-transitions*' assets/plains_v07/manifest.json
-    art/world-elements assets/world_elements config/terrain_materials.json
+    art/world-elements assets/world_elements config/terrain_materials.json config/surface_styles.json
     game/presentation/world/terrain 'game/presentation/world/art_foundation/blob47*'
     'game/presentation/world/underworld_plains/underworld_terrain.gd*'
     'game/presentation/world/underworld_plains/underworld_polygon_terrain.gd*'
