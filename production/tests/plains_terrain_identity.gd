@@ -131,6 +131,11 @@ func check_new_plains_ground() -> void:
 		check(props.get("region_id") == MATERIAL and props.get("terrain_material") == MATERIAL, id + " uses the regional ground")
 		for area: Dictionary in props.get("terrain_paint", {}).get("regions", []):
 			if area.get("material_id") == MATERIAL: continue
+			if id == "P12" and area.id == "west_exposed_rock" and area.material_id == "plains_exposed_subsoil":
+				var cliff := FixedWorldProvider.rect(area.bounds)
+				check(cliff.has_point(Vector2(410, 1700)) and cliff.has_point(Vector2(560, 1896)) and not cliff.has_point(Vector2(1340, 1741)),
+					"P12 applies the exposed soil variant to the west cliff and both docks")
+				continue
 			var edge: String = REGIONAL_SEAMS.get(id,"")
 			var passage := catalog.physical_passage(id,edge)
 			var gate: Dictionary = doc.exits.get(edge,{})

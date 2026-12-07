@@ -14,6 +14,8 @@ MODE_PARAMETERS = {
 # Shared components also serve narrower definitions. Their fixed semantics come
 # from the corresponding definition/consumer; the parameters remain in detail.
 FIXED_FIELDS = {"EquipmentSite": {"kind"}}
+# These presentation choices stay in detail without expanding the gameplay index.
+ART_FIELDS = {"WorldMovingPlatform": {"rigging_style"}}
 # Flags that change available interactions rather than a starting state.
 BEHAVIOR_FLAGS = {
     "hazard.explosive_container": "chain_enabled",
@@ -74,7 +76,8 @@ class Catalog:
         return self.behaviors.get(definition.get("component"), {}).get("fields", {}) | definition.get("creation_fields", {})
 
     def modes(self, definition):
-        excluded = MODE_PARAMETERS | FIXED_FIELDS.get(definition.get("component"), set())
+        component = definition.get("component")
+        excluded = MODE_PARAMETERS | FIXED_FIELDS.get(component, set()) | ART_FIELDS.get(component, set())
         modes = {key: spec["choices"] for key, spec in self.fields(definition).items()
                  if len(spec.get("choices", [])) > 1 and key not in excluded}
         flag = BEHAVIOR_FLAGS.get(definition["id"])

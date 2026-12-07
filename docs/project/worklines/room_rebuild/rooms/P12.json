@@ -93,7 +93,7 @@
     },
     "runtime": {
       "status": "通过",
-      "input_sha256": "9e78edb8522eb4104733458ae3a99c5ed80e257f25fa6aa23b9dd13772ee84cf",
+      "input_sha256": "ed18440cd1775cd1729274284042c8a5f66b9ba7ab2f35839e62a77ef7c8037c",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
@@ -101,13 +101,13 @@
         },
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
-          "sha256": "656bb39e44ab40d70ba2ff3be3d7dbcd1d5556cb9562cad7ca89a52503020f3f"
+          "sha256": "abe0a755c52382ca48e31260a018e75efc573d00615d967216ae8e81310a984a"
         }
       ]
     },
     "recovery": {
       "status": "通过",
-      "input_sha256": "9e78edb8522eb4104733458ae3a99c5ed80e257f25fa6aa23b9dd13772ee84cf",
+      "input_sha256": "ed18440cd1775cd1729274284042c8a5f66b9ba7ab2f35839e62a77ef7c8037c",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/terrace.mp4",
@@ -117,30 +117,48 @@
     },
     "normal_camera": {
       "status": "通过",
-      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "input_sha256": "118242e72c390d0503f4b84f3a7c503699312a0ac3d3d5a176e693a551c3babf",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/outside.webp",
-          "sha256": "be1594074833300ed21a8770244b9ce122be1ecc30b1ea70c56dff595bf6daed"
+          "sha256": "be1594074833300ed21a8770244b9ce122be1ecc30b1ea70c56dff595bf6daed",
+          "segment": "tower_entry"
         },
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/inside.webp",
-          "sha256": "a5336b909f434408c94e18a5c87ab2495549dbdc8765b75a7692b8fabd4a0a6d"
+          "sha256": "a5336b909f434408c94e18a5c87ab2495549dbdc8765b75a7692b8fabd4a0a6d",
+          "segment": "tower_entry"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west-lower.webp",
+          "segment": "west_lift",
+          "sha256": "da2ab3045107b95052e6cee0699dfcd3816059d247c748b41bfcce2f8102b34c"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west-upper.webp",
+          "segment": "west_lift",
+          "sha256": "91b0084c9abc580cd40ddcb882798654d28e3a41fa126aa8931f2700f56b9678"
         }
       ]
     },
     "motion": {
       "status": "通过",
-      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "input_sha256": "118242e72c390d0503f4b84f3a7c503699312a0ac3d3d5a176e693a551c3babf",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
-          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a"
+          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a",
+          "segment": "tower_entry"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
+          "segment": "west_lift",
+          "sha256": "abe0a755c52382ca48e31260a018e75efc573d00615d967216ae8e81310a984a"
         }
       ]
     },
     "first_encounter": {
-      "status": "通过",
+      "status": "未验",
       "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
       "artifacts": [
         {
@@ -148,7 +166,7 @@
           "sha256": "994cd4f017b0e9b864d4ef4968a45aef01d903514cf34e5388910a018d3f5fe7"
         }
       ],
-      "next": "已封存正常镜头首遇。观察者覆盖南口、西侧升降台和双桥左半段，未到塔门。"
+      "next": "保留旧版独立首遇原件。西侧改后已做定点实机美术复核，本版的新首遇尚未封存。"
     },
     "comparison": {
       "status": "未验",
@@ -157,7 +175,8 @@
   },
   "notes": [
     "局部旧案西侧连续小台并入下口；东侧抬高 B 桥，使刺后直接接上整段门坪。",
-    "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。"
+    "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。",
+    "西侧实录原先只进入运行验收。新版上下岸正常机位核对绞盘和支架的落点，西侧实录同时登记在运行和美术运动项。"
   ],
   "source_dependencies": {
     "gameplay": [
@@ -168,7 +187,16 @@
       "production/tests/plains_p12_route.gd"
     ],
     "visual": [
-      "production/rooms/world/receivers/Z01.json"
+      "production/rooms/world/receivers/Z01.json",
+      "production/game/presentation/world/carrier_hardware.gd",
+      "production/assets/plains_v07/native/pulley_switch.png",
+      "production/assets/plains_v07/native/mill_gear.png",
+      "production/assets/underworld_plains/mechanisms/carrier_fine.png",
+      "production/assets/scenery/p04/exposed_subsoil_47.png"
     ]
-  }
+  },
+  "art_segments": [
+    "west_lift",
+    "tower_entry"
+  ]
 }

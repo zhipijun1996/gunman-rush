@@ -108,9 +108,50 @@ static func stop_block(node: CanvasItem, at: Vector2) -> void:
 	REGION.panel(node,Rect2(at.round()-Vector2(8,5),Vector2(16,10)))
 	node.draw_texture_rect_region(WHEEL,Rect2(at.round()-Vector2(4,4),Vector2(8,8)),Rect2(31,31,8,8))
 
+static func hoist_wheel(terminal: Vector2) -> Vector2:
+	return Vector2(0, minf(0, terminal.y) - 61)
+
+static func hoist_car(node: CanvasItem, size: Vector2, head: Vector2) -> void:
+	var half := size * .5
+	var top := -half.y
+	var cage_roof := Vector2(0, top - 43)
+	chain(node, head, cage_roof)
+	girder(node, cage_roof - Vector2(half.x - 5, 0), cage_roof + Vector2(half.x - 5, 0), 8)
+	for side: float in [-1.0, 1.0]:
+		var x := side * (half.x - 6)
+		REGION.panel(node, Rect2(x - 2, cage_roof.y, 4, top - 8 - cage_roof.y))
+		REGION.stamp(node, "mount", Vector2(x, top + 8), Vector2(12, 14))
+	draw_hoist_floor(node, size)
+
+static func draw_hoist_floor(node: CanvasItem, size: Vector2) -> void:
+	var deck := Rect2(-size * .5, size)
+	node.draw_rect(deck, EDGE)
+	REGION.panel(node, deck.grow(-2))
+	node.draw_line(deck.position, deck.position + Vector2(deck.size.x, 0), LIGHT, 2)
+	for side: float in [-1.0, 1.0]:
+		bearing(node, Vector2(side * (size.x*.5 - 11), 1))
+
+static func hoist_dock(node: CanvasItem, terminal: Vector2, call_points: Array[Vector2]) -> void:
+	var head := hoist_wheel(terminal)
+	var socket := head + Vector2(-78, -4)
+	var footing := socket + Vector2(0, 57)
+	girder(node, socket, head + Vector2(13, -4), 12)
+	girder(node, socket, footing, 9)
+	girder(node, footing, head + Vector2(-25, -4), 8)
+	sheave(node, head, 13, 0)
+	REGION.panel(node, Rect2(footing + Vector2(-14, -4), Vector2(28, 8)))
+	var crank := Rect2(8, 28, 48, 32)
+	for at: Vector2 in call_points:
+		# Call points mark the player's center. The visible crank meets a
+		# base at foot level rather than inheriting the atlas's clear margin.
+		var floor := at.round() + Vector2(0, 18)
+		REGION.panel(node, Rect2(floor - Vector2(24, 6), Vector2(48, 6)))
+		node.draw_texture_rect_region(WINCH, Rect2(floor - Vector2(24, 37), crank.size), crank)
+
 class Track extends Node2D:
 	var points: Array[Vector2] = []
 	var call_points: Array[Vector2] = []
+	var draw_hoist: Callable
 
 	static func segment(node: CanvasItem, start: Vector2, end: Vector2) -> void:
 		var length := start.distance_to(end)
@@ -125,6 +166,9 @@ class Track extends Node2D:
 		node.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 
 	func _draw() -> void:
+		if draw_hoist.is_valid():
+			draw_hoist.call(self, points[0], call_points)
+			return
 		var previous := Vector2.ZERO
 		for end in points:
 			segment(self,previous,end)

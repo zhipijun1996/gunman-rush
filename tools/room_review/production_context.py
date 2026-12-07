@@ -308,6 +308,10 @@ def evaluate(world, room, record, stage, signatures=None):
                     errors.append(f"证据哈希不匹配：{item['path']}")
             if kind == "sketch" and {p.get("role") for p in proof} != {"annotated", "silhouette"}:
                 errors.append("需要标注草图与无字轮廓两种视图")
+            if kind in ("normal_camera", "motion"):
+                missing = set(record.get("art_segments", [])) - {item.get("segment") for item in proof}
+                if missing:
+                    errors.append(f"缺少重点区段的 {kind} 证据：{', '.join(sorted(missing))}")
             if kind == "approval" and not any(
                 approved.get("scope") and approved.get("source") for approved in record.get("approval", [])
             ):

@@ -10,6 +10,9 @@ static func validate_configuration(p: Dictionary,row: Dictionary,doc: Dictionary
 		"platform.moving":
 			if not str(p.activation_flag).is_empty() and not known_flag(p.activation_flag,doc): return "activation_flag:unknown"
 			if p.motion_mode == "call_dock" and (p.call_points.size()!=2 or p.call_radius<=0 or p.initial_dock not in [0.0,1.0,0,1]): return "call_points:invalid_terminal"
+			if p.get("rigging_style") == "suspended_hoist":
+				if p.motion_mode != "call_dock" or not p.route.is_empty() or not is_zero_approx(float(p.endpoint[0])):
+					return "rigging_style:requires_vertical_docks"
 			if not p.drive_id.is_empty():
 				var drive: Dictionary = doc.entities.get(p.drive_id,{})
 				if drive.get("definition_id","") not in ["internal.counterweight","internal.mechanism_orbit"] or p.motion_mode != "cycle": return "drive_id:incompatible"

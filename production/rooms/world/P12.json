@@ -23,6 +23,17 @@
         "seed": 12,
         "regions": [
           {
+            "id": "west_exposed_rock",
+            "bounds": [
+              -24,
+              1558,
+              854,
+              464
+            ],
+            "material_id": "plains_exposed_subsoil",
+            "priority": 1
+          },
+          {
             "id": "tower_footing",
             "bounds": [
               1520,
@@ -366,7 +377,8 @@
             -84,
             -348
           ]
-        ]
+        ],
+        "rigging_style": "suspended_hoist"
       }
     },
     "belfry_support": {
@@ -739,15 +751,6 @@
           1740
         ],
         "z_index": -7
-      },
-      {
-        "name": "west_lift_dock",
-        "texture": "res://assets/scenery/plains_trail/well_winch_mount.png",
-        "at": [
-          475,
-          1568
-        ],
-        "z_index": -9
       },
       {
         "name": "lookout_lamp",

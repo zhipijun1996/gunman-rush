@@ -10,6 +10,7 @@ const HARDWARE := preload("res://game/presentation/world/carrier_hardware.gd")
 @export var route: Array[Vector2] = []
 @export var endpoint_dwell := 0.0
 @export_enum("cycle","call_dock","manual_cart","follow_water") var motion_mode := "cycle"
+@export_enum("standard","suspended_hoist") var rigging_style := "standard"
 @export var initial_running := true
 @export var initial_dock := 0
 @export var call_points: Array[Vector2] = [Vector2(-96,0),Vector2(480,0)]
@@ -23,6 +24,7 @@ const HARDWARE := preload("res://game/presentation/world/carrier_hardware.gd")
 @export var drive_id := ""
 
 var path := CarrierRoute.new()
+var hoist_wheel := Vector2.ZERO
 var motion_clock := 0.0
 var motion_running := true
 var activation_state: FixedWorldState
@@ -45,6 +47,9 @@ func _ready() -> void:
 		var rail := HARDWARE.Track.new()
 		rail.points = path.points
 		if motion_mode == "call_dock": rail.call_points = call_points
+		if rigging_style == "suspended_hoist":
+			rail.draw_hoist = HARDWARE.hoist_dock
+			hoist_wheel = HARDWARE.hoist_wheel(endpoint)
 		rail.z_index = -3
 		add_child(rail)
 		rail.top_level = true
@@ -52,6 +57,9 @@ func _ready() -> void:
 	reset_motion()
 
 func _draw() -> void:
+	if rigging_style == "suspended_hoist":
+		HARDWARE.hoist_car(self, platform_size, origin + hoist_wheel - position)
+		return
 	if driver is WorldCounterweight and driver.rigging_style == "stepped_drum":
 		preload("res://game/presentation/world/stepped_drum_rig.gd").pan(self,platform_size)
 		return
@@ -83,6 +91,10 @@ func reset_motion() -> void:
 	cart_speed = 0.0
 	end_driving()
 	if drive_id.is_empty() and not position.is_equal_approx(initial_position()): jump_to(initial_position())
+
+func jump_to(point: Vector2) -> void:
+	super(point)
+	if rigging_style == "suspended_hoist": queue_redraw()
 
 func initial_position() -> Vector2:
 	match motion_mode:
@@ -129,6 +141,7 @@ func _physics_process(delta: float) -> void:
 				dock_progress = next_progress
 				motion_clock += delta*equipment_time_scale
 				position = next
+				if rigging_style == "suspended_hoist": queue_redraw()
 		"cycle":
 			if not motion_running: return
 			var next_clock := motion_clock + delta * equipment_time_scale
