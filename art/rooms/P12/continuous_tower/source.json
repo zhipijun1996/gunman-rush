@@ -1,0 +1,35 @@
+{
+  "source": "art/rooms/P12/continuous_tower/source.png",
+  "source_sha256": "ba0512aaa4f1973f398592ce1e205105c7ece5025f92115ad412f9909b87c0ca",
+  "source_size": [
+    724,
+    2172
+  ],
+  "alpha_crop": [
+    0,
+    0,
+    724,
+    1992
+  ],
+  "asset": "production/assets/scenery/p12_tower_rework/clock_tower.webp",
+  "asset_sha256": "3d210a36572abed6993238b0b6a4104e67c3e86ebb36543fd371aeef02a8c3ad",
+  "size": [
+    594,
+    1634
+  ],
+  "placement": {
+    "room": "P12",
+    "at": [
+      1910,
+      1740
+    ],
+    "anchor": "bottom center on the existing forecourt floor at the d246 threshold"
+  },
+  "bake": "Alpha threshold at 128, crop alpha bounds, isotropic Lanczos downsizing to 594 pixels, collapse alpha to hard sprite edge and clear fully transparent pixels.",
+  "references": [
+    "production/assets/scenery/p12/tower_front.webp",
+    "P12 v45 overview before the continuous-tower revision"
+  ],
+  "prompt_summary": "Single connected clock-tower sprite, bell chamber and narrowing masonry bays rising from the existing amber door and clock palette, no ground or background. Adapt the amber pointed doorway and structural buttresses from the former gate art.",
+  "bake_script": "art/rooms/P12/continuous_tower/bake.py"
+}

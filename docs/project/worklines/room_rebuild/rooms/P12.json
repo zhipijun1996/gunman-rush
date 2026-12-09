@@ -38,7 +38,7 @@
   "conditions": [
     "保留 v45 的 d016、d013、d246，W 与 D 仅用于原高处收藏。"
   ],
-  "next": "以手机正常镜头与实机短片审看正式房源。完成独立首玩记录后，按实际反馈调整受影响的环节。",
+  "next": "手机审看右侧整塔轮廓及塔底门两侧。当前整房独立首玩待封存。",
   "checks": {
     "sketch": {
       "status": "通过",
@@ -97,7 +97,7 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
-          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a"
+          "sha256": "736c3b25a0017d881b180520645fd65f7757d4398850e91a7443e1b5453a8feb"
         },
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
@@ -117,11 +117,11 @@
     },
     "normal_camera": {
       "status": "通过",
-      "input_sha256": "118242e72c390d0503f4b84f3a7c503699312a0ac3d3d5a176e693a551c3babf",
+      "input_sha256": "467bb9d3c5026a4df0e1b15e53bb6d104b89f0996aadd01a936f501761d947d7",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/outside.webp",
-          "sha256": "be1594074833300ed21a8770244b9ce122be1ecc30b1ea70c56dff595bf6daed",
+          "sha256": "b83e35cb7cca8d4802d800570fae760e99aaa876c2fe541a02864dc7a6c9babd",
           "segment": "tower_entry"
         },
         {
@@ -138,16 +138,26 @@
           "path": "docs/project/worklines/room_rebuild/evidence/P12/west-upper.webp",
           "segment": "west_lift",
           "sha256": "91b0084c9abc580cd40ddcb882798654d28e3a41fa126aa8931f2700f56b9678"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/tower-forecourt.webp",
+          "segment": "tower_entry",
+          "sha256": "3ba5d5ed9df89aa57645495d49c7fdaeabfaf81e1132d2216c61abb1059dd327"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/tower-return.webp",
+          "segment": "tower_entry",
+          "sha256": "a65da594ec6f851384aa7c10212d0e6c1e41ed5978cc96678883024c6eb12d7c"
         }
       ]
     },
     "motion": {
       "status": "通过",
-      "input_sha256": "118242e72c390d0503f4b84f3a7c503699312a0ac3d3d5a176e693a551c3babf",
+      "input_sha256": "467bb9d3c5026a4df0e1b15e53bb6d104b89f0996aadd01a936f501761d947d7",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
-          "sha256": "814d9ec7bdd66bd1cafdfa230e04f3a0b4649613fe473134b61795205f039b8a",
+          "sha256": "736c3b25a0017d881b180520645fd65f7757d4398850e91a7443e1b5453a8feb",
           "segment": "tower_entry"
         },
         {
@@ -176,7 +186,8 @@
   "notes": [
     "局部旧案西侧连续小台并入下口；东侧抬高 B 桥，使刺后直接接上整段门坪。",
     "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。",
-    "西侧实录原先只进入运行验收。新版上下岸正常机位核对绞盘和支架的落点，西侧实录同时登记在运行和美术运动项。"
+    "西侧实录原先只进入运行验收。新版上下岸正常机位核对绞盘和支架的落点，西侧实录同时登记在运行和美术运动项。",
+    "塔脚拱门、连续扶壁和上部钟室用同一张全高资产，撤掉塔门上方的独立重复塔墙。d246、吊篮和场地碰撞维持原实走范围。"
   ],
   "source_dependencies": {
     "gameplay": [
