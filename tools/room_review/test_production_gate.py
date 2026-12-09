@@ -51,6 +51,8 @@ class PhaseAcceptance(unittest.TestCase):
         }
         self.assertEqual(status()["candidate_review"], "失败")
         record["candidate_review"]["status"] = "通过"
+        self.assertEqual(status()["candidate_review"], "未验")
+        record["candidate_review"]["first_read"] = "从低岸只看见上方连续升降轨道"
         self.assertEqual(status()["candidate_review"], "通过")
         record["trial"]["room_document"] = rel(self.world.document_path("P13"))
         self.assertEqual(status()["candidate_review"], "未验")
