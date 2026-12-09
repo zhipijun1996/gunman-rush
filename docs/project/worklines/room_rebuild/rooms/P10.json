@@ -29,9 +29,10 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "候选 10 项触控实测通过。用基础枪到容量扣；带钩索时登上收索井，离钩落地，经 d595 往返 P22。",
+    "verification": "候选 19 项真实触控通过，覆盖 P06 底口、双向维修台、容量扣、钩索收索井和 d595 往返。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log"
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
+    "service_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-service-route.log"
   },
   "checks": {
     "sketch": {
@@ -39,12 +40,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
-          "sha256": "47035eae63c755cc3bdc92f45844008e50082524bb1b9728fa8089384e2021d9",
+          "sha256": "1a66391fabce8e5c9370eaed3f7c95b2c10b40ef1364529715bb984281513596",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
-          "sha256": "ce9f517462b911b4f6d82c93bee72585a19a14d19a912491cf15f27aa5d08cd4",
+          "sha256": "c4a0714a3f6aeabd3f3ea49367a8ead87152b444ce2673f27172750a6cc4e6f1",
           "role": "annotated"
         }
       ],
@@ -52,7 +53,7 @@
     }
   },
   "notes": [
-    "候选 10 项触控实测通过。用基础枪到容量扣；带钩索时登上收索井，离钩落地，经 d595 往返 P22。",
-    "无钩索回访反例、从 P06 的公共来向、正式美术与独立首遇仍需单验。"
+    "候选 19 项真实触控通过，覆盖 P06 底口、双向维修台、容量扣、钩索收索井和 d595 往返。",
+    "无钩索反例、正式造景和独立首遇仍待单验。"
   ]
 }
