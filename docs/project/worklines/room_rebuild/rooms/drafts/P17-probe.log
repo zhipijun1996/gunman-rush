@@ -1,22 +1,50 @@
+候选 SHA-256 3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52
+Godot 4.7.2 gunman_sd1 · 普通 WorldGameHost 挂候选，实际触屏适配器；两个相互独立的新档，先在 P01 拾初始枪，再从 P04 西入口接续。
+
+步行开箱、归门与再访
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS collect the initial sidearm with input @ P01 (548.9999, 867.9252)
 PASS find the quiet door through P04 observation detector @ P04 (920.9985, 1029.925)
 PASS walk original d010 receiving banks @ P04 (929.6651, 1246.979)
 PASS P04 to P17 through physical d010 @ P17 (478.3314, 59.96594)
-PASS enter broad bay on western launch @ P17 (764.3321, 187.9253)
-PASS ordinary full jump cannot span upper crossing and reaches safe sump @ P17 (1062.259, 424.9252)
-PASS step up to optional cash chest in lower sump @ P17 (966.9255, 424.9253)
-PASS independent seven-coin chest opens on interaction @ P17 (966.9255, 424.9253)
-PASS recover on supported east buttress from sump @ P17 (1088.26, 309.9791)
-PASS use short ledge to reach eastern gallery @ P17 (1159.926, 189.988)
-PASS reach old traveller's nook @ P17 (1519.586, 189.9253)
-PASS equipment receipt granted once, independently of chest @ P17 (1519.586, 189.9253)
-PASS recoil clears upper span on return @ P17 (787.3672, 187.9253)
-PASS return to the original day's ledge @ P17 (487.075, 59.98428)
-PASS ordinary jump returns through original d010 @ P04 (900.8882, 1246.925)
-PASS the P04 entrance remains open on the next visit @ P17 (479.8877, 59.98254)
-PASS reach the same west shore for the fast line test @ P17 (813.5556, 187.9253)
-PASS initial sidearm recoil spans the same 295-WU bridge on first-visit abilities @ P17 (1150.041, 189.9253)
-PASS both independent site states persist on re-entry @ P17 (1150.041, 189.9253)
-FRESH BRANCH CHECKS 19 failures=0
+FRAME arrival world=[P: (219.9999, -9.0), S: (853.3333, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
+PASS walk straight under the sleeping loft without firing or jumping @ P17 (988.963, 301.9253)
+FRAME under world=[P: (485.3585, -23.94031), S: (853.3334, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
+PASS follow the shallow bank to the luggage chest @ P17 (1218.923, 255.9253)
+PASS claim only the seven-coin chest; equipment is still unclaimed @ P17 (1218.923, 255.9253)
+PASS collect the released physical coins @ P17 (1218.923, 255.9253)
+PASS all seven coins credited by original chest receipt @ P17 (1218.923, 255.9253)
+PASS turn back toward the loft from the suitcase @ P17 (1161.424, 255.9253)
+PASS ordinary jump from the eastern bank back onto the sleeping loft @ P17 (1040.09, 148.9725)
+PASS walk past the opposite seat to collect the traveller's echo facing home @ P17 (866.7553, 148.9253)
+PASS receive the actual equipment once @ P17 (866.7553, 148.9253)
+FRAME return world=[P: (360.1122, -23.99992), S: (853.3334, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
+PASS normal post-reward frame shows both entrance landing and the traveller seat @ P17 (866.7553, 148.9253)
+PASS walk off the loft onto the unbroken rock slope @ P17 (793.0881, 224.0082)
+PASS walk uphill all the way to d010 without jumping or firing @ P17 (474.665, 59.92527)
+PASS exit through the overhead hatch at the top of the slope @ P04 (900.8882, 1246.925)
+PASS re-enter physically from P04 @ P17 (479.8877, 59.98254)
+PASS take the rock-slope-to-loft shortcut with the first ordinary jump @ P17 (859.228, 148.9253)
+PASS both independent states persist on re-entry @ P17 (859.228, 148.9253)
+FRESH BRANCH CHECKS 20 failures=0
+
+坡肩近路取余音、踏落、补领箱与步行返门
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS collect the initial sidearm with input @ P01 (548.9999, 867.9252)
+PASS find the quiet door through P04 observation detector @ P04 (920.9985, 1029.925)
+PASS walk original d010 receiving banks @ P04 (929.6651, 1246.979)
+PASS P04 to P17 through physical d010 @ P17 (478.3314, 59.96594)
+PASS fresh fast route: jump directly from the rock shoulder onto the first seat @ P17 (857.5947, 148.9253)
+PASS fast route obtains equipment independently and leaves chest closed @ P17 (857.5947, 148.9253)
+PASS a step off the western board drops onto the safe continuous hillside @ P17 (796.9276, 227.2131)
+PASS missed loft jump costs no health @ P17 (796.9276, 227.2131)
+PASS walk to trunk normally after missed step @ P17 (1218.029, 255.9253)
+PASS sweep coins inside east bay @ P17 (1218.029, 255.9253)
+PASS seven coins after the equipment-first order @ P17 (1218.029, 255.9253)
+PASS walk from the cash bay back up the continuous hillside, no jump or shot @ P17 (475.2103, 59.92527)
+PASS return to P04 after taking the rock-shoulder shortcut and collecting the chest @ P04 (900.8882, 1246.925)
+FRESH BRANCH CHECKS 13 failures=0
+
+正常机位图来自同版 Linux/Godot 桌面渲染，1280×720，使用横屏触控 UI 和原摄像机。候选全图另由 1:1 勘景机位截取。

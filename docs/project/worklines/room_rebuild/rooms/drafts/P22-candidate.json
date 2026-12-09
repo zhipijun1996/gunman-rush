@@ -38,7 +38,25 @@
       "start_point": [
         585,
         1620
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 22,
+        "regions": [
+          {
+            "id": "roof_millwork",
+            "bounds": [
+              550,
+              760,
+              2450,
+              940
+            ],
+            "material_id": "mill_masonry",
+            "priority": 1
+          }
+        ],
+        "surfaces": []
+      }
     }
   },
   "scenery": {
@@ -91,6 +109,22 @@
     "zoom": 1.5,
     "zones": [
       {
+        "id": "inlet_charge",
+        "trigger": [
+          375,
+          1260,
+          845,
+          440
+        ],
+        "display": [
+          375,
+          1050,
+          1175,
+          650
+        ],
+        "priority": 1
+      },
+      {
         "id": "shutter_outer",
         "trigger": [
           1080,
@@ -138,6 +172,22 @@
         "profile": "fixed_arena",
         "encounter": "enc_P22",
         "priority": 3
+      },
+      {
+        "id": "reward_ledge",
+        "trigger": [
+          2455,
+          1030,
+          545,
+          470
+        ],
+        "display": [
+          2050,
+          925,
+          950,
+          640
+        ],
+        "priority": 1
       }
     ]
   },
@@ -223,15 +273,11 @@
             1638
           ],
           [
-            962,
+            1115,
             1638
           ],
           [
-            962,
-            1684
-          ],
-          [
-            947,
+            1115,
             1700
           ],
           [
@@ -249,7 +295,7 @@
       "properties": {
         "points": [
           [
-            1084,
+            1222,
             1260
           ],
           [
@@ -261,16 +307,36 @@
             1700
           ],
           [
-            1132,
+            1115,
             1700
           ],
           [
-            1094,
-            1495
+            1115,
+            1478
           ],
           [
-            1142,
-            1402
+            1070,
+            1468
+          ],
+          [
+            1036,
+            1454
+          ],
+          [
+            1036,
+            1438
+          ],
+          [
+            1206,
+            1438
+          ],
+          [
+            1206,
+            1342
+          ],
+          [
+            1222,
+            1318
           ]
         ],
         "material": "ground"
@@ -420,39 +486,6 @@
         "one_way": false
       }
     },
-    "maintenance_elevator": {
-      "id": "maintenance_elevator",
-      "definition_id": "platform.moving",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          1018,
-          1646
-        ],
-        "platform_size": [
-          102,
-          16
-        ],
-        "endpoint": [
-          0,
-          -378
-        ],
-        "period": 3.1,
-        "motion_mode": "call_dock",
-        "one_way": true,
-        "call_points": [
-          [
-            -101,
-            -26
-          ],
-          [
-            106,
-            -404
-          ]
-        ],
-        "call_radius": 148
-      }
-    },
     "entry_charge": {
       "id": "entry_charge",
       "definition_id": "recovery.station",
@@ -495,6 +528,48 @@
         "gate_mode": "portcullis",
         "state_scope": "attempt",
         "tether_reach": 252
+      }
+    },
+    "charge_wind_throat": {
+      "id": "charge_wind_throat",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          839,
+          1288,
+          193,
+          350
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0.29,
+          -1
+        ],
+        "wind_acceleration": 1700,
+        "wind_speed_cap": 570
+      }
+    },
+    "court_wind_throat": {
+      "id": "court_wind_throat",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1835,
+          984,
+          125,
+          274
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0.29,
+          -1
+        ],
+        "wind_acceleration": 1700,
+        "wind_speed_cap": 570
       }
     }
   }

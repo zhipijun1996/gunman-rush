@@ -67,17 +67,10 @@
   "camera": {
     "zoom": 1.4
   },
-  "content_bindings": {
-    "enemy_instances": {
-      "roof_watch": {
-        "species_id": "species.7aa003bee373",
-        "drop_profile_id": "drop.7aa003bee373.t0"
-      }
-    }
-  },
+  "content_bindings": {},
   "entities": {
-    "mill_crown": {
-      "id": "mill_crown",
+    "wind_cut": {
+      "id": "wind_cut",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
@@ -87,111 +80,187 @@
             518
           ],
           [
-            440,
+            390,
             518
           ],
           [
-            630,
+            570,
+            490
+          ],
+          [
+            640,
             482
           ],
           [
-            738,
-            482
+            714,
+            488
           ],
           [
-            928,
-            523
+            886,
+            530
           ],
           [
-            1140,
-            594
+            996,
+            554
           ],
           [
-            1200,
-            598
+            1092,
+            568
           ],
           [
-            1479,
-            598
+            1190,
+            568
           ],
           [
-            1470,
-            619
+            1196,
+            597
           ],
           [
-            1414,
-            637
+            1159,
+            618
           ],
           [
-            1390,
-            657
+            1070,
+            642
           ],
           [
-            1300,
-            692
+            1026,
+            672
           ],
           [
-            1234,
-            710
+            1000,
+            711
           ],
           [
-            1175,
-            759
+            1007,
+            746
           ],
           [
-            1151,
-            788
+            1040,
+            773
           ],
           [
-            1172,
-            818
+            1128,
+            773
+          ],
+          [
+            1205,
+            750
+          ],
+          [
+            1262,
+            750
           ],
           [
             1270,
-            861
+            786
           ],
           [
-            1380,
-            861
+            1248,
+            824
           ],
           [
-            1488,
-            894
+            1242,
+            865
           ],
           [
-            1578,
-            894
+            1269,
+            914
           ],
           [
-            1706,
-            866
+            1346,
+            956
+          ],
+          [
+            1475,
+            973
+          ],
+          [
+            1574,
+            973
+          ],
+          [
+            1622,
+            953
+          ],
+          [
+            1650,
+            922
+          ],
+          [
+            1664,
+            887
+          ],
+          [
+            1644,
+            851
+          ],
+          [
+            1651,
+            815
+          ],
+          [
+            1711,
+            815
+          ],
+          [
+            1760,
+            781
           ],
           [
             1804,
-            821
+            735
           ],
           [
-            1890,
-            777
+            1805,
+            701
           ],
           [
-            2018,
-            698
+            1787,
+            663
           ],
           [
-            2038,
-            685
+            1758,
+            647
           ],
           [
-            2240,
-            685
+            1736,
+            634
           ],
           [
-            2378,
-            705
+            1736,
+            594
           ],
           [
-            2640,
+            1778,
+            581
+          ],
+          [
+            1880,
+            567
+          ],
+          [
+            2000,
+            560
+          ],
+          [
+            2140,
+            560
+          ],
+          [
+            2320,
+            597
+          ],
+          [
+            2530,
+            675
+          ],
+          [
+            2770,
+            738
+          ],
+          [
+            2934,
             768
           ],
           [
@@ -210,18 +279,33 @@
         "material": "ground"
       }
     },
-    "landing_gallery": {
-      "id": "landing_gallery",
-      "definition_id": "platform.timber",
+    "drift_seed": {
+      "id": "drift_seed",
+      "definition_id": "platform.windchime_dandelion",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          1635,
-          685,
-          403,
-          22
+        "position": [
+          1340,
+          636
         ],
-        "one_way": true
+        "platform_size": [
+          124,
+          24
+        ],
+        "one_way": true,
+        "endpoint": [
+          210,
+          0
+        ],
+        "route": [],
+        "period": 4.8,
+        "endpoint_dwell": 0.33,
+        "phase_offset": 0,
+        "sink_speed": 52,
+        "rise_speed": 90,
+        "max_sink": 188,
+        "state_scope": "attempt",
+        "section_id": "main"
       }
     },
     "pass_crosswind": {
@@ -230,10 +314,10 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          1440,
-          459,
-          252,
-          330
+          1185,
+          450,
+          547,
+          259
         ],
         "mode": "wind",
         "wind_pattern": "directional",
@@ -241,19 +325,8 @@
           1,
           0
         ],
-        "wind_acceleration": 510,
-        "wind_speed_cap": 150
-      }
-    },
-    "roof_watch": {
-      "id": "roof_watch",
-      "definition_id": "enemy.sentry",
-      "definition_version": 1,
-      "properties": {
-        "point": [
-          1778,
-          669
-        ]
+        "wind_acceleration": 380,
+        "wind_speed_cap": 112
       }
     },
     "back_porch_coins": {
@@ -262,8 +335,8 @@
       "definition_version": 1,
       "properties": {
         "position": [
-          1317,
-          843
+          1090,
+          755
         ],
         "cache_id": "scatter22_P11",
         "amount": 0

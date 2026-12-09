@@ -67,16 +67,48 @@
             204
           ],
           [
-            337,
-            245
+            418,
+            226
           ],
           [
-            303,
-            298
+            457,
+            253
           ],
           [
-            254,
-            340
+            488,
+            264
+          ],
+          [
+            715,
+            264
+          ],
+          [
+            702,
+            280
+          ],
+          [
+            652,
+            302
+          ],
+          [
+            588,
+            316
+          ],
+          [
+            474,
+            327
+          ],
+          [
+            395,
+            343
+          ],
+          [
+            295,
+            369
+          ],
+          [
+            221,
+            382
           ],
           [
             181,
@@ -181,11 +213,11 @@
           ],
           [
             1232,
-            710
+            714
           ],
           [
-            1176,
-            680
+            1180,
+            714
           ],
           [
             1186,
@@ -256,19 +288,6 @@
         "one_way": false
       }
     },
-    "briar_stone_cap": {
-      "id": "briar_stone_cap",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1020,
-          680,
-          212,
-          30
-        ]
-      }
-    },
     "west_weir": {
       "id": "west_weir",
       "definition_id": "terrain.polygon",
@@ -292,40 +311,28 @@
             857
           ],
           [
-            881,
-            847
+            885,
+            843
           ],
           [
-            901,
-            824
+            900,
+            823
           ],
           [
-            911,
-            784
+            906,
+            794
           ],
           [
-            1031,
-            784
+            906,
+            736
           ],
           [
-            1053,
-            767
-          ],
-          [
-            1058,
-            743
-          ],
-          [
-            1048,
-            724
-          ],
-          [
-            1020,
-            710
+            900,
+            714
           ],
           [
             1232,
-            710
+            714
           ],
           [
             1232,
@@ -386,55 +393,6 @@
         ]
       }
     },
-    "inspection_lift": {
-      "id": "inspection_lift",
-      "definition_id": "platform.moving",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          701,
-          90
-        ],
-        "platform_size": [
-          134,
-          24
-        ],
-        "endpoint": [
-          0,
-          416
-        ],
-        "period": 3.5,
-        "motion_mode": "call_dock",
-        "rigging_style": "suspended_hoist",
-        "initial_dock": 0,
-        "call_points": [
-          [
-            -103,
-            -30
-          ],
-          [
-            128,
-            386
-          ]
-        ],
-        "call_radius": 60
-      }
-    },
-    "briar_at_stop": {
-      "id": "briar_at_stop",
-      "definition_id": "hazard.spikes",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1024,
-          656,
-          54,
-          24
-        ],
-        "facing": "up",
-        "host_id": "briar_stone_cap"
-      }
-    },
     "dock_retry": {
       "id": "dock_retry",
       "definition_id": "recovery.anchor",
@@ -458,14 +416,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          940,
-          733,
-          67,
-          52
+          920,
+          683,
+          72,
+          44
         ],
         "point": [
-          969,
-          766
+          955,
+          696
         ]
       }
     },
@@ -475,14 +433,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          1095,
-          646,
-          110,
-          50
+          1080,
+          665,
+          82,
+          61
         ],
         "point": [
           1128,
-          662
+          696
         ]
       }
     },
@@ -503,8 +461,104 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          728,
-          841
+          1088,
+          698
+        ]
+      }
+    },
+    "spillway_basin": {
+      "id": "spillway_basin",
+      "definition_id": "zone.water_level",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          431,
+          706,
+          474,
+          151
+        ],
+        "low_surface_y": 151,
+        "high_surface_y": 15,
+        "surface_speed": 118,
+        "initial_level": "high"
+      }
+    },
+    "weighing_pontoon": {
+      "id": "weighing_pontoon",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          656,
+          701
+        ],
+        "platform_size": [
+          156,
+          18
+        ],
+        "motion_mode": "follow_water",
+        "water_source_id": "spillway_basin",
+        "draft_offset": -12
+      }
+    },
+    "intake_retry": {
+      "id": "intake_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          570,
+          28,
+          63,
+          51
+        ],
+        "point": [
+          590,
+          60
+        ]
+      }
+    },
+    "weir_retry": {
+      "id": "weir_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          270,
+          596,
+          150,
+          64
+        ],
+        "point": [
+          360,
+          631
+        ]
+      }
+    },
+    "water_bell": {
+      "id": "water_bell",
+      "definition_id": "switch.shot",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1001,
+          558
+        ],
+        "access_points": [
+          [
+            419,
+            611
+          ]
+        ],
+        "repeat_enabled": true,
+        "initial_active": true,
+        "state_scope": "attempt",
+        "links": [
+          {
+            "output": "active",
+            "target": "spillway_basin",
+            "input": "set_active"
+          }
         ]
       }
     }
@@ -623,6 +677,85 @@
           497
         ],
         "z_index": -6
+      },
+      {
+        "name": "WestBellPost",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          16,
+          45,
+          10,
+          96
+        ],
+        "at": [
+          389,
+          649
+        ],
+        "z_index": -6
+      }
+    ],
+    "backdrop": "res://assets/scenery/p19/canal_cut.webp"
+  },
+  "camera": {
+    "zoom": 1.35,
+    "zones": [
+      {
+        "id": "intake",
+        "trigger": [
+          0,
+          0,
+          1200,
+          338
+        ],
+        "display": [
+          0,
+          0,
+          1200,
+          790
+        ],
+        "offset": [
+          0,
+          24
+        ]
+      },
+      {
+        "id": "weigh_bay",
+        "trigger": [
+          0,
+          338,
+          1200,
+          551
+        ],
+        "display": [
+          0,
+          147,
+          1200,
+          941
+        ],
+        "zoom": 1.22,
+        "offset": [
+          0,
+          76
+        ]
+      },
+      {
+        "id": "outlet",
+        "trigger": [
+          0,
+          889,
+          1200,
+          261
+        ],
+        "display": [
+          0,
+          410,
+          1200,
+          740
+        ],
+        "offset": [
+          0,
+          0
+        ]
       }
     ]
   }

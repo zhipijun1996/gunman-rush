@@ -4,57 +4,60 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "草脊向东削成一个迎风岩嘴，单座木哨台从东岸挑出，脚下为开放的背风岩湾。",
-    "goal": "从坡上看见对岸的射手与脚下的避风面，穿过风口前决定从哪一层走。",
-    "obstacle": "单发哨兵控制东岸木台。向西跃过风口时横风会把普通起跳推回低岸。",
-    "decision": "西岸可从岩嘴清除哨兵再向东越口，也可以走下岩湾。东岸向西可利用反冲迎风上岩嘴，失手会落在湾底。",
-    "recovery": "失手落到开敞岩湾，沿地层向西可找五币，向东可沿连续草坡重登哨台。",
-    "composition": "一个完整岩层收成西侧悬嘴，下缘折回形成藏币岩湾；东岸仅挑一座木哨台，下方斜坡逐步接回东岸。",
+    "scope": "风把一朵蒲公英送过两岸，玩家的重量会让绒冠沉进背风低处。",
+    "goal": "从风车出来先看见一朵自己横漂的白绒冠。站上去发现它会被压低，于是可以决定趁高过岸，或压低去西岩龛拿收藏。",
+    "obstacle": "顺风能加长跳程，站得久会失去出发高度。两侧岸头分开，绒冠的完整来回也不会代替离台。",
+    "decision": "赶路时抓住早段放脚窗口借风反冲；想要五币时保持重量，等绒冠回到西侧再主动跳进藏处。回访时在对岸迎着风登冠，再借西摆反冲。",
+    "recovery": "抢晚落东石肩，错过绒冠落到谷底，两处都有可站面。谷底先登石肩，再向下开火绕出东岸岩檐。藏币龛有向外的伸出部，离冠后可从那里再登回浮的绒冠。",
+    "composition": "西岸下凹藏币，右岸下方让出落空恢复的岩肩。两处都与主岩体连成整体，风口中央只有一朵活动绒冠。",
     "actions": [
-      "看清哨台射位，从西岩嘴先开火再越口",
-      "从东木台向西看风起跳并反冲",
-      "落入下湾拾币，再沿草坡折返"
+      "在西岸看清绒冠回摆，跳上去试承重",
+      "趁高顺风反冲过岸，或压低退入藏币龛",
+      "从东岸逆风登冠，借西摆回到风车草路"
     ],
-    "clue_feedback": "西嘴是出挑实岩，东哨台的木面标明另一类落点，风从西岩嘴的岩缝吹出。下湾有连续可见的地面，收尖处收藏，另一侧坡面开敞。",
-    "payoff": "上方快速过口可占射位，下湾有五币和安全折返线。"
+    "clue_feedback": "正常镜头中能看见绒冠横漂、脚接触后绒冠下压，离开后重新回浮。西嘴岩沿是风源，气流从西向东穿过高线。",
+    "payoff": "第一次能用同一朵绒冠进退风口；发现承重反应的玩家可以带回原五币。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.timber",
+    "platform.windchime_dandelion",
     "zone.environment",
-    "enemy.sentry",
     "interaction.coin_chest"
   ],
   "conditions": [
     "保留 d012、d013 两端正常初访资格和五币箱。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "首玩已从谷底脱身，取五币和逆风回程的自然发现仍需复看。",
   "trial": {
     "state": "独立候选",
-    "verification": "整房只保留东岸一座木哨台和西侧岩嘴。实机离台就能看见岩湾左侧五币箱，入湾取得后可沿东坡回台，逆风回西岸需要反冲。从西岩嘴可先清哨兵再过口。新 P10/P11 与 P11/P12 均已双向往返。",
+    "verification": "一朵蒲公英横过风口。早离冠可借风反冲上东岸；在相近横向位置用同样反冲，压低之后落到东石肩。也可有意压低后向西跳进岩龛收五币，等绒冠回浮再连跳出龛。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-    "room_document_sha256": "dcbb049355b3510f57e03d8508e8181ff5a53db45596fcd971364c846f2661e3",
+    "room_document_sha256": "233a16069b039a67ff43aad0e07cc205b16258eec0de5bd8997708faa4d96a9a",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-        "sha256": "1d24148a83e1316e609c25932fa8ba6bfe2a2d84326aa804be5735f69fdc6e07"
+        "sha256": "8d3f95613260402e65b20b741fc27a8d6a971ef7c3d2c80adf49f87a32b1787d"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-sentry.log",
-        "sha256": "2a9d569a68e5c20e53d84c1655af9c0a17004d97b5ef109c7b9acc6244a7532c"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-weight.log",
+        "sha256": "22aa2ee22772b7efbb3be159944bb102f2c8a1ad214fa70aae9d762c5e7cc759"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-wind.log",
-        "sha256": "607c0fbd31d99fe7c969145013e8aaed481f86004ae5e0e77f9b8bdc34bc415f"
+        "sha256": "cd6663162da2d8447d32e6720085da8bba251df7e3b757e2fa91e02a63b845e4"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-floor.log",
+        "sha256": "70df84dba75afbb87f7ff8c60af2dcee1e401e18f0dbe66197968e7b7e052d89"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-seam.log",
-        "sha256": "5d4bf932437cf44f5ea9666c1a72b47e1274ef45edddb41c64b6e115a8e20367"
+        "sha256": "674e817373c5fc136f501d20a7bc09c7ea6cc956b05378dd2c53d10438dc19b4"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
-        "sha256": "0ad67fabe56fabdb085e1ff7c5b6a5108cba66b20c103e23f3259390e62475eb"
+        "sha256": "eb6009943eb9d6ff312684376fb1a37ddc3c97787b379d29d08166936c9f9404"
       }
     ]
   },
@@ -64,26 +67,33 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
-          "sha256": "6fc6049c9e843b8fb5c299e3f6a2fc4ed019249622a36283a1c6895e5e1868ed",
+          "sha256": "46d31c92c8ecc076654f9cd4463adaac15a761c887aecca7f4ad5ec19758827e",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
-          "sha256": "a2e0f43c759e222e0d7ed2ac012d2e2f1e961f5e292cb3d0730f70a9132d3d29",
+          "sha256": "ff2d00b5f3e3957d5ea609ee0c18d4065c4f51b37a8e46eda9bf185275467987",
           "role": "annotated"
         }
       ],
-      "input_sha256": "4ee819a7856493cce24b5ededb1bff481a8560fbefbe1e52d4428a2d55b1e1b4"
+      "input_sha256": "f6a04e98d72e604e839f186522f56b2877a52841f119750edd76166af6d4ae1c"
     }
   },
   "notes": [
-    "整房只保留东岸一座木哨台和西侧岩嘴。实机离台就能看见岩湾左侧五币箱，入湾取得后可沿东坡回台，逆风回西岸需要反冲。从西岩嘴可先清哨兵再过口。新 P10/P11 与 P11/P12 均已双向往返。",
-    "当前送审为灰盒整图。首次玩家能否读出逆风起跳、低湾回路和正式材质边缘仍待独立审核。"
+    "一朵蒲公英横过风口。早离冠可借风反冲上东岸；在相近横向位置用同样反冲，压低之后落到东石肩。也可有意压低后向西跳进岩龛收五币，等绒冠回浮再连跳出龛。",
+    "独立首玩待验，尤其是第一次能否从白绒冠的弯折和下沉自己发现藏币解法。",
+    "起稿比较了射铃换桥、迎风射哨、承重绒冠三种场景。射铃后桥替人完成换线，迎风射哨与上版重合，承重则让越口、探龛和回访能共用一种可观察的反应。"
   ],
   "candidate_review": {
+    "first_read": "左右两片草坡之间断开，风痕下有小悬台；向下看才发现坑底和左岩唇下面的箱子。",
+    "observation": "上方过沟与下方折入藏箱凹槽可以在同一张图里分清。深色两岸、右侧内收的岩腰和弧形封底连续，坑底不会被误读成向下通往别房的口。左槽的箱子很小，但它占据平坦的左侧台面，位置比外围远景更有意义。",
     "status": "通过",
-    "observation": "一眼能区分西岩嘴、整片低湾和东侧唯一的哨台。低湾左端看似可能卡住，实录里能看到箱子，拾取后可沿东坡离开。风源现已嵌回岩嘴下沿。",
-    "first_read": "一块带旗木台跨坑，下凹的连续地面容易看清。左端削成低顶盲袋，小物放在袋口，要看能否取得并撤出。",
-    "input_sha256": "577775349caa9102d1dac61a8d6f97d16e5ce1240a5945aee1a9ae38d91d9116"
+    "input_sha256": "31f15dca6ceaba2bb0d19e00fc2a22de1167b30c680e6a73cb411b496d1e7bd7",
+    "play_sample": {
+      "candidate_sha256": "233a16069b039a67ff43aad0e07cc205b16258eec0de5bd8997708faa4d96a9a",
+      "observation_sha256": "0057d166e3fff5d72c06d2cb2b1e951e1a23335d1ffadeb75f83adb8a1c705e9",
+      "observation": "从 P10 进入后错过绒冠，无伤落到谷底，最终用基础枪反冲脱身并抵达 P12。没有拿到五币箱。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P11/first.md"
+    }
   }
 }

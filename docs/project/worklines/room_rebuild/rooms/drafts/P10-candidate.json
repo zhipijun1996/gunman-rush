@@ -88,6 +88,16 @@
           1928
         ],
         "z_index": -6
+      },
+      {
+        "name": "working_axle_sails",
+        "texture": "res://assets/scenery/p06/mill_sails.webp",
+        "at": [
+          380,
+          1898
+        ],
+        "spin_seconds": 5.2,
+        "z_index": -5
       }
     ]
   },
@@ -144,8 +154,16 @@
             2672
           ],
           [
-            982,
+            917,
             2518
+          ],
+          [
+            917,
+            2478
+          ],
+          [
+            982,
+            2478
           ],
           [
             982,
@@ -166,36 +184,32 @@
       "properties": {
         "points": [
           [
-            755.0,
-            2060.0
+            755,
+            2060
           ],
           [
-            648.0,
-            2144.0
+            699,
+            2120
           ],
           [
-            746.0,
-            2184.0
+            641,
+            2190
           ],
           [
-            746.0,
-            2244.0
+            625,
+            2290
           ],
           [
-            715.0,
-            2315.0
+            646,
+            2440
           ],
           [
-            648.0,
-            2315.0
+            689,
+            2592
           ],
           [
-            648.0,
-            2370.0
-          ],
-          [
-            715.0,
-            2520.0
+            715,
+            2770
           ],
           [
             715.0,
@@ -386,16 +400,32 @@
             1170
           ],
           [
-            1006,
+            1090,
             1170
           ],
           [
-            1040,
-            1070
+            1106,
+            1110
           ],
           [
-            1072,
-            914
+            1095,
+            1053
+          ],
+          [
+            972,
+            1038
+          ],
+          [
+            944,
+            1003
+          ],
+          [
+            981,
+            954
+          ],
+          [
+            1034,
+            883
           ],
           [
             1038,
@@ -493,20 +523,6 @@
         "one_way": true
       }
     },
-    "catch_walk": {
-      "id": "catch_walk",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          874,
-          2138,
-          91,
-          16
-        ],
-        "one_way": true
-      }
-    },
     "axle_rail": {
       "id": "axle_rail",
       "definition_id": "platform.timber",
@@ -527,7 +543,7 @@
       "definition_version": 1,
       "properties": {
         "position": [
-          818,
+          850,
           2953
         ],
         "platform_size": [
@@ -536,9 +552,9 @@
         ],
         "endpoint": [
           0,
-          -927
+          -465
         ],
-        "period": 5.2,
+        "period": 3.6,
         "motion_mode": "call_dock",
         "one_way": true,
         "call_points": [
@@ -547,8 +563,8 @@
             -26
           ],
           [
-            102,
-            -953
+            86,
+            -461
           ]
         ],
         "call_radius": 128
@@ -579,30 +595,6 @@
         "position": [
           595,
           1540
-        ],
-        "hang_enabled": true
-      }
-    },
-    "window_eye": {
-      "id": "window_eye",
-      "definition_id": "traversal.hook",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          760,
-          1192
-        ],
-        "hang_enabled": true
-      }
-    },
-    "truss_eye": {
-      "id": "truss_eye",
-      "definition_id": "traversal.hook",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          697,
-          815
         ],
         "hang_enabled": true
       }
@@ -646,6 +638,67 @@
           875,
           1152
         ]
+      }
+    },
+    "rotor_swallow": {
+      "id": "rotor_swallow",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          715,
+          1164
+        ]
+      }
+    },
+    "rotor_exhaust": {
+      "id": "rotor_exhaust",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          570,
+          800,
+          252,
+          625
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0.18,
+          -1
+        ],
+        "wind_acceleration": 3400,
+        "wind_speed_cap": 1300
+      }
+    },
+    "intake_draft": {
+      "id": "intake_draft",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          775,
+          2035,
+          96,
+          515
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0,
+          -1
+        ],
+        "wind_acceleration": 3800,
+        "wind_speed_cap": 1420
+      }
+    }
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "rotor_swallow": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
       }
     }
   }

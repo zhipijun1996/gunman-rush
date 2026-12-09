@@ -4,49 +4,55 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "旧风车南井保留公共维修车。上井由交错的整块岩肩围出可横越的风腔。",
-    "goal": "从 P11 屋脊或 P06 进入都能到轴台取容量扣并找到退路。",
-    "obstacle": "从轴台原地够不到下环。每次改变高度都要借反冲接近锚点，在空中选落岸。上段尖锚接触后会弹开。",
-    "decision": "首段从下环往西回摆，再从岩沿越向东岸。上段看尖锚和右侧岩肩的距离，弹起后向左下开火修正落点。",
-    "recovery": "在尖锚处松开操作会落回宽西肩，可从该处重新上攻。底部初次无钩索试跳回到轴台。",
-    "composition": "两面连续岩壁分别伸出厚度、跨度不同的承重肩。机架坐在下方轴台，开敞井口内只保留实际钩点。",
+    "scope": "在旧风车的进气室和鸟巢之间重新组织首访与回访。",
+    "goal": "从 P06 底井借进气流选容量扣或 P11，回访时把俯冲本身变成越井的机会。",
+    "obstacle": "公共维修车止于半井。上风口有俯冲鸟，近轴台挂环与鸟有不同的触钩反馈。",
+    "decision": "首访可在同一股进气流向左反冲拿容量扣，或向右出风接屋脊。回访在西工作岸先射落俯冲鸟，可从东窗回到上风里；留住它并踩准冲来的时机钩击，则可借弹开直切西高肩。",
+    "recovery": "下风口踌躇会悬在出口下，可就地转向。上风口错过活体可能重新挂回下环。无风对照中落回实轴台。",
+    "composition": "下井短车止于有进风纹的半井口，中层转轴机架的脚在同一块实体岩台上。西工作岸向内探，东窗凹进有遮檐的高墙，中央留给鸟的俯冲、回飞和玩家横穿。",
     "actions": [
-      "从轴台纵跳加反冲，空中挂下环，向西回摆登岸",
-      "横越中央井腔，接环换到东窗岸，再折回西肩",
-      "从西肩接尖锚，弹出后用反冲纠正方向，最后从冠环上木槛"
+      "从短车离面，进气口横向出风选容量扣或屋脊",
+      "在西工作岸看见俯冲鸟，留活敌钩击或用枪清场",
+      "借弹击反冲直接上西肩，或从东窗转入气流，最后从尖锚与塔冠出口去 P22"
     ],
-    "clue_feedback": "圆环可停，尖锚触及即弹开。宽西肩承接失误，塔冠只留一条收口木槛。",
-    "payoff": "首访取容量扣或经南井返回 P06，取得 H 后手动攀塔进入 P22。"
+    "clue_feedback": "转动的风叶与有方向的风纹提示出风侧。鸟俯冲后返回巢区，留活体时 H 命中会弹开，射落后风和东岸仍可用。",
+    "payoff": "首访拿容量扣、接 P11 或顺背风侧回 P06。回访两条走法都能进入塔冠门并从 P22 回来。"
   },
   "selected": [
     "terrain.polygon",
     "platform.timber",
     "platform.moving@motion_mode=call_dock",
+    "zone.environment@mode=wind",
+    "enemy.diver",
     "traversal.hook",
     "recovery.anchor"
   ],
   "conditions": [
     "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "从 P06 来向复核右岸末段的横移时机，再用 H 回访检查活鸟捷径能否自行发现。",
   "trial": {
     "state": "独立候选",
-    "verification": "真实触控由轴台连续攀至塔冠。固定环停留不会抬高角色。尖锚弹出后补反冲可上东肩，松手会落回西肩；无 H 从同一轴台试跳落回原地。P22、P06 均已双向复走。",
+    "verification": "无 H 可从进气口向左取扣或向右进 P11。持 H 从西工作岸钩中俯冲鸟，留它 2 HP，直接落上西高肩。实弹击杀后改停东窗，再借风上西肩。两路均已往返 P22。同起点直接举枪抢西岸也可通过，这次触控受击 1 点。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-    "room_document_sha256": "0ad67fabe56fabdb085e1ff7c5b6a5108cba66b20c103e23f3259390e62475eb",
+    "room_document_sha256": "eb6009943eb9d6ff312684376fb1a37ddc3c97787b379d29d08166936c9f9404",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-        "sha256": "fc02270a319f6d913e94191b12b42c90a814eb4db4894b9ef1ea4dbb7c07b946"
+        "sha256": "eacdd5e6a3160b4b67044db2ae41998fac2fadf31cee9ddb04f75d1505c47cd9"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-spring-miss.log",
-        "sha256": "8cab65f32624579c43f6c4e1e3d6bdb9e159b88301e79eb741b4ae83eab9a1a3"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-clear-roost.log",
+        "sha256": "e17b1b6a615d4b12aa1431bee6cfc52685c7b59435a8a1af051f625bedd8f65c"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-service-route.log",
-        "sha256": "fdc4cefb116c1b26dd3587c057a2272417f8788d5e123e6b0a3293d5d72c2674"
+        "sha256": "b87d49f7476e934d5597f53601274f3e993c1a476a57f590af619d7226d3ea15"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-wind-comparison.log",
+        "sha256": "4c7c629cc099a39367ffc629c56f1ebd8be44816c2b6595e8bdba56d03cfb3c6"
       }
     ]
   },
@@ -56,26 +62,32 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
-          "sha256": "1532311ff6b933672048e96733dedd3f419cdbafe947f41eb1683829e4c2fc7f",
+          "sha256": "69397ff6763a4af0b2dffcf485c14c78ae91f513f7c3e302608d93bfb20d09fa",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
-          "sha256": "bd1dee373b472eaef40f72d29e969036a960292f8d5bef88dc91200b68421083",
+          "sha256": "f8bfb858d40ac0c82663983404f04c6904d279bff4583c704c4a7f4b752c64bf",
           "role": "annotated"
         }
       ],
-      "input_sha256": "2c34723bb020377688dc33dd57ff3b98f6aa02159cae4309cb2ea45842e9ae23"
+      "input_sha256": "b2d90c356474eff73f7d9f9cc06851b01198417e638a310e36b8d39e9ef675bc"
     }
   },
   "notes": [
-    "真实触控由轴台连续攀至塔冠。固定环停留不会抬高角色。尖锚弹出后补反冲可上东肩，松手会落回西肩；无 H 从同一轴台试跳落回原地。P22、P06 均已双向复走。",
-    "尖锚和落岸的首遇辨认、正式素材的机构与井壁接合仍待确认。"
+    "无 H 可从进气口向左取扣或向右进 P11。持 H 从西工作岸钩中俯冲鸟，留它 2 HP，直接落上西高肩。实弹击杀后改停东窗，再借风上西肩。两路均已往返 P22。同起点直接举枪抢西岸也可通过，这次触控受击 1 点。",
+    "无字首遇能否主动读出活鸟可钩、正式美术的动力传递和相邻房连续首玩仍待审核。"
   ],
   "candidate_review": {
+    "first_read": "顶口、底井与中下段右侧水平豁口三处都通到画框，右岔紧贴左侧风车基座所在的高度。",
+    "observation": "深色石壁把浅色空腔压成连续的弯井，沿上半段左右交错的草边岩舌可以一路向下找落点。中部风车和两段成列的浅蓝痕迹能帮助定位，底部小木台及竖虚线把视线带到底口。虚线只说明它与竖向空间有关，单图看不出运行状态。",
     "status": "通过",
-    "observation": "上井两边的岩肩在整图上各有清楚的接脚，齿轮右侧的假平台纹已清除。实录能看到从固定环放手、反冲换岸，尖锚松手会落回西肩。圆环与尖锚在手机缩图里仍相似，首次识别留给首玩验证。",
-    "first_read": "左右三道岩台顶面与上口木台清楚。中央圆物和唯一尖物的末端不同，缩略看都像悬浮拾取物。",
-    "input_sha256": "cda770c69bf3f1d4be77d04d9d5ef1321cf250932be1b041fb1c05941f6c3148"
+    "input_sha256": "51057eefc33d49eeca2d6f6abebe17dcc2b5d23a0dd24a5be718c9f232c01d34",
+    "play_sample": {
+      "candidate_sha256": "eb6009943eb9d6ff312684376fb1a37ddc3c97787b379d29d08166936c9f9404",
+      "observation_sha256": "bbe866bbdef426a233dd1567d90a918d66f2567eaa85727543e9400449d233ad",
+      "observation": "两次借下射反冲升到右岸高度，横移时均落回中层。这次无钩索首玩没有登顶。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P10/first.md"
+    }
   }
 }

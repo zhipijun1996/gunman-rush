@@ -27,231 +27,197 @@
       "properties": {
         "cache_id": "scatter22_P17",
         "position": [
-          968,
-          425
+          1221,
+          256
         ],
         "amount": 0
       }
     },
-    "shelter_mass": {
-      "id": "shelter_mass",
+    "wayside_rock": {
+      "id": "wayside_rock",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            239.0,
-            52.0
+            275,
+            -40
           ],
           [
-            217.3333333,
-            78.0
+            275,
+            0
           ],
           [
-            527.0,
-            78.0
+            262,
+            22
           ],
           [
-            527.0,
-            206.0
+            236,
+            42
           ],
           [
-            825.0,
-            206.0
+            224,
+            61
           ],
           [
-            825.0,
-            255.0
+            227,
+            78
           ],
           [
-            804.0,
-            284.0
+            493,
+            78
           ],
           [
-            774.0,
-            313.0
+            528,
+            84
           ],
           [
-            774.0,
-            329.0
+            576,
+            106
           ],
           [
-            893.0,
-            329.0
+            633,
+            149
           ],
           [
-            893.0,
-            350.0
+            684,
+            179
           ],
           [
-            851.0,
-            381.0
+            711,
+            190
           ],
           [
-            815.0,
-            443.0
+            742,
+            209
           ],
           [
-            1179.0,
-            443.0
+            800,
+            258
           ],
           [
-            1160.0,
-            385.0
+            855,
+            299
           ],
           [
-            1125.0,
-            365.0
+            889,
+            316
           ],
           [
-            1057.0,
-            353.0
+            926,
+            320
           ],
           [
-            1057.0,
-            328.0
+            1048,
+            320
           ],
           [
-            1120.0,
-            328.0
+            1066,
+            317
           ],
           [
-            1120.0,
-            208.0
+            1092,
+            306
           ],
           [
-            1620,
-            208
+            1140,
+            281
           ],
           [
-            1641,
-            196
+            1174,
+            274
           ],
           [
-            1652,
-            172
+            1288,
+            274
           ],
           [
-            1651,
-            119
+            1306,
+            260
           ],
           [
-            1635,
-            91
+            1316,
+            232
           ],
           [
-            1599,
-            72
+            1315,
+            184
           ],
           [
-            1551,
-            66
+            1295,
+            141
           ],
           [
-            1485,
-            68
+            1265,
+            110
           ],
           [
-            1381.0,
-            91.0
+            1208,
+            89
           ],
           [
-            1273.0,
-            67.0
+            1139,
+            73
           ],
           [
-            1155.0,
-            43.0
+            1052,
+            56
           ],
           [
-            1040.0,
-            25.0
+            967,
+            42
           ],
           [
-            953.0,
-            17.0
+            873,
+            34
           ],
           [
-            848.0,
-            17.0
+            794,
+            35
           ],
           [
-            768.0,
-            25.0
+            730,
+            46
           ],
           [
-            709.0,
-            45.0
+            675,
+            67
           ],
           [
-            675.0,
-            63.0
+            675,
+            -40
           ],
           [
-            675.0,
-            -40.0
+            1950,
+            -40
           ],
           [
-            1950.0,
-            -40.0
+            1950,
+            755
           ],
           [
-            1950.0,
-            163.0
+            -28,
+            755
           ],
           [
-            1950.0,
-            443.0
-          ],
-          [
-            1950.0,
-            500.0
-          ],
-          [
-            1950.0,
-            542.0
-          ],
-          [
-            1950.0,
-            755.0
-          ],
-          [
-            -28.0,
-            755.0
-          ],
-          [
-            -28.0,
-            505.0
-          ],
-          [
-            -28.0,
-            443.0
-          ],
-          [
-            -28.0,
-            440.0
-          ],
-          [
-            -28.0,
-            78.0
-          ],
-          [
-            -28.0,
-            -40.0
-          ],
-          [
-            275.0,
-            -40.0
-          ],
-          [
-            275.0,
-            4.0
-          ],
-          [
-            263.0,
-            29.0
+            -28,
+            -40
           ]
         ]
+      }
+    },
+    "loft_boards": {
+      "id": "loft_boards",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          819,
+          167,
+          248,
+          14
+        ],
+        "one_way": true
       }
     }
   },
@@ -280,12 +246,140 @@
   "sites": {
     "wr_P17_primary": {
       "at": [
-        1520,
-        190
+        867,
+        149
       ]
     }
   },
   "scenery": {
-    "pieces": []
+    "backdrop": "res://assets/scenery/p17/flood_arch.webp",
+    "pieces": [
+      {
+        "name": "ArrivalChime",
+        "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
+        "at": [
+          427,
+          78
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "WornTrack",
+        "texture": "res://assets/scenery/p17/heel_marks.png",
+        "at": [
+          984,
+          320
+        ],
+        "z_index": 2
+      },
+      {
+        "name": "LoftWestPost",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          840,
+          320
+        ],
+        "z_index": -4,
+        "source_rect": [
+          21,
+          54,
+          15,
+          153
+        ]
+      },
+      {
+        "name": "LoftEastPost",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          1043,
+          320
+        ],
+        "z_index": -4,
+        "source_rect": [
+          161,
+          54,
+          17,
+          153
+        ]
+      },
+      {
+        "name": "WestSeat",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          901,
+          167
+        ],
+        "z_index": -4,
+        "source_rect": [
+          0,
+          34,
+          70,
+          44
+        ]
+      },
+      {
+        "name": "FoldedCloth",
+        "texture": "res://assets/scenery/p17/knotted_cloth.png",
+        "at": [
+          964,
+          167
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "OtherSeat",
+        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
+        "at": [
+          1009,
+          167
+        ],
+        "z_index": -4,
+        "source_rect": [
+          0,
+          34,
+          70,
+          44
+        ],
+        "flip": true
+      },
+      {
+        "name": "LeftBehind",
+        "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
+        "at": [
+          1003,
+          145
+        ],
+        "z_index": -3
+      },
+      {
+        "name": "TreadBelow",
+        "texture": "res://assets/scenery/p17/heel_marks.png",
+        "at": [
+          1104,
+          301
+        ],
+        "z_index": 2
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.5,
+    "zones": [
+      {
+        "id": "wayside_alcove",
+        "trigger": [
+          0,
+          0,
+          1925,
+          725
+        ],
+        "display": [
+          220,
+          -24,
+          1120,
+          495
+        ]
+      }
+    ]
   }
 }

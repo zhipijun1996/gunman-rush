@@ -16,7 +16,26 @@
       "start_point": [
         700,
         60
-      ]
+      ],
+      "terrain_paint": {
+        "version": 1,
+        "seed": 15,
+        "surfaces": [
+          {
+            "id": "fungal_sill",
+            "bounds": [
+              890,
+              775,
+              620,
+              225
+            ],
+            "facing": "up",
+            "surface_id": "material",
+            "material_id": "mushroom_caverns",
+            "priority": 2
+          }
+        ]
+      }
     }
   },
   "exits": {
@@ -72,87 +91,107 @@
             -50
           ],
           [
-            554,
+            548,
             -50
           ],
           [
-            554,
-            35
+            548,
+            25
           ],
           [
-            579,
+            578,
             78
           ],
           [
-            846,
+            836,
             78
           ],
           [
-            846,
-            127
+            836,
+            118
           ],
           [
-            792,
-            177
+            805,
+            152
           ],
           [
-            726,
-            206
+            705,
+            187
           ],
           [
-            652,
+            645,
+            232
+          ],
+          [
+            621,
             296
           ],
           [
-            560,
-            396
+            622,
+            326
           ],
           [
-            524,
-            474
+            663,
+            346
           ],
           [
-            518,
-            547
-          ],
-          [
-            590,
-            622
-          ],
-          [
-            890,
-            622
-          ],
-          [
-            890,
-            651
-          ],
-          [
-            925,
-            651
-          ],
-          [
-            925,
-            683
-          ],
-          [
-            896,
-            742
-          ],
-          [
-            822,
-            793
-          ],
-          [
-            737,
-            862
-          ],
-          [
-            702,
-            938
+            706,
+            354
           ],
           [
             704,
+            386
+          ],
+          [
+            675,
+            412
+          ],
+          [
+            624,
+            454
+          ],
+          [
+            612,
+            512
+          ],
+          [
+            628,
+            557
+          ],
+          [
+            681,
+            590
+          ],
+          [
+            769,
+            605
+          ],
+          [
+            902,
+            605
+          ],
+          [
+            902,
+            650
+          ],
+          [
+            868,
+            704
+          ],
+          [
+            772,
+            770
+          ],
+          [
+            700,
+            835
+          ],
+          [
+            669,
+            921
+          ],
+          [
+            688,
             1040
           ],
           [
@@ -169,175 +208,118 @@
       "properties": {
         "points": [
           [
-            1995.0,
-            -50.0
+            1995,
+            -50
           ],
           [
-            1995.0,
-            216.0
+            1995,
+            1040
           ],
           [
-            1995.0,
-            237.0
+            901,
+            1040
           ],
           [
-            1995.0,
-            1040.0
+            901,
+            928
           ],
           [
-            901.0,
-            1040.0
+            1060,
+            928
           ],
           [
-            901.0,
-            928.0
+            1060,
+            808
           ],
           [
-            1060.0,
-            928.0
+            1318,
+            808
           ],
           [
-            1060.0,
-            808.0
+            1400,
+            782
           ],
           [
-            1492.0,
-            808.0
+            1462,
+            723
           ],
           [
-            1511.0,
-            804.0
+            1482,
+            650
           ],
           [
-            1489.0,
-            746.0
+            1450,
+            582
           ],
           [
-            1495.0,
-            688.0
+            1380,
+            524
           ],
           [
-            1543.0,
-            626.0
+            1270,
+            476
           ],
           [
-            1551.0,
-            565.0
+            1126,
+            451
           ],
           [
-            1528.0,
-            504.0
+            1021,
+            448
           ],
           [
-            1444.0,
-            465.0
+            967,
+            408
           ],
           [
-            1290.0,
-            437.0
-          ],
-          [
-            1127.0,
-            428.0
-          ],
-          [
-            1043.0,
-            447.0
-          ],
-          [
-            967.0,
-            420.0
-          ],
-          [
-            967.0,
-            354.0
-          ],
-          [
-            1298,
+            967,
             354
           ],
           [
-            1330,
-            339
+            1226,
+            354
           ],
           [
-            1342,
-            308
+            1250,
+            337
           ],
           [
-            1342,
-            226
+            1260,
+            306
           ],
           [
-            1326,
-            185
+            1250,
+            257
           ],
           [
-            1296,
-            155
+            1205,
+            208
           ],
           [
-            1234,
-            130
+            1112,
+            152
           ],
           [
-            1150,
+            1030,
             114
           ],
           [
-            1107.0,
-            106.0
+            960,
+            82
           ],
           [
-            1019.0,
-            90.0
+            890,
+            22
           ],
           [
-            942.0,
-            52.0
+            823,
+            -18
           ],
           [
-            868.0,
-            23.0
-          ],
-          [
-            823.0,
-            14.0
-          ],
-          [
-            823.0,
-            -50.0
+            823,
+            -50
           ]
         ]
-      }
-    },
-    "wet_rim_socket": {
-      "id": "wet_rim_socket",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          890,
-          622,
-          35,
-          30
-        ],
-        "one_way": false
-      }
-    },
-    "wet_spike_lip": {
-      "id": "wet_spike_lip",
-      "definition_id": "hazard.spikes",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          890,
-          598,
-          35,
-          24
-        ],
-        "facing": "up",
-        "host_id": "wet_rim_socket"
       }
     },
     "root_apron": {
@@ -364,14 +346,14 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          733,
-          552,
-          108,
-          72
+          722,
+          542,
+          120,
+          64
         ],
         "point": [
-          787,
-          604
+          785,
+          587
         ],
         "section": "main"
       }
@@ -393,6 +375,96 @@
         ],
         "section": "main"
       }
+    },
+    "iris_slab": {
+      "id": "iris_slab",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          817,
+          354,
+          150,
+          38
+        ],
+        "state_scope": "attempt"
+      }
+    },
+    "lamp_bud": {
+      "id": "lamp_bud",
+      "definition_id": "switch.light",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1000,
+          321
+        ],
+        "light_source_types": [
+          "local_light"
+        ],
+        "light_threshold": 0.55,
+        "links": [
+          {
+            "output": "active",
+            "target": "iris_slab",
+            "input": "set_active"
+          }
+        ]
+      }
+    },
+    "moth_cocoon": {
+      "id": "moth_cocoon",
+      "definition_id": "environment.local_light",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1193,
+          330
+        ],
+        "light_mode": "guide",
+        "light_radius": 78,
+        "route": [
+          [
+            -48,
+            -60
+          ],
+          [
+            -130,
+            -66
+          ],
+          [
+            -191,
+            -28
+          ]
+        ],
+        "move_speed": 192,
+        "waypoint_dwell_s": 0.22,
+        "end_behavior": "dock",
+        "cocoon_radius": 18
+      }
     }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/mushroom_caverns/hollow.webp",
+    "pieces": [
+      {
+        "name": "M01Canopy",
+        "texture": "res://assets/scenery/mushroom_caverns/cap_cluster.png",
+        "at": [
+          1255,
+          808
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "M01Foot",
+        "texture": "res://assets/scenery/mushroom_caverns/glowcap.png",
+        "at": [
+          1016,
+          928
+        ],
+        "z_index": -8
+      }
+    ]
   }
 }

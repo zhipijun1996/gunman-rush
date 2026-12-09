@@ -4,38 +4,48 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重做旧渡索藏龛，用断桥和下方干槽形成选择。",
-    "goal": "从 P04 暗口入龛，找到无忧余音与可选的七币回路。",
-    "obstacle": "桥腹保留宽断口和清楚的接脚区，普通跳和反冲进入不同层。",
-    "decision": "用一发反冲跨断桥，或主动下干槽找币箱，借回程落点上岸。",
-    "recovery": "跳空落入干槽，可继续找回西侧入口或重新过桥。",
-    "composition": "两岸断开后能看到下方干槽；远岸收成一座有尽头的回访龛，奖励前留有观察与转身空间。",
+    "scope": "在 P04 的忙碌驿路旁做一处可选旧旅人歇脚地。经暗门进入，同门回程。",
+    "goal": "看见两张背靠岩壁的旅人座位，走到行囊对面的空位找到无忧余音，再从这个位置认出归路。",
+    "obstacle": "木阁搭在一条连续岩坡的内弯。从楼板下步行能碰到行李箱，抬眼又能回认头顶的座位。",
+    "decision": "沿坡穿过木阁，到箱旁回身跃上阁板。认出近路的玩家也能从半坡稍缓的岩肩直接起跳，先到座前。",
+    "recovery": "错过阁沿会落回缓坡。往下走可以去箱边再跳，往上走直接回到门台，离房时只需在顶口起跳。",
+    "composition": "来向画面以拱眼天光托住岩坡与木阁两层。取物后，玩家朝来时的门边风铃和连贯岩坡，身后留下棚布和对座行囊，归门与木阁同屏。",
     "actions": [
-      "从暗口识别桥腹与东龛",
-      "反冲过断桥或下干槽",
-      "从低岸返上原入口"
+      "从 P04 暗门落下，沿岩坡走到木阁下",
+      "随浅岸到箱，在尽头转身跳回座前；也可从坡肩直接上阁",
+      "取物后向左走下阁板，沿岩坡步行回门，再跃回 P04"
     ],
-    "clue_feedback": "西岸望见真正断跨与低槽，右龛以实际收藏点吸引探索。",
-    "payoff": "熟练反冲可快速去东龛，愿意下干槽探索时另有七币回报。"
+    "clue_feedback": "木柱把尽头的小棚和入门时能看到的悬板连起来；当角色回身站到座前，拱眼天光在身后，整条归路出现在面前。",
+    "payoff": "赶路的人可以一跳走到旧旅人面对来路的位置。绕到阁下的人会知道行囊原是从哪一侧搬上去的，还可以带走箱中七币。",
+    "alternative": "试过让摆渡板送玩家去取行李。短支路的等船时间喧宾夺主，采用穿过楼下再回身上阁的构想。"
   },
   "selected": [
     "terrain.polygon",
+    "platform.timber",
     "interaction.coin_chest"
   ],
   "conditions": [
-    "保持 d010 发现条件、无忧余音与七币箱，各自使用原身份。"
+    "P04 的 discover_p04_old_road_niche 和双向 d010 原样沿用。装备 wr_P17_primary、七币箱 scatter22_P17 独立结算。"
   ],
-  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
+  "next": "用真人触屏复看半坡起跳和取物后的回望镜头，再做最终美术验收。",
   "trial": {
     "state": "独立候选",
-    "verification": "删除无实体的悬绳、灯与右侧装饰架。装备点后 132 单位处以钝壁封龛。实测普通跳落干槽、反冲跨断桥、两项奖励各自领取和 P04 往返。",
+    "verification": "真实触屏输入验过坡下步行至箱、坡肩一跃上阁、两种领取顺序、七币实际入账、落低无伤。两种走法均沿同一条连续岩坡走回门台，途中不跳也不射击。原门往返和再入持久化通过。1280×720 原机位采到来向和取得装备后的归路。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
+    "room_document_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
-    "room_document_sha256": "a9209664b535a1e2d402a49ece7b4566142cd1539d2559c403b670189f8ae7d4",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
-        "sha256": "9decbabcba3256305cb7318b8e840d376bfac39c002710e449f5772c29506cce"
+        "sha256": "d306aab0b48f3a8bebaf1891609f5b779f6b7cff3a3ec74098d09148a43e6d44"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-arrival.webp",
+        "sha256": "8f882102cf019c2de395c0a400f703bfb3c83b281f998b4dea58043b6c6da190"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-return.webp",
+        "sha256": "ffc142a355c758473ca7b6888e340db09a778b8309c5ae2d664fe6e59b9e5f9f"
       }
     ]
   },
@@ -45,26 +55,38 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
-          "sha256": "d9c1ed26bf8eab1b6eac8cf3608a287557addee5976a8f2bec645a5fd457dabe",
+          "sha256": "db4e0fcfc97aecd8f5f23352d8701e33b0bd79eca3e01c6037f0afa8492085f2",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
-          "sha256": "82ba3e325a403b64e16bd30fc2b92f4f03f36bc84bab9af0ecb823b2b57ea4c2",
+          "sha256": "58742171d15bfb7fbb21ea054137494797e31983edcc17270cbb21fb1a2c28f0",
           "role": "annotated"
         }
       ],
-      "input_sha256": "5a41906e5920e7ba7d646ccdb1c2d1b0241b04f94e5238a5c7ae1e7806d55077"
+      "input_sha256": "d20e0d82cf4968dce3b37a7838477d502a14d1676f0dfe6705a7590f02498c86"
     }
   },
   "notes": [
-    "删除无实体的悬绳、灯与右侧装饰架。装备点后 132 单位处以钝壁封龛。实测普通跳落干槽、反冲跨断桥、两项奖励各自领取和 P04 往返。",
-    "已与改后的 P04 复走来向。正式上图和独立首遇待验。"
+    "作者读图与实走：入门可见岩坡转弯处架起的两张木凳；顺行会走到凳下，折返上阁时角色自然朝门。装备领取演出结束后，来时的岩坡、风铃和座位确实在同一机位。",
+    "独立试玩第一次从半坡起跳即上阁，拿到两项奖励后满血返回 P04。"
   ],
   "candidate_review": {
+    "first_read": "左上口有一片平坦的草边落脚地，向右的长坡一路降到阁底；顺着右手边的小坡能看见亮拱里的箱子。",
+    "observation": "木阁的上层横板有篷布和货物，两侧的支柱之间露出完整的下层草地，过阁底的路一眼可追。箱后亮拱收成圆壁，没有穿到图边；从箱子折返，能沿同一条草边上坡回到左上落点。上层离地有明显高度，单图能分清两层，不能判断角色能用哪种动作登阁。",
     "status": "通过",
-    "observation": "上层断口和井底宝箱能同时看清，悬绳和远端尖缝已清除。右耳台比左耳台窄，落入沟底后已实际借右台返回东廊。",
-    "first_read": "断桥悬绳与右端楔缝消失，井口与井底宝箱一眼可辨。井右耳台比左耳台窄，需确认回程。",
-    "input_sha256": "bcdc044391372dc96ccbbe96fc7d3ae8d8b51dd3ec869a8d400a82c82eae4bfc"
-  }
+    "input_sha256": "3adb028954e7e4c37a0f29b2d95f0443e189cfcaffdab1d866f9a60ea48fe33c",
+    "play_sample": {
+      "candidate_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
+      "observation_sha256": "34616d37e70d460c70a8531a4dfdd83b9d7ce7cce3cb44f0d2ff5b54bf55b933",
+      "observation": "试玩者第一次从半坡起跳就登上木阁。取到无忧余音、开箱获得七币，最后从出生点附近向上跳回 P04，生命保持全满。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P17/first.md"
+    }
+  },
+  "previous_candidate_feedback": [
+    {
+      "room_document_sha256": "5e6fe8f2688099802aaa0ec9a18f2880ea41b582a3ca2501c4d51ad7760a66d4",
+      "observation": "旧阶版首遇找到两项奖励并走回归门。反馈对应旧房源，新坡版另行复核。"
+    }
+  ]
 }

@@ -4,42 +4,61 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "从上部双岸检修吊篮到下部检修堰，重做渠沟的推进与返程。",
-    "goal": "从 P02 下口抵达巡虫岸，读出 P20 在渠沟下面的来向，并能沿原井返回。",
-    "obstacle": "低处游兵的冲线逼玩家先抢站位，上堰高差超过普通跳。",
-    "decision": "让冲线从眼前过去后再换到射位，接一发反冲登堰；反向可从另一岸召回检修吊篮。",
-    "recovery": "失手回干地，再接横穿和投机时机，避免被推回整个房间入口。",
-    "composition": "东侧刺岸向下连成一块冲刷岩肩，回水堰留出完整的宽阔轮廓。西侧宽槽和两岸落脚向 P20 汇拢。检修木台以两根吊杆接进东侧洞顶。",
+    "scope": "平原检修渠连接 P02 和 P20，一池蓄水决定横穿的高度。",
+    "goal": "从上游看见横在水面的浮台，抵达西岸检修口，再从 P20 反向回井。",
+    "obstacle": "满水时渠底有伤害。放水后浮台搁浅，正面登西堰要越过 208 单位的高差。",
+    "decision": "赶路可从悬木台切向浮台，跳向西堰。好奇玩家可去东岸处理游兵，打铃放水，走原本淹没的渠床。返程西岸另有同一开关的射击点。",
+    "recovery": "向满水井迈空会失去一格生命。西岸失误实际回到刚站稳的堰顶，再横渡即可。",
+    "composition": "半开放的进水口逐层露出吊木台、东岸铃与池中浮台。两侧剪影收住水面，西堰背面的宽槽通往 P20。",
     "actions": [
-      "乘检修吊篮到巡虫干岸",
-      "读低层敌人冲线并找起跳位置",
-      "反冲上堰，向左进 P20"
+      "从 P02 经进水岩唇跃向木台",
+      "选满水横渡或在东岸打铃、下渠底反冲",
+      "从 P20 重返西堰，控水横渡后连跳出井"
     ],
-    "clue_feedback": "只有当前停靠岸显示实体吊篮，实岩封住周边，保留清楚的堰缘和 P20 底口。",
-    "payoff": "能控制落点的玩家在真实压力中抢到堰顶，失误可以在渠内的实际安全岸再次试。"
+    "clue_feedback": "原生水尺、水面和浮台一起移动。水退到渠底后干路显露，东西两岸的风铃共用同一阀态。",
+    "payoff": "快线可绕过东岸游兵。放水线能领取游兵的原有掉落并从渠底读出堰的完整高度。",
+    "alternative": "原方案以吊篮送玩家往返，渠底的走法始终相同。本次选用随水浮台，留水与放水确实改变脚下可走面。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.moving@motion_mode=call_dock",
+    "zone.water_level",
+    "platform.moving@motion_mode=follow_water",
+    "switch.shot",
+    "platform.timber",
     "enemy.patrol",
     "enemy.charger",
-    "platform.timber",
-    "hazard.spikes"
+    "recovery.anchor"
   ],
   "conditions": [
     "沿 P02 d330、P20 d331 两门，保留怪物和掉落身份。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "从浮台复核向岸上铃阀的瞄准线和击中反馈，确认玩家能在落水前读出水位变化。",
   "trial": {
     "state": "独立候选",
-    "verification": "右下岩尖和背后的死缝已收成一片连贯的岩岸，落脚面从 89 加宽到 120。西堰旁同高度的通道从 56 加宽到 180，堰顶净高从 108 增到 378。P02 至 P20 双向触控实走 33 项通过，覆盖游兵冲线、触刺恢复、反冲登堰和召回吊篮。",
+    "verification": "满水时从检修木台落上浮台，跳过渠面到西堰。东岸射铃会把水位降低 136，浮台搁浅，渠底显露。实走了两条去路、反向铃阀、落水扣血回堰，以及沿岩唇反冲返回 P02。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-    "room_document_sha256": "19c7aafdff1860db656dd95f812266db03c98877010ca737c4463e8e8448c370",
+    "room_document_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-        "sha256": "a2172f3db482157671d972a193c7a677397dff42adb2390d078aed4baa201e21"
+        "sha256": "11ad315a4e60bd884ec17c31615e429131ba81b7ae294e93f0de30acd4577fe0"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-water-probe.gd",
+        "sha256": "7a11ddb8133803686b077363d89d99b08db5f80e60b24ca86e7c0c2f34a1cc38"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-arrival.webp",
+        "sha256": "13a2bc404501a44931061cd055724aed88bd3a699fa89f4b766a13415d49d2db"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-return.webp",
+        "sha256": "5480c01bd691c336722d6a7de0f6365e4a8b1ac98cd9618462d9e0dcb8b7e5fa"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-deck.webp",
+        "sha256": "94198e291e4f0d62c1f42d3ece787de523efc724ccfc676a8f0267bb2162cbf8"
       }
     ]
   },
@@ -49,26 +68,32 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
-          "sha256": "f596b5043bdaa92e0eeed1656b8cdd1818215d8fe07c757ca4745cf5de76daeb",
+          "sha256": "6ac9caf495b9483e0c45191b5716fd639460f35406a162e33d6ebb98dcfb7824",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
-          "sha256": "0793b7b2bdc0e5f8a32d13a42b073bb79af49ff44c7024000f744cc44410931e",
+          "sha256": "b71ff7ee0c858c94084ad72299a83665a487e475a93b298cd4f954e3372e447d",
           "role": "annotated"
         }
       ],
-      "input_sha256": "38ab783bc1b501272bffcc5be1026c3c135a3a84cd924e30a650c9018c455ae7"
+      "input_sha256": "84d9af0375fcdbff590b2261ad794f5e4d7d3893cfbe07d08e64d588ae9c0732"
     }
   },
   "notes": [
-    "右下岩尖和背后的死缝已收成一片连贯的岩岸，落脚面从 89 加宽到 120。西堰旁同高度的通道从 56 加宽到 180，堰顶净高从 108 增到 378。P02 至 P20 双向触控实走 33 项通过，覆盖游兵冲线、触刺恢复、反冲登堰和召回吊篮。",
-    "待看新玩家能否认出西侧回程的起跳岸和上井中央出口，正式美术另审。"
+    "满水时从检修木台落上浮台，跳过渠面到西堰。东岸射铃会把水位降低 136，浮台搁浅，渠底显露。实走了两条去路、反向铃阀、落水扣血回堰，以及沿岩唇反冲返回 P02。",
+    "独立试玩者从上岸落稳浮台，尝试从浮台射铃，但在本次试玩里没有辨认出水位变化。"
   ],
   "candidate_review": {
+    "first_read": "顶口往下先到两层岩唇，中央水池左右各有岸，左岸外还有一条折向画面底边的窄井。",
+    "observation": "悬挂的上台、水面中央的低台与两岸用高度分开，蓝色水面帮忙定出低台所在的位置。铃分别贴着左岸与吊台，右岸有兽；下出口可沿左侧空腔追到图边。水线下方是闭合的池底，不会与左侧下行口相混。",
     "status": "通过",
-    "observation": "右下折缝收成可用的弧岸，左下回程让出了反冲空间。吊台改为有承托的木台，无字图去掉了实机看不到的行程线。已实际跳过刺唇落稳东岸。",
-    "first_read": "右下宽阶取代了碎楔。吊台与主厅敌人可分辨，右侧上台的左唇有尖刺。复看更正版，顶部吊箱下方连续净空与实机一致。",
-    "input_sha256": "965c04a9b92e8a6d4650be3f25602a297dc19efa3547668060f1c006e13305d8"
+    "input_sha256": "0a025edebcc3f330232299f04fa67463352e006f72d3c27f5cd7f31e3c10e95f",
+    "play_sample": {
+      "candidate_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
+      "observation_sha256": "e2474540a27c1dc110bc21bb2b02be258f68bc26fa22d029113b097efae4596e",
+      "observation": "从上口落到浮台，看见了双岸的钟和游兵。尝试射左钟后未辨认出水位变化，本次掉一格生命，未过右岸。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P19/first.md"
+    }
   }
 }

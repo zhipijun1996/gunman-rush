@@ -79,13 +79,22 @@ func launch() -> void:
 	if not await Opening.take_ground_gun(host):
 		await finish(1, "未能取得初始枪")
 		return
-	if args.has("--hook"):
-		var state := host.active.state
-		var progress := state.candidate()
+	# Starting beyond a hidden passage reproduces the discovery already made on
+	# its approach. The normal world gate still evaluates every later crossing.
+	var contract: Dictionary = host.catalog.lookup("doors", door).row
+	var discovery: Dictionary = contract.get("discovery", {})
+	var state := host.active.state
+	var progress := state.candidate()
+	if room == discovery.get("target_room", ""):
+		var event: String = discovery.get("event", "")
+		if not event.is_empty() and event not in progress.flags:
+			progress.flags.append(event)
+	var with_hook: bool = args.has("--hook") or "H" in contract.get("requires", [])
+	if with_hook and "H" not in progress.flags:
 		progress.flags.append("H")
-		if not state.commit(progress, state.revision):
-			await finish(1, "未能配置钩索")
-			return
+	if progress != state.candidate() and not state.commit(progress, state.revision):
+		await finish(1, "未能还原所选入口的来向状态")
+		return
 	host.enter_room(room, door)
 	if not host.last_error.is_empty() or host.active.room.room_id != room or host.active.state.value.entry != door:
 		await finish(1, "候选入口未接通 " + host.last_error)
@@ -93,10 +102,10 @@ func launch() -> void:
 	var arrival := host.active.player.position
 	for frame in 12:
 		await physics_frame
-	if host.active.room.room_id != room or not host.active.controller.shoot_ability.enabled or host.active.controller.traversal.has_capability(&"grapple") != args.has("--hook"):
+	if host.active.room.room_id != room or not host.active.controller.shoot_ability.enabled or host.active.controller.traversal.has_capability(&"grapple") != with_hook:
 		await finish(1, "角色实际所在房间或装备与预设不符")
 		return
-	var loadout := "基础枪 + H" if args.has("--hook") else "基础枪"
+	var loadout := "基础枪 + H" if with_hook else "基础枪"
 	print("CANDIDATE READY ", room, " ", door, " ", arrival, " / ", loadout, " / 隔离存档 ", slot)
 	auto_accept_quit = false
 	root.close_requested.connect(finish.bind(0))

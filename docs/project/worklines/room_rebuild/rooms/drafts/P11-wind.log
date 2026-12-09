@@ -1,6 +1,16 @@
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
-{ "wind": true, "recoil": false, "start": (1635.432, 665.2306), "end": (1503.922, 875.9252), "standing": true, "reached_west": false }
-{ "wind": false, "recoil": false, "start": (1633.138, 665.2305), "end": (1474.704, 579.9252), "standing": true, "reached_west": true }
-{ "wind": true, "recoil": true, "start": (1635.432, 665.2306), "end": (1467.855, 579.925), "standing": true, "reached_west": true }
-P11 wind ablation: ordinary launch succeeds without wind, wind carries the same jump down into the catch basin, recoil corrects the same launch.
+PASS P11 candidate starts from paired, supported arrival
+SAMPLE calm false target 1484 origin (1431.526, 616.3252)
+jump landed (1734.144, 572.7905) seed at (1550.0, 636.0) loaded 0.0
+WIND COMPARISON calm=false first landing=(1734.144, 572.7905) after steps=(1766.658, 562.907) upper supported=true
+PASS P11 same release and recoil reach a supported upper bank only while the wind pushes the airborne player
+PLAINS P11 failures=0 checks=2
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS P11 candidate starts from paired, supported arrival
+SAMPLE calm true target 1484 origin (1431.526, 616.3252)
+jump landed (1747.951, 762.9552) seed at (1527.174, 636.0) loaded 0.0
+WIND COMPARISON calm=true first landing=(1747.951, 762.9552) after steps=(1756.919, 747.7516) upper supported=false
+PASS P11 same release and recoil reach a supported upper bank only while the wind pushes the airborne player
+PLAINS P11 failures=0 checks=2

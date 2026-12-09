@@ -4,63 +4,65 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "用维修升降线路代替上层阶梯，重做战前、战场和战后区之间的完整结构。",
-    "goal": "进检修台看见牧风者战场，按真实风场换位，胜后能主动领鞋簧并从同一路线返回。",
-    "obstacle": "战斗保留真实的三台站位与攻击风区，失误时需读出回到受力地面的路径。",
-    "decision": "在牧风者攻击前选三台之一，从安全位输出并准备转移，战后走到独立领取台。",
-    "recovery": "短外廊和停靠台承担战前安全，失败按最近休息记录恢复。",
-    "composition": "开放屋顶决斗台用两侧战闸定边，薄木梁与两侧支柱围住风室，三处高低错开的踏面横跨战场，战前充电台靠近下方来口。",
+    "scope": "把充电岸、风井、屋顶决斗和领取台组织成一次上屋顶迎战的过程。",
+    "goal": "在安全的进风口学会把风当作推力。遇到牧风者冲过来时，决定是否借同向风抢占刚让出的中台。",
+    "obstacle": "低岸与屋顶断开。战斗末段地刺封住地面，首领会追过西台与中台之间的风口。",
+    "decision": "守外台可少一次交叉换位；要及时抢到较高的中台，就在首领冲过来时短推向右起跳。实测这次穿身各损一格血，风决定最后落在哪一台。",
+    "recovery": "战前松杆会落回充电层，可以马上再跳。风口在地面不推人，站稳后可重新观察；进入决斗前可在屋顶停下。",
+    "composition": "充电站接低岸，主风纹斜指右侧出风肩台，上岸后视线沿砖石屋顶抵达支柱与战闸。薄木梁给战场定边，三块避刺木踏面和铺满地刺的地面之间留空。",
     "actions": [
-      "使用检修升降到战前外廊",
-      "读风场和三处站位换位",
-      "胜利后领取鞋簧并退回 P10"
+      "在充电岸观察风向，顺风起跳，向外转落在肩台，以反冲接上屋顶",
+      "决定何时主动挑战；地刺起时据外台作战，或借首领换位的空档跳过战场斜风",
+      "战胜牧风者后另行领取鞋簧，从屋顶沿原风口下到 d595"
     ],
-    "clue_feedback": "左下充电台紧贴接收岸。战场的中台高出两侧，玩家能跳上不同站位躲过末阶段地刺。",
-    "payoff": "胜利后在安静台上主动领鞋簧，沿原检修线安全返出。"
+    "clue_feedback": "两个风口都有同向斜纹，角色只在离地时受推。前段失手有低岸接住；战场少了这一层余地，同一落点需要读首领冲刺与地刺。",
+    "payoff": "玩家可以把第一次蹿上屋顶学到的动作带进首领战。胜利打开战闸，走到安静的东台主动领鞋簧。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.moving@motion_mode=call_dock",
-    "platform.solid"
+    "zone.environment@mode=wind",
+    "platform.timber",
+    "recovery.station",
+    "gate.masonry"
   ],
   "conditions": [
     "d595 沿现有 H 资格；牧风者、三块实体台与鞋簧身份不变。"
   ],
-  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
+  "next": "复核中后段首领换位的自然应对、完整战败恢复和最终美术。",
   "trial": {
     "state": "独立候选",
-    "verification": "厚石顶改为支柱承托的薄木梁，清掉下站装饰。三台均可供首领满脚落位。地刺生效后，玩家从西、东台分别击破并领鞋簧；抢占中台会失败，等首领退至西台再进中台可连续站稳。",
+    "verification": "同一起跳点、同向短推，入口有风能上肩台；关风或松杆落回低岸。末阶段从同一冲刺帧跳起，有风站中台八帧，关风留西台，均擦伤一格。三台均通过首领整身落位检查，守西、守东两次三阶段击破，分别主动领鞋簧。普通机位已验证起跳点同时看见玩家、充电站、斜风及肩台；落稳后仍能看见第二段目标。领奖后从 P22 走下风口，经 d595 回到本轮 P10 塔冠；另测从 P10 跳出、落在 P22 充电层再回返。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-    "room_document_sha256": "b4e1f4f9ca96ff5bad39e6982f55260499a4f1faf7c34ad5b20df39053bb7025",
+    "room_document_sha256": "221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-        "sha256": "b49d658503f474f05e82dc5754ddc6a4eba1c76393b3d640ec52aa86da8b7343"
+        "sha256": "147946239c775c62400e88c51b42071f3d7841fd7433b2ff8855cd6b00664dd2"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-east-stand.log",
-        "sha256": "51cbbbe81ef803f6b485eba0b2aed87786c39fd99a7f4626635f39141368ffca"
+        "sha256": "951c8979fdab54d5b20922868b984bbfdef38be11b597ae10683125811f51cb8"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-thorn-capture.log",
-        "sha256": "78e01d9714f98467287eb080e000f09474eb59fd8fe074cf9607c70a069070ff"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-inlet.log",
+        "sha256": "b303110c5247b1e6d8e69b834dfde85a0810aa2fd37999e5ab9e6483ba519578"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-window.log",
-        "sha256": "0cff9a6421a9a08c77c7495ab4f60bdbaf3ba8ce8210eb1fffe509710c2ced58"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-early.log",
-        "sha256": "6d58c236bf1c5f832f14925f3cd8f6946433c0ed367eaf461e4f3244241a287c"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-wind-choice.log",
+        "sha256": "66dbdd8ce2ff797aaaa5fe6607d926c5ab6f5da06aefce6c158fb78c311c0a62"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-pose.log",
-        "sha256": "92c57bf2673fee8c76bf35469f72c73590fd13f30d5d6cc6c08d3a907bd315ab"
+        "sha256": "d26b3db9a0bed209c4ef55bdc2c630d8ec8a42aef72bffd125e410b4b4875cac"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-capture.log",
-        "sha256": "88de34470d34b55d4dcef52e19dfb0314946ee81f6ea883a53cd9d553466e3d3"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-inlet-camera.log",
+        "sha256": "324d0f796c570dc449789b973609ef6c69a37ef19ee906f8a55029ff2edf3e37"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-d595.log",
+        "sha256": "176e72c9be39d59c3f057f66a947efd2abb94736c166bb97b5f540583a9f2ea8"
       }
     ]
   },
@@ -70,26 +72,32 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
-          "sha256": "9112dd7ee1d1608174b3f4c8da26c960bae35ae50b8d741f194ce5dd7f29e476",
+          "sha256": "12dd31f22b092a29fdc879ffa31f03b64fe63a77b56d0bb8ca22821eca508f42",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
-          "sha256": "697cf405705c82df8605ab085e13521a819ba886e9c8afa43cea71775d0ddfc7",
+          "sha256": "bb1ac26377d6597ffd70d2ce1e95dc689b1caad8f7e624c12445051fa530b610",
           "role": "annotated"
         }
       ],
-      "input_sha256": "aff1530b5730ec27b60479a912e52a2338364b3cb2468178f588eef81dd0d7e0"
+      "input_sha256": "aae32e7259c68ed307b4b30cfcb89485248a788d8074dda7bca4adb12fbe8657"
     }
   },
   "notes": [
-    "厚石顶改为支柱承托的薄木梁，清掉下站装饰。三台均可供首领满脚落位。地刺生效后，玩家从西、东台分别击破并领鞋簧；抢占中台会失败，等首领退至西台再进中台可连续站稳。整图选取首领腾空和地刺已升起的同一实机瞬间。",
-    "定向实测使用配置好的回访装备，独立首遇、战败全链和正式美术仍待复核。"
+    "屋顶延续风车区的气流。P10 用风选侧出口，P22 则拿已见过的斜风与迎面冲来的牧风者争落脚点。舍去战前升降机，保留原首领能使用的三个实体踏面。",
+    "镜头修订后已由独立试玩者复核首跳。中后段和完整战败恢复待独立验证。d595 双向实走使用本轮两间候选；单独挂 P22 接旧 P10 会在旧塔冠碰到阻挡。"
   ],
   "candidate_review": {
+    "first_read": "右侧平地连着有尖刺和三块踏板的高台，左侧落差很深，坡底有小门与一列上升痕迹。",
+    "observation": "左坑、中央抬高的石地与右侧外延各有清楚的棱边和高度。框架内的兽悬在三块踏板上方，整排尖刺横贯底部；兽头和上方风轮在缩图中容易被读成同一个轮廓。左坑里的门、风痕与右壁伸出的低台足以让人回头辨认这条支路。",
     "status": "通过",
-    "observation": "最终整图取首领真实退跃的一帧，木梁、三块踏面和贴地刺分开可读。曾因首领净空不足导致它长期占住中台。外台内收后已实测首领可换位，玩家在地刺生效时由西侧换入中台，连续落稳八帧。抢早固守的失败仍保留。",
-    "first_read": "角色悬在左、中两台上方，脚下有留白。三台的端头完整，下方连续的刺带让跨台方向容易判断。转子叶尖与横梁相接，但没有遮住落点。",
-    "input_sha256": "13281129c4c12dcfdf9d027e56403af15414d6b3709a6e2ab44feb7eb5108e7a"
+    "input_sha256": "256ef1018fd1306e1a98aa8873ad068288aab530680ee5a6cb79d2397c9342ff",
+    "play_sample": {
+      "candidate_sha256": "221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19",
+      "observation_sha256": "56f845a8ab68ef5839aaccfe6a55e82b2ad27a70cbe968f5ad56ea7905326a67",
+      "observation": "旧镜头里试玩者找不到角色。用同一来向复核新镜头时，一眼看见红兜帽、风和右檐，退回风柱起跳后升过檐口。此次观察到首次起跳。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P22/first.md"
+    }
   }
 }

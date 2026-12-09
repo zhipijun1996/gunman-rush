@@ -4,38 +4,41 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "用根岸、刺唇与下层干岸重做地穴入口。",
-    "goal": "由 P13 下来认出菌光出口，以及从对面返回原井的路线。",
-    "obstacle": "刺唇贴在中段岩棚边缘，普通沿直线下落会碰到危险。",
-    "decision": "先看到东侧高岸，从边缘取合适落点进干岸，保留提前判断后直接走更深落点。",
-    "recovery": "安全干岸重新起跳，回程借反冲上岩棚，避免串连续小阶。",
-    "composition": "上岸出口及下方菌道分据两端，东侧上岸用圆钝岩壁封住，回身可见贴岩刺唇和下层干岸。",
+    "scope": "重切 P13 至 M01 的上下岩腔，让光蛾与石盖改变同一处落口。",
+    "goal": "从亮处渐入菌地，在上层看清可站石盖和下层岩岸，再决定怎样进入地穴。",
+    "obstacle": "花暗时石盖承重，打空会被枪械反冲推向岩肩。光蛾被击中才离开灯囊。",
+    "decision": "赶路可从石盖西端绕下。想试灯囊时，留在内侧会落到中岸，借枪械反冲后控向外侧则可直接进下层。",
+    "recovery": "一旦光蛾停在花上，石盖保持开放，玩家可以走回石盖观察或由中岸反冲穿过常开侧口。底部到上口有连续无伤回路。",
+    "composition": "两块起伏相对的岩体夹出上腔、横桥与下方菌厅。菌盖在东岸扎根，下层踏面采用邻区菌地原生表面。",
     "actions": [
-      "读东侧高岸和入口方向",
-      "选落点避开中段刺唇",
-      "两向走通地穴并从干岸折返"
+      "从岩唇落上石盖并观察灯囊",
+      "选择西侧缓降，或击中灯囊引蛾至花",
+      "控制开盖后的落点，回程借侧口反冲上行"
     ],
-    "clue_feedback": "尖刺沿承托岩缘生出，地穴方向以低岸菌光提示，回程发射岸保持水平。",
-    "payoff": "看清狭缝可以无伤捷径，更宽的旧岩岸可安全分段下落；返程有独立反冲选择。"
+    "clue_feedback": "灯囊挨着岩面。射中时光蛾飞向花，蛾停在花上，花持续发亮，石盖保持开启，留出走回观察的时间。",
+    "payoff": "不射击也能稳稳换岸。主动试灯可以跳过整块中岸，同一组可见地形支持下行和回升。",
+    "alternative": "首个可玩版本让蛾飞回灯囊、石盖自动合上。首玩者能打中灯囊却没读出开盖。把光蛾改为停在花上，玩家从固定岸绕回时仍能看到花亮和石盖消失，并可走入落口。"
   },
   "selected": [
     "terrain.polygon",
-    "hazard.spikes"
+    "environment.local_light",
+    "switch.light",
+    "gate.masonry"
   ],
   "conditions": [
     "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
+  "next": "在真人触屏上复看从固定岸瞄准灯囊的容错，以及两种落法是否容易区分。",
   "trial": {
     "state": "独立候选",
-    "verification": "东侧上岸收成钝壁，原先深入右侧的尖腔缩回 412 单位。实测两岸接脚、避刺与刮刺重试、M01 往返、反冲回到 d019。",
+    "verification": "基础枪实走暗桥、射空、照花开盖、内侧中岸与外侧直落、M01 往返及低岸反冲回 P13。站在固定岸射击后隔六秒回看，花仍亮，走回打开的石盖仍可直下。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-    "room_document_sha256": "07fbe3049f26baa31adfff503e8eeabf562226d1e1e94fdeaf9139ba027e960a",
+    "room_document_sha256": "67ef3cc62724f7c3f03e282c7c90d899f75810c1dd8ab86b37d5527e54447cc3",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-        "sha256": "858a43464a48ca1a5b5406a68ceb7499067af8adea0375d8523e7f51b60c8f47"
+        "sha256": "f6999747d09ef942a2077404bcc9ae17195f448578a2fb7f4fed4a4ad731dfbb"
       }
     ]
   },
@@ -45,26 +48,32 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
-          "sha256": "452e7e288e5e292d52f6236c85d9be1eeba8450fe2daa3d9c99db2a28647d2d0",
+          "sha256": "19677db2cd9f5c3a518802602e3926cc676fc50326ac7d287ed1bc273ffe4c47",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
-          "sha256": "d2569cac607a7551345956819e8986d03488408dc00b4fc8be6b8226799f6800",
+          "sha256": "64cd34b13533b3a422a7b4e47373c52b771297f1004111facd50306181af8edf",
           "role": "annotated"
         }
       ],
-      "input_sha256": "0728ca06d5a7e0eb003cac23a2f438c6d3a3a2863ec4a8a556653af2728ea785"
+      "input_sha256": "6e69b1d99d10df69e6bf907f9c7484736ce97876d8bf68838f8cc0a22ebb1a77"
     }
   },
   "notes": [
-    "东侧上岸收成钝壁，原先深入右侧的尖腔缩回 412 单位。实测两岸接脚、避刺与刮刺重试、M01 往返、反冲回到 d019。",
-    "待真实首遇、美术合成和当前方案确认。"
+    "使用基础枪从 P13 方向下到石盖，试了打空、穿行闭盖、照花开盖和无射击绕行。菌地收口沿真踏面绘制，更换材质时去掉了岩腹里可见的矩形边。",
+    "定向实走使用隔离存档，真人手机操作和最终美术待验。"
   ],
   "candidate_review": {
+    "first_read": "画面上下都有洞口，右下两级菌台、左侧草台和右上亮灯的平台沿曲折洞壁相接。",
+    "observation": "菌盖的大小容易先吸引注意，但前景菌台有平直紫色边，背景菌群颜色淡且没有平边。左台尽头、右上平台左端的机械横梁和它旁边的窄口都看得见，能从洞底向上追到最顶的左台。右上灯后方是合拢的洞壁，可读为台端的目标。",
     "status": "通过",
-    "observation": "上层东岸以钝壁明确封头，尖腔假出口已消失。中部刺贴在伸出的岩唇上，实测既能避刺通过，也能在刮刺后回到安全岸。",
-    "first_read": "上舱右端有明确封头。左中危险压在岩台最右边，静图里能区分两侧落脚面。",
-    "input_sha256": "eae037fe67679d08056394b981f42e5014cf5922c0df1e905851d851cabab802"
+    "input_sha256": "36de51e4f64241938289c3334abe229ea9d3cf2b96911805a3d6119370435e7e",
+    "play_sample": {
+      "candidate_sha256": "67ef3cc62724f7c3f03e282c7c90d899f75810c1dd8ab86b37d5527e54447cc3",
+      "observation_sha256": "b86889be9c8b7a017165646228909b8acd45953b2423c350d710144ad8710006",
+      "observation": "试玩者在灯囊旁射击后看到了厚石盖消失，随后经中岸到菌台，满血进入 M01。单次操作同时试过互动键，没有单独确认开盖条件。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P15/first.md"
+    }
   }
 }

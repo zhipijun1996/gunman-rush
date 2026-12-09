@@ -4,48 +4,42 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "三瓣开敞岩湾串联低岸压簧、东肩巡虫与上路岩肋。",
-    "goal": "从低岸返回旧路时借弹起的高度换岸，沿岩湾反冲登高。",
-    "obstacle": "压簧把角色弹回空中，东肩外沿的巡虫会截住抢早的落点。西岸顶唇遮住最后一次起跳的直线。",
-    "decision": "借第一次弹起读东肩巡虫，选回身时机向右落到外沿。中段在相对岩面上反冲换岸，末段先垂直起飞，再折回西岸。",
-    "recovery": "直弹会回到压簧。抢早碰虫会落回低岸；中部各湾提供实地站稳的位置。",
-    "composition": "三块连续岩体围出上层拱廊和中下层开敞采石湾，承托岩肩长短、倾角与根部轮廓随峡身变化。低岸门只在底部开放。",
+    "scope": "在 P03 的断路、P14 的旧闸与 P15 的地穴之间布置同房转运口，两个方向共用一套动量转向。",
+    "goal": "从断路看见脚下嵌石的上口，先发现下坠能横向出井，回访时先由滚带送出一次，在上层接货唇站稳，再尝试主动反冲改变高度。",
+    "obstacle": "上口旁的东岸高于接货台。慢跑进入下口时速度不足，过早在低岸起跳还会擦到口上方的岩壁。",
+    "decision": "赶路可反冲越过断桥直接去 P14；主动落入上口会向低岸弹出。由 P15 返回时，决定是否把开枪的反冲送入横口以抢到高路。",
+    "recovery": "低岸起跳过早会碰到口上方的壁面；松开后可回到宽岸。绕开上口下探时，中层石肩接住落脚，沿外缘可继续去 P15。",
+    "composition": "上部以西侧断路和东侧上坡相对，下部只有一个转运井。左侧中段承托收料岩肩，底部的菌光和两岸间的真实缺口指向 P15。",
     "actions": [
-      "上路借岩肋换射位，观察闸前哨兵",
-      "从低岸跳上压簧，看巡虫回身时控向落东肩",
-      "横向反冲换岸，末段在岩唇外起飞并折回西岸"
+      "从断桥跳到东路，或从井口落下，观察坠势转成横向弹出",
+      "从 P15 返回后，滚轴把角色送入横口；在接货唇可跳上东坡，也可退回横口，用一发后坐力直接冲上高路",
+      "东坡打过哨兵去旧闸，或转身跨回西路去 P03"
     ],
-    "clue_feedback": "压簧嵌进井底西岸，东肩外沿可见巡虫。每个可站岩沿与相连山体共享连续的轮廓。",
-    "payoff": "上行学到的岩肩都可用于下探或接住落脚，中央留出一条直达 P15 的落线。"
+    "clue_feedback": "地穴来向正对运动的两段滚轴，铜座与紫光在尽头嵌进岩壁。松手会被送到上层短木唇，在原地站稳后可看两种接货高度。",
+    "payoff": "用去程学到的转向规律，把低岸的一发水平反冲变成回到上路的高度。直走断桥与中层缓降都是可走的实体路线。",
+    "alternatives": "先比较过受载下沉的双盘、沿岩肩逐次换岸和保速转运口。双盘把体验集中到等台面高度；逐岸反冲重复了来路。选转运口是因为第一次从上方摔入的经验，能在回程直接变成新的出枪方向。"
   },
   "selected": [
     "terrain.polygon",
-    "traversal.launcher@launch_mode=contact",
-    "enemy.patrol",
+    "traversal.portal_pair",
+    "platform.conveyor@surface_mode=floor",
+    "platform.timber",
     "enemy.sentry"
   ],
   "conditions": [
     "保持 d017 替代路线、d018 东闸和 d019 双向接收；独立能力沿真实 P03 回访档。"
   ],
-  "next": "独立首遇复核压簧后的落点、巡虫时机和最后一次折返。正式岩岸材质和正常机位另验。",
+  "next": "沿上下两个真实来向复看入喉方向和出口速度的首次理解。",
   "trial": {
     "state": "独立候选",
-    "verification": "贯穿全井的吊笼已拆除。压簧直弹回原位；巡虫迎面时抢外沿会受击掉回低岸，等它回头可无伤接脚。中央换岸用反冲，顶唇外要先向上反冲、再转向回岸。",
+    "verification": "从 P15 进门松开全部控制，滚带会把角色送进横口，再稳稳停在上层接货唇。可从木唇跳上东路，或退回下岸，朝身后开枪用反冲直接抵达高路。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P13-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-ascent.log",
-    "room_document_sha256": "a007ff01b03b56670fbd93c423470c2f071690f6307f47f6f349bbf83f119165",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-fold.log",
+    "room_document_sha256": "98d5b05a0e7c78f73f6186e5d144982e30069777599fd24e5466d2c3d0107bce",
     "probe_artifacts": [
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-ascent.log",
-        "sha256": "7f04b2bdefdc22fff4ae1cf2611945e22c1f4f1f7de4ea6689f121fd528ac4ca"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-patrol-control.log",
-        "sha256": "2e572c97b1f0fe12be73a71daba8a72161845aa859adb18819fdb30171295efa"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-upper-notch.log",
-        "sha256": "63c7b4f207e7ed3df3f0dd91325900aad0c7c9a8ce61db12b3fc81e6788cd813"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-fold.log",
+        "sha256": "329d126e9a7aef1a9d03b1a2e979ea64ab282632e0bc9d4f8cba52687560610a"
       }
     ]
   },
@@ -55,26 +49,32 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-silhouette.svg",
-          "sha256": "0bbb966e204d5a53a5742a19e2c3baaf1c2b3439f302281140897ec3c74fb1d1",
+          "sha256": "765e381125d067078c350d26765d0ccadb385a5aea3a9009dc02990bbeeb1e1a",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-annotated.svg",
-          "sha256": "f9f94568fe404f8b3d2113ca3d06c691e95920b69a1cfd36477984a0939d6e4f",
+          "sha256": "6e6425810298c6b90a2b25f412a0e1a243d975ed96b7e715e55e7afc8f01fcc4",
           "role": "annotated"
         }
       ],
-      "input_sha256": "92584c73597c77c4e58de6f94dcf7d9ac2c2120fcd4c43925581b1b5791e6593"
+      "input_sha256": "0061e74be51364f61605659f691dcb75a869500b7a5437d1a1efb4553180b63e"
     }
   },
   "notes": [
-    "贯穿全井的吊笼已拆除。压簧直弹回原位；巡虫迎面时抢外沿会受击掉回低岸，等它回头可无伤接脚。中央换岸用反冲，顶唇外要先向上反冲、再转向回岸。",
-    "上路岩槽失足可向左反冲回岩肋，再抵东门。三个门已双向验证，低门使用本轮 P15。独立首玩和正式图块表现待验。"
+    "从 P15 进门松开全部控制，滚带会把角色送进横口，再稳稳停在上层接货唇。可从木唇跳上东路，或退回下岸，朝身后开枪用反冲直接抵达高路。",
+    "实测滚带输送速度 202，顺带跑入约 462，主动反冲约 1100。三个门已双向复走。旧版两次下口首遇均迷路，新版首次游玩结果单独登记。"
   ],
   "candidate_review": {
+    "first_read": "左侧平地与右上草坡通到两边图框；两岸之间的上口下方有一截矮台，贴着台边的短轨在窄颈处结束。视线再往下，先落到左岩舌，最后落到左低右高的双岸，中央底口一直开到画框。",
+    "observation": "底口左边的菌菇标出低岸。对岸从缺口右缘起，先有一小截可站的草边，再接黑金色水平作业面，一直连到右壁的紫色环口。作业面的左端和下方岩沿都能看见，位置明确。靠图能找出上下两处短轨及其与开口的位置关系，物件由哪一端送入仍要看动作。",
     "status": "通过",
-    "observation": "整图上的东西岩肩可分辨，低岸上行要连续控向和反冲。普通机位实录与松开输入的结果相符。右上浅槽已从槽底实际脱出，能回到东路。",
-    "first_read": "左下、右下、左中、右中、左上的踏面逐层分开。右上浅槽像可以停，右侧高壁没有中继，槽底退路需实走。",
-    "input_sha256": "ab938c8159524f0dc7e0fbb10d0ea954efa237c70b32e693dbc34bb5910858a9"
+    "input_sha256": "913b4130f8307f1bc0454800d18dd6a204c15fc5ae44b9947f1b742c62e54e70",
+    "play_sample": {
+      "candidate_sha256": "98d5b05a0e7c78f73f6186e5d144982e30069777599fd24e5466d2c3d0107bce",
+      "observation_sha256": "ac31b0cb6c83f72588233b5e0af95a05a6a546002bc0a0ce86026ceb7f1f7e7d",
+      "observation": "从 P15 真实穿门后，试玩者看见角色先被送入下岸井口，再出现在上层；第三次从高处沿左路走到室外。他观察到了上下换位，尚未自行辨认反冲速度的作用。",
+      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P13/first.md"
+    }
   }
 }
