@@ -293,13 +293,14 @@ def candidate_review(record, sketch_signature, sketch_state):
     review = record.get(item, {})
     if sketch_state != "通过":
         return dict(item=item, status="未验", action="先恢复本次送审的两张草图和来源")
-    if review.get("input_sha256") != candidate_review_input(record, sketch_signature):
-        return dict(item=item, status="未验", action="审看当前无字整图和关键操作，登记实际观察与取舍")
+    current = {"item": item, "input_sha256": candidate_review_input(record, sketch_signature)}
+    if review.get("input_sha256") != current["input_sha256"]:
+        return dict(current, status="未验", action="审看当前无字整图和关键操作，登记实际观察与取舍")
     if review.get("status") == "通过" and not review.get("first_read", "").strip():
-        return dict(item=item, status="未验", action="保存打开作者标注前的独立读图观察")
+        return dict(current, status="未验", action="保存打开作者标注前的独立读图观察")
     if review.get("status") in ("通过", "失败") and review.get("observation", "").strip():
-        return dict(item=item, status=review["status"], action=review["observation"])
-    return dict(item=item, status="未验", action="补当前候选的设计审看结论与观察依据")
+        return dict(current, status=review["status"], action=review["observation"])
+    return dict(current, status="未验", action="补当前候选的设计审看结论与观察依据")
 
 
 def evaluate(world, room, record, stage, signatures=None):
