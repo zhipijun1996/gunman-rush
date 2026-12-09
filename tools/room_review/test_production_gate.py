@@ -38,7 +38,8 @@ class PhaseAcceptance(unittest.TestCase):
 
     def test_candidate_file_check_cannot_override_design_review(self):
         _, record = read_record("P14")
-        record["trial"] = {"room_document": rel(self.world.document_path("P14"))}
+        record["stage"] = "design"
+        record.pop("trial", None)
 
         def status():
             return {r["item"]: r["status"] for r in evaluate(self.world, "P14", record, "design")}
@@ -54,7 +55,7 @@ class PhaseAcceptance(unittest.TestCase):
         self.assertEqual(status()["candidate_review"], "未验")
         record["candidate_review"]["first_read"] = "从低岸只看见上方连续升降轨道"
         self.assertEqual(status()["candidate_review"], "通过")
-        record["trial"]["room_document"] = rel(self.world.document_path("P13"))
+        record["trial"] = {"room_document": rel(self.world.document_path("P13"))}
         self.assertEqual(status()["candidate_review"], "未验")
 
     def test_whole_room_gate_exposes_a_visual_failure(self):

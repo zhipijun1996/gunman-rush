@@ -279,10 +279,12 @@ def validate_file(path, kind):
 
 
 def candidate_review_input(record, sketch_signature):
-    trial = record["trial"]
+    trial = record.get("trial", {})
     drawings = record.get("checks", {}).get("sketch", {}).get("artifacts", [])
     artifacts = drawings + trial.get("probe_artifacts", [])
-    files = [ROOT / trial["room_document"], *(ROOT / item["path"] for item in artifacts)]
+    files = [ROOT / item["path"] for item in artifacts]
+    if trial.get("room_document"):
+        files.append(ROOT / trial["room_document"])
     if any(not path.resolve().is_relative_to(ROOT) or not path.is_file() for path in files):
         raise ValueError("候选审看来源缺失或位于仓库外")
     return fingerprint(sketch_signature, files)
@@ -364,7 +366,8 @@ def evaluate(world, room, record, stage, signatures=None):
         elif state not in ("失败", "未验"):
             state, action = "失败", f"{kind} 对此阶段必需，按实际范围提供证据"
         result.append({"item": kind, "status": state, "action": action})
-        if kind == "sketch" and record.get("trial", {}).get("room_document"):
+        if kind == "sketch" and (record.get("stage") == "design" or "candidate_review" in record
+                                 or record.get("trial", {}).get("room_document")):
             result.append(candidate_review(record, expected["sketch"], state))
     return result
 
