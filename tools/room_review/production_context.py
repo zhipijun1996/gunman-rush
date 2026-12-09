@@ -57,6 +57,14 @@ def read_record(room, directory=RECORDS):
     record = read_json(path)
     if record["room"] != room:
         raise ValueError(f"记录房号与文件不符：{path}")
+    trial = record.get("trial", {})
+    if "probe_artifacts" in trial:
+        sources = [{"path": trial["room_document"], "sha256": trial["room_document_sha256"]}]
+        sources += trial["probe_artifacts"]
+        for artifact in sources:
+            target = ROOT / artifact["path"]
+            if not target.resolve().is_relative_to(ROOT) or not target.is_file() or digest(target) != artifact["sha256"]:
+                raise ValueError(f"{room} 候选实测的房源或日志与记录不符：{artifact['path']}")
     return path, record
 
 
@@ -270,6 +278,28 @@ def validate_file(path, kind):
     return False
 
 
+def candidate_review_input(record, sketch_signature):
+    trial = record["trial"]
+    drawings = record.get("checks", {}).get("sketch", {}).get("artifacts", [])
+    artifacts = drawings + trial.get("probe_artifacts", [])
+    files = [ROOT / trial["room_document"], *(ROOT / item["path"] for item in artifacts)]
+    if any(not path.resolve().is_relative_to(ROOT) or not path.is_file() for path in files):
+        raise ValueError("候选审看来源缺失或位于仓库外")
+    return fingerprint(sketch_signature, files)
+
+
+def candidate_review(record, sketch_signature, sketch_state):
+    item = "candidate_review"
+    review = record.get(item, {})
+    if sketch_state != "通过":
+        return dict(item=item, status="未验", action="先恢复本次送审的两张草图和来源")
+    if review.get("input_sha256") != candidate_review_input(record, sketch_signature):
+        return dict(item=item, status="未验", action="审看当前无字整图和关键操作，登记实际观察与取舍")
+    if review.get("status") in ("通过", "失败") and review.get("observation", "").strip():
+        return dict(item=item, status=review["status"], action=review["observation"])
+    return dict(item=item, status="未验", action="补当前候选的设计审看结论与观察依据")
+
+
 def evaluate(world, room, record, stage, signatures=None):
     if stage == "delivery":
         shared = source_signatures(world, room, record) if record else None
@@ -331,6 +361,8 @@ def evaluate(world, room, record, stage, signatures=None):
         elif state not in ("失败", "未验"):
             state, action = "失败", f"{kind} 对此阶段必需，按实际范围提供证据"
         result.append({"item": kind, "status": state, "action": action})
+        if kind == "sketch" and record.get("trial", {}).get("room_document"):
+            result.append(candidate_review(record, expected["sketch"], state))
     return result
 
 
