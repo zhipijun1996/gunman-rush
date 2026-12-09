@@ -28,9 +28,16 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "独立 Godot 候选 19 项通过，实走反冲断桥、普通跳反例、七币与装备独立领取、双向 d010 与重入。",
+    "verification": "桥腹和底岩合成一体。普通跳落安全干槽，反冲可直接跨断桥，两路留给不同奖励和回程。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log"
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
+    "room_document_sha256": "bf253a3f1bb37f87811397d22adb556a80296ebf038f9d087b270c8cd533aa0f",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
+        "sha256": "af64623e41069da5821ceb173f4aed352d15f447cfb142fea425f65581102360"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -38,12 +45,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
-          "sha256": "7c04391347cfcee10ff34b20f5ec4154e3de855e0ccbeab3ffc62978720c7d1e",
+          "sha256": "b0d797821fcd978eef34d5d25f13f081ac47c22078b51a8789ae3151e8f84977",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
-          "sha256": "ae6205153e8f0a27c62caefc6c83fc2d225adeb76500eaed3439966b43a68047",
+          "sha256": "cd179fc6fd42f49be835e96cc6d0ac334d5659ded21e49fe2410e59deda16c2c",
           "role": "annotated"
         }
       ],
@@ -51,7 +58,7 @@
     }
   },
   "notes": [
-    "独立 Godot 候选 19 项通过，实走反冲断桥、普通跳反例、七币与装备独立领取、双向 d010 与重入。",
+    "桥腹和底岩合成一体。普通跳落安全干槽，反冲可直接跨断桥，两路留给不同奖励和回程。",
     "已与改后的 P04 复走来向。正式上图和独立首遇待验。"
   ]
 }

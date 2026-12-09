@@ -12,6 +12,8 @@ P02、P03、P04、P06 分别改为渡架下检修岸、沟底承重岩肩、主�
 
 P10、P11、P13、P15、P17、P19、P22 以新布局单独送审。图纸、隔离候选和定向日志登记在各房现行设计记录。P13/P15、P17 已覆盖相关候选玩法反例和回程，屋脊组及 P19 的检查范围按各房记录。正式替换前确认各房新方案和仍需复走的动作。[七房重做草图](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#rework-review)
 
+复审逐房核对碰撞交叠、登高选择和怪物站位。P10 改为两段挂索与移动齿轮换乘，P11 哨兵已回到上廊，P22 下岸已与升降台错开并用当前候选复测镜头。[七房复审记录](rooms/drafts/layout-review.md)
+
 [区域连接图](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#region-map)房形、门位和资格从当前世界锁导出，导出器为 [plains_connection_map.py](../../../../tools/room_review/plains_connection_map.py)。
 
 | 房间 | 名称 | 当前状态 | 已核范围 | 下一项 |

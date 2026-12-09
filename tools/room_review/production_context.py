@@ -57,6 +57,14 @@ def read_record(room, directory=RECORDS):
     record = read_json(path)
     if record["room"] != room:
         raise ValueError(f"记录房号与文件不符：{path}")
+    trial = record.get("trial", {})
+    if "probe_artifacts" in trial:
+        sources = [{"path": trial["room_document"], "sha256": trial["room_document_sha256"]}]
+        sources += trial["probe_artifacts"]
+        for artifact in sources:
+            target = ROOT / artifact["path"]
+            if not target.resolve().is_relative_to(ROOT) or not target.is_file() or digest(target) != artifact["sha256"]:
+                raise ValueError(f"{room} 候选实测的房源或日志与记录不符：{artifact['path']}")
     return path, record
 
 

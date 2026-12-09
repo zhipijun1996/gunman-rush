@@ -29,10 +29,24 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "候选 10 项触控实测通过。确认 P12 侧到岸、过缺口、背风廊接住失误、领取原五币，并往返 P10。",
+    "verification": "哨兵的脚已落在上廊。安全下廊实测不掉血，上廊迎着弹道跳会中弹；同一跳跃带风时需要反冲才能回到高台。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-    "wind_comparison_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-wind.log"
+    "room_document_sha256": "f6e3d3398d9354d736b497ffca0bf1403ebed50eb5015667a46b34579850e8ec",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
+        "sha256": "9f49d397dfca7c34473e781d91c8a159ff04901626a94f14c01c60198cda4f93"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-sentry.log",
+        "sha256": "42328f89dcc9ae96d8db9673024ed73dc3621d6af77ae19f4a0eb97ff52b4008"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-wind.log",
+        "sha256": "61bbb9806297981318d17fd07d1e723dcc80cbbb145d1869c80d79c62d94a782"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -40,12 +54,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
-          "sha256": "c71edeb18eec1ea4a9f4f6bd085bf95d992c7f56e84fdd8335a2f881d1bec2e9",
+          "sha256": "e9ceffd796946f7d8c8e6db4c58ef42b707fd88e7d227910385f573b1ae3b903",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
-          "sha256": "6140eb6d144575ab54d35d26259a6a9de27eb220979a9e0a06e9cd7c01e44c43",
+          "sha256": "9e5fe8b65cf00a61a13cadfc337077070fb44608ee1feb9c41aad4abce5238ae",
           "role": "annotated"
         }
       ],
@@ -53,7 +67,7 @@
     }
   },
   "notes": [
-    "候选 10 项触控实测通过。确认 P12 侧到岸、过缺口、背风廊接住失误、领取原五币，并往返 P10。",
+    "哨兵的脚已落在上廊。安全下廊实测不掉血，上廊迎着弹道跳会中弹；同一跳跃带风时需要反冲才能回到高台。",
     "新版哨兵压力下的独立首遇与正式美术仍待单验。"
   ]
 }

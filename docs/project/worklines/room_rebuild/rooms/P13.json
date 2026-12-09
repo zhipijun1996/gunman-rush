@@ -29,9 +29,16 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "P13/P15 同组 45 项隔离候选验证通过。P13 已实测哨兵遮挡反例、两次反冲换层、双向门、3.22 秒吊笼与交错落脚下探。",
+    "verification": "上层两次反冲换位会改变哨兵是否能射到。下井可坐吊笼或跳到交错岩肩；返程可召笼。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P13-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log"
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
+    "room_document_sha256": "e0e087b825a2174311f63173eee880b970dd6c6a81b943caeff9f020d48b0b4a",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
+        "sha256": "4ba5736efc6c0f1820d1442c59e27b4af1fe088525d1b268b51df7339ba0a548"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -39,12 +46,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-silhouette.svg",
-          "sha256": "3b8a40cec85ba6de3da450b3a6afecc1230485df98e11e744df517bbc845943c",
+          "sha256": "cd6a182dbbcf6bce8593b2de8980aa58a39d7c17c07a9f6210a43d4097381ebd",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-annotated.svg",
-          "sha256": "e74e8e80e013a99deeb6646bc97f52f1386c3b7f37da60d1f3418c332329b481",
+          "sha256": "d4558e56ee27061e2560722fc5c44de1e1c74f87d60c51a7669334f6cd03ee17",
           "role": "annotated"
         }
       ],
@@ -52,7 +59,7 @@
     }
   },
   "notes": [
-    "P13/P15 同组 45 项隔离候选验证通过。P13 已实测哨兵遮挡反例、两次反冲换层、双向门、3.22 秒吊笼与交错落脚下探。",
+    "上层两次反冲换位会改变哨兵是否能射到。下井可坐吊笼或跳到交错岩肩；返程可召笼。",
     "待真实首遇、美术合成和当前方案确认。"
   ]
 }

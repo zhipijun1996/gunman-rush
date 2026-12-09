@@ -156,76 +156,92 @@
       "properties": {
         "points": [
           [
-            0,
-            340
+            755.0,
+            2060.0
           ],
           [
-            245,
-            340
+            648.0,
+            2144.0
           ],
           [
-            245,
-            491
+            746.0,
+            2184.0
           ],
           [
-            304,
-            491
+            746.0,
+            2244.0
           ],
           [
-            304,
-            848
+            715.0,
+            2315.0
           ],
           [
-            278,
-            1002
+            648.0,
+            2315.0
           ],
           [
-            278,
-            1290
+            648.0,
+            2370.0
           ],
           [
-            314,
-            1455
+            715.0,
+            2520.0
           ],
           [
-            314,
-            1710
+            715.0,
+            3000.0
           ],
           [
-            286,
-            1800
+            0.0,
+            3000.0
           ],
           [
-            286,
-            1928
+            0.0,
+            340.0
           ],
           [
-            755,
-            1928
+            245.0,
+            340.0
           ],
           [
-            755,
-            2060
+            245.0,
+            491.0
           ],
           [
-            648,
-            2144
+            304.0,
+            491.0
           ],
           [
-            648,
-            2370
+            304.0,
+            848.0
           ],
           [
-            715,
-            2520
+            278.0,
+            1002.0
           ],
           [
-            715,
-            3000
+            278.0,
+            1290.0
           ],
           [
-            0,
-            3000
+            314.0,
+            1455.0
+          ],
+          [
+            314.0,
+            1710.0
+          ],
+          [
+            286.0,
+            1800.0
+          ],
+          [
+            286.0,
+            1928.0
+          ],
+          [
+            755.0,
+            1928.0
           ]
         ],
         "material": "ground"
@@ -252,44 +268,6 @@
           [
             886,
             3000
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "counterweight_plinth": {
-      "id": "counterweight_plinth",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            310,
-            2144
-          ],
-          [
-            648,
-            2144
-          ],
-          [
-            746,
-            2184
-          ],
-          [
-            746,
-            2244
-          ],
-          [
-            715,
-            2315
-          ],
-          [
-            648,
-            2315
-          ],
-          [
-            310,
-            2175
           ]
         ],
         "material": "ground"
@@ -471,9 +449,9 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          318,
+          316,
           1135,
-          78,
+          87,
           17
         ],
         "one_way": false
@@ -576,11 +554,11 @@
       "properties": {
         "position": [
           443,
-          56
+          1005
         ],
         "endpoint": [
           0,
-          1689
+          740
         ],
         "motion_mode": "retract",
         "retracted_length": 60,
@@ -604,6 +582,61 @@
         "point": [
           675,
           1910
+        ]
+      }
+    },
+    "upper_retract": {
+      "id": "upper_retract",
+      "definition_id": "traversal.moving_hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          548,
+          56
+        ],
+        "endpoint": [
+          0,
+          993
+        ],
+        "motion_mode": "retract",
+        "retracted_length": 60,
+        "hang_enabled": true,
+        "retract_speed": 410,
+        "return_speed": 560,
+        "return_delay_s": 0.5
+      }
+    },
+    "transfer_gear": {
+      "id": "transfer_gear",
+      "definition_id": "hazard.gear",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          615,
+          1055
+        ],
+        "travel": [
+          70,
+          0
+        ],
+        "period": 5.2,
+        "endpoint_dwell": 0.68
+      }
+    },
+    "midpoint_retry": {
+      "id": "midpoint_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          366,
+          1117
+        ],
+        "bounds": [
+          333,
+          1064,
+          67,
+          73
         ]
       }
     }

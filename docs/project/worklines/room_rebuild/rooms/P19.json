@@ -30,9 +30,16 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "候选 33 项触控实测通过，覆盖 P02 与 P20 间完整往返、落刺重试、反冲登堰、下岸召篮和回升出井。",
+    "verification": "并合渠堰和深处支撑。吊篮只连接上下岸，堰前仍要应对游兵、选择地刺落点并反冲上 208 单位堰。P02 与 P20 往返通过。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log"
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
+    "room_document_sha256": "120ea3aebe372ddd0099cd7d48cc5dafc8e6437d6f8480213400d437265151e3",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
+        "sha256": "4ae7ced6b3d7b38eb48f7b5e5ad0102f23313412a36053c3adfeb9dfd596796e"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -40,12 +47,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
-          "sha256": "ffea7a48505dc0fdc484f88bed145ec2647da8c5ddca63e261cd93639aadd43d",
+          "sha256": "034c77c96a2cafded7a3d8150506121256dec223dbee4fdc4b1e98c44f7ce250",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
-          "sha256": "ca31c966f3ee21877a9283de9fa559f4e8fbfe5c0967e8ab453168c1a88b0f65",
+          "sha256": "bd0f8a3959b2cdcd9a1c490be1bf1f5c23442e9bb4c2df332414ea788c91b5f4",
           "role": "annotated"
         }
       ],
@@ -53,7 +60,7 @@
     }
   },
   "notes": [
-    "候选 33 项触控实测通过，覆盖 P02 与 P20 间完整往返、落刺重试、反冲登堰、下岸召篮和回升出井。",
+    "并合渠堰和深处支撑。吊篮只连接上下岸，堰前仍要应对游兵、选择地刺落点并反冲上 208 单位堰。P02 与 P20 往返通过。",
     "已与改后的 P02 复走井口中心离场。从吊篮过早起跳会卡在邻房门口，正式版要加强中心离场提示。"
   ]
 }

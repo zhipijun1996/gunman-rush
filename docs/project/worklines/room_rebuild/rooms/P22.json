@@ -29,10 +29,16 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "候选已实走 d595、检修升降和战前双闸。实战另过 13 项，以真实触控完成牧风者三阶段并到独立奖励台领取鞋簧。",
+    "verification": "下站岩岸为活动台留出 5 单位间隙，确认乘坐和离站。具体候选镜头重新验证三阶段及奖励领取。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-probe.log",
-    "fight_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log"
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
+    "room_document_sha256": "64d0ca227e9ed5497cae5467e5ac2454ad0f11f483a29132e43715a2f1ccdffd",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
+        "sha256": "7c6efc4245564f6015a73feb071bd7792beab48a687ae34f509a8070d7527776"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -40,12 +46,12 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
-          "sha256": "2697930dbf5aa3c8272d02f1b889d69a2da9f12a0fd0d79d109fe44389e02cc1",
+          "sha256": "dcdf5f221b180cd8054e6d403b4c663ace0391efc56a6e26d887337ceb645583",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
-          "sha256": "e84595342b516d292447311ab6edf585ffdecee931caf2bccffe1fe775dfb89b",
+          "sha256": "c9e65584f088b1c3d66b416cdd121b58adedb492429709e19febf2838a2a9b43",
           "role": "annotated"
         }
       ],
@@ -53,7 +59,7 @@
     }
   },
   "notes": [
-    "候选已实走 d595、检修升降和战前双闸。实战另过 13 项，以真实触控完成牧风者三阶段并到独立奖励台领取鞋簧。",
+    "下站岩岸为活动台留出 5 单位间隙，确认乘坐和离站。具体候选镜头重新验证三阶段及奖励领取。",
     "定向实测使用配置好的回访装备，独立首遇、战败全链和正式美术仍待复核。"
   ]
 }

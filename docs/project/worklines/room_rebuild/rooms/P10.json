@@ -6,22 +6,24 @@
   "design": {
     "scope": "重组旧风车为无钩索的检修竖井及上方独立收索井。",
     "goal": "从 P11 屋脊或 P06 进入都能到轴台取容量扣并找到退路。",
-    "obstacle": "下井要读对侧接脚位和转叶，上井需先看清钩点与离钩后的落脚面。",
-    "decision": "在检修井按叶片让开的时间横移，钩索回访再选收索后离钩的方向。",
+    "obstacle": "基础路线仍经过维修井。回访上井的两段挂索之间有固定换乘台，移动齿轮会截住第二段钩索。",
+    "decision": "在中段脱钩落到木台，目测齿轮开出窗口才瞄第二索。抢早会截钩，在同一木台重试。",
     "recovery": "失手落回轴台，继续走 P06/P11 的公共路线。",
     "composition": "塔身和内井是同一座结构，上下用两段井腔和轴台区分。",
     "actions": [
-      "短距横移并辨认检修座",
-      "在轴台取容量扣再折返",
-      "用钩索接顶口去 P22"
+      "取容量扣或走双向公共维修车",
+      "挂下索、跳到中段换乘台",
+      "看齿轮走位选时机挂上索、进 P22"
     ],
-    "clue_feedback": "下部轴台与上部收索井各有轮廓，右侧亮口是实际 d012 回屋脊门。",
+    "clue_feedback": "中段木台落稳后能观察齿轮的往复，在齿轮离开射线时挂住下一索。",
     "payoff": "从高处看见未来的收索路线，取容量扣后可直接回 P06 或折往 P11。"
   },
   "selected": [
     "terrain.polygon",
     "platform.solid",
-    "traversal.hook"
+    "traversal.hook",
+    "traversal.moving_hook@motion_mode=retract",
+    "hazard.gear@path_mode=linear"
   ],
   "conditions": [
     "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
@@ -29,10 +31,20 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "候选 19 项真实触控通过，覆盖 P06 底口、双向维修台、容量扣、钩索收索井和 d595 往返。",
+    "verification": "两段挂索之间必须换到木台。近位齿轮截住同一次瞄准，等齿轮离开可无伤挂住第二索。公共维修车与容量扣回路另验通过。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-    "service_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-service-route.log"
+    "room_document_sha256": "d99fbcdf557ec91025e4c1226c7e18387a5d976575baa2090bc8d08331ba7aee",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
+        "sha256": "0b37125fc7315f9fd36537ae3f766d2a280b83ca92855b4deba41d3e911eb162"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-service-route.log",
+        "sha256": "fdc4cefb116c1b26dd3587c057a2272417f8788d5e123e6b0a3293d5d72c2674"
+      }
+    ]
   },
   "checks": {
     "sketch": {
@@ -40,20 +52,20 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
-          "sha256": "1a66391fabce8e5c9370eaed3f7c95b2c10b40ef1364529715bb984281513596",
+          "sha256": "dd4bcfe381bf4b4ef6f90499afa20846b45456674cebc83351a6039b3d6d46fa",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
-          "sha256": "c4a0714a3f6aeabd3f3ea49367a8ead87152b444ce2673f27172750a6cc4e6f1",
+          "sha256": "9df1632094ed7cecf51d7f49d2cd60c6c95e578b3452f615129d51dd0d676952",
           "role": "annotated"
         }
       ],
-      "input_sha256": "1b9b1f486904a81c2b02f68142fc9451c9edb9a86c2c3b513501519272c38796"
+      "input_sha256": "a82ed4b16076eecd6a934a39e56a89e44ee8bd448be91c362648ebc056962813"
     }
   },
   "notes": [
-    "候选 19 项真实触控通过，覆盖 P06 底口、双向维修台、容量扣、钩索收索井和 d595 往返。",
-    "无钩索反例、正式造景和独立首遇仍待单验。"
+    "两段挂索之间必须换到木台。近位齿轮截住同一次瞄准，等齿轮离开可无伤挂住第二索。公共维修车与容量扣回路另验通过。",
+    "无钩索反例、正常镜头里的安全换乘提示与独立首玩尚待确认。"
   ]
 }
