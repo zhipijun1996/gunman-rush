@@ -1,0 +1,463 @@
+{
+  "schema": 3,
+  "room_id": "P13",
+  "bounds": [
+    0,
+    0,
+    1750.0,
+    2150.0
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        80,
+        750
+      ]
+    }
+  },
+  "exits": {
+    "d017": {
+      "point": [
+        0,
+        750
+      ],
+      "spawn": [
+        80,
+        750
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d018": {
+      "point": [
+        1750,
+        425
+      ],
+      "spawn": [
+        1668,
+        425
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        225,
+        625
+      ]
+    },
+    "d019": {
+      "point": [
+        850,
+        2150
+      ],
+      "spawn": [
+        939,
+        2042
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        650,
+        1050
+      ]
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "save_layout_version": 1,
+  "entities": {
+    "scarp_west": {
+      "id": "scarp_west",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            768
+          ],
+          [
+            634,
+            768
+          ],
+          [
+            634,
+            833
+          ],
+          [
+            579,
+            897
+          ],
+          [
+            534,
+            993
+          ],
+          [
+            499,
+            1109
+          ],
+          [
+            520,
+            1178
+          ],
+          [
+            632,
+            1178
+          ],
+          [
+            632,
+            1244
+          ],
+          [
+            540,
+            1308
+          ],
+          [
+            548,
+            1454
+          ],
+          [
+            529,
+            1605
+          ],
+          [
+            510,
+            1690
+          ],
+          [
+            563,
+            1870
+          ],
+          [
+            619,
+            1960
+          ],
+          [
+            625,
+            2041
+          ],
+          [
+            650,
+            2107
+          ],
+          [
+            815,
+            2107
+          ],
+          [
+            815,
+            2190
+          ],
+          [
+            -40,
+            2190
+          ]
+        ]
+      }
+    },
+    "rib_east": {
+      "id": "rib_east",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            818,
+            672
+          ],
+          [
+            1066,
+            672
+          ],
+          [
+            1066,
+            755
+          ],
+          [
+            1154,
+            794
+          ],
+          [
+            1270,
+            794
+          ],
+          [
+            1270,
+            443
+          ],
+          [
+            1790,
+            443
+          ],
+          [
+            1790,
+            2190
+          ],
+          [
+            908,
+            2190
+          ],
+          [
+            908,
+            2060
+          ],
+          [
+            1018,
+            2060
+          ],
+          [
+            1018,
+            1866
+          ],
+          [
+            917,
+            1798
+          ],
+          [
+            858,
+            1727
+          ],
+          [
+            858,
+            1666
+          ],
+          [
+            1040,
+            1666
+          ],
+          [
+            1082,
+            1570
+          ],
+          [
+            1112,
+            1370
+          ],
+          [
+            1134,
+            1180
+          ],
+          [
+            1062,
+            992
+          ],
+          [
+            971,
+            901
+          ],
+          [
+            891,
+            856
+          ],
+          [
+            818,
+            807
+          ]
+        ]
+      }
+    },
+    "entire_roof": {
+      "id": "entire_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -42,
+            -40
+          ],
+          [
+            1790,
+            -40
+          ],
+          [
+            1790,
+            253
+          ],
+          [
+            1590,
+            253
+          ],
+          [
+            1501,
+            233
+          ],
+          [
+            1357,
+            208
+          ],
+          [
+            1224,
+            181
+          ],
+          [
+            1080,
+            152
+          ],
+          [
+            997,
+            155
+          ],
+          [
+            903,
+            167
+          ],
+          [
+            754,
+            191
+          ],
+          [
+            623,
+            237
+          ],
+          [
+            506,
+            328
+          ],
+          [
+            456,
+            421
+          ],
+          [
+            393,
+            489
+          ],
+          [
+            276,
+            547
+          ],
+          [
+            173,
+            574
+          ],
+          [
+            -42,
+            590
+          ]
+        ]
+      }
+    },
+    "freight_hook_car": {
+      "id": "freight_hook_car",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          716,
+          778
+        ],
+        "platform_size": [
+          140,
+          20
+        ],
+        "endpoint": [
+          0,
+          1274
+        ],
+        "period": 6.4,
+        "motion_mode": "call_dock",
+        "rigging_style": "suspended_hoist",
+        "initial_dock": 0,
+        "one_way": true,
+        "call_points": [
+          [
+            -120,
+            -28
+          ],
+          [
+            220,
+            1264
+          ]
+        ],
+        "call_radius": 74,
+        "section_id": "main"
+      }
+    },
+    "ledge_sentry": {
+      "id": "ledge_sentry",
+      "definition_id": "enemy.sentry",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1448,
+          425
+        ]
+      }
+    },
+    "entry_shore": {
+      "id": "entry_shore",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          496,
+          698,
+          108,
+          72
+        ],
+        "point": [
+          550,
+          750
+        ],
+        "section": "main"
+      }
+    },
+    "rib_shore": {
+      "id": "rib_shore",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          878,
+          602,
+          108,
+          72
+        ],
+        "point": [
+          932,
+          654
+        ],
+        "section": "main"
+      }
+    },
+    "well_shore": {
+      "id": "well_shore",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          903,
+          1990,
+          108,
+          72
+        ],
+        "point": [
+          957,
+          2042
+        ],
+        "section": "main"
+      }
+    }
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "ledge_sentry": {
+        "species_id": "species.7aa003bee373",
+        "drop_profile_id": "drop.7aa003bee373.t0"
+      }
+    }
+  }
+}

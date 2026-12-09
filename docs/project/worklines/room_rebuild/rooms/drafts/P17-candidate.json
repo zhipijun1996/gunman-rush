@@ -1,0 +1,355 @@
+{
+  "schema": 3,
+  "room_id": "P17",
+  "bounds": [
+    0,
+    0,
+    1925,
+    725
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        475,
+        60
+      ]
+    }
+  },
+  "entities": {
+    "mouth_west": {
+      "id": "mouth_west",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -28,
+            -40
+          ],
+          [
+            275,
+            -40
+          ],
+          [
+            275,
+            4
+          ],
+          [
+            263,
+            29
+          ],
+          [
+            239,
+            52
+          ],
+          [
+            214,
+            82
+          ],
+          [
+            175,
+            117
+          ],
+          [
+            149,
+            152
+          ],
+          [
+            123,
+            184
+          ],
+          [
+            97,
+            208
+          ],
+          [
+            95,
+            385
+          ],
+          [
+            -28,
+            440
+          ]
+        ]
+      }
+    },
+    "bridge_arch": {
+      "id": "bridge_arch",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            675,
+            -40
+          ],
+          [
+            1950,
+            -40
+          ],
+          [
+            1950,
+            500
+          ],
+          [
+            1782,
+            500
+          ],
+          [
+            1782,
+            191
+          ],
+          [
+            1747,
+            149
+          ],
+          [
+            1682,
+            118
+          ],
+          [
+            1592,
+            105
+          ],
+          [
+            1489,
+            105
+          ],
+          [
+            1381,
+            91
+          ],
+          [
+            1273,
+            67
+          ],
+          [
+            1155,
+            43
+          ],
+          [
+            1040,
+            25
+          ],
+          [
+            953,
+            17
+          ],
+          [
+            848,
+            17
+          ],
+          [
+            768,
+            25
+          ],
+          [
+            709,
+            45
+          ],
+          [
+            675,
+            63
+          ]
+        ]
+      }
+    },
+    "west_foundation": {
+      "id": "west_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -28,
+            78
+          ],
+          [
+            527,
+            78
+          ],
+          [
+            527,
+            206
+          ],
+          [
+            825,
+            206
+          ],
+          [
+            825,
+            255
+          ],
+          [
+            804,
+            284
+          ],
+          [
+            774,
+            313
+          ],
+          [
+            774,
+            329
+          ],
+          [
+            893,
+            329
+          ],
+          [
+            893,
+            350
+          ],
+          [
+            851,
+            381
+          ],
+          [
+            815,
+            443
+          ],
+          [
+            -28,
+            505
+          ]
+        ]
+      }
+    },
+    "traveller_foundation": {
+      "id": "traveller_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1120,
+            208
+          ],
+          [
+            1765,
+            208
+          ],
+          [
+            1776,
+            187
+          ],
+          [
+            1847,
+            163
+          ],
+          [
+            1950,
+            163
+          ],
+          [
+            1950,
+            542
+          ],
+          [
+            1217,
+            541
+          ],
+          [
+            1179,
+            443
+          ],
+          [
+            1160,
+            385
+          ],
+          [
+            1125,
+            365
+          ],
+          [
+            1057,
+            353
+          ],
+          [
+            1057,
+            328
+          ],
+          [
+            1120,
+            328
+          ]
+        ]
+      }
+    },
+    "dry_sump": {
+      "id": "dry_sump",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -28,
+            443
+          ],
+          [
+            1950,
+            443
+          ],
+          [
+            1950,
+            755
+          ],
+          [
+            -28,
+            755
+          ]
+        ]
+      }
+    },
+    "scatter22_P17": {
+      "id": "scatter22_P17",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "cache_id": "scatter22_P17",
+        "position": [
+          968,
+          425
+        ],
+        "amount": 0
+      }
+    }
+  },
+  "exits": {
+    "d010": {
+      "point": [
+        475,
+        0
+      ],
+      "spawn": [
+        475,
+        60
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        275,
+        675
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "sites": {
+    "wr_P17_primary": {
+      "at": [
+        1520,
+        190
+      ]
+    }
+  },
+  "scenery": {
+    "pieces": []
+  }
+}

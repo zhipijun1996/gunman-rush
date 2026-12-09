@@ -1,0 +1,59 @@
+{
+  "room": "P19",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "从上部双岸检修吊篮到下部检修堰，重做渠沟的推进与返程。",
+    "goal": "从 P02 下口抵达巡虫岸，读出 P20 在渠沟下面的来向，并能沿原井返回。",
+    "obstacle": "低处游兵的冲线逼玩家先抢站位，上堰高差超过普通跳。",
+    "decision": "让冲线从眼前过去后再换到射位，接一发反冲登堰；反向可从另一岸召回检修吊篮。",
+    "recovery": "失手回干地，再接横穿和投机时机，避免被推回整个房间入口。",
+    "composition": "干渠两岸与堰身做成读得清的整体，吊篮靠真正的承托站，连续高差不用台阶填。",
+    "actions": [
+      "乘检修吊篮到巡虫干岸",
+      "读低层敌人冲线并找起跳位置",
+      "反冲上堰，向左进 P20"
+    ],
+    "clue_feedback": "只有当前停靠岸显示实体吊篮，实岩封住周边，保留清楚的堰缘和 P20 底口。",
+    "payoff": "能控制落点的玩家在真实压力中抢到堰顶，失误可以在渠内的实际安全岸再次试。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.moving@motion_mode=call_dock",
+    "enemy.patrol",
+    "enemy.charger"
+  ],
+  "conditions": [
+    "沿 P02 d330、P20 d331 两门，保留怪物和掉落身份。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "候选实测吊篮下行、触刺重试、反冲登堰和 d331 双向跨门，续测返程。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
+          "sha256": "ffea7a48505dc0fdc484f88bed145ec2647da8c5ddca63e261cd93639aadd43d",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
+          "sha256": "ca31c966f3ee21877a9283de9fa559f4e8fbfe5c0967e8ab453168c1a88b0f65",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "584de7cbb0b850eaec865c0eb0ca166f64ae18838c0307de2d12770933ffcf99"
+    }
+  },
+  "notes": [
+    "候选实测吊篮下行、触刺重试、反冲登堰和 d331 双向跨门，续测返程。",
+    "从 P20 回 P19 落稳后，第二段回升需继续实测；正式美术与独立首遇待做。"
+  ]
+}

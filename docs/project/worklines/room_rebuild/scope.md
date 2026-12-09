@@ -6,6 +6,14 @@
 
 2026-12-09，用户在项目对话确认「p01到p08全是初版ok」。P01–P08 以现有房源收下初版，本轮逐房最终交付继续覆盖 P09–P22。v45 已接入 22 房，初版确认 8 房。P09–P22 中有 2 房已完成重做和实装验收，整房交付登记为 0/14。实机回归、局部复验和用户认可按各自范围记账。手机总页先展示全部房间的 Godot 全边界整图，按房展开已有实录。[手机整房图与状态](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#room-status)
 
+### 本轮局部修订与重做候选
+
+P02、P03、P04、P06 分别改为渡架下检修岸、沟底承重岩肩、主路宽田埂、支撑木廊与回升岸，四房实装后复验相关接缝、奖励与重试。P09 修正上下井口装饰与 G01 收料门，P12 将塔脚和上部钟室整合为连续塔身；两房通过原正式动作回归并提供新版正常机位与运动片。[新版整房图](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#room-status)
+
+P10、P11、P13、P15、P17、P19、P22 以新布局单独送审。图纸、隔离候选和定向日志登记在各房现行设计记录。P13/P15、P17 已覆盖相关候选玩法反例和回程，屋脊组及 P19 的检查范围按各房记录。正式替换前确认各房新方案和仍需复走的动作。[七房重做草图](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#rework-review)
+
+[区域连接图](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/#region-map)房形、门位和资格从当前世界锁导出，导出器为 [plains_connection_map.py](../../../../tools/room_review/plains_connection_map.py)。
+
 | 房间 | 名称 | 当前状态 | 已核范围 | 下一项 |
 | --- | --- | --- | --- | --- |
 | P01 | 风铃坡起点 | 初版已确认 | 起身拾枪、反冲登架、通往 P02 的低路。 | 初版确认已记录。 |

@@ -1,89 +1,57 @@
 {
   "room": "P15",
-  "stage": "art",
-  "accepted_stages": [
-    "design"
-  ],
+  "stage": "design",
+  "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "现行入穴空间复原、相邻路线与构图迁移校准。",
-    "goal": "从亮岸看清东侧折返点，下探菌光，再认回原上岸。",
-    "obstacle": "地形遮挡下层，长降落需要能看清下一段实际支撑。",
-    "clue_feedback": "石舌在东侧结束，洞顶与可站面的轮廓分别引向下层和回程台阶。",
-    "decision": "从上岸停步观察后继续下探或原路回去，重试时利用真实下层岸。",
-    "payoff": "从狭槽转为天然洞口，前往 M01 接收段或返到 P13。",
-    "recovery": "下层可站岸与东侧台阶已经过实际往返；无独立致死惩罚或作战消耗声明。",
+    "scope": "用根岸、刺唇与下层干岸重做地穴入口。",
+    "goal": "由 P13 下来认出菌光出口，以及从对面返回原井的路线。",
+    "obstacle": "刺唇贴在中段岩棚边缘，普通沿直线下落会碰到危险。",
+    "decision": "先看到东侧高岸，从边缘取合适落点进干岸，保留提前判断后直接走更深落点。",
+    "recovery": "安全干岸重新起跳，回程借反冲上岩棚，避免串连续小阶。",
+    "composition": "上下边界为一体的岩壁形，菌光集中在前坪，地刺沿真实承托面长出。",
     "actions": [
-      "观察落点",
-      "降层",
-      "沿地形折返",
-      "普通跳跃",
-      "越过实体门线"
+      "读东侧高岸和入口方向",
+      "选落点避开中段刺唇",
+      "两向走通地穴并从干岸折返"
     ],
-    "composition": "保持看见东端转折、下层踏面和材质过渡，专项美术避免造出假踏面。"
+    "clue_feedback": "尖刺沿承托岩缘生出，地穴方向以低岸菌光提示，回程发射岸保持水平。",
+    "payoff": "看清狭缝可以无伤捷径，更宽的旧岩岸可安全分段下落；返程有独立反冲选择。"
   },
   "selected": [
-    "terrain.polygon"
+    "terrain.polygon",
+    "hazard.spikes"
   ],
   "conditions": [
-    "从 P13/d019 与 M01/d225 的接收岸出发。M01 是接收段，实际世界进展按锁包。"
+    "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "applicability": {
-    "recovery": {
-      "applicable": false,
-      "reason": "本轮仅复看下层落点和原路回升，没有战斗、机制失败或死亡恢复变化。"
-    }
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "P13/P15 同组 45 项隔离候选验证通过。P15 有无伤捷径、刮刺重试、反冲返回、M01 与 P13 往返。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log"
   },
   "checks": {
     "sketch": {
       "status": "通过",
       "artifacts": [
         {
-          "role": "annotated",
-          "path": "docs/project/worklines/room_rebuild/rooms/P15-sketch.svg",
-          "sha256": "095f51231a0f4cf040163c9e423547df438f8fb4f2df3fe2a928ba3b4d834400"
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
+          "sha256": "a30830381b7e35342a005d9dbd425479e2f7a430ef655df880b1e920b75c8b88",
+          "role": "silhouette"
         },
         {
-          "role": "silhouette",
-          "path": "docs/project/worklines/room_rebuild/rooms/P15-outline.svg",
-          "sha256": "b75ca80a6ac781b09bb5470291956c9a34cf0c1e87dfb43c021b218b79e70c38"
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
+          "sha256": "dd5ca6f8d4a7fa0eb76676f39cca8ab73d43b5d34221bcccf47db463d9094b1e",
+          "role": "annotated"
         }
       ],
-      "input_sha256": "587b4ad80f6dd0c37cb80fe189736e2d92c4128e32c3b2bd9b3f2831edbb7bbd"
-    },
-    "recovery": {
-      "status": "不适用"
-    },
-    "normal_camera": {
-      "status": "通过",
-      "input_sha256": "b3df18ec7bd70016bfea9e7c9114cc2d573d3a5c50445796ab1cec696473d508",
-      "artifacts": [
-        {
-          "path": "build/room-production/P15-lower-bank-full.png",
-          "sha256": "36f7a160be9b2287fba8df668015086d58579e32835cd37293cbac9cc51412bf"
-        },
-        {
-          "path": "build/room-production/P15-lower-bank-no-dressing.png",
-          "sha256": "61b74d43ace339602e62f6b0934e214a0d37425c20901e47c567eec45c41591b"
-        }
-      ],
-      "next": "覆盖 x≈929.67、y≈909.93 的下岸画面和图层切换。独立正常机位还覆盖东端和过 d225。"
-    },
-    "motion": {
-      "status": "通过",
-      "input_sha256": "b3df18ec7bd70016bfea9e7c9114cc2d573d3a5c50445796ab1cec696473d508",
-      "artifacts": [
-        {
-          "path": "build/room-production/grotto.mp4",
-          "sha256": "0e136d6d789eadca0f7cb2d7e71dd9e32a6ef776844a3022c0aaaba7ad84c1cf"
-        }
-      ],
-      "next": "正式输入回放覆盖 d019 起点、落岸、M01 接收及返 P13。真实设备和声音另验。"
+      "input_sha256": "de038483a1470f74887bb8c0be9fb794a5b42beb955e766e8cd71a823b3c6031"
     }
   },
-  "next": "按已核机位保护草沿和形体辨识。下次改造景只重看受影响机位，改地形则复走往返。",
   "notes": [
-    "无历史美术接续实走了 d019→东折→d225→M01→原路返回共 17 项；实体材质在 P15 仍是平原，进入 M01 才切换。",
-    "下岸同机位对照移去造景后，草沿、实体、主角轮廓位置一致。菌盖靠近真实脚点，后续修改保留草沿辨识。"
+    "P13/P15 同组 45 项隔离候选验证通过。P15 有无伤捷径、刮刺重试、反冲返回、M01 与 P13 往返。",
+    "待真实首遇、美术合成和当前方案确认。"
   ]
 }

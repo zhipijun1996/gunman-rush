@@ -1,13 +1,58 @@
 {
   "room": "P13",
-  "stage": "compare",
+  "stage": "design",
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "decision": "从 P03 认回沟谷，选择去工城旧闸或乘吊斗下探地穴，再沿原路返回。",
-    "actions": ["观察落点", "选择分支", "叫台或乘台", "越过实体门线"]
+    "scope": "用开敞拱岩与中部岩肋重做旧货路，井路交给双岸呼叫机构。",
+    "goal": "先在岩肋转换射位到东门，也可识别下井方向并返回。",
+    "obstacle": "右上哨兵监视对岸，岩肋改变可用枪线与起跳位置。",
+    "decision": "从掩体观察并在哨兵收势时跨到东岸，或先处理敌人再上岸。",
+    "recovery": "从岩肋失手能落回安全位置，井底可召回吊笼回到上岸。",
+    "composition": "西坡与东岸都起自连续岩壁，下井竖向空间由承重岩体包围。",
+    "actions": [
+      "用岩肋反冲换两段站位",
+      "等待哨兵收势或先打",
+      "到旧货闸或坐吊笼下井"
+    ],
+    "clue_feedback": "一眼可见上层岩肋、东闸与井道，下岸绞盘落到实体岸面，底口是脚下的井。",
+    "payoff": "既可乘吊笼平稳到井底，也可用反冲和接脚岸快速下探，回程都认得同一个站。"
   },
-  "selected": ["platform.moving@motion_mode=call_dock", "enemy.patrol", "enemy.charger"],
-  "notes": ["相邻房分别按短资格通路和折返下探复验；两路可从 P13 选择，勿把交集当重复体验结论。"],
-  "next": "若审核相邻节奏，按真实回访档从 P03 到此再选两条分支，记录选择、等候和返回机位。"
+  "selected": [
+    "terrain.polygon",
+    "platform.moving@motion_mode=call_dock",
+    "enemy.sentry"
+  ],
+  "conditions": [
+    "保持 d017 替代路线、d018 东闸和 d019 双向接收；独立能力沿真实 P03 回访档。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "P13/P15 同组 45 项隔离候选验证通过。P13 已实测哨兵遮挡反例、两次反冲换层、双向门、3.22 秒吊笼与交错落脚下探。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P13-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-silhouette.svg",
+          "sha256": "3b8a40cec85ba6de3da450b3a6afecc1230485df98e11e744df517bbc845943c",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-annotated.svg",
+          "sha256": "e74e8e80e013a99deeb6646bc97f52f1386c3b7f37da60d1f3418c332329b481",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "7110dfa753fe2af32267372f57b3c5223bf81537cfd1a2cc45aa0a15404bd378"
+    }
+  },
+  "notes": [
+    "P13/P15 同组 45 项隔离候选验证通过。P13 已实测哨兵遮挡反例、两次反冲换层、双向门、3.22 秒吊笼与交错落脚下探。",
+    "待真实首遇、美术合成和当前方案确认。"
+  ]
 }

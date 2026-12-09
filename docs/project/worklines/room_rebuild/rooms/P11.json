@@ -1,0 +1,58 @@
+{
+  "room": "P11",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "沿连续风铃屋面串起迎风射位和下方背风连廊。",
+    "goal": "用一处有判断的屋面缺口连接旧风车与塔前高岸。",
+    "obstacle": "屋面缺口上方受哨兵单发威胁，地面高线暴露时间比背风廊短。",
+    "decision": "看哨兵收势抢上路，或主动落入连廊，以绕行和多一次转换换安全。",
+    "recovery": "背风廊接住跳空和错过时机，保留五币收藏与两边返向。",
+    "composition": "完整屋脊围出一处缺口，低廊与建筑支撑连续，通行口读向两端。",
+    "actions": [
+      "观察射线再横越屋面",
+      "掉下或主动进入背风廊",
+      "返回高岸或经 d013 到 P12"
+    ],
+    "clue_feedback": "屋面缺口与背风回廊的颜色和层次分开，落错有实际接脚面。",
+    "payoff": "快路和稳路都回到同一端，背风廊让失误还可以看见五币箱。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.solid",
+    "enemy.sentry"
+  ],
+  "conditions": [
+    "保留 d012、d013 两端正常初访资格和五币箱。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "候选 10 项触控实测通过。确认 P12 侧到岸、过缺口、背风廊接住失误、领取原五币，并往返 P10。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
+          "sha256": "c71edeb18eec1ea4a9f4f6bd085bf95d992c7f56e84fdd8335a2f881d1bec2e9",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
+          "sha256": "6140eb6d144575ab54d35d26259a6a9de27eb220979a9e0a06e9cd7c01e44c43",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "6e3e3c58193cb6b16170041db7a781dc151fcb0942b1507b98b7a0b21eff0fa1"
+    }
+  },
+  "notes": [
+    "候选 10 项触控实测通过。确认 P12 侧到岸、过缺口、背风廊接住失误、领取原五币，并往返 P10。",
+    "新版哨兵压力下的独立首遇与正式美术仍待单验。"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "room": "P10",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "重组旧风车为无钩索的检修竖井及上方独立收索井。",
+    "goal": "从 P11 屋脊或 P06 进入都能到轴台取容量扣并找到退路。",
+    "obstacle": "下井要读对侧接脚位和转叶，上井需先看清钩点与离钩后的落脚面。",
+    "decision": "在检修井按叶片让开的时间横移，钩索回访再选收索后离钩的方向。",
+    "recovery": "失手落回轴台，继续走 P06/P11 的公共路线。",
+    "composition": "塔身和内井是同一座结构，上下用两段井腔和轴台区分。",
+    "actions": [
+      "短距横移并辨认检修座",
+      "在轴台取容量扣再折返",
+      "用钩索接顶口去 P22"
+    ],
+    "clue_feedback": "下部轴台与上部收索井各有轮廓，右侧亮口是实际 d012 回屋脊门。",
+    "payoff": "从高处看见未来的收索路线，取容量扣后可直接回 P06 或折往 P11。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.solid",
+    "traversal.hook"
+  ],
+  "conditions": [
+    "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "候选 10 项触控实测通过。用基础枪到容量扣；带钩索时登上收索井，离钩落地，经 d595 往返 P22。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
+          "sha256": "47035eae63c755cc3bdc92f45844008e50082524bb1b9728fa8089384e2021d9",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
+          "sha256": "ce9f517462b911b4f6d82c93bee72585a19a14d19a912491cf15f27aa5d08cd4",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "1b9b1f486904a81c2b02f68142fc9451c9edb9a86c2c3b513501519272c38796"
+    }
+  },
+  "notes": [
+    "候选 10 项触控实测通过。用基础枪到容量扣；带钩索时登上收索井，离钩落地，经 d595 往返 P22。",
+    "无钩索回访反例、从 P06 的公共来向、正式美术与独立首遇仍需单验。"
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "schema": 3,
+  "room_id": "P15",
+  "bounds": [
+    0,
+    0,
+    1950.0,
+    1000
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        700,
+        60
+      ]
+    }
+  },
+  "exits": {
+    "d019": {
+      "point": [
+        700,
+        0
+      ],
+      "spawn": [
+        700,
+        60
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        500,
+        900
+      ]
+    },
+    "d225": {
+      "point": [
+        850,
+        1000
+      ],
+      "spawn": [
+        934,
+        910
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        675,
+        1025
+      ]
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "save_layout_version": 1,
+  "entities": {
+    "root_mass": {
+      "id": "root_mass",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -50
+          ],
+          [
+            554,
+            -50
+          ],
+          [
+            554,
+            35
+          ],
+          [
+            579,
+            78
+          ],
+          [
+            846,
+            78
+          ],
+          [
+            846,
+            127
+          ],
+          [
+            792,
+            177
+          ],
+          [
+            726,
+            206
+          ],
+          [
+            652,
+            296
+          ],
+          [
+            560,
+            396
+          ],
+          [
+            524,
+            474
+          ],
+          [
+            518,
+            547
+          ],
+          [
+            590,
+            622
+          ],
+          [
+            890,
+            622
+          ],
+          [
+            890,
+            651
+          ],
+          [
+            925,
+            651
+          ],
+          [
+            925,
+            683
+          ],
+          [
+            896,
+            742
+          ],
+          [
+            822,
+            793
+          ],
+          [
+            737,
+            862
+          ],
+          [
+            702,
+            938
+          ],
+          [
+            704,
+            1040
+          ],
+          [
+            -40,
+            1040
+          ]
+        ]
+      }
+    },
+    "folded_ceiling": {
+      "id": "folded_ceiling",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            823,
+            -50
+          ],
+          [
+            1995,
+            -50
+          ],
+          [
+            1995,
+            237
+          ],
+          [
+            1816,
+            227
+          ],
+          [
+            1669,
+            219
+          ],
+          [
+            1533,
+            170
+          ],
+          [
+            1378,
+            141
+          ],
+          [
+            1248,
+            118
+          ],
+          [
+            1107,
+            106
+          ],
+          [
+            1019,
+            90
+          ],
+          [
+            942,
+            52
+          ],
+          [
+            868,
+            23
+          ],
+          [
+            823,
+            14
+          ]
+        ]
+      }
+    },
+    "damp_rib": {
+      "id": "damp_rib",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            967,
+            354
+          ],
+          [
+            1538,
+            354
+          ],
+          [
+            1548,
+            318
+          ],
+          [
+            1603,
+            271
+          ],
+          [
+            1690,
+            231
+          ],
+          [
+            1812,
+            217
+          ],
+          [
+            1995,
+            216
+          ],
+          [
+            1995,
+            1040
+          ],
+          [
+            901,
+            1040
+          ],
+          [
+            901,
+            928
+          ],
+          [
+            1060,
+            928
+          ],
+          [
+            1060,
+            808
+          ],
+          [
+            1492,
+            808
+          ],
+          [
+            1511,
+            804
+          ],
+          [
+            1489,
+            746
+          ],
+          [
+            1495,
+            688
+          ],
+          [
+            1543,
+            626
+          ],
+          [
+            1551,
+            565
+          ],
+          [
+            1528,
+            504
+          ],
+          [
+            1444,
+            465
+          ],
+          [
+            1290,
+            437
+          ],
+          [
+            1127,
+            428
+          ],
+          [
+            1043,
+            447
+          ],
+          [
+            967,
+            420
+          ]
+        ]
+      }
+    },
+    "wet_rim_socket": {
+      "id": "wet_rim_socket",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          890,
+          622,
+          35,
+          30
+        ],
+        "one_way": false
+      }
+    },
+    "wet_spike_lip": {
+      "id": "wet_spike_lip",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          890,
+          598,
+          35,
+          24
+        ],
+        "facing": "up",
+        "host_id": "wet_rim_socket"
+      }
+    },
+    "root_apron": {
+      "id": "root_apron",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          680,
+          8,
+          108,
+          72
+        ],
+        "point": [
+          734,
+          60
+        ],
+        "section": "main"
+      }
+    },
+    "dry_ledge": {
+      "id": "dry_ledge",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          733,
+          552,
+          108,
+          72
+        ],
+        "point": [
+          787,
+          604
+        ],
+        "section": "main"
+      }
+    },
+    "mushroom_threshold": {
+      "id": "mushroom_threshold",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          934,
+          858,
+          108,
+          72
+        ],
+        "point": [
+          988,
+          910
+        ],
+        "section": "main"
+      }
+    }
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "schema": 3,
+  "room_id": "P11",
+  "bounds": [
+    0,
+    0,
+    3400,
+    1175
+  ],
+  "exits": {
+    "d013": {
+      "point": [
+        3400,
+        750
+      ],
+      "spawn": [
+        3352,
+        750
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d012": {
+      "point": [
+        0,
+        500
+      ],
+      "spawn": [
+        48,
+        500
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        300,
+        700
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        3352,
+        750
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": []
+  },
+  "sites": {},
+  "camera": {
+    "zoom": 1.4
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "roof_watch": {
+        "species_id": "species.7aa003bee373",
+        "drop_profile_id": "drop.7aa003bee373.t0"
+      }
+    }
+  },
+  "entities": {
+    "mill_crown": {
+      "id": "mill_crown",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            0,
+            518
+          ],
+          [
+            1025,
+            518
+          ],
+          [
+            1025,
+            593
+          ],
+          [
+            913,
+            657
+          ],
+          [
+            880,
+            904
+          ],
+          [
+            746,
+            1175
+          ],
+          [
+            0,
+            1175
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "shelter_west_pier": {
+      "id": "shelter_west_pier",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1048,
+            806
+          ],
+          [
+            1120,
+            806
+          ],
+          [
+            1120,
+            1175
+          ],
+          [
+            965,
+            1175
+          ],
+          [
+            965,
+            1014
+          ],
+          [
+            1048,
+            924
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "shelter_east_pier": {
+      "id": "shelter_east_pier",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1794,
+            806
+          ],
+          [
+            2025,
+            806
+          ],
+          [
+            2025,
+            1175
+          ],
+          [
+            1720,
+            1175
+          ],
+          [
+            1675,
+            1025
+          ],
+          [
+            1780,
+            915
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "clock_rocks": {
+      "id": "clock_rocks",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            2624,
+            768
+          ],
+          [
+            3400,
+            768
+          ],
+          [
+            3400,
+            1175
+          ],
+          [
+            2384,
+            1175
+          ],
+          [
+            2472,
+            1002
+          ],
+          [
+            2560,
+            930
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "forecourt_middle": {
+      "id": "forecourt_middle",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            2055,
+            685
+          ],
+          [
+            2492,
+            685
+          ],
+          [
+            2492,
+            735
+          ],
+          [
+            2388,
+            806
+          ],
+          [
+            2364,
+            936
+          ],
+          [
+            2190,
+            1078
+          ],
+          [
+            2190,
+            1175
+          ],
+          [
+            2025,
+            1175
+          ],
+          [
+            2025,
+            808
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_eave": {
+      "id": "west_eave",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1078,
+          598,
+          401,
+          20
+        ],
+        "one_way": true
+      }
+    },
+    "passing_beam": {
+      "id": "passing_beam",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1190,
+          711,
+          215,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "landing_gallery": {
+      "id": "landing_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1635,
+          685,
+          420,
+          22
+        ],
+        "one_way": true
+      }
+    },
+    "under_gallery": {
+      "id": "under_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1272,
+          806,
+          522,
+          24
+        ],
+        "one_way": true
+      }
+    },
+    "lower_left_tail": {
+      "id": "lower_left_tail",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1048,
+          806,
+          224,
+          24
+        ],
+        "one_way": true
+      }
+    },
+    "west_gully_tread": {
+      "id": "west_gully_tread",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          901,
+          730,
+          252,
+          24
+        ],
+        "one_way": true
+      }
+    },
+    "east_gully_tread": {
+      "id": "east_gully_tread",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2357,
+          875,
+          264,
+          24
+        ],
+        "one_way": true
+      }
+    },
+    "pass_crosswind": {
+      "id": "pass_crosswind",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1440,
+          470,
+          252,
+          350
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          1,
+          0
+        ],
+        "wind_acceleration": 510,
+        "wind_speed_cap": 150
+      }
+    },
+    "roof_watch": {
+      "id": "roof_watch",
+      "definition_id": "enemy.sentry",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1778,
+          685
+        ]
+      }
+    },
+    "back_porch_coins": {
+      "id": "back_porch_coins",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1495,
+          788
+        ],
+        "cache_id": "scatter22_P11",
+        "amount": 0
+      }
+    }
+  }
+}

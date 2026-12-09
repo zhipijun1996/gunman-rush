@@ -1,0 +1,57 @@
+{
+  "room": "P17",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "重做旧渡索藏龛，用断桥和下方干槽形成选择。",
+    "goal": "从 P04 暗口入龛，找到无忧余音与可选的七币回路。",
+    "obstacle": "桥腹保留宽断口和清楚的接脚区，普通跳和反冲进入不同层。",
+    "decision": "用一发反冲跨断桥，或主动下干槽找币箱，借回程落点上岸。",
+    "recovery": "跳空落入干槽，可继续找回西侧入口或重新过桥。",
+    "composition": "桥腹、渡索和天然侧壁一起确定轮廓，右边旧龛用一段完整地形收住。",
+    "actions": [
+      "从暗口识别桥腹与东龛",
+      "反冲过断桥或下干槽",
+      "从低岸返上原入口"
+    ],
+    "clue_feedback": "岩拱封两边，旧渡索断头和东岸灯显示真正断跨，低槽能看见安全回路。",
+    "payoff": "熟练反冲可快速去东龛，愿意下干槽探索时另有七币回报。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "interaction.coin_chest"
+  ],
+  "conditions": [
+    "保持 d010 发现条件、无忧余音与七币箱，各自使用原身份。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "独立 Godot 候选 19 项通过，实走反冲断桥、普通跳反例、七币与装备独立领取、双向 d010 与重入。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
+          "sha256": "7c04391347cfcee10ff34b20f5ec4154e3de855e0ccbeab3ffc62978720c7d1e",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
+          "sha256": "ae6205153e8f0a27c62caefc6c83fc2d225adeb76500eaed3439966b43a68047",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "5d437c518a2c82414bde07dce6e0ef9ca76643041baa29cef33a1d14807e5c33"
+    }
+  },
+  "notes": [
+    "独立 Godot 候选 19 项通过，实走反冲断桥、普通跳反例、七币与装备独立领取、双向 d010 与重入。",
+    "P04 接缝验证使用冻结来向对照，正式新版相邻连玩、独立首遇及美术尚待验。"
+  ]
+}

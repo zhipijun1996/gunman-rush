@@ -1,0 +1,517 @@
+{
+  "schema": 3,
+  "room_id": "P22",
+  "bounds": [
+    0,
+    0,
+    3000,
+    1700
+  ],
+  "exits": {
+    "d595": {
+      "point": [
+        550,
+        1700
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        375,
+        725
+      ],
+      "spawn": [
+        585,
+        1620
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        585,
+        1620
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": []
+  },
+  "sites": {
+    "enc_P22": {
+      "at": [
+        2314,
+        1242
+      ],
+      "start_at": [
+        1824,
+        1242
+      ],
+      "arena": {
+        "trigger": [
+          1800,
+          1140,
+          432,
+          140
+        ],
+        "entry_gate": "west_shutter",
+        "exit_gate": "east_shutter",
+        "warning_seconds": 1.92
+      },
+      "boss": {
+        "id": "windkeeper",
+        "at": [
+          2200,
+          1195
+        ],
+        "bounds": [
+          1664,
+          826,
+          704,
+          434
+        ]
+      }
+    },
+    "wr20_equipment_B28": {
+      "at": [
+        2710,
+        1290
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "shutter_outer",
+        "trigger": [
+          1080,
+          900,
+          580,
+          660
+        ],
+        "display": [
+          1017,
+          775,
+          1000,
+          725
+        ]
+      },
+      {
+        "id": "inside_windhall",
+        "trigger": [
+          1594,
+          0,
+          862,
+          1280
+        ],
+        "display": [
+          1616,
+          826,
+          800,
+          450
+        ],
+        "profile": "fixed_arena",
+        "encounter": "enc_P22",
+        "priority": 3
+      }
+    ]
+  },
+  "zone_areas": {
+    "P22_entry": [
+      0,
+      0,
+      1664,
+      1700
+    ],
+    "P22_arena": [
+      1664,
+      0,
+      1336,
+      1700
+    ]
+  },
+  "entities": {
+    "receiving_arcade": {
+      "id": "receiving_arcade",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            0,
+            1250
+          ],
+          [
+            264,
+            1250
+          ],
+          [
+            264,
+            1477
+          ],
+          [
+            354,
+            1500
+          ],
+          [
+            354,
+            1640
+          ],
+          [
+            375,
+            1690
+          ],
+          [
+            375,
+            1700
+          ],
+          [
+            0,
+            1700
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "receiving_deck": {
+      "id": "receiving_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          560,
+          1638,
+          103,
+          14
+        ],
+        "one_way": true
+      }
+    },
+    "lower_dock": {
+      "id": "lower_dock",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            660,
+            1638
+          ],
+          [
+            990,
+            1638
+          ],
+          [
+            990,
+            1684
+          ],
+          [
+            947,
+            1700
+          ],
+          [
+            660,
+            1700
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "forecourt": {
+      "id": "forecourt",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1084,
+            1260
+          ],
+          [
+            1632,
+            1260
+          ],
+          [
+            1632,
+            1700
+          ],
+          [
+            1132,
+            1700
+          ],
+          [
+            1094,
+            1495
+          ],
+          [
+            1142,
+            1402
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "arena_floor": {
+      "id": "arena_floor",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1632,
+            1260
+          ],
+          [
+            2482,
+            1260
+          ],
+          [
+            2482,
+            1308
+          ],
+          [
+            2580,
+            1308
+          ],
+          [
+            2580,
+            1700
+          ],
+          [
+            1632,
+            1700
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "award_terrace": {
+      "id": "award_terrace",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            2580,
+            1308
+          ],
+          [
+            3000,
+            1308
+          ],
+          [
+            3000,
+            1700
+          ],
+          [
+            2580,
+            1700
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "first_perch": {
+      "id": "first_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1718,
+          1188,
+          164,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "mid_perch": {
+      "id": "mid_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1934,
+          1188,
+          164,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "last_perch": {
+      "id": "last_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2150,
+          1188,
+          164,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "challenge_left": {
+      "id": "challenge_left",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1641,
+          822,
+          14,
+          268
+        ],
+        "one_way": false
+      }
+    },
+    "challenge_right": {
+      "id": "challenge_right",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2377,
+          822,
+          14,
+          268
+        ],
+        "one_way": false
+      }
+    },
+    "challenge_head": {
+      "id": "challenge_head",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1638,
+            838
+          ],
+          [
+            1638,
+            798
+          ],
+          [
+            1703,
+            705
+          ],
+          [
+            1849,
+            651
+          ],
+          [
+            2016,
+            611
+          ],
+          [
+            2209,
+            661
+          ],
+          [
+            2315,
+            706
+          ],
+          [
+            2394,
+            798
+          ],
+          [
+            2394,
+            838
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "maintenance_elevator": {
+      "id": "maintenance_elevator",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1018,
+          1646
+        ],
+        "platform_size": [
+          102,
+          16
+        ],
+        "endpoint": [
+          0,
+          -378
+        ],
+        "period": 3.1,
+        "motion_mode": "call_dock",
+        "one_way": true,
+        "call_points": [
+          [
+            -101,
+            -26
+          ],
+          [
+            106,
+            -404
+          ]
+        ],
+        "call_radius": 148
+      }
+    },
+    "entry_charge": {
+      "id": "entry_charge",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          690,
+          1620
+        ],
+        "parameters": {}
+      }
+    },
+    "west_shutter": {
+      "id": "west_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1632,
+          1090,
+          32,
+          170
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 252
+      }
+    },
+    "east_shutter": {
+      "id": "east_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          2368,
+          1090,
+          32,
+          170
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 252
+      }
+    }
+  }
+}

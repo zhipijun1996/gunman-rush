@@ -1,0 +1,58 @@
+{
+  "room": "P22",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "用维修升降线路代替上层阶梯，重做战前、战场和战后区之间的完整结构。",
+    "goal": "进检修台看见牧风者战场，按真实风场换位，胜后能主动领鞋簧并从同一路线返回。",
+    "obstacle": "战斗保留真实的三台站位与攻击风区，失误时需读出回到受力地面的路径。",
+    "decision": "在牧风者攻击前选三台之一，从安全位输出并准备转移，战后走到独立领取台。",
+    "recovery": "短外廊和停靠台承担战前安全，失败按最近休息记录恢复。",
+    "composition": "战室成完整承重空间，检修升降台、原战斗站位和战后安静台分开。",
+    "actions": [
+      "使用检修升降到战前外廊",
+      "读风场和三处站位换位",
+      "胜利后领取鞋簧并退回 P10"
+    ],
+    "clue_feedback": "升降台和战室之间有完整外廊，钟顶读作承重拱，交战三台的可站面清楚。",
+    "payoff": "胜利后在安静台上主动领鞋簧，沿原检修线安全返出。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.moving@motion_mode=call_dock",
+    "platform.solid"
+  ],
+  "conditions": [
+    "d595 沿现有 H 资格；牧风者、三块实体台与鞋簧身份不变。"
+  ],
+  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "候选 8 项触控实测通过。经 d595 到站，乘直达升降台到战前外廊，并互动关闭双闸。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-probe.log"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
+          "sha256": "2697930dbf5aa3c8272d02f1b889d69a2da9f12a0fd0d79d109fe44389e02cc1",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
+          "sha256": "e84595342b516d292447311ab6edf585ffdecee931caf2bccffe1fe775dfb89b",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "b75758b339f226b98444fcdf2622012b8c270c1b299353d4d7a388394342b12e"
+    }
+  },
+  "notes": [
+    "候选 8 项触控实测通过。经 d595 到站，乘直达升降台到战前外廊，并互动关闭双闸。",
+    "新版场地内实打牧风者、主动领鞋簧和战后返回仍待复走。"
+  ]
+}
