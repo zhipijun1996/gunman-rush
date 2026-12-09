@@ -79,7 +79,17 @@
   },
   "scenery": {
     "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
-    "pieces": []
+    "pieces": [
+      {
+        "name": "mill_axle_works",
+        "texture": "res://assets/scenery/plains_trail/mill_drive_frame.png",
+        "at": [
+          409,
+          1928
+        ],
+        "z_index": -6
+      }
+    ]
   },
   "sites": {
     "wr_P12_primary": {
@@ -200,40 +210,84 @@
             340.0
           ],
           [
-            245.0,
-            340.0
+            245,
+            340
           ],
           [
-            245.0,
-            491.0
+            221,
+            485
           ],
           [
-            304.0,
-            491.0
+            189,
+            602
           ],
           [
-            304.0,
-            848.0
+            163,
+            740
           ],
           [
-            278.0,
-            1002.0
+            246,
+            810
           ],
           [
-            278.0,
-            1290.0
+            642,
+            810
           ],
           [
-            314.0,
-            1455.0
+            642,
+            854
           ],
           [
-            314.0,
-            1710.0
+            482,
+            888
           ],
           [
-            286.0,
-            1800.0
+            392,
+            957
+          ],
+          [
+            307,
+            1050
+          ],
+          [
+            251,
+            1168
+          ],
+          [
+            235,
+            1310
+          ],
+          [
+            266,
+            1468
+          ],
+          [
+            351,
+            1510
+          ],
+          [
+            505,
+            1510
+          ],
+          [
+            505,
+            1555
+          ],
+          [
+            420,
+            1581
+          ],
+          [
+            363,
+            1653
+          ],
+          [
+            327,
+            1744
+          ],
+          [
+            286,
+            1832
           ],
           [
             286.0,
@@ -308,56 +362,80 @@
             1730
           ],
           [
-            856,
-            1484
+            945,
+            1584
           ],
           [
-            800,
-            1309
+            993,
+            1420
           ],
           [
-            800,
-            1040
+            945,
+            1326
           ],
           [
-            770,
-            945
+            846,
+            1248
           ],
           [
-            770,
-            690
+            817,
+            1216
           ],
           [
-            718,
-            530
+            817,
+            1170
           ],
           [
-            718,
-            425
+            1006,
+            1170
           ],
           [
-            598,
-            425
+            1040,
+            1070
           ],
           [
-            598,
-            382
+            1072,
+            914
           ],
           [
-            702,
-            323
+            1038,
+            729
           ],
           [
-            702,
-            213
+            989,
+            622
           ],
           [
-            742,
-            170
+            946,
+            545
           ],
           [
-            742,
-            84
+            839,
+            476
+          ],
+          [
+            752,
+            453
+          ],
+          [
+            707,
+            414
+          ],
+          [
+            707,
+            365
+          ],
+          [
+            882,
+            365
+          ],
+          [
+            891,
+            275
+          ],
+          [
+            834,
+            162
           ],
           [
             770,
@@ -401,20 +479,6 @@
         "material": "ground"
       }
     },
-    "crown_anchor_beam": {
-      "id": "crown_anchor_beam",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          344,
-          42,
-          113,
-          14
-        ],
-        "one_way": false
-      }
-    },
     "crown_ledge": {
       "id": "crown_ledge",
       "definition_id": "platform.timber",
@@ -423,7 +487,7 @@
         "rect": [
           489,
           76,
-          235,
+          281,
           16
         ],
         "one_way": true
@@ -443,48 +507,6 @@
         "one_way": true
       }
     },
-    "middle_brace": {
-      "id": "middle_brace",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          316,
-          1135,
-          87,
-          17
-        ],
-        "one_way": false
-      }
-    },
-    "crown_catch": {
-      "id": "crown_catch",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          558,
-          281,
-          142,
-          16
-        ],
-        "one_way": true
-      }
-    },
-    "overhang_socket": {
-      "id": "overhang_socket",
-      "definition_id": "platform.solid",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          598,
-          382,
-          63,
-          43
-        ],
-        "one_way": false
-      }
-    },
     "axle_rail": {
       "id": "axle_rail",
       "definition_id": "platform.timber",
@@ -497,21 +519,6 @@
           16
         ],
         "one_way": true
-      }
-    },
-    "overhang": {
-      "id": "overhang",
-      "definition_id": "hazard.spikes",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          576,
-          388,
-          22,
-          34
-        ],
-        "facing": "left",
-        "host_id": "overhang_socket"
       }
     },
     "yard_hoist": {
@@ -547,27 +554,6 @@
         "call_radius": 128
       }
     },
-    "crown_retract": {
-      "id": "crown_retract",
-      "definition_id": "traversal.moving_hook",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          443,
-          1005
-        ],
-        "endpoint": [
-          0,
-          740
-        ],
-        "motion_mode": "retract",
-        "retracted_length": 60,
-        "hang_enabled": true,
-        "retract_speed": 410,
-        "return_speed": 560,
-        "return_delay_s": 0.5
-      }
-    },
     "axle_recovery": {
       "id": "axle_recovery",
       "definition_id": "recovery.anchor",
@@ -585,58 +571,80 @@
         ]
       }
     },
-    "upper_retract": {
-      "id": "upper_retract",
-      "definition_id": "traversal.moving_hook",
+    "axle_eye": {
+      "id": "axle_eye",
+      "definition_id": "traversal.hook",
       "definition_version": 1,
       "properties": {
         "position": [
-          548,
-          56
+          595,
+          1540
         ],
-        "endpoint": [
-          0,
-          993
-        ],
-        "motion_mode": "retract",
-        "retracted_length": 60,
-        "hang_enabled": true,
-        "retract_speed": 410,
-        "return_speed": 560,
-        "return_delay_s": 0.5
+        "hang_enabled": true
       }
     },
-    "transfer_gear": {
-      "id": "transfer_gear",
-      "definition_id": "hazard.gear",
+    "window_eye": {
+      "id": "window_eye",
+      "definition_id": "traversal.hook",
       "definition_version": 1,
       "properties": {
         "position": [
-          615,
-          1055
+          760,
+          1192
         ],
-        "travel": [
-          70,
-          0
-        ],
-        "period": 5.2,
-        "endpoint_dwell": 0.68
+        "hang_enabled": true
       }
     },
-    "midpoint_retry": {
-      "id": "midpoint_retry",
+    "truss_eye": {
+      "id": "truss_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          697,
+          815
+        ],
+        "hang_enabled": true
+      }
+    },
+    "spire_eye": {
+      "id": "spire_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          608,
+          427
+        ],
+        "hang_enabled": false
+      }
+    },
+    "crown_eye": {
+      "id": "crown_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          530,
+          120
+        ],
+        "hang_enabled": true
+      }
+    },
+    "east_landing_retry": {
+      "id": "east_landing_retry",
       "definition_id": "recovery.anchor",
       "definition_version": 1,
       "properties": {
-        "point": [
-          366,
-          1117
-        ],
         "bounds": [
-          333,
-          1064,
-          67,
-          73
+          822,
+          1105,
+          140,
+          69
+        ],
+        "point": [
+          875,
+          1152
         ]
       }
     }

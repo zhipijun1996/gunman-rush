@@ -69,7 +69,7 @@
       "boss": {
         "id": "windkeeper",
         "at": [
-          2200,
+          2118,
           1195
         ],
         "bounds": [
@@ -88,7 +88,7 @@
     }
   },
   "camera": {
-    "zoom": 1.6,
+    "zoom": 1.5,
     "zones": [
       {
         "id": "shutter_outer",
@@ -114,10 +114,10 @@
           745
         ],
         "display": [
-          1616,
-          826,
-          800,
-          450
+          1590,
+          790,
+          853,
+          480
         ],
         "priority": 2
       },
@@ -130,10 +130,10 @@
           1330
         ],
         "display": [
-          1616,
-          826,
-          800,
-          450
+          1590,
+          790,
+          853,
+          480
         ],
         "profile": "fixed_arena",
         "encounter": "enc_P22",
@@ -342,9 +342,9 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1718,
-          1188,
-          164,
+          1704,
+          1190,
+          192,
           16
         ],
         "one_way": true
@@ -356,8 +356,8 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1934,
-          1188,
+          1922,
+          1164,
           164,
           16
         ],
@@ -371,8 +371,8 @@
       "properties": {
         "rect": [
           2150,
-          1188,
-          164,
+          1176,
+          168,
           16
         ],
         "one_way": true
@@ -408,48 +408,16 @@
     },
     "challenge_head": {
       "id": "challenge_head",
-      "definition_id": "terrain.polygon",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
-        "points": [
-          [
-            1638,
-            838
-          ],
-          [
-            1638,
-            798
-          ],
-          [
-            1703,
-            705
-          ],
-          [
-            1849,
-            651
-          ],
-          [
-            2016,
-            611
-          ],
-          [
-            2209,
-            661
-          ],
-          [
-            2315,
-            706
-          ],
-          [
-            2394,
-            798
-          ],
-          [
-            2394,
-            838
-          ]
+        "rect": [
+          1638,
+          814,
+          756,
+          24
         ],
-        "material": "ground"
+        "one_way": false
       }
     },
     "maintenance_elevator": {

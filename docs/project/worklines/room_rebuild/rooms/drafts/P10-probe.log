@@ -4,21 +4,28 @@ PASS P10 candidate starts from paired, supported arrival
 PASS P10 side apron crosses to the axle with service recoil
 PASS P10 no-H player can reach the capacity receiver
 PASS P10 original capacity id claims once via interaction
-PASS P10 equip the test hook, stand below the extended root
-PASS P10 touch-aim attaches to the real retracting anchor
-PASS P10 first hook unlocks only the mid-level saddle
-PASS P10 release and land on the protected mid-level saddle
-P10 transfer enters at gear=(551.4005, 1055.0) rider=(365.7732, 1116.951)
-PASS P10 the gear at the near side prevents attachment along the same hook shot
-PASS P10 aim the second hook after the moving wheel clears the transfer lane
-HOOK_DEMO 0 retract_warning extended_idle Element_b34b29a8bec04854:<Area2D#318934880136> (508.5496, 1063.398)
-HOOK_DEMO 35 retracting extended_idle Element_b34b29a8bec04854:<Area2D#318934880136> (508.5496, 899.3983)
-HOOK_DEMO 70 retracting extended_idle Element_b34b29a8bec04854:<Area2D#318934880136> (508.5496, 660.2316)
-HOOK_DEMO 105 retracting extended_idle Element_b34b29a8bec04854:<Area2D#318934880136> (508.5496, 421.065)
-HOOK_DEMO 140 retracting extended_idle Element_b34b29a8bec04854:<Area2D#318934880136> (508.5496, 181.8983)
-P10 transfer holds at gear=(592.8333, 1055.0) player=(508.5496, 130.3983) stage=retracted_hold HP=5.0 prior=5.0
-PASS P10 read the wheel window and climb the upper hook unharmed
-PASS P10 release via normal jump onto the actual crown receiving deck
+PASS P10 approach the foot of the empty well without H
+PASS P10 without H a jump and recoil return to the axle below the first shelf
+PASS P10 equip H at the service axle
+CAST [595, 1540, 476, 1492](628.8438, 1736.837)
+PASS P10 aim at fixed eye 595 from (609.3694, 1579.19)
+PASS P10 waiting at this eye gains no height
+PASS P10 release, steer and land at (476.0, 1492.0) actual (475.0365, 1491.955)
+CAST [760, 1192, 872, 1152](552.916, 1239.742)
+PASS P10 aim at fixed eye 760 from (719.3571, 1202.494)
+PASS P10 waiting at this eye gains no height
+PASS P10 release, steer and land at (872.0, 1152.0) actual (874.8563, 1151.925)
+CAST [697, 815, 565, 792](820.3079, 978.8369)
+PASS P10 aim at fixed eye 697 from (728.3447, 842.5136)
+PASS P10 waiting at this eye gains no height
+PASS P10 release, steer and land at (565.0, 792.0) actual (564.1788, 791.9252)
+CAST [608, 427, 745, 347](615.1318, 636.8142)
+PASS P10 aim at fixed eye 608 from (615.9486, 464.0325)
+PASS P10 spring eye restores recoil: aim down-left to clear the east tread, ended (746.4974, 346.9962)
+CAST [530, 120, 571, 58](699.5435, 227.7807)
+PASS P10 aim at fixed eye 530 from (569.4803, 119.2601)
+PASS P10 waiting at this eye gains no height
+PASS P10 release, steer and land at (571.0, 58.0) actual (597.4803, 57.99364)
 PASS P10 take d595 into the mounted P22 candidate without teleporting
 PASS P10 P22 drops back through the real d595 pair onto the P10 north landing
-PLAINS P10 failures=0 checks=14
+PLAINS P10 failures=0 checks=23

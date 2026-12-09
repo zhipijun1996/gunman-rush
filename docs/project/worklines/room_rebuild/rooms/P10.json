@@ -4,26 +4,26 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重组旧风车为无钩索的检修竖井及上方独立收索井。",
+    "scope": "旧风车南井保留公共维修车。上井由交错的整块岩肩围出可横越的风腔。",
     "goal": "从 P11 屋脊或 P06 进入都能到轴台取容量扣并找到退路。",
-    "obstacle": "基础路线仍经过维修井。回访上井的两段挂索之间有固定换乘台，移动齿轮会截住第二段钩索。",
-    "decision": "在中段脱钩落到木台，目测齿轮开出窗口才瞄第二索。抢早会截钩，在同一木台重试。",
-    "recovery": "失手落回轴台，继续走 P06/P11 的公共路线。",
-    "composition": "塔身和内井是同一座结构，上下用两段井腔和轴台区分。",
+    "obstacle": "从轴台原地够不到下环。每次改变高度都要借反冲接近锚点，在空中选落岸。上段尖锚接触后会弹开。",
+    "decision": "首段从下环往西回摆，再从岩沿越向东岸。上段看尖锚和右侧岩肩的距离，弹起后向左下开火修正落点。",
+    "recovery": "在尖锚处松开操作会落回宽西肩，可从该处重新上攻。底部初次无钩索试跳回到轴台。",
+    "composition": "两面连续岩壁分别伸出厚度、跨度不同的承重肩。机架坐在下方轴台，开敞井口内只保留实际钩点。",
     "actions": [
-      "取容量扣或走双向公共维修车",
-      "挂下索、跳到中段换乘台",
-      "看齿轮走位选时机挂上索、进 P22"
+      "从轴台纵跳加反冲，空中挂下环，向西回摆登岸",
+      "横越中央井腔，接环换到东窗岸，再折回西肩",
+      "从西肩接尖锚，弹出后用反冲纠正方向，最后从冠环上木槛"
     ],
-    "clue_feedback": "中段木台落稳后能观察齿轮的往复，在齿轮离开射线时挂住下一索。",
-    "payoff": "从高处看见未来的收索路线，取容量扣后可直接回 P06 或折往 P11。"
+    "clue_feedback": "圆环可停，尖锚触及即弹开。宽西肩承接失误，塔冠只留一条收口木槛。",
+    "payoff": "首访取容量扣或经南井返回 P06，取得 H 后手动攀塔进入 P22。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.solid",
+    "platform.timber",
+    "platform.moving@motion_mode=call_dock",
     "traversal.hook",
-    "traversal.moving_hook@motion_mode=retract",
-    "hazard.gear@path_mode=linear"
+    "recovery.anchor"
   ],
   "conditions": [
     "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
@@ -31,14 +31,18 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "两段挂索之间必须换到木台。近位齿轮截住同一次瞄准，等齿轮离开可无伤挂住第二索。公共维修车与容量扣回路另验通过。",
+    "verification": "真实触控由轴台连续攀至塔冠。固定环停留不会抬高角色。尖锚弹出后补反冲可上东肩，松手会落回西肩；无 H 从同一轴台试跳落回原地。P22、P06 均已双向复走。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-    "room_document_sha256": "d99fbcdf557ec91025e4c1226c7e18387a5d976575baa2090bc8d08331ba7aee",
+    "room_document_sha256": "0ad67fabe56fabdb085e1ff7c5b6a5108cba66b20c103e23f3259390e62475eb",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-        "sha256": "0b37125fc7315f9fd36537ae3f766d2a280b83ca92855b4deba41d3e911eb162"
+        "sha256": "fc02270a319f6d913e94191b12b42c90a814eb4db4894b9ef1ea4dbb7c07b946"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-spring-miss.log",
+        "sha256": "8cab65f32624579c43f6c4e1e3d6bdb9e159b88301e79eb741b4ae83eab9a1a3"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-service-route.log",
@@ -52,20 +56,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
-          "sha256": "dd4bcfe381bf4b4ef6f90499afa20846b45456674cebc83351a6039b3d6d46fa",
+          "sha256": "1532311ff6b933672048e96733dedd3f419cdbafe947f41eb1683829e4c2fc7f",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
-          "sha256": "9df1632094ed7cecf51d7f49d2cd60c6c95e578b3452f615129d51dd0d676952",
+          "sha256": "bd1dee373b472eaef40f72d29e969036a960292f8d5bef88dc91200b68421083",
           "role": "annotated"
         }
       ],
-      "input_sha256": "a82ed4b16076eecd6a934a39e56a89e44ee8bd448be91c362648ebc056962813"
+      "input_sha256": "2c34723bb020377688dc33dd57ff3b98f6aa02159cae4309cb2ea45842e9ae23"
     }
   },
   "notes": [
-    "两段挂索之间必须换到木台。近位齿轮截住同一次瞄准，等齿轮离开可无伤挂住第二索。公共维修车与容量扣回路另验通过。",
-    "无钩索反例、正常镜头里的安全换乘提示与独立首玩尚待确认。"
-  ]
+    "真实触控由轴台连续攀至塔冠。固定环停留不会抬高角色。尖锚弹出后补反冲可上东肩，松手会落回西肩；无 H 从同一轴台试跳落回原地。P22、P06 均已双向复走。",
+    "尖锚和落岸的首遇辨认、正式素材的机构与井壁接合仍待确认。"
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "上井两边的岩肩在整图上各有清楚的接脚，齿轮右侧的假平台纹已清除。实录能看到从固定环放手、反冲换岸，尖锚松手会落回西肩。圆环与尖锚在手机缩图里仍相似，首次识别留给首玩验证。",
+    "first_read": "左右三道岩台顶面与上口木台清楚。中央圆物和唯一尖物的末端不同，缩略看都像悬浮拾取物。",
+    "input_sha256": "cda770c69bf3f1d4be77d04d9d5ef1321cf250932be1b041fb1c05941f6c3148"
+  }
 }

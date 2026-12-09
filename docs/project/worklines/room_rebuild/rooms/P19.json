@@ -9,7 +9,7 @@
     "obstacle": "低处游兵的冲线逼玩家先抢站位，上堰高差超过普通跳。",
     "decision": "让冲线从眼前过去后再换到射位，接一发反冲登堰；反向可从另一岸召回检修吊篮。",
     "recovery": "失手回干地，再接横穿和投机时机，避免被推回整个房间入口。",
-    "composition": "干渠两岸与堰身做成读得清的整体，吊篮靠真正的承托站，连续高差不用台阶填。",
+    "composition": "东侧刺岸向下连成一块冲刷岩肩，回水堰留出完整的宽阔轮廓。西侧宽槽和两岸落脚向 P20 汇拢。检修木台以两根吊杆接进东侧洞顶。",
     "actions": [
       "乘检修吊篮到巡虫干岸",
       "读低层敌人冲线并找起跳位置",
@@ -22,7 +22,9 @@
     "terrain.polygon",
     "platform.moving@motion_mode=call_dock",
     "enemy.patrol",
-    "enemy.charger"
+    "enemy.charger",
+    "platform.timber",
+    "hazard.spikes"
   ],
   "conditions": [
     "沿 P02 d330、P20 d331 两门，保留怪物和掉落身份。"
@@ -30,14 +32,14 @@
   "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
   "trial": {
     "state": "独立候选",
-    "verification": "并合渠堰和深处支撑。吊篮只连接上下岸，堰前仍要应对游兵、选择地刺落点并反冲上 208 单位堰。P02 与 P20 往返通过。",
+    "verification": "右下岩尖和背后的死缝已收成一片连贯的岩岸，落脚面从 89 加宽到 120。西堰旁同高度的通道从 56 加宽到 180，堰顶净高从 108 增到 378。P02 至 P20 双向触控实走 33 项通过，覆盖游兵冲线、触刺恢复、反冲登堰和召回吊篮。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-    "room_document_sha256": "120ea3aebe372ddd0099cd7d48cc5dafc8e6437d6f8480213400d437265151e3",
+    "room_document_sha256": "19c7aafdff1860db656dd95f812266db03c98877010ca737c4463e8e8448c370",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-        "sha256": "4ae7ced6b3d7b38eb48f7b5e5ad0102f23313412a36053c3adfeb9dfd596796e"
+        "sha256": "a2172f3db482157671d972a193c7a677397dff42adb2390d078aed4baa201e21"
       }
     ]
   },
@@ -47,20 +49,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
-          "sha256": "034c77c96a2cafded7a3d8150506121256dec223dbee4fdc4b1e98c44f7ce250",
+          "sha256": "f596b5043bdaa92e0eeed1656b8cdd1818215d8fe07c757ca4745cf5de76daeb",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
-          "sha256": "bd0f8a3959b2cdcd9a1c490be1bf1f5c23442e9bb4c2df332414ea788c91b5f4",
+          "sha256": "0793b7b2bdc0e5f8a32d13a42b073bb79af49ff44c7024000f744cc44410931e",
           "role": "annotated"
         }
       ],
-      "input_sha256": "584de7cbb0b850eaec865c0eb0ca166f64ae18838c0307de2d12770933ffcf99"
+      "input_sha256": "38ab783bc1b501272bffcc5be1026c3c135a3a84cd924e30a650c9018c455ae7"
     }
   },
   "notes": [
-    "并合渠堰和深处支撑。吊篮只连接上下岸，堰前仍要应对游兵、选择地刺落点并反冲上 208 单位堰。P02 与 P20 往返通过。",
-    "已与改后的 P02 复走井口中心离场。从吊篮过早起跳会卡在邻房门口，正式版要加强中心离场提示。"
-  ]
+    "右下岩尖和背后的死缝已收成一片连贯的岩岸，落脚面从 89 加宽到 120。西堰旁同高度的通道从 56 加宽到 180，堰顶净高从 108 增到 378。P02 至 P20 双向触控实走 33 项通过，覆盖游兵冲线、触刺恢复、反冲登堰和召回吊篮。",
+    "待看新玩家能否认出西侧回程的起跳岸和上井中央出口，正式美术另审。"
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "右下折缝收成可用的弧岸，左下回程让出了反冲空间。吊台改为有承托的木台，无字图去掉了实机看不到的行程线。已实际跳过刺唇落稳东岸。",
+    "first_read": "右下宽阶取代了碎楔。吊台与主厅敌人可分辨，右侧上台的左唇有尖刺。复看更正版，顶部吊箱下方连续净空与实机一致。",
+    "input_sha256": "965c04a9b92e8a6d4650be3f25602a297dc19efa3547668060f1c006e13305d8"
+  }
 }

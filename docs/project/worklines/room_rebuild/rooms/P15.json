@@ -9,7 +9,7 @@
     "obstacle": "刺唇贴在中段岩棚边缘，普通沿直线下落会碰到危险。",
     "decision": "先看到东侧高岸，从边缘取合适落点进干岸，保留提前判断后直接走更深落点。",
     "recovery": "安全干岸重新起跳，回程借反冲上岩棚，避免串连续小阶。",
-    "composition": "上下边界为一体的岩壁形，菌光集中在前坪，地刺沿真实承托面长出。",
+    "composition": "上岸出口及下方菌道分据两端，东侧上岸用圆钝岩壁封住，回身可见贴岩刺唇和下层干岸。",
     "actions": [
       "读东侧高岸和入口方向",
       "选落点避开中段刺唇",
@@ -25,17 +25,17 @@
   "conditions": [
     "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
   "trial": {
     "state": "独立候选",
-    "verification": "并合右侧折岩与洞顶。贴岩地刺改变下探落点，回程需选干岸接续反冲，M01 往返重新通过。",
+    "verification": "东侧上岸收成钝壁，原先深入右侧的尖腔缩回 412 单位。实测两岸接脚、避刺与刮刺重试、M01 往返、反冲回到 d019。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
-    "room_document_sha256": "0b30a0756ec8966587ed5debe693b1af45fc919fc3804837ff261d4d9b0c0332",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
+    "room_document_sha256": "07fbe3049f26baa31adfff503e8eeabf562226d1e1e94fdeaf9139ba027e960a",
     "probe_artifacts": [
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
-        "sha256": "4ba5736efc6c0f1820d1442c59e27b4af1fe088525d1b268b51df7339ba0a548"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
+        "sha256": "858a43464a48ca1a5b5406a68ceb7499067af8adea0375d8523e7f51b60c8f47"
       }
     ]
   },
@@ -45,20 +45,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
-          "sha256": "9bca191112cee156688c22f0caf68b5d301c4a2893d9cff15ff9aabc92052e89",
+          "sha256": "452e7e288e5e292d52f6236c85d9be1eeba8450fe2daa3d9c99db2a28647d2d0",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
-          "sha256": "1dc5de4c7c83fa1778294ab51491fdfa0c4eb689c5c3233e03e9efed8389b97d",
+          "sha256": "d2569cac607a7551345956819e8986d03488408dc00b4fc8be6b8226799f6800",
           "role": "annotated"
         }
       ],
-      "input_sha256": "de038483a1470f74887bb8c0be9fb794a5b42beb955e766e8cd71a823b3c6031"
+      "input_sha256": "0728ca06d5a7e0eb003cac23a2f438c6d3a3a2863ec4a8a556653af2728ea785"
     }
   },
   "notes": [
-    "并合右侧折岩与洞顶。贴岩地刺改变下探落点，回程需选干岸接续反冲，M01 往返重新通过。",
+    "东侧上岸收成钝壁，原先深入右侧的尖腔缩回 412 单位。实测两岸接脚、避刺与刮刺重试、M01 往返、反冲回到 d019。",
     "待真实首遇、美术合成和当前方案确认。"
-  ]
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "上层东岸以钝壁明确封头，尖腔假出口已消失。中部刺贴在伸出的岩唇上，实测既能避刺通过，也能在刮刺后回到安全岸。",
+    "first_read": "上舱右端有明确封头。左中危险压在岩台最右边，静图里能区分两侧落脚面。",
+    "input_sha256": "eae037fe67679d08056394b981f42e5014cf5922c0df1e905851d851cabab802"
+  }
 }

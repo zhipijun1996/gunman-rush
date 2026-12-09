@@ -9,13 +9,13 @@
     "obstacle": "战斗保留真实的三台站位与攻击风区，失误时需读出回到受力地面的路径。",
     "decision": "在牧风者攻击前选三台之一，从安全位输出并准备转移，战后走到独立领取台。",
     "recovery": "短外廊和停靠台承担战前安全，失败按最近休息记录恢复。",
-    "composition": "战室成完整承重空间，检修升降台、原战斗站位和战后安静台分开。",
+    "composition": "开放屋顶决斗台用两侧战闸定边，薄木梁与两侧支柱围住风室，三处高低错开的踏面横跨战场，战前充电台靠近下方来口。",
     "actions": [
       "使用检修升降到战前外廊",
       "读风场和三处站位换位",
       "胜利后领取鞋簧并退回 P10"
     ],
-    "clue_feedback": "升降台和战室之间有完整外廊，钟顶读作承重拱，交战三台的可站面清楚。",
+    "clue_feedback": "左下充电台紧贴接收岸。战场的中台高出两侧，玩家能跳上不同站位躲过末阶段地刺。",
     "payoff": "胜利后在安静台上主动领鞋簧，沿原检修线安全返出。"
   },
   "selected": [
@@ -26,17 +26,41 @@
   "conditions": [
     "d595 沿现有 H 资格；牧风者、三块实体台与鞋簧身份不变。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
   "trial": {
     "state": "独立候选",
-    "verification": "下站岩岸为活动台留出 5 单位间隙，确认乘坐和离站。具体候选镜头重新验证三阶段及奖励领取。",
+    "verification": "厚石顶改为支柱承托的薄木梁，清掉下站装饰。三台均可供首领满脚落位。地刺生效后，玩家从西、东台分别击破并领鞋簧；抢占中台会失败，等首领退至西台再进中台可连续站稳。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-    "room_document_sha256": "64d0ca227e9ed5497cae5467e5ac2454ad0f11f483a29132e43715a2f1ccdffd",
+    "room_document_sha256": "b4e1f4f9ca96ff5bad39e6982f55260499a4f1faf7c34ad5b20df39053bb7025",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-        "sha256": "7c6efc4245564f6015a73feb071bd7792beab48a687ae34f509a8070d7527776"
+        "sha256": "b49d658503f474f05e82dc5754ddc6a4eba1c76393b3d640ec52aa86da8b7343"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-east-stand.log",
+        "sha256": "51cbbbe81ef803f6b485eba0b2aed87786c39fd99a7f4626635f39141368ffca"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-thorn-capture.log",
+        "sha256": "78e01d9714f98467287eb080e000f09474eb59fd8fe074cf9607c70a069070ff"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-window.log",
+        "sha256": "0cff9a6421a9a08c77c7495ab4f60bdbaf3ba8ce8210eb1fffe509710c2ced58"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-early.log",
+        "sha256": "6d58c236bf1c5f832f14925f3cd8f6946433c0ed367eaf461e4f3244241a287c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-pose.log",
+        "sha256": "92c57bf2673fee8c76bf35469f72c73590fd13f30d5d6cc6c08d3a907bd315ab"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-middle-capture.log",
+        "sha256": "88de34470d34b55d4dcef52e19dfb0314946ee81f6ea883a53cd9d553466e3d3"
       }
     ]
   },
@@ -46,20 +70,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
-          "sha256": "dcdf5f221b180cd8054e6d403b4c663ace0391efc56a6e26d887337ceb645583",
+          "sha256": "9112dd7ee1d1608174b3f4c8da26c960bae35ae50b8d741f194ce5dd7f29e476",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
-          "sha256": "c9e65584f088b1c3d66b416cdd121b58adedb492429709e19febf2838a2a9b43",
+          "sha256": "697cf405705c82df8605ab085e13521a819ba886e9c8afa43cea71775d0ddfc7",
           "role": "annotated"
         }
       ],
-      "input_sha256": "b75758b339f226b98444fcdf2622012b8c270c1b299353d4d7a388394342b12e"
+      "input_sha256": "aff1530b5730ec27b60479a912e52a2338364b3cb2468178f588eef81dd0d7e0"
     }
   },
   "notes": [
-    "下站岩岸为活动台留出 5 单位间隙，确认乘坐和离站。具体候选镜头重新验证三阶段及奖励领取。",
+    "厚石顶改为支柱承托的薄木梁，清掉下站装饰。三台均可供首领满脚落位。地刺生效后，玩家从西、东台分别击破并领鞋簧；抢占中台会失败，等首领退至西台再进中台可连续站稳。整图选取首领腾空和地刺已升起的同一实机瞬间。",
     "定向实测使用配置好的回访装备，独立首遇、战败全链和正式美术仍待复核。"
-  ]
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "最终整图取首领真实退跃的一帧，木梁、三块踏面和贴地刺分开可读。曾因首领净空不足导致它长期占住中台。外台内收后已实测首领可换位，玩家在地刺生效时由西侧换入中台，连续落稳八帧。抢早固守的失败仍保留。",
+    "first_read": "角色悬在左、中两台上方，脚下有留白。三台的端头完整，下方连续的刺带让跨台方向容易判断。转子叶尖与横梁相接，但没有遮住落点。",
+    "input_sha256": "13281129c4c12dcfdf9d027e56403af15414d6b3709a6e2ab44feb7eb5108e7a"
+  }
 }

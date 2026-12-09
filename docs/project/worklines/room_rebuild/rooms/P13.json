@@ -4,39 +4,48 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "用开敞拱岩与中部岩肋重做旧货路，井路交给双岸呼叫机构。",
-    "goal": "先在岩肋转换射位到东门，也可识别下井方向并返回。",
-    "obstacle": "右上哨兵监视对岸，岩肋改变可用枪线与起跳位置。",
-    "decision": "从掩体观察并在哨兵收势时跨到东岸，或先处理敌人再上岸。",
-    "recovery": "从岩肋失手能落回安全位置，井底可召回吊笼回到上岸。",
-    "composition": "西坡与东岸都起自连续岩壁，下井竖向空间由承重岩体包围。",
+    "scope": "三瓣开敞岩湾串联低岸压簧、东肩巡虫与上路岩肋。",
+    "goal": "从低岸返回旧路时借弹起的高度换岸，沿岩湾反冲登高。",
+    "obstacle": "压簧把角色弹回空中，东肩外沿的巡虫会截住抢早的落点。西岸顶唇遮住最后一次起跳的直线。",
+    "decision": "借第一次弹起读东肩巡虫，选回身时机向右落到外沿。中段在相对岩面上反冲换岸，末段先垂直起飞，再折回西岸。",
+    "recovery": "直弹会回到压簧。抢早碰虫会落回低岸；中部各湾提供实地站稳的位置。",
+    "composition": "三块连续岩体围出上层拱廊和中下层开敞采石湾，承托岩肩长短、倾角与根部轮廓随峡身变化。低岸门只在底部开放。",
     "actions": [
-      "用岩肋反冲换两段站位",
-      "等待哨兵收势或先打",
-      "到旧货闸或坐吊笼下井"
+      "上路借岩肋换射位，观察闸前哨兵",
+      "从低岸跳上压簧，看巡虫回身时控向落东肩",
+      "横向反冲换岸，末段在岩唇外起飞并折回西岸"
     ],
-    "clue_feedback": "一眼可见上层岩肋、东闸与井道，下岸绞盘落到实体岸面，底口是脚下的井。",
-    "payoff": "既可乘吊笼平稳到井底，也可用反冲和接脚岸快速下探，回程都认得同一个站。"
+    "clue_feedback": "压簧嵌进井底西岸，东肩外沿可见巡虫。每个可站岩沿与相连山体共享连续的轮廓。",
+    "payoff": "上行学到的岩肩都可用于下探或接住落脚，中央留出一条直达 P15 的落线。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.moving@motion_mode=call_dock",
+    "traversal.launcher@launch_mode=contact",
+    "enemy.patrol",
     "enemy.sentry"
   ],
   "conditions": [
     "保持 d017 替代路线、d018 东闸和 d019 双向接收；独立能力沿真实 P03 回访档。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "独立首遇复核压簧后的落点、巡虫时机和最后一次折返。正式岩岸材质和正常机位另验。",
   "trial": {
     "state": "独立候选",
-    "verification": "上层两次反冲换位会改变哨兵是否能射到。下井可坐吊笼或跳到交错岩肩；返程可召笼。",
+    "verification": "贯穿全井的吊笼已拆除。压簧直弹回原位；巡虫迎面时抢外沿会受击掉回低岸，等它回头可无伤接脚。中央换岸用反冲，顶唇外要先向上反冲、再转向回岸。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P13-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
-    "room_document_sha256": "e0e087b825a2174311f63173eee880b970dd6c6a81b943caeff9f020d48b0b4a",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-ascent.log",
+    "room_document_sha256": "a007ff01b03b56670fbd93c423470c2f071690f6307f47f6f349bbf83f119165",
     "probe_artifacts": [
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-probe.log",
-        "sha256": "4ba5736efc6c0f1820d1442c59e27b4af1fe088525d1b268b51df7339ba0a548"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-ascent.log",
+        "sha256": "7f04b2bdefdc22fff4ae1cf2611945e22c1f4f1f7de4ea6689f121fd528ac4ca"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-patrol-control.log",
+        "sha256": "2e572c97b1f0fe12be73a71daba8a72161845aa859adb18819fdb30171295efa"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-upper-notch.log",
+        "sha256": "63c7b4f207e7ed3df3f0dd91325900aad0c7c9a8ce61db12b3fc81e6788cd813"
       }
     ]
   },
@@ -46,20 +55,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-silhouette.svg",
-          "sha256": "cd6a182dbbcf6bce8593b2de8980aa58a39d7c17c07a9f6210a43d4097381ebd",
+          "sha256": "0bbb966e204d5a53a5742a19e2c3baaf1c2b3439f302281140897ec3c74fb1d1",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-annotated.svg",
-          "sha256": "d4558e56ee27061e2560722fc5c44de1e1c74f87d60c51a7669334f6cd03ee17",
+          "sha256": "f9f94568fe404f8b3d2113ca3d06c691e95920b69a1cfd36477984a0939d6e4f",
           "role": "annotated"
         }
       ],
-      "input_sha256": "7110dfa753fe2af32267372f57b3c5223bf81537cfd1a2cc45aa0a15404bd378"
+      "input_sha256": "92584c73597c77c4e58de6f94dcf7d9ac2c2120fcd4c43925581b1b5791e6593"
     }
   },
   "notes": [
-    "上层两次反冲换位会改变哨兵是否能射到。下井可坐吊笼或跳到交错岩肩；返程可召笼。",
-    "待真实首遇、美术合成和当前方案确认。"
-  ]
+    "贯穿全井的吊笼已拆除。压簧直弹回原位；巡虫迎面时抢外沿会受击掉回低岸，等它回头可无伤接脚。中央换岸用反冲，顶唇外要先向上反冲、再转向回岸。",
+    "上路岩槽失足可向左反冲回岩肋，再抵东门。三个门已双向验证，低门使用本轮 P15。独立首玩和正式图块表现待验。"
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "整图上的东西岩肩可分辨，低岸上行要连续控向和反冲。普通机位实录与松开输入的结果相符。右上浅槽已从槽底实际脱出，能回到东路。",
+    "first_read": "左下、右下、左中、右中、左上的踏面逐层分开。右上浅槽像可以停，右侧高壁没有中继，槽底退路需实走。",
+    "input_sha256": "ab938c8159524f0dc7e0fbb10d0ea954efa237c70b32e693dbc34bb5910858a9"
+  }
 }

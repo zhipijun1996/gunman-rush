@@ -87,23 +87,119 @@
             518
           ],
           [
-            1025,
+            440,
             518
           ],
           [
-            1025,
-            593
+            630,
+            482
           ],
           [
-            913,
+            738,
+            482
+          ],
+          [
+            928,
+            523
+          ],
+          [
+            1140,
+            594
+          ],
+          [
+            1200,
+            598
+          ],
+          [
+            1479,
+            598
+          ],
+          [
+            1470,
+            619
+          ],
+          [
+            1414,
+            637
+          ],
+          [
+            1390,
             657
           ],
           [
-            880,
-            904
+            1300,
+            692
           ],
           [
-            746,
+            1234,
+            710
+          ],
+          [
+            1175,
+            759
+          ],
+          [
+            1151,
+            788
+          ],
+          [
+            1172,
+            818
+          ],
+          [
+            1270,
+            861
+          ],
+          [
+            1380,
+            861
+          ],
+          [
+            1488,
+            894
+          ],
+          [
+            1578,
+            894
+          ],
+          [
+            1706,
+            866
+          ],
+          [
+            1804,
+            821
+          ],
+          [
+            1890,
+            777
+          ],
+          [
+            2018,
+            698
+          ],
+          [
+            2038,
+            685
+          ],
+          [
+            2240,
+            685
+          ],
+          [
+            2378,
+            705
+          ],
+          [
+            2640,
+            768
+          ],
+          [
+            3400,
+            768
+          ],
+          [
+            3400,
             1175
           ],
           [
@@ -114,182 +210,6 @@
         "material": "ground"
       }
     },
-    "shelter_west_pier": {
-      "id": "shelter_west_pier",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1048,
-            806
-          ],
-          [
-            1120,
-            806
-          ],
-          [
-            1120,
-            1175
-          ],
-          [
-            965,
-            1175
-          ],
-          [
-            965,
-            1014
-          ],
-          [
-            1048,
-            924
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "shelter_east_pier": {
-      "id": "shelter_east_pier",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1794,
-            806
-          ],
-          [
-            2025,
-            806
-          ],
-          [
-            2025,
-            1175
-          ],
-          [
-            1720,
-            1175
-          ],
-          [
-            1675,
-            1025
-          ],
-          [
-            1780,
-            915
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "clock_rocks": {
-      "id": "clock_rocks",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            2624,
-            768
-          ],
-          [
-            3400,
-            768
-          ],
-          [
-            3400,
-            1175
-          ],
-          [
-            2384,
-            1175
-          ],
-          [
-            2472,
-            1002
-          ],
-          [
-            2560,
-            930
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "forecourt_middle": {
-      "id": "forecourt_middle",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            2055,
-            685
-          ],
-          [
-            2492,
-            685
-          ],
-          [
-            2492,
-            735
-          ],
-          [
-            2388,
-            806
-          ],
-          [
-            2364,
-            936
-          ],
-          [
-            2190,
-            1078
-          ],
-          [
-            2190,
-            1175
-          ],
-          [
-            2025,
-            1175
-          ],
-          [
-            2025,
-            808
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "west_eave": {
-      "id": "west_eave",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1078,
-          598,
-          401,
-          20
-        ],
-        "one_way": true
-      }
-    },
-    "passing_beam": {
-      "id": "passing_beam",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1190,
-          711,
-          215,
-          19
-        ],
-        "one_way": true
-      }
-    },
     "landing_gallery": {
       "id": "landing_gallery",
       "definition_id": "platform.timber",
@@ -298,64 +218,8 @@
         "rect": [
           1635,
           685,
-          420,
+          403,
           22
-        ],
-        "one_way": true
-      }
-    },
-    "under_gallery": {
-      "id": "under_gallery",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1272,
-          806,
-          522,
-          24
-        ],
-        "one_way": true
-      }
-    },
-    "lower_left_tail": {
-      "id": "lower_left_tail",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1120,
-          806,
-          152,
-          24
-        ],
-        "one_way": true
-      }
-    },
-    "west_gully_tread": {
-      "id": "west_gully_tread",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          901,
-          730,
-          252,
-          24
-        ],
-        "one_way": true
-      }
-    },
-    "east_gully_tread": {
-      "id": "east_gully_tread",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          2357,
-          875,
-          264,
-          24
         ],
         "one_way": true
       }
@@ -367,9 +231,9 @@
       "properties": {
         "bounds": [
           1440,
-          470,
+          459,
           252,
-          350
+          330
         ],
         "mode": "wind",
         "wind_pattern": "directional",
@@ -398,8 +262,8 @@
       "definition_version": 1,
       "properties": {
         "position": [
-          1495,
-          788
+          1317,
+          843
         ],
         "cache_id": "scatter22_P11",
         "amount": 0

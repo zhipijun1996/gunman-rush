@@ -9,13 +9,13 @@
     "obstacle": "桥腹保留宽断口和清楚的接脚区，普通跳和反冲进入不同层。",
     "decision": "用一发反冲跨断桥，或主动下干槽找币箱，借回程落点上岸。",
     "recovery": "跳空落入干槽，可继续找回西侧入口或重新过桥。",
-    "composition": "桥腹、渡索和天然侧壁一起确定轮廓，右边旧龛用一段完整地形收住。",
+    "composition": "两岸断开后能看到下方干槽；远岸收成一座有尽头的回访龛，奖励前留有观察与转身空间。",
     "actions": [
       "从暗口识别桥腹与东龛",
       "反冲过断桥或下干槽",
       "从低岸返上原入口"
     ],
-    "clue_feedback": "岩拱封两边，旧渡索断头和东岸灯显示真正断跨，低槽能看见安全回路。",
+    "clue_feedback": "西岸望见真正断跨与低槽，右龛以实际收藏点吸引探索。",
     "payoff": "熟练反冲可快速去东龛，愿意下干槽探索时另有七币回报。"
   },
   "selected": [
@@ -25,17 +25,17 @@
   "conditions": [
     "保持 d010 发现条件、无忧余音与七币箱，各自使用原身份。"
   ],
-  "next": "在手机整房图确认新草图。确认后用独立候选继续实装，先验证指定来向、对应能力、关键反例及回程。",
+  "next": "按本轮整房图独立审看。正式造景和首次玩家视角另验。",
   "trial": {
     "state": "独立候选",
-    "verification": "桥腹和底岩合成一体。普通跳落安全干槽，反冲可直接跨断桥，两路留给不同奖励和回程。",
+    "verification": "删除无实体的悬绳、灯与右侧装饰架。装备点后 132 单位处以钝壁封龛。实测普通跳落干槽、反冲跨断桥、两项奖励各自领取和 P04 往返。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
-    "room_document_sha256": "bf253a3f1bb37f87811397d22adb556a80296ebf038f9d087b270c8cd533aa0f",
+    "room_document_sha256": "a9209664b535a1e2d402a49ece7b4566142cd1539d2559c403b670189f8ae7d4",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
-        "sha256": "af64623e41069da5821ceb173f4aed352d15f447cfb142fea425f65581102360"
+        "sha256": "9decbabcba3256305cb7318b8e840d376bfac39c002710e449f5772c29506cce"
       }
     ]
   },
@@ -45,20 +45,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
-          "sha256": "b0d797821fcd978eef34d5d25f13f081ac47c22078b51a8789ae3151e8f84977",
+          "sha256": "d9c1ed26bf8eab1b6eac8cf3608a287557addee5976a8f2bec645a5fd457dabe",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
-          "sha256": "cd179fc6fd42f49be835e96cc6d0ac334d5659ded21e49fe2410e59deda16c2c",
+          "sha256": "82ba3e325a403b64e16bd30fc2b92f4f03f36bc84bab9af0ecb823b2b57ea4c2",
           "role": "annotated"
         }
       ],
-      "input_sha256": "5d437c518a2c82414bde07dce6e0ef9ca76643041baa29cef33a1d14807e5c33"
+      "input_sha256": "5a41906e5920e7ba7d646ccdb1c2d1b0241b04f94e5238a5c7ae1e7806d55077"
     }
   },
   "notes": [
-    "桥腹和底岩合成一体。普通跳落安全干槽，反冲可直接跨断桥，两路留给不同奖励和回程。",
+    "删除无实体的悬绳、灯与右侧装饰架。装备点后 132 单位处以钝壁封龛。实测普通跳落干槽、反冲跨断桥、两项奖励各自领取和 P04 往返。",
     "已与改后的 P04 复走来向。正式上图和独立首遇待验。"
-  ]
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "observation": "上层断口和井底宝箱能同时看清，悬绳和远端尖缝已清除。右耳台比左耳台窄，落入沟底后已实际借右台返回东廊。",
+    "first_read": "断桥悬绳与右端楔缝消失，井口与井底宝箱一眼可辨。井右耳台比左耳台窄，需确认回程。",
+    "input_sha256": "bcdc044391372dc96ccbbe96fc7d3ae8d8b51dd3ec869a8d400a82c82eae4bfc"
+  }
 }
