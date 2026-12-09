@@ -328,28 +328,16 @@
             1104
           ],
           [
-            765,
+            844,
             1104
           ],
           [
-            765,
-            1030
+            868,
+            1045
           ],
           [
-            818,
-            1030
-          ],
-          [
-            818,
-            956
-          ],
-          [
-            867,
-            956
-          ],
-          [
-            867,
-            876
+            887,
+            984
           ],
           [
             915,
@@ -360,32 +348,24 @@
             812
           ],
           [
-            992,
+            1010,
             812
           ],
           [
-            992,
-            742
+            1031,
+            725
           ],
           [
-            1056,
-            742
+            1078,
+            725
           ],
           [
-            1056,
-            663
+            1102,
+            642
           ],
           [
-            1105,
-            663
-          ],
-          [
-            1105,
-            595
-          ],
-          [
-            1165,
-            595
+            1140,
+            642
           ],
           [
             1165,
@@ -992,47 +972,27 @@
             515
           ],
           [
-            1410,
+            1440,
             515
           ],
           [
-            1410,
-            589
+            1423,
+            593
           ],
           [
-            1453,
-            589
+            1454,
+            669
           ],
           [
-            1453,
-            656
+            1480,
+            749
           ],
           [
-            1494,
-            656
+            1510,
+            844
           ],
           [
-            1494,
-            728
-          ],
-          [
-            1532,
-            728
-          ],
-          [
-            1532,
-            792
-          ],
-          [
-            1573,
-            792
-          ],
-          [
-            1573,
-            852
-          ],
-          [
-            1512,
+            1505,
             852
           ],
           [
@@ -1082,6 +1042,97 @@
         "period": 9,
         "endpoint_dwell": 0.8,
         "initial_running": false
+      }
+    },
+    "ditch_lower_deck": {
+      "id": "ditch_lower_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          759,
+          1030,
+          128,
+          14
+        ]
+      }
+    },
+    "ditch_middle_deck": {
+      "id": "ditch_middle_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          812,
+          956,
+          110,
+          14
+        ]
+      }
+    },
+    "ditch_upper_deck": {
+      "id": "ditch_upper_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          860,
+          876,
+          80,
+          14
+        ]
+      }
+    },
+    "grain_terrace_low": {
+      "id": "grain_terrace_low",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1480,
+          792,
+          108,
+          14
+        ]
+      }
+    },
+    "grain_terrace_mid": {
+      "id": "grain_terrace_mid",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1439,
+          728,
+          94,
+          14
+        ]
+      }
+    },
+    "grain_terrace_high": {
+      "id": "grain_terrace_high",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1409,
+          656,
+          91,
+          14
+        ]
+      }
+    },
+    "grain_terrace_entry": {
+      "id": "grain_terrace_entry",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1398,
+          584,
+          58,
+          14
+        ]
       }
     },
     "mill_clutch": {
@@ -1245,6 +1296,114 @@
           852
         ],
         "z_index": -7
+      },
+      {
+        "name": "DitchLowerBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          847,
+          1091
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "DitchMiddleBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          869,
+          1017
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "DitchUpperBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          900,
+          936
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "OrchardLowerBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          1523,
+          853
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "OrchardMidBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          1497,
+          788
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "OrchardHighBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          1468,
+          717
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "OrchardEntryBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          1450,
+          643
+        ],
+        "z_index": -5
       }
     ]
   },

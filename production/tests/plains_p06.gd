@@ -177,7 +177,7 @@ func wall_climb(start_x: float, facing: int, finish_x: float, center_y: float) -
 
 func tower() -> bool:
 	if not verify(await walk(2200) and await jump(2070,834),"return along the field lane and across the mill drain"): return false
-	if not verify(await walk(1587) and await jump(1554,774) and await jump(1515,710) and await jump(1470,638) and await jump(1431,497) and await walk(1387),"climb the orchard terraces from the bridge to the mill"): return false
+	if not verify(await walk(1587) and await jump(1554,774) and await jump(1520,710) and await jump(1471,638) and await jump(1453,566) and await jump(1431,497) and await walk(1387),"climb the supported mill galleries from the bridge to the mill"): return false
 	if not verify(await walk(1344) and await stand(497),"follow the upper road to the mill tower"): return false
 	touch.jump(true)
 	await ticks(22)
@@ -214,12 +214,12 @@ func roof_without_hook() -> bool:
 	touch.jump(false)
 	print("P06 western crown recoil first landing ",player.position)
 	if not verify(host.active.room.room_id=="P06" and not traversal.hook_enabled and player.position.x>410 and player.is_on_floor(), "W and initial-gun recoil from the roof fail to reach the F16 bank"):return false
-	# Follow the terrain back up; each target is a real horizontal step.
+	# Follow the supported landings back to the mill floor.
 	var route := [[726,1086],[789,1012],[844,938],[893,858],[949,794],
-			[1036,724],[1090,645],[1140,577],[1181,517],[1220,507],[1255,497]]
+			[1045,707],[1121,624],[1181,517],[1220,507],[1255,497]]
 	for target: Array in route:
 		if target[0] > player.position.x+4:
-			if not verify(await jump(target[0],target[1]),"recover east from the blind flight on a real grass step"):return false
+			if not verify(await jump(target[0],target[1]),"recover east from the blind flight on a real landing"):return false
 	return true
 
 func cast(anchor: Vector2) -> void:
@@ -284,7 +284,7 @@ func roots() -> bool:
 	await walk(580)
 	touch.jump(false)
 	if not verify(await stand(1086) and host.active.controller.actor_resources.health.current==before,"attempting the span without H lands safely on the dry ditch floor"): return false
-	if not verify(await walk(718) and await jump(790,1012) and await jump(843,938) and await jump(892,858) and await jump(938,794),"climb the four solid return steps after missing the root"): return false
+	if not verify(await walk(718) and await jump(790,1012) and await jump(843,938) and await jump(892,858) and await jump(938,794),"climb the three supported decks and reach the dry shoulder after missing the root"): return false
 	if not verify(gain_on_return("H") and traversal.hook_enabled and await hook_span(false),"use two real root hangs to cross to the forest bank"): return false
 	if not verify(await side("F16","d224",-1) and await stand(550),"walk into the matching F16 forest opening"): return false
 	if not verify(await side("P06","d224",1) and await stand(750),"return from F16 onto the west grass bank"): return false
