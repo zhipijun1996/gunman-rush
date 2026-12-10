@@ -22,7 +22,7 @@ const PRIOR_WALKABLE_SLOPES := {
 
 func verify_standing_edges(session: OrdinaryRoomSession, doc: Dictionary) -> void:
 	var bounds := FixedWorldProvider.rect(doc.bounds)
-	var edges := preload("res://tests/room_surface_inspection.gd").tilted_standing_edges(session, bounds)
+	var edges := preload("res://game/world/levels/room_surface_geometry.gd").tilted_standing_edges(session.room, bounds, session.player.floor_max_angle)
 	var slopes := PackedStringArray()
 	var shift := float(LEGACY_X_TRANSLATION.get(doc.room_id,0.0))
 	for edge in edges:
