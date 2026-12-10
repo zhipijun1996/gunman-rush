@@ -60,6 +60,23 @@ func load_candidates(candidates: Dictionary) -> String:
 		candidate_paths[doc.room_id] = path
 	return ""
 
+func loading_curtain(room: String) -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	root.add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color("#18232b")
+	layer.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var message := Label.new()
+	message.text = "正在准备 %s 试玩…" % room
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.add_theme_font_override("font", EquipmentMenu.UI_FONT)
+	shade.add_child(message)
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return layer
+
 func launch() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
@@ -98,7 +115,8 @@ func launch() -> void:
 	var profile := PlayableWorldSave.new()
 	profile.configure_world(slot, false)
 	host.storage = profile
-	root.title = "失序之钟 · 房间试玩 " + room
+	root.title = "正在准备房间试玩 " + room
+	var curtain := loading_curtain(room)
 	root.add_child(host)
 	var bound := host.catalog.room_document(room)
 	if not candidate and not bound.ok:
@@ -146,6 +164,11 @@ func launch() -> void:
 	if host.active.room.room_id != room or not host.active.controller.shoot_ability.enabled or host.active.controller.traversal.has_capability(&"grapple") != with_hook:
 		await finish(1, "角色实际所在房间或装备与预设不符")
 		return
+	curtain.queue_free()
+	root.title = "失序之钟 · " + room
+	host.room_changed.connect(func(actual_room: String):
+		root.title = "失序之钟 · " + actual_room
+		print("PLAY ROOM ", actual_room))
 	var loadout := "基础枪 + H" if with_hook else "基础枪"
 	var label := "CANDIDATE" if candidate else "BOUND"
 	print(label, " READY ", room, " ", door, " ", arrival, " / ", loadout, " / 隔离存档 ", slot)
