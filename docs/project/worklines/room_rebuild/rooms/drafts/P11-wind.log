@@ -1,16 +1,40 @@
+42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS P11 candidate starts from paired, supported arrival
-SAMPLE calm false target 1484 origin (1431.526, 616.3252)
-jump landed (1734.144, 572.7905) seed at (1550.0, 636.0) loaded 0.0
-WIND COMPARISON calm=false first landing=(1734.144, 572.7905) after steps=(1766.658, 562.907) upper supported=true
-PASS P11 same release and recoil reach a supported upper bank only while the wind pushes the airborne player
+MARK held right through the western saddle frame=240 room=P11 player=(1002.339, 520.3204) HP=4.0 foes={ "mill_outrider": [(821.2479, 539.9995), 3.0, &"attack"], "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
+COMPARE 5.0 -> 4.0
+PASS P11 the same walking input costs health only with the charger in the saddle
 PLAINS P11 failures=0 checks=2
+42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS P11 candidate starts from paired, supported arrival
-SAMPLE calm true target 1484 origin (1431.526, 616.3252)
-jump landed (1747.951, 762.9552) seed at (1527.174, 636.0) loaded 0.0
-WIND COMPARISON calm=true first landing=(1747.951, 762.9552) after steps=(1756.919, 747.7516) upper supported=false
-PASS P11 same release and recoil reach a supported upper bank only while the wind pushes the airborne player
+MARK held right through the western saddle frame=220 room=P11 player=(1001.426, 520.4972) HP=5.0 foes={ "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
+COMPARE 5.0 -> 5.0
+PASS P11 the same walking input costs health only with the charger in the saddle
+PLAINS P11 failures=0 checks=2
+42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS P11 candidate starts from paired, supported arrival
+jump landed (2685.142, 697.1065) seed at (1550.0, 636.0) loaded 0.0
+jump landed (2352.254, 551.7518) seed at (1430.387, 636.0) loaded 0.0
+MARK cross the upper silhouette without breaking the guard's firing lane frame=430 room=P11 player=(1743.554, 569.8779) HP=3.0 foes={ "mill_outrider": [(856.3718, 539.9995), 3.0, &"idle"], "arch_watch": [(2040.0, 521.9995), 3.0, &"telegraph"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
+COMPARE 5.0 -> 3.0
+PASS P11 crossing the occupied arch without a shot costs health
+PLAINS P11 failures=0 checks=2
+42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS P11 candidate starts from paired, supported arrival
+jump landed (2685.142, 697.1065) seed at (1550.0, 636.0) loaded 0.0
+jump landed (2352.254, 551.7518) seed at (1430.387, 636.0) loaded 0.0
+MARK cross the upper silhouette without breaking the guard's firing lane frame=389 room=P11 player=(1743.954, 569.7513) HP=5.0 foes={ "mill_outrider": [(917.8724, 539.9297), 3.0, &"idle"], "underarch_grazer": [(2609.238, 821.6571), 3.0, "idle"] }
+COMPARE 5.0 -> 5.0
+PASS P11 crossing the occupied arch without a shot costs health
 PLAINS P11 failures=0 checks=2

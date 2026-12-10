@@ -1,28 +1,51 @@
+42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19  P22-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
-PASS P10 candidate starts from paired, supported arrival
-PASS P10 side apron crosses to the axle with service recoil
-PASS P10 no-H player can reach the capacity receiver
-PASS P10 original capacity id claims once via interaction
-PASS P10 approach the foot of the empty well without H
-PASS P10 without H a jump and recoil return to the axle below the first shelf
-PASS P10 equip H at the service axle
-CAST [595, 1540, 476, 1492](628.8438, 1736.837)
-PASS P10 aim at fixed eye 595 from (609.3694, 1579.19)
-PASS P10 waiting at this eye gains no height
-PASS P10 release, steer and land at (476.0, 1492.0) actual (475.0365, 1491.925)
-DIVE_FRAME 3 actor=(611.939, 1523.878) rider=(541.2032, 1382.557)
-PASS P10 H contacts the actual living diver, reduces its HP and earns a kick
-KICK EXIT (673.0351, 1215.08)
-PASS P10 use the bird kick then steer out of the gust directly onto the high west bank with the diver still alive
-PASS P10 reach the rejoin without respawn, HP 5.0
-CAST [608, 427, 745, 347](613.3246, 636.8143)
-PASS P10 aim at fixed eye 608 from (615.3805, 464.1516)
-PASS P10 spring eye restores recoil: aim down-left to clear the east tread, ended (745.9293, 346.9991)
-CAST [530, 120, 571, 58](698.9744, 227.7811)
-PASS P10 aim at fixed eye 530 from (569.4637, 119.2446)
-PASS P10 waiting at this eye gains no height
-PASS P10 release, steer and land at (571.0, 58.0) actual (597.4637, 57.97814)
-PASS P10 vault into P22 through the paired north opening
-PASS P10 return through d595 to the crown
-PLAINS P10 failures=0 checks=20
+PASS P06 candidate starts from paired, supported arrival
+PASS P06 record from the paired opening
+FILM_START 252
+PASS P10 from P06 to mill dock
+CONTACT dock frame=292 position=(897.8036, 2926.925) HP=5.0
+  intake_swift (912.0, 1980.0) recovery attacks=0 HP=3.0
+  brake_gunner (565.0, 2776.0) recovery attacks=0 HP=3.0
+  rotor_swallow (715.0, 1164.0) recovery attacks=0 HP=3.0
+CONTACT across intake to gunner bank frame=345 position=(631.4395, 2771.988) HP=5.0
+  intake_swift (941.0408, 2012.801) idle attacks=0 HP=3.0
+  brake_gunner (574.0, 2776.0) telegraph attacks=0 HP=3.0
+  rotor_swallow (744.0408, 1196.801) idle attacks=0 HP=3.0
+PASS P10 across intake to gunner bank
+PASS P10 cross the committed charge and land behind its back
+CONTACT brake released frame=382 position=(421.0837, 2771.99) HP=5.0
+  intake_swift (954.0166, 2019.106) idle attacks=0 HP=3.0
+  brake_gunner (626.5, 2776.0) recovery attacks=0 HP=3.0
+  rotor_swallow (803.0204, 1223.573) idle attacks=0 HP=3.0
+LAUNCH 0 (472.2598, 2555.928)
+PASS P10 steer from the kicker onto the mill spar
+CONTACT mill spar frame=449 position=(706.2599, 2481.925) HP=5.0
+  intake_swift (888.7611, 2026.373) idle attacks=0 HP=3.0
+  brake_gunner (541.0032, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (695.3851, 1211.926) idle attacks=0 HP=3.0
+CONTACT shot rail frame=523 position=(709.5601, 2352.925) HP=5.0
+  intake_swift (866.4982, 1955.707) idle attacks=0 HP=3.0
+  brake_gunner (602.5748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (668.8358, 1140.155) idle attacks=0 HP=3.0
+PASS P10 slug advances loaded rail to its upper stop
+CONTACT cross to lee pocket frame=575 position=(940.1367, 2351.97) HP=5.0
+  intake_swift (861.3875, 2051.903) attack attacks=0 HP=3.0
+  brake_gunner (556.0748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (760.6867, 1114.715) idle attacks=0 HP=3.0
+PASS P10 cross to lee pocket
+CONTACT intercept wind sail frame=598 position=(800.1929, 2145.925) HP=4.0
+  intake_swift (858.4349, 2093.104) recovery attacks=0 HP=3.0
+  brake_gunner (590.5748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (800.5159, 1101.29) idle attacks=0 HP=3.0
+PASS P10 intercept wind sail
+CONTACT swift frame=707 position=(1065.921, 1999.925) HP=4.0
+  intake_swift (912.0, 1980.0) telegraph attacks=0 HP=3.0
+  brake_gunner (580.0748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (630.0691, 1166.041) idle attacks=0 HP=3.0
+PASS P10 dive crossing
+PASS P10 exit P11
+PLAINS P10 failures=0 checks=11

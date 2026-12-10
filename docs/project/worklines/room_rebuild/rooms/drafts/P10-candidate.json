@@ -134,7 +134,7 @@
       "properties": {
         "points": [
           [
-            961,
+            968,
             2018
           ],
           [
@@ -146,32 +146,60 @@
             3000
           ],
           [
-            1050,
+            1009,
             3000
           ],
           [
-            1050,
-            2672
+            1009,
+            2945
           ],
           [
-            917,
-            2518
+            1084,
+            2862
           ],
           [
-            917,
-            2478
+            1160,
+            2690
           ],
           [
-            982,
-            2478
+            1135,
+            2570
           ],
           [
-            982,
-            2300
+            1021,
+            2490
           ],
           [
-            961,
-            2220
+            922,
+            2450
+          ],
+          [
+            885,
+            2410
+          ],
+          [
+            885,
+            2370
+          ],
+          [
+            1130,
+            2370
+          ],
+          [
+            1170,
+            2295
+          ],
+          [
+            1190,
+            2170
+          ],
+          [
+            1120,
+            2110
+          ],
+          [
+            968,
+            2062
           ]
         ],
         "material": "ground"
@@ -185,35 +213,67 @@
         "points": [
           [
             755,
-            2060
+            1976
           ],
           [
-            699,
-            2120
+            629,
+            2015
           ],
           [
-            641,
-            2190
+            497,
+            2024
           ],
           [
-            625,
-            2290
+            390,
+            2110
           ],
           [
-            646,
-            2440
+            329,
+            2230
           ],
           [
-            689,
-            2592
+            296,
+            2360
           ],
           [
-            715,
-            2770
+            268,
+            2555
           ],
           [
-            715.0,
-            3000.0
+            291,
+            2720
+          ],
+          [
+            343,
+            2790
+          ],
+          [
+            635,
+            2790
+          ],
+          [
+            694,
+            2833
+          ],
+          [
+            764,
+            2833
+          ],
+          [
+            764,
+            2858
+          ],
+          [
+            703,
+            2886
+          ],
+          [
+            658,
+            2927
+          ],
+          [
+            660,
+            3000
           ],
           [
             0.0,
@@ -326,11 +386,11 @@
             2945
           ],
           [
-            1026,
+            1009,
             2945
           ],
           [
-            1026,
+            1009,
             3000
           ],
           [
@@ -537,39 +597,6 @@
         "one_way": true
       }
     },
-    "yard_hoist": {
-      "id": "yard_hoist",
-      "definition_id": "platform.moving",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          850,
-          2953
-        ],
-        "platform_size": [
-          100,
-          16
-        ],
-        "endpoint": [
-          0,
-          -465
-        ],
-        "period": 3.6,
-        "motion_mode": "call_dock",
-        "one_way": true,
-        "call_points": [
-          [
-            77,
-            -26
-          ],
-          [
-            86,
-            -461
-          ]
-        ],
-        "call_radius": 128
-      }
-    },
     "axle_recovery": {
       "id": "axle_recovery",
       "definition_id": "recovery.anchor",
@@ -672,31 +699,148 @@
         "wind_speed_cap": 1300
       }
     },
-    "intake_draft": {
-      "id": "intake_draft",
-      "definition_id": "zone.environment",
+    "intake_screen": {
+      "id": "intake_screen",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          644,
+          2963,
+          243,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "feed_kicker": {
+      "id": "feed_kicker",
+      "definition_id": "traversal.launcher",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          484,
+          2785
+        ],
+        "launch_direction": [
+          0.32,
+          -1
+        ],
+        "launch_speed": 1510,
+        "face_size": [
+          86,
+          12
+        ]
+      }
+    },
+    "brake_gunner": {
+      "id": "brake_gunner",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          565,
+          2772
+        ]
+      }
+    },
+    "mill_spar": {
+      "id": "mill_spar",
+      "definition_id": "platform.shot_rail",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          695,
+          2508
+        ],
+        "platform_size": [
+          200,
+          16
+        ],
+        "stations": [
+          [
+            0,
+            0
+          ],
+          [
+            88,
+            -129
+          ]
+        ],
+        "move_speed": 175,
+        "settle_s": 0.15,
+        "state_scope": "attempt"
+      }
+    },
+    "grain_sail": {
+      "id": "grain_sail",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          762,
+          2176
+        ],
+        "platform_size": [
+          144,
+          24
+        ],
+        "one_way": true,
+        "endpoint": [
+          135,
+          0
+        ],
+        "route": [],
+        "period": 4.8,
+        "endpoint_dwell": 0.33,
+        "phase_offset": 0,
+        "sink_speed": 45,
+        "rise_speed": 90,
+        "max_sink": 100,
+        "state_scope": "attempt",
+        "section_id": "main"
+      }
+    },
+    "intake_swift": {
+      "id": "intake_swift",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          912,
+          1980
+        ]
+      }
+    },
+    "east_pocket_retry": {
+      "id": "east_pocket_retry",
+      "definition_id": "recovery.anchor",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          775,
-          2035,
-          96,
-          515
+          969,
+          2300,
+          112,
+          70
         ],
-        "mode": "wind",
-        "wind_pattern": "directional",
-        "wind_direction": [
-          0,
-          -1
-        ],
-        "wind_acceleration": 3800,
-        "wind_speed_cap": 1420
+        "point": [
+          1040,
+          2352
+        ]
       }
     }
   },
   "content_bindings": {
     "enemy_instances": {
       "rotor_swallow": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
+      },
+      "brake_gunner": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
+      },
+      "intake_swift": {
         "species_id": "species.1203cf9f0fa5",
         "drop_profile_id": "drop.1203cf9f0fa5.t1"
       }

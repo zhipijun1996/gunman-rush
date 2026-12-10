@@ -4,60 +4,116 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "风把一朵蒲公英送过两岸，玩家的重量会让绒冠沉进背风低处。",
-    "goal": "从风车出来先看见一朵自己横漂的白绒冠。站上去发现它会被压低，于是可以决定趁高过岸，或压低去西岩龛拿收藏。",
-    "obstacle": "顺风能加长跳程，站得久会失去出发高度。两侧岸头分开，绒冠的完整来回也不会代替离台。",
-    "decision": "赶路时抓住早段放脚窗口借风反冲；想要五币时保持重量，等绒冠回到西侧再主动跳进藏处。回访时在对岸迎着风登冠，再借西摆反冲。",
-    "recovery": "抢晚落东石肩，错过绒冠落到谷底，两处都有可站面。谷底先登石肩，再向下开火绕出东岸岩檐。藏币龛有向外的伸出部，离冠后可从那里再登回浮的绒冠。",
-    "composition": "西岸下凹藏币，右岸下方让出落空恢复的岩肩。两处都与主岩体连成整体，风口中央只有一朵活动绒冠。",
+    "scope": "米磨与钟塔之间的风口驿路。先在两条有代价的岸线间选边，再在绒冠上决定何时脱离。",
+    "goal": "从塔侧沿安全的整片草岸看见上脊和拱下。上脊短，岗哨控制天际线；拱下较长，巡虫占住脚边的坡。经过同一片山谷，离开的方向会改变可用掩护。",
+    "obstacle": "上脊的一簇根刺压缩射击后的退步空间；拱下天然遮住枪线，可直接迎战巡虫。风口的绒冠横漂并在承重时下降。风车侧的冲兽会横穿去岩嘴的鞍部。",
+    "decision": "塔侧可走草地迎战巡虫，或从伸出的草唇上脊、跨过短刺后给反冲留位置再打岗哨。西侧可在第二段草坡借高低差先制冲兽，再赶绒冠的高摆；持久承重可以从背风面折入藏币龛。",
+    "recovery": "东侧短跳落空会落回连续草地，仍能直接进入拱下。低线向西自然抬到绒冠下方，起跳可再登冠；向东则与塔侧草岸汇合。过风口错过早离台能落较低处，压低还能取五币。",
+    "composition": "让西侧鞍坡、中央收币的岩龛和东侧可走上面的石拱各自占有可辨的横向范围。拱足退景，孔内能看到谷地。草顶短刺只附着在上层平面。",
     "actions": [
-      "在西岸看清绒冠回摆，跳上去试承重",
-      "趁高顺风反冲过岸，或压低退入藏币龛",
-      "从东岸逆风登冠，借西摆回到风车草路"
+      "读冲锋或岗哨的预警，为反冲和下一次起步选站位",
+      "在东岸从有敌、有退路的高低两线中选一条，借拱盖遮住另一条的射线",
+      "从内湾升坡借绒冠回摆越口，或压低绒冠折入西龛取五币"
     ],
-    "clue_feedback": "正常镜头中能看见绒冠横漂、脚接触后绒冠下压，离开后重新回浮。西嘴岩沿是风源，气流从西向东穿过高线。",
-    "payoff": "第一次能用同一朵绒冠进退风口；发现承重反应的玩家可以带回原五币。"
+    "clue_feedback": "东入先看到低坡、巡虫与伸出的草唇，根刺只在选择上路以后出现。岗哨瞄准天际线，反冲会把人物推回上一片草地。绒冠承重下挠，离开回浮。",
+    "payoff": "选择低路可在岗哨仍存活时满血到风车；清上路可以抢到高位越口并由岩脊向东离场。藏币的回报保持五币。"
   },
   "selected": [
     "terrain.polygon",
     "platform.windchime_dandelion",
     "zone.environment",
-    "interaction.coin_chest"
+    "interaction.coin_chest",
+    "enemy.charger",
+    "enemy.sentry",
+    "enemy.patrol",
+    "hazard.spikes"
   ],
   "conditions": [
     "保留 d012、d013 两端正常初访资格和五币箱。"
   ],
-  "next": "首玩已从谷底脱身，取五币和逆风回程的自然发现仍需复看。",
+  "next": "手机审核页可从两侧完整路线和独立首玩对照本版。实体绑定前按认可范围继续实装、美术和交付检查。",
   "trial": {
     "state": "独立候选",
-    "verification": "一朵蒲公英横过风口。早离冠可借风反冲上东岸；在相近横向位置用同样反冲，压低之后落到东石肩。也可有意压低后向西跳进岩龛收五币，等绒冠回浮再连跳出龛。",
+    "verification": "当前候选普通枪五心、无二段跳/钩爪/壁攀。P12 入拱下与 P10 入上脊均满血抵达真实对门；另有可选高路、取五币线、东岸跳短转低路和两组消融的实机日志。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-    "room_document_sha256": "233a16069b039a67ff43aad0e07cc205b16258eec0de5bd8997708faa4d96a9a",
+    "room_document_sha256": "d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-        "sha256": "8d3f95613260402e65b20b741fc27a8d6a971ef7c3d2c80adf49f87a32b1787d"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-weight.log",
-        "sha256": "22aa2ee22772b7efbb3be159944bb102f2c8a1ad214fa70aae9d762c5e7cc759"
+        "sha256": "d9de4ba5bf3d2cec063476bb4557b0bfbabcf2f80194c39032dd0f7944082652"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-wind.log",
-        "sha256": "cd6663162da2d8447d32e6720085da8bba251df7e3b757e2fa91e02a63b845e4"
+        "sha256": "a90295efbbc7f0680ad79988db6440a3b7fbeabba7c7670ce639717ed02d6a54"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-floor.log",
-        "sha256": "70df84dba75afbb87f7ff8c60af2dcee1e401e18f0dbe66197968e7b7e052d89"
+        "sha256": "602344ac71b2f9029ecdaac15e59177915f720268bc316d9bfed687294de4448"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-seam.log",
-        "sha256": "674e817373c5fc136f501d20a7bc09c7ea6cc956b05378dd2c53d10438dc19b4"
+        "sha256": "a12ed3bd8a8d3cac9db8112767d6b578185e569713fd37a5c9841313a4720da6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-weight.log",
+        "sha256": "f88278cc20f10d574be3407faa2538794c86bce03d7c4646292b37404a3257f9"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
-        "sha256": "eb6009943eb9d6ff312684376fb1a37ddc3c97787b379d29d08166936c9f9404"
+        "sha256": "42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/play.gd",
+        "sha256": "17ba1447bf64c4a7e00ec76adb9374c934123cd9761cbc53867e5e52e7feabbb"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/run.sh",
+        "sha256": "cff201700ed3134fd8207016e40259a8881c62f2da0f33086aa12ce7fccfa9d5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-trace.json",
+        "sha256": "96a7df9ed68074e2b1dda1e79e6aa3636459b83b60790f152cf7843fd8cc3614"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
+        "sha256": "39c77d5f03d0bf078d35808dde962cfe3f985b8495548fdaea98697cb716a6c0"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/low-trace.json",
+        "sha256": "34e18af8af53697902f6dd3c5330f76f6a5c6b0a114f290824607fbba5afb57e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/high-trace.json",
+        "sha256": "e0adf846c8779a1e24b749d6713af294d825579a2919942ae4df4f2807e35abb"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/miss-trace.json",
+        "sha256": "d56b67d80a3a28983725bb6b93e0f1e1b218fb4851c4631c358634a8155c09f2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.mp4",
+        "sha256": "556b63085adcdfb38edff405550fb8902f48cb35aeff15eed589baea87ddb0c4"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.mp4",
+        "sha256": "cec224391ab15dec3ef1a0624cec64e7140ee3c08dc8fd9b461c0fd4abe26bd6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/low.mp4",
+        "sha256": "f86dc1e08fda258972ac1338057b850d09a7a5d4ab8e8706373f3f9fbbf1f6f2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first.md",
+        "sha256": "cc797ec052f8eb2701611071aeee7b0decc07d7d41832f8c6b2582c067cf7385"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-input.json",
+        "sha256": "125d4c515f4f9341e0508628d2270714103181d8d6f11c07530dff83c9056e2b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-seal.json",
+        "sha256": "2a5ac334d4840ea3c539279f351185fe7790da8433fe4e068ca057b2626c5fd5"
       }
     ]
   },
@@ -67,33 +123,36 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
-          "sha256": "46d31c92c8ecc076654f9cd4463adaac15a761c887aecca7f4ad5ec19758827e",
+          "sha256": "1dafafddbae804928de2e35e60291547cb09db5f3272facb6e9ba9228de5a350",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
-          "sha256": "ff2d00b5f3e3957d5ea609ee0c18d4065c4f51b37a8e46eda9bf185275467987",
+          "sha256": "379bca6344837f893a72edcf5e708f10b70f51aa19305f048b6106c578c5b5d1",
           "role": "annotated"
         }
       ],
-      "input_sha256": "f6a04e98d72e604e839f186522f56b2877a52841f119750edd76166af6d4ae1c"
+      "input_sha256": "e9d5ec03ab53bba2b3f6af13dde7fc69c1d543f5a5d33f6d54f7793560f63a22"
     }
   },
   "notes": [
-    "一朵蒲公英横过风口。早离冠可借风反冲上东岸；在相近横向位置用同样反冲，压低之后落到东石肩。也可有意压低后向西跳进岩龛收五币，等绒冠回浮再连跳出龛。",
-    "独立首玩待验，尤其是第一次能否从白绒冠的弯折和下沉自己发现藏币解法。",
-    "起稿比较了射铃换桥、迎风射哨、承重绒冠三种场景。射铃后桥替人完成换线，迎风射哨与上版重合，承重则让越口、探龛和回访能共用一种可观察的反应。"
+    "基于 P12 首次进入，东侧低路连续落地，清巡虫后顺草坡以普通跳登冠；西侧岸头仍有冲兽。高线由普通跳进入，根刺只生在可选上层。",
+    "西鞍按住方向不射击，遇冲兽损失一心；只移除该冲兽时满血。上脊从同一位置继续贴地走、不回击，遇哨兵损失两心；只移除岗哨则满血。",
+    "旧稿 d52e0bd0 的独立首玩在入口根刺损失全部生命，此次修改移动根刺、延长草唇、增设连地的内湾升坡，并验证失手可以落入低路。"
   ],
   "candidate_review": {
-    "first_read": "左右两片草坡之间断开，风痕下有小悬台；向下看才发现坑底和左岩唇下面的箱子。",
-    "observation": "上方过沟与下方折入藏箱凹槽可以在同一张图里分清。深色两岸、右侧内收的岩腰和弧形封底连续，坑底不会被误读成向下通往别房的口。左槽的箱子很小，但它占据平坦的左侧台面，位置比外围远景更有意义。",
     "status": "通过",
-    "input_sha256": "31f15dca6ceaba2bb0d19e00fc2a22de1167b30c680e6a73cb411b496d1e7bd7",
-    "play_sample": {
-      "candidate_sha256": "233a16069b039a67ff43aad0e07cc205b16258eec0de5bd8997708faa4d96a9a",
-      "observation_sha256": "0057d166e3fff5d72c06d2cb2b1e951e1a23335d1ffadeb75f83adb8a1c705e9",
-      "observation": "从 P10 进入后错过绒冠，无伤落到谷底，最终用基础枪反冲脱身并抵达 P12。没有拿到五币箱。",
-      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P11/first.md"
-    }
+    "first_read": "第一眼是左边一段草脊，中间一个向左内扣的小洞和深兜，右边一道大跨度桥拱，桥尖逐渐贴近最右草地。左边来，顺草脊要经过背有硬壳的矮兽；到悬嘴，眼睛会从浮着的窄台找到对面的上桥边。桥顶有人形的持械轮廓，再向右下坡绕回地面。若直落，深兜向右翻过一个圆肩，就能沿桥下的沟朝右走；靠右斜坡的矮兽占了拱下通道的出口。折回向左才像是去内扣洞里的箱子。右边来，第一眼会贴着地面找桥下通道；桥尖离地也近，像是能跳上去改走高路。左侧悬嘴下方的箱龛容易让人以为回西边必须经过箱子。风纹的方向、窄台受重后的行为、桥柱能否穿过及桥顶小红斑会怎样伤人，单图说不清。静图通过主形、上下走法和合流可读性。",
+    "observation": "从左右门都能辨认桥面和下穿地面，东侧地面能接到拱下。窄台如何下沉、守敌看哪条线要在玩家机位读。",
+    "input_sha256": "1d71e8c7c3e43af8d967811f59ec058cf735e59c7f1c09199564dfc6cbd45e8d"
+  },
+  "route_review": {
+    "status": "通过",
+    "reviewer": "独立动态审看 route_critic，对照独立玩家从 P12 的首遇原件",
+    "observation": "P12 入低路约 2.3 秒，桥下敌让玩家后退开枪。拱底凹沟能连续走约 3.5 秒，升到下一起跳位置。约 10.7 秒上西岸正遇冲兽，换位开枪后才收束到出口。自然首玩另从箱龛跳枪上岸，满血 13 币进 P10，绕开了浮台；两端与拱下的持续行走仍是节奏上的留白。反向高路先应对鞍坡，再在上岸前选择争取高地或通过下层。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
+    "input_sha256": "9388730de9b4bd6ce53499884c100d4824bd03ac07d40323f0a3ca05654742eb",
+    "first_encounter": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first.md",
+    "first_seal": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-seal.json"
   }
 }
