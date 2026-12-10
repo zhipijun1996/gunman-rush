@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS P06 candidate starts from paired, supported arrival
+FILM_START 252
+BIRD  f=290 on=false state=recovery actor=(912.0, 1980.0) player=(897.8036, 2926.925) hp=5.0 frame=(703.7228, -708.0) canvas=(1280.0, 720.0)
+PASS P10 from P06 to mill dock
+CONTACT dock frame=292 position=(897.8036, 2926.925) HP=5.0
+  intake_swift (912.0, 1980.0) recovery attacks=0 HP=3.0
+  brake_gunner (565.0, 2776.0) recovery attacks=0 HP=3.0
+  rotor_swallow (715.0, 1164.0) recovery attacks=0 HP=3.0
+BIRD  f=320 on=false state=idle actor=(912.0, 1980.0) player=(706.5758, 2718.052) hp=5.0 frame=(942.2668, -697.5527) canvas=(1280.0, 720.0)
+CONTACT across intake to gunner bank frame=345 position=(631.4395, 2771.988) HP=5.0
+  intake_swift (941.0408, 2012.801) idle attacks=0 HP=3.0
+  brake_gunner (574.0, 2776.0) telegraph attacks=0 HP=3.0
+  rotor_swallow (744.0408, 1196.801) idle attacks=0 HP=3.0
+PASS P10 across intake to gunner bank
+PASS P10 cross the committed charge and land behind its back
+CONTACT brake released frame=382 position=(421.0837, 2771.99) HP=5.0
+  intake_swift (954.0166, 2019.106) idle attacks=0 HP=3.0
+  brake_gunner (626.5, 2776.0) recovery attacks=0 HP=3.0
+  rotor_swallow (803.0204, 1223.573) idle attacks=0 HP=3.0
+LAUNCH 0 (472.2598, 2555.928)
+PASS P10 steer from the kicker onto the mill spar
+CONTACT mill spar frame=449 position=(706.2599, 2481.925) HP=5.0
+  intake_swift (888.7611, 2026.373) idle attacks=0 HP=3.0
+  brake_gunner (541.0032, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (695.3851, 1211.926) idle attacks=0 HP=3.0
+CONTACT cross to lee pocket frame=491 position=(936.7961, 2351.998) HP=5.0
+  intake_swift (824.4406, 1989.339) idle attacks=0 HP=3.0
+  brake_gunner (604.0748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (630.0019, 1175.625) idle attacks=0 HP=3.0
+PASS P10 cross to lee pocket
+BIRD  f=507 on=false state=telegraph actor=(837.7907, 1967.728) player=(830.3562, 2160.643) hp=5.0 frame=(548.7225, -29.44043) canvas=(1280.0, 720.0)
+BIRD  f=513 on=true state=telegraph actor=(837.7907, 1967.728) player=(805.1238, 2124.596) hp=5.0 frame=(617.7129, 36.03857) canvas=(1280.0, 720.0)
+CONTACT intercept wind sail frame=526 position=(805.1238, 2145.998) HP=5.0
+  intake_swift (837.7907, 1967.728) telegraph attacks=0 HP=3.0
+  brake_gunner (598.0748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (674.0472, 1138.397) idle attacks=0 HP=3.0
+PASS P10 intercept wind sail
+BIRD miss_west f=533 on=true state=attack actor=(837.7907, 1967.728) player=(825.3983, 2150.425) hp=5.0 frame=(693.6029, 112.6885) canvas=(1280.0, 720.0)
+BIRD miss_west f=551 on=true state=recovery actor=(830.844, 2147.984) player=(826.9308, 2284.814) hp=5.0 frame=(597.9033, 341.2402) canvas=(1280.0, 720.0)
+BIRD miss_west f=565 on=false state=recovery actor=(859.2875, 2089.109) player=(826.9308, 2471.479) hp=5.0 frame=(586.6109, 16.22583) canvas=(1280.0, 720.0)
+BIRD miss_west f=591 on=false state=idle actor=(912.0, 1980.0) player=(826.9308, 2818.144) hp=5.0 frame=(618.4902, -667.9773) canvas=(1280.0, 720.0)
+CONTACT missed canopy; first physical ground frame=601 position=(826.9308, 2944.966) HP=5.0
+  intake_swift (919.0463, 1996.557) idle attacks=0 HP=3.0
+  brake_gunner (625.0748, 2776.0) recovery attacks=0 HP=3.0
+  rotor_swallow (798.8638, 1099.724) idle attacks=0 HP=3.0
+PASS P10 previous revision falls back to intake filter
+PLAINS P10 failures=0 checks=8

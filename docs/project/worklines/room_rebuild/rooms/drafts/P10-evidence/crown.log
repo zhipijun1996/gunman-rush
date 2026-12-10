@@ -1,28 +1,43 @@
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
+BIRD  f=239 on=true state=idle actor=(1038.0, 1930.0) player=(1352.0, 2000.0) hp=5.0 frame=(870.9401, 444.75) canvas=(1280.0, 720.0)
 PASS P10 candidate starts from paired, supported arrival
+BIRD  f=275 on=true state=telegraph actor=(1083.585, 1970.69) player=(1252.333, 1999.925) hp=5.0 frame=(922.4515, 497.1589) canvas=(1280.0, 720.0)
+BIRD  f=301 on=true state=attack actor=(1083.585, 1970.69) player=(1139.665, 1999.925) hp=5.0 frame=(922.4515, 499.0692) canvas=(1280.0, 720.0)
+BIRD  f=304 on=true state=attack actor=(1114.13, 1975.982) player=(1126.665, 1999.925) hp=4.0 frame=(956.9673, 506.5927) canvas=(1280.0, 720.0)
+BIRD  f=322 on=true state=recovery actor=(1252.333, 1999.925) player=(1136.865, 1999.925) hp=4.0 frame=(1113.136, 530.2181) canvas=(1280.0, 720.0)
+BIRD  f=371 on=true state=idle actor=(1038.0, 1930.0) player=(881.8143, 1812.851) hp=4.0 frame=(880.4839, 504.8834) canvas=(1280.0, 720.0)
+BIRD  f=372 on=true state=telegraph actor=(1038.0, 1930.0) player=(870.3616, 1798.535) hp=4.0 frame=(886.6021, 514.2598) canvas=(1280.0, 720.0)
+BIRD  f=398 on=true state=attack actor=(1038.0, 1930.0) player=(784.9947, 1869.884) hp=4.0 frame=(983.3517, 618.218) canvas=(1280.0, 720.0)
 PASS P10 side apron crosses to the axle with service recoil
+BIRD  f=419 on=true state=recovery actor=(870.3616, 1798.535) player=(711.3283, 1909.924) hp=4.0 frame=(819.5303, 464.4252) canvas=(1280.0, 720.0)
 PASS P10 no-H player can reach the capacity receiver
 PASS P10 original capacity id claims once via interaction
 PASS P10 approach the foot of the empty well without H
+BIRD  f=575 on=true state=idle actor=(1038.0, 1930.0) player=(568.3289, 1753.746) hp=4.0 frame=(1169.814, 625.7714) canvas=(1280.0, 720.0)
+BIRD  f=582 on=false state=idle actor=(1041.818, 1942.11) player=(568.3289, 1654.746) hp=4.0 frame=(1186.466, 699.8784) canvas=(1280.0, 720.0)
 PASS P10 without H a jump and recoil return to the axle below the first shelf
 PASS P10 equip H at the service axle
-CAST [595, 1540, 476, 1492](628.8438, 1736.837)
-PASS P10 aim at fixed eye 595 from (609.3694, 1579.19)
+BIRD  f=665 on=true state=idle actor=(1088.503, 1991.037) player=(615.9958, 1808.746) hp=4.0 frame=(1240.633, 674.1139) canvas=(1280.0, 720.0)
+BIRD  f=669 on=false state=idle actor=(1081.239, 1990.036) player=(630.3776, 1736.837) hp=4.0 frame=(1203.552, 688.8552) canvas=(1280.0, 720.0)
+CAST [595, 1540, 476, 1492](630.3776, 1736.837)
+PASS P10 aim at fixed eye 595 from (609.7671, 1579.034)
 PASS P10 waiting at this eye gains no height
-PASS P10 release, steer and land at (476.0, 1492.0) actual (475.0365, 1491.925)
-DIVE_FRAME 3 actor=(611.939, 1523.878) rider=(541.2032, 1382.557)
+PASS P10 release, steer and land at (476.0, 1492.0) actual (475.4341, 1491.925)
+DIVE_FRAME 5 actor=(618.147, 1528.925) rider=(550.2675, 1390.502)
 PASS P10 H contacts the actual living diver, reduces its HP and earns a kick
-KICK EXIT (673.0351, 1215.08)
-PASS P10 use the live diver kick and the updraft to reach the upper west shoulder, HP 5.0 bird 2.0
-PASS P10 reach the rejoin without respawn, HP 5.0
-CAST [608, 427, 745, 347](613.3246, 636.8143)
-PASS P10 aim at fixed eye 608 from (615.3805, 464.1516)
-PASS P10 spring eye restores recoil: aim down-left to clear the east tread, ended (745.9293, 346.9991)
-CAST [530, 120, 571, 58](698.9744, 227.7811)
-PASS P10 aim at fixed eye 530 from (569.4637, 119.2446)
+KICK EXIT (670.6725, 1236.098)
+BIRD  f=1047 on=false state=idle actor=(1097.248, 1984.018) player=(654.0748, 801.8504) hp=3.0 frame=(1383.987, 2025.37) canvas=(1280.0, 720.0)
+PASS P10 use the live diver kick and the updraft to reach the upper west shoulder, HP 3.0 bird 2.0
+PASS P10 reach the rejoin without respawn, HP 3.0
+CAST [608, 427, 745, 347](610.9326, 636.8143)
+PASS P10 aim at fixed eye 608 from (614.6201, 464.2977)
+PASS P10 spring eye restores recoil: aim down-left to clear the east tread, ended (745.1689, 346.9709)
+CAST [530, 120, 571, 58](698.2239, 227.7766)
+PASS P10 aim at fixed eye 530 from (569.4417, 119.2224)
 PASS P10 waiting at this eye gains no height
-PASS P10 release, steer and land at (571.0, 58.0) actual (597.4637, 57.97814)
+PASS P10 release, steer and land at (571.0, 58.0) actual (597.4417, 57.98986)
 PASS P10 vault into P22 through the paired north opening
+BIRD  f=1350 on=false state=recovery actor=(1103.849, 1871.704) player=(537.3345, 57.98254) hp=3.0 frame=(1433.12, 2620.385) canvas=(1280.0, 720.0)
 PASS P10 return through d595 to the crown
 PLAINS P10 failures=0 checks=20

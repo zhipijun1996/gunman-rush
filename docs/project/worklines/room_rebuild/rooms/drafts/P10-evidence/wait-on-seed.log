@@ -2,39 +2,51 @@ Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengi
 
 PASS P06 candidate starts from paired, supported arrival
 FILM_START 252
+BIRD  f=290 on=false state=recovery actor=(1038.0, 1930.0) player=(897.8036, 2926.925) hp=5.0 frame=(880.1228, -778.0) canvas=(1280.0, 720.0)
 PASS P10 from P06 to mill dock
 CONTACT dock frame=292 position=(897.8036, 2926.925) HP=5.0
-  intake_swift (912.0, 1980.0) recovery attacks=0 HP=3.0
+  intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (565.0, 2776.0) recovery attacks=0 HP=3.0
   rotor_swallow (715.0, 1164.0) recovery attacks=0 HP=3.0
+BIRD  f=320 on=false state=idle actor=(1038.0, 1930.0) player=(706.5758, 2718.052) hp=5.0 frame=(1118.667, -767.5527) canvas=(1280.0, 720.0)
 CONTACT across intake to gunner bank frame=345 position=(631.4395, 2771.988) HP=5.0
-  intake_swift (941.0408, 2012.801) idle attacks=0 HP=3.0
+  intake_swift (1067.041, 1962.801) idle attacks=0 HP=3.0
   brake_gunner (574.0, 2776.0) telegraph attacks=0 HP=3.0
   rotor_swallow (744.0408, 1196.801) idle attacks=0 HP=3.0
 PASS P10 across intake to gunner bank
 PASS P10 cross the committed charge and land behind its back
 CONTACT brake released frame=382 position=(421.0837, 2771.99) HP=5.0
-  intake_swift (954.0166, 2019.106) idle attacks=0 HP=3.0
+  intake_swift (1128.533, 1991.25) idle attacks=0 HP=3.0
   brake_gunner (626.5, 2776.0) recovery attacks=0 HP=3.0
   rotor_swallow (803.0204, 1223.573) idle attacks=0 HP=3.0
 LAUNCH 0 (472.2598, 2555.928)
 PASS P10 steer from the kicker onto the mill spar
 CONTACT mill spar frame=449 position=(706.2599, 2481.925) HP=5.0
-  intake_swift (888.7611, 2026.373) idle attacks=0 HP=3.0
+  intake_swift (1018.262, 1977.902) idle attacks=0 HP=3.0
   brake_gunner (541.0032, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (695.3851, 1211.926) idle attacks=0 HP=3.0
 CONTACT shot rail frame=523 position=(709.5601, 2352.925) HP=5.0
-  intake_swift (866.4982, 1955.707) idle attacks=0 HP=3.0
+  intake_swift (991.8519, 1906.142) idle attacks=0 HP=3.0
   brake_gunner (602.5748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (668.8358, 1140.155) idle attacks=0 HP=3.0
 PASS P10 slug advances loaded rail to its upper stop
+BIRD  f=537 on=true state=idle actor=(1016.346, 1898.482) player=(761.6309, 2178.936) hp=5.0 frame=(845.7463, 32.23657) canvas=(1280.0, 720.0)
+BIRD  f=538 on=true state=telegraph actor=(1016.346, 1898.482) player=(763.8152, 2160.734) hp=5.0 frame=(845.7726, 43.93896) canvas=(1280.0, 720.0)
 CONTACT take the seed direct from the loaded upper stop frame=562 position=(810.2417, 2145.97) HP=5.0
-  intake_swift (891.0251, 1948.153) telegraph attacks=0 HP=3.0
+  intake_swift (1016.346, 1898.482) telegraph attacks=0 HP=3.0
   brake_gunner (544.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (737.6116, 1120.678) idle attacks=0 HP=3.0
 PASS P10 take the seed direct from the loaded upper stop
-CONTACT swift frame=695 position=(1067.046, 1999.925) HP=4.0
-  intake_swift (805.2675, 2110.177) recovery attacks=0 HP=0.0
+BIRD  f=564 on=true state=attack actor=(1016.346, 1898.482) player=(808.5211, 2146.72) hp=5.0 frame=(846.2043, 213.4897) canvas=(1280.0, 720.0)
+BIRD  f=582 on=true state=attack actor=(793.5247, 2129.88) player=(798.1246, 2160.22) hp=4.0 frame=(594.4668, 491.1785) canvas=(1280.0, 720.0)
+BIRD  f=585 on=true state=recovery actor=(763.8152, 2160.734) player=(809.3511, 2158.046) hp=4.0 frame=(562.0171, 528.024) canvas=(1280.0, 720.0)
+BIRD  f=599 on=false state=recovery actor=(813.8327, 2118.643) player=(888.7501, 1988.21) hp=4.0 frame=(617.5196, 524.9542) canvas=(1280.0, 720.0)
+CONTACT arrive inside the door guard's reach frame=627 position=(1032.379, 1999.925) HP=4.0
+  intake_swift (813.8327, 2118.643) recovery attacks=0 HP=0.0
+  brake_gunner (620.5748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (751.8469, 1105.873) idle attacks=0 HP=3.0
+CONTACT swift frame=695 position=(1032.379, 1999.925) HP=4.0
+  intake_swift (813.8327, 2118.643) recovery attacks=0 HP=0.0
   brake_gunner (562.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (635.5527, 1145.921) idle attacks=0 HP=3.0
 PASS P10 dive crossing

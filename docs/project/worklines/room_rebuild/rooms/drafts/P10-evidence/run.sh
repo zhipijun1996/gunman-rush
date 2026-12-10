@@ -5,12 +5,20 @@ here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 out=$(realpath -m "${2:?provide a fresh output directory}")
 case "${1:?provide a route mode}" in
-  approach)          input=(evade rail); trace=1 ;;
+  approach)          input=(evade rail watch-gate fire-gate); trace=1 ;;
   collector)         input=(reverse); trace=1 ;;
   bypass)            input=(reverse bypass); trace=1 ;;
   intercept)         input=(evade rail short counter); trace=1 ;;
-  wait-on-seed)      input=(evade rail short late); trace=1 ;;
-  with-wall)         input=(with-wall evade rail); trace=1 ;;
+  wait-on-seed)      input=(evade rail short late watch-gate); trace=1 ;;
+  with-wall)         input=(with-wall evade rail watch-gate fire-gate); trace=1 ;;
+  survey)            input=(evade rail observe); trace=1 ;;
+  previous-survey)   input=(evade rail observe previous); trace=0 ;;
+  retry)             input=(evade observe try-again); trace=1 ;;
+  catch)             input=(evade fall); trace=0 ;;
+  previous-catch)    input=(evade fall old-floor previous); trace=0 ;;
+  gate-wait)         input=(evade rail watch-gate hud-check); trace=1 ;;
+  reaction)          input=(evade rail watch-gate fire-gate reaction); trace=1 ;;
+  return-hud)        input=(reverse hud-check); trace=1 ;;
   missed-jump)       input=(miss); trace=0 ;;
   hold-with-charger) input=(hold); trace=0 ;;
   hold-without-charger) input=(hold quiet); trace=0 ;;
@@ -29,8 +37,8 @@ if [[ ${3:-} == --capture ]]; then
 fi
 {
   sha256sum "$P10_CANDIDATES_DIR"/P{10,11,22}-candidate.json | sed 's@ .*/@  @'
-  bash "$repo/tools/godot.sh" "${display[@]}" --path "$repo/production" --fixed-fps 60 --script "$here/play.gd" -- "${input[@]}" "${capture[@]}"
+  bash "$repo/tools/godot.sh" "${display[@]}" --resolution 960x540 --path "$repo/production" --fixed-fps 60 --script "$here/play.gd" -- "${input[@]}" "${capture[@]}"
 } > "$out/run.log" 2>&1
 if [[ ${3:-} == --capture ]]; then
-  ffmpeg -v error -framerate 30 -i "$out/frames/%04d.jpg" -c:v libx264 -threads 2 -crf 23 -pix_fmt yuv420p -movflags +faststart "$out/route.mp4"
+  ffmpeg -v error -framerate 30 -i "$out/frames/%04d.jpg" -c:v libx264 -threads 2 -crf 25 -pix_fmt yuv420p -movflags +faststart "$out/route.mp4"
 fi

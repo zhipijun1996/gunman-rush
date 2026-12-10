@@ -61,7 +61,7 @@
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
-        "sha256": "42b6e959a27a15cc2d44ff74bafe48bd3eb6ea5405915f7056e7aa7152fd2806"
+        "sha256": "89db9e941d9269eec323417eaada8adb1bd445b239b642c0754867f626436135"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/play.gd",
@@ -93,7 +93,7 @@
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.mp4",
-        "sha256": "556b63085adcdfb38edff405550fb8902f48cb35aeff15eed589baea87ddb0c4"
+        "sha256": "67562cd224b798d3fd86f64fc56545e7dc6acfe913e663591e487db5db263ae8"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.mp4",
@@ -138,20 +138,21 @@
   "notes": [
     "基于 P12 首次进入，东侧低路连续落地，清巡虫后顺草坡以普通跳登冠；西侧岸头仍有冲兽。高线由普通跳进入，根刺只生在可选上层。",
     "西鞍按住方向不射击，遇冲兽损失一心；只移除该冲兽时满血。上脊从同一位置继续贴地走、不回击，遇哨兵损失两心；只移除岗哨则满血。",
-    "旧稿 d52e0bd0 的独立首玩在入口根刺损失全部生命，此次修改移动根刺、延长草唇、增设连地的内湾升坡，并验证失手可以落入低路。"
+    "旧稿 d52e0bd0 的独立首玩在入口根刺损失全部生命，此次修改移动根刺、延长草唇、增设连地的内湾升坡，并验证失手可以落入低路。",
+    "P11 主体 d5cc2b43 保持同版。与 P10 的 89db9e94 再做实体双向接收并重录西行整程。"
   ],
   "candidate_review": {
     "status": "通过",
     "first_read": "第一眼是左边一段草脊，中间一个向左内扣的小洞和深兜，右边一道大跨度桥拱，桥尖逐渐贴近最右草地。左边来，顺草脊要经过背有硬壳的矮兽；到悬嘴，眼睛会从浮着的窄台找到对面的上桥边。桥顶有人形的持械轮廓，再向右下坡绕回地面。若直落，深兜向右翻过一个圆肩，就能沿桥下的沟朝右走；靠右斜坡的矮兽占了拱下通道的出口。折回向左才像是去内扣洞里的箱子。右边来，第一眼会贴着地面找桥下通道；桥尖离地也近，像是能跳上去改走高路。左侧悬嘴下方的箱龛容易让人以为回西边必须经过箱子。风纹的方向、窄台受重后的行为、桥柱能否穿过及桥顶小红斑会怎样伤人，单图说不清。静图通过主形、上下走法和合流可读性。",
     "observation": "从左右门都能辨认桥面和下穿地面，东侧地面能接到拱下。窄台如何下沉、守敌看哪条线要在玩家机位读。",
-    "input_sha256": "1d71e8c7c3e43af8d967811f59ec058cf735e59c7f1c09199564dfc6cbd45e8d"
+    "input_sha256": "76b6c4340d886c788ea75d68b2ac164d2eca5d80d580d93e1a95cbaf7bc67495"
   },
   "route_review": {
     "status": "通过",
     "reviewer": "独立动态审看 route_critic，对照独立玩家从 P12 的首遇原件",
     "observation": "P12 入低路约 2.3 秒，桥下敌让玩家后退开枪。拱底凹沟能连续走约 3.5 秒，升到下一起跳位置。约 10.7 秒上西岸正遇冲兽，换位开枪后才收束到出口。自然首玩另从箱龛跳枪上岸，满血 13 币进 P10，绕开了浮台；两端与拱下的持续行走仍是节奏上的留白。反向高路先应对鞍坡，再在上岸前选择争取高地或通过下层。",
     "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
-    "input_sha256": "9388730de9b4bd6ce53499884c100d4824bd03ac07d40323f0a3ca05654742eb",
+    "input_sha256": "5209fe5a09d59402da086e69fbd75c7a4a4eb40828d3398d45bb7b0e50daaad5",
     "first_encounter": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first.md",
     "first_seal": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-seal.json"
   }

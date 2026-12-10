@@ -1,19 +1,25 @@
+89db9e941d9269eec323417eaada8adb1bd445b239b642c0754867f626436135  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19  P22-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS P06 candidate starts from paired, supported arrival
 FILM_START 252
+BIRD  f=290 on=false state=recovery actor=(1038.0, 1930.0) player=(897.8036, 2926.925) hp=5.0 frame=(880.1228, -778.0) canvas=(1280.0, 720.0)
 PASS P10 from P06 to mill dock
 CONTACT dock frame=292 position=(897.8036, 2926.925) HP=5.0
-  intake_swift (912.0, 1980.0) recovery attacks=0 HP=3.0
+  intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (565.0, 2776.0) recovery attacks=0 HP=3.0
   rotor_swallow (715.0, 1164.0) recovery attacks=0 HP=3.0
+BIRD  f=320 on=false state=idle actor=(1038.0, 1930.0) player=(706.5758, 2718.052) hp=5.0 frame=(1118.667, -767.5527) canvas=(1280.0, 720.0)
 CONTACT across intake to gunner bank frame=345 position=(631.4395, 2771.988) HP=5.0
-  intake_swift (941.0408, 2012.801) idle attacks=0 HP=3.0
+  intake_swift (1067.041, 1962.801) idle attacks=0 HP=3.0
   brake_gunner (574.0, 2776.0) telegraph attacks=0 HP=3.0
   rotor_swallow (744.0408, 1196.801) idle attacks=0 HP=3.0
 PASS P10 across intake to gunner bank
+BIRD  f=352 on=false state=idle actor=(1078.563, 1968.448) player=(631.4395, 2771.988) hp=4.0 frame=(1368.154, -699.6487) canvas=(1280.0, 720.0)
 CONTACT same bank after 200 frames frame=545 position=(674.1849, 2791.814) HP=4.0
-  intake_swift (905.1625, 1944.249) idle attacks=0 HP=3.0
+  intake_swift (1030.474, 1894.545) idle attacks=0 HP=3.0
   brake_gunner (626.5, 2776.0) telegraph attacks=0 HP=3.0
   rotor_swallow (707.4565, 1128.554) idle attacks=0 HP=3.0
 PASS P10 waiting under the charge costs health; the catcher keeps a miss inside P10

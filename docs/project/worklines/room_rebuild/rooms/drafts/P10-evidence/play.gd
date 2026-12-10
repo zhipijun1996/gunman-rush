@@ -7,6 +7,8 @@ class ConceptHost extends WorldGameHost:
 		if folder.is_empty():
 			folder = ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir().path_join(CANDIDATES)
 		var path := folder.path_join(id+"-candidate.json")
+		if id=="P10" and OS.get_cmdline_user_args().has("previous"):
+			path=folder.path_join("P10-evidence/baseline-42b6.json")
 		if FileAccess.file_exists(path):
 			var doc := WorldRoomDocument.read(path)
 			var options := OS.get_cmdline_user_args()
@@ -209,6 +211,31 @@ func fork() -> void:
 	if not proof(await cross("P22","d595") and await stand(1620),"vault into P22 through the paired north opening"):return
 	await walk(540)
 	proof(await cross("P10","d595") and await stand(58),"return through d595 to the crown")
+var phase_tag := ""
+var prev_bird := ""
+var prev_hp := -1.0
+var prev_visible := false
+
+func watch_bird() -> void:
+	if not is_instance_valid(host) or not is_instance_valid(host.active):return
+	if host.active.room.room_id!="P10" or host.crossing:return
+	var swift:EnemyActor=host.active.room.enemies.get("intake_swift")
+	if not swift or not swift.attack_behavior:return
+	var bb:=swift.motor.get_global_transform_with_canvas().origin
+	var canvas:=root.get_visible_rect()
+	var visible:=canvas.grow(-32).has_point(bb) and not swift.health.terminal
+	var phase:=str(swift.attack_behavior.state)
+	var hp:=host.active.controller.actor_resources.health.current
+	if OS.get_cmdline_user_args().has("hud-check") and phase in ["telegraph","attack"]:
+		var hud:RoomTouchControls=touch.controls
+		var obscured:=bb.distance_to(hud.interact_center)<hud.interaction_radius
+		print("HUD_BIRD ",Engine.get_physics_frames()," ",phase," ",int(obscured)," ",bb," ",hud.interact_center," ",hud.interaction_radius)
+	if prev_visible!=visible or prev_bird!=phase or prev_hp!=hp:
+		print("BIRD ",phase_tag," f=",Engine.get_physics_frames()," on=",visible," state=",phase," actor=",swift.motor.position," player=",host.active.player.position," hp=",hp," frame=",bb," canvas=",canvas.size)
+	prev_visible=visible
+	prev_bird=phase
+	prev_hp=hp
+
 func watch(entry:String, exit_edge:String, from_neighbour:=false) -> bool:
 	var out:=OS.get_environment("P10_TRACE")
 	if out.is_empty():return true
@@ -296,7 +323,35 @@ func first() -> void:
 		if not await landing(810,2146,Vector2(-.12,1),10,"take the seed direct from the loaded upper stop"):return
 	else:
 		if not await landing(937,2352,Vector2(-.8,1),9,"cross to lee pocket"):return
+		if OS.get_cmdline_user_args().has("observe"):
+			phase_tag="ledge_rest"
+			mark("pause and survey from landing")
+			await ticks(155)
+			await walk(1068)
+			await ticks(100)
+			await walk(932)
+			mark("after surveying")
+			phase_tag="takeoff"
 		if not await landing(831,2145,Vector2(.7,1),10,"intercept wind sail"):return
+	if OS.get_cmdline_user_args().has("fall"):
+		phase_tag="miss_west"
+		if not await walk(827):return
+		await drop_input()
+		for i in 180:
+			await physics_frame
+			if host.active.player.position.y>2430 and host.active.player.is_on_floor():break
+		mark("missed canopy; first physical ground")
+		if OS.get_cmdline_user_args().has("old-floor"):
+			proof(await stand(2945),"previous revision falls back to intake filter")
+		else:
+			if not proof(await stand(2558),"east rock nose catches the missed seed near the lower rail"):return
+			proof(await jump(741,2482,Vector2.ZERO), "restart from the nose and return to rail in one normal jump")
+		return
+	if OS.get_cmdline_user_args().has("observe"):
+		phase_tag="seed_rest"
+		await ticks(90)
+		mark("after standing on seed")
+		phase_tag="leave_seed"
 	if OS.get_cmdline_user_args().has("counter"):
 		var swift:EnemyActor=host.active.room.enemies.intake_swift
 		for frame in 42:
@@ -309,18 +364,56 @@ func first() -> void:
 				break
 	if OS.get_cmdline_user_args().has("late"):
 		await ticks(24)
+	if not await gate_jump():return
+	if not proof(await side("P11","d012",1),"exit P11"):return
+	record("done")
+
+func gate_jump() -> bool:
+	var options:=OS.get_cmdline_user_args()
+	var bird:EnemyActor=host.active.room.enemies.intake_swift
+	var stopped:=false
+	var fired:=false
+	var visible_pose_ticks:=0
+	var hp:=host.active.controller.actor_resources.health.current
 	touch.move(1)
 	touch.jump(true)
 	await ticks(9)
 	touch.fire(Vector2(-.65,1))
 	for idx in 100:
 		await physics_frame
-		if host.active.player.position.x>=1063:touch.move(0)
+		var m:=host.active.player
+		if m.position.x>=1063:touch.move(0)
+		if options.has("watch-gate") and m.position.x>984 and m.position.y<2020 and m.is_on_floor():
+			touch.move(0)
+			if not stopped:
+				stopped=true
+				phase_tag="gate_watch"
+				mark("arrive inside the door guard's reach")
+			if not fired and options.has("fire-gate") and bird.attack_behavior.state==&"telegraph":
+				visible_pose_ticks+=1
+				if options.has("reaction") and visible_pose_ticks<13:continue
+				touch.fire((m.position+Vector2.UP*10).direction_to(bird.motor.position))
+				fired=true
+				mark("fire on visible winding bird")
 	touch.jump(false)
 	mark("swift")
-	if not proof(await stand(2000),"dive crossing"):return
-	if not proof(await side("P11","d012",1),"exit P11"):return
-	record("done")
+	if options.has("fire-gate") and not proof(bird.health.terminal and host.active.controller.actor_resources.health.current==hp,"an aimed shot in the visible warning window clears the gate without health loss"):return false
+	if options.has("try-again") and host.active.player.position.y>2220:
+		if not proof(await stand(2352),"missed jump is supported by east pocket"):return false
+		await walk(943)
+		var seed:WorldDandelionPlatform=host.active.room.element_runtime.nodes.grain_sail
+		for wait in 320:
+			await physics_frame
+			if seed.position.x>845 and seed.position.x<880 and seed.sink<1:break
+		if not proof(await jump(835,2146,Vector2(.55,1),11),"launch again from pocket to the unloaded seed"):return false
+		touch.move(1)
+		touch.jump(true)
+		await ticks(8)
+		touch.fire(Vector2(-.75,1))
+		if not await walk(1068):return false
+		touch.jump(false)
+		mark("second attempt leaves lee")
+	return proof(await stand(2000),"dive crossing")
 func reverse() -> void:
 	if OS.get_cmdline_user_args().has("canonical"):
 		working_room="P10"
@@ -345,14 +438,19 @@ func reverse() -> void:
 	for f in 240:
 		await physics_frame
 		var m:=host.active.player
-		if m.position.y>2520:break
+		if m.position.y>2530 and m.is_on_floor():break
 		touch.move(signf(838-m.position.x) if absf(m.position.x-838)>5.0 else 0.0)
-		if m.position.y>2060 and m.is_on_floor():
+		if m.position.y>2060 and m.position.y<2290 and m.is_on_floor():
 			mark("drop through carried seed")
 			await drop_input()
 	touch.move(0)
-	if not proof(await walk(916) and await stand(2927),"steer beneath the return ledge to the intake dock"):return
-	await walk(843)
+	if not proof(await stand(2558),"ground on the recovery nose before the lower bay"):return
+	if not await walk(702):return
+	for i in 145:
+		await physics_frame
+		if host.active.player.position.y>2625:break
+	touch.move(1)
+	if not await walk(842):return
 	if not proof(await stand(2945),"reach the one-way intake screen before choosing to return"):return
 	await drop_input()
 	proof(await cross("P06","d014") and await stand(82),"return to lower P06 door")
@@ -361,6 +459,7 @@ func run() -> void:
 	configure_capture()
 	await start_concept_host()
 	var args:=OS.get_cmdline_user_args()
+	physics_frame.connect(watch_bird)
 	if args.has("with-wall") and not proof(gain("W"),"use authored wall-climb capability for P06-to-P10 route"):return
 	if args.has("reverse"):await reverse()
 	elif args.has("upper"):await p10()
