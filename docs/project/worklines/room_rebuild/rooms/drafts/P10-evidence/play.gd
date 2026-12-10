@@ -60,6 +60,7 @@ func p10() -> void:
 	if equipped_arrival:
 		if not proof(gain("H"),"prepare the returning H loadout before leaving P11"):return
 		if not await room_at("P11","d012",500) or not watch("d012","d595",true):return
+		record("whole")
 		working_room="P10"
 		if not proof(await side("P10","d012",-1) and await stand(2000),"cross from P11 into the wind shaft with H already equipped"):return
 	elif not await room_at("P10","d012",2000):return
@@ -78,7 +79,7 @@ func p10() -> void:
 		if not proof(not await take_hook(Vector2(595,1540)) and await stand(1910), "without H a jump and recoil return to the axle below the first shelf"):return
 		if not proof(gain("H") and await walk(570), "equip H at the service axle"): return
 	elif not await walk(570):return
-	record("intro")
+	if not equipped_arrival:record("intro")
 	if not await eyes([[595,1540,476,1492]]):return
 	await fork()
 	record("done")
@@ -132,7 +133,7 @@ func fork() -> void:
 	var bird:EnemyActor=host.active.room.enemies.get("rotor_swallow")
 	var motor:=host.active.player
 	var health:=host.active.controller.actor_resources.health
-	record("transfer")
+	if not args.has("equipped-arrival"):record("transfer")
 	var prior:=bird.health.current if bird else 0.0
 	var ready:=false
 	if args.has("kill"):
@@ -215,7 +216,7 @@ func fork() -> void:
 		return
 	await ticks(20)
 	if not proof(ready and health.current>0,"reach the rejoin without respawn, HP "+str(health.current)):return
-	record("upper")
+	if not args.has("equipped-arrival"):record("upper")
 	if not await eyes([[608,427,745,347],[530,120,571,58]]):return
 	touch.jump(true)
 	if not proof(await cross("P22","d595") and await stand(1620),"vault into P22 through the paired north opening"):return
@@ -464,7 +465,7 @@ func reverse() -> void:
 		if not proof(await walk(480) and await stand(2540),"walk off the sump and catch the lower belt return"):return
 		if not proof(await walk(595) and await stand(2772),"drop beside the live brake charger"):return
 		if not await landing(739,2815,Vector2.ZERO,10,"jump from the occupied brake apron onto its isolated low lip"):return
-		if not proof(await walk(842) and await stand(2945),"rejoin the original intake from the western recovery route"):return
+		if not proof(await walk(842) and await stand(2927),"rejoin the original intake from the western recovery route"):return
 		await drop_input()
 		proof(await cross("P06","d014") and await stand(82),"return to lower P06 door")
 		record("done")
@@ -486,7 +487,7 @@ func reverse() -> void:
 		if host.active.player.position.y>2625:break
 	touch.move(1)
 	if not await walk(842):return
-	if not proof(await stand(2945),"reach the one-way intake screen before choosing to return"):return
+	if not proof(await stand(2927),"reach the one-way intake screen before choosing to return"):return
 	await drop_input()
 	proof(await cross("P06","d014") and await stand(82),"return to lower P06 door")
 	record("done")

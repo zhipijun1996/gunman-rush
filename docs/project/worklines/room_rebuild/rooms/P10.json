@@ -8,7 +8,7 @@
     "goal": "从进料口穿过刹车岸，在飞轮与风帆之间抢高抵达屋面。回程能从容量轴承背后进入磨坊西腹。",
     "obstacle": "低口的冲锋兽占着弹射踏面，东门俯冲鸟封屋面。西腹制动轮在下放的吊脚板与收料台之间横扫；荆棘占了收料台的背风端。",
     "decision": "从低岸越过冲锋再折回弹射器，射动磨梁后可在东袋整备或截上风帆。反向拿到容量后，能走中央快降或穿轴下挑台，看齿轮错身落进西腹，再遇底岸的守卫。",
-    "recovery": "东袋和磨梁下的短鼻岸接东侧失手；西腹下放时有收料台和下层回带。两线在一次下压穿过的进料网前重新相接。",
+    "recovery": "下井底部的左右草岸与木格齐平，初次射失和走入刹车台下都能在本房横向折返。木格下可见井衬和梯档，只有在木格上主动下穿才回 P06。东袋和磨梁短鼻岸接住东侧失手，西腹有收料台和下层回带，三路在进料口相接。",
     "composition": "纵向共用轴心，低部同一高度同时容纳东侧上料、西侧卸料；上部风井为真实的活鸟弹钩、侧向退路与高岸留出横向净空。切面后的岩脊只做远景，所有可站顶面水平。",
     "actions": [
       "从刹车兽反面折上弹射踏面，给磨梁打一枪取得向东袋起跳的高度。",
@@ -42,23 +42,23 @@
     "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-    "room_document_sha256": "cb68169b1d4d928b2d8ec6da8ba41177def390134bbba57ecbb8b358a8f9d7eb",
+    "room_document_sha256": "b3140a9ea019c20650659d9c2c1ab589a6f81a02f4231ad77cfcd0b7e66c7028",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/play.gd",
-        "sha256": "33c3b2b8511d4fa5b5f8aac4629cbb4b99136fc8130f9fdbb12bb336b6f977c3"
+        "sha256": "2f6c666a997304f423191e732b3230d865185e381c989dc70d1d5971a17c9a86"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/run.sh",
-        "sha256": "909e83f38e0ab7caa590528df3243000346909fe5c0e029e1ef22adf00f3d9a0"
+        "sha256": "0387177100a9501ea2faf466a350bef5d67986748da57199b8cf3b2c4cf08412"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/full.webp",
-        "sha256": "b4526bd4a41a57df08f46bbccb36459d1abed39ae168303a2a4828855f73cd8b"
+        "sha256": "d8e8d82f49465da1099af45dfd58a12de0f59e17ab47e9d6782cabb9abbf2e82"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/section.log",
-        "sha256": "76a5526d4d68f0ad549d5e93ebae2c7d7117f3936be91008917a87db40766c5f"
+        "sha256": "3b9bdcbd0b1b4fccddb4a2504fa086b56c260d02eb0d94b4f5ee9b7922334bce"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/overview.gd",
@@ -66,55 +66,79 @@
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/mistimed-wheel.log",
-        "sha256": "76afc60a93c4f932ae4603eb0f9fad25ab4f225f708cdfd486343b6626dee238"
+        "sha256": "f1ef1eb36395f98a958b3525cf23609dfee40ab417ce285ca1b700a27284f0ee"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-lower.json",
-        "sha256": "fc63a0ae63710a7f9e4d0681b5ec8deb4fef57e485b24e7f58e70ac84b7df3c9"
+        "sha256": "f5fd9d4d3d49a7b31d737b947b22678d40d1c42cbb523702e3f8be19f188a5a4"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach.log",
-        "sha256": "a8a7a397c23dbd15225a832a0dad23aaad4f32ea13baf55af81981379c3d735d"
+        "sha256": "e4590e96e8868da760ed161de54d3870321eafb4c5cd9647351a13d097b0e8e1"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-roof.json",
-        "sha256": "fe3d4e9078aa48cb7f540f45b2c595ba15ecf52189d0a8c2a3d9416bc862c08a"
+        "sha256": "1aff16c74ddffabaac20659483da3804c94e1e78e67963c929756bc6c606b098"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector.log",
-        "sha256": "f737f61e296cae35790e292f9b267297aa4ed06217a73dba1b49acf8548dbe22"
+        "sha256": "ea9207e8f4962c9bcb50eb08ac4dabe8c035afa0f0a65174973878b5298c1703"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass-trace.json",
-        "sha256": "a2119343ad502d8b16c7ebdf9a0e5c486d3eeeaccca4926139f1d425962c5709"
+        "sha256": "086a2eae2abe114762002ba53133523c514afdf447de566552bd5db27a0fba50"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass.log",
-        "sha256": "ec4435869c0227205554631596c537c545ce1a2cd46992d65ce7a55f57e5b1bc"
+        "sha256": "91b5c6f44fbf4909b7d281fdda8a598acd65a1cd56d39f039a29261d3c299c9f"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown.log",
-        "sha256": "f84f6b3402c10dc8c418341f3e0ed48897aa6577de885456d95457568826259f"
+        "sha256": "75bb8f968fc85f877bc60fc0c50c94c5d52464e00f2ee25789e521453e621e45"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake.gd",
+        "sha256": "e2dc17844fd691563c24af9ceec927522c793cf8a3172227e53512cf82722398"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-before.log",
+        "sha256": "89e9b46762060bc5ed6253882f3de41d7a6336b161cf8e6bf955a8bee5e7d872"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-after.log",
+        "sha256": "4984a51044a85f236a905347d99be1873acee5c1004841016c8a834ec8ac1940"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-after.mp4",
+        "sha256": "212f303226b936a04ad612a32c98d926e917e64a13d7f618e076969007b32abb"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach.mp4",
-        "sha256": "70d09888abad9f4afbe501231d22dfae8b345eb03c840c1c6e185f83f2cbe94e"
+        "sha256": "03803d72988dab9a88692a9ac0b9e8a376dc26c4d87b4169fdbd8b9a93249a73"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach-capture.log",
-        "sha256": "5e5dab2406421f5cacb6f620bcc912c119583f8242a5d2992a6fbdae9bd9841a"
+        "sha256": "de341fb43346d07221fae18567cc2e92a9953b47c2c06cfa1089da89bfc16cc1"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector.mp4",
-        "sha256": "95641fb6cb0a97d2d21a544ae4dd70c859eb7715da6e3dca89fca1f375a6b296"
+        "sha256": "e9efa8308a6799ea512bc19a8ef6d2e0fb09107ff5944bb1bf2729ecb1c88607"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector-capture.log",
-        "sha256": "6a6de19641c06a02be1142f154fe88e8d41e3a4aa1b8e81d519165384d1d80ed"
+        "sha256": "163c27066a5f623d136a4bf6ccbb5357b01160817fb522c5b72c56020462ab73"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass.mp4",
+        "sha256": "283744062998e6fd9102fd2a0ed74830653d9d364c3f38df7d68c6663b60cd5b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass-capture.log",
+        "sha256": "9609c15596aae6c22a2daec9a8f144bc99badecb1bd1029a3bffa82eb1aed630"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
-        "sha256": "d23430863d01dcc4a475a9b5b7046207e621a2cff1cc9a2f0d5f7e9b295b5a39"
+        "sha256": "ea44f1a274f1e2d95f3014f6ce09f2d4fdff37ca3370f3dbd3d1b344f65130d8"
       }
     ]
   },
@@ -124,24 +148,24 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
-          "sha256": "8d3aae6698f937d93fc771d26b6b7962f4fae8b7ebfcd749f63e86d5cd7d9377",
+          "sha256": "80e9f673164bec0e5f09338660b99482008d9665195a1a702ddedcc8389bd559",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
-          "sha256": "c32aad8cb2839fb277d0b16c9606fe8598d414f6ccc0315d0752a9660c7a7262",
+          "sha256": "a488e5b0428e361f193c21551fd27aeb1948dbbbca55e78d4a4f6fe425ae3420",
           "role": "annotated"
         }
       ],
-      "input_sha256": "cf0b05d8898d9f7f7f9b39785990a57cabdde5272bdc00c8340888090a0dfddd"
+      "input_sha256": "aefefe720d55fb5d78d9abd510d6111aa55e8dee52be72373e63f9a6573e5e98"
     }
   },
   "notes": [
-    "本次更换碰撞与路线，前版审核与消融只作历史记录。"
+    "上一版 cb68169 的独立首遇中，玩家从 x975 向左到 x515，再向右寻找踏石时意外进入 P06。新版在同一位置复演，横穿两侧、停在木格都留在 P10，主动下穿进入 P06。旧版首遇保留作原始反例。"
   ],
   "candidate_review": {
     "status": "未验",
-    "input_sha256": "de2d106c1e382cc11a2e1486f2520be2425f31289eeaf1fba0c467e3bd4e4242",
+    "input_sha256": "0baa18534afb5966127e3cca717dda28d0cb6b821fb7136f5373a699bc53d626",
     "observation": "当前版作者已全房对图和实机穿越。第三方读图另记。"
   },
   "route_review": {

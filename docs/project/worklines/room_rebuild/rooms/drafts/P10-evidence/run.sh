@@ -5,6 +5,7 @@ here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 out=$(realpath -m "${2:?provide a fresh output directory}")
 case "${1:?provide a route mode}" in
+  intake-before|intake-after) input=(); trace=0 ;;
   approach)          input=(evade rail watch-gate fire-gate reaction); trace=1 ;;
   collector)         input=(reverse hud-check); trace=1 ;;
   bypass)            input=(reverse bypass); trace=1 ;;
@@ -31,7 +32,17 @@ case "${1:?provide a route mode}" in
 esac
 mkdir -- "$out"
 export GUNMAN_DATA_HOME="$out/profile" P10_CANDIDATES_DIR="$(dirname -- "$here")"
-unset P10_TRACE
+driver="$here/play.gd"
+unset P10_TRACE P10_INTAKE_BEFORE
+case "$1" in
+  intake-before)
+    export P10_INTAKE_BEFORE=1 P10_CANDIDATES_DIR="$out/baseline"
+    mkdir "$P10_CANDIDATES_DIR"
+    git -C "$repo" show '0c076e6:docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json' > "$P10_CANDIDATES_DIR/P10-candidate.json"
+    driver="$here/intake.gd"
+    ;;
+  intake-after) driver="$here/intake.gd" ;;
+esac
 if ((trace)); then export P10_TRACE="$out/trace.json"; fi
 display=(--headless)
 capture=()
@@ -45,8 +56,8 @@ fi
     previous-survey|previous-catch) source_doc="$here/baseline-42b6.json" ;;
     previous-gate-hud|previous-return-hud) source_doc="$here/baseline-89db.json" ;;
   esac
-  sha256sum "$source_doc" "$P10_CANDIDATES_DIR"/P{11,22}-candidate.json | sed 's@ .*/@  @'
-  bash "$repo/tools/godot.sh" "${display[@]}" --resolution 960x540 --path "$repo/production" --fixed-fps 60 --script "$here/play.gd" -- "${input[@]}" "${capture[@]}"
+  sha256sum "$source_doc" "$(dirname -- "$here")"/P{11,22}-candidate.json | sed 's@ .*/@  @'
+  bash "$repo/tools/godot.sh" "${display[@]}" --resolution 960x540 --path "$repo/production" --fixed-fps 60 --script "$driver" -- "${input[@]}" "${capture[@]}"
 } > "$out/run.log" 2>&1
 if grep -Eq 'SCRIPT ERROR|^ERROR:|^FAIL ' "$out/run.log"; then
   exit 1

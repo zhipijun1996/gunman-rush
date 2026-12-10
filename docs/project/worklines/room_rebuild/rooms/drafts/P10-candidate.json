@@ -145,6 +145,81 @@
           365
         ],
         "z_index": -6
+      },
+      {
+        "name": "intake_recess",
+        "texture": "res://assets/scenery/plains_trail/mill_attic.webp",
+        "source_rect": [
+          15,
+          74,
+          120,
+          55
+        ],
+        "at": [
+          826,
+          3000
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "intake_ladder_rail_west",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          12,
+          38,
+          6,
+          43
+        ],
+        "at": [
+          795,
+          3000
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "intake_ladder_rail_east",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          12,
+          38,
+          6,
+          43
+        ],
+        "at": [
+          842,
+          3000
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "intake_ladder_upper_rung",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          39,
+          10,
+          54,
+          6
+        ],
+        "at": [
+          818,
+          2975
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "intake_ladder_lower_rung",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          39,
+          10,
+          54,
+          6
+        ],
+        "at": [
+          818,
+          2992
+        ],
+        "z_index": -4
       }
     ],
     "wall": {
@@ -698,9 +773,9 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          644,
-          2963,
-          243,
+          766,
+          2945,
+          120,
           16
         ],
         "one_way": true
@@ -1212,6 +1287,58 @@
           20
         ],
         "facing": "up"
+      }
+    },
+    "intake_west_pavement": {
+      "id": "intake_west_pavement",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            325,
+            2945
+          ],
+          [
+            766,
+            2945
+          ],
+          [
+            766,
+            3000
+          ],
+          [
+            325,
+            3000
+          ]
+        ]
+      }
+    },
+    "intake_east_pavement": {
+      "id": "intake_east_pavement",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1009,
+            2945
+          ],
+          [
+            1328,
+            2945
+          ],
+          [
+            1328,
+            3000
+          ],
+          [
+            1009,
+            3000
+          ]
+        ]
       }
     }
   },
