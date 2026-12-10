@@ -9,7 +9,7 @@ from room_review.production_sources import (
     ELEMENTS, IMPORT, METHOD, PROJECT, ROOT, WORKLINE, digest, process, read_json, rel, resource,
 )
 from room_review.production_catalog import mode_key
-from room_review.route_review import route_review
+from room_review.route_review import complete_traversal, route_review
 
 SKILLS = ROOT / ".agents/skills"
 RECORDS = WORKLINE / "rooms"
@@ -317,7 +317,11 @@ def evaluate(world, room, record, stage, signatures=None):
                 result.setdefault(row["item"], row | {"stage": phase})
         trial_source = (record or {}).get("trial", {}).get("room_document")
         bound = world.document_path(room)
-        if not trial_source or not bound or digest(ROOT / trial_source) != digest(bound):
+        route = result.get("route_review", {})
+        claimed = (record or {}).get("route_review", {}).get("trace")
+        if (not trial_source or not bound or digest(ROOT / trial_source) != digest(bound)
+                or (route.get("status") == "通过" and
+                    not complete_traversal(world, room, record["trial"], claimed, bound=True))):
             result["route_review"] = dict(item="route_review", stage="delivery", status="未验",
                                           action="用正式绑定房源登记整程实走和独立观察后再交付")
         return list(result.values())

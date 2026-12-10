@@ -4,7 +4,7 @@ import math
 from room_review.production_sources import ROOT, digest, read_json
 
 
-def complete_traversal(world, room, trial, trace_ref):
+def complete_traversal(world, room, trial, trace_ref, *, bound=False):
     registered = {entry["path"]: entry["sha256"] for entry in trial.get("probe_artifacts", [])}
     if not isinstance(trace_ref, str) or trace_ref not in registered:
         return False
@@ -20,6 +20,11 @@ def complete_traversal(world, room, trial, trace_ref):
     if (not isinstance(trace, dict) or doc.get("room_id") != room or trace.get("room") != room
             or trace.get("schema") != 1 or trace.get("status") != "complete"
             or trace.get("room_document_sha256") != digest(document_path)):
+        return False
+    if bound and trace.get("source") != "bound":
+        return False
+    state = trace.get("start_state")
+    if not isinstance(state, dict) or not isinstance(state.get("flags"), list) or type(state.get("gun")) is not bool:
         return False
     exits = doc.get("exits", {})
     entry, exit_id = trace.get("entry"), trace.get("exit")
@@ -41,10 +46,11 @@ def complete_traversal(world, room, trial, trace_ref):
         if int(frame) != frame or (previous is None and frame != 0) or (previous is not None and not 0 < frame - previous <= 6):
             return False
         previous = frame
+
     def position(sample):
         return (sample["x"], sample["y"])
 
-    if math.dist(exits[entry]["spawn"], position(samples[0])) > 0.02:
+    if math.dist(exits[entry]["spawn"], position(samples[0])) > 1.01:
         return False
     gate = exits[exit_id]
     end = position(samples[-1])

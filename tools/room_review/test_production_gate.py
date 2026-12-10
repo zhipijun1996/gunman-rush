@@ -77,7 +77,8 @@ class PhaseAcceptance(unittest.TestCase):
         self.assertEqual(results()["route_review"]["status"], "未验")
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             path = Path(directory) / "trace.json"
-            trace = {"schema": 1, "room": "P14", "entry": entry, "exit": exit_id, "destination": neighbor,
+            trace = {"schema": 1, "room": "P14", "start_state": {"flags": ["gun"], "gun": True},
+                     "source": "candidate", "entry": entry, "exit": exit_id, "destination": neighbor,
                      "room_document_sha256": digest(document), "status": "complete", "expected_exit": exit_id,
                      "samples": [{"x": spawn[0], "y": spawn[1], "frame": 0},
                                  {"x": end[0], "y": end[1], "frame": 6}]}
@@ -97,6 +98,12 @@ class PhaseAcceptance(unittest.TestCase):
                 with self.subTest(change=change):
                     self.assertEqual(review(trace | change), "未验")
             self.assertEqual(review(trace), "通过")
+            def delivered():
+                return next(r["status"] for r in evaluate(self.world, "P14", record, "delivery")
+                            if r["item"] == "route_review")
+            self.assertEqual(delivered(), "未验")
+            self.assertEqual(review(trace | {"source": "bound"}), "通过")
+            self.assertEqual(delivered(), "通过")
             record["route_review"]["reviewer"] = ""
             self.assertEqual(results()["route_review"]["status"], "未验")
             record["route_review"].update(reviewer="独立复核", status="失败", observation="上岸后一路走到出口")
