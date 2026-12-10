@@ -1,6 +1,10 @@
+90d9e92daaea30acfb7069fc6c4a2552587f721779629ad2da180629cf3946c4  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19  P22-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS P06 candidate starts from paired, supported arrival
+PASS P06 record from the paired opening
 FILM_START 252
 BIRD  f=290 on=false state=recovery actor=(1038.0, 1930.0) player=(897.8036, 2926.925) hp=5.0 frame=(880.1228, -778.0) canvas=(1280.0, 720.0)
 PASS P10 from P06 to mill dock
@@ -32,7 +36,7 @@ CONTACT shot rail frame=523 position=(709.5601, 2352.925) HP=5.0
 PASS P10 slug advances loaded rail to its upper stop
 BIRD  f=538 on=true state=idle actor=(1018.108, 1897.977) player=(817.2764, 2174.64) hp=5.0 frame=(847.7673, 40.98584) canvas=(1280.0, 720.0)
 BIRD  f=539 on=true state=telegraph actor=(1018.108, 1897.977) player=(828.7291, 2160.324) hp=5.0 frame=(847.7927, 51.94727) canvas=(1280.0, 720.0)
-BIRD  f=556 on=true state=recovery actor=(1018.108, 1897.977) player=(909.803, 2158.173) hp=5.0 frame=(848.1055, 157.7279) canvas=(1280.0, 720.0)
+BIRD  f=556 on=true state=recovery actor=(1018.108, 1897.977) player=(909.803, 2158.173) hp=5.0 frame=(848.1055, 99.13745) canvas=(1280.0, 720.0)
 CONTACT cross to lee pocket frame=575 position=(940.1362, 2351.97) HP=5.0
   intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (556.0748, 2776.0) idle attacks=0 HP=3.0
@@ -42,7 +46,9 @@ CONTACT pause and survey from landing frame=575 position=(940.1362, 2351.97) HP=
   intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (556.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (760.6867, 1114.715) idle attacks=0 HP=3.0
-BIRD ledge_rest f=587 on=true state=idle actor=(1038.0, 1930.0) player=(940.1362, 2351.97) hp=5.0 frame=(870.8328, 121.9297) canvas=(1280.0, 720.0)
+BIRD ledge_rest f=576 on=false state=recovery actor=(1038.0, 1930.0) player=(940.1362, 2351.97) hp=5.0 frame=(870.7787, 26.83618) canvas=(1280.0, 720.0)
+BIRD ledge_rest f=587 on=false state=idle actor=(1038.0, 1930.0) player=(940.1362, 2351.97) hp=5.0 frame=(870.8328, 27.8667) canvas=(1280.0, 720.0)
+BIRD ledge_rest f=588 on=true state=idle actor=(1038.146, 1931.828) player=(940.1362, 2351.97) hp=5.0 frame=(871.0018, 32.11353) canvas=(1280.0, 720.0)
 CONTACT after surveying frame=892 position=(931.4694, 2351.925) HP=5.0
   intake_swift (1078.468, 1871.294) idle attacks=0 HP=3.0
   brake_gunner (571.0748, 2776.0) idle attacks=0 HP=3.0
@@ -53,29 +59,29 @@ CONTACT intercept wind sail frame=927 position=(799.8231, 2145.987) HP=5.0
   brake_gunner (562.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (643.6075, 1146.685) idle attacks=0 HP=3.0
 PASS P10 intercept wind sail
-BIRD seed_rest f=932 on=true state=attack actor=(1054.985, 1875.362) player=(799.8231, 2148.987) hp=5.0 frame=(963.8959, 167.5439) canvas=(1280.0, 720.0)
-BIRD seed_rest f=941 on=true state=recovery actor=(971.102, 2001.971) player=(799.8874, 2155.737) hp=5.0 frame=(877.2109, 318.439) canvas=(1280.0, 720.0)
-BIRD seed_rest f=972 on=true state=idle actor=(1038.0, 1930.0) player=(816.5739, 2178.987) hp=5.0 frame=(972.8486, 246.3544) canvas=(1280.0, 720.0)
-BIRD seed_rest f=973 on=true state=telegraph actor=(1038.0, 1930.0) player=(817.5569, 2179.737) hp=5.0 frame=(973.4283, 246.4569) canvas=(1280.0, 720.0)
-BIRD seed_rest f=986 on=true state=recovery actor=(1038.0, 1930.0) player=(832.3059, 2189.487) hp=5.0 frame=(980.8621, 247.3696) canvas=(1280.0, 720.0)
-BIRD seed_rest f=1017 on=true state=idle actor=(1038.0, 1930.0) player=(876.1337, 2212.737) hp=5.0 frame=(986.4644, 248.0616) canvas=(1280.0, 720.0)
+BIRD seed_rest f=932 on=true state=attack actor=(1054.985, 1875.362) player=(799.8231, 2148.987) hp=5.0 frame=(960.4578, 82.34937) canvas=(1280.0, 720.0)
+BIRD seed_rest f=941 on=true state=recovery actor=(971.102, 2001.971) player=(799.8874, 2155.737) hp=5.0 frame=(874.5752, 206.2354) canvas=(1280.0, 720.0)
+BIRD seed_rest f=972 on=true state=idle actor=(1038.0, 1930.0) player=(816.5739, 2178.987) hp=5.0 frame=(972.1108, 89.85181) canvas=(1280.0, 720.0)
+BIRD seed_rest f=973 on=true state=telegraph actor=(1038.0, 1930.0) player=(817.5569, 2179.737) hp=5.0 frame=(972.723, 89.32104) canvas=(1280.0, 720.0)
+BIRD seed_rest f=986 on=true state=recovery actor=(1038.0, 1930.0) player=(832.3059, 2189.487) hp=5.0 frame=(980.4723, 81.4436) canvas=(1280.0, 720.0)
+BIRD seed_rest f=1017 on=true state=idle actor=(1038.0, 1930.0) player=(876.1337, 2212.737) hp=5.0 frame=(986.3737, 71.85449) canvas=(1280.0, 720.0)
 CONTACT after standing on seed frame=1017 position=(876.1337, 2212.737) HP=5.0
   intake_swift (1038.0, 1930.0) idle attacks=0 HP=3.0
   brake_gunner (557.5748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (801.721, 1100.799) idle attacks=0 HP=3.0
-BIRD leave_seed f=1033 on=true state=telegraph actor=(1051.638, 1952.908) player=(955.925, 2013.445) hp=5.0 frame=(912.556, 310.7122) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1059 on=true state=attack actor=(1051.638, 1952.908) player=(1059.925, 1999.925) hp=5.0 frame=(888.0974, 408.1797) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1068 on=true state=recovery actor=(974.0464, 2001.984) player=(1064.258, 1999.925) hp=5.0 frame=(799.3558, 470.8282) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1099 on=true state=idle actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.9666, 396.8982) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1100 on=true state=telegraph actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.9639, 396.9697) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1126 on=true state=attack actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.941, 397.8679) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1033 on=true state=telegraph actor=(1051.638, 1952.908) player=(955.925, 2013.445) hp=5.0 frame=(912.5348, 133.0911) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1059 on=true state=attack actor=(1051.638, 1952.908) player=(1059.925, 1999.925) hp=5.0 frame=(888.0959, 234.0132) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1068 on=true state=recovery actor=(974.0464, 2001.984) player=(1064.258, 1999.925) hp=5.0 frame=(799.3552, 295.7461) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1099 on=true state=idle actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.9666, 219.2467) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1100 on=true state=telegraph actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.9639, 219.2749) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1126 on=true state=attack actor=(1038.0, 1930.0) player=(1064.258, 1999.925) hp=5.0 frame=(870.941, 219.5471) canvas=(1280.0, 720.0)
 CONTACT swift frame=1126 position=(1064.258, 1999.925) HP=5.0
   intake_swift (1038.0, 1930.0) attack attacks=0 HP=3.0
   brake_gunner (568.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (630.3856, 1170.005) idle attacks=0 HP=3.0
 PASS P10 dive crossing
-BIRD leave_seed f=1147 on=true state=recovery actor=(1064.258, 1999.925) player=(1155.259, 1999.925) hp=5.0 frame=(900.6118, 477.0563) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1178 on=true state=idle actor=(1038.0, 1930.0) player=(1289.594, 1999.925) hp=5.0 frame=(870.9398, 398.1019) canvas=(1280.0, 720.0)
-BIRD leave_seed f=1179 on=true state=telegraph actor=(1038.0, 1930.0) player=(1293.927, 1999.925) hp=5.0 frame=(870.9398, 398.1025) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1147 on=true state=recovery actor=(1064.258, 1999.925) player=(1155.259, 1999.925) hp=5.0 frame=(900.6118, 298.5868) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1178 on=true state=idle actor=(1038.0, 1930.0) player=(1289.594, 1999.925) hp=5.0 frame=(870.9398, 219.5736) canvas=(1280.0, 720.0)
+BIRD leave_seed f=1179 on=true state=telegraph actor=(1038.0, 1930.0) player=(1293.927, 1999.925) hp=5.0 frame=(870.9398, 219.5736) canvas=(1280.0, 720.0)
 PASS P10 exit P11
-PLAINS P10 failures=0 checks=10
+PLAINS P10 failures=0 checks=11

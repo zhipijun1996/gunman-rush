@@ -36,32 +36,34 @@ CONTACT shot rail frame=523 position=(709.5601, 2352.925) HP=5.0
 PASS P10 slug advances loaded rail to its upper stop
 BIRD  f=538 on=true state=idle actor=(1018.108, 1897.977) player=(817.2764, 2174.64) hp=5.0 frame=(847.7673, 40.98584) canvas=(1280.0, 720.0)
 BIRD  f=539 on=true state=telegraph actor=(1018.108, 1897.977) player=(828.7291, 2160.324) hp=5.0 frame=(847.7927, 51.94727) canvas=(1280.0, 720.0)
-BIRD  f=556 on=true state=recovery actor=(1018.108, 1897.977) player=(909.803, 2158.173) hp=5.0 frame=(848.1055, 157.7279) canvas=(1280.0, 720.0)
+BIRD  f=556 on=true state=recovery actor=(1018.108, 1897.977) player=(909.803, 2158.173) hp=5.0 frame=(848.1055, 99.13745) canvas=(1280.0, 720.0)
 CONTACT cross to lee pocket frame=575 position=(940.1362, 2351.97) HP=5.0
   intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (556.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (760.6867, 1114.715) idle attacks=0 HP=3.0
 PASS P10 cross to lee pocket
-BIRD  f=587 on=true state=idle actor=(1038.0, 1930.0) player=(875.7597, 2220.716) hp=5.0 frame=(870.8328, 125.9714) canvas=(1280.0, 720.0)
-BIRD  f=591 on=true state=telegraph actor=(1038.866, 1935.42) player=(833.7057, 2160.638) hp=5.0 frame=(871.8264, 149.4398) canvas=(1280.0, 720.0)
+BIRD  f=576 on=false state=recovery actor=(1038.0, 1930.0) player=(935.7865, 2341.554) hp=5.0 frame=(870.7787, 26.92993) canvas=(1280.0, 720.0)
+BIRD  f=587 on=false state=idle actor=(1038.0, 1930.0) player=(875.7597, 2220.716) hp=5.0 frame=(870.8328, 31.90869) canvas=(1280.0, 720.0)
+BIRD  f=588 on=true state=idle actor=(1038.146, 1931.828) player=(865.2462, 2205.696) hp=5.0 frame=(871.0018, 39.4314) canvas=(1280.0, 720.0)
+BIRD  f=591 on=true state=telegraph actor=(1038.866, 1935.42) player=(833.7057, 2160.638) hp=5.0 frame=(871.8264, 67.2002) canvas=(1280.0, 720.0)
 CONTACT intercept wind sail frame=610 position=(808.4734, 2145.994) HP=5.0
   intake_swift (1038.866, 1935.42) telegraph attacks=0 HP=3.0
   brake_gunner (608.5748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (782.6989, 1101.47) idle attacks=0 HP=3.0
 PASS P10 intercept wind sail
-BIRD  f=617 on=true state=attack actor=(1038.866, 1935.42) player=(838.8311, 2073.291) hp=5.0 frame=(893.7081, 251.3486) canvas=(1280.0, 720.0)
-BIRD  f=624 on=true state=recovery actor=(978.2203, 2001.995) player=(897.455, 1976.689) hp=5.0 frame=(813.8748, 382.7) canvas=(1280.0, 720.0)
+BIRD  f=617 on=true state=attack actor=(1038.866, 1935.42) player=(838.8311, 2073.291) hp=5.0 frame=(890.8235, 130.7075) canvas=(1280.0, 720.0)
+BIRD  f=624 on=true state=recovery actor=(978.2203, 2001.995) player=(897.455, 1976.689) hp=5.0 frame=(812.4836, 249.8) canvas=(1280.0, 720.0)
 CONTACT arrive inside the door guard's reach frame=651 position=(1031.092, 1999.925) HP=5.0
   intake_swift (1038.0, 1930.0) recovery attacks=0 HP=3.0
   brake_gunner (584.5748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (708.663, 1114.265) idle attacks=0 HP=3.0
-BIRD gate_watch f=655 on=true state=idle actor=(1038.0, 1930.0) player=(1031.092, 1999.925) hp=5.0 frame=(871.3417, 453.9301) canvas=(1280.0, 720.0)
-BIRD gate_watch f=656 on=true state=telegraph actor=(1038.0, 1930.0) player=(1031.092, 1999.925) hp=5.0 frame=(871.3009, 454.9045) canvas=(1280.0, 720.0)
-CONTACT fire on visible winding bird frame=656 position=(1031.092, 1999.925) HP=5.0
+BIRD gate_watch f=655 on=true state=idle actor=(1038.0, 1930.0) player=(1031.092, 1999.925) hp=5.0 frame=(871.2866, 290.3396) canvas=(1280.0, 720.0)
+BIRD gate_watch f=656 on=true state=telegraph actor=(1038.0, 1930.0) player=(1031.092, 1999.925) hp=5.0 frame=(871.2513, 290.3177) canvas=(1280.0, 720.0)
+CONTACT fire on visible winding bird frame=668 position=(1031.092, 1999.925) HP=5.0
   intake_swift (1038.0, 1930.0) telegraph attacks=0 HP=3.0
-  brake_gunner (577.0748, 2776.0) idle attacks=0 HP=3.0
-  rotor_swallow (699.7575, 1116.437) idle attacks=0 HP=3.0
-BIRD gate_watch f=659 on=false state=recovery actor=(1038.0, 1930.0) player=(1027.628, 1999.925) hp=5.0 frame=(871.2015, 457.5558) canvas=(1280.0, 720.0)
+  brake_gunner (559.0748, 2776.0) idle attacks=0 HP=3.0
+  rotor_swallow (678.6272, 1122.547) idle attacks=0 HP=3.0
+BIRD gate_watch f=671 on=false state=recovery actor=(1038.0, 1930.0) player=(1027.628, 1999.925) hp=5.0 frame=(870.9999, 290.4443) canvas=(1280.0, 720.0)
 CONTACT swift frame=719 position=(1021.393, 1999.925) HP=5.0
   intake_swift (1038.0, 1930.0) recovery attacks=0 HP=0.0
   brake_gunner (598.0748, 2776.0) idle attacks=0 HP=3.0

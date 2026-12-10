@@ -1,6 +1,10 @@
+90d9e92daaea30acfb7069fc6c4a2552587f721779629ad2da180629cf3946c4  P10-candidate.json
+d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19  P22-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS P06 candidate starts from paired, supported arrival
+PASS P06 record from the paired opening
 FILM_START 252
 BIRD  f=290 on=false state=recovery actor=(1038.0, 1930.0) player=(897.8036, 2926.925) hp=5.0 frame=(880.1228, -778.0) canvas=(1280.0, 720.0)
 PASS P10 from P06 to mill dock
@@ -37,10 +41,10 @@ CONTACT take the seed direct from the loaded upper stop frame=562 position=(810.
   brake_gunner (544.0748, 2776.0) idle attacks=0 HP=3.0
   rotor_swallow (737.6116, 1120.678) idle attacks=0 HP=3.0
 PASS P10 take the seed direct from the loaded upper stop
-BIRD  f=564 on=true state=attack actor=(1016.346, 1898.482) player=(808.5211, 2146.72) hp=5.0 frame=(846.2043, 213.4897) canvas=(1280.0, 720.0)
-BIRD  f=582 on=true state=attack actor=(793.5247, 2129.88) player=(798.1246, 2160.22) hp=4.0 frame=(594.4668, 491.1785) canvas=(1280.0, 720.0)
-BIRD  f=585 on=true state=recovery actor=(763.8152, 2160.734) player=(809.3511, 2158.046) hp=4.0 frame=(562.0171, 528.024) canvas=(1280.0, 720.0)
-BIRD  f=599 on=false state=recovery actor=(813.8327, 2118.643) player=(888.7501, 1988.21) hp=4.0 frame=(617.5196, 524.9542) canvas=(1280.0, 720.0)
+BIRD  f=564 on=true state=attack actor=(1016.346, 1898.482) player=(808.5211, 2146.72) hp=5.0 frame=(846.2043, 123.4487) canvas=(1280.0, 720.0)
+BIRD  f=582 on=true state=attack actor=(793.5247, 2129.88) player=(798.1246, 2160.22) hp=4.0 frame=(594.4668, 357.0854) canvas=(1280.0, 720.0)
+BIRD  f=585 on=true state=recovery actor=(763.8152, 2160.734) player=(809.3511, 2158.046) hp=4.0 frame=(562.0171, 389.2219) canvas=(1280.0, 720.0)
+BIRD  f=599 on=false state=recovery actor=(813.8327, 2118.643) player=(888.7501, 1988.21) hp=4.0 frame=(617.5196, 370.9512) canvas=(1280.0, 720.0)
 CONTACT arrive inside the door guard's reach frame=627 position=(1032.379, 1999.925) HP=4.0
   intake_swift (813.8327, 2118.643) recovery attacks=0 HP=0.0
   brake_gunner (620.5748, 2776.0) idle attacks=0 HP=3.0
@@ -51,4 +55,4 @@ CONTACT swift frame=695 position=(1032.379, 1999.925) HP=4.0
   rotor_swallow (635.5527, 1145.921) idle attacks=0 HP=3.0
 PASS P10 dive crossing
 PASS P10 exit P11
-PLAINS P10 failures=0 checks=9
+PLAINS P10 failures=0 checks=10

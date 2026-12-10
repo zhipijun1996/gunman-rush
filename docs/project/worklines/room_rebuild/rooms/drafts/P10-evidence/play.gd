@@ -9,6 +9,8 @@ class ConceptHost extends WorldGameHost:
 		var path := folder.path_join(id+"-candidate.json")
 		if id=="P10" and OS.get_cmdline_user_args().has("previous"):
 			path=folder.path_join("P10-evidence/baseline-42b6.json")
+		if id=="P10" and OS.get_cmdline_user_args().has("previous-camera"):
+			path=folder.path_join("P10-evidence/baseline-89db.json")
 		if FileAccess.file_exists(path):
 			var doc := WorldRoomDocument.read(path)
 			var options := OS.get_cmdline_user_args()
