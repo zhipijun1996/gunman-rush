@@ -179,6 +179,7 @@ def check_bindings(bundle: dict, bindings_path: Path) -> None:
     require(bindings.get("world_id") == bundle["world_id"], "bindings_world_mismatch")
     sections = {"rooms": "rooms", "npcs": "npcs", "enemy_species": "enemy_species",
                 "equipment_effects": "equipment", "event_triggers": "events"}
+    encounters = {row["id"]: row for row in bundle["data"]["encounters"]}
     for section, table in sections.items():
         rows = bindings.get(section)
         require(isinstance(rows, dict), f"bindings_{section}_object_required")
@@ -201,13 +202,13 @@ def check_bindings(bundle: dict, bindings_path: Path) -> None:
                 if status in ("authored", "placeholder"):
                     directory = "rooms/world/receivers" if status == "placeholder" else "rooms/world"
                     require(relative == f"{directory}/{identifier}.json", "room_binding_path_invalid")
-                    check_room_construction(document, indexed[identifier], status, rows)
+                    check_room_construction(document, indexed[identifier], status, rows, encounters)
                 check_room_content_links(document, bundle, bindings)
                 if status == "authored":
                     check_map_coin_chests(document, bundle["data"]["coin_caches"])
 
 
-def check_room_construction(document: dict, room: dict, status: str, bindings: dict) -> None:
+def check_room_construction(document: dict, room: dict, status: str, bindings: dict, encounters: dict) -> None:
     """Only the installed rooms constrain a release's new construction data."""
     rid = room["id"]
     authoring = room.get("authoring")
@@ -222,8 +223,20 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
             and scale["x"] == scale.get("y") == decision.get("x") == decision.get("y"),
             f"room_construction_scale_invalid:{rid}")
     bounds = construction.get("bounds_world")
-    require(isinstance(bounds, list) and len(bounds) == 4 and document.get("bounds") == bounds,
-            f"room_construction_bounds_mismatch:{rid}")
+    playable = document.get("bounds")
+    mismatch = f"room_construction_bounds_mismatch:{rid}"
+    require(world_rectangle(bounds) and world_rectangle(playable), mismatch)
+    compact = playable != bounds
+    if compact:
+        sites = document.get("sites", {})
+        require(status == "authored" and isinstance(sites, dict) and any(
+            encounter.get("room") == rid and encounter.get("kind") in ("main_boss", "optional_boss")
+            and isinstance(sites.get(key), dict)
+            and isinstance(sites[key].get("arena"), dict) and sites[key]["arena"].get("whole_room") is True
+            and isinstance(sites[key].get("boss"), dict) and sites[key]["boss"].get("bounds") == playable
+            for key, encounter in encounters.items()), mismatch)
+        require(all(bounds[i] <= playable[i] and playable[i] + playable[i+2] <= bounds[i] + bounds[i+2]
+                    for i in (0, 1)), mismatch)
     doors = construction.get("doors")
     exits = document.get("exits", {})
     require(isinstance(doors, list) and isinstance(exits, dict), f"room_construction_doors_invalid:{rid}")
@@ -247,8 +260,25 @@ def check_room_construction(document: dict, room: dict, status: str, bindings: d
                 for pair in [*endpoints, gate.get("point"), gate.get("span")]), label)
         along = 0 if opening["axis"] == "h" else 1
         normal = 1 - along
-        require(abs(gate["point"][normal] - endpoints[0][normal]) <= .01
-                and all(abs(gate["span"][i] - endpoints[i][along]) <= .01 for i in (0, 1)), label)
+        plane = endpoints[0][normal]
+        start, stop = endpoints[0][along], endpoints[1][along]
+        if compact:
+            width = stop - start
+            require(endpoints[1][normal] == plane and 0 < width <= playable[along+2]
+                    and bounds[along] <= start < stop <= bounds[along] + bounds[along+2], label)
+            require(plane in (bounds[normal], bounds[normal] + bounds[normal+2]), label)
+            side = -1 if plane == bounds[normal] else 1
+            direction = [0, 0]
+            direction[normal] = side
+            require(gate.get("direction") == direction, label)
+            plane = playable[normal] if side < 0 else playable[normal] + playable[normal+2]
+            # Match the runtime projection: shift the complete surveyed segment
+            # by the minimum distance necessary to put it on the same edge.
+            start = max(playable[along], min(start, playable[along] + playable[along+2] - width))
+            stop = start + width
+            require(start <= gate["point"][along] <= stop, label)
+        require(abs(gate["point"][normal] - plane) <= .01
+                and abs(gate["span"][0] - start) <= .01 and abs(gate["span"][1] - stop) <= .01, label)
 
 
 def check_map_coin_chests(document: dict, caches: list[dict]) -> None:
@@ -315,6 +345,13 @@ def check_encounter_arena(arena, entities, used):
                 "encounter_arena_trigger_at_gate")
 
 
+def project_view_size():
+    settings = (ROOT / "production/project.godot").read_text(encoding="utf-8")
+    dimensions = dict(re.findall(r"^window/size/viewport_(width|height)=(\d+)$", settings, re.M))
+    require(dimensions.keys() == {"width", "height"}, "native_boss_viewport_size_required")
+    return (int(dimensions["width"]), int(dimensions["height"]))
+
+
 def check_native_boss(key, site, encounter, document):
     boss = site["boss"]
     factories = {"bellstrider": "bellstrider", "windkeeper": "windkeeper_storm"}
@@ -331,6 +368,26 @@ def check_native_boss(key, site, encounter, document):
             f"native_boss_outside_room:{key}")
     require("arena" in site and "waves" not in site and "victory_only" not in site,
             f"native_boss_requires_exclusive_arena:{key}")
+    require(site["arena"].get("whole_room") is True and boss["bounds"] == document["bounds"],
+            f"native_boss_whole_room_mismatch:{key}")
+    camera = document.get("camera", {})
+    require(isinstance(camera, dict), f"native_boss_frame_required:{key}")
+    zoom = camera.get("zoom")
+    require(type(zoom) in (int, float) and zoom > 0
+            and all(abs(length * zoom - px) < .01 for length, px in zip((width, height), project_view_size())),
+            f"native_boss_one_screen_required:{key}")
+    zones = camera.get("zones")
+    require(isinstance(zones, list) and all(isinstance(zone, dict) and zone.get("display") == boss["bounds"]
+            and zone.get("zoom", zoom) == zoom for zone in zones), f"native_boss_frame_mismatch:{key}")
+    fights = [zone for zone in zones if zone.get("encounter") == key]
+    require(len(fights) == 1 and fights[0].get("profile", camera.get("profile")) == "fixed_arena",
+            f"native_boss_frame_required:{key}")
+    panels = [document["entities"][site["arena"][field]]["properties"].get("bounds")
+              for field in ("entry_gate", "exit_gate")]
+    require(all(world_rectangle(panel) for panel in panels), f"native_boss_gates_off_rim:{key}")
+    west, east = sorted(panels)
+    require(west[0] + west[2] == x and east[0] == x + width
+            and all(panel[1] + panel[3] == y + height for panel in panels), f"native_boss_gates_off_rim:{key}")
 
 
 def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> None:

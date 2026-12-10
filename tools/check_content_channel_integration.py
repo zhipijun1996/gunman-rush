@@ -181,7 +181,7 @@ def main(argv=None):
     results.append("independent_drop_profiles_and_advisory_room_budgets")
 
     sys.path.insert(0, str(importer.parent))
-    from sync import check_map_coin_chests, check_room_content_links, ContractError
+    from sync import check_map_coin_chests, check_room_construction, check_room_content_links, ContractError
     registry = load(game_root / "production/config/imported_world/bindings.json")
     chest_room = load(game_root / "production/rooms/world/P16.json")
     caches = bundle["data"]["coin_caches"]
@@ -215,6 +215,37 @@ def main(argv=None):
     wind_room = load(game_root / "production/rooms/world/P22.json")
     for room in (bell_room, wind_room):
         check_room_content_links(room, bundle, registry)
+
+    # Projection is limited to an authenticated, complete, native boss room.
+    # The production documents exercise both an upper/east projected pair
+    # and a bottom aperture which already fits at its original coordinates.
+    catalog_rooms = by_id(bundle["data"]["rooms"])
+    encounters = by_id(bundle["data"]["encounters"])
+
+    def check_survey(doc, error=None, roster=encounters):
+        try:
+            check_room_construction(doc, catalog_rooms[doc["room_id"]], "authored", registry["rooms"], roster)
+        except ContractError as caught:
+            require(error is not None and str(caught) == error, f"expected {error}; got {caught}")
+        else:
+            require(error is None, f"invalid construction escaped check: {error}")
+
+    for actual in (bell_room, wind_room):
+        check_survey(actual)
+    check_survey(bell_room, "room_construction_bounds_mismatch:P21", {})
+    shifted = deepcopy(bell_room)
+    shifted["exits"]["d400"]["span"][0] += 1
+    check_survey(shifted, "room_construction_opening_mismatch:P21/d400")
+    flipped = deepcopy(bell_room)
+    flipped["exits"]["d401"]["direction"] = [-1, 0]
+    check_survey(flipped, "room_construction_opening_mismatch:P21/d401")
+    missing = deepcopy(bell_room)
+    del missing["exits"]["d401"]
+    check_survey(missing, "room_construction_door_missing:P21")
+    outside_room = deepcopy(bell_room)
+    outside_room["bounds"][0] = outside_room["sites"]["enc_P21"]["boss"]["bounds"][0] = -1
+    check_survey(outside_room, "room_construction_bounds_mismatch:P21")
+    results.append("single_screen_native_boss_projects_the_full_surveyed_opposite_edges")
 
     site = bell_room["sites"]["enc_P21"]
     west_id = site["arena"]["entry_gate"]
@@ -254,6 +285,11 @@ def main(argv=None):
         ((*west, "bounds", 3), 55, invalid_bounds),
         ((*arena, "trigger", 0), bell_room["entities"][west_id]["properties"]["bounds"][0], "encounter_arena_trigger_at_gate"),
         ((*boss, "id"), "windkeeper", "native_boss_contract_mismatch:enc_P21"),
+        ((*arena, "whole_room"), False, "native_boss_whole_room_mismatch:enc_P21"),
+        (("camera", "zoom"), 2.0, "native_boss_one_screen_required:enc_P21"),
+        (("camera", "zones", 0, "display", 2), bell_room["bounds"][2]-1, "native_boss_frame_mismatch:enc_P21"),
+        ((*west, "bounds", 0), bell_room["entities"][west_id]["properties"]["bounds"][0]+2,
+         "native_boss_gates_off_rim:enc_P21"),
         ((*boss, "id"), [], "invalid_native_boss:enc_P21"),
         ((*boss, "bounds", 2), 0, "invalid_native_boss:enc_P21"),
         ((*boss, "bounds", 0), bell_room["bounds"][0] - 1, outside),
@@ -331,6 +367,14 @@ def main(argv=None):
         require(error["error"] == f"room_construction_bounds_mismatch:{receiver}"
                 and (staged / "current.lock.json").read_bytes() == staged_lock,
                 "an incompatible receiver displaced the playable release")
+        candidate = deepcopy(bundle)
+        well = next(door for door in by_id(candidate["data"]["rooms"])["P21"]["authoring"]["construction"]["doors"]
+                    if door["id"] == "d400")
+        well["opening_world"][1][0] -= 16
+        error = run(repack("narrowed-boss-aperture", candidate), dest=staged, ok=False)
+        require(error["error"] == "room_construction_opening_mismatch:P21/d400"
+                and (staged / "current.lock.json").read_bytes() == staged_lock,
+                "an incompatible boss aperture displaced the playable release")
         for name, target, axis, value in (("changed-declared-scale", "construction_scale", "x", 300),
                                           ("anisotropic-room", "construction", "y", 300)):
             candidate = deepcopy(bundle)
