@@ -36,7 +36,7 @@
   "conditions": [
     "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
   ],
-  "next": "本版重新实走、出整图与手机复审；保留独立首玩和正式实装各自的验收状态。",
+  "next": "手机审看低岸与木格的接续，以及下加跳主动回井的可读性。H 冠顶路线继续以定向实机片复核。",
   "trial": {
     "state": "独立候选",
     "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
@@ -164,12 +164,19 @@
     "上一版 cb68169 的独立首遇中，玩家从 x975 向左到 x515，再向右寻找踏石时意外进入 P06。新版在同一位置复演，横穿两侧、停在木格都留在 P10，主动下穿进入 P06。旧版首遇保留作原始反例。"
   ],
   "candidate_review": {
-    "status": "未验",
     "input_sha256": "0baa18534afb5966127e3cca717dda28d0cb6b821fb7136f5373a699bc53d626",
-    "observation": "当前版作者已全房对图和实机穿越。第三方读图另记。"
+    "status": "通过",
+    "reviewer": "无作者历史的独立 AI 玩家，旧版首遇、新版实操回访与定向整程审看",
+    "first_read": "首到下岸先盯着左上踏石和甲兽。新版回访能从断开的草面、窄木格与竖井认出返门位置。",
+    "observation": "低处的短踏石、细梁和挂篮交代人物尺度；两架风车分居不同高度，越过近景后才露出上方的开口与风纹。底门位置可辨，下加跳的操作仍靠玩家试出。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/return-b3140a9e"
   },
   "route_review": {
-    "status": "未验",
-    "observation": "作者完整路线附于 trial，独立首遇按当前候选另登记。"
+    "input_sha256": "cb06722c004e983f0e3dbad405640012b90ffb1cdb63ceee8bfc6bc09c58d43b",
+    "status": "通过",
+    "reviewer": "无作者历史的独立 AI 玩家，旧版首遇、新版实操回访与定向整程审看",
+    "observation": "熟悉后的键鼠回访沿旧版误退路径折返、在木格停留均留在 P10，下加跳才有意回 P06。封存后独立审看 10.6 秒普通来向影片，低岸接跳、应对冲兽、借挂篮上右岸，处理俯冲飞虫后向右通过 d012。H 冠顶线另由定向完整轨迹验证。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-lower.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/return-b3140a9e"
   }
 }

@@ -30,7 +30,7 @@
   "conditions": [
     "P04 的 discover_p04_old_road_niche、原 d010、wr_P17_primary 装备和 scatter22_P17 七币结算均保留。"
   ],
-  "next": "在手机全房图和实际来向上独立读暗拱前的木面，观察新玩家是否会主动利用下层货院再从另一侧回廊。",
+  "next": "手机复审暗拱前细木面，以及先取装备与先取宝箱的两种同门回路。",
   "trial": {
     "state": "独立候选",
     "verification": "两个独立新档从 P04 发现实际暗门；25 项快渡与 22 项迟跳检查全过，包括易碎板两种落点、东/西两处归层、七币和装备分别领取、P04 同门归返及再入持久化。",
@@ -128,15 +128,12 @@
     "同版独立首遇使用真实键鼠取得旅人装备并打开蓝箱，观察时余额增加至六币。完整七币入账、同门归返与再入持久化由定向实走验证。"
   ],
   "candidate_review": {
-    "status": "未验",
-    "input_sha256": "9f44d3fb162cf479cb26570607e6b35f3bded3cefac206db83f68f5ee161d377",
-    "observation": "同版首遇已封存，早段水平木面在暗拱前较难辨认。独立首遇从上路跌至下层，找到旅人装备及蓝箱。归门和两种全程另由定向实走验证。",
-    "play_sample": {
-      "candidate_sha256": "378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514",
-      "observation_sha256": "aa526b558eee502d6fe66e7f8e0b602d241038c991841d800af6dec4c54d874e",
-      "observation": "独立首遇通过键鼠到达旅人座取得装备，打开蓝箱，画面看见六币。玩家最初尝试上层，随后落入货院。该首遇结束于领取箱子之后。",
-      "source": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/first-378b09ab/first-observation.md"
-    }
+    "input_sha256": "3f49f9712b0d9f4e83e284ae55a1a683776ee7d4ab83473434ee06861e3029f5",
+    "status": "通过",
+    "reviewer": "独立 AI 键鼠试玩及封存后整图、定向录像抽帧审看",
+    "first_read": "上层木板把视线带向营地。第一回跨刺没过去，跌到下层后才使用下射登板。",
+    "observation": "整图是水平石廊，左上进门、中层零散落脚、底层有两处短刺，右端上营地和下宝箱。石拱亮处能把玩家视线引向座椅，首遇从刺上横板看到棚顶和箱子后，我主动改走上层取无忧余音，再从棚左退下走中台到箱边。两层各有去处，掉落后也可再登上。暗拱附近的细横板会融进横向砖缝，首遇尝试保持高路时掉到底层，对走空或台面变化未取得足够画面分辨。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/first-378b09ab"
   },
   "previous_candidate_feedback": [
     {
@@ -147,5 +144,13 @@
       "room_document_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
       "observation": "试玩者第一次从半坡起跳就登上木阁。取到无忧余音、开箱获得七币，最后从出生点附近向上跳回 P04，生命保持全满。"
     }
-  ]
+  ],
+  "route_review": {
+    "input_sha256": "9f368915838a12c69517b689c15fc1b6dd6a1e8ac037ee0a4b39065cf04259b3",
+    "status": "通过",
+    "reviewer": "独立 AI 键鼠试玩及封存后整图、定向录像抽帧审看",
+    "observation": "P04 d010 同门回返通过。个人首遇从高板落至下层，第一次越刺失一心，第二次下射登中板，接着依次取得营地饰品、开启地面箱，余四心。首遇在箱后停止。封存后另外抽看高、低两段同房源连续录像，前者先营地后箱、从下路返回；后者先箱后营地、经上板返回。两份 60 Hz 位置追踪分别以第 1257 和 1145 帧五心出 d010 返回 P04。两条闭环的返程属于定向录像和物理记录验证；我的首遇实操覆盖两个奖励，无亲手返程。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/first-378b09ab"
+  }
 }

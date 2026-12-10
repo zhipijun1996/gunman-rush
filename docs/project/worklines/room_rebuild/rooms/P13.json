@@ -32,7 +32,7 @@
   "conditions": [
     "保持 d017 替代路线、d018 东闸和 d019 双向接收；独立能力沿真实 P03 回访档。"
   ],
-  "next": "用本版正常机位做独立首次游玩，在手机整图复核后决定是否进入正式房源。",
+  "next": "手机核对现版灰墙前的细梁、折跃后起跳视线及三门来向，决定是否实装。",
   "trial": {
     "state": "独立候选",
     "verification": "Godot 原生触控实走，真邻房跨门开始并越过真终门。可复跑模式 east、crown、quarry、freight、return、miss、wall。",
@@ -97,8 +97,19 @@
     "故意从折跃出货岸往右走失手，能落到锯轨西边的分拣梁，全程五心；沿西肩转回地穴。冠梁有了真正的取高通行线，东部刺床曾经位于不能进入的实岩里。"
   ],
   "candidate_review": {
-    "status": "未验",
-    "observation": "本版定向实操已登记。尚待同版独立首遇和玩家手机审阅。",
-    "input_sha256": "aa8c2362fb5ef27a838882de32bd6a7b72eaea634d6712a2b4722dee3ad5f6ac"
+    "input_sha256": "aa8c2362fb5ef27a838882de32bd6a7b72eaea634d6712a2b4722dee3ad5f6ac",
+    "status": "通过",
+    "reviewer": "独立 AI 试玩回访、无字整图及定向影片复核",
+    "first_read": "整图第一眼是中央分层木架、两侧错开的厚岸，右边飞敌、短刺和最低蘑菇分在不同的选择位置。",
+    "observation": "灰墙前细板偏暗，木撑比板面容易看清。熟悉旧版的玩家回访时在折跃后起跳前看见右板，首跳接住、五心未损，西壁已读作连续石面。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/return-b21746cf"
+  },
+  "route_review": {
+    "input_sha256": "bb71fc86cd7f2155c92116a3d1b4b3a34662a946e35080e3745fe78791770d4d",
+    "status": "通过",
+    "reviewer": "独立 AI 试玩回访、无字整图及定向影片复核",
+    "observation": "封存后逐段查看10.9秒定向实录，P14 来向先清同层射手、主动落中梁、择时左跳越锯、落西肩再换向上板，最后从蘑菇岸进入 P15，五心离场。该门到门路线由录像与实走轨迹支持。独立键鼠覆盖从 d019 登板、折跃接应与西壁。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/quarry-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/return-b21746cf"
   }
 }

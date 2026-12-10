@@ -34,7 +34,7 @@
   "conditions": [
     "保留 d012、d013 两端正常初访资格和五币箱。"
   ],
-  "next": "本版重新实走、出整图与手机复审；保留独立首玩和正式实装各自的验收状态。",
+  "next": "查看手机整图里细木梁与田野的明度关系，复核上下两种进路，决定是否实装。",
   "trial": {
     "state": "独立候选",
     "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
@@ -101,6 +101,10 @@
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
         "sha256": "9061b54ee4eaf6128449c23a6567c4a77a4c4e6924db393663463f3888a98931"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-bb60c143/first-route.json",
+        "sha256": "92baf767c59f3a4efe79f9a11c12785c80da4c2a6fa43e94721efa9ee2c86a5c"
       }
     ]
   },
@@ -126,12 +130,19 @@
     "本次更换碰撞与路线，前版审核与消融只作历史记录。"
   ],
   "candidate_review": {
-    "status": "未验",
-    "input_sha256": "018436438512a124b5aacf6cfb41650b520c788017d227344bf246126a7fb499",
-    "observation": "当前版作者已全房对图和实机穿越。第三方读图另记。"
+    "input_sha256": "4257d215dc44725854ff4c5e9b252f4e6cdc449bd31959bc31b66d3f4ed12da5",
+    "status": "通过",
+    "reviewer": "无作者历史的独立 AI 键鼠玩家，封存后对照",
+    "first_read": "先从东侧看到上方刺岛、可下落的梁和持枪者，再在风口跳失时才看见下层宝箱。",
+    "observation": "两座敌岛夹住白色风口，下面的梁和蓝金箱形成可辨的上下关系。细梁在全图缩小时贴近田野明度。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-bb60c143"
   },
   "route_review": {
-    "status": "未验",
-    "observation": "作者完整路线附于 trial，独立首遇按当前候选另登记。"
+    "input_sha256": "859302e516ab26af4bcfe4aad893dfa7ae26360be544803d663e498cc5aed0d0",
+    "status": "通过",
+    "reviewer": "无作者历史的独立 AI 键鼠玩家，封存后对照",
+    "observation": "第二次实际从风铃上路东端 d013 越过刺岛，在枪手处掉一心，错过风口落梁、开箱后沿西侧草岸经 d012 进入 P10，余 4/5 心、10 币。上层兽岛和底部齿轮未由该玩家走过。首次启动在第8帧退出到 P12，钟、桥和塔见闻只属邻房。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-bb60c143/first-route.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-bb60c143"
   }
 }

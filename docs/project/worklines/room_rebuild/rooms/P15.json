@@ -33,7 +33,7 @@
   "conditions": [
     "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "next": "用本版正常机位做独立首次游玩，在手机整图复核后决定是否进入正式房源。",
+  "next": "新版首遇已从紫菌台地主动下到 M01，手机核对洞沿菌光、侧路与两处不同的交战面。",
   "trial": {
     "state": "独立候选",
     "verification": "Godot 原生触控实走，真邻房跨门开始并越过真终门。可复跑模式 west、east、return、light。",
@@ -87,8 +87,19 @@
     "旧源 b382fb51 的无提示首次游玩由 d019 到达 M01，途中受伤两次；直到落下看到房名才确认底门。现源把 M01 同款菌冠靠近真洞两岸，在洞内竖壁加上贴壁菌褶，孔底露出 M01 接收段的青色光层。东廊定向实走在 x918、y910 停步取普通机位，随后真实越门。玩家能否自行识别这项线索仍待本版首遇。"
   ],
   "candidate_review": {
-    "status": "未验",
-    "observation": "本版定向实操已登记。尚待同版独立首遇和玩家手机审阅。",
-    "input_sha256": "3897c898ab9d5186d8b208fbf356f2c96f7412e56ebea99d5c7524c05ab9d5b4"
+    "input_sha256": "3897c898ab9d5186d8b208fbf356f2c96f7412e56ebea99d5c7524c05ab9d5b4",
+    "status": "通过",
+    "reviewer": "新独立 AI 键鼠首遇，M01 首帧与同源完整定向记录对照",
+    "first_read": "可以看见下方左右两块板，右侧带亮黄边和齿轮，优先选了那边。",
+    "observation": "高处窄板、中层木架和草唇、底层紫菌台地易区分。两岸蘑菇围住透青光的缺口，背景巨菌是灰影。进门时先看到右侧齿轮板。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/first-2ebb5e5c"
+  },
+  "route_review": {
+    "input_sha256": "a38ae575174349df53510100ec0fc1fbe7d8f8ec30d1ba0325e1fdc451443021",
+    "status": "通过",
+    "reviewer": "新独立 AI 键鼠首遇，M01 首帧与同源完整定向记录对照",
+    "observation": "独立玩家从 d019 向右，在枪敌处交锋、从右草阶折返下到紫菌层，看见两岸间的青光并主动走下裂隙，经 d225 进入 M01，4/5 心、零死亡。真正到达 M01 由正常帧与主机切房日志确认。连续坐标引用同版定向东廊全程。首遇未走左上分支或裂隙对面的敌台。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/first-2ebb5e5c"
   }
 }
