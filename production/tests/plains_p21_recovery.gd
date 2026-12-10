@@ -20,16 +20,15 @@ func recover_after_death() -> bool:
 	if not await visit(WEST) or not await do_rest() or not await leave(WEST): return false
 	if not await walk(1480) or not await use_site("town_arrival"): return false
 	if not await inspect_clock_from_town() or not await leave_north_apron(): return false
-	if not await enter_windmill_yard() or not await stand(62): return false
+	if not await enter_windmill_yard() or not await stand(187): return false
 	var initial := host.active
 	var rest: Dictionary = initial.state.value.rest
 	if not verify(rest.room == "P08" and rest.entry == "building/west_station/rest" and FixedWorldProvider.point(rest.point) == CHARGER, "the real descent preserves the charged checkpoint"): return false
 	var gold: int = initial.services.ledger().gold
 	var cycle := int(initial.state.value.cycle)
-	if not await walk(350) or not await stand(158) or not await walk(260) or not await stand(254): return false
-	await descend()
-	if not await stand(357) or not await walk(449) or not await stand(457): return false
-	if not await walk(527) or not await stand(557) or not await walk(765): return false
+	# Descend from the P08 receiving lip onto the service balcony; walking
+	# off its east end lands in the admitted portion of the courtyard.
+	if not await walk(869) or not await stand(325) or not await walk(959) or not await stand(557): return false
 	for tick in 3600:
 		await physics_frame
 		if host.active != initial and not host.crossing: break
@@ -37,7 +36,7 @@ func recover_after_death() -> bool:
 	observe("p21_boss_death_return")
 	var restored := host.active
 	if not verify(restored.room.station_animation != null and not restored.room.station_animation.illustrated and restored.services.ledger().gold == gold and int(restored.state.value.cycle) == cycle + 1, "the charger is present and one recovery preserves the wallet"): return false
-	if not await leave(WEST) or not await enter_windmill_yard() or not await stand(62): return false
+	if not await leave(WEST) or not await enter_windmill_yard() or not await stand(187): return false
 	var room := host.active
 	var fight := room.encounters[0] as WorldRoomEncounter
 	observe("p21_retry_arrival")

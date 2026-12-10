@@ -120,6 +120,7 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 	var room_id: String = document.room_id
 	var openings := {}
 	var surveyed: bool = false
+	var compact := false
 	var binding := catalog.binding("rooms",room_id)
 	if binding.ok and binding.row.status in ["authored","placeholder"]:
 		surveyed = true
@@ -132,8 +133,9 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 		if not valid_room_scale(scale,declared):
 			return {"ok":false,"error":"content_room_scale_mismatch:" + room_id}
 		var expected_bounds := FixedWorldProvider.rect(construction.bounds_world)
-		if not WorldRoomValidation.rectangle(document.get("bounds")) or not FixedWorldProvider.rect(document.bounds).is_equal_approx(expected_bounds):
+		if not WorldRoomValidation.rectangle(document.get("bounds")) or not _fits_construction(document,expected_bounds,catalog):
 			return {"ok":false,"error":"content_room_bounds_mismatch:" + room_id}
+		compact = not FixedWorldProvider.rect(document.bounds).is_equal_approx(expected_bounds)
 		for opening: Variant in construction.doors:
 			if not opening is Dictionary: return {"ok":false,"error":"content_room_opening_invalid:" + room_id}
 			if opening.get("kind") != "physical": continue
@@ -174,6 +176,15 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 			var start := FixedWorldProvider.point(openings[id][0])
 			var end := FixedWorldProvider.point(openings[id][1])
 			var normal_axis := 1 - axis
+			if compact:
+				# Project the surveyed opening rigidly onto the matching edge.
+				# Width and order stay in world units. Only its local origin moves.
+				var playable := FixedWorldProvider.rect(document.bounds)
+				var width := end[axis] - start[axis]
+				if width > playable.size[axis]: return {"ok":false,"error":"content_door_span_exceeds_screen:"+room_id+"/"+id}
+				start[axis] = clampf(start[axis],playable.position[axis],playable.end[axis]-width)
+				end[axis] = start[axis]+width
+				start[normal_axis] = playable.end[normal_axis] if expected.direction[normal_axis]>0 else playable.position[normal_axis]
 			if absf(point[normal_axis] - start[normal_axis]) > 0.01 or absf(float(gate.span[0]) - start[axis]) > 0.01 or absf(float(gate.span[1]) - end[axis]) > 0.01:
 				return {"ok":false,"error":"content_door_opening_mismatch:" + room_id + "/" + id}
 		for other: Dictionary in mouths:
@@ -183,6 +194,30 @@ static func check_passages(document: Dictionary, catalog: WorldContentCatalog, c
 		mouths.append({"id":id, "direction":expected.direction, "start":seam.start, "end":seam.end, "along":along})
 	return {"ok":true}
 
+
+# Single-screen boss rooms can use one chamber within the reserved world
+# envelope. Every original door keeps its side, order and full surveyed width.
+static func _fits_construction(doc: Dictionary, reserved: Rect2, catalog: WorldContentCatalog) -> bool:
+	var playable := FixedWorldProvider.rect(doc.bounds)
+	if playable.is_equal_approx(reserved): return true
+	if not reserved.encloses(playable): return false
+	var dedicated := false
+	for id: String in doc.get("sites",{}):
+		var site: Variant = doc.sites[id]
+		if not site is Dictionary or not site.get("arena",{}).get("whole_room",false): continue
+		var bound := catalog.lookup("encounters",id)
+		if not bound.ok or bound.row.room != doc.room_id or bound.row.kind not in ["main_boss","optional_boss"]: return false
+		if not site.get("boss") is Dictionary or not WorldRoomValidation.rectangle(site.boss.get("bounds")) or not FixedWorldProvider.rect(site.boss.bounds).is_equal_approx(playable): return false
+		dedicated = true
+	if not dedicated: return false
+	for gate: Dictionary in doc.exits.values():
+		if not gate.has("span"): continue
+		var normal := FixedWorldProvider.point(gate.direction)
+		var axis := 0 if normal.x else 1
+		var plane := playable.end[axis] if normal[axis] > 0 else playable.position[axis]
+		if not is_equal_approx(FixedWorldProvider.point(gate.point)[axis],plane): return false
+		if gate.span[0] < playable.position[1-axis] or gate.span[1] > playable.end[1-axis]: return false
+	return true
 
 static func valid_room_scale(scale: Variant, declared: Variant) -> bool:
 	for row: Variant in [scale,declared]:

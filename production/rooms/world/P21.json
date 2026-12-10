@@ -2,10 +2,10 @@
   "schema": 3,
   "room_id": "P21",
   "bounds": [
-    0,
-    0,
-    2000.0,
-    725.0
+    600,
+    125,
+    800,
+    450
   ],
   "root": {
     "definition_id": "room.standard",
@@ -14,46 +14,46 @@
       "region_id": "windchime_plains",
       "terrain_material": "windchime_plains",
       "start_point": [
-        250.0,
-        62
+        775,
+        187
       ]
     }
   },
   "exits": {
     "d400": {
       "point": [
-        250.0,
-        0.0
+        775,
+        125
       ],
       "spawn": [
-        250.0,
-        62
-      ],
-      "span": [
-        75.0,
-        425.0
+        775,
+        187
       ],
       "direction": [
         0,
         -1
+      ],
+      "span": [
+        600,
+        950
       ]
     },
     "d401": {
       "point": [
-        2000,
-        687
+        1400,
+        557
       ],
       "spawn": [
-        1940,
-        687
+        1340,
+        557
       ],
       "direction": [
         1,
         0
       ],
       "span": [
-        325,
-        725
+        175,
+        575
       ]
     }
   },
@@ -65,52 +65,20 @@
       "properties": {
         "points": [
           [
-            -40,
-            375
-          ],
-          [
-            300,
-            375
-          ],
-          [
-            300,
-            475
-          ],
-          [
-            500,
-            475
-          ],
-          [
-            500,
+            568,
             575
           ],
           [
-            1500,
+            1432,
             575
           ],
           [
-            1500,
-            650
+            1432,
+            617
           ],
           [
-            1800,
-            650
-          ],
-          [
-            1800,
-            705
-          ],
-          [
-            2040,
-            705
-          ],
-          [
-            2040,
-            780
-          ],
-          [
-            -40,
-            780
+            568,
+            617
           ]
         ],
         "material": "ground"
@@ -122,46 +90,12 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          165,
-          80,
-          130,
+          706,
+          205,
+          133,
           14
         ],
-        "one_way": false,
-        "illustrated": true,
-        "appearance": "scenery"
-      }
-    },
-    "upper_return_tread": {
-      "id": "upper_return_tread",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          300,
-          176,
-          96,
-          12
-        ],
-        "one_way": true,
-        "illustrated": true,
-        "appearance": "scenery"
-      }
-    },
-    "lower_return_tread": {
-      "id": "lower_return_tread",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          206,
-          272,
-          102,
-          12
-        ],
-        "one_way": true,
-        "illustrated": true,
-        "appearance": "scenery"
+        "one_way": true
       }
     },
     "west_inspection": {
@@ -202,7 +136,7 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          624,
+          568,
           253,
           32,
           322
@@ -218,7 +152,7 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          1344,
+          1400,
           253,
           32,
           322
@@ -226,6 +160,20 @@
         "gate_mode": "portcullis",
         "state_scope": "attempt",
         "tether_reach": 253
+      }
+    },
+    "service_balcony": {
+      "id": "service_balcony",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          818,
+          343,
+          125,
+          14
+        ],
+        "one_way": true
       }
     }
   },
@@ -244,7 +192,8 @@
         ],
         "entry_gate": "yard_west_gate",
         "exit_gate": "yard_east_gate",
-        "warning_seconds": 1.55
+        "warning_seconds": 1.55,
+        "whole_room": true
       },
       "boss": {
         "id": "bellstrider",
@@ -253,10 +202,10 @@
           510
         ],
         "bounds": [
-          640,
-          199,
-          720,
-          376
+          600,
+          125,
+          800,
+          450
         ]
       }
     }
@@ -267,67 +216,38 @@
     "zoom": 1.6,
     "zones": [
       {
-        "id": "town_stairs",
-        "trigger": [
-          0,
-          0,
-          510,
-          725
-        ],
-        "display": [
-          0,
-          0,
-          950,
-          725
-        ]
-      },
-      {
         "id": "mill_floor",
         "trigger": [
-          500,
-          0,
-          1000,
-          725
+          600,
+          125,
+          800,
+          450
         ],
         "display": [
-          440,
-          25,
-          1110,
-          650
-        ]
+          600,
+          125,
+          800,
+          450
+        ],
+        "profile": "fixed_arena"
       },
       {
         "id": "sealed_court",
         "trigger": [
           600,
-          0,
+          125,
           800,
-          610
+          450
         ],
         "display": [
           600,
-          165,
+          125,
           800,
           450
         ],
         "profile": "fixed_arena",
         "encounter": "enc_P21",
         "priority": 2
-      },
-      {
-        "id": "workshop_road",
-        "trigger": [
-          1500,
-          0,
-          500,
-          725
-        ],
-        "display": [
-          1050,
-          90,
-          950,
-          635
-        ]
       }
     ]
   },
@@ -342,33 +262,6 @@
           725
         ],
         "z_index": -41
-      },
-      {
-        "name": "shelf_shed",
-        "texture": "res://assets/scenery/p21/east_shed.webp",
-        "at": [
-          1800,
-          705
-        ],
-        "z_index": -17
-      },
-      {
-        "name": "town_abutment",
-        "texture": "res://assets/scenery/p21/town_abutment.webp",
-        "at": [
-          270.0,
-          505
-        ],
-        "z_index": -16
-      },
-      {
-        "name": "town_stairs",
-        "texture": "res://assets/scenery/p21/town_stairs.webp",
-        "at": [
-          290.0,
-          476
-        ],
-        "z_index": -6
       },
       {
         "name": "west_gallery",
@@ -387,39 +280,21 @@
           577
         ],
         "z_index": -6
-      },
-      {
-        "name": "east_lintel",
-        "texture": "res://assets/scenery/p21/east_lintel.webp",
-        "at": [
-          1952.5,
-          707
-        ],
-        "z_index": -6
-      },
-      {
-        "name": "tuning_lane_lamp",
-        "texture": "res://assets/scenery/clockheart/lamp.png",
-        "at": [
-          1728,
-          649
-        ],
-        "z_index": -7
       }
     ]
   },
   "zone_areas": {
     "P21_entry": [
-      0,
-      0,
-      500,
-      725
+      600,
+      125,
+      350,
+      218
     ],
     "P21_arena": [
-      500,
-      0,
-      1000,
-      725
+      600,
+      125,
+      800,
+      450
     ]
   }
 }

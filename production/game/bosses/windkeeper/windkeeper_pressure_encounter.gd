@@ -1167,7 +1167,10 @@ func _restore_legacy_combat_state() -> void:
 	_update_combat_shapes()
 
 
+var world_arena_top := -INF
+
 func bind_world_stage(session: OrdinaryRoomSession, bounds: Rect2) -> void:
+	world_arena_top = bounds.position.y
 	_support_rects.clear()
 	_platform_piers.clear()
 	reward_stands.clear()
@@ -1262,6 +1265,12 @@ func _lock_support_hop(index: int, speed_limit: float, start_immediately: bool =
 	var displacement := _hop_target - _hop_start
 	var height_scale := _config().phase_three_jump_height_scale if stage_phase == 3 else 1.0
 	_hop_height = maxf((_config().support_hop_height if arc_height < 0 else arc_height) * height_scale, absf(displacement.y) * .55)
+	# Preserve the phase-three rotor silhouette above the highest support.
+	# The same ballistic arc drives the boss, its telegraph and its landing.
+	if is_finite(world_arena_top) and stage_phase > 1:
+		var rotor_clearance := absf(PlainsBossViewPose.windmill_origin(rig_pose()).y) + 65.0
+		var available_height := minf(_hop_start.y,_hop_target.y)-world_arena_top-rotor_clearance
+		_hop_height = minf(_hop_height,maxf(0.0,available_height-8.0))
 	# P(p)=start+D*p+(0,-4h*p*(1-p)). Its derivative is affine;
 	# the maximum vector speed is exactly bounded by the two endpoint norms.
 	var peak := maxf((displacement + Vector2(0, -4 * _hop_height)).length(), (displacement + Vector2(0, 4 * _hop_height)).length())

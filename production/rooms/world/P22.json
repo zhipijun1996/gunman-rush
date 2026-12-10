@@ -4,9 +4,9 @@
   "save_layout_version": 1,
   "bounds": [
     0,
-    0,
-    3000,
-    1700
+    1250,
+    800,
+    450
   ],
   "root": {
     "definition_id": "room.standard",
@@ -42,198 +42,56 @@
   },
   "actions": [],
   "entities": {
-    "crown_west_cheek": {
-      "id": "crown_west_cheek",
+    "west_roof": {
+      "id": "west_roof",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
             -40,
-            905
+            1700
           ],
           [
-            148,
-            905
+            478,
+            1700
           ],
           [
-            159,
-            920
-          ],
-          [
-            174,
-            953
-          ],
-          [
-            198,
-            985
-          ],
-          [
-            218,
-            1034
-          ],
-          [
-            262,
-            1090
-          ],
-          [
-            285,
-            1137
-          ],
-          [
-            346,
-            1220
-          ],
-          [
-            390,
-            1318
-          ],
-          [
-            436,
-            1380
-          ],
-          [
-            467,
-            1418
-          ],
-          [
-            502,
-            1458
-          ],
-          [
-            502,
-            1750
+            478,
+            1740
           ],
           [
             -40,
-            1750
+            1740
           ]
         ],
         "material": "ground"
       }
     },
-    "crown_east_bank": {
-      "id": "crown_east_bank",
+    "east_roof": {
+      "id": "east_roof",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            598,
-            1638
+            642,
+            1700
           ],
           [
-            721,
-            1638
+            840,
+            1700
           ],
           [
-            721,
-            1550
+            840,
+            1740
           ],
           [
-            846,
-            1550
-          ],
-          [
-            846,
-            1458
-          ],
-          [
-            952,
-            1458
-          ],
-          [
-            952,
-            1366
-          ],
-          [
-            1044,
-            1366
-          ],
-          [
-            1044,
-            1274
-          ],
-          [
-            1212,
-            1274
-          ],
-          [
-            1212,
-            1170
-          ],
-          [
-            2368,
-            1170
-          ],
-          [
-            2368,
-            1081
-          ],
-          [
-            2381,
-            1040
-          ],
-          [
-            2410,
-            1004
-          ],
-          [
-            2440,
-            909
-          ],
-          [
-            2456,
-            886
-          ],
-          [
-            2480,
-            832
-          ],
-          [
-            2492,
-            814
-          ],
-          [
-            2534,
-            746
-          ],
-          [
-            2562,
-            712
-          ],
-          [
-            2596,
-            655
-          ],
-          [
-            3060,
-            655
-          ],
-          [
-            3060,
-            1750
-          ],
-          [
-            598,
-            1750
+            642,
+            1740
           ]
         ],
         "material": "ground"
-      }
-    },
-    "receiving_tread": {
-      "id": "receiving_tread",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          562,
-          1638,
-          74,
-          12
-        ],
-        "one_way": true
       }
     },
     "lee_bench": {
@@ -248,62 +106,20 @@
         "parameters": {}
       }
     },
-    "service_deck_1": {
-      "id": "service_deck_1",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1554,
-          1098,
-          164,
-          16
-        ],
-        "one_way": true
-      }
-    },
-    "service_deck_2": {
-      "id": "service_deck_2",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1770,
-          1098,
-          164,
-          16
-        ],
-        "one_way": true
-      }
-    },
-    "service_deck_3": {
-      "id": "service_deck_3",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1986,
-          1098,
-          164,
-          16
-        ],
-        "one_way": true
-      }
-    },
     "west_wind_shutter": {
       "id": "west_wind_shutter",
       "definition_id": "gate.masonry",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          1468,
-          1000,
+          -32,
+          1500,
           32,
-          170
+          200
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 252
+        "tether_reach": 250
       }
     },
     "east_wind_shutter": {
@@ -312,109 +128,134 @@
       "definition_version": 1,
       "properties": {
         "bounds": [
-          2204,
-          1000,
+          800,
+          1500,
           32,
-          170
+          200
         ],
         "gate_mode": "portcullis",
         "state_scope": "attempt",
-        "tether_reach": 252
+        "tether_reach": 250
       }
     },
-    "west_cable_mast": {
-      "id": "west_cable_mast",
-      "definition_id": "platform.beam",
+    "west_perch": {
+      "id": "west_perch",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          1477,
-          732,
-          14,
-          268
-        ]
-      }
-    },
-    "east_cable_mast": {
-      "id": "east_cable_mast",
-      "definition_id": "platform.beam",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          2213,
-          732,
-          14,
-          268
-        ]
-      }
-    },
-    "cable_headbeam": {
-      "id": "cable_headbeam",
-      "definition_id": "platform.beam",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1474,
-          732,
-          756,
+          90,
+          1628,
+          184,
           16
-        ]
+        ],
+        "one_way": true
+      }
+    },
+    "mid_perch": {
+      "id": "mid_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          333,
+          1596,
+          166,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "east_perch": {
+      "id": "east_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          562,
+          1638,
+          184,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "roof_crosswind": {
+      "id": "roof_crosswind",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          449,
+          1460,
+          103,
+          237
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          -0.32,
+          -1
+        ],
+        "wind_acceleration": 1250,
+        "wind_speed_cap": 450
       }
     }
   },
   "zone_areas": {
     "P22_entry": [
-      0,
-      0,
-      1500,
-      1700
+      480,
+      1250,
+      320,
+      450
     ],
     "P22_arena": [
-      1500,
       0,
-      1500,
-      1700
+      1250,
+      800,
+      450
     ]
   },
   "sites": {
     "enc_P22": {
       "at": [
-        2150,
-        1152
+        345,
+        1682
       ],
       "start_at": [
-        1660,
-        1152
+        408,
+        1682
       ],
       "arena": {
         "trigger": [
-          1636,
-          1050,
-          432,
-          140
+          130,
+          1500,
+          324,
+          200
         ],
         "entry_gate": "west_wind_shutter",
         "exit_gate": "east_wind_shutter",
-        "warning_seconds": 1.92
+        "warning_seconds": 1.92,
+        "whole_room": true
       },
       "boss": {
         "id": "windkeeper",
         "at": [
-          2036,
-          1105
+          320,
+          1635
         ],
         "bounds": [
-          1500,
-          736,
-          704,
-          434
+          0,
+          1250,
+          800,
+          450
         ]
       }
     },
     "wr20_equipment_B28": {
       "at": [
-        2310,
-        1152
+        114,
+        1610
       ]
     }
   },
@@ -422,61 +263,32 @@
     "zoom": 1.6,
     "zones": [
       {
-        "id": "reception",
+        "id": "roof",
         "trigger": [
           0,
-          1130,
-          1010,
-          570
-        ],
-        "display": [
-          255,
-          1068,
-          1060,
-          632
-        ]
-      },
-      {
-        "id": "gate_approach",
-        "trigger": [
-          930,
-          800,
-          639,
-          800
-        ],
-        "display": [
-          768,
-          770,
-          1040,
-          740
-        ]
-      },
-      {
-        "id": "storm_court",
-        "trigger": [
-          1450,
-          540,
-          725,
-          745
-        ],
-        "display": [
-          1452,
-          736,
+          1250,
           800,
           450
-        ]
+        ],
+        "display": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "profile": "fixed_arena"
       },
       {
         "id": "storm_standing",
         "trigger": [
-          1430,
           0,
-          860,
-          1240
+          1250,
+          800,
+          450
         ],
         "display": [
-          1452,
-          736,
+          0,
+          1250,
           800,
           450
         ],
@@ -490,94 +302,49 @@
     "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
     "pieces": [
       {
-        "name": "WindbreakPavilion",
-        "texture": "res://assets/scenery/p22/bench_arch.webp",
-        "at": [
-          798,
-          1639
-        ],
-        "z_index": -15
-      },
-      {
-        "name": "ShelteredBench",
-        "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
-        "at": [
-          690,
-          1639
-        ],
-        "z_index": -7
-      },
-      {
         "name": "WestDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          1636,
-          1303
+          182,
+          1846
         ],
-        "z_index": -7,
         "source_rect": [
           16,
           0,
-          164,
+          182,
           217
-        ]
+        ],
+        "z_index": -7
       },
       {
         "name": "CentreDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          1852,
-          1303
+          416,
+          1814
         ],
-        "z_index": -7,
         "source_rect": [
           16,
           0,
           164,
           217
-        ]
+        ],
+        "z_index": -7
       },
       {
         "name": "EastDeckSupport",
         "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
         "at": [
-          2068,
-          1303
+          654,
+          1856
         ],
-        "z_index": -7,
         "source_rect": [
           16,
           0,
-          164,
+          182,
           217
-        ]
-      },
-      {
-        "name": "WindwardGallery",
-        "texture": "res://assets/scenery/p22/wind_gallery.webp",
-        "at": [
-          1852,
-          1172
-        ],
-        "z_index": -22
-      },
-      {
-        "name": "SpringAlcove",
-        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
-        "at": [
-          2312,
-          1170
         ],
         "z_index": -7
-      },
-      {
-        "name": "CourtHeadbeam",
-        "texture": "res://assets/scenery/p22/court_headbeam.png",
-        "at": [
-          1852,
-          1002
-        ],
-        "z_index": 1
       }
     ],
     "illustrated_rest_station": true

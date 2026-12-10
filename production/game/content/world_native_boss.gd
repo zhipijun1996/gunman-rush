@@ -23,9 +23,29 @@ static func check_site(site: Dictionary, row: Dictionary, doc: Dictionary) -> St
 	if not FixedWorldProvider.rect(doc.bounds).encloses(area) or not area.has_point(FixedWorldProvider.point(spec.at)):
 		return "native_boss_outside_room"
 	if not site.has("arena") or site.has("waves") or site.has("victory_only"): return "native_boss_requires_exclusive_arena"
+	var camera: Dictionary = doc.get("camera",{})
+	var zoom_value := float(camera.get("zoom",0.0))
+	var viewport_size := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"),ProjectSettings.get_setting("display/window/size/viewport_height"))
+	if zoom_value <= 0 or not area.size.is_equal_approx(viewport_size/zoom_value):
+		return "native_boss_one_screen_required"
+	if site.arena.get("whole_room") != true or not FixedWorldProvider.rect(doc.bounds).is_equal_approx(area):
+		return "native_boss_whole_room_mismatch"
+	var frames := 0
+	for zone: Dictionary in camera.get("zones",[]):
+		if not FixedWorldProvider.rect(zone.display).is_equal_approx(area) or not is_equal_approx(float(zone.get("zoom",zoom_value)),zoom_value):
+			return "native_boss_frame_mismatch"
+		if zone.get("encounter") == row.id: frames += 1
+	if frames != 1: return "native_boss_frame_required"
+	var gates: Array[Rect2] = []
+	for side: String in ["entry_gate","exit_gate"]:
+		var gate: Dictionary = doc.entities[site.arena[side]].properties
+		gates.append(FixedWorldProvider.rect(gate.bounds))
+	gates.sort_custom(func(a: Rect2,b: Rect2)->bool: return a.position.x < b.position.x)
+	if not is_equal_approx(gates[0].end.x,area.position.x) or not is_equal_approx(gates[1].position.x,area.end.x) or not is_equal_approx(gates[0].end.y,area.end.y) or not is_equal_approx(gates[1].end.y,area.end.y):
+		return "native_boss_gates_off_rim"
 	return ""
 
-func stage(owner_session: OrdinaryRoomSession, spec: Dictionary, id: String, gates: Array) -> void:
+func stage(owner_session: OrdinaryRoomSession, spec: Dictionary, id: String) -> void:
 	session = owner_session
 	bounds = FixedWorldProvider.rect(spec.bounds)
 	var body: BossMotor = (load(SCENES[spec.id]) as PackedScene).instantiate()
@@ -37,16 +57,11 @@ func stage(owner_session: OrdinaryRoomSession, spec: Dictionary, id: String, gat
 	encounter.damageable.damage_sink = func(context: Dictionary) -> bool:
 		return engaged and session.lifetime.active and bounds.has_point(session.player.position) and bounds.has_point(context.get("fired_from",session.player.position)) and submit.call(context)
 	encounter.configure_arena(bounds.position.x,bounds.end.x,session.player)
-	var left := bounds.position.x
-	var right := bounds.end.x
 	if spec.id == "bellstrider":
-		# The design rectangle ends on each gate axis. The closed panel's
-		# inner face is the wheel's physical stopping surface.
-		for gate: WorldElementGate in gates:
-			var panel: Rect2 = gate.bounds
-			if panel.position.x <= left and left < panel.end.x: left = panel.end.x
-			if panel.position.x < right and right <= panel.end.x: right = panel.position.x
-		encounter.arena.configure(left,right,encounter.definition.collision_size.x*.5)
+		# The revealed bell and the wheel reach beyond the motor's rectangle
+		# when the chassis pitches forward to brake at either limit.
+		var rig_half_width := encounter.definition.collision_size.x*.5 + 16.0
+		encounter.arena.configure(bounds.position.x,bounds.end.x,rig_half_width)
 	if encounter.has_method("bind_world_stage"): encounter.call("bind_world_stage",session,bounds)
 	encounter.projectile_created.connect(_bind_projectile)
 	contact = DemoContactEmitter.attach(body,session.policy,session.controller,StringName(id+"_body"),DamageRequest.Kind.MONSTER,encounter.definition.contact_size*.5)

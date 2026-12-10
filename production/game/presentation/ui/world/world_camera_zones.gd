@@ -65,7 +65,16 @@ func select_initial(point: Vector2) -> void:
 	transition.clear();candidate_id="";candidate_age=0
 
 func update(point: Vector2, delta: float) -> Dictionary:
-	if active_id.is_empty():select_initial(point)
+	# A sealed native boss owns the screen immediately, even while crossing a
+	# survey zone or the ordinary camera's zone-change grace period.
+	for candidate: Dictionary in zones:
+		if candidate.get("boss_screen",false) and available(candidate):
+			active_id = candidate.id
+			transition.clear()
+			candidate_id = ""
+			candidate_age = 0
+			return {"a":candidate,"b":candidate,"blend":0.0,"portal":{}}
+	if active_id.is_empty() or zone(active_id).get("boss_screen",false): select_initial(point)
 	var current:=zone(active_id)
 	if not transition.is_empty():
 		# Reversal follows the same portal parameter. Opening alone never starts this.

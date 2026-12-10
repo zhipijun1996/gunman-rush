@@ -11,12 +11,9 @@ func observe_yard_scale() -> void:
 	scale_held = scale_held and host.active.camera.zoom.is_equal_approx(Vector2(1.6, 1.6))
 
 func fight_in_yard() -> bool:
-	if not await walk(350) or not await stand(158) or not await walk(260) or not await stand(254): return false
-	await descend()
-	if not await stand(357) or not await walk(449) or not await stand(457): return false
-	if not await walk(527) or not await stand(557) or not await walk(625): return false
-	await ticks(18)
-	if not await walk(765): return false
+	# Descend from the P08 receiving lip onto the service balcony; walking
+	# off its east end lands in the admitted portion of the courtyard.
+	if not await walk(869) or not await stand(325) or not await walk(959) or not await stand(557): return false
 	var session := host.active
 	var gate := session.encounters[0]
 	var boss := gate.boss.encounter as BellstriderEncounter
@@ -56,7 +53,7 @@ func fight_in_yard() -> bool:
 	touch.tap(touch.controls.interact_center)
 	await ticks(30)
 	if not verify(session.state.has("encounter_P21_clear") and session.services.ledger().gold == gold_before+45, "confirm the locked first-win purse"): return false
-	if not await walk(1580) or not await stand(632) or not await walk(1860) or not await stand(687): return false
+	if not await walk(1310) or not await stand(557): return false
 	return await side("P18", "d401", 1) and await stand(437)
 
 func run() -> void:

@@ -40,14 +40,15 @@ func check_plains_boss_frame(room_id: String) -> void:
 		encounter_frames += 1
 		var display := FixedWorldProvider.rect(zone.display)
 		var visible := Rect2(display.get_center() - view_size * 0.5, view_size)
-		check(visible.encloses(display), room_id + " arena has one fixed screen")
+		check(visible.is_equal_approx(display), room_id + " fills one normal screen")
 		var site: Dictionary = doc.sites[zone.encounter]
-		check(visible.encloses(FixedWorldProvider.rect(site.boss.bounds)), room_id + " fully frames the boss movement bounds")
-		for key: String in ["entry_gate", "exit_gate"]:
-			var gate := FixedWorldProvider.rect(doc.entities[site.arena[key]].properties.bounds)
-			check(gate.position.x >= visible.position.x and gate.end.x <= visible.end.x
-				and gate.end.y <= visible.end.y and gate.end.y > visible.position.y,
-				room_id + " shows the closed " + key + " at floor level")
+		check(visible.is_equal_approx(FixedWorldProvider.rect(site.boss.bounds)), room_id + " frames all four edges")
+		var west := FixedWorldProvider.rect(doc.entities[site.arena.entry_gate].properties.bounds)
+		var east := FixedWorldProvider.rect(doc.entities[site.arena.exit_gate].properties.bounds)
+		check(is_equal_approx(west.end.x,visible.position.x) and is_equal_approx(east.position.x,visible.end.x),room_id + " gate inner faces sit at the exact camera edges")
+		check(is_equal_approx(west.end.y,visible.end.y) and is_equal_approx(east.end.y,visible.end.y),room_id + " floor lies at the bottom edge")
+		if site.arena.get("whole_room",false):
+			check(visible.is_equal_approx(FixedWorldProvider.rect(doc.bounds)),room_id + " entire dedicated room fits the normal screen")
 	check(encounter_frames == 1, room_id + " has an encounter frame")
 
 func run() -> void:

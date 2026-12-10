@@ -107,6 +107,7 @@ func begin_takeover(owner: Node, point: Vector2, display: Rect2, seconds: float=
 	return _token
 ## Called while ordinary follow and world physics are frozen on the accepted pickup frame.
 func frame_acquisition(center: Vector2, original_zoom: Vector2, weight: float) -> void:
+	if frame.get("a",{}).get("whole_room",false): return
 	zoom = original_zoom*lerpf(1.0,1.12 if reduced_effects else 1.55,weight)
 	var half := get_viewport_rect().size/(2*zoom)
 	var limits := _with_player_visibility(_door_constraints(WorldCameraZones.center_range(bounds,half),half),half)
@@ -127,6 +128,24 @@ func _step(delta: float, snap: bool) -> void:
 	_elapsed+=delta
 	frame=zones.update(target.global_position,delta)
 	if not _takeover.is_empty() and _takeover.owner.get_ref()==null:_takeover.clear()
+	if frame.a.get("whole_room",false):
+		bounds = FixedWorldProvider.rect(frame.a.display)
+		# The gameplay viewport keeps its authored aspect. Black bars belong to
+		# the window, outside this canvas. No look, shake or damping at the rim.
+		zoom = Vector2.ONE * float(frame.a.zoom)
+		base_center = bounds.get_center()
+		global_position = base_center
+		legal_centers = Rect2(base_center,Vector2.ZERO)
+		_display_current = bounds
+		follow_anchor = target.global_position
+		_last_zone = ""
+		_zone_bias = Vector2.ZERO
+		looking = false
+		look_offset = 0
+		_shake_time = 0
+		force_update_scroll()
+		room.update_camera_concealment(zones.active_id,frame)
+		return
 	var t:=float(frame.blend)
 	var a: Dictionary=frame.a
 	var b: Dictionary=frame.b
