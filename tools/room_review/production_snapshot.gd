@@ -21,9 +21,9 @@ func inspect_surfaces(path: String) -> void:
 		quit(1)
 		return
 	var bounds := FixedWorldProvider.rect(doc.bounds)
-	var inspection := preload("res://tests/room_surface_inspection.gd")
+	var inspection := preload("res://game/world/levels/room_surface_geometry.gd")
 	var slopes := []
-	for edge in inspection.tilted_standing_edges(session, bounds):
+	for edge in inspection.tilted_standing_edges(session.room, bounds, session.player.floor_max_angle):
 		slopes.append([edge.x, edge.y, edge.z, edge.w])
 	var report := inspection.solid_areas(session.room, bounds)
 	report.merge({"room": doc.room_id, "slopes": slopes})

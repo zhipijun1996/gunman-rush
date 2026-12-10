@@ -1,7 +1,6 @@
 extends RefCounted
 ## Inspect the same exposed collision contour for candidate and bound rooms.
-static func tilted_standing_edges(session: OrdinaryRoomSession, bounds: Rect2) -> PackedVector4Array:
-	var room := session.room
+static func tilted_standing_edges(room: FixedWorldRoom, bounds: Rect2, floor_angle: float) -> PackedVector4Array:
 	var slopes := PackedVector4Array()
 	if room.terrain_polygons.is_empty():
 		return slopes
@@ -21,7 +20,7 @@ static func tilted_standing_edges(session: OrdinaryRoomSession, bounds: Rect2) -
 			if Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([start, end]), outline).is_empty():
 				continue
 		# Union contours are clockwise in screen coordinates.
-		if tangent.normalized().orthogonal().dot(Vector2.UP) >= cos(session.player.floor_max_angle) - 0.00001:
+		if tangent.normalized().orthogonal().dot(Vector2.UP) >= cos(floor_angle) - 0.00001:
 			slopes.append(edge)
 	return slopes
 
