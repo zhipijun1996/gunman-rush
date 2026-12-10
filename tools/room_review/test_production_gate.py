@@ -98,6 +98,17 @@ class PhaseAcceptance(unittest.TestCase):
                 with self.subTest(change=change):
                     self.assertEqual(review(trace | change), "未验")
             self.assertEqual(review(trace), "通过")
+            incoming = next(d for d in self.world.data["doors"] if d["id"] == entry)
+            other = next(r for r in (incoming["a"], incoming["b"]) if r != "P14")
+            offset = [spawn[0] + 18, spawn[1]]
+            physical = trace | {"start_mode": "physical_arrival", "entry_from": other,
+                                "entry_landing": [doc["exits"][entry]["point"], offset],
+                                "samples": [dict(frame=0, x=offset[0], y=offset[1]), trace["samples"][1]]}
+            self.assertEqual(review(physical), "通过")
+            self.assertEqual(review(physical | {"entry_from": "P14"}), "未验")
+            self.assertEqual(review(physical | {"start_mode": "spawn"}), "未验")
+            self.assertEqual(review(trace), "通过")
+
             def delivered():
                 return next(r["status"] for r in evaluate(self.world, "P14", record, "delivery")
                             if r["item"] == "route_review")

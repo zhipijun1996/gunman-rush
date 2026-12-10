@@ -50,7 +50,23 @@ def complete_traversal(world, room, trial, trace_ref, *, bound=False):
     def position(sample):
         return (sample["x"], sample["y"])
 
-    if math.dist(exits[entry]["spawn"], position(samples[0])) > 1.01:
+    origin = trace.get("start_mode", "spawn")
+    start = position(samples[0])
+    if origin == "spawn":
+        if math.dist(exits[entry]["spawn"], start) > 1.01:
+            return False
+    elif origin == "physical_arrival":
+        approach = trace.get("entry_from")
+        if not isinstance(approach, str) or not any(
+                d["id"] == entry and {d["a"], d["b"]} == {room, approach} for d in world.data["doors"]):
+            return False
+        landing = trace.get("entry_landing")
+        if (not isinstance(landing, list) or not landing or any(
+                not isinstance(point, list) or len(point) != 2 or
+                any(type(value) not in (int, float) or not math.isfinite(value) for value in point)
+                for point in landing) or math.dist(landing[-1], start) > 0.02):
+            return False
+    else:
         return False
     gate = exits[exit_id]
     end = position(samples[-1])
