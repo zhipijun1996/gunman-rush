@@ -5,7 +5,7 @@ const BINDINGS := "res://config/imported_world/bindings.json"
 func _initialize() -> void:
 	run.call_deferred()
 
-func inspect_surfaces(path: String) -> void:
+func inspect_surfaces(path: String, include_shapes: bool) -> void:
 	var catalog := WorldContentCatalog.new()
 	if not catalog.load_locked().ok or not catalog.load_bindings(BINDINGS).ok:
 		printerr("Cannot load locked world")
@@ -27,6 +27,20 @@ func inspect_surfaces(path: String) -> void:
 		slopes.append([edge.x, edge.y, edge.z, edge.w])
 	var report := inspection.solid_areas(session.room, bounds)
 	report.merge({"room": doc.room_id, "slopes": slopes})
+	if include_shapes:
+		report["bounds"] = doc.bounds
+		report["polygons"] = session.room.terrain_polygons.map(func(row: Dictionary): return row.points)
+		report["solids"] = []
+		report["one_way"] = []
+		var exterior := WorldRoomSpace.exterior_fill(session.room.contract.world_geometry, session.room.doors)
+		for rect in exterior:
+			var part := rect.intersection(bounds)
+			if part.has_area():
+				report.solids.append([part.position.x, part.position.y, part.size.x, part.size.y])
+		for index in session.room.platforms.size():
+			var rect := session.room.platforms[index]
+			var key := "one_way" if index in session.room.one_way_indices else "solids"
+			report[key].append([rect.position.x, rect.position.y, rect.size.x, rect.size.y])
 	print("ROOM_PRODUCTION_SNAPSHOT ", JSON.stringify(report))
 	if session.audio_service != null:
 		await session.audio_service.shutdown()
@@ -36,8 +50,8 @@ func inspect_surfaces(path: String) -> void:
 func run() -> void:
 	var catalog := WorldElementCatalog.catalog()
 	var args := Array(OS.get_cmdline_user_args())
-	if args.size() == 2 and args[0] == "--surfaces":
-		await inspect_surfaces(args[1])
+	if args.size() == 2 and args[0] in ["--surfaces", "--section"]:
+		await inspect_surfaces(args[1], args[0] == "--section")
 		return
 	var bindings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BINDINGS))
 	var rooms := {}

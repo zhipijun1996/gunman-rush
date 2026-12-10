@@ -14,7 +14,7 @@ if not __package__:
 
 from room_review.production_catalog import Catalog
 from room_review.production_context import RECORDS, context, evaluate, read_record, routes, usage
-from room_review import production_review
+from room_review import production_review, trace_overlay
 from room_review.production_sources import ROOT, World, process, read_json, snapshot
 
 
@@ -96,6 +96,11 @@ def main():
     ctx.add_argument("--intent", required=True)
     stats = subs.add_parser("usage")
     stats.add_argument("rooms", nargs="*")
+    overlay = subs.add_parser("overlay", help="将同版本实走身位叠到全房碰撞剖面")
+    overlay.add_argument("room")
+    overlay.add_argument("--trace", type=Path, action="append", required=True)
+    overlay.add_argument("--output", type=Path, required=True)
+    overlay.add_argument("--bound", action="store_true", help="使用已绑定的正式房源")
     gate = subs.add_parser("check")
     gate.add_argument("room", nargs="?")
     gate.add_argument("--stage", choices=(*routes(), "delivery"))
@@ -117,6 +122,19 @@ def main():
     args = parser.parse_args()
     try:
         world = World()
+        if args.command == "overlay":
+            path = world.document_path(args.room)
+            if not args.bound:
+                _, record = read_record(args.room)
+                trial = (record or {}).get("trial", {}).get("room_document")
+                if trial:
+                    path = ROOT / trial
+            if not path or not path.resolve().is_relative_to(ROOT) or not path.is_file():
+                raise ValueError("当前房源不存在")
+            if args.output.suffix.lower() != ".svg":
+                raise ValueError("剖面导出需要 .svg 文件名")
+            output(trace_overlay.write_overlay(path, args.trace, args.output))
+            return
         if args.command == "review":
             if args.step == "prepare":
                 output(production_review.prepare(world, args.room, args.run_dir, args.save, prepare_slot))
