@@ -1,34 +1,76 @@
-Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+2ebb5e5c6467b265d4ae9317778391050504c45e74918ddb6d15cae979a50733  P15-candidate.json
+west  P13/d019 -> P15 -> M01/d225  complete  samples=74  min_hp=4.0
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
-MOTH GROTTO true open P15/d019 P15 (700.0, 60.0)
-MOTH GROTTO true drop to dormant stone bridge P15 (886.3325, 335.9998)
-MOTH GROTTO true miss from bridge leaves an intact crossing P15 (886.3325, 335.9998)
-MOTH GROTTO true cross intact bridge to flower bank P15 (1102.999, 335.9253)
-MOTH GROTTO true return to bridge to choose the light route P15 (958.8328, 335.924)
-TRACE phases docked active (874.1329, 586.976)
-MOTH GROTTO true moth lights flower and opens floor under player above dry catch P15 (874.1329, 586.976)
-MOTH GROTTO true flower remains visibly illuminated and the chute stays open after four seconds P15 (874.1329, 586.976)
-MOTH GROTTO true steer off catch onto mushroom threshold P15 (943.4659, 909.9266)
-MOTH GROTTO true cross d225 to M01 M01 (1248.133, 59.98123)
-MOTH GROTTO true M01 returns onto dry east bank P15 (933.7111, 909.9252)
-MOTH GROTTO true jump to lower launch shore P15 (1091.259, 789.9792)
-MOTH GROTTO true climb back onto catch with downward recoil P15 (816.8198, 586.9252)
-TRACE throat (761.0663, 312.7154)
-MOTH GROTTO true recoil up the open bypass and steer onto the reformed bridge P15 (865.066, 335.9253)
-MOTH GROTTO true recoil to sunlit upper lip P15 (796.0751, 59.98751)
-MOTH GROTTO true return to P13 through d019 P13 (942.0013, 2041.925)
-MOTH GROTTO true complete descent and recovery at full health P13 (942.0013, 2041.925)
-MOTH GROTTO true open P15/d019 P15 (700.0, 60.0)
-MOTH GROTTO true approach the entry lip P15 (803.9996, 59.92527)
-MOTH GROTTO true settle on the closed stone lid P15 (860.3326, 335.9998)
-MOTH GROTTO true drop outside the lid while the flower is dark P15 (786.6656, 586.9773)
-MOTH GROTTO true dark bypass lands on M01 shore without firing P15 (942.665, 909.9822)
-MOTH GROTTO true open P15/d019 P15 (700.0, 60.0)
-MOTH GROTTO true take the outer side of the closed lid P15 (946.9989, 335.9999)
-MOTH GROTTO true guide opens direct chute; holding the outer line skips the dry catch P15 (940.2997, 909.9716)
-MOTH GROTTO true lit flower remains visible after reaching the lower shore P15 (940.2997, 909.9716)
-MOTH GROTTO true open P15/d019 P15 (700.0, 60.0)
-MOTH GROTTO true walk past closed slab and investigate cocoon from fixed bank P15 (1103.02, 335.9253)
-MOTH GROTTO true player can look back six seconds after a shot from solid ground P15 (1018.319, 335.9253)
-MOTH GROTTO true revisit the opened shaft at walking pace and drop to the foot P15 (940.3187, 909.9716)
-P15 checks=29 failures=0
+PASS P15 arm trace before crossing P13/d019
+PASS P15 enter P15 through physical d019
+PASS P15 read the two open sides of the sunlit shelf (696.0, 60.0)
+PASS P15 drop left to the foraging perch (431.0, 291.0)
+PASS P15 go around the end into the west gallery (83.0, 536.0)
+PASS P15 step up to the rooted thorn strip (246.0, 536.0)
+PASS P15 clear the tile-grown thorns and land on their far side (456.0, 536.0)
+PASS P15 leave the west rock at its broken end; lower cap catches the descent (632.0, 715.0)
+PASS P15 look down from the cap (553.0, 715.0)
+PASS P15 drop to the forager's lower bank (496.0, 851.0)
+PASS P15 clear root_forager; position (579.92, 850.9252)
+PASS P15 reach the lip of the fungus floor (651.0, 851.0)
+PASS P15 normal exit to M01/d225 with uninterrupted trace
+PLAINS P15 failures=0 checks=13
+east  P13/d019 -> P15 -> M01/d225  complete  samples=135  min_hp=5.0
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS P15 arm trace before crossing P13/d019
+PASS P15 enter P15 through physical d019
+PASS P15 find the intact bridge below the entry (696.0, 60.0)
+PASS P15 descend onto the closed stone cover (927.0, 297.0)
+PASS P15 move to fixed ground before waking the moth (1200.0, 297.0)
+PASS P15 moth lights the flower and opens the stone cover
+PASS P15 close the distance on the wide timber by the lamp (1381.0, 297.0)
+PASS P15 clear lamp_keeper; position (1334.591, 296.9253)
+PASS P15 drop from the guarded end to the right-hand gallery (1537.0, 561.0)
+PASS P15 follow the gallery above the lower thorn bed (1735.0, 561.0)
+PASS P15 descend beside the gallery and turn under the bridge (1431.0, 809.0)
+PASS P15 drop from the lower shelf towards the mushroom entrance (1210.0, 910.0)
+PASS P15 stop on the dry threshold; inspect both luminous walls before committing (918.0, 910.0)
+PASS P15 capture the real opening before crossing, normal camera
+PASS P15 normal exit to M01/d225 with uninterrupted trace
+PLAINS P15 failures=0 checks=15
+return  M01/d225 -> P15 -> P13/d019  complete  samples=78  min_hp=4.0
+PASS P15 arm trace before crossing M01/d225
+PASS P15 enter P15 through physical d225
+PASS P15 M01 sends the player to the dry shore (942.0, 910.0)
+PASS P15 approach the higher eastern floor (1285.0, 910.0)
+PASS P15 jump onto the low fungus sill (1385.0, 809.0)
+PASS P15 turn toward the high underside of the old trestle (1345.0, 809.0)
+PASS P15 recoil onto the one-way return deck from the fungal sill (1234.0, 546.0)
+PASS P15 use the pier to aim up through the flower bridge (1210.0, 546.0)
+PASS P15 rise through the upper deck to the sentry's flank (1295.0, 297.0)
+PASS P15 close on the inner half of the gunner's bank (1382.0, 297.0)
+PASS P15 clear lamp_keeper; position (1336.209, 296.9253)
+PASS P15 cross the sleeping iris from the other side (925.0, 297.0)
+PASS P15 draw level with the opening to the plains (805.0, 60.0)
+PASS P15 line up with the real north hatch (700.0, 60.0)
+PASS P15 normal exit to P13/d019 with uninterrupted trace
+PLAINS P15 failures=0 checks=15
+light  P13/d019 -> P15 -> M01/d225  complete  samples=90  min_hp=5.0
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS P15 arm trace before crossing P13/d019
+PASS P15 enter P15 through physical d019
+PASS P15 find the intact bridge below the entry (696.0, 60.0)
+PASS P15 descend onto the closed stone cover (927.0, 297.0)
+PASS P15 move to fixed ground before waking the moth (1200.0, 297.0)
+PASS P15 moth lights the flower and opens the stone cover
+PASS P15 return to the open lid and stand on the previously hidden dry deck (942.0, 546.0)
+PASS P15 escape through the western end beneath the bridge gunner (761.0, 546.0)
+PASS P15 fall onto the low bypass cap (706.0, 715.0)
+PASS P15 line up the open fungal hatch (797.0, 715.0)
+PASS P15 release lateral steering over the opening
+PASS P15 normal exit to M01/d225 with uninterrupted trace
+PLAINS P15 failures=0 checks=12

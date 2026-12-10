@@ -4,41 +4,62 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "重切 P13 至 M01 的上下岩腔，让光蛾与石盖改变同一处落口。",
-    "goal": "从亮处渐入菌地，在上层看清可站石盖和下层岩岸，再决定怎样进入地穴。",
-    "obstacle": "花暗时石盖承重，打空会被枪械反冲推向岩肩。光蛾被击中才离开灯囊。",
-    "decision": "赶路可从石盖西端绕下。想试灯囊时，留在内侧会落到中岸，借枪械反冲后控向外侧则可直接进下层。",
-    "recovery": "一旦光蛾停在花上，石盖保持开放，玩家可以走回石盖观察或由中岸反冲穿过常开侧口。底部到上口有连续无伤回路。",
-    "composition": "两块起伏相对的岩体夹出上腔、横桥与下方菌厅。菌盖在东岸扎根，下层踏面采用邻区菌地原生表面。",
+    "scope": "从平原根颈落入通往菌穴的采集廊，两扇上下出口之间横穿旧采架和菌岸。",
+    "goal": "从上口直接看见地势向两侧展开。向西走采架再下草生刺床；向东先看闭合石盖、发光蛾茧和花台哨兵，决定何时开盖。",
+    "obstacle": "西刺床隔开采架落地面的左右端，低处巡游体绕守菌岸。东哨兵的射线越过花台，朝灯囊出枪时还要管理反冲站位。",
+    "decision": "不点灯可向西绕架下探，跃刺后与巡游体对阵；在东侧射出光蛾后，可以回到已开的石盖直接落回中层，也可抢上花台打哨兵，走外侧长廊观察底舱后折返。",
+    "recovery": "花台下方横贯干架；进入灯盖落口会被架面接住，左沿还接一层菌帽架。M01 的回访口接在右侧干岸，可以从低菌台反冲回架上，沿桥绕回上口。",
+    "composition": "原左右实岩内分别开出采架回廊与菌岸。两层共用中央通体空腔，花桥与下方干架之间有支柱。背景由浅根层渐转入菌盖，承受落地和越刺的轮廓全部水平。",
     "actions": [
-      "从岩唇落上石盖并观察灯囊",
-      "选择西侧缓降，或击中灯囊引蛾至花",
-      "控制开盖后的落点，回程借侧口反冲上行"
+      "从接收台左侧落到采架背面，向右跳过根生刺床，再转到下层处理巡游体。",
+      "从右侧落在闭石盖，移到稳固木桥射灯囊，等蛾停在花上，再选择走开口还是守桥哨兵外侧。",
+      "从 M01 反向回干岸，先穿到中层，再从下方穿上旧桥，以反冲返回日光上口。"
     ],
-    "clue_feedback": "灯囊挨着岩面。射中时光蛾飞向花，蛾停在花上，花持续发亮，石盖保持开启，留出走回观察的时间。",
-    "payoff": "不射击也能稳稳换岸。主动试灯可以跳过整块中岸，同一组可见地形支持下行和回升。",
-    "alternative": "首个可玩版本让蛾飞回灯囊、石盖自动合上。首玩者能打中灯囊却没读出开盖。把光蛾改为停在花上，玩家从固定岸绕回时仍能看到花亮和石盖消失，并可走入落口。"
+    "clue_feedback": "花台与门盖同高，蛾从囊飞向灯心后常驻。盖下透出干木横梁和低处接收岸，中央高低桥能从两端相互看到。 真下门的两侧贴壁菌褶与远处青光通向同一个开口，岸头可以在越过门线前停步比较菌岸与洞底。",
+    "payoff": "同一个花桥，去程能点亮并缩短下行，回程能从其下方把有支柱的架面用作登高跳台。",
+    "alternative": "原方案左右 3/4 多为实岩，开盖或绕盖都局限在中间一条竖缝。比较过开两条对称井的草案，选择西采架下穿、东长廊回卷，在中央交会，让不同来向的挑战具有不同地形和敌情。"
   },
   "selected": [
     "terrain.polygon",
+    "platform.timber",
     "environment.local_light",
     "switch.light",
-    "gate.masonry"
+    "gate.masonry",
+    "hazard.spikes",
+    "enemy.patrol",
+    "enemy.sentry",
+    "recovery.anchor"
   ],
   "conditions": [
     "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "next": "在真人触屏上复看从固定岸瞄准灯囊的容错，以及两种落法是否容易区分。",
+  "next": "用本版正常机位做独立首次游玩，在手机整图复核后决定是否进入正式房源。",
   "trial": {
     "state": "独立候选",
-    "verification": "基础枪实走暗桥、射空、照花开盖、内侧中岸与外侧直落、M01 往返及低岸反冲回 P13。站在固定岸射击后隔六秒回看，花仍亮，走回打开的石盖仍可直下。",
+    "verification": "Godot 原生触控实走，真邻房跨门开始并越过真终门。可复跑模式 west、east、return、light。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-    "room_document_sha256": "67ef3cc62724f7c3f03e282c7c90d899f75810c1dd8ab86b37d5527e54447cc3",
+    "room_document_sha256": "2ebb5e5c6467b265d4ae9317778391050504c45e74918ddb6d15cae979a50733",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-        "sha256": "f6999747d09ef942a2077404bcc9ae17195f448578a2fb7f4fed4a4ad731dfbb"
+        "sha256": "ac06cb87710296c7a48e4bcd7304671d7ab7a9c3b984edb48ba139406f4b90af"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/west-trace.json",
+        "sha256": "a5deab7d6f2b738e7b815820fd08ab84807be182c324c669860f6512ba8d1699"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
+        "sha256": "44af7b2b0e0325990d8aee7cc332fd0794da406c14406cb244db09402cfb8ae6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/return-trace.json",
+        "sha256": "291651574b1b4e1efa974ec2d1f743f5d4670ff72a47ead942cfe04ea568b81b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/light-trace.json",
+        "sha256": "2dd9bef99b840863b22a0131a575e8ff4281f2d9be92dd29d6b27355aea50fa0"
       }
     ]
   },
@@ -48,32 +69,26 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
-          "sha256": "19677db2cd9f5c3a518802602e3926cc676fc50326ac7d287ed1bc273ffe4c47",
+          "sha256": "2dc8a4290f1ab07752d70ec31146910458a107e7a15755e5fa0ebff3ed20ec65",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
-          "sha256": "64cd34b13533b3a422a7b4e47373c52b771297f1004111facd50306181af8edf",
+          "sha256": "36d607ab6cd74a2702593937153104cbe973647834d86d9fbc6b41e3d96cc6c3",
           "role": "annotated"
         }
       ],
-      "input_sha256": "6e69b1d99d10df69e6bf907f9c7484736ce97876d8bf68838f8cc0a22ebb1a77"
+      "input_sha256": "659ffe97aadad7e7aefd9b3f1e25aae0f09f209a39b80a8fac3f89e32abee5f5"
     }
   },
   "notes": [
-    "使用基础枪从 P13 方向下到石盖，试了打空、穿行闭盖、照花开盖和无射击绕行。菌地收口沿真踏面绘制，更换材质时去掉了岩腹里可见的矩形边。",
-    "定向实走使用隔离存档，真人手机操作和最终美术待验。"
+    "光蛾保持停在花旁。西线不用唤蛾也能通过采架和刺床，东部走外廊会与花台哨兵相遇，下岸回访能反向登桥。",
+    "新混合远景保留平原石色与深层菌盖，将前景水平踏面与背景伞缘拉开。两处旧架柱承托窗内横木。",
+    "旧源 b382fb51 的无提示首次游玩由 d019 到达 M01，途中受伤两次；直到落下看到房名才确认底门。现源把 M01 同款菌冠靠近真洞两岸，在洞内竖壁加上贴壁菌褶，孔底露出 M01 接收段的青色光层。东廊定向实走在 x918、y910 停步取普通机位，随后真实越门。玩家能否自行识别这项线索仍待本版首遇。"
   ],
   "candidate_review": {
-    "first_read": "画面上下都有洞口，右下两级菌台、左侧草台和右上亮灯的平台沿曲折洞壁相接。",
-    "observation": "菌盖的大小容易先吸引注意，但前景菌台有平直紫色边，背景菌群颜色淡且没有平边。左台尽头、右上平台左端的机械横梁和它旁边的窄口都看得见，能从洞底向上追到最顶的左台。右上灯后方是合拢的洞壁，可读为台端的目标。",
-    "status": "通过",
-    "input_sha256": "36de51e4f64241938289c3334abe229ea9d3cf2b96911805a3d6119370435e7e",
-    "play_sample": {
-      "candidate_sha256": "67ef3cc62724f7c3f03e282c7c90d899f75810c1dd8ab86b37d5527e54447cc3",
-      "observation_sha256": "b86889be9c8b7a017165646228909b8acd45953b2423c350d710144ad8710006",
-      "observation": "试玩者在灯囊旁射击后看到了厚石盖消失，随后经中岸到菌台，满血进入 M01。单次操作同时试过互动键，没有单独确认开盖条件。",
-      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P15/first.md"
-    }
+    "status": "未验",
+    "observation": "本版定向实操已登记。尚待同版独立首遇和玩家手机审阅。",
+    "input_sha256": "3897c898ab9d5186d8b208fbf356f2c96f7412e56ebea99d5c7524c05ab9d5b4"
   }
 }

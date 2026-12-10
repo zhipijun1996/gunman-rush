@@ -79,359 +79,74 @@
   "actions": [],
   "save_layout_version": 1,
   "entities": {
-    "old_road_scarp": {
-      "id": "old_road_scarp",
-      "definition_id": "terrain.polygon",
+    "brake_beam": {
+      "id": "brake_beam",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
-        "points": [
-          [
-            -45,
-            768
-          ],
-          [
-            646,
-            768
-          ],
-          [
-            635,
-            807
-          ],
-          [
-            586,
-            852
-          ],
-          [
-            546,
-            908
-          ],
-          [
-            554,
-            918
-          ],
-          [
-            678,
-            925
-          ],
-          [
-            738,
-            932
-          ],
-          [
-            894,
-            932
-          ],
-          [
-            887,
-            954
-          ],
-          [
-            845,
-            1023
-          ],
-          [
-            722,
-            1075
-          ],
-          [
-            605,
-            1145
-          ],
-          [
-            488,
-            1285
-          ],
-          [
-            393,
-            1404
-          ],
-          [
-            428,
-            1444
-          ],
-          [
-            531,
-            1470
-          ],
-          [
-            622,
-            1509
-          ],
-          [
-            709,
-            1525
-          ],
-          [
-            860,
-            1525
-          ],
-          [
-            858,
-            1567
-          ],
-          [
-            783,
-            1614
-          ],
-          [
-            660,
-            1658
-          ],
-          [
-            572,
-            1726
-          ],
-          [
-            467,
-            1840
-          ],
-          [
-            506,
-            1931
-          ],
-          [
-            600,
-            2023
-          ],
-          [
-            646,
-            2107
-          ],
-          [
-            755,
-            2107
-          ],
-          [
-            755,
-            2190
-          ],
-          [
-            -45,
-            2190
-          ]
-        ]
+        "rect": [
+          720,
+          613,
+          404,
+          19
+        ],
+        "one_way": true
       }
     },
-    "east_causeway": {
-      "id": "east_causeway",
-      "definition_id": "terrain.polygon",
+    "upper_pick": {
+      "id": "upper_pick",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
-        "points": [
-          [
-            865,
-            810
-          ],
-          [
-            976,
-            810
-          ],
-          [
-            1025,
-            765
-          ],
-          [
-            1095,
-            701
-          ],
-          [
-            1149,
-            644
-          ],
-          [
-            1215,
-            611
-          ],
-          [
-            1262,
-            552
-          ],
-          [
-            1318,
-            505
-          ],
-          [
-            1370,
-            490
-          ],
-          [
-            1417,
-            460
-          ],
-          [
-            1455,
-            443
-          ],
-          [
-            1795,
-            443
-          ],
-          [
-            1795,
-            2190
-          ],
-          [
-            908,
-            2190
-          ],
-          [
-            908,
-            2066
-          ],
-          [
-            962,
-            2066
-          ],
-          [
-            962,
-            2082
-          ],
-          [
-            1136,
-            2082
-          ],
-          [
-            1136,
-            1790
-          ],
-          [
-            1150,
-            1751
-          ],
-          [
-            1190,
-            1717
-          ],
-          [
-            1260,
-            1678
-          ],
-          [
-            1380,
-            1653
-          ],
-          [
-            1482,
-            1609
-          ],
-          [
-            1477,
-            1510
-          ],
-          [
-            1502,
-            1431
-          ],
-          [
-            1482,
-            1318
-          ],
-          [
-            1424,
-            1238
-          ],
-          [
-            1390,
-            1147
-          ],
-          [
-            1287,
-            1034
-          ],
-          [
-            1181,
-            1024
-          ],
-          [
-            1113,
-            974
-          ],
-          [
-            1033,
-            927
-          ],
-          [
-            970,
-            902
-          ],
-          [
-            940,
-            877
-          ],
-          [
-            892,
-            852
-          ],
-          [
-            866,
-            830
-          ]
-        ]
+        "rect": [
+          780,
+          262,
+          355,
+          19
+        ],
+        "one_way": true
       }
     },
-    "old_vault": {
-      "id": "old_vault",
-      "definition_id": "terrain.polygon",
+    "sorting_walk": {
+      "id": "sorting_walk",
+      "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
-        "points": [
-          [
-            -45,
-            -40
-          ],
-          [
-            1795,
-            -40
-          ],
-          [
-            1795,
-            218
-          ],
-          [
-            1658,
-            232
-          ],
-          [
-            1530,
-            177
-          ],
-          [
-            1354,
-            123
-          ],
-          [
-            1111,
-            115
-          ],
-          [
-            932,
-            146
-          ],
-          [
-            742,
-            212
-          ],
-          [
-            577,
-            310
-          ],
-          [
-            445,
-            453
-          ],
-          [
-            302,
-            515
-          ],
-          [
-            162,
-            567
-          ],
-          [
-            -45,
-            590
-          ]
-        ]
+        "rect": [
+          605,
+          1005,
+          650,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "weighbridge": {
+      "id": "weighbridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          493,
+          1448,
+          457,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "bottom_sling": {
+      "id": "bottom_sling",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1000,
+          1821,
+          393,
+          19
+        ],
+        "one_way": true
       }
     },
     "freight_echo": {
@@ -440,23 +155,55 @@
       "definition_version": 1,
       "properties": {
         "position": [
-          802,
-          923
+          466,
+          736
         ],
         "paired_offset": [
-          322,
-          1085
+          -42,
+          950
         ],
         "facings": [
-          "up",
-          "left"
+          "right",
+          "right"
         ],
         "portal_size": [
           16,
-          104
+          90
         ],
         "exit_clearance": 6,
         "section_id": "main"
+      }
+    },
+    "quarry_saw": {
+      "id": "quarry_saw",
+      "definition_id": "hazard.gear",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          776,
+          951
+        ],
+        "travel": [
+          0,
+          103
+        ],
+        "period": 4.8,
+        "phase": 0.28,
+        "section_id": "main"
+      }
+    },
+    "cargo_teeth": {
+      "id": "cargo_teeth",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1324,
+          1359,
+          94,
+          20
+        ],
+        "facing": "up"
       }
     },
     "causeway_watch": {
@@ -465,107 +212,719 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          1526,
+          1408,
           425
         ]
       }
     },
-    "west_bank": {
-      "id": "west_bank",
+    "sorting_diver": {
+      "id": "sorting_diver",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1163,
+          1204
+        ]
+      }
+    },
+    "old_road_apron": {
+      "id": "old_road_apron",
       "definition_id": "recovery.anchor",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          487,
-          703,
-          96,
+          60,
+          704,
+          94,
           66
         ],
         "point": [
-          535,
+          107,
           750
         ],
         "section": "main"
       }
     },
-    "echo_bank": {
-      "id": "echo_bank",
+    "sorting_bay": {
+      "id": "sorting_bay",
       "definition_id": "recovery.anchor",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          706,
-          867,
-          96,
+          998,
+          941,
+          94,
           66
         ],
         "point": [
-          754,
-          914
+          1045,
+          987
         ],
         "section": "main"
       }
     },
-    "root_bank": {
-      "id": "root_bank",
+    "weigh_bay": {
+      "id": "weigh_bay",
       "definition_id": "recovery.anchor",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          901,
-          1995,
-          96,
+          643,
+          1384,
+          94,
           66
         ],
         "point": [
-          949,
+          690,
+          1430
+        ],
+        "section": "main"
+      }
+    },
+    "root_apron": {
+      "id": "root_apron",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          938,
+          1996,
+          94,
+          66
+        ],
+        "point": [
+          985,
           2042
         ],
         "section": "main"
       }
     },
-    "receiver_rollers": {
-      "id": "receiver_rollers",
-      "definition_id": "platform.conveyor",
+    "crane_ridge": {
+      "id": "crane_ridge",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "bounds": [
-          908,
-          2060,
-          54,
-          6
-        ],
-        "surface_speed": 202,
-        "section_id": "main"
+        "points": [
+          [
+            195,
+            175
+          ],
+          [
+            109,
+            236
+          ],
+          [
+            109,
+            285
+          ],
+          [
+            90,
+            346
+          ],
+          [
+            78,
+            346
+          ],
+          [
+            59,
+            372
+          ],
+          [
+            59,
+            419
+          ],
+          [
+            92,
+            419
+          ],
+          [
+            92,
+            405
+          ],
+          [
+            565,
+            405
+          ],
+          [
+            565,
+            438
+          ],
+          [
+            477,
+            456
+          ],
+          [
+            425,
+            456
+          ],
+          [
+            337,
+            466
+          ],
+          [
+            337,
+            474
+          ],
+          [
+            256,
+            484
+          ],
+          [
+            209,
+            484
+          ],
+          [
+            128,
+            497
+          ],
+          [
+            128,
+            509
+          ],
+          [
+            102,
+            522
+          ],
+          [
+            85,
+            522
+          ],
+          [
+            59,
+            533
+          ],
+          [
+            59,
+            542
+          ],
+          [
+            19,
+            553
+          ],
+          [
+            -5,
+            553
+          ],
+          [
+            -45,
+            542
+          ],
+          [
+            -45,
+            -40
+          ],
+          [
+            1795,
+            -40
+          ],
+          [
+            1795,
+            155
+          ],
+          [
+            1731,
+            222
+          ],
+          [
+            1694,
+            222
+          ],
+          [
+            1630,
+            184
+          ],
+          [
+            1630,
+            153
+          ],
+          [
+            1505,
+            115
+          ],
+          [
+            1315,
+            115
+          ],
+          [
+            1190,
+            100
+          ],
+          [
+            1190,
+            86
+          ],
+          [
+            1065,
+            71
+          ],
+          [
+            685,
+            71
+          ],
+          [
+            560,
+            85
+          ],
+          [
+            560,
+            96
+          ],
+          [
+            472,
+            110
+          ],
+          [
+            420,
+            110
+          ],
+          [
+            332,
+            133
+          ],
+          [
+            332,
+            152
+          ],
+          [
+            246,
+            175
+          ]
+        ]
       }
     },
-    "inbound_feed": {
-      "id": "inbound_feed",
-      "definition_id": "platform.conveyor",
+    "west_lower_dock": {
+      "id": "west_lower_dock",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "bounds": [
-          962,
-          2060,
-          174,
-          22
-        ],
-        "surface_speed": 202,
-        "section_id": "main"
+        "points": [
+          [
+            218,
+            930
+          ],
+          [
+            151,
+            940
+          ],
+          [
+            119,
+            940
+          ],
+          [
+            70,
+            1007
+          ],
+          [
+            70,
+            1162
+          ],
+          [
+            533,
+            1162
+          ],
+          [
+            533,
+            1200
+          ],
+          [
+            502,
+            1220
+          ],
+          [
+            483,
+            1220
+          ],
+          [
+            452,
+            1234
+          ],
+          [
+            452,
+            1246
+          ],
+          [
+            334,
+            1260
+          ],
+          [
+            265,
+            1260
+          ],
+          [
+            147,
+            1321
+          ],
+          [
+            147,
+            1369
+          ],
+          [
+            128,
+            1430
+          ],
+          [
+            116,
+            1430
+          ],
+          [
+            97,
+            1490
+          ],
+          [
+            97,
+            1597
+          ],
+          [
+            330,
+            1597
+          ],
+          [
+            330,
+            1644
+          ],
+          [
+            411,
+            1644
+          ],
+          [
+            411,
+            1718
+          ],
+          [
+            877,
+            1718
+          ],
+          [
+            877,
+            1756
+          ],
+          [
+            788,
+            1777
+          ],
+          [
+            736,
+            1777
+          ],
+          [
+            647,
+            1791
+          ],
+          [
+            647,
+            1803
+          ],
+          [
+            522,
+            1817
+          ],
+          [
+            412,
+            1817
+          ],
+          [
+            287,
+            1841
+          ],
+          [
+            287,
+            1861
+          ],
+          [
+            216,
+            1885
+          ],
+          [
+            117,
+            1885
+          ],
+          [
+            117,
+            1970
+          ],
+          [
+            399,
+            1970
+          ],
+          [
+            399,
+            2019
+          ],
+          [
+            674,
+            2019
+          ],
+          [
+            674,
+            2129
+          ],
+          [
+            549,
+            2190
+          ],
+          [
+            80,
+            2190
+          ],
+          [
+            -45,
+            2123
+          ],
+          [
+            -45,
+            768
+          ],
+          [
+            410,
+            768
+          ],
+          [
+            410,
+            679
+          ],
+          [
+            454,
+            679
+          ],
+          [
+            454,
+            768
+          ],
+          [
+            687,
+            768
+          ],
+          [
+            687,
+            816
+          ],
+          [
+            511,
+            840
+          ],
+          [
+            300,
+            873
+          ]
+        ]
       }
     },
-    "outfeed_lip": {
-      "id": "outfeed_lip",
-      "definition_id": "platform.timber",
+    "root_shore": {
+      "id": "root_shore",
+      "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "rect": [
-          826,
-          913,
-          68,
-          19
-        ],
-        "one_way": true
+        "points": [
+          [
+            1580,
+            655
+          ],
+          [
+            1534,
+            588
+          ],
+          [
+            1508,
+            588
+          ],
+          [
+            1462,
+            570
+          ],
+          [
+            1462,
+            554
+          ],
+          [
+            1397,
+            536
+          ],
+          [
+            1359,
+            536
+          ],
+          [
+            1294,
+            503
+          ],
+          [
+            1294,
+            443
+          ],
+          [
+            1795,
+            443
+          ],
+          [
+            1795,
+            2123
+          ],
+          [
+            1670,
+            2190
+          ],
+          [
+            1033,
+            2190
+          ],
+          [
+            908,
+            2144
+          ],
+          [
+            908,
+            2060
+          ],
+          [
+            1497,
+            2060
+          ],
+          [
+            1497,
+            1967
+          ],
+          [
+            1708,
+            1967
+          ],
+          [
+            1708,
+            1725
+          ],
+          [
+            1690,
+            1725
+          ],
+          [
+            1690,
+            1598
+          ],
+          [
+            1609,
+            1531
+          ],
+          [
+            1561,
+            1531
+          ],
+          [
+            1480,
+            1514
+          ],
+          [
+            1480,
+            1500
+          ],
+          [
+            1413,
+            1483
+          ],
+          [
+            1373,
+            1483
+          ],
+          [
+            1306,
+            1469
+          ],
+          [
+            1306,
+            1456
+          ],
+          [
+            1256,
+            1442
+          ],
+          [
+            1226,
+            1442
+          ],
+          [
+            1176,
+            1420
+          ],
+          [
+            1176,
+            1379
+          ],
+          [
+            1623,
+            1379
+          ],
+          [
+            1623,
+            1334
+          ],
+          [
+            1684,
+            1334
+          ],
+          [
+            1684,
+            1279
+          ],
+          [
+            1649,
+            1249
+          ],
+          [
+            1629,
+            1249
+          ],
+          [
+            1594,
+            1207
+          ],
+          [
+            1594,
+            1174
+          ],
+          [
+            1539,
+            1132
+          ],
+          [
+            1507,
+            1132
+          ],
+          [
+            1452,
+            1087
+          ],
+          [
+            1452,
+            1006
+          ],
+          [
+            1658,
+            1006
+          ],
+          [
+            1658,
+            976
+          ],
+          [
+            1678,
+            976
+          ],
+          [
+            1678,
+            858
+          ],
+          [
+            1640,
+            792
+          ],
+          [
+            1618,
+            792
+          ],
+          [
+            1580,
+            725
+          ]
+        ]
       }
     }
   },
@@ -574,42 +933,84 @@
       "causeway_watch": {
         "species_id": "species.7aa003bee373",
         "drop_profile_id": "drop.7aa003bee373.t0"
+      },
+      "sorting_diver": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
       }
     }
   },
   "scenery": {
-    "backdrop": "res://assets/plains_v8/painted_limestone_material.png",
-    "wall": {
-      "texture": "res://assets/plains_v8/painted_limestone_material.png",
-      "tint": "#00000078",
-      "points": [
-        [
-          -40,
-          -40
-        ],
-        [
-          1790,
-          -40
-        ],
-        [
-          1790,
-          2190
-        ],
-        [
-          -40,
-          2190
-        ]
-      ]
-    },
+    "backdrop": "res://assets/scenery/p13/quarry_backcut.webp",
     "pieces": [
       {
         "name": "root_beacon",
         "texture": "res://assets/scenery/mushroom_caverns/glowcap.png",
         "at": [
-          707,
-          2107
+          1016,
+          2060
         ],
-        "z_index": -6
+        "z_index": -8
+      },
+      {
+        "name": "CraneCrownFrame",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          1041,
+          613
+        ],
+        "source_rect": [
+          0,
+          95,
+          145,
+          343
+        ],
+        "z_index": -13
+      },
+      {
+        "name": "BrakeServiceFrame",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          891,
+          1005
+        ],
+        "source_rect": [
+          0,
+          95,
+          145,
+          382
+        ],
+        "z_index": -13
+      },
+      {
+        "name": "WeighingBerthLeg",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          700,
+          1718
+        ],
+        "source_rect": [
+          0,
+          95,
+          145,
+          260
+        ],
+        "z_index": -13
+      },
+      {
+        "name": "RootSlingLeg",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          1285,
+          2060
+        ],
+        "source_rect": [
+          0,
+          95,
+          145,
+          229
+        ],
+        "z_index": -13
       }
     ]
   },
