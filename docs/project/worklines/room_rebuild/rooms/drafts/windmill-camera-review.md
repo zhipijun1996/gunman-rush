@@ -1,4 +1,6 @@
-# P10 门岸镜头最终内部审看
+# P10 门岸镜头最终内部审看（历史版本）
+
+本页保留本次空间重做以前的证据。现行房源与实走见[逐房施工状态](../../scope.md)。
 
 **90d9e92d 的门岸镜头通过专业复核。** 对照 89db9e94 的两处原生机位，本版从 P06 上岸和从 P11 折返时，都可以同时看见守鸟、角色的站脚和剩余岸宽。鸟准备俯冲时，翼尖、身体和头部能连成一个活动轮廓；「互动」灰圈与文字已落在岸沿下方。上行背景的钟塔仍在，但此时人物上方的鸟能与背景分开。两份房源逐项比对，差异只在镜头配置。[旧版两处读图问题](https://github.com/zhipijun1996/gunman-rush/blob/09a94de8c4a9acabea55c2da3e2e62236a233e7f/docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/encounters.md) · [同一预警时刻的新旧画面对照](P10-evidence/hud-detail.jpg)
 
