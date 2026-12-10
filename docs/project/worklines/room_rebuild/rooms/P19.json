@@ -4,61 +4,127 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "平原检修渠连接 P02 和 P20，一池蓄水决定横穿的高度。",
-    "goal": "从上游看见横在水面的浮台，抵达西岸检修口，再从 P20 反向回井。",
-    "obstacle": "满水时渠底有伤害。放水后浮台搁浅，正面登西堰要越过 208 单位的高差。",
-    "decision": "赶路可从悬木台切向浮台，跳向西堰。好奇玩家可去东岸处理游兵，打铃放水，走原本淹没的渠床。返程西岸另有同一开关的射击点。",
-    "recovery": "向满水井迈空会失去一格生命。西岸失误实际回到刚站稳的堰顶，再横渡即可。",
-    "composition": "半开放的进水口逐层露出吊木台、东岸铃与池中浮台。两侧剪影收住水面，西堰背面的宽槽通往 P20。",
+    "scope": "P02 通往 P20 的旧检修水井，中央蓄水池把一次横穿拆出留水上渡和退水下穿两种走法。",
+    "goal": "由上游观察格栅、渠壁和浮台高度，沿堰口到达 P20。由 P20 回访时沿低岸穿过扫轮，从东侧返高水面，再登西侧检修廊出井。",
+    "obstacle": "上层巡守和东岸冲锋怪守住铃位。满水会造成伤害并封住渠底泄口，退水露出横扫轴轮与底板荆棘。",
+    "decision": "从吊台切入高浮台可以回避对岸的守卫。选择清掉东岸守卫射铃后，水面和浮台同时下降，原来淹没的检修喉口成为入下井的捷径。",
+    "recovery": "从西冠错脚踏入满水会实际损失一血并回到西冠，可立即重试。底井两端与齿轮旁安全袋设落脚锚，出口站台有空间准备越障。",
+    "composition": "旧水工格栅和固定绞盘先提示水井；渠墙与水尺围出中腹，水面下的沉积层和扫淤轮提示检修层。上下岸顶面保持水平，岸腹收尖让出射击和起跳空间。",
     "actions": [
-      "从 P02 经进水岩唇跃向木台",
-      "选满水横渡或在东岸打铃、下渠底反冲",
-      "从 P20 重返西堰，控水横渡后连跳出井"
+      "从上口跃向绞盘巡台，向下辨认吊台、浮台和东岸铃",
+      "保留高水过西堰，或从东岸射铃，落入退水泄口，越扫淤轮和荆棘到 P20",
+      "反向从 P20 穿过检修层，借东架返回铃位，再由高浮台跳至西侧检修廊，反冲出井"
     ],
-    "clue_feedback": "原生水尺、水面和浮台一起移动。水退到渠底后干路显露，东西两岸的风铃共用同一阀态。",
-    "payoff": "快线可绕过东岸游兵。放水线能领取游兵的原有掉落并从渠底读出堰的完整高度。",
-    "alternative": "原方案以吊篮送玩家往返，渠底的走法始终相同。本次选用随水浮台，留水与放水确实改变脚下可走面。"
+    "clue_feedback": "水尺刻度、水面与浮台位置同步变化；轮轴扫动范围能从泄口或西边安全袋看清。高水有实际危险，低水让身体通过原先淹没的泄口。",
+    "payoff": "保留高水的玩家绕开下井与两只原守卫。地面捷径让探索者遇到原有掉落，井腹覆盖含实体威胁的返途。",
+    "alternative": "原西堰及右下岸芯把通行挤在外沿，占去 52.32% 的房框。现将井芯挖通，水平接收边沿不同高度存在，实岩占 17.05%。"
   },
   "selected": [
-    "terrain.polygon",
-    "zone.water_level",
-    "platform.moving@motion_mode=follow_water",
-    "switch.shot",
-    "platform.timber",
-    "enemy.patrol",
     "enemy.charger",
-    "recovery.anchor"
+    "enemy.patrol",
+    "hazard.gear",
+    "hazard.spikes",
+    "platform.moving",
+    "platform.timber",
+    "recovery.anchor",
+    "switch.shot",
+    "terrain.polygon",
+    "zone.water_level"
   ],
   "conditions": [
-    "沿 P02 d330、P20 d331 两门，保留怪物和掉落身份。"
+    "锁定 d330 接 P02、d331 接 P20；原两只怪与掉落仍在。P20 的 TG03 奖励路径保留。"
   ],
-  "next": "从浮台复核向岸上铃阀的瞄准线和击中反馈，确认玩家能在落水前读出水位变化。",
+  "next": "在手机两种真实来向上独立观察玩家能否辨认退水会打开井底路径，以及能否从下方预读滚轮与回西廊的机会。",
   "trial": {
     "state": "独立候选",
-    "verification": "满水时从检修木台落上浮台，跳过渠面到西堰。东岸射铃会把水位降低 136，浮台搁浅，渠底显露。实走了两条去路、反向铃阀、落水扣血回堰，以及沿岩唇反冲返回 P02。",
+    "verification": "从 P02 经高水横渡 12 项、射铃排水走下井 15 项；从 P20 下井返上游 15 项。三条独立真实配对门轨迹完整。另测满水落空失去一血，回到西冠，然后仍能离井到 P20。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
+    "room_document_sha256": "f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-    "room_document_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
-        "sha256": "11ad315a4e60bd884ec17c31615e429131ba81b7ae294e93f0de30acd4577fe0"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-water-probe.gd",
-        "sha256": "7a11ddb8133803686b077363d89d99b08db5f80e60b24ca86e7c0c2f34a1cc38"
+        "sha256": "45178ae82ef06a37d7f62f06b3363e3f6970cdac3d74e32a7fbdb82e87f9da00"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-arrival.webp",
-        "sha256": "13a2bc404501a44931061cd055724aed88bd3a699fa89f4b766a13415d49d2db"
+        "sha256": "6c23389ec3c3e2216c6cebf211e9e55d157135c329a4dc9ec8812e8e37be1385"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-return.webp",
-        "sha256": "5480c01bd691c336722d6a7de0f6365e4a8b1ac98cd9618462d9e0dcb8b7e5fa"
+        "sha256": "5cffd7dcc4a12556f4868ee228288209b2dad6a48ff66acf62672000b2df015f"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-deck.webp",
-        "sha256": "94198e291e4f0d62c1f42d3ece787de523efc724ccfc676a8f0267bb2162cbf8"
+        "sha256": "63bdfa1c6eef5a5537dbdb014ba4c216112ca07127f4f1c0ff048c3ee4c6f1b8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/comparison.webp",
+        "sha256": "ca958050c45028d69cf2082b494e0b52b493b768ce3d751f622eca0e413cd0ea"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry-trace.json",
+        "sha256": "6215e4e642ce7cce530042bb38d647301fe74d1194afa0b2fc947b0b44c2d1f1"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.log",
+        "sha256": "7f95b5604b14bfb0cafbd4c88e79853872d244c584c3900145e5afb056752450"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.mp4",
+        "sha256": "48dbed60bf84eddf9cd3968d4dde21dff4e7424d5d598dce12deb3b42aa8dc13"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.webp",
+        "sha256": "b60a4c95697ccc589fbe2a8936db43c927e85dbad70f35009a654583e2afee36"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/flood.log",
+        "sha256": "235fc7f90a20efea1cb82717ce24b4a8ebac5d715812aadd3161dfd323a001de"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high-trace.json",
+        "sha256": "694254ad350d1cf6513e30adda2127bdd606fccbdb33564bb2001fc109e88ef8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high.log",
+        "sha256": "16d7f593e584c5c441635a4b66c4ad8e20af46f814040bbc6d313f81a8e337bb"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high.mp4",
+        "sha256": "b11404b43fe755977ddc38fe4a40704289208e603d3ec67519ce2aff5b8dbd49"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/play.gd",
+        "sha256": "a970c8fac026e60a7076606c09693ea652e05d755437dab554130b2dac9f5288"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse-trace.json",
+        "sha256": "65fbb6b8032f95e1ff555e73d8b69a217a5fbead7fdf83b01f5c5f28fb38eaa0"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse.log",
+        "sha256": "de8c332e3569af626e7ebdafee0e4d777345d0d456e2e1ed7d305d16cd057b4f"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse.mp4",
+        "sha256": "96406776c940b4ac9abbc04c186805d3a9aff824a6142618daca498b3fe09bb7"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh",
+        "sha256": "74bf2a606289be28ce233f63dbc46a353217b31ff23d2e72e95ba6379f48cb2b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/whole.gd",
+        "sha256": "4554b5abc6f80dbb123e1dc6364a8754ad869e84c910cec677423c78e915989f"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/whole.webp",
+        "sha256": "85ce29c6f98a63e566d2ecddaea48bc36871311f696345182bbad5024ca69381"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-water-probe.gd",
+        "sha256": "47353bb2e3f1b570363ab840f6e37b8f10cabf9719a686db074edab4498e3577"
       }
     ]
   },
@@ -68,32 +134,31 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
-          "sha256": "6ac9caf495b9483e0c45191b5716fd639460f35406a162e33d6ebb98dcfb7824",
+          "sha256": "395ecdb081cebe314eb0ab838fd75a38fd90e7219519630537b754c84d4b46a5",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
-          "sha256": "b71ff7ee0c858c94084ad72299a83665a487e475a93b298cd4f954e3372e447d",
+          "sha256": "e98cd25c9b47c3ecd64ea0bfbe3286fc240b08a0d0de45336054548154166b9c",
           "role": "annotated"
         }
       ],
-      "input_sha256": "84d9af0375fcdbff590b2261ad794f5e4d7d3893cfbe07d08e64d588ae9c0732"
+      "input_sha256": "65a5916637821e63449f75a854191f3d9f94445890876a6e930abc262b46a520"
     }
   },
   "notes": [
-    "满水时从检修木台落上浮台，跳过渠面到西堰。东岸射铃会把水位降低 136，浮台搁浅，渠底显露。实走了两条去路、反向铃阀、落水扣血回堰，以及沿岩唇反冲返回 P02。",
-    "独立试玩者从上岸落稳浮台，尝试从浮台射铃，但在本次试玩里没有辨认出水位变化。"
+    "实岩占比由 52.32% 降到 17.05%；中腹由同一浮台、同一活水面分别支持满水横渡、退水下穿和复水登井。地刺与轮有实际伤害范围。",
+    "标注剖面的实线路径和虚线路径均来自物理来向轨迹，红带为配置生成的危险覆盖；同尺前后对照以原生整图核查实岩投影。"
   ],
   "candidate_review": {
-    "first_read": "顶口往下先到两层岩唇，中央水池左右各有岸，左岸外还有一条折向画面底边的窄井。",
-    "observation": "悬挂的上台、水面中央的低台与两岸用高度分开，蓝色水面帮忙定出低台所在的位置。铃分别贴着左岸与吊台，右岸有兽；下出口可沿左侧空腔追到图边。水线下方是闭合的池底，不会与左侧下行口相混。",
-    "status": "通过",
-    "input_sha256": "0a025edebcc3f330232299f04fa67463352e006f72d3c27f5cd7f31e3c10e95f",
-    "play_sample": {
-      "candidate_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
-      "observation_sha256": "e2474540a27c1dc110bc21bb2b02be258f68bc26fa22d029113b097efae4596e",
-      "observation": "从上口落到浮台，看见了双岸的钟和游兵。尝试射左钟后未辨认出水位变化，本次掉一格生命，未过右岸。",
-      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P19/first.md"
+    "status": "未验",
+    "input_sha256": "a9f76996b355d7303a7420b26d48e68cb7776d32f191c9cb68cf2e36c8fa7448",
+    "observation": "作者完成原生画面、真实来向和风险落点自审；本候选四项证据（全图、碰撞、不同路线、视频）已提交独立审看。"
+  },
+  "previous_candidate_feedback": [
+    {
+      "room_document_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
+      "observation": "从上口落到浮台，看见了双岸的钟和游兵。尝试射左钟后未辨认出水位变化，本次掉一格生命，未过右岸。"
     }
-  }
+  ]
 }

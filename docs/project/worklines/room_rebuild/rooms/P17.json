@@ -4,48 +4,103 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "在 P04 的忙碌驿路旁做一处可选旧旅人歇脚地。经暗门进入，同门回程。",
-    "goal": "看见两张背靠岩壁的旅人座位，走到行囊对面的空位找到无忧余音，再从这个位置认出归路。",
-    "obstacle": "木阁搭在一条连续岩坡的内弯。从楼板下步行能碰到行李箱，抬眼又能回认头顶的座位。",
-    "decision": "沿坡穿过木阁，到箱旁回身跃上阁板。认出近路的玩家也能从半坡稍缓的岩肩直接起跳，先到座前。",
-    "recovery": "错过阁沿会落回缓坡。往下走可以去箱边再跳，往上走直接回到门台，离房时只需在顶口起跳。",
-    "composition": "来向画面以拱眼天光托住岩坡与木阁两层。取物后，玩家朝来时的门边风铃和连贯岩坡，身后留下棚布和对座行囊，归门与木阁同屏。",
+    "scope": "P04 暗门内保留旧旅人的静歇处。一次同门往返有两个领取顺序，井腹承接迟跳。",
+    "goal": "从风铃门台看见上层旧席和下方行李场。抵达空座取无忧余音，箱内七币可独立领取。",
+    "obstacle": "中央旧包板踩踏后开裂。离板早能登上东阁，迟跳会落在货兜；货院两片扎根的荆棘改变向东取箱、向西归门的起跳位置。",
+    "decision": "向东赶在板散前起跳先到空座，回程经下方货院。也可站在板上落入接应兜，先开箱，再从东岸反冲回到头顶的空座。",
+    "recovery": "板下木兜接住下落，到东侧地面为第一次荆棘留了起跳区。西岸托架和东岸装卸口各自接通上廊。",
+    "composition": "拱门里的平原天光穿过上下两层。旧席与七币箱在东侧上下相照，西侧风铃和包架串起归门的折线。",
     "actions": [
-      "从 P04 暗门落下，沿岩坡走到木阁下",
-      "随浅岸到箱，在尽头转身跳回座前；也可从坡肩直接上阁",
-      "取物后向左走下阁板，沿岩坡步行回门，再跃回 P04"
+      "从 P04 开出的暗门落在旧廊，踏上即将开裂的包板",
+      "选择及时离板上阁，或听板裂落入接应兜，下货院跳过荆棘寻箱",
+      "从旅人座俯看下层，再从西托架反冲归门；先拿行李的人也能从东岸先折回座前"
     ],
-    "clue_feedback": "木柱把尽头的小棚和入门时能看到的悬板连起来；当角色回身站到座前，拱眼天光在身后，整条归路出现在面前。",
-    "payoff": "赶路的人可以一跳走到旧旅人面对来路的位置。绕到阁下的人会知道行囊原是从哪一侧搬上去的，还可以带走箱中七币。",
-    "alternative": "试过让摆渡板送玩家去取行李。短支路的等船时间喧宾夺主，采用穿过楼下再回身上阁的构想。"
+    "clue_feedback": "承重板发出开裂反馈，迟跳后角色和包板下面的兜出现在同一区域。行李与两张旧席分居同一东岸两层，收下两件东西后真实原门可返回。",
+    "payoff": "先得余音的玩家会经过两个荆棘床回门。先开箱的玩家从东侧直返旅人座与原廊，两次安排对应不同顺序和回路。",
+    "alternative": "原版连续坡占去 87.18% 的房间。保留拱眼天光，把坡腹换成货兜和可双向通行的货院；实岩占 23.77%。"
   },
   "selected": [
-    "terrain.polygon",
+    "hazard.spikes",
+    "interaction.coin_chest",
+    "platform.crumble",
     "platform.timber",
-    "interaction.coin_chest"
+    "recovery.anchor",
+    "terrain.polygon"
   ],
   "conditions": [
-    "P04 的 discover_p04_old_road_niche 和双向 d010 原样沿用。装备 wr_P17_primary、七币箱 scatter22_P17 独立结算。"
+    "P04 的 discover_p04_old_road_niche、原 d010、wr_P17_primary 装备和 scatter22_P17 七币结算均保留。"
   ],
-  "next": "用真人触屏复看半坡起跳和取物后的回望镜头，再做最终美术验收。",
+  "next": "在手机全房图和实际来向上独立读暗拱前的木面，观察新玩家是否会主动利用下层货院再从另一侧回廊。",
   "trial": {
     "state": "独立候选",
-    "verification": "真实触屏输入验过坡下步行至箱、坡肩一跃上阁、两种领取顺序、七币实际入账、落低无伤。两种走法均沿同一条连续岩坡走回门台，途中不跳也不射击。原门往返和再入持久化通过。1280×720 原机位采到来向和取得装备后的归路。",
+    "verification": "两个独立新档从 P04 发现实际暗门；25 项快渡与 22 项迟跳检查全过，包括易碎板两种落点、东/西两处归层、七币和装备分别领取、P04 同门归返及再入持久化。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
-    "room_document_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
+    "room_document_sha256": "378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
-        "sha256": "d306aab0b48f3a8bebaf1891609f5b779f6b7cff3a3ec74098d09148a43e6d44"
+        "sha256": "bb9e9346d2f68376c13e0c069bee3270cb475275e1d40e106f962f911c9d3ada"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-arrival.webp",
-        "sha256": "8f882102cf019c2de395c0a400f703bfb3c83b281f998b4dea58043b6c6da190"
+        "sha256": "cf3155d9c831dfa28f589e26cc7b1e1aa63e8a7544197517fe1c7b7f4ee6b1a6"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-return.webp",
-        "sha256": "ffc142a355c758473ca7b6888e340db09a778b8309c5ae2d664fe6e59b9e5f9f"
+        "sha256": "8e557c5420f9609b1f547eec90cc938931404372580dd9d0191d9e55c1074cbc"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/catch.webp",
+        "sha256": "5da8a90478d3f9190151036679ec3614ad6b1f957f4f896121a738a86566232e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/comparison.webp",
+        "sha256": "e6adcc4f817226d06a96a205833ecbde0da8533466b7f550b68fe8775ff74d40"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high-trace.json",
+        "sha256": "c071837ff36d71f8709b3f1554de99c19cc3a0b21581e166d38e08eb4a39b819"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high.log",
+        "sha256": "7f34742e58a5a8feeeb02f6427f2570a1430f56c655d681b77554b16c41e6d4c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high.mp4",
+        "sha256": "94594dc8ebff36dbbf43dd8fd6950c5afbfcc007213c5a8c7d3b01206cdeff09"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low-trace.json",
+        "sha256": "6f4d336c3e322c345a3c4c405b87f3d67b87e594a3b6f976df774791d8625666"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low.log",
+        "sha256": "e59bf5a26e660c0f26883450f660e29da9b887c6e7d5edec47ee5f7021537521"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low.mp4",
+        "sha256": "0bd0b28ae56e71c58784a50ea83c463e5f0555b484b634e9d2110c9598ae777d"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/play.gd",
+        "sha256": "4474dc305aeb530846f6565e29b20d36cf29e71d007d572903778da3ebf5ef32"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/run.sh",
+        "sha256": "332ee5a5399c6f02a131cf56b10478087567d1c63ee2a2371326605bbdff54b5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/seat.webp",
+        "sha256": "485f56d7cfcb5119cf785699aaf770c6ae61b9666859cd6da8c380eb4a3ae449"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/whole.gd",
+        "sha256": "f7ab810518301ccad1e090d9f0113423938c5a0dbd56c8998258095f5ec8d367"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/whole.webp",
+        "sha256": "3ea7b43497f4c41865180a43f26ac1d7d78712150eae6f8d669232b8861296aa"
       }
     ]
   },
@@ -55,38 +110,42 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
-          "sha256": "db4e0fcfc97aecd8f5f23352d8701e33b0bd79eca3e01c6037f0afa8492085f2",
+          "sha256": "af28bc55210444e1a3946ab4b037cf927254ee41ebe4850a4c30ebc3a3657ac2",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
-          "sha256": "58742171d15bfb7fbb21ea054137494797e31983edcc17270cbb21fb1a2c28f0",
+          "sha256": "ae51e3ef9f69bc45bb2cf61f6c9d835b80af8251e7542fd8357813cb60f8b659",
           "role": "annotated"
         }
       ],
-      "input_sha256": "d20e0d82cf4968dce3b37a7838477d502a14d1676f0dfe6705a7590f02498c86"
+      "input_sha256": "5d3f5883c6fd9f3f8d45de32d3e6d9ab081ab0d61168e022c6fb4b5f7b0834ca"
     }
   },
   "notes": [
-    "作者读图与实走：入门可见岩坡转弯处架起的两张木凳；顺行会走到凳下，折返上阁时角色自然朝门。装备领取演出结束后，来时的岩坡、风铃和座位确实在同一机位。",
-    "独立试玩第一次从半坡起跳即上阁，拿到两项奖励后满血返回 P04。"
+    "旧坡占房框 87.18%，新候选占 23.77%（只算实岩栅格投影）。西拱砌体与深色木廊在手机普通画面的明度相近，首读时仍应观察是否误把背景接缝当踏面。",
+    "标注剖面的实线路径和虚线路径均来自物理来向轨迹，红带为配置生成的危险覆盖；同尺前后对照以原生整图核查实岩投影。",
+    "同版独立首遇使用真实键鼠取得旅人装备并打开蓝箱，观察时余额增加至六币。完整七币入账、同门归返与再入持久化由定向实走验证。"
   ],
   "candidate_review": {
-    "first_read": "左上口有一片平坦的草边落脚地，向右的长坡一路降到阁底；顺着右手边的小坡能看见亮拱里的箱子。",
-    "observation": "木阁的上层横板有篷布和货物，两侧的支柱之间露出完整的下层草地，过阁底的路一眼可追。箱后亮拱收成圆壁，没有穿到图边；从箱子折返，能沿同一条草边上坡回到左上落点。上层离地有明显高度，单图能分清两层，不能判断角色能用哪种动作登阁。",
-    "status": "通过",
-    "input_sha256": "3adb028954e7e4c37a0f29b2d95f0443e189cfcaffdab1d866f9a60ea48fe33c",
+    "status": "未验",
+    "input_sha256": "9f44d3fb162cf479cb26570607e6b35f3bded3cefac206db83f68f5ee161d377",
+    "observation": "同版首遇已封存，早段水平木面在暗拱前较难辨认。独立首遇从上路跌至下层，找到旅人装备及蓝箱。归门和两种全程另由定向实走验证。",
     "play_sample": {
-      "candidate_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
-      "observation_sha256": "34616d37e70d460c70a8531a4dfdd83b9d7ce7cce3cb44f0d2ff5b54bf55b933",
-      "observation": "试玩者第一次从半坡起跳就登上木阁。取到无忧余音、开箱获得七币，最后从出生点附近向上跳回 P04，生命保持全满。",
-      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P17/first.md"
+      "candidate_sha256": "378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514",
+      "observation_sha256": "aa526b558eee502d6fe66e7f8e0b602d241038c991841d800af6dec4c54d874e",
+      "observation": "独立首遇通过键鼠到达旅人座取得装备，打开蓝箱，画面看见六币。玩家最初尝试上层，随后落入货院。该首遇结束于领取箱子之后。",
+      "source": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/first-378b09ab/first-observation.md"
     }
   },
   "previous_candidate_feedback": [
     {
       "room_document_sha256": "5e6fe8f2688099802aaa0ec9a18f2880ea41b582a3ca2501c4d51ad7760a66d4",
       "observation": "旧阶版首遇找到两项奖励并走回归门。反馈对应旧房源，新坡版另行复核。"
+    },
+    {
+      "room_document_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
+      "observation": "试玩者第一次从半坡起跳就登上木阁。取到无忧余音、开箱获得七币，最后从出生点附近向上跳回 P04，生命保持全满。"
     }
   ]
 }

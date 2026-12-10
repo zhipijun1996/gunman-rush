@@ -1,50 +1,62 @@
-候选 SHA-256 3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52
-Godot 4.7.2 gunman_sd1 · 普通 WorldGameHost 挂候选，实际触屏适配器；两个相互独立的新档，先在 P01 拾初始枪，再从 P04 西入口接续。
+候选 SHA-256 378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514
+Godot 4.7.2 gunman_sd1，三十帧录影，真实触屏输入，隔离新档。
+两个独立新档从 P04 发现实际暗门；25 项快渡与 22 项迟跳检查全过，包括易碎板两种落点、东/西两处归层、七币和装备分别领取、P04 同门归返及再入持久化。
 
-步行开箱、归门与再访
+high
+378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/../P17-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
-PASS collect the initial sidearm with input @ P01 (548.9999, 867.9252)
+PASS take actual field gun @ P01 (548.9999, 867.9252)
 PASS find the quiet door through P04 observation detector @ P04 (920.9985, 1029.925)
 PASS walk original d010 receiving banks @ P04 (929.6651, 1246.979)
+PASS arm P04 entry trace @ P04 (929.6651, 1246.979)
 PASS P04 to P17 through physical d010 @ P17 (478.3314, 59.96594)
-FRAME arrival world=[P: (219.9999, -9.0), S: (853.3333, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
-PASS walk straight under the sleeping loft without firing or jumping @ P17 (988.963, 301.9253)
-FRAME under world=[P: (485.3585, -23.94031), S: (853.3334, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
-PASS follow the shallow bank to the luggage chest @ P17 (1218.923, 255.9253)
-PASS claim only the seven-coin chest; equipment is still unclaimed @ P17 (1218.923, 255.9253)
-PASS collect the released physical coins @ P17 (1218.923, 255.9253)
-PASS all seven coins credited by original chest receipt @ P17 (1218.923, 255.9253)
-PASS turn back toward the loft from the suitcase @ P17 (1161.424, 255.9253)
-PASS ordinary jump from the eastern bank back onto the sleeping loft @ P17 (1040.09, 148.9725)
-PASS walk past the opposite seat to collect the traveller's echo facing home @ P17 (866.7553, 148.9253)
-PASS receive the actual equipment once @ P17 (866.7553, 148.9253)
-FRAME return world=[P: (360.1122, -23.99992), S: (853.3334, 480.0)] pixels=(1280.0, 720.0) zoom=(1.5, 1.5)
-PASS normal post-reward frame shows both entrance landing and the traveller seat @ P17 (866.7553, 148.9253)
-PASS walk off the loft onto the unbroken rock slope @ P17 (793.0881, 224.0082)
-PASS walk uphill all the way to d010 without jumping or firing @ P17 (474.665, 59.92527)
-PASS exit through the overhead hatch at the top of the slope @ P04 (900.8882, 1246.925)
-PASS re-enter physically from P04 @ P17 (479.8877, 59.98254)
-PASS take the rock-slope-to-loft shortcut with the first ordinary jump @ P17 (859.228, 148.9253)
-PASS both independent states persist on re-entry @ P17 (859.228, 148.9253)
-FRESH BRANCH CHECKS 20 failures=0
+PASS drop to the upper sorting gallery from above @ P17 (590.9978, 199.9357)
+PASS land on the central cracking parcel bridge @ P17 (842.3325, 199.9708)
+PASS jump off before the bridge gives way @ P17 (1002.682, 214.9446)
+PASS cross the open freight yard into the eastern meeting loft @ P17 (1457.679, 275.9912)
+PASS reach the travellers' seat @ P17 (1579.01, 275.9253)
+PASS receive the traveller echo before opening the chest @ P17 (1579.01, 275.9253)
+PASS drop from the meeting loft to the east handcart @ P17 (1391.513, 439.9852)
+PASS drop into the luggage yard alongside the lower box @ P17 (1443.513, 629.9841)
+PASS reach the original luggage chest below the upper seats @ P17 (1694.842, 629.9252)
+PASS sweep up the released coins @ P17 (1694.842, 629.9252)
+PASS all seven coins reached the wallet @ P17 (1694.842, 629.9252)
+PASS return below the upper bridge and jump the eastern burr bed @ P17 (1026.349, 629.9252)
+PASS clear the western burr bed on the way home @ P17 (419.6838, 629.9252)
+PASS recoil onto the broad western retaining shelf @ P17 (177.0168, 437.9292)
+PASS use the rack above the western receiving bay to return to the gallery @ P17 (424.0362, 199.985)
+PASS return through the opening in the old hatch deck @ P17 (474.8697, 59.99965)
+PASS leave through the same physical d010 into P04 @ P04 (900.8882, 1246.925)
+PASS revisit by the physical entrance @ P17 (479.8877, 59.98254)
+PASS both independent rewards persist @ P17 (479.8877, 59.98254)
+PASS paired door trace finished: complete @ P17 (479.8877, 59.98254)
+CHECKS 25 failures=0
 
-坡肩近路取余音、踏落、补领箱与步行返门
+low
+378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/../P17-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
-PASS collect the initial sidearm with input @ P01 (548.9999, 867.9252)
+PASS take actual field gun @ P01 (548.9999, 867.9252)
 PASS find the quiet door through P04 observation detector @ P04 (920.9985, 1029.925)
 PASS walk original d010 receiving banks @ P04 (929.6651, 1246.979)
+PASS arm P04 entry trace @ P04 (929.6651, 1246.979)
 PASS P04 to P17 through physical d010 @ P17 (478.3314, 59.96594)
-PASS fresh fast route: jump directly from the rock shoulder onto the first seat @ P17 (857.5947, 148.9253)
-PASS fast route obtains equipment independently and leaves chest closed @ P17 (857.5947, 148.9253)
-PASS a step off the western board drops onto the safe continuous hillside @ P17 (796.9276, 227.2131)
-PASS missed loft jump costs no health @ P17 (796.9276, 227.2131)
-PASS walk to trunk normally after missed step @ P17 (1218.029, 255.9253)
-PASS sweep coins inside east bay @ P17 (1218.029, 255.9253)
-PASS seven coins after the equipment-first order @ P17 (1218.029, 255.9253)
-PASS walk from the cash bay back up the continuous hillside, no jump or shot @ P17 (475.2103, 59.92527)
-PASS return to P04 after taking the rock-shoulder shortcut and collecting the chest @ P04 (900.8882, 1246.925)
-FRESH BRANCH CHECKS 13 failures=0
-
-正常机位图来自同版 Linux/Godot 桌面渲染，1280×720，使用横屏触控 UI 和原摄像机。候选全图另由 1:1 勘景机位截取。
+PASS set foot on the packing slats overlooking the suspended sling @ P17 (842.3325, 199.9708)
+PASS a late jump turns into a safe catch on the lower parcel sling @ P17 (842.3325, 439.9813)
+PASS step off the sling into the lower yard @ P17 (1002.667, 629.9811)
+PASS clear the eastern burr bed in the freight yard @ P17 (1249.668, 629.9252)
+PASS reach the original luggage chest below the upper seats @ P17 (1691.66, 629.9252)
+PASS sweep up the released coins @ P17 (1691.66, 629.9252)
+PASS all seven coins reached the wallet @ P17 (1691.66, 629.9252)
+PASS use the hollow eastern abutment to recoil onto its lower shoulder @ P17 (1569.163, 451.9253)
+PASS recoil back onto the upper loft from below @ P17 (1577.83, 275.9777)
+PASS receive the equipment after collecting the lower box @ P17 (1577.83, 275.9777)
+PASS cut left from the loft onto the upper sorting bridge @ P17 (1270.164, 214.9253)
+PASS return across the slats without waiting for collapse @ P17 (719.8218, 199.9706)
+PASS return through the opening in the old hatch deck @ P17 (472.8195, 59.99982)
+PASS leave through the same physical d010 into P04 @ P04 (900.8882, 1246.925)
+PASS revisit by the physical entrance @ P17 (479.8877, 59.98254)
+PASS both independent rewards persist @ P17 (479.8877, 59.98254)
+PASS paired door trace finished: complete @ P17 (479.8877, 59.98254)
+CHECKS 22 failures=0

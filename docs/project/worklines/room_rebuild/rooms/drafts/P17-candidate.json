@@ -27,197 +27,413 @@
       "properties": {
         "cache_id": "scatter22_P17",
         "position": [
-          1221,
-          256
+          1690,
+          630
         ],
         "amount": 0
       }
     },
-    "wayside_rock": {
-      "id": "wayside_rock",
+    "west_abutment": {
+      "id": "west_abutment",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
+            -32,
+            -36
+          ],
+          [
             275,
-            -40
+            -36
           ],
           [
             275,
             0
           ],
           [
-            262,
-            22
+            106,
+            0
           ],
           [
-            236,
-            42
+            106,
+            242
           ],
           [
-            224,
-            61
+            180,
+            242
           ],
           [
-            227,
-            78
+            167,
+            256
           ],
           [
-            493,
-            78
+            144,
+            267
           ],
           [
-            528,
-            84
+            103,
+            279
           ],
           [
-            576,
-            106
+            70,
+            326
           ],
           [
-            633,
-            149
+            58,
+            358
           ],
           [
-            684,
-            179
+            58,
+            456
           ],
           [
-            711,
-            190
+            225,
+            456
           ],
           [
-            742,
-            209
+            216,
+            471
           ],
           [
-            800,
-            258
+            185,
+            484
           ],
           [
-            855,
-            299
+            134,
+            506
           ],
           [
-            889,
-            316
+            97,
+            532
           ],
           [
-            926,
-            320
+            74,
+            581
           ],
           [
-            1048,
-            320
+            74,
+            648
           ],
           [
-            1066,
-            317
-          ],
-          [
-            1092,
-            306
-          ],
-          [
-            1140,
-            281
-          ],
-          [
-            1174,
-            274
-          ],
-          [
-            1288,
-            274
-          ],
-          [
-            1306,
-            260
-          ],
-          [
-            1316,
-            232
-          ],
-          [
-            1315,
-            184
-          ],
-          [
-            1295,
-            141
-          ],
-          [
-            1265,
-            110
-          ],
-          [
-            1208,
-            89
-          ],
-          [
-            1139,
-            73
-          ],
-          [
-            1052,
-            56
-          ],
-          [
-            967,
-            42
-          ],
-          [
-            873,
-            34
-          ],
-          [
-            794,
-            35
-          ],
-          [
-            730,
-            46
-          ],
-          [
-            675,
-            67
-          ],
-          [
-            675,
-            -40
-          ],
-          [
-            1950,
-            -40
-          ],
-          [
-            1950,
-            755
-          ],
-          [
-            -28,
-            755
-          ],
-          [
-            -28,
-            -40
+            -32,
+            648
           ]
         ]
       }
     },
-    "loft_boards": {
-      "id": "loft_boards",
+    "east_abutment": {
+      "id": "east_abutment",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            675,
+            -32
+          ],
+          [
+            1960,
+            -32
+          ],
+          [
+            1960,
+            648
+          ],
+          [
+            1840,
+            648
+          ],
+          [
+            1840,
+            552
+          ],
+          [
+            1819,
+            524
+          ],
+          [
+            1741,
+            508
+          ],
+          [
+            1682,
+            494
+          ],
+          [
+            1658,
+            470
+          ],
+          [
+            1855,
+            470
+          ],
+          [
+            1855,
+            401
+          ],
+          [
+            1826,
+            372
+          ],
+          [
+            1712,
+            353
+          ],
+          [
+            1692,
+            338
+          ],
+          [
+            1652,
+            322
+          ],
+          [
+            1625,
+            294
+          ],
+          [
+            1848,
+            294
+          ],
+          [
+            1848,
+            112
+          ],
+          [
+            1817,
+            83
+          ],
+          [
+            1772,
+            62
+          ],
+          [
+            1754,
+            36
+          ],
+          [
+            675,
+            36
+          ]
+        ]
+      }
+    },
+    "freight_yard": {
+      "id": "freight_yard",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -30,
+            648
+          ],
+          [
+            1955,
+            648
+          ],
+          [
+            1955,
+            758
+          ],
+          [
+            -30,
+            758
+          ]
+        ]
+      }
+    },
+    "lower_store_rack": {
+      "id": "lower_store_rack",
       "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          819,
-          167,
-          248,
-          14
+          1500,
+          470,
+          158,
+          16
         ],
         "one_way": true
+      }
+    },
+    "seat_approach": {
+      "id": "seat_approach",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1411,
+          294,
+          214,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "hatch_landing": {
+      "id": "hatch_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          269,
+          78,
+          282,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "upper_gallery": {
+      "id": "upper_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          270,
+          218,
+          477,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "packing_slats": {
+      "id": "packing_slats",
+      "definition_id": "platform.crumble",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          847,
+          226
+        ],
+        "platform_size": [
+          190,
+          16
+        ],
+        "crack_s": 0.62,
+        "absent_s": 3,
+        "reform_s": 0.28
+      }
+    },
+    "sorting_bridge": {
+      "id": "sorting_bridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          985,
+          233,
+          313,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "parcel_sling": {
+      "id": "parcel_sling",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          752,
+          458,
+          220,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "west_parcel_rack": {
+      "id": "west_parcel_rack",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          199,
+          355,
+          231,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "east_trolley": {
+      "id": "east_trolley",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1231,
+          458,
+          171,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "burrs_below_gallery": {
+      "id": "burrs_below_gallery",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          492,
+          624,
+          88,
+          24
+        ],
+        "facing": "up"
+      }
+    },
+    "burrs_below_seat": {
+      "id": "burrs_below_seat",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1090,
+          624,
+          94,
+          24
+        ],
+        "facing": "up"
+      }
+    },
+    "freight_retry": {
+      "id": "freight_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          963,
+          591,
+          106,
+          69
+        ],
+        "point": [
+          997,
+          630
+        ]
+      }
+    },
+    "yard_retry": {
+      "id": "yard_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1536,
+          593,
+          200,
+          65
+        ],
+        "point": [
+          1630,
+          630
+        ]
       }
     }
   },
@@ -246,8 +462,8 @@
   "sites": {
     "wr_P17_primary": {
       "at": [
-        867,
-        149
+        1576,
+        276
       ]
     }
   },
@@ -255,10 +471,10 @@
     "backdrop": "res://assets/scenery/p17/flood_arch.webp",
     "pieces": [
       {
-        "name": "ArrivalChime",
+        "name": "HatchChime",
         "texture": "res://assets/scenery/plains_trail/hanging_chime.png",
         "at": [
-          427,
+          441,
           78
         ],
         "z_index": -4
@@ -267,47 +483,17 @@
         "name": "WornTrack",
         "texture": "res://assets/scenery/p17/heel_marks.png",
         "at": [
-          984,
-          320
+          585,
+          218
         ],
         "z_index": 2
-      },
-      {
-        "name": "LoftWestPost",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "at": [
-          840,
-          320
-        ],
-        "z_index": -4,
-        "source_rect": [
-          21,
-          54,
-          15,
-          153
-        ]
-      },
-      {
-        "name": "LoftEastPost",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "at": [
-          1043,
-          320
-        ],
-        "z_index": -4,
-        "source_rect": [
-          161,
-          54,
-          17,
-          153
-        ]
       },
       {
         "name": "WestSeat",
         "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
         "at": [
-          901,
-          167
+          1564,
+          294
         ],
         "z_index": -4,
         "source_rect": [
@@ -321,8 +507,8 @@
         "name": "FoldedCloth",
         "texture": "res://assets/scenery/p17/knotted_cloth.png",
         "at": [
-          964,
-          167
+          1667,
+          294
         ],
         "z_index": -7
       },
@@ -330,8 +516,8 @@
         "name": "OtherSeat",
         "texture": "res://assets/scenery/plains_trail/aqi_bench.png",
         "at": [
-          1009,
-          167
+          1730,
+          294
         ],
         "z_index": -4,
         "source_rect": [
@@ -346,40 +532,50 @@
         "name": "LeftBehind",
         "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
         "at": [
-          1003,
-          145
+          1730,
+          272
         ],
         "z_index": -3
       },
       {
-        "name": "TreadBelow",
+        "name": "CargoStack",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          1778,
+          648
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "CradledLuggage",
+        "texture": "res://assets/scenery/plains_trail/travel_bundle.png",
+        "at": [
+          292,
+          355
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "LeftYardBarrel",
+        "texture": "res://assets/scenery/plains_trail/barrel.png",
+        "at": [
+          141,
+          648
+        ],
+        "z_index": -5
+      },
+      {
+        "name": "StoreMark",
         "texture": "res://assets/scenery/p17/heel_marks.png",
         "at": [
-          1104,
-          301
+          1595,
+          648
         ],
         "z_index": 2
       }
     ]
   },
   "camera": {
-    "zoom": 1.5,
-    "zones": [
-      {
-        "id": "wayside_alcove",
-        "trigger": [
-          0,
-          0,
-          1925,
-          725
-        ],
-        "display": [
-          220,
-          -24,
-          1120,
-          495
-        ]
-      }
-    ]
+    "zoom": 1.28
   }
 }

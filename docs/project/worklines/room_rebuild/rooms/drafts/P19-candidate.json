@@ -20,260 +20,6 @@
     }
   },
   "entities": {
-    "intake_west": {
-      "id": "intake_west",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            -32,
-            -32
-          ],
-          [
-            400,
-            -32
-          ],
-          [
-            400,
-            2
-          ],
-          [
-            351,
-            45
-          ],
-          [
-            327,
-            78
-          ],
-          [
-            633,
-            78
-          ],
-          [
-            633,
-            108
-          ],
-          [
-            590,
-            139
-          ],
-          [
-            492,
-            175
-          ],
-          [
-            393,
-            204
-          ],
-          [
-            418,
-            226
-          ],
-          [
-            457,
-            253
-          ],
-          [
-            488,
-            264
-          ],
-          [
-            715,
-            264
-          ],
-          [
-            702,
-            280
-          ],
-          [
-            652,
-            302
-          ],
-          [
-            588,
-            316
-          ],
-          [
-            474,
-            327
-          ],
-          [
-            395,
-            343
-          ],
-          [
-            295,
-            369
-          ],
-          [
-            221,
-            382
-          ],
-          [
-            181,
-            373
-          ],
-          [
-            108,
-            394
-          ],
-          [
-            63,
-            421
-          ],
-          [
-            40,
-            470
-          ],
-          [
-            26,
-            568
-          ],
-          [
-            20,
-            650
-          ],
-          [
-            18,
-            741
-          ],
-          [
-            21,
-            817
-          ],
-          [
-            29,
-            855
-          ],
-          [
-            148,
-            855
-          ],
-          [
-            146,
-            875
-          ],
-          [
-            118,
-            899
-          ],
-          [
-            69,
-            920
-          ],
-          [
-            39,
-            941
-          ],
-          [
-            30,
-            986
-          ],
-          [
-            176,
-            986
-          ],
-          [
-            171,
-            1015
-          ],
-          [
-            152,
-            1059
-          ],
-          [
-            135,
-            1126
-          ],
-          [
-            135,
-            1178
-          ],
-          [
-            -32,
-            1178
-          ]
-        ]
-      }
-    },
-    "intake_east": {
-      "id": "intake_east",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            800,
-            -32
-          ],
-          [
-            1232,
-            -32
-          ],
-          [
-            1232,
-            714
-          ],
-          [
-            1180,
-            714
-          ],
-          [
-            1186,
-            588
-          ],
-          [
-            1182,
-            521
-          ],
-          [
-            1163,
-            459
-          ],
-          [
-            1106,
-            425
-          ],
-          [
-            1032,
-            398
-          ],
-          [
-            960,
-            356
-          ],
-          [
-            908,
-            306
-          ],
-          [
-            866,
-            245
-          ],
-          [
-            838,
-            177
-          ],
-          [
-            829,
-            125
-          ],
-          [
-            807,
-            83
-          ],
-          [
-            782,
-            54
-          ],
-          [
-            800,
-            0
-          ]
-        ]
-      }
-    },
     "east_dock": {
       "id": "east_dock",
       "definition_id": "platform.timber",
@@ -286,111 +32,6 @@
           24
         ],
         "one_way": false
-      }
-    },
-    "west_weir": {
-      "id": "west_weir",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            202,
-            649
-          ],
-          [
-            430,
-            649
-          ],
-          [
-            430,
-            857
-          ],
-          [
-            840,
-            857
-          ],
-          [
-            885,
-            843
-          ],
-          [
-            900,
-            823
-          ],
-          [
-            906,
-            794
-          ],
-          [
-            906,
-            736
-          ],
-          [
-            900,
-            714
-          ],
-          [
-            1232,
-            714
-          ],
-          [
-            1232,
-            1178
-          ],
-          [
-            247,
-            1178
-          ],
-          [
-            247,
-            1110
-          ],
-          [
-            313,
-            1110
-          ],
-          [
-            332,
-            1090
-          ],
-          [
-            353,
-            1040
-          ],
-          [
-            361,
-            987
-          ],
-          [
-            351,
-            935
-          ],
-          [
-            329,
-            890
-          ],
-          [
-            302,
-            858
-          ],
-          [
-            264,
-            825
-          ],
-          [
-            229,
-            782
-          ],
-          [
-            210,
-            739
-          ],
-          [
-            198,
-            696
-          ]
-        ]
       }
     },
     "dock_retry": {
@@ -450,8 +91,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          915,
-          478
+          965,
+          235
         ]
       }
     },
@@ -461,7 +102,7 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          1088,
+          1065,
           698
         ]
       }
@@ -561,6 +202,430 @@
           }
         ]
       }
+    },
+    "west_culvert": {
+      "id": "west_culvert",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -32,
+            -32
+          ],
+          [
+            400,
+            -32
+          ],
+          [
+            400,
+            0
+          ],
+          [
+            77,
+            0
+          ],
+          [
+            77,
+            166
+          ],
+          [
+            60,
+            166
+          ],
+          [
+            60,
+            427
+          ],
+          [
+            321,
+            427
+          ],
+          [
+            303,
+            450
+          ],
+          [
+            244,
+            468
+          ],
+          [
+            141,
+            495
+          ],
+          [
+            82,
+            535
+          ],
+          [
+            52,
+            578
+          ],
+          [
+            52,
+            855
+          ],
+          [
+            145,
+            855
+          ],
+          [
+            132,
+            878
+          ],
+          [
+            98,
+            898
+          ],
+          [
+            43,
+            920
+          ],
+          [
+            43,
+            986
+          ],
+          [
+            190,
+            986
+          ],
+          [
+            161,
+            1016
+          ],
+          [
+            105,
+            1038
+          ],
+          [
+            -32,
+            1066
+          ]
+        ]
+      }
+    },
+    "east_culvert": {
+      "id": "east_culvert",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            800,
+            -32
+          ],
+          [
+            1232,
+            -32
+          ],
+          [
+            1232,
+            1110
+          ],
+          [
+            1158,
+            1110
+          ],
+          [
+            1158,
+            828
+          ],
+          [
+            1170,
+            828
+          ],
+          [
+            1170,
+            525
+          ],
+          [
+            1149,
+            525
+          ],
+          [
+            1149,
+            389
+          ],
+          [
+            1121,
+            350
+          ],
+          [
+            1035,
+            323
+          ],
+          [
+            905,
+            303
+          ],
+          [
+            867,
+            280
+          ],
+          [
+            844,
+            251
+          ],
+          [
+            1123,
+            251
+          ],
+          [
+            1123,
+            124
+          ],
+          [
+            1100,
+            124
+          ],
+          [
+            1057,
+            83
+          ],
+          [
+            956,
+            61
+          ],
+          [
+            861,
+            43
+          ],
+          [
+            800,
+            35
+          ]
+        ]
+      }
+    },
+    "source_balcony": {
+      "id": "source_balcony",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          389,
+          78,
+          245,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "intake_gallery": {
+      "id": "intake_gallery",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          301,
+          264,
+          414,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "west_gauge_landing": {
+      "id": "west_gauge_landing",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          321,
+          427,
+          106,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "west_crown": {
+      "id": "west_crown",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          203,
+          649,
+          227,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "berth_canopy": {
+      "id": "berth_canopy",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          905,
+          714,
+          265,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "drain_shelf": {
+      "id": "drain_shelf",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            430,
+            857
+          ],
+          [
+            757,
+            857
+          ],
+          [
+            757,
+            892
+          ],
+          [
+            430,
+            892
+          ]
+        ]
+      }
+    },
+    "drain_threshold": {
+      "id": "drain_threshold",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          872,
+          857,
+          143,
+          22
+        ],
+        "one_way": true
+      }
+    },
+    "service_invert": {
+      "id": "service_invert",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            247,
+            1110
+          ],
+          [
+            1232,
+            1110
+          ],
+          [
+            1232,
+            1188
+          ],
+          [
+            247,
+            1188
+          ]
+        ]
+      }
+    },
+    "sluice_access": {
+      "id": "sluice_access",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          896,
+          984,
+          194,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "drain_teeth": {
+      "id": "drain_teeth",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          507,
+          1086,
+          91,
+          24
+        ],
+        "facing": "up"
+      }
+    },
+    "scouring_wheel": {
+      "id": "scouring_wheel",
+      "definition_id": "hazard.gear",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          742,
+          1080
+        ],
+        "travel": [
+          55,
+          0
+        ],
+        "period": 3.4,
+        "endpoint_dwell": 0.22
+      }
+    },
+    "outlet_retry": {
+      "id": "outlet_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          247,
+          1060,
+          245,
+          66
+        ],
+        "point": [
+          356,
+          1092
+        ]
+      }
+    },
+    "axle_retry": {
+      "id": "axle_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          613,
+          1052,
+          71,
+          69
+        ],
+        "point": [
+          650,
+          1092
+        ]
+      }
+    },
+    "back_sill_retry": {
+      "id": "back_sill_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          890,
+          1052,
+          182,
+          69
+        ],
+        "point": [
+          955,
+          1092
+        ]
+      }
     }
   },
   "exits": {
@@ -619,64 +684,13 @@
   "scenery": {
     "pieces": [
       {
-        "name": "DockHanger831_497",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          16,
-          44,
-          10,
-          145
-        ],
+        "name": "SlottedIntakeWall",
+        "texture": "res://assets/scenery/p19/slotted_intake.webp",
         "at": [
-          831,
-          497
+          600,
+          1150
         ],
-        "z_index": -6
-      },
-      {
-        "name": "DockHanger831_352",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          16,
-          44,
-          10,
-          145
-        ],
-        "at": [
-          831,
-          352
-        ],
-        "z_index": -6
-      },
-      {
-        "name": "DockHanger831_207",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          16,
-          44,
-          10,
-          89
-        ],
-        "at": [
-          831,
-          207
-        ],
-        "z_index": -6
-      },
-      {
-        "name": "DockHanger986_497",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          16,
-          44,
-          10,
-          140
-        ],
-        "at": [
-          986,
-          497
-        ],
-        "z_index": -6
+        "z_index": -55
       },
       {
         "name": "WestBellPost",
@@ -692,71 +706,86 @@
           649
         ],
         "z_index": -6
+      },
+      {
+        "name": "BerthKnee",
+        "texture": "res://assets/scenery/p19/inspection_knee.png",
+        "at": [
+          967,
+          714
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "PontoonStoreApron",
+        "texture": "res://assets/scenery/p19/storage_apron.png",
+        "at": [
+          650,
+          853
+        ],
+        "z_index": -15
+      },
+      {
+        "name": "WestPlinth",
+        "texture": "res://assets/scenery/p19/gallery_buttress.png",
+        "at": [
+          111,
+          855
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "UpperGalleryKnee",
+        "texture": "res://assets/scenery/p19/inspection_knee.png",
+        "at": [
+          355,
+          427
+        ],
+        "z_index": -6,
+        "source_rect": [
+          0,
+          0,
+          146,
+          163
+        ]
+      },
+      {
+        "name": "ReceivingKnee",
+        "texture": "res://assets/scenery/p19/inspection_knee.png",
+        "at": [
+          484,
+          264
+        ],
+        "z_index": -7,
+        "source_rect": [
+          0,
+          0,
+          146,
+          185
+        ]
+      },
+      {
+        "name": "InspectionWinch",
+        "texture": "res://assets/scenery/p19/winch.png",
+        "at": [
+          1062,
+          251
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "ReceivingGrass",
+        "texture": "res://assets/scenery/p19/silt_grass.png",
+        "at": [
+          242,
+          467
+        ],
+        "z_index": -5
       }
     ],
     "backdrop": "res://assets/scenery/p19/canal_cut.webp"
   },
   "camera": {
-    "zoom": 1.35,
-    "zones": [
-      {
-        "id": "intake",
-        "trigger": [
-          0,
-          0,
-          1200,
-          338
-        ],
-        "display": [
-          0,
-          0,
-          1200,
-          790
-        ],
-        "offset": [
-          0,
-          24
-        ]
-      },
-      {
-        "id": "weigh_bay",
-        "trigger": [
-          0,
-          338,
-          1200,
-          551
-        ],
-        "display": [
-          0,
-          147,
-          1200,
-          941
-        ],
-        "zoom": 1.22,
-        "offset": [
-          0,
-          76
-        ]
-      },
-      {
-        "id": "outlet",
-        "trigger": [
-          0,
-          889,
-          1200,
-          261
-        ],
-        "display": [
-          0,
-          410,
-          1200,
-          740
-        ],
-        "offset": [
-          0,
-          0
-        ]
-      }
-    ]
+    "zoom": 1.17
   }
 }
