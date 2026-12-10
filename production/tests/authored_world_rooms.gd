@@ -21,26 +21,12 @@ const PRIOR_WALKABLE_SLOPES := {
 }
 
 func verify_standing_edges(session: OrdinaryRoomSession, doc: Dictionary) -> void:
-	var room := session.room
-	if room.terrain_polygons.is_empty(): return
-	var solids := WorldRoomSpace.exterior_fill(room.contract.world_geometry,room.doors)
-	for i in room.platforms.size():
-		if i not in room.one_way_indices: solids.append(room.platforms[i])
-	var edges: PackedVector4Array = TerrainGeometry.plan(solids,room.terrain_polygons).edges
 	var bounds := FixedWorldProvider.rect(doc.bounds)
-	var outline := UnderworldPolygonTerrain.rectangle_points(bounds)
+	var edges := preload("res://tests/room_surface_inspection.gd").tilted_standing_edges(session, bounds)
 	var slopes := PackedStringArray()
+	var shift := float(LEGACY_X_TRANSLATION.get(doc.room_id,0.0))
 	for edge in edges:
-		var start := Vector2(edge.x,edge.y)
-		var end := Vector2(edge.z,edge.w)
-		var tangent := end-start
-		if is_zero_approx(tangent.y): continue
-		if not bounds.has_point(start) and not bounds.has_point(end):
-			if Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([start,end]),outline).is_empty(): continue
-		# Union contours are clockwise in screen coordinates. Use the real motor's floor angle.
-		if tangent.normalized().orthogonal().dot(Vector2.UP) >= cos(session.player.floor_max_angle)-0.00001:
-			var shift := float(LEGACY_X_TRANSLATION.get(doc.room_id,0.0))
-			slopes.append("%.3f,%.3f -> %.3f,%.3f" % [edge.x-shift,edge.y,edge.z-shift,edge.w])
+		slopes.append("%.3f,%.3f -> %.3f,%.3f" % [edge.x-shift,edge.y,edge.z-shift,edge.w])
 	if slopes.is_empty(): return
 	slopes.sort()
 	var fingerprint := "\n".join(slopes).sha256_text()

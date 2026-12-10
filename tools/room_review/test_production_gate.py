@@ -27,6 +27,31 @@ class PhaseAcceptance(unittest.TestCase):
         self.assertIn("证据缺失", result["action"])
         self.assertIn("来源已变", result["action"])
 
+    def test_design_reads_exposed_collision_from_the_candidate(self):
+        _, record = read_record("P14")
+        doc = self.world.document("P14")
+        example = next(e for e in doc["entities"].values() if e["definition_id"] == "terrain.polygon")
+        polygon = dict(example, id="surface_probe", properties=dict(example["properties"]))
+        doc["entities"][polygon["id"]] = polygon
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            path = Path(directory) / "candidate.json"
+            record["trial"] = {"room_document": rel(path)}
+
+            def inspect(points):
+                polygon["properties"]["points"] = points
+                path.write_text(json.dumps(doc))
+                return next(row for row in evaluate(self.world, "P14", record, "design")
+                            if row["item"] == "standing_surfaces")
+
+            # Both slopes of this low mound are exposed to the player.
+            exposed = inspect([[410, 490], [450, 470], [490, 490], [490, 510], [410, 510]])
+            self.assertEqual(exposed["status"], "失败")
+            self.assertEqual(len(exposed["slopes"]), 2)
+            # The same mound inside the solid bank has no exposed walking surface.
+            buried = inspect([[410, 790], [450, 770], [490, 790], [490, 810], [410, 810]])
+            self.assertEqual(buried["status"], "通过")
+            self.assertGreater(exposed["polygon_rock_fraction"], buried["polygon_rock_fraction"])
+
     def test_not_applicable_is_local(self):
         _, record = read_record("P15", RECORDS)
         record["applicability"] = {"recovery": {"applicable": False, "reason": "只修订静态布景"}}
