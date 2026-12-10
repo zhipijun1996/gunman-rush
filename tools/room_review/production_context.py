@@ -9,6 +9,7 @@ from room_review.production_sources import (
     ELEMENTS, IMPORT, METHOD, PROJECT, ROOT, WORKLINE, digest, process, read_json, rel, resource,
 )
 from room_review.production_catalog import mode_key
+from room_review.route_review import route_review
 
 SKILLS = ROOT / ".agents/skills"
 RECORDS = WORKLINE / "rooms"
@@ -73,8 +74,8 @@ def fingerprint(values, paths):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def source_signatures(world, room, record):
-    room_source = world.document(room) or {}
+def source_signatures(world, room, record, document=None):
+    room_source = (world.document(room) or {}) if document is None else document
     all_gameplay = {k: v for k, v in room_source.items() if k not in {"scenery", "camera"}}
     local_connections = [r for r in world.data["doors"] if room in (r["a"], r["b"])]
     world_inputs = {
@@ -226,6 +227,8 @@ def context(world, catalog, room, stage, intent):
     }
     if stage == "design":
         base["design_inputs"] = {
+            "source": rel(world.path),
+            "scope": "锁包的区域职责与早期构想。接缝、资格和奖励按世界合同；本次布局与玩家体验以现行简报、用户意见和实走为准。",
             "goal": area.get("play_intent"), "space": area.get("spatial_relationship"),
             "revisit": area.get("revisit_intent"), "experience": current.get("experience"),
             "region_intent": next(r["role"] for r in world.data["regions"] if r["id"] == current["region"]),
@@ -312,6 +315,11 @@ def evaluate(world, room, record, stage, signatures=None):
         for phase in routes():
             for row in evaluate(world, room, record, phase, shared):
                 result.setdefault(row["item"], row | {"stage": phase})
+        trial_source = (record or {}).get("trial", {}).get("room_document")
+        bound = world.document_path(room)
+        if not trial_source or not bound or digest(ROOT / trial_source) != digest(bound):
+            result["route_review"] = dict(item="route_review", stage="delivery", status="未验",
+                                          action="用正式绑定房源登记整程实走和独立观察后再交付")
         return list(result.values())
     if not record:
         return [{"item": item, "status": "未验", "action": "建立现行房间记录并登记当前来源与证据"}
@@ -368,7 +376,16 @@ def evaluate(world, room, record, stage, signatures=None):
         result.append({"item": kind, "status": state, "action": action})
         if kind == "sketch" and (record.get("stage") == "design" or "candidate_review" in record
                                  or record.get("trial", {}).get("room_document")):
-            result.append(candidate_review(record, expected["sketch"], state))
+            static = candidate_review(record, expected["sketch"], state)
+            result.append(static)
+            if record.get("trial", {}).get("room_document"):
+                if state == "通过":
+                    candidate = read_json(ROOT / record["trial"]["room_document"])
+                    run = source_signatures(world, room, record, candidate)["runtime"]
+                    signature = fingerprint({"candidate": static["input_sha256"], "runtime": run}, [])
+                    result.append(route_review(world, room, record, signature))
+                else:
+                    result.append(dict(item="route_review", status="未验", action="先恢复本版本的候选草图与实走来源"))
     return result
 
 
