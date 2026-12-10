@@ -28,10 +28,21 @@ func run() -> void:
 		await physics_frame
 		if not paused and host.active.controller.active and host.active.state.value.rest.room=="P22":break
 	if not proof(host.active.state.value.rest.room=="P22","persist the actual local bench"):await finish();return
-	if not proof(await climb_court() and await walk(1660) and await stand(1152),"choose a new trial after sitting at the bench"):await finish();return
+	if not proof(await climb_court() and await walk(408) and await stand(1682),"choose a new trial after sitting at the bench"):await finish();return
 	await use_chest()
 	var old=host.active
 	var mob:WindkeeperPressureEncounter=old.encounters[0].boss.encounter
+	var fight: WorldRoomEncounter = old.encounters[0]
+	for tick in 260:
+		await physics_frame
+		if fight.boss.engaged: break
+	# Direct placement isolates interaction access at the exact station.
+	# The separate route covers reaching this deck and charging via touch.
+	old.player.reset_at(old.room.rest_point)
+	await ticks(3)
+	touch.tap(touch.controls.interact_center)
+	await ticks(3)
+	if not proof(fight.battle_active() and not old.equipment_menu.panel.visible and not old._equipment_access("rest",""),"sealed combat keeps the live charge station unavailable even at its socket"): await finish();return
 	for i in 8000:
 		await physics_frame
 		if host.active!=old or old.controller.actor_resources.health.terminal:break

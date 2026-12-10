@@ -5,6 +5,8 @@ extends Node2D
 var drop_warning := 0.0
 var sealed := false
 var failed := false
+var screen_seal: StaticBody2D
+var screen_area := Rect2()
 var trigger: Rect2
 var entry_gate: WorldElementGate
 var exit_gate: WorldElementGate
@@ -64,7 +66,39 @@ func bind(spec: Dictionary, runtime: WorldElementRuntime, won: bool) -> void:
 	update_gates()
 	z_index = 8
 
+# Four outside faces close on the camera perimeter. An open lower entrance
+# (P22's d595) remains usable until both warning shutters have seated.
+func bind_screen(area: Rect2) -> void:
+	screen_area = area
+	screen_seal = StaticBody2D.new()
+	screen_seal.name = "BattlePerimeter"
+	screen_seal.collision_layer = 0
+	screen_seal.collision_mask = 0
+	add_child(screen_seal)
+	var depth := 32.0
+	var faces: Array[Rect2] = [
+		Rect2(area.position - Vector2(depth,0),Vector2(depth,area.size.y)),
+		Rect2(Vector2(area.end.x,area.position.y),Vector2(depth,area.size.y)),
+		Rect2(area.position - Vector2(0,depth),Vector2(area.size.x,depth)),
+		Rect2(Vector2(area.position.x,area.end.y),Vector2(area.size.x,depth))]
+	for face: Rect2 in faces:
+		var collision := CollisionShape2D.new()
+		var slab := RectangleShape2D.new()
+		slab.size = face.size
+		collision.shape = slab
+		collision.position = face.get_center()
+		screen_seal.add_child(collision)
+
+func update_screen() -> void:
+	if screen_seal == null: return
+	screen_seal.collision_layer = 1 if sealed and not cleared else 0
+	# Ground guides, lift wheels and sill trims project past the leaf. During
+	# the battle the working gates sit just beyond the presented edges.
+	entry_gate.visible = not started or cleared
+	exit_gate.visible = not started or cleared
+
 func update_gates() -> void:
+	update_screen()
 	var entry_open := not started or cleared
 	if entry_gate.active != entry_open: entry_gate.set_open(entry_open)
 	var exit_open:=entry_open if exit_gate.portcullis else cleared
@@ -82,7 +116,7 @@ func entered(session: OrdinaryRoomSession) -> bool:
 		var east:=exit_gate.bounds if entry_gate.bounds.position.x<exit_gate.bounds.position.x else entry_gate.bounds
 		# A player who changes their mind during warning can still leave. Never
 		# drop through a body or spawn the boss with the player outside.
-		if player_box.position.x<west.end.x+2 or player_box.end.x>east.position.x-2:
+		if player_box.position.x<west.end.x+2 or player_box.end.x>east.position.x-2 or (screen_area.has_area() and not screen_area.grow(1).encloses(player_box)):
 			reset_drop()
 			return false
 		if drop_warning>0:
@@ -90,6 +124,7 @@ func entered(session: OrdinaryRoomSession) -> bool:
 			if drop_warning==0: update_gates()
 		if not entry_gate.portcullis.seated() or not exit_gate.portcullis.seated(): return false
 		sealed=true
+		update_screen()
 		GameAudio.cue(self,&"boss_gate")
 		session.camera.shake(2.5,.14)
 		return true
@@ -100,6 +135,7 @@ func entered(session: OrdinaryRoomSession) -> bool:
 	if not session.recovery.safe(session.room,session.player,session.player.position): return false
 	landing = session.player.position
 	started = true
+	update_screen()
 	if entry_gate.portcullis:
 		drop_warning = warning_seconds
 		entry_gate.portcullis.arm()
@@ -107,6 +143,8 @@ func entered(session: OrdinaryRoomSession) -> bool:
 		if not session.controller.died.is_connected(abandon): session.controller.died.connect(abandon)
 		GameAudio.cue(self,&"bell")
 		return false
+	sealed = true
+	if not session.controller.died.is_connected(abandon): session.controller.died.connect(abandon)
 	update_gates()
 	return true
 
@@ -114,6 +152,7 @@ func reset_drop() -> void:
 	started=false
 	sealed=false
 	drop_warning=0.0
+	update_screen()
 	landing=Vector2.INF
 	entry_gate.set_open(true)
 	exit_gate.set_open(true)

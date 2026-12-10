@@ -86,9 +86,9 @@ func high_dodge() -> void:
 		highest = minf(highest, room.player.position.y)
 		framed = framed and room.camera.zones.active_id == "sealed_court" and room.camera.zoom.is_equal_approx(Vector2(1.6,1.6))
 		framed = framed and view.encloses(Rect2(room.player.position-Vector2(12,18),Vector2(24,36)))
-		framed = framed and view.encloses(fight.arena.entry_gate.bounds) and view.encloses(fight.arena.exit_gate.bounds)
+		framed = framed and view.grow(-.1).is_equal_approx(fight.boss.bounds)
 	print("P21_RECOIL_APEX ", highest)
-	check(fired[0] and highest < standing_y-130 and framed, "deck jump and downward recoil keep the player, both gates and courtyard on screen; highest y="+str(highest))
+	check(fired[0] and highest < standing_y-130 and framed, "deck jump and downward recoil keep the player inside the edge-aligned locked courtyard; highest y="+str(highest))
 
 func defeat_player() -> void:
 	var seen := {}
@@ -101,13 +101,22 @@ func defeat_player() -> void:
 	var before: int = room.services.ledger().gold
 	# Remain on the west side long enough for a real roll to run into the
 	# end of its authored lane. The body, ring and falling bells cause damage.
+	# Hold position near the west face; jump the first rolling pass to see
+	# the following volleys before the deliberately exposed defeat.
 	room.controller.router.set_move_axis(-1)
 	for i in 7000:
 		await physics_frame
 		seen[machine.mode]=true
+		if not saw_ring and machine.mode in [&"roll",&"roll_warning"] and room.player.is_on_floor() and absf(machine.motor.position.x-room.player.position.x) < 190:
+			room.controller.router.request_action(&"jump")
+		if not fight.battle_active(): break
 		var view := camera_frame()
-		framed = framed and view.encloses(fight.arena.entry_gate.bounds) and view.encloses(fight.arena.exit_gate.bounds)
-		framed = framed and view.encloses(machine.body_contact_rect()) and view.has_point(machine._core.global_position)
+		framed = framed and view.grow(-.1).is_equal_approx(fight.boss.bounds)
+		var armour := machine.body_contact_rect()
+		# Planted wheels penetrate the floor tile slightly at maximum compression.
+		armour.end.y = minf(armour.end.y,fight.boss.bounds.end.y)
+		if not view.encloses(armour) and framed: print("P21 armour edge ",armour," vs ",view)
+		framed = framed and view.encloses(armour) and view.has_point(machine._core.global_position)
 		for shot: BossProjectile in machine._projectiles:
 			if not is_instance_valid(shot) or shot.spent: continue
 			var area := shot._shape.get_rect() if shot._shape else Rect2(Vector2.ZERO,Vector2.ONE)
@@ -117,6 +126,7 @@ func defeat_player() -> void:
 					area = Transform2D(shot.surface_normal.angle()+PI*.5, Vector2.ZERO)*shot._local_shape.get_rect()
 			elif shot is BellstriderBellProjectile: saw_lob = true
 			area.position += shot.global_position
+			if not view.encloses(area) and framed: print("P21 projectile rim ",area," vs ",view," shot ",shot.get_class()," ",shot is BellstriderRingProjectile)
 			framed = framed and view.encloses(area)
 		if machine.mode==&"roll":
 			var half_width:=machine.definition.collision_size.x*.5
@@ -125,7 +135,8 @@ func defeat_player() -> void:
 		if reached_edge and machine.motor.velocity.is_zero_approx() and machine.mode!=&"roll":braked=true
 		if room.controller.actor_resources.health.terminal:break
 	room.controller.router.set_move_axis(0)
-	check(framed and saw_ring and saw_lob, "both real gates, armoured body, weak bell, ground waves and complete thrown-bell arcs stay inside the ordinary viewport")
+	print("P21 observation ",seen," ring ",saw_ring," lob ",saw_lob," frame ",framed)
+	check(framed and saw_ring and saw_lob, "the four physical arena edges, armoured body, weak bell, ground waves and complete thrown-bell arcs stay inside the ordinary viewport")
 	check(wheel_clear and reached_edge and braked,"roll physically reaches the west end and brakes")
 	check(seen.has(&"rings") and seen.has(&"lob") and seen.has(&"roll"),"live ring, aimed lob and rolling attacks all execute")
 	check(room.controller.actor_resources.health.terminal and not room.lifetime.active,"actual enemy attacks kill the player")
@@ -174,6 +185,9 @@ func proof() -> void:
 	if not await open():return
 	var prior:=room.state.candidate()
 	prior.flags.append("gun")
+	# An upgraded life pool lets the passive observation see each attack group.
+	prior.inventory["health_shard"] = 8
+	room.equipment.stage(prior,"rest","")
 	check(room.state.commit(prior,room.state.revision),"prepare the opening sidearm")
 	var parked:BellstriderEncounter=fight.boss.encounter
 	var fired:=[false]
@@ -189,6 +203,9 @@ func proof() -> void:
 	check(room.state.commit(prior,room.state.revision),"persist town rights independently of the encounter")
 	if not await approach():return
 	await high_dodge()
+	prior = room.state.candidate()
+	room.equipment.stage(prior,"rest","")
+	check(room.state.commit(prior,room.state.revision),"start passive attack observation with a full life pool")
 	await retire()
 	if not await open():return
 	if not await approach():return

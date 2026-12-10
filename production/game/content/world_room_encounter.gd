@@ -89,10 +89,12 @@ func bind_arena(site: Dictionary) -> void:
 	arena = Arena.new()
 	session.room.add_child(arena)
 	arena.bind(site.arena,session.room.element_runtime,session.state.has(encounter.completion_flag))
+	if not boss_spec.is_empty():
+		arena.bind_screen(FixedWorldProvider.rect(boss_spec.bounds))
 	if not boss_spec.is_empty() and not session.state.has(encounter.completion_flag):
 		boss = WorldNativeBoss.new()
 		session.room.add_child(boss)
-		boss.stage(session,boss_spec,encounter.id,[arena.entry_gate,arena.exit_gate])
+		boss.stage(session,boss_spec,encounter.id)
 
 func _physics_process(delta: float) -> void:
 	if not session.lifetime.active or not session.controller.active:
@@ -110,7 +112,12 @@ func _physics_process(delta: float) -> void:
 		hint.visible = session.player.position.distance_to(position + start_offset) <= 60.0
 		return
 	hint.hide()
-	if arena != null and not arena.entered(session): return
+	if arena != null:
+		var warning_in_progress := arena.started
+		if not arena.entered(session):
+			if warning_in_progress and not arena.started and encounter.kind == "optional_boss":
+				awaiting_challenge = true
+			return
 	if not boss_spec.is_empty():
 		boss.engage()
 		if not boss.defeated(): return

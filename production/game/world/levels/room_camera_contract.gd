@@ -124,13 +124,17 @@ static func resolve(document: Dictionary) -> Dictionary:
 	var composition := {"profile":source.get("profile","bounded_follow")}
 	for key: String in SHARED:
 		if source.has(key): composition[key] = source[key]
+	var whole_room: bool = document.get("sites",{}).values().any(func(site): return site is Dictionary and site.get("boss") is Dictionary and site.get("arena",{}).get("whole_room",false))
 	var zones: Array = source.get("zones",[]).duplicate(true)
 	if zones.is_empty():
 		zones.append({"id":"main","trigger":document.bounds.duplicate(),"display":document.bounds.duplicate()})
 	for zone: Dictionary in zones:
 		zone.merge(composition)
+		if whole_room: zone.whole_room = true
 		if zone.has("encounter"):
 			zone.arena = true
+			if document.get("sites",{}).get(zone.encounter,{}).has("boss"):
+				zone.boss_screen = true
 			zone.look_up = false
 			zone.look_down = false
 	return {"profile":composition.profile,"zones":zones,"links":source.get("links",[]).duplicate(true)}

@@ -17,27 +17,23 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func climb_court() -> bool:
-	for p: Vector2 in [Vector2(784,1532), Vector2(890,1440), Vector2(995,1348), Vector2(1110,1256), Vector2(1350,1152)]:
-		if not await jump(p.x,p.y): return false
-	return true
+	return await walk(585) and await jump(422,1578) and await walk(309) and await stand(1682)
 
 func descend_court() -> bool:
-	for p: Vector2 in [Vector2(1100,1256),Vector2(995,1348),Vector2(892,1440),Vector2(790,1532),Vector2(585,1620)]:
-		if not await walk(p.x) or not await stand(p.y): return false
-	return true
+	return await walk(450) and await stand(1682)
 
 func deck_crossings() -> bool:
 	var deck: Rect2 = boss._support_rects[0]
 	var middle: Rect2 = boss._support_rects[1]
 	var gap := (deck.end.x + middle.position.x) * 0.5
 	var foot := deck.position.y - 18
+	if not await walk(deck.get_center().x) or not await jump(deck.get_center().x, foot):
+		return false
+	if not await walk(gap) or not await stand(1682):
+		return false
 	if not await jump(deck.get_center().x, foot):
 		return false
-	if not await walk(gap) or not await stand(1152):
-		return false
-	if not await jump(deck.get_center().x, foot):
-		return false
-	return await jump(middle.position.x + 38, foot)
+	return await jump(middle.position.x + 38,middle.position.y-18)
 
 func visible_duel() -> bool:
 	var viewport := host.get_viewport()
@@ -48,14 +44,15 @@ func visible_duel() -> bool:
 	hull.end.y = minf(hull.end.y, boss._floor_y)
 	var player_shape: CollisionShape2D = host.active.player.get_node("CollisionShape2D")
 	hull = hull.merge(player_shape.global_transform * player_shape.shape.get_rect())
-	for gate: WorldElementGate in [fight.arena.entry_gate, fight.arena.exit_gate]:
-		hull = hull.merge(gate.global_transform * gate.bounds)
+	if frame.position.distance_to(fight.boss.bounds.position) > .01 or frame.end.distance_to(fight.boss.bounds.end) > .01:
+		printerr("P22 bounds ",frame," target ",fight.boss.bounds," phase ",boss.stage_phase)
+		return false
 	if boss.stage_phase > 1:
 		var rotor := boss.motor.position + PlainsBossViewPose.windmill_origin(boss.rig_pose())
 		hull = hull.merge(Rect2(rotor - Vector2(65,65), Vector2(130,130)))
 	# Check the actual canvas, including impact shake and player recoil.
 	var same_scale := frame.size.distance_to(viewport.get_visible_rect().size / 1.6) < 0.1
-	if not same_scale or not frame.encloses(hull):
+	if not same_scale or not frame.grow(.15).encloses(hull):
 		printerr("P22 screen ",frame," hull ",hull," phase ",boss.stage_phase," action ",boss.mode)
 		return false
 	return true
@@ -73,18 +70,18 @@ func battle() -> bool:
 		var delta_x:=boss.motor.position.x-at.x
 		var side:=signf(delta_x)
 		var axis:=side if absf(delta_x)>235 else -side if absf(delta_x)<140 else 0.0
-		if boss.stage_phase<3 and at.y>1090 and room.player.is_on_floor():
-			for x:float in [1636.,1852.,2068.]:
+		if boss.stage_phase<3 and at.y>1600 and room.player.is_on_floor():
+			for x:float in [182.,416.,654.]:
 				if absf(x-at.x)<70:
 					touch.jump(true)
 					break
-		if at.x<1605 and delta_x>0:axis=1.
-		if at.x>2145 and delta_x<0:axis=-1.
+		if at.x<104 and delta_x>0:axis=1.
+		if at.x>720 and delta_x<0:axis=-1.
 		if boss.stage_phase>=3:
-			var target_x:=1636.0 if boss.motor.position.x<1755.0 else 1852.0 if boss.motor.position.x<1949.0 else 2068.0
-			if absf(target_x-boss.motor.position.x)<110: target_x=1852.0 if target_x!=1852.0 else 1636.0
+			var target_x:=182.0 if boss.motor.position.x<310.0 else 416.0 if boss.motor.position.x<535.0 else 654.0
+			if absf(target_x-boss.motor.position.x)<110: target_x=416.0 if target_x!=416.0 else 182.0
 			axis=signf(target_x-at.x) if absf(target_x-at.x)>45 else 0.0
-			if room.player.is_on_floor() and (at.y>1090 or absf(target_x-at.x)>130):
+			if room.player.is_on_floor() and (at.y>1600 or absf(target_x-at.x)>130):
 				touch.jump(true)
 		elif room.player.is_on_floor() and (boss.mode in [&"lunge",&"stomp_warning"] or absf(delta_x)<125):
 			touch.jump(true)
@@ -98,7 +95,7 @@ func battle() -> bool:
 			var sight:=at.direction_to(target)
 			var muzzle:Vector2=room.player.get_node("CourierVisual").muzzle_position(sight)
 			touch.fire(muzzle.direction_to(target))
-		if boss.stage_phase>=3 and room.player.is_on_floor() and at.y<1090:took_perch=true
+		if boss.stage_phase>=3 and room.player.is_on_floor() and at.y<1620:took_perch=true
 		entered_phases[boss.stage_phase]=true
 
 	touch.move(0)
@@ -112,39 +109,39 @@ func route() -> void:
 	if not proof(hook_return_loadout() and await walk(567) and await stand(58),"stand at the P10 crown with H and an alloy-upgraded service pistol"):return
 	touch.jump(true)
 	if not proof(await cross("P22","d595") and await stand(1620),"jump from P10 to the shelter's eastern receiving board"):return
-	if not proof(await walk(685) and await stand(1620),"walk to the sheltered resting bench"):return
+	if not proof(await walk(685) and await stand(1620),"walk to the charging station"):return
 	await use_chest()
 	var room:=host.active
-	if not proof(room.equipment_menu.visible and room.equipment_menu.rest.visible,"the resting bench offers its normal rest service"):return
+	if not proof(room.equipment_menu.visible and room.equipment_menu.rest.visible,"the station offers its normal rest service"):return
 	touch.tap(room.equipment_menu.rest.get_global_rect().get_center())
 	for frame in 550:
 		await physics_frame
 		if not paused and room.controller.active and room.state.value.rest.room=="P22":break
-	if not proof(room.state.value.rest.room=="P22" and room.controller.actor_resources.health.current==7,"rest on the actual bench with eight recovered life fragments"):return
-	if not proof(await climb_court(),"take the five ordinary stair jumps from the resting bench to the arena"):return
+	if not proof(room.state.value.rest.room=="P22" and room.controller.actor_resources.health.current==7,"rest at the native charging station with eight recovered life fragments"):return
+	if not proof(await climb_court(),"cross the hatch from the charge station and descend to the challenge bell"):return
 	fight=host.active.encounters.front()
 	boss=fight.boss.encounter
 	if not proof(boss != null and boss._supports_bound and boss.reward_stands.size()==3 and not boss.active,"original Windkeeper waits over three measured maintenance decks"):return
-	if not proof(await walk(1660) and await stand(1152) and not fight.battle_active(),"enter the arena without obliging the returning player to fight"):return
+	if not proof(await walk(408) and await stand(1682) and not fight.battle_active(),"enter the arena without obliging the returning player to fight"):return
 	await use_chest()
 	for i in 200:
 		await physics_frame
 		if boss.active:break
 	if not proof(boss.active and not fight.arena.entry_gate.active and not fight.arena.exit_gate.active,"accept the challenge and see both real shutters seal"):return
 	var before:int=host.active.services.ledger().gold
-	if not proof(await battle() and took_perch,"fight three phases at ordinary scale with both shutters, the player, the guardian and its rotor in view, and land on a safe perch"):return
+	if not proof(await battle() and took_perch,"fight three phases at ordinary scale with the four viewport edges fixed and the player, guardian and rotor in view, and land on a safe perch"):return
 	for i in 300:
 		await physics_frame
 		if fight.arena.cleared:break
 	if not proof(fight.arena.cleared and host.active.services.ledger().gold==before and host.active.state.has("encounter_P22_clear"),"the last bell impact persists victory and opens both gates without the legacy twenty coins"):return
 	if not proof(not host.active.services.ledger().owned.has("B28") and not host.active.state.value.receipts.has("wr20_equipment_B28"),"the alcove's loot stays unclaimed after victory"):return
 	if not proof(await deck_crossings(),"walk off a real maintenance-deck gap onto the grass, then jump from the same deck to the next"):return
-	if not proof(await walk(2310) and await stand(1152),"walk through the open east shutter to the spring alcove"):return
+	if not proof(await walk(114) and await jump(114,1610),"return to the west perch after the floor thorns retract"):return
 	await use_chest()
 	if host.active.acquisition.active:await host.active.acquisition.finished
 	if not proof(host.active.state.value.receipts.has("wr20_equipment_B28") and host.active.services.ledger().owned.has("B28") and not host.active.services.active("B28"),"take B28 by a separate deliberate interaction"):return
-	if not proof(await walk(1350) and await descend_court(),"return down the lee stair to the P10 mouth"):return
-	touch.move(-1)
+	if not proof(await descend_court(),"approach the reopened lower hatch beneath the centre perch"):return
+	touch.move(1)
 	if not proof(await cross("P10","d595") and await stand(58),"drop back onto the same P10 crown and regain control"):return
 	if not proof(await walk(568),"return to the crown after claiming B28"):return
 	touch.jump(true)

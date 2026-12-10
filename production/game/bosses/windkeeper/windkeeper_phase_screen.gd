@@ -34,6 +34,7 @@ func _process(_delta: float) -> void:
 	var progress := clampf(encounter._state_age/maxf(.001,encounter._state_duration),0,1)
 	(overlay.material as ShaderMaterial).set_shader_parameter("progress",progress)
 	camera = get_viewport().get_camera_2d()
+	if camera is WorldCamera and camera.frame.get("a",{}).get("boss_screen",false): return
 	if is_instance_valid(camera):
 		applied_offset = shake(progress)
 		camera.offset += applied_offset

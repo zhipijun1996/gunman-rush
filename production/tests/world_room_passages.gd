@@ -25,18 +25,33 @@ func check_rooms() -> void:
 		var binding := catalog.binding("rooms", room_id)
 		var complete: bool = binding.ok and binding.row.status == "authored"
 		var construction: Dictionary = catalog.lookup("rooms",room_id).row.authoring.construction
-		check(FixedWorldProvider.rect(doc.bounds).is_equal_approx(FixedWorldProvider.rect(construction.bounds_world)), room_id+" preserves the surveyed aspect and envelope")
+		var playable := FixedWorldProvider.rect(doc.bounds)
+		var reserved := FixedWorldProvider.rect(construction.bounds_world)
+		var compact := not playable.is_equal_approx(reserved)
+		check(WorldContentRoomBridge._fits_construction(doc,reserved,catalog),room_id+" preserves the survey or fills a native single-screen boss room")
 		for opening: Dictionary in construction.doors:
 			if not doc.exits.has(opening.id): continue
 			var gate: Dictionary = doc.exits[opening.id]
 			var p := FixedWorldProvider.point(gate.point)
 			var a := FixedWorldProvider.point(opening.opening_world[0])
 			var b := FixedWorldProvider.point(opening.opening_world[1])
+			var axis := 1 if opening.axis=="v" else 0
+			var normal_axis := 1-axis
+			var direction := FixedWorldProvider.point(gate.direction)
+			var world_mid := (a+b)*.5
+			if compact:
+				var width := b[axis]-a[axis]
+				a[axis]=clampf(a[axis],playable.position[axis],playable.end[axis]-width)
+				b[axis]=a[axis]+width
+				a[normal_axis]=playable.end[normal_axis] if direction[normal_axis]>0 else playable.position[normal_axis]
 			var plane := a.x if opening.axis=="v" else a.y
 			check(absf((p.x if opening.axis=="v" else p.y)-plane)<.01, room_id+"/"+opening.id+" matches the fixed line")
 			var interval := Vector2(a.y,b.y) if opening.axis=="v" else Vector2(a.x,b.x)
 			check(FixedWorldProvider.point(gate.span).distance_to(interval)<.01, room_id+"/"+opening.id+" preserves the full surveyed opening")
-			var world_at := FixedWorldProvider.point(construction.local_origin_map)*float(construction.scale.x)+p
+			var neighbour: Dictionary=documents.get(opening.other_room,{})
+			var paired_with_boss: bool = compact or neighbour.get("sites",{}).values().any(func(site): return site is Dictionary and site.get("arena",{}).get("whole_room",false))
+			var reference := world_mid if paired_with_boss else p
+			var world_at := FixedWorldProvider.point(construction.local_origin_map)*float(construction.scale.x)+reference
 			if global_points.has(opening.id):
 				check(world_at.distance_to(global_points[opening.id])<.01,opening.id+" shares one world-space player crossing point")
 			global_points[opening.id]=world_at

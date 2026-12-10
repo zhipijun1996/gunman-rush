@@ -43,7 +43,7 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 		var cached: bool = visit.get("content_version", "") in predecessors
 		# The active certificate cannot vouch for a different room-cache
 		# certificate. A first rest can legitimately precede the first visit.
-		if id in ["P21", "P22"] and active and before.content_version == pair.previous and not visit.is_empty():
+		if id in ["P21", "P22"] and active and not visit.is_empty():
 			if not cached and visit.get("content_version") != pair.current and visit != {"refresh_on_leave": true}:
 				# Leave the old signature intact; the normal active-room version
 				# check will reject this slot without writing a new certificate.
