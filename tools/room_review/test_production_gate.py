@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from room_review.production_context import RECORDS, candidate_review_input, evaluate, read_record, source_signatures
-from room_review.production_sources import World, rel
+from room_review.production_sources import ROOT, World, digest, rel
 
 
 class PhaseAcceptance(unittest.TestCase):
@@ -57,6 +57,52 @@ class PhaseAcceptance(unittest.TestCase):
         self.assertEqual(status()["candidate_review"], "通过")
         record["trial"] = {"room_document": rel(self.world.document_path("P13"))}
         self.assertEqual(status()["candidate_review"], "未验")
+
+    def test_playable_route_requires_current_continuous_crossing_and_review(self):
+        _, record = read_record("P14")
+        document = self.world.document_path("P14")
+        doc = self.world.document("P14")
+        entry, exit_id = list(doc["exits"])[:2]
+        door = next(d for d in self.world.data["doors"] if d["id"] == exit_id)
+        neighbor = next(room for room in (door["a"], door["b"]) if room != "P14")
+        spawn = doc["exits"][entry]["spawn"]
+        gate = doc["exits"][exit_id]
+        end = gate["interaction"]["at"] if "interaction" in gate else gate["point"]
+        trial = {"room_document": rel(document), "room_document_sha256": digest(document)}
+        record.update(stage="design", trial=trial)
+
+        def results():
+            return {r["item"]: r for r in evaluate(self.world, "P14", record, "design")}
+
+        self.assertEqual(results()["route_review"]["status"], "未验")
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            path = Path(directory) / "trace.json"
+            trace = {"schema": 1, "room": "P14", "entry": entry, "exit": exit_id, "destination": neighbor,
+                     "room_document_sha256": digest(document), "status": "complete", "expected_exit": exit_id,
+                     "samples": [{"x": spawn[0], "y": spawn[1], "frame": 0},
+                                 {"x": end[0], "y": end[1], "frame": 6}]}
+
+            def review(payload):
+                path.write_text(json.dumps(payload))
+                trial["probe_artifacts"] = [{"path": rel(path), "sha256": digest(path)}]
+                record["route_review"] = {"input_sha256": results()["route_review"]["input_sha256"],
+                                          "reviewer": "独立实机复核", "observation": "从进门读到回路，返回时认出入口",
+                                          "status": "通过", "trace": rel(path)}
+                return results()["route_review"]["status"]
+
+            for change in ({"status": "interrupted"}, {"status": "recording"}, {"exit": entry},
+                           {"room_document_sha256": "0" * 64}, {"destination": "P14"},
+                           {"samples": [trace["samples"][0]]},
+                           {"samples": [trace["samples"][0], trace["samples"][1] | {"frame": 60}]}):
+                with self.subTest(change=change):
+                    self.assertEqual(review(trace | change), "未验")
+            self.assertEqual(review(trace), "通过")
+            record["route_review"]["reviewer"] = ""
+            self.assertEqual(results()["route_review"]["status"], "未验")
+            record["route_review"].update(reviewer="独立复核", status="失败", observation="上岸后一路走到出口")
+            self.assertEqual(results()["route_review"]["status"], "失败")
+            record["route_review"]["input_sha256"] = "0" * 64
+            self.assertEqual(results()["route_review"]["status"], "未验")
 
     def test_whole_room_gate_exposes_a_visual_failure(self):
         _, record = read_record("P14")
