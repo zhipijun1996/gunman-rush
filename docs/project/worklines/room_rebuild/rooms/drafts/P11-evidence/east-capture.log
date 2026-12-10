@@ -1,27 +1,26 @@
-f204e6187a7c03ca81e1569a9489e1bb8f35b0923a91b925fbd9f46de7b85656  P10-candidate.json
-d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c  P11-candidate.json
+cb68169b1d4d928b2d8ec6da8ba41177def390134bbba57ecbb8b358a8f9d7eb  P10-candidate.json
+bb60c1436bc9bd9dde847b1a5db501b4d11c8a2706a543bfec26f6ff4245b661  P11-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
 PASS P11 candidate starts from paired, supported arrival
-MARK west door frame=0 room=P11 player=(48.0, 500.0) HP=5.0 foes={ "mill_outrider": [(884.5, 539.9995), 3.0, &"idle"], "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2529.545, 814.6313), 3.0, "idle"] }
-MARK west tell frame=149 room=P11 player=(692.884, 514.1079) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 3.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2609.238, 821.6571), 3.0, "idle"] }
-PASS P11 read the charge on the western rise; clear the boarding approach with the ground gun
-MARK outrider clear frame=169 room=P11 player=(628.5931, 475.9563) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 0.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2609.238, 821.6571), 3.0, "idle"] }
-PASS P11 reach the open wind mouth
-PASS P11 board the drifting seed
-MARK board frame=412 room=P11 player=(1398.525, 605.9252) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 0.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 3.0, &"idle"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
-jump landed (1757.642, 565.5132) seed at (1549.517, 636.0) loaded 0.0
-PASS P11 recoil through the wind onto the exposed arch lip
-MARK arch lip frame=474 room=P11 player=(1757.642, 565.5132) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 0.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 3.0, &"recovery"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
-PASS P11 stop at the lip and win the shot lane before walking the exposed arch
-MARK arch clear frame=526 room=P11 player=(1801.124, 551.8583) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 0.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 0.0, &"recovery"], "underarch_grazer": [(2610.006, 821.5926), 3.0, "idle"] }
-jump landed (2531.117, 611.5683) seed at (1369.152, 636.0) loaded 0.0
-MARK upper thorn cleared frame=697 room=P11 player=(2531.117, 611.5683) HP=5.0 foes={ "mill_outrider": [(783.7333, 539.9382), 0.0, &"recovery"], "arch_watch": [(2040.0, 521.9995), 0.0, &"recovery"], "underarch_grazer": [(2609.238, 821.6571), 3.0, "idle"] }
-PASS P11 clear the short tuft on the optional upper bench; the lower bank catches a missed launch
-PASS P11 leave via the real P12 receiver
-MARK P12 receiver frame=928 room=P12 player=(30.10619, 1549.925) HP=5.0 foes={  }
-PASS P11 a continuous route reaches its paired door
-PLAINS P11 failures=0 checks=9
+jump landed (555.0007, 391.9936) seed at (1476.887, 368.0) loaded 0.0
+PASS P11 rise through the low drying rack
+jump landed (886.2579, 301.9818) seed at (1465.886, 368.0) loaded 0.0
+PASS P11 cross onto the live charger's bank
+PASS P11 neutralize the charger before entering the seed takeoff
+PASS P11 board the loaded seed below the upper bank
+jump landed (1633.423, 281.9628) seed at (1489.766, 368.0) loaded 0.0
+PASS P11 leave the seed while it is still high; shoot against the wind to regain the upper bank
+PASS P11 break the sentry's lane before reaching its firing post
+PASS P11 drop behind the cleared firing post to the chime span
+PASS P11 land beside the rooted thorn strip
+jump landed (2727.395, 573.9252) seed at (1480.396, 368.0) loaded 0.0
+PASS P11 jump the thorn bed from its visible west takeoff
+PASS P11 take the overlook above the eastern sluice
+PASS P11 land on the east receiver
+PASS P11 leave on foot through the paired P12 receiver
+PASS P11 continuous route reached the paired exit
+PLAINS P11 failures=0 checks=14

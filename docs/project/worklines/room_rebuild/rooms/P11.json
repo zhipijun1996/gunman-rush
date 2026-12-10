@@ -4,116 +4,103 @@
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "米磨与钟塔之间的风口驿路。先在两条有代价的岸线间选边，再在绒冠上决定何时脱离。",
-    "goal": "从塔侧沿安全的整片草岸看见上脊和拱下。上脊短，岗哨控制天际线；拱下较长，巡虫占住脚边的坡。经过同一片山谷，离开的方向会改变可用掩护。",
-    "obstacle": "上脊的一簇根刺压缩射击后的退步空间；拱下天然遮住枪线，可直接迎战巡虫。风口的绒冠横漂并在承重时下降。风车侧的冲兽会横穿去岩嘴的鞍部。",
-    "decision": "塔侧可走草地迎战巡虫，或从伸出的草唇上脊、跨过短刺后给反冲留位置再打岗哨。西侧可在第二段草坡借高低差先制冲兽，再赶绒冠的高摆；持久承重可以从背风面折入藏币龛。",
-    "recovery": "东侧短跳落空会落回连续草地，仍能直接进入拱下。低线向西自然抬到绒冠下方，起跳可再登冠；向东则与塔侧草岸汇合。过风口错过早离台能落较低处，压低还能取五币。",
-    "composition": "让西侧鞍坡、中央收币的岩龛和东侧可走上面的石拱各自占有可辨的横向范围。拱足退景，孔内能看到谷地。草顶短刺只附着在上层平面。",
+    "scope": "风车与塔侧之间的排水沟和风干架。两扇横门保留正式位置，五币箱沿用 scatter22_P11。",
+    "goal": "西入可以争取风干架顶端，东入可以钻进泄水沟：两侧都能看见另一条线，能在沟心的网和横梁上换层。",
+    "obstacle": "高岸冲锋兽占据借绒冠起跳的岸头，高架哨兵盯着落台；下沟有巡虫、竖向切轮和同材根刺。切轮最低点封住水平通行。",
+    "decision": "上层要提前清出跑跳面，趁绒冠还高越过风口；下层可等齿轮抬起后穿过，选择跃过沟底根刺再反攀取币，或沿接应架提前换高度。",
+    "recovery": "从高架落下可被交叉木梁接住，也可落到一整片平渠再找下一段。下层西端的鼓风踏板把人送回同一接收岸。",
+    "composition": "先画横剖面再围岸。上方是风口、两个被守的台头与刺岸；沟底在同一水平区下穿，沟心有可从下方登上的横梁。后景岩肋从床底长到台头，其间保留见光的跑跳口。",
     "actions": [
-      "读冲锋或岗哨的预警，为反冲和下一次起步选站位",
-      "在东岸从有敌、有退路的高低两线中选一条，借拱盖遮住另一条的射线",
-      "从内湾升坡借绒冠回摆越口，或压低绒冠折入西龛取五币"
+      "绕过架顶冲锋，在受风的绒冠上抉择离台时机，破开哨兵射界后越刺离场。",
+      "从东岸落进底沟，处理巡虫；候切轮升起横穿，跃过平床根刺，再折上低堰进横梁取币。",
+      "在西沟带着水平输入切入鼓风踏板，越过可穿过的木架回到进门的高岸。"
     ],
-    "clue_feedback": "东入先看到低坡、巡虫与伸出的草唇，根刺只在选择上路以后出现。岗哨瞄准天际线，反冲会把人物推回上一片草地。绒冠承重下挠，离开回浮。",
-    "payoff": "选择低路可在岗哨仍存活时满血到风车；清上路可以抢到高位越口并由岩脊向东离场。藏币的回报保持五币。"
+    "clue_feedback": "高处能看见齿轮完整的上下行程。踩近才会承重的绒冠、扎在草面的刺和最下层的承接床在普通机位都有对应实体。",
+    "payoff": "上行取得射界和较短出路，下行可领取五枚风铃币；同处的中层横梁接住失败与自选换层。"
   },
   "selected": [
-    "terrain.polygon",
     "platform.windchime_dandelion",
     "zone.environment",
     "interaction.coin_chest",
     "enemy.charger",
     "enemy.sentry",
     "enemy.patrol",
-    "hazard.spikes"
+    "hazard.spikes",
+    "terrain.polygon",
+    "platform.timber",
+    "hazard.gear",
+    "traversal.launcher"
   ],
   "conditions": [
     "保留 d012、d013 两端正常初访资格和五币箱。"
   ],
-  "next": "手机审核页可从两侧完整路线和独立首玩对照本版。实体绑定前按认可范围继续实装、美术和交付检查。",
+  "next": "本版重新实走、出整图与手机复审；保留独立首玩和正式实装各自的验收状态。",
   "trial": {
     "state": "独立候选",
-    "verification": "当前候选普通枪五心、无二段跳/钩爪/壁攀。P12 入拱下与 P10 入上脊均满血抵达真实对门；另有可选高路、取五币线、东岸跳短转低路和两组消融的实机日志。",
+    "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-    "room_document_sha256": "d5cc2b43293947ce716d72b54f012cea0c2c5fe508879771b8544a8235a0fc8c",
+    "room_document_sha256": "bb60c1436bc9bd9dde847b1a5db501b4d11c8a2706a543bfec26f6ff4245b661",
     "probe_artifacts": [
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
-        "sha256": "d9de4ba5bf3d2cec063476bb4557b0bfbabcf2f80194c39032dd0f7944082652"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-wind.log",
-        "sha256": "a90295efbbc7f0680ad79988db6440a3b7fbeabba7c7670ce639717ed02d6a54"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-floor.log",
-        "sha256": "602344ac71b2f9029ecdaac15e59177915f720268bc316d9bfed687294de4448"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-seam.log",
-        "sha256": "a12ed3bd8a8d3cac9db8112767d6b578185e569713fd37a5c9841313a4720da6"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-weight.log",
-        "sha256": "f88278cc20f10d574be3407faa2538794c86bce03d7c4646292b37404a3257f9"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
-        "sha256": "90d9e92daaea30acfb7069fc6c4a2552587f721779629ad2da180629cf3946c4"
-      },
-      {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/play.gd",
-        "sha256": "17ba1447bf64c4a7e00ec76adb9374c934123cd9761cbc53867e5e52e7feabbb"
+        "sha256": "78812c3af2bd52122ab558bb64d4fe3aa6b97464dcaff4cbd273836c1bb20eb5"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/run.sh",
-        "sha256": "cff201700ed3134fd8207016e40259a8881c62f2da0f33086aa12ce7fccfa9d5"
+        "sha256": "5f674462b7fb90b2c7635c7401963b400b42d282d8d56ebe362f4da267419288"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/full.webp",
+        "sha256": "4ef76fd53fb17a26c21b3eaa960cf31c9301df86a3dabb903a87f9a6998f4576"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/section.log",
+        "sha256": "07261fbfba5c6d431dcfd5f8138c7ad7e83b7f766c5275682cf8142493799c20"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/overview.gd",
+        "sha256": "222e9ac607a5c069eb3db961642d69f0a69143a7289dc789d44b62af09c4f2aa"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/early-cutter.log",
+        "sha256": "a456e5101bab18f93317ebe42037e1fb4aec89845ea2cf54dcdd87cacf6a99e4"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-trace.json",
-        "sha256": "96a7df9ed68074e2b1dda1e79e6aa3636459b83b60790f152cf7843fd8cc3614"
+        "sha256": "37576021784b5e3765db944fafcc3e6cb9691b0ca66e1fd47a561ed5aaa910d2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.log",
+        "sha256": "e06eef75c7ba415d4282a29634684d03ea74db6bf133bd432b70fed815d2964c"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
-        "sha256": "39c77d5f03d0bf078d35808dde962cfe3f985b8495548fdaea98697cb716a6c0"
+        "sha256": "30814dc4c0635f2c64e262a84938db9752c499a1bee5efd26f6a28e02f12fb52"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/low-trace.json",
-        "sha256": "34e18af8af53697902f6dd3c5330f76f6a5c6b0a114f290824607fbba5afb57e"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/high-trace.json",
-        "sha256": "e0adf846c8779a1e24b749d6713af294d825579a2919942ae4df4f2807e35abb"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/miss-trace.json",
-        "sha256": "d56b67d80a3a28983725bb6b93e0f1e1b218fb4851c4631c358634a8155c09f2"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.mp4",
-        "sha256": "4db33b780f94d3918abc42d832d5be9c1e28ab3d484fbefb3ebc6890b67b65b2"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.log",
+        "sha256": "5de50d5322fe60cee928d9bd50ebf3e87b5d6698554499988b1a6e6c2f567f6a"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.mp4",
-        "sha256": "cec224391ab15dec3ef1a0624cec64e7140ee3c08dc8fd9b461c0fd4abe26bd6"
+        "sha256": "a1433b20aab452392a9f6551a85279b3e6dbfa90b5147a3502026363c963eb91"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/low.mp4",
-        "sha256": "f86dc1e08fda258972ac1338057b850d09a7a5d4ab8e8706373f3f9fbbf1f6f2"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-capture.log",
+        "sha256": "1a24da7fed4ae725b0f217692461e13ecb9b40eb3af06cf872108766027d859d"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first.md",
-        "sha256": "cc797ec052f8eb2701611071aeee7b0decc07d7d41832f8c6b2582c067cf7385"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.mp4",
+        "sha256": "fb3ba8c97c93066d50b31d3a5e0daf2d01550d5c7c6f9a6a4f819918bc954697"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-input.json",
-        "sha256": "125d4c515f4f9341e0508628d2270714103181d8d6f11c07530dff83c9056e2b"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-capture.log",
+        "sha256": "79ae1776cc3ce85eb77ebb67687bf22cc3ae4dbe9eceb34c330230c15907aae9"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-seal.json",
-        "sha256": "2a5ac334d4840ea3c539279f351185fe7790da8433fe4e068ca057b2626c5fd5"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
+        "sha256": "9061b54ee4eaf6128449c23a6567c4a77a4c4e6924db393663463f3888a98931"
       }
     ]
   },
@@ -123,37 +110,28 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
-          "sha256": "1dafafddbae804928de2e35e60291547cb09db5f3272facb6e9ba9228de5a350",
+          "sha256": "3b6bf35f3d66a3f760f8a4e3f08ad3fc0bcf0c90e6f52c2c576f4ccd9db893e3",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
-          "sha256": "379bca6344837f893a72edcf5e708f10b70f51aa19305f048b6106c578c5b5d1",
+          "sha256": "0a16f4944f57e9d2b5ee59202daacf8b522d97cc47781cae9d6d2a26138b9914",
           "role": "annotated"
         }
       ],
-      "input_sha256": "e9d5ec03ab53bba2b3f6af13dde7fc69c1d543f5a5d33f6d54f7793560f63a22"
+      "input_sha256": "cdd41e46664fc59182dcefb9069a39edcf861e2ac759a673c6f7e7b22dded9fb"
     }
   },
   "notes": [
-    "基于 P12 首次进入，东侧低路连续落地，清巡虫后顺草坡以普通跳登冠；西侧岸头仍有冲兽。高线由普通跳进入，根刺只生在可选上层。",
-    "西鞍按住方向不射击，遇冲兽损失一心；只移除该冲兽时满血。上脊从同一位置继续贴地走、不回击，遇哨兵损失两心；只移除岗哨则满血。",
-    "旧稿 d52e0bd0 的独立首玩在入口根刺损失全部生命，此次修改移动根刺、延长草唇、增设连地的内湾升坡，并验证失手可以落入低路。",
-    "P11 主体 d5cc2b43 与最终 P10 90d9e92d 已再次实跑双向接缝，西行整程原片包含新版 P10 接收镜头。"
+    "本次更换碰撞与路线，前版审核与消融只作历史记录。"
   ],
   "candidate_review": {
-    "status": "通过",
-    "first_read": "第一眼是左边一段草脊，中间一个向左内扣的小洞和深兜，右边一道大跨度桥拱，桥尖逐渐贴近最右草地。左边来，顺草脊要经过背有硬壳的矮兽；到悬嘴，眼睛会从浮着的窄台找到对面的上桥边。桥顶有人形的持械轮廓，再向右下坡绕回地面。若直落，深兜向右翻过一个圆肩，就能沿桥下的沟朝右走；靠右斜坡的矮兽占了拱下通道的出口。折回向左才像是去内扣洞里的箱子。右边来，第一眼会贴着地面找桥下通道；桥尖离地也近，像是能跳上去改走高路。左侧悬嘴下方的箱龛容易让人以为回西边必须经过箱子。风纹的方向、窄台受重后的行为、桥柱能否穿过及桥顶小红斑会怎样伤人，单图说不清。静图通过主形、上下走法和合流可读性。",
-    "observation": "从左右门都能辨认桥面和下穿地面，东侧地面能接到拱下。窄台如何下沉、守敌看哪条线要在玩家机位读。",
-    "input_sha256": "5c81733c78f85da6ba4bd3dec5c3c4477dfc548b020c816dec7141178c4b8295"
+    "status": "未验",
+    "input_sha256": "018436438512a124b5aacf6cfb41650b520c788017d227344bf246126a7fb499",
+    "observation": "当前版作者已全房对图和实机穿越。第三方读图另记。"
   },
   "route_review": {
-    "status": "通过",
-    "reviewer": "独立动态审看 route_critic，对照独立玩家从 P12 的首遇原件",
-    "observation": "P12 入低路约 2.3 秒，桥下敌让玩家后退开枪。拱底凹沟能连续走约 3.5 秒，升到下一起跳位置。约 10.7 秒上西岸正遇冲兽，换位开枪后才收束到出口。自然首玩另从箱龛跳枪上岸，满血 13 币进 P10，绕开了浮台；两端与拱下的持续行走仍是节奏上的留白。反向高路先应对鞍坡，再在上岸前选择争取高地或通过下层。",
-    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
-    "input_sha256": "44ac1e2a7542f96ff6b38a78b8b8dc7bd6a27292d1a2e70e93fe9914f377e00f",
-    "first_encounter": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first.md",
-    "first_seal": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/first-d5cc2b43/first-seal.json"
+    "status": "未验",
+    "observation": "作者完整路线附于 trial，独立首遇按当前候选另登记。"
   }
 }

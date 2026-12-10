@@ -50,7 +50,18 @@ func room_at(id: String, door: String, y: float) -> bool:
 
 var seed:WorldDandelionPlatform
 func enter(door:String,y:float) -> bool:
-	if not await room_at("P11",door,y): return false
+	if mode.ends_with("-seam"):
+		var west_entry:=door=="d012"
+		var neighbour:="P10" if west_entry else "P12"
+		if not await room_at(neighbour,door,2000 if west_entry else 1550):return false
+		var repo:=ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
+		trace=load(repo.path_join("tools/room_review/candidate_route_trace.gd")).new()
+		host.add_child(trace)
+		var target:="d013" if west_entry else "d012"
+		if not proof(trace.arm(host,"P11",door,candidates().path_join("P11-candidate.json"),OS.get_environment("P11_TRACE_FILE"),target)==OK,"arm trace outside P11"):return false
+		working_room="P11"
+		if not proof(await side("P11",door,1 if west_entry else -1) and await stand(y),"walk in from "+neighbour+" through the paired opening"):return false
+	elif not await room_at("P11",door,y): return false
 	seed=host.active.room.element_runtime.nodes["drift_seed"]
 	return true
 
@@ -113,176 +124,109 @@ func fight(id:String) -> bool:
 	mark("fight stalls")
 	return a.health.terminal
 
+func spot(x:float, height:float, why:String, shot:=Vector2.ZERO) -> bool:
+	var p := host.active.player
+	var direction := int(signf(x - p.position.x))
+	var at := await land(x, direction, shot)
+	return proof(absf(at.x-x)<50 and absf(at.y-height)<5,why)
+
+func fall_to(x:float,y:float,why:String) -> bool:
+	return proof(await walk(x) and await stand(y),why)
+
+func through(next:String,edge:String,direction:int) -> bool:
+	if not proof(await side(next,edge,direction),"leave on foot through the paired "+next+" receiver"):return false
+	if trace!=null:return proof(trace.status=="complete","continuous route reached the paired exit")
+	return true
+
 func eastbound() -> void:
-	if not await enter("d012",500):await finish();return
-	first=Engine.get_physics_frames()
+	if not await enter("d012",500):return
 	record("route")
-	mark("west door")
-	await walk(690)
-	mark("west tell")
-	if not proof(await fight("mill_outrider"),"read the charge on the western rise; clear the boarding approach with the ground gun"):await finish();return
-	mark("outrider clear")
-	if not proof(await walk(1176) and await stand(550),"reach the open wind mouth"):await finish();return
-	await phase(1360,1380,1)
-	if not proof(await hop_seed(1),"board the drifting seed"):await finish();return
-	mark("board")
-	await phase(1480,1495,1)
-	var high:=await land(1762,1,Vector2(-1,.72))
-	if not proof(high.x>=1732 and high.y<620,"recoil through the wind onto the exposed arch lip"):await finish();return
-	mark("arch lip")
-	await walk(1820)
-	if not proof(await fight("arch_watch"),"stop at the lip and win the shot lane before walking the exposed arch"):await finish();return
-	mark("arch clear")
-	await walk(2330)
-	var leap:=await land(2530,1)
-	mark("upper thorn cleared")
-	if not proof(leap.x>=2470 and leap.y<693 and host.active.controller.actor_resources.health.current==5,"clear the short tuft on the optional upper bench; the lower bank catches a missed launch"):await finish();return
-	await walk(3200)
-	if not proof(await side("P12","d013",1) and await stand(1550),"leave via the real P12 receiver"):await finish();return
-	mark("P12 receiver")
-	if trace != null: proof(trace.status == "complete","a continuous route reaches its paired door")
-	await finish()
+	await walk(447)
+	if not await spot(554,392,"rise through the low drying rack"):return
+	await walk(754)
+	if not await spot(884,302,"cross onto the live charger's bank"):return
+	if not proof(await fight("mill_outrider"),"neutralize the charger before entering the seed takeoff"):return
+	await walk(1180)
+	await phase(1315,1355,1)
+	if not proof(await hop_seed(1),"board the loaded seed below the upper bank"):return
+	await phase(1440,1492,1)
+	if not await spot(1625,282,"leave the seed while it is still high; shoot against the wind to regain the upper bank",Vector2(-1,.8)):return
+	await walk(1680)
+	if not proof(await fight("arch_watch"),"break the sentry's lane before reaching its firing post"):return
+	await walk(2260)
+	if not proof(await stand(426),"drop behind the cleared firing post to the chime span"):return
+	await walk(2542)
+	if not proof(await stand(574),"land beside the rooted thorn strip"):return
+	if not await spot(2745,574,"jump the thorn bed from its visible west takeoff"):return
+	await walk(2878)
+	if not proof(await stand(657),"take the overlook above the eastern sluice"):return
+	await walk(3230)
+	if not proof(await stand(750),"land on the east receiver"):return
+	await through("P12","d013",1)
 
 func westbound() -> void:
-	if not await enter("d013",750):await finish();return
-	first=Engine.get_physics_frames()
+	if not await enter("d013",750):return
 	record("route")
-	mark("east door")
-	if mode=="miss":
-		await walk(2780)
+	await walk(2842)
+	if not proof(await stand(887),"drop into the drying net under the thorn lip"):return
+	await walk(2472)
+	if not proof(await stand(1014),"use the low catch after the net"):return
+	if not proof(await fight("underarch_grazer"),"turn into the patrol before approaching the cutter"):return
+	await walk(2234)
+	var p:=host.active.player
+	var cutter:WorldElementGear=host.active.room.element_runtime.nodes["sluice_cutter"]
+	if mode=="early-cutter":
+		for i in 360:
+			var previous_y:=cutter.hazard.wheel.global_position.y
+			await physics_frame
+			if cutter.hazard.wheel.global_position.y>945 and cutter.hazard.wheel.global_position.y>previous_y:break
 		var before:=host.active.controller.actor_resources.health.current
-		var caught:=await land(2755,-1)
-		if not proof(caught.y>747 and host.active.controller.actor_resources.health.current==before,"short jump misses the upper spur and lands on the same safe turf that leads under it"):await finish();return
-	await walk(2712)
-	mark("lower entrance; grazer on the approach")
-	if not proof(await fight("underarch_grazer"),"clear the lower mouth with the ground gun"):await finish();return
-	if not proof(await walk(1630),"follow the connected low floor to the uphill landing under the seed"):await finish();return
-	mark("low west spring")
-	await phase(1530,1550,0)
-	if not proof(await hop_seed(-1),"ordinary jump from the inner grass rise catches the returning seed"):await finish();return
-	mark("reverse seed")
-	await phase(1370,1390,-1)
-	var crest:=await land(1156,-1,Vector2(1,.65))
-	if not proof(crest.x<=1190 and crest.y<580,"shoot back into the wind to regain the west ridge"):await finish();return
-	mark("west mouth")
-	await walk(1012)
-	if not proof(await fight("mill_outrider"),"use the far saddle to shoot the charging outrider on return"):await finish();return
-	await walk(60)
-	if not proof(await side("P10","d012",-1),"leave through the actual windmill receiver"):await finish();return
-	mark("P10 receiver")
-	if trace != null: proof(trace.status == "complete","a continuous route reaches its paired door")
-	await finish()
-
-func high_route() -> void:
-	if not await enter("d013",750):await finish();return
-	first=Engine.get_physics_frames()
-	record("route")
-	mark("east door")
-	await walk(2780 if OS.get_environment("P11_HIGH_TAKEOFF").is_empty() else float(OS.get_environment("P11_HIGH_TAKEOFF")))
-	mark("upper fork takeoff")
-	var ridge:=await land(2686,-1)
-	if not proof(ridge.x<2698 and ridge.y<720,"step off the eastern turf with an ordinary jump and choose the long grassy nose"):await finish();return
-	mark("upper choice")
-	await walk(2518)
-	var over:=await land(2350,-1)
-	if not proof(over.x<=2405 and host.active.controller.actor_resources.health.current==5,"short ordinary jump clears the isolated upper thorn tuft"):await finish();return
-	await walk(2190)
-	if not proof(await fight("arch_watch"),"on approach from the tower, engage the guard from the reverse slope"):await finish();return
-	mark("reverse guard clear")
-	await walk(1752)
-	await phase(1530,1550,0)
-	if not proof(await hop_seed(-1,8),"read the seed returning below the western nose of the arch"):await finish();return
-	mark("reverse seed")
-	await phase(1370,1390,-1)
-	var crest:=await land(1156,-1,Vector2(1,.65))
-	if not proof(crest.x<=1190 and crest.y<580,"shoot back into the wind to regain the west ridge"):await finish();return
-	mark("west mouth")
-	await walk(1012)
-	if not proof(await fight("mill_outrider"),"use the far saddle to shoot the charging outrider on return"):await finish();return
-	await walk(60)
-	if not proof(await side("P10","d012",-1),"leave through the actual windmill receiver"):await finish();return
-	mark("P10 receiver")
-	if trace != null: proof(trace.status == "complete","a continuous route reaches its paired door")
-	await finish()
-
-func low_route() -> void:
-	if not await enter("d012",500):await finish();return
-	first=Engine.get_physics_frames()
-	record("route")
-	await walk(1000)
-	mark("take shortcut, live ram")
-	await walk(1176)
-	await phase(1360,1380,1)
-	if not proof(await hop_seed(1),"take the moving seed after passing the patrol"):await finish();return
-	await ticks(245)
-	await phase(1360,1378,-1)
-	var tray:=await land(1215,-1,Vector2(1,.36))
-	if not proof(tray.x<1264 and tray.y>690 and tray.y<780,"compress the seed to reach the sheltered cache"):await finish();return
-	await walk(1090);await use_chest()
-	if not proof(host.active.state.value.receipts.has("income:scatter22_P11"),"take the original five coins"):await finish();return
-	await walk(1660)
-	mark("under arch")
-	var before:=host.active.controller.actor_resources.health.current
-	await walk(2480)
-	mark("below guard, grass mover at the eastern foot")
-	if not proof(await fight("underarch_grazer"),"use the lower curve to approach the grazer with a clear sightline before stepping outside"):await finish();return
-	await walk(2610)
-	if not proof(host.active.room.enemies.arch_watch.health.current>0 and host.active.controller.actor_resources.health.current==before,"use the protected lower passage to bypass the living guard"):await finish();return
-	mark("lower exit, guard still alive above")
-	if not proof(await walk(2900) and host.active.controller.actor_resources.health.current==before,"stand on the uninterrupted east bank below the upper thorn route"):await finish();return
-	await walk(3250)
-	proof(await side("P12","d013",1),"both routes lead into the paired P12")
-	if trace != null: proof(trace.status == "complete","a continuous route reaches its paired door")
-	await finish()
-
-func charge_comparison() -> void:
-
-	if not await enter("d012",500):await finish();return
-	first=Engine.get_physics_frames()
-	var hp:=host.active.controller.actor_resources.health.current
-	await walk(1000)
-	mark("held right through the western saddle")
-	var after:=host.active.controller.actor_resources.health.current
-	print("COMPARE ",hp," -> ",after)
-	proof(after<hp if host.active.room.enemies.has("mill_outrider") else hp==after,"the same walking input costs health only with the charger in the saddle")
-	await finish()
-
-func guard_comparison() -> void:
-	if not await enter("d013",750):
-		await finish()
+		await walk(2030)
+		proof(host.active.controller.actor_resources.health.current<before,"starting on the downward sweep costs health in the same crossing")
 		return
-	first = Engine.get_physics_frames()
-	await walk(2780)
-	await land(2686,-1)
-	await walk(2518)
-	await land(2350,-1)
-	var hp := host.active.controller.actor_resources.health.current
-	await walk(1745)
-	mark("cross the upper silhouette without breaking the guard's firing lane")
-	var after := host.active.controller.actor_resources.health.current
-	print("COMPARE ",hp," -> ",after)
-	proof(after < hp if host.active.room.enemies.has("arch_watch") else hp == after,"crossing the occupied arch without a shot costs health")
-	await finish()
+	for i in 360:
+		await physics_frame
+		if cutter.hazard.wheel.global_position.y<867:break
+	if not proof(cutter.hazard.wheel.global_position.y<867,"from the flat waiting bank, read the cutter's lift"):return
+	var hp:=host.active.controller.actor_resources.health.current
+	await walk(2030)
+	if not proof(host.active.controller.actor_resources.health.current==hp,"pass under the lifted cutter before the next sweep"):return
+	await walk(1955)
+	if not await spot(1740,1014,"jump the tile-rooted teeth in the sluice bed"):return
+	await walk(1491)
+	if not await spot(1370,864,"land on the low weir above the sluice return"):return
+	await walk(1480)
+	if not await spot(1560,698,"use the downward shot to rise onto the coin crossbeam",Vector2.DOWN):
+		return
+	await walk(1596)
+	await use_chest()
+	if not proof(host.active.state.value.receipts.has("income:scatter22_P11"),"recover the original five-coin cache on the crossbeam"):return
+	await walk(1410)
+	if not proof(await stand(864),"drop onto the low catching net below the coin perch"):return
+	await walk(1160)
+	if not proof(await stand(1014),"drop from the cash perch into the sheltered bed"):return
+	await walk(769)
+	touch.move(-1)
+	for i in 260:
+		await physics_frame
+		if p.position.x<493 and p.position.y<492:touch.move(0)
+		if p.is_on_floor() and p.position.y<505:break
+	touch.move(0)
+	if not proof(p.is_on_floor() and p.position.y<505,"steer the west bellows' arc back to the top of the cutbank"):return
+	await walk(70)
+	await through("P10","d012",-1)
 
 func paired() -> void:
 	for row in [["P12","d013",1550,-1,750],["P10","d012",2000,1,500]]:
-		if not await room_at(row[0],row[1],row[2]):
-			await finish()
-			return
-		if not proof(await side("P11",row[1],row[3]) and await stand(row[4]),"cross on foot from "+row[0]+" into the supported P11 receiving apron"):
-			await finish()
-			return
-	await finish()
+		if not await room_at(row[0],row[1],row[2]):return
+		if not proof(await side("P11",row[1],row[3]) and await stand(row[4]),"enter on foot from "+row[0]):return
 
 func run() -> void:
 	configure_capture()
 	await start_concept_host()
 	match mode:
-		"east": await eastbound()
-		"west", "miss": await westbound()
-		"high": await high_route()
-		"low": await low_route()
-		"with-ram","without-ram": await charge_comparison()
-		"with-watch","without-watch": await guard_comparison()
+		"east","east-seam": await eastbound()
+		"west","west-seam","early-cutter": await westbound()
 		"paired": await paired()
-		_: proof(false,"known route mode"); await finish()
+		_: proof(false,"known route mode")
+	await finish()

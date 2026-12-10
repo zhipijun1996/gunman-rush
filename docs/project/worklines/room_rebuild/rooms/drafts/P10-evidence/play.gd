@@ -56,20 +56,28 @@ func take_hook(point: Vector2, bounce:=false) -> bool:
 	return false
 
 func p10() -> void:
-	if not await room_at("P10","d012",2000): return
+	var equipped_arrival:=OS.get_cmdline_user_args().has("equipped-arrival")
+	if equipped_arrival:
+		if not proof(gain("H"),"prepare the returning H loadout before leaving P11"):return
+		if not await room_at("P11","d012",500) or not watch("d012","d595",true):return
+		working_room="P10"
+		if not proof(await side("P10","d012",-1) and await stand(2000),"cross from P11 into the wind shaft with H already equipped"):return
+	elif not await room_at("P10","d012",2000):return
 	if not proof(await walk(994) and await jump(787,1910,Vector2(0.8,1.0),10), "side apron crosses to the axle with service recoil"):return
-	if not proof(await walk(648), "no-H player can reach the capacity receiver"): return
+	if not proof(await walk(648), "the capacity receiver is accessible from the arrival apron"): return
 	await use_chest()
 	if host.active.acquisition.active: await host.active.acquisition.finished
 	if not proof(host.active.state.value.receipts.has("wr_P12_primary"),"original capacity id claims once via interaction"): return
-	if not proof(await walk(570), "approach the foot of the empty well without H"):return
-	touch.jump(true)
-	await ticks(10)
-	touch.fire(Vector2.DOWN)
-	await ticks(12)
-	touch.jump(false)
-	if not proof(not await take_hook(Vector2(595,1540)) and await stand(1910), "without H a jump and recoil return to the axle below the first shelf"):return
-	if not proof(gain("H") and await walk(570), "equip H at the service axle"): return
+	if not equipped_arrival:
+		if not proof(await walk(570), "approach the foot of the empty well without H"):return
+		touch.jump(true)
+		await ticks(10)
+		touch.fire(Vector2.DOWN)
+		await ticks(12)
+		touch.jump(false)
+		if not proof(not await take_hook(Vector2(595,1540)) and await stand(1910), "without H a jump and recoil return to the axle below the first shelf"):return
+		if not proof(gain("H") and await walk(570), "equip H at the service axle"): return
+	elif not await walk(570):return
 	record("intro")
 	if not await eyes([[595,1540,476,1492]]):return
 	await fork()
@@ -293,7 +301,8 @@ func first() -> void:
 		if host.active.player.position.y>2870:
 			if not await landing(733,2815,Vector2(.24,1),11,"recover from intake screen to the low west lip"):return
 		return
-	if not await landing(631,2772,Vector2(1,1),10,"across intake to gunner bank"):return
+	if not await landing(733,2815,Vector2(.24,1),11,"cross the intake to the brake toe"):return
+	if not await landing(628,2772,Vector2.ZERO,10,"hop from the brake toe to the charging gunner bank"):return
 	if OS.get_cmdline_user_args().has("hold"):
 		await ticks(200)
 		mark("same bank after 200 frames")
@@ -375,7 +384,6 @@ func gate_jump() -> bool:
 	var bird:EnemyActor=host.active.room.enemies.intake_swift
 	var stopped:=false
 	var fired:=false
-	var visible_pose_ticks:=0
 	var hp:=host.active.controller.actor_resources.health.current
 	touch.move(1)
 	touch.jump(true)
@@ -391,10 +399,9 @@ func gate_jump() -> bool:
 				stopped=true
 				phase_tag="gate_watch"
 				mark("arrive inside the door guard's reach")
-			if not fired and options.has("fire-gate") and bird.attack_behavior.state==&"telegraph":
-				visible_pose_ticks+=1
-				if options.has("reaction") and visible_pose_ticks<13:continue
-				touch.fire((m.position+Vector2.UP*10).direction_to(bird.motor.position))
+			if not fired and options.has("fire-gate") and bird.attack_behavior.state in [&"telegraph", &"attack"]:
+				var lead:=0.05 if bird.attack_behavior.state==&"attack" else 0.0
+				touch.fire((m.position+Vector2.UP*10).direction_to(bird.motor.position+bird.motor.velocity*lead))
 				fired=true
 				mark("fire on visible winding bird")
 	touch.jump(false)
@@ -436,6 +443,32 @@ func reverse() -> void:
 		await use_chest()
 		if host.active.acquisition.active:await host.active.acquisition.finished
 		if not proof(host.active.state.value.receipts.has("wr_P12_primary"),"take axial capacity before descent"):return
+	if not OS.get_cmdline_user_args().has("bypass"):
+		if not proof(await walk(253) and await stand(2122),"walk past the axle to the inspection gallery inside the west pier"):return
+		await walk(395)
+		var gear:WorldElementGear=host.active.room.element_runtime.nodes.brake_wheel
+		var mistimed:=OS.get_cmdline_user_args().has("mistimed-wheel")
+		for tick in 480:
+			var old_x:=gear.hazard.wheel.global_position.x
+			await physics_frame
+			var wheel_x:=gear.hazard.wheel.global_position.x
+			if mistimed and wheel_x>340 and wheel_x>old_x:break
+			if not mistimed and wheel_x<280 and wheel_x<old_x:break
+		var hp:=host.active.controller.actor_resources.health.current
+		await drop_input()
+		if mistimed:
+			await ticks(75)
+			proof(host.active.controller.actor_resources.health.current<hp,"dropping ahead of the brake wheel costs health at the identical chute")
+			return
+		if not proof(await stand(2352) and host.active.controller.actor_resources.health.current==hp,"drop behind the travelling brake wheel onto the flat sump; spare the thorn-rooted west end"):return
+		if not proof(await walk(480) and await stand(2540),"walk off the sump and catch the lower belt return"):return
+		if not proof(await walk(595) and await stand(2772),"drop beside the live brake charger"):return
+		if not await landing(739,2815,Vector2.ZERO,10,"jump from the occupied brake apron onto its isolated low lip"):return
+		if not proof(await walk(842) and await stand(2945),"rejoin the original intake from the western recovery route"):return
+		await drop_input()
+		proof(await cross("P06","d014") and await stand(82),"return to lower P06 door")
+		record("done")
+		return
 	if not await walk(839):return
 	for f in 240:
 		await physics_frame

@@ -24,6 +24,8 @@ case "${1:?provide a route mode}" in
   missed-jump)       input=(miss); trace=0 ;;
   hold-with-charger) input=(hold); trace=0 ;;
   hold-without-charger) input=(hold quiet); trace=0 ;;
+  mistimed-wheel)    input=(reverse mistimed-wheel); trace=0 ;;
+  crown-pass)        input=(upper rush equipped-arrival); trace=1 ;;
   crown)             input=(upper live); trace=0 ;;
   *) echo 'Unknown route mode' >&2; exit 2 ;;
 esac
@@ -46,6 +48,9 @@ fi
   sha256sum "$source_doc" "$P10_CANDIDATES_DIR"/P{11,22}-candidate.json | sed 's@ .*/@  @'
   bash "$repo/tools/godot.sh" "${display[@]}" --resolution 960x540 --path "$repo/production" --fixed-fps 60 --script "$here/play.gd" -- "${input[@]}" "${capture[@]}"
 } > "$out/run.log" 2>&1
+if grep -Eq 'SCRIPT ERROR|^ERROR:|^FAIL ' "$out/run.log"; then
+  exit 1
+fi
 if ((trace)); then
   python3 - "$out/trace.json" <<'CHECK'
 import json
