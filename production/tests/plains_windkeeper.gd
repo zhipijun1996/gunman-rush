@@ -4,6 +4,16 @@ extends "res://tests/plains_roof_driver.gd"
 var fight: WorldRoomEncounter
 var boss: WindkeeperPressureEncounter
 var took_perch := false
+var whole_room_frames := 0
+var whole_room_held := true
+
+func observe_frame() -> void:
+	if not is_instance_valid(host) or not is_instance_valid(host.active) or host.active.room.room_id != "P22" or host.crossing: return
+	var canvas := host.get_viewport()
+	var visible: Rect2 = canvas.get_canvas_transform().affine_inverse()*canvas.get_visible_rect()
+	var area := FixedWorldProvider.rect(host.active_doc.bounds)
+	whole_room_frames += 1
+	whole_room_held = whole_room_held and visible.position.distance_to(area.position)<.01 and visible.end.distance_to(area.end)<.01
 
 func hook_return_loadout() -> bool:
 	var state:=host.active.state
@@ -154,5 +164,8 @@ func route() -> void:
 	if not proof(resumed.room.room_id=="P22" and resumed.state.has("encounter_P22_clear") and not resumed.services.active("B28") and int(resumed.services.ledger().owned.get("B28",0))==1 and resumed.encounters.front().boss==null,"restart the actual disk slot with the guardian cleared and the spring owned exactly once"):return
 
 func run() -> void:
+	physics_frame.connect(observe_frame)
 	await route()
+	physics_frame.disconnect(observe_frame)
+	proof(whole_room_frames>0 and whole_room_held,"the native viewport covers the entire room through charge, fight, pickup animation and revisit")
 	await finish()
