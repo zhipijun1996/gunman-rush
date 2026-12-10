@@ -42,13 +42,9 @@ func hit(session: OrdinaryRoomSession, member: String) -> void:
 func check_boss_purse(room_id: String, expected: int) -> void:
 	var encounter_id := "enc_"+room_id
 	var member := "purse_fixture"
-	# The purse belongs to its catalog room even when the playable build only
-	# contains its door landing. Keep the boss test on its own flat floor.
-	var binding := catalog.room_document(room_id)
-	var published := WorldRoomDocument.read(binding.path) if binding.ok else {}
-	var chamber := preload("system_room_fixture.gd")
-	var doc := chamber.flat(room_id, Vector2i(FixedWorldProvider.rect(published.bounds).size)) if binding.ok else chamber.flat(room_id)
-	if binding.ok: doc.exits = published.exits.duplicate(true)
+	# The flat test floor borrows the catalog envelope and its doors. The
+	# formal boss room is an inset chamber with a different local origin.
+	var doc := surveyed_chamber(room_id,603)
 	var site := {"at":[160,585],"waves":[[member]]}
 	doc.sites[encounter_id]=site
 	doc.entities[member]=preload("service_chamber.gd").entity(member,"enemy.patrol",{"point":[800,585]})
@@ -91,19 +87,27 @@ func check_boss_purse(room_id: String, expected: int) -> void:
 	room.free()
 	await frames(3)
 
-## Borrow the live P07 construction contract, while combat, floor and spawn
-## belong to the subsystem test. No authored enemies, seals or scenery leak in.
-func approach_chamber() -> Dictionary:
-	var construction: Dictionary = catalog.lookup("rooms","P07").row.authoring.construction
+## Build an isolated subsystem floor within the current lock's construction
+## envelope, retaining its physical door IDs, directions, planes and widths.
+func surveyed_chamber(room_id: String, ground_y: int) -> Dictionary:
+	var construction: Dictionary = catalog.lookup("rooms",room_id).row.authoring.construction
 	var bounds := FixedWorldProvider.rect(construction.bounds_world)
-	var doc := preload("system_room_fixture.gd").flat("P07", Vector2i(bounds.size), 305)
+	var doc := preload("system_room_fixture.gd").flat(room_id,Vector2i(bounds.size),ground_y)
 	for door: Dictionary in construction.doors:
+		if door.kind != "physical": continue
 		var first := FixedWorldProvider.point(door.opening_world[0])
 		var last := FixedWorldProvider.point(door.opening_world[1])
-		var outward := -1 if is_zero_approx(first.x) else 1
-		doc.exits[door.id] = {"direction":[outward,0], "point":[first.x,287],
-			"spawn":[first.x-74*outward,287], "span":[first.y,last.y]}
+		var normal: Vector2 = catalog.physical_passage(room_id,door.id).direction
+		var along := 1 if normal.x else 0
+		var point := (first+last)*.5
+		if normal.x: point.y = clampf(ground_y-18,first.y,last.y)
+		var spawn := Vector2(point.x-normal.x*74,ground_y-18)
+		doc.exits[door.id] = {"direction":[normal.x,normal.y],"point":[point.x,point.y],
+			"spawn":[spawn.x,spawn.y],"span":[first[along],last[along]]}
 	return doc
+
+func approach_chamber() -> Dictionary:
+	return surveyed_chamber("P07",305)
 
 ## Sealed waves use a private chamber attached to P07's actual catalog record.
 func check_sealed_waves() -> void:
