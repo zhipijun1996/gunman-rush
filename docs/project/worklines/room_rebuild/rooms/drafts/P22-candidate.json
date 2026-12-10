@@ -1,12 +1,25 @@
 {
   "schema": 3,
   "room_id": "P22",
+  "save_layout_version": 1,
   "bounds": [
     0,
-    0,
-    3000,
-    1700
+    1250,
+    800,
+    450
   ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        585,
+        1620
+      ]
+    }
+  },
   "exits": {
     "d595": {
       "point": [
@@ -28,389 +41,112 @@
     }
   },
   "actions": [],
-  "save_layout_version": 1,
-  "root": {
-    "definition_id": "room.standard",
-    "definition_version": 1,
-    "properties": {
-      "region_id": "windchime_plains",
-      "terrain_material": "windchime_plains",
-      "start_point": [
-        585,
-        1620
-      ],
-      "terrain_paint": {
-        "version": 1,
-        "seed": 22,
-        "regions": [
-          {
-            "id": "roof_millwork",
-            "bounds": [
-              550,
-              760,
-              2450,
-              940
-            ],
-            "material_id": "mill_masonry",
-            "priority": 1
-          }
-        ],
-        "surfaces": []
-      }
-    }
-  },
-  "scenery": {
-    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
-    "pieces": []
-  },
-  "sites": {
-    "enc_P22": {
-      "at": [
-        2314,
-        1242
-      ],
-      "start_at": [
-        1824,
-        1242
-      ],
-      "arena": {
-        "trigger": [
-          1800,
-          1140,
-          432,
-          140
-        ],
-        "entry_gate": "west_shutter",
-        "exit_gate": "east_shutter",
-        "warning_seconds": 1.92
-      },
-      "boss": {
-        "id": "windkeeper",
-        "at": [
-          2118,
-          1195
-        ],
-        "bounds": [
-          1664,
-          826,
-          704,
-          434
-        ]
-      }
-    },
-    "wr20_equipment_B28": {
-      "at": [
-        2710,
-        1290
-      ]
-    }
-  },
-  "camera": {
-    "zoom": 1.5,
-    "zones": [
-      {
-        "id": "inlet_charge",
-        "trigger": [
-          375,
-          1260,
-          845,
-          440
-        ],
-        "display": [
-          375,
-          1050,
-          1175,
-          650
-        ],
-        "priority": 1
-      },
-      {
-        "id": "shutter_outer",
-        "trigger": [
-          1080,
-          900,
-          580,
-          660
-        ],
-        "display": [
-          1017,
-          775,
-          1000,
-          725
-        ]
-      },
-      {
-        "id": "windhall_arrival",
-        "trigger": [
-          1614,
-          630,
-          725,
-          745
-        ],
-        "display": [
-          1590,
-          790,
-          853,
-          480
-        ],
-        "priority": 2
-      },
-      {
-        "id": "inside_windhall",
-        "trigger": [
-          1594,
-          0,
-          862,
-          1330
-        ],
-        "display": [
-          1590,
-          790,
-          853,
-          480
-        ],
-        "profile": "fixed_arena",
-        "encounter": "enc_P22",
-        "priority": 3
-      },
-      {
-        "id": "reward_ledge",
-        "trigger": [
-          2455,
-          1030,
-          545,
-          470
-        ],
-        "display": [
-          2050,
-          925,
-          950,
-          640
-        ],
-        "priority": 1
-      }
-    ]
-  },
-  "zone_areas": {
-    "P22_entry": [
-      0,
-      0,
-      1664,
-      1700
-    ],
-    "P22_arena": [
-      1664,
-      0,
-      1336,
-      1700
-    ]
-  },
   "entities": {
-    "receiving_arcade": {
-      "id": "receiving_arcade",
+    "west_roof": {
+      "id": "west_roof",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
         "points": [
           [
-            0,
-            1250
-          ],
-          [
-            264,
-            1250
-          ],
-          [
-            264,
-            1477
-          ],
-          [
-            354,
-            1500
-          ],
-          [
-            354,
-            1640
-          ],
-          [
-            375,
-            1690
-          ],
-          [
-            375,
+            -40,
             1700
           ],
           [
-            0,
+            478,
             1700
+          ],
+          [
+            478,
+            1740
+          ],
+          [
+            -40,
+            1740
           ]
         ],
         "material": "ground"
       }
     },
-    "receiving_deck": {
-      "id": "receiving_deck",
+    "east_roof": {
+      "id": "east_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            642,
+            1700
+          ],
+          [
+            840,
+            1700
+          ],
+          [
+            840,
+            1740
+          ],
+          [
+            642,
+            1740
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "lee_bench": {
+      "id": "lee_bench",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          690,
+          1620
+        ],
+        "parameters": {}
+      }
+    },
+    "west_wind_shutter": {
+      "id": "west_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          -32,
+          1500,
+          32,
+          200
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 250
+      }
+    },
+    "east_wind_shutter": {
+      "id": "east_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          800,
+          1500,
+          32,
+          200
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 250
+      }
+    },
+    "west_perch": {
+      "id": "west_perch",
       "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          560,
-          1638,
-          100,
-          14
-        ],
-        "one_way": true
-      }
-    },
-    "lower_dock": {
-      "id": "lower_dock",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            660,
-            1638
-          ],
-          [
-            1115,
-            1638
-          ],
-          [
-            1115,
-            1700
-          ],
-          [
-            660,
-            1700
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "forecourt": {
-      "id": "forecourt",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1222,
-            1260
-          ],
-          [
-            1632,
-            1260
-          ],
-          [
-            1632,
-            1700
-          ],
-          [
-            1115,
-            1700
-          ],
-          [
-            1115,
-            1478
-          ],
-          [
-            1070,
-            1468
-          ],
-          [
-            1036,
-            1454
-          ],
-          [
-            1036,
-            1438
-          ],
-          [
-            1206,
-            1438
-          ],
-          [
-            1206,
-            1342
-          ],
-          [
-            1222,
-            1318
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "arena_floor": {
-      "id": "arena_floor",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1632,
-            1260
-          ],
-          [
-            2482,
-            1260
-          ],
-          [
-            2482,
-            1308
-          ],
-          [
-            2580,
-            1308
-          ],
-          [
-            2580,
-            1700
-          ],
-          [
-            1632,
-            1700
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "award_terrace": {
-      "id": "award_terrace",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            2580,
-            1308
-          ],
-          [
-            3000,
-            1308
-          ],
-          [
-            3000,
-            1700
-          ],
-          [
-            2580,
-            1700
-          ]
-        ],
-        "material": "ground"
-      }
-    },
-    "first_perch": {
-      "id": "first_perch",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1704,
-          1190,
-          192,
+          90,
+          1628,
+          184,
           16
         ],
         "one_way": true
@@ -422,155 +158,195 @@
       "definition_version": 1,
       "properties": {
         "rect": [
-          1922,
-          1164,
-          164,
+          333,
+          1596,
+          166,
           16
         ],
         "one_way": true
       }
     },
-    "last_perch": {
-      "id": "last_perch",
+    "east_perch": {
+      "id": "east_perch",
       "definition_id": "platform.timber",
       "definition_version": 1,
       "properties": {
         "rect": [
-          2150,
-          1176,
-          168,
-          16
-        ],
-        "one_way": true
-      }
-    },
-    "challenge_left": {
-      "id": "challenge_left",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1641,
-          838,
-          14,
-          252
-        ],
-        "one_way": false
-      }
-    },
-    "challenge_right": {
-      "id": "challenge_right",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          2377,
-          838,
-          14,
-          252
-        ],
-        "one_way": false
-      }
-    },
-    "challenge_head": {
-      "id": "challenge_head",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
+          562,
           1638,
-          814,
-          756,
-          24
+          184,
+          16
         ],
-        "one_way": false
+        "one_way": true
       }
     },
-    "entry_charge": {
-      "id": "entry_charge",
-      "definition_id": "recovery.station",
-      "definition_version": 1,
-      "properties": {
-        "position": [
-          690,
-          1620
-        ],
-        "parameters": {}
-      }
-    },
-    "west_shutter": {
-      "id": "west_shutter",
-      "definition_id": "gate.masonry",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1632,
-          1090,
-          32,
-          170
-        ],
-        "gate_mode": "portcullis",
-        "state_scope": "attempt",
-        "tether_reach": 252
-      }
-    },
-    "east_shutter": {
-      "id": "east_shutter",
-      "definition_id": "gate.masonry",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          2368,
-          1090,
-          32,
-          170
-        ],
-        "gate_mode": "portcullis",
-        "state_scope": "attempt",
-        "tether_reach": 252
-      }
-    },
-    "charge_wind_throat": {
-      "id": "charge_wind_throat",
+    "roof_crosswind": {
+      "id": "roof_crosswind",
       "definition_id": "zone.environment",
       "definition_version": 1,
       "properties": {
         "bounds": [
-          839,
-          1288,
-          193,
-          350
+          449,
+          1460,
+          103,
+          237
         ],
         "mode": "wind",
         "wind_pattern": "directional",
         "wind_direction": [
-          0.29,
+          -0.32,
           -1
         ],
-        "wind_acceleration": 1700,
-        "wind_speed_cap": 570
-      }
-    },
-    "court_wind_throat": {
-      "id": "court_wind_throat",
-      "definition_id": "zone.environment",
-      "definition_version": 1,
-      "properties": {
-        "bounds": [
-          1835,
-          984,
-          125,
-          274
-        ],
-        "mode": "wind",
-        "wind_pattern": "directional",
-        "wind_direction": [
-          0.29,
-          -1
-        ],
-        "wind_acceleration": 1700,
-        "wind_speed_cap": 570
+        "wind_acceleration": 1250,
+        "wind_speed_cap": 450
       }
     }
+  },
+  "zone_areas": {
+    "P22_entry": [
+      480,
+      1250,
+      320,
+      450
+    ],
+    "P22_arena": [
+      0,
+      1250,
+      800,
+      450
+    ]
+  },
+  "sites": {
+    "enc_P22": {
+      "at": [
+        345,
+        1682
+      ],
+      "start_at": [
+        408,
+        1682
+      ],
+      "arena": {
+        "trigger": [
+          130,
+          1500,
+          324,
+          200
+        ],
+        "entry_gate": "west_wind_shutter",
+        "exit_gate": "east_wind_shutter",
+        "warning_seconds": 1.92,
+        "whole_room": true
+      },
+      "boss": {
+        "id": "windkeeper",
+        "at": [
+          320,
+          1635
+        ],
+        "bounds": [
+          0,
+          1250,
+          800,
+          450
+        ]
+      }
+    },
+    "wr20_equipment_B28": {
+      "at": [
+        114,
+        1610
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "roof",
+        "trigger": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "display": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "profile": "fixed_arena"
+      },
+      {
+        "id": "storm_standing",
+        "trigger": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "display": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "profile": "fixed_arena",
+        "encounter": "enc_P22",
+        "priority": 3
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "WestDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          182,
+          1846
+        ],
+        "source_rect": [
+          16,
+          0,
+          182,
+          217
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "CentreDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          416,
+          1814
+        ],
+        "source_rect": [
+          16,
+          0,
+          164,
+          217
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "EastDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          654,
+          1856
+        ],
+        "source_rect": [
+          16,
+          0,
+          182,
+          217
+        ],
+        "z_index": -7
+      }
+    ],
+    "illustrated_rest_station": true
   }
 }

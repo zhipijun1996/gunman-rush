@@ -1,22 +1,22 @@
 {
   "room": "P22",
-  "stage": "design",
+  "stage": "compare",
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "把充电岸、风井、屋顶决斗和领取台组织成一次上屋顶迎战的过程。",
-    "goal": "在安全的进风口学会把风当作推力。遇到牧风者冲过来时，决定是否借同向风抢占刚让出的中台。",
-    "obstacle": "低岸与屋顶断开。战斗末段地刺封住地面，首领会追过西台与中台之间的风口。",
-    "decision": "守外台可少一次交叉换位；要及时抢到较高的中台，就在首领冲过来时短推向右起跳。实测这次穿身各损一格血，风决定最后落在哪一台。",
-    "recovery": "战前松杆会落回充电层，可以马上再跳。风口在地面不推人，站稳后可重新观察；进入决斗前可在屋顶停下。",
-    "composition": "充电站接低岸，主风纹斜指右侧出风肩台，上岸后视线沿砖石屋顶抵达支柱与战闸。薄木梁给战场定边，三块避刺木踏面和铺满地刺的地面之间留空。",
+    "scope": "从 P10 塔冠跳进一间完整可见的风闸机房，挑战、充电、退出和战后领取共用同一块屋顶。",
+    "goal": "第一次由地板检修口来到右台，认清低处挑战点与两块可撤退的踏面。接受挑战后，读牧风者的转身和地刺预告，决定守侧台或借风换到中台。",
+    "obstacle": "右台下方是通往 P10 的检修口，右台与高起的中台之间有侧风。战斗封住检修口。第三阶段地刺沿整片屋面抬起，首领能追上全部三块踏面。",
+    "decision": "充电后可左跳到中台，从左缘落到挑战钟，也可以从右台往下回 P10。战中守侧台能保持射击视线，跨风口向中台换位能避开一轮冲刺，却会缩短与首领的距离。",
+    "recovery": "普通下落由相邻台面或地板接住。地刺阶段采用已经踩稳的实体台面恢复；真战败回右台已启用的充电站，重新选择挑战。",
+    "composition": "一个正常倍率的 800×450 屋面。东侧充电台接住垂直来向，中台略高，西台面向战后奖励。屋顶风纹穿过东、中两台的跳线，地板与三侧围挡厚度都向画外生长。",
     "actions": [
-      "在充电岸观察风向，顺风起跳，向外转落在肩台，以反冲接上屋顶",
-      "决定何时主动挑战；地刺起时据外台作战，或借首领换位的空档跳过战场斜风",
-      "战胜牧风者后另行领取鞋簧，从屋顶沿原风口下到 d595"
+      "从 P10 经 d595 跳上右侧踏面，在充电点观察中台与风向",
+      "跨到中台再走下，主动发起挑战。冲刺与地刺出现时依据首领朝向，决定守台、跳台或从下方换侧",
+      "关闭地刺后回西台主动领鞋簧，再从中台下方的检修口返回 P10"
     ],
-    "clue_feedback": "两个风口都有同向斜纹，角色只在离地时受推。前段失手有低岸接住；战场少了这一层余地，同一落点需要读首领冲刺与地刺。",
-    "payoff": "玩家可以把第一次蹿上屋顶学到的动作带进首领战。胜利打开战闸，走到安静的东台主动领鞋簧。"
+    "clue_feedback": "风线自右向左偏上，松杆落点会受风影响。首领转身、足部冲击和整排长出的地刺分别提示换正面、换高度与尽早站台。",
+    "payoff": "一眼读全挑战场，再靠自己的站位选择解决三阶段；进入、充电、回返与领取均用正式动作。"
   },
   "selected": [
     "terrain.polygon",
@@ -26,43 +26,35 @@
     "gate.masonry"
   ],
   "conditions": [
-    "d595 沿现有 H 资格；牧风者、三块实体台与鞋簧身份不变。"
+    "d595 保留原 H 条件、门线、收落踏面与回 P10 的出口。P22 是主动挑战的可选首领房。"
   ],
-  "next": "复核中后段首领换位的自然应对、完整战败恢复和最终美术。",
+  "next": "请在手机审看整屋、交战片段、读招和三台的换位体验。",
   "trial": {
-    "state": "独立候选",
-    "verification": "同一起跳点、同向短推，入口有风能上肩台；关风或松杆落回低岸。末阶段从同一冲刺帧跳起，有风站中台八帧，关风留西台，均擦伤一格。三台均通过首领整身落位检查，守西、守东两次三阶段击破，分别主动领鞋簧。普通机位已验证起跳点同时看见玩家、充电站、斜风及肩台；落稳后仍能看见第二段目标。领奖后从 P22 走下风口，经 d595 回到本轮 P10 塔冠；另测从 P10 跳出、落在 P22 充电层再回返。",
+    "state": "正式房源与本轮候选相同",
+    "verification": "Godot 正式路线由 P10 入屋、充电、发起挑战，实战三阶段后领取 B28，原门回 P10、重进、读档。单独的真战败回到同一充电台。三种窗口下测四边物理内缘和显示矩形。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
-    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-    "room_document_sha256": "221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19",
+    "room_document_sha256": "ed46e030efc60055c5194f817666027d06f7fdb8cbe04610a592fe120844715b",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-route.log",
     "probe_artifacts": [
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-fight.log",
-        "sha256": "147946239c775c62400e88c51b42071f3d7841fd7433b2ff8855cd6b00664dd2"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-route.log",
+        "sha256": "b8e33fbf4d449f2709454452eaaa2972a605f043dacef519919973008a82b73f"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-east-stand.log",
-        "sha256": "951c8979fdab54d5b20922868b984bbfdef38be11b597ae10683125811f51cb8"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-retry.log",
+        "sha256": "10101913f8b8f2592a0d8dc4a85a3bf6a7a126dae8ebd366974188cf723c65a2"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-inlet.log",
-        "sha256": "b303110c5247b1e6d8e69b834dfde85a0810aa2fd37999e5ab9e6483ba519578"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1280x720.json",
+        "sha256": "fffc5ee0c56f6a0ac9f48b51648a7eab12b3e0d3b85a55d614c2c184b7a5e0f1"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-wind-choice.log",
-        "sha256": "66dbdd8ce2ff797aaaa5fe6607d926c5ab6f5da06aefce6c158fb78c311c0a62"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1560x720.json",
+        "sha256": "7ffc15bfff2bf1cbdfa6e8e90e47e3d79843e45f7787b371ab090a3b097d2994"
       },
       {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-pose.log",
-        "sha256": "d26b3db9a0bed209c4ef55bdc2c630d8ec8a42aef72bffd125e410b4b4875cac"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-inlet-camera.log",
-        "sha256": "324d0f796c570dc449789b973609ef6c69a37ef19ee906f8a55029ff2edf3e37"
-      },
-      {
-        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-d595.log",
-        "sha256": "176e72c9be39d59c3f057f66a947efd2abb94736c166bb97b5f540583a9f2ea8"
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-960x720.json",
+        "sha256": "da9847ee2a66f6ce68e793b2621be9f3ed2f95fb3ac337d2ee68c60a79e7d4f6"
       }
     ]
   },
@@ -72,32 +64,52 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
-          "sha256": "12dd31f22b092a29fdc879ffa31f03b64fe63a77b56d0bb8ca22821eca508f42",
+          "sha256": "c92a641fa11146ac7e6b193cf29f1d81ee832c006d9dc59158b060666b1e46b3",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
-          "sha256": "bb1ac26377d6597ffd70d2ce1e95dc689b1caad8f7e624c12445051fa530b610",
+          "sha256": "62a246ae11bef796ff5c0937f8ba400078ec81c84d5c1991a59a1a09da17a9ed",
           "role": "annotated"
         }
       ],
-      "input_sha256": "aae32e7259c68ed307b4b30cfcb89485248a788d8074dda7bca4adb12fbe8657"
+      "input_sha256": "56868fe82956c5eb9728a3a38a8179a8f63fa1e2e1df3fcc45301d6591490b1a"
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "b8bd2ca07d29d1b648aa966b4f54aa5c58259e43ed391b668b8f6ead76165ab9",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22.mp4",
+          "sha256": "a14abbba26198bd85ff83c9770fcb4a1e21ea8d931f88886bd4de6b42a4aebbd"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "b90b92aa16a0923d33cfd81a90130b9fe398fe8a81d63d34bb0689d97389cb41",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1280x720.webp",
+          "sha256": "09d7170898acb323fdb17aabad57dde1ee5b23096eb09cc8604891482cdec30c"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "战中无法充电、真死亡回充电台及拒绝异常旧存档均已实测。专项恢复录像待补。"
+    },
+    "approval": {
+      "status": "未验",
+      "next": "待本轮手机审看。"
     }
   },
   "notes": [
-    "屋顶延续风车区的气流。P10 用风选侧出口，P22 则拿已见过的斜风与迎面冲来的牧风者争落脚点。舍去战前升降机，保留原首领能使用的三个实体踏面。",
-    "镜头修订后已由独立试玩者复核首跳。中后段和完整战败恢复待独立验证。d595 双向实走使用本轮两间候选；单独挂 P22 接旧 P10 会在旧塔冠碰到阻挡。"
+    "正式与候选房源逐字相同。v45 世界建设预留为 3000×1700，真实房间只占贴住 d595 原门线的 800×450。",
+    "东侧检修口在预警期间可撤退，等两扇闸门落稳后四边才封闭。三阶段均使用 1.6 的普通倍率。"
   ],
   "candidate_review": {
-    "first_read": "右侧平地连着有尖刺和三块踏板的高台，左侧落差很深，坡底有小门与一列上升痕迹。",
-    "observation": "左坑、中央抬高的石地与右侧外延各有清楚的棱边和高度。框架内的兽悬在三块踏板上方，整排尖刺横贯底部；兽头和上方风轮在缩图中容易被读成同一个轮廓。左坑里的门、风痕与右壁伸出的低台足以让人回头辨认这条支路。",
-    "status": "通过",
-    "input_sha256": "256ef1018fd1306e1a98aa8873ad068288aab530680ee5a6cb79d2397c9342ff",
-    "play_sample": {
-      "candidate_sha256": "221868ee0339908349089177caaf4f636a97bd29de7813a6c40a24829a617a19",
-      "observation_sha256": "56f845a8ab68ef5839aaccfe6a55e82b2ad27a70cbe968f5ad56ea7905326a67",
-      "observation": "旧镜头里试玩者找不到角色。用同一来向复核新镜头时，一眼看见红兜帽、风和右檐，退回风柱起跳后升过檐口。此次观察到首次起跳。",
-      "source": "https://gunman-room-review.zhipijun1996.chatgpt.site/plains/media/first-play/P22/first.md"
-    }
+    "status": "未验",
+    "observation": "本次单屏新布局待独立读图与手机审看。"
   }
 }

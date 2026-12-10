@@ -9,27 +9,22 @@
     }
   ],
   "design": {
-    "scope": "恢复当前镇下首战与两侧门线。验证起始武器、真实落点、单屏交战、复活与一次首赏。",
-    "goal": "从高木台观察风车院，走下踏台试读巡航机，用初始枪在两阶段命中铃体，主动领赏后进 P18。",
-    "obstacle": "d400 起步处上跳可回镇；两座闸锁住战场，滚冲、地波和抛铃使近身停留危险。",
-    "clue_feedback": "看前庭右下木板与实际草肩，入院后读炮位、闸与出招动势。装甲弹开时改瞄上部铃体。",
-    "decision": "走下木台或向上回镇；在车道与两侧矮台之间换位；按清场回执主动领取 45 币。",
-    "payoff": "击败首领、取得一次赏金、经东侧台阶落入调律棚。",
-    "recovery": "启用西驿充电站后，P21 战败回西驿。用真实输入复验充电、正式首领伤害、复活、原井重新入院和首领重置。",
+    "scope": "把 P08 来向、镇下旧风车院、巡航机战斗、主动领赏与通往 P18 的出口放进同一间屋。",
+    "goal": "从井口先读出首领、车道和两侧检修架，再下到院底应战。",
+    "obstacle": "巡航机装甲会弹开正面射击，落铃追踪停留点，地波沿地面扩散，车轮追到边缘会刹停。",
+    "decision": "从井口可返回西驿，也能沿吊廊下落开战。近端可跳上检修架躲地波，远端能从车道获得主铃射线；冲车逼近时向下反冲越过。",
+    "recovery": "地形由两层吊台、车道及两侧检修架承接。西驿充电后如在本房战败，真实复活在 P08 西驿的充电站，可以从原井重新挑战。",
+    "composition": "全房 800×450。左上来向是连到屋架的井唇与中层吊廊，下面两座检修架承担换位。风车远景定位，首领的主铃和刹车姿态在四条物理内缘以内。",
     "actions": [
-      "走落平台",
-      "普通跳跃",
-      "换位反冲",
-      "观察预警",
-      "瞄准弱点",
-      "主动领赏",
-      "越过实体门线"
+      "从 P08 井口落到第一块吊台，读出落点和首领再往下",
+      "根据落铃和地波决定留地面射击主铃、跳台避开地波或反冲越过车身",
+      "主动确认首次胜利，领 45 币，过 d401 到 P18"
     ],
-    "composition": "入口、停放预读、单屏战场与东侧出口分别取景，主角倍率 1.6。首玩有一次把上沿当成前进落点。"
+    "clue_feedback": "主铃和装甲的命中特效不同，冲车会转身预警。地波、落铃和真实车身决定玩家要走哪一层。",
+    "payoff": "玩家先在高处看到全场，再自己决定入场。通关后原份世界进度与下一间调律棚接上。"
   },
   "selected": [
     "terrain.polygon",
-    "platform.beam",
     "platform.timber",
     "gate.masonry@gate_mode=portcullis"
   ],
@@ -37,120 +32,74 @@
     "v45 从 P08 经 d400 首访，需米拉对话和 Z01 现场调查，并保留初始枪；东侧 d401 要实际确认 P21 胜利。",
     "使用已发放 P07 清场档实走到 P21，无授予后期能力。"
   ],
-  "next": "用 v45 的 d400 入场档复审首战，战败从已启用的西驿充电站继续；通过 d401 生成调律棚 P18 原生档。",
+  "next": "请按新单屏房的当前完整图和实战小段复核灯光、攻防可读性及首玩；旧多区布局的首玩口述与对比记录已归档。",
   "checks": {
     "sketch": {
       "status": "通过",
-      "input_sha256": "b975387e9d3cd373e5173930c2287615680f84ecf5fa982aba2c6739b26e7798",
+      "input_sha256": "badc55446c644058b518948cd4ec74c431f6ef32aadd8b600da3dbbd8d89a068",
       "artifacts": [
         {
-          "path": "docs/project/worklines/room_rebuild/rooms/P21-sketch.svg",
-          "sha256": "e2f6fc65fd8b7eca8d42121a97a756736b4eb6539554ce0bf6a04a847ba0af16",
-          "role": "annotated"
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-outline.svg",
+          "sha256": "4ba947c8abe3823abfbc640cef2a797153ac6fd419f28a80ce661b4e17c47137",
+          "role": "silhouette"
         },
         {
-          "path": "docs/project/worklines/room_rebuild/rooms/P21-outline.svg",
-          "sha256": "c8e35b06cf40a0239c1a33120bc97e8f054d9f4ba656f062c73d7d259eb7c2a7",
-          "role": "silhouette"
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-sketch.svg",
+          "sha256": "febefebfe5593a1b5227dccf1bfbf4ffc969eb1c6fa5781456ae90ec22985e9d",
+          "role": "annotated"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "b40b4ba89bd8f78eb577e17f93c129ed424fa7ee8f44835e369e47291d1bc55d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P21-1280x720.webp",
+          "sha256": "2c1f2a071bf5b22e8e57010857a922bc20bee4692c2c84e71759a50fb734680a"
         }
       ]
     },
     "runtime": {
       "status": "通过",
-      "input_sha256": "99a052593bd1e11328184e41ddfaeb5e97036ea70e825c6417198fb7bf54dc4f",
+      "input_sha256": "a5451c2a8e0c8c836f06c127cc051a65d267a7c9f3f82cbc9e60a5c03189004b",
       "artifacts": [
         {
-          "path": "build/plains-final/P21/P21-fight.mp4",
-          "sha256": "583ff70c299cc8e90d424cfaa31e3ba5b2ab5b5ee0d3e00a4a2194bcc2e92d93"
-        },
-        {
-          "path": "build/plains-final/P21/P21-payout.mp4",
-          "sha256": "91b9abccc2eb43ba60813bb55fae6846d00ccdd483ebe324a83e0437735ba229"
-        }
-      ]
-    },
-    "recovery": {
-      "status": "通过",
-      "artifacts": [
-        {
-          "path": "build/plains-final-revision/p21-return.mp4",
-          "sha256": "e9cd5389771dcc6b0b8340b4d64f146184dfb5d803dfc3323a73da1090bb7749"
-        },
-        {
-          "path": "build/plains-final-revision/p21-retry.mp4",
-          "sha256": "565eccd25a6a487a33cd232c20b8befc439dd35b92b8654fc0c83ddc4a9d5024"
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P21.mp4",
+          "sha256": "531e21ec29820061e7e7e788c60253a84706266b5d3e18d845c7ee9c5e4b5915"
         }
       ],
-      "next": "实际充电、战败原位复活和再入院 21 项通过。",
-      "input_sha256": "99a052593bd1e11328184e41ddfaeb5e97036ea70e825c6417198fb7bf54dc4f"
+      "next": "完整路线与击破见同目录的 P21-route.log 与 P21-duel.log。"
     },
-    "normal_camera": {
-      "status": "通过",
-      "next": "起步、战斗视角已取证。修完入院方向提示后再次审看。",
-      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
-      "artifacts": [
-        {
-          "path": "build/plains-final/P21/first/p21-first-entry.png",
-          "sha256": "c0151e2cf74482202e60bffd8b6cfa76b7b3af01600d7f92dd782e73bb309e80"
-        },
-        {
-          "path": "build/plains-final/P21/retry-first/p21-retry-lob.png",
-          "sha256": "0f3787dd4e52362c9303ee81c7e7ee7659654199464bfa0458990effcce0474f"
-        },
-        {
-          "path": "build/plains-final-revision/p08-charging.png",
-          "sha256": "172db9cab7060de54cc158ccb1d071488fbf3b5ec71f58cf8fb75c4cd0e07a6f"
-        }
-      ]
-    },
-    "motion": {
-      "status": "通过",
-      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
-      "artifacts": [
-        {
-          "path": "build/plains-final/P21/P21-fight.mp4",
-          "sha256": "583ff70c299cc8e90d424cfaa31e3ba5b2ab5b5ee0d3e00a4a2194bcc2e92d93"
-        },
-        {
-          "path": "build/plains-final/P21/P21-payout.mp4",
-          "sha256": "91b9abccc2eb43ba60813bb55fae6846d00ccdd483ebe324a83e0437735ba229"
-        }
-      ]
+    "recovery": {
+      "status": "未验",
+      "next": "充电、真实死亡和重复入井共 29 项已实测，当前只归档连贯输入日志。专项录像待补。"
     },
     "first_encounter": {
-      "status": "通过",
-      "input_sha256": "8d8f8c71676d7d2d72ea310a1d302f785d06eba21d24611968d32d94b01dfe8d",
-      "artifacts": [
-        {
-          "path": "build/plains-final/P21/first/first-observation.md",
-          "sha256": "b99682de65854c87c5851adea31deaab7fc7d694982403e3fb8415d5c5664a9d"
-        }
-      ]
+      "status": "未验",
+      "next": "新井口吊廊需要无标注首玩。"
     },
     "comparison": {
-      "status": "通过",
-      "seal_receipt": "build/plains-final/P21/first/first-seal.json",
-      "input_sha256": "faa92f208a65d0e9b657b5e8d16fe8426b97709e76aa0172e8b3ea5b129ecfca",
-      "artifacts": [
-        {
-          "path": "build/plains-final-revision/p21-comparison.md",
-          "sha256": "cc95bbbd3be9a2eaf652afbe9b9cb4f19380db44f7d7806c6ca8297264b62b53"
-        }
-      ]
+      "status": "未验",
+      "next": "旧多区画面只作为历史几何对照，待审新房。"
     },
     "approval": {
       "status": "未验",
-      "next": "本轮已确认复活规则与充电站方向，整房体验仍按最终审核记录。"
+      "next": "待手机审看当前版本。"
     }
   },
   "source_dependencies": {
     "gameplay": [
       "production/rooms/world/P08.json",
-      "production/game/application/world_rest_sequence.gd"
+      "production/game/application/world_rest_sequence.gd",
+      "production/game/content/world_native_boss.gd",
+      "production/game/content/world_encounter_arena.gd",
+      "production/game/content/world_content_room_bridge.gd"
     ],
     "visual": [
       "production/assets/scenery/p08/west_station_interior.webp",
-      "production/game/presentation/world/station/world_charging_station.gd"
+      "production/game/presentation/world/station/world_charging_station.gd",
+      "production/assets/scenery/p07/rail_hangers.webp"
     ]
   }
 }
