@@ -5,9 +5,40 @@ const BINDINGS := "res://config/imported_world/bindings.json"
 func _initialize() -> void:
 	run.call_deferred()
 
+func inspect_surfaces(path: String) -> void:
+	var catalog := WorldContentCatalog.new()
+	if not catalog.load_locked().ok or not catalog.load_bindings(BINDINGS).ok:
+		printerr("Cannot load locked world")
+		quit(1)
+		return
+	var doc := WorldRoomDocument.read(path)
+	var session := OrdinaryRoomSession.new()
+	root.add_child(session)
+	var error := session.open(doc, null, null, catalog)
+	if not error.is_empty():
+		printerr(path, ": ", error)
+		session.free()
+		quit(1)
+		return
+	var bounds := FixedWorldProvider.rect(doc.bounds)
+	var inspection := preload("res://tests/room_surface_inspection.gd")
+	var slopes := []
+	for edge in inspection.tilted_standing_edges(session, bounds):
+		slopes.append([edge.x, edge.y, edge.z, edge.w])
+	var report := inspection.solid_areas(session.room, bounds)
+	report.merge({"room": doc.room_id, "slopes": slopes})
+	print("ROOM_PRODUCTION_SNAPSHOT ", JSON.stringify(report))
+	if session.audio_service != null:
+		await session.audio_service.shutdown()
+	session.free()
+	quit()
+
 func run() -> void:
 	var catalog := WorldElementCatalog.catalog()
 	var args := Array(OS.get_cmdline_user_args())
+	if args.size() == 2 and args[0] == "--surfaces":
+		await inspect_surfaces(args[1])
+		return
 	var bindings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BINDINGS))
 	var rooms := {}
 	if not args.is_empty() and args != ["--catalog"]:

@@ -6,7 +6,7 @@ import json
 import re
 
 from room_review.production_sources import (
-    ELEMENTS, IMPORT, METHOD, PROJECT, ROOT, WORKLINE, digest, process, read_json, rel, resource,
+    ELEMENTS, IMPORT, METHOD, PROJECT, ROOT, WORKLINE, digest, process, read_json, rel, resource, snapshot,
 )
 from room_review.production_catalog import mode_key
 from room_review.route_review import complete_traversal, route_review
@@ -308,6 +308,30 @@ def candidate_review(record, sketch_signature, sketch_state):
     return dict(current, status="未验", action="补当前候选的设计审看结论与观察依据")
 
 
+@lru_cache(maxsize=64)
+def inspect_surfaces(path, source_digest):
+    # Cache only within one command; edited sources are separate entries.
+    return snapshot("--surfaces", str(path))
+
+
+def standing_surfaces(room, path):
+    item = "standing_surfaces"
+    try:
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file():
+            raise ValueError("候选房源缺失")
+        data = inspect_surfaces(path, digest(path))
+        if data["room"] != room:
+            raise ValueError("候选房号不符")
+    except ValueError as error:
+        return dict(item=item, status="失败", action=str(error))
+    slopes = data["slopes"]
+    action = (f"有 {len(slopes)} 段外露斜边可站立，逐段修平后复验" if slopes
+              else "本房可站立的外露碰撞顶面均水平")
+    return dict(item=item, status="失败" if slopes else "通过", action=action,
+                slopes=slopes, polygon_rock_fraction=data["polygon_rock_fraction"],
+                fixed_solid_fraction=data["fixed_solid_fraction"])
+
+
 def evaluate(world, room, record, stage, signatures=None):
     if stage == "delivery":
         shared = source_signatures(world, room, record) if record else None
@@ -387,6 +411,7 @@ def evaluate(world, room, record, stage, signatures=None):
             static = candidate_review(record, expected["sketch"], state)
             result.append(static)
             if record.get("trial", {}).get("room_document"):
+                result.append(standing_surfaces(room, ROOT / record["trial"]["room_document"]))
                 if state == "通过":
                     candidate = read_json(ROOT / record["trial"]["room_document"])
                     run = source_signatures(world, room, record, candidate)["runtime"]
