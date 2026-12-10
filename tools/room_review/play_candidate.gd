@@ -2,7 +2,10 @@ extends SceneTree
 ## From the repository root, run the normal Godot launcher with
 ## --path production --script "$PWD/tools/room_review/play_candidate.gd" -- ROOM DOOR
 ## The isolated trial starts with the service gun. Add --hook for a return visit
-## with H, or --smoke to verify the receiving door and exit without playing.
+## with H, or --smoke to verify the receiving door without playing.
+## A registered candidate takes precedence. Use --bound to play the bound world.
+## Add --trace=/absolute/path/new.json to record a whole-room crossing.
+## With --exit=DOOR, only a successful crossing to that door counts.
 
 const RECORDS := "docs/project/worklines/room_rebuild/rooms"
 const Opening := preload("res://tests/plains_start_input.gd")
@@ -15,6 +18,7 @@ class CandidateHost extends WorldGameHost:
 			return candidates[id].duplicate(true)
 		return super.read_destination(id)
 
+var candidate_paths := {}
 var host: CandidateHost
 var closing := false
 var slot := "user://candidate_trial_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -25,6 +29,8 @@ func _initialize() -> void:
 func load_candidates(candidates: Dictionary) -> String:
 	var repo := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
 	var records := repo.path_join(RECORDS)
+	if not DirAccess.dir_exists_absolute(records):
+		return ""
 	for filename in DirAccess.get_files_at(records):
 		if filename.get_extension() != "json":
 			continue
@@ -41,41 +47,59 @@ func load_candidates(candidates: Dictionary) -> String:
 		if doc.has("error") or doc.get("room_id", "") != filename.get_basename():
 			return "无法装载候选 " + filename
 		candidates[doc.room_id] = doc
+		candidate_paths[doc.room_id] = path
 	return ""
 
 func launch() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		await finish(2, "用法 ROOM DOOR [--hook] [--smoke]")
+		await finish(2, "用法 ROOM DOOR [--bound] [--hook] [--smoke] [--trace=/path/new.json] [--exit=DOOR]")
 		return
+	var trace_path := ""
+	var expected_exit := ""
 	for flag in args.slice(2):
-		if flag not in ["--hook", "--smoke"]:
+		if flag.begins_with("--trace=") and trace_path.is_empty() and flag.trim_prefix("--trace=").is_absolute_path():
+			trace_path = flag.trim_prefix("--trace=")
+			continue
+		if flag.begins_with("--exit=") and expected_exit.is_empty() and flag.length() > 7:
+			expected_exit = flag.trim_prefix("--exit=")
+			continue
+		if flag not in ["--hook", "--smoke", "--bound"]:
 			await finish(2, "未知参数 " + flag)
 			return
-	var candidates := {}
-	var error := load_candidates(candidates)
-	if not error.is_empty():
-		await finish(1, error)
+	if not expected_exit.is_empty() and trace_path.is_empty():
+		await finish(2, "--exit 需要 --trace")
 		return
+	var candidates := {}
+	if not args.has("--bound"):
+		var error := load_candidates(candidates)
+		if not error.is_empty():
+			await finish(1, error)
+			return
 	var room := args[0].to_upper()
 	var door := args[1]
-	if not candidates.has(room):
-		await finish(2, "可试玩的候选房 " + str(candidates.keys()))
-		return
-	var exits: Dictionary = candidates[room].exits
-	if not exits.has(door):
-		await finish(2, room + " 可用入口 " + str(exits.keys()))
-		return
 	if DisplayServer.get_name() == "headless" and not args.has("--smoke"):
 		await finish(2, "手动试玩需要图形窗口。无显示验证请加 --smoke")
 		return
 	host = CandidateHost.new()
-	host.candidates = candidates
+	var candidate := candidates.has(room)
+	if candidate:
+		host.candidates = candidates
 	var profile := PlayableWorldSave.new()
 	profile.configure_world(slot, false)
 	host.storage = profile
-	root.title = "失序之钟 · 候选试玩 " + room
+	root.title = "失序之钟 · 房间试玩 " + room
 	root.add_child(host)
+	var bound := host.catalog.room_document(room)
+	if not candidate and not bound.ok:
+		await finish(2, room + " 无候选或已绑定房源")
+		return
+	var source_path: String = candidate_paths[room] if candidate else bound.path
+	var doc := host.read_destination(room)
+	var exits: Dictionary = doc.get("exits", {})
+	if not exits.has(door):
+		await finish(2, room + " 可用入口 " + str(exits.keys()))
+		return
 	if not await Opening.take_ground_gun(host):
 		await finish(1, "未能取得初始枪")
 		return
@@ -97,8 +121,15 @@ func launch() -> void:
 		return
 	host.enter_room(room, door)
 	if not host.last_error.is_empty() or host.active.room.room_id != room or host.active.state.value.entry != door:
-		await finish(1, "候选入口未接通 " + host.last_error)
+		await finish(1, "房间入口未接通 " + host.last_error)
 		return
+	if not trace_path.is_empty():
+		var tracer = load(get_script().resource_path.get_base_dir().path_join("candidate_route_trace.gd")).new()
+		host.add_child(tracer)
+		var err: Error = tracer.begin(host, room, door, source_path, trace_path, expected_exit)
+		if err != OK:
+			await finish(2, "无法开始路线记录 " + error_string(err) + " " + trace_path)
+			return
 	var arrival := host.active.player.position
 	for frame in 12:
 		await physics_frame
@@ -106,7 +137,11 @@ func launch() -> void:
 		await finish(1, "角色实际所在房间或装备与预设不符")
 		return
 	var loadout := "基础枪 + H" if with_hook else "基础枪"
-	print("CANDIDATE READY ", room, " ", door, " ", arrival, " / ", loadout, " / 隔离存档 ", slot)
+	var label := "CANDIDATE" if candidate else "BOUND"
+	print(label, " READY ", room, " ", door, " ", arrival, " / ", loadout, " / 隔离存档 ", slot)
+	print("SOURCE ", source_path, " sha256=", FileAccess.get_sha256(source_path))
+	if candidate and bound.ok:
+		print("BOUND REFERENCE ", bound.path, " sha256=", FileAccess.get_sha256(bound.path))
 	auto_accept_quit = false
 	root.close_requested.connect(finish.bind(0))
 	if args.has("--smoke"):
