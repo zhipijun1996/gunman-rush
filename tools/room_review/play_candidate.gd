@@ -46,6 +46,16 @@ func load_candidates(candidates: Dictionary) -> String:
 		var doc := WorldRoomDocument.read(path)
 		if doc.has("error") or doc.get("room_id", "") != filename.get_basename():
 			return "无法装载候选 " + filename
+		# A frozen review package must carry the textures used by the real host.
+		var scenery: Dictionary = doc.get("scenery", {})
+		var pieces: Array = scenery.get("pieces", []).duplicate()
+		pieces.append(scenery.get("wall", {}))
+		pieces.append(scenery.get("midground", {}))
+		pieces.append({"texture": scenery.get("backdrop", "")})
+		for piece: Dictionary in pieces:
+			var asset: String = piece.get("texture", "")
+			if not asset.is_empty() and not ResourceLoader.exists(asset, "Texture2D"):
+				return "%s 缺少试玩场景贴图 %s" % [doc.room_id, asset]
 		candidates[doc.room_id] = doc
 		candidate_paths[doc.room_id] = path
 	return ""
