@@ -13,9 +13,69 @@ var last_positions: Array[Vector2] = []
 var pending_exit := ""
 var pending_destination := ""
 var trace := {}
+var approach := {}
+var crossed_entrance := false
 
 func begin(world: WorldGameHost, room: String, entry: String, document: String, output: String, expected_exit := "") -> Error:
-	if not status.is_empty() or not output.is_absolute_path() or output.get_extension() != "json" or output == document:
+	if not status.is_empty():
+		return ERR_ALREADY_IN_USE
+	return _start_capture(world, room, entry, document, output, expected_exit, "", [])
+
+## Call in the adjoining room before normal movement crosses the entrance.
+## The host records its receiving motion; no caller-supplied position is used.
+func arm(world: WorldGameHost, room: String, entry: String, document: String, output: String, expected_exit := "") -> Error:
+	if not status.is_empty() or world.crossing or not is_instance_valid(world.active):
+		return ERR_ALREADY_IN_USE
+	var from := world.active.room.room_id
+	var route := world.catalog.physical_passage(from, entry)
+	if not route.ok or route.destination != room or not world.active_doc.exits.has(entry):
+		return ERR_INVALID_DATA
+	if not FileAccess.file_exists(document) or WorldRoomDocument.read(document) != world.read_destination(room):
+		return ERR_INVALID_DATA
+	if not output.is_absolute_path() or output.get_extension() != "json" or FileAccess.file_exists(output):
+		return ERR_INVALID_PARAMETER
+	host = world
+	source = host.active
+	approach = {"from":from, "room":room, "entry":entry, "document":document,
+		"output":output, "expected_exit":expected_exit}
+	status = "armed"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	last_positions.assign([source.player.position])
+	host.crossing_started.connect(_entering)
+	host.crossing_finished.connect(_received)
+	return OK
+
+func _entering(from: String, entry: String, room: String) -> void:
+	if status != "armed":
+		return
+	if host.active != source or from != approach.from or entry != approach.entry or room != approach.room:
+		status = "interrupted"
+		return
+	crossed_entrance = departed_at_gate(host.active_doc.exits[entry])
+	if not crossed_entrance:
+		status = "interrupted"
+
+func _received(room: String, entry: String, ok: bool) -> void:
+	if status != "armed":
+		return
+	if not crossed_entrance or not ok or not host.last_error.is_empty() or room != approach.room or entry != approach.entry:
+		status = "interrupted"
+		return
+	if host.active == source or host.entry_trace.is_empty() or not host.active.player.position.is_equal_approx(host.entry_trace.back()):
+		status = "interrupted"
+		return
+	var landing := []
+	for position: Vector2 in host.entry_trace:
+		landing.append([snappedf(position.x, 0.01), snappedf(position.y, 0.01)])
+	host.crossing_started.disconnect(_entering)
+	host.crossing_finished.disconnect(_received)
+	var error := _start_capture(host, room, entry, approach.document, approach.output, approach.expected_exit, approach.from, landing)
+	if error != OK:
+		status = "error"
+		push_error("无法开始接应路线 " + error_string(error))
+
+func _start_capture(world: WorldGameHost, room: String, entry: String, document: String, output: String, expected_exit: String, from: String, landing: Array) -> Error:
+	if not output.is_absolute_path() or output.get_extension() != "json" or output == document:
 		return ERR_INVALID_PARAMETER
 	if FileAccess.file_exists(output):
 		return ERR_ALREADY_EXISTS
@@ -27,7 +87,7 @@ func begin(world: WorldGameHost, room: String, entry: String, document: String, 
 	if not expected_exit.is_empty() and not exits.has(expected_exit):
 		return ERR_INVALID_PARAMETER
 	# The landing controller settles on the collision surface with a subpixel margin.
-	if source.player.position.distance_to(FixedWorldProvider.point(exits[entry].spawn)) > 1.0:
+	if landing.is_empty() and source.player.position.distance_to(FixedWorldProvider.point(exits[entry].spawn)) > 1.0:
 		return ERR_INVALID_DATA
 	if not FileAccess.file_exists(document) or WorldRoomDocument.read(document) != host.canonical_doc:
 		return ERR_INVALID_DATA
@@ -39,6 +99,10 @@ func begin(world: WorldGameHost, room: String, entry: String, document: String, 
 	trace = {"schema":1, "status":status, "room":room, "entry":entry, "expected_exit":expected_exit,
 		"exit":"", "destination":"", "reason":"", "room_document_sha256":FileAccess.get_sha256(document),
 		"physics_ticks_per_second":Engine.physics_ticks_per_second, "samples":[]}
+	trace.start_mode = "spawn" if landing.is_empty() else "physical_arrival"
+	if not landing.is_empty():
+		trace.entry_from = from
+		trace.entry_landing = landing
 	var controller := source.controller
 	trace.start_state = {"flags":source.state.value.flags.duplicate(),
 		"hp":controller.actor_resources.health.current, "gun":controller.shoot_ability.enabled,
@@ -51,7 +115,7 @@ func begin(world: WorldGameHost, room: String, entry: String, document: String, 
 		trace.source = "bound" if ProjectSettings.globalize_path(bound.path).simplify_path() == ProjectSettings.globalize_path(document).simplify_path() else "candidate"
 	else:
 		trace.source = "candidate"
-	last_positions.append(source.player.position)
+	last_positions.assign([source.player.position])
 	sample()
 	var error := save_trace()
 	if error != OK:
@@ -65,23 +129,32 @@ func begin(world: WorldGameHost, room: String, entry: String, document: String, 
 	return OK
 
 func _physics_process(_delta: float) -> void:
-	if status != "recording" or not pending_exit.is_empty():
+	if status == "armed" and crossed_entrance:
+		return
+	if status not in ["armed", "recording"] or not pending_exit.is_empty():
 		return
 	if host.active != source:
-		interrupt("room_replaced")
+		if status == "armed":
+			status = "interrupted"
+		else:
+			interrupt("room_replaced")
 		return
 	last_positions.append(source.player.position)
 	if last_positions.size() > 2:
 		last_positions.pop_front()
-	if (Engine.get_physics_frames() - start_frame) % SAMPLE_INTERVAL == 0:
+	if status == "recording" and (Engine.get_physics_frames() - start_frame) % SAMPLE_INTERVAL == 0:
 		sample()
 
 func sample() -> void:
 	var pos := source.player.position
 	var frame := Engine.get_physics_frames() - start_frame
+	var samples: Array = trace.samples
+	# begin() may run inside physics_frame before the controller moves on that tick.
+	# Frame zero is the verified arrival. Keep it even when another sample is requested.
+	if frame == 0 and not samples.is_empty():
+		return
 	var value := {"frame":frame, "x":snappedf(pos.x, 0.01), "y":snappedf(pos.y, 0.01),
 		"health":source.controller.actor_resources.health.current}
-	var samples: Array = trace.samples
 	if not samples.is_empty() and samples.back().frame == frame:
 		samples[-1] = value
 	else:
