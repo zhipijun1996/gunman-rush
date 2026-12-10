@@ -8,7 +8,10 @@ var scale_held := true
 func observe_yard_scale() -> void:
 	if not is_instance_valid(host.active) or host.active.room.room_id != "P21" or host.crossing: return
 	yard_ticks += 1
-	scale_held = scale_held and host.active.camera.zoom.is_equal_approx(Vector2(1.6, 1.6))
+	var canvas := host.get_viewport()
+	var native: Rect2 = canvas.get_canvas_transform().affine_inverse()*canvas.get_visible_rect()
+	var room_box := FixedWorldProvider.rect(host.active_doc.bounds)
+	scale_held = scale_held and host.active.camera.zoom.is_equal_approx(Vector2(1.6, 1.6)) and native.position.distance_to(room_box.position)<.01 and native.end.distance_to(room_box.end)<.01
 
 func fight_in_yard() -> bool:
 	# Descend from the P08 receiving lip onto the service balcony; walking
@@ -76,7 +79,7 @@ func run() -> void:
 	if ok and args.size() > 1:
 		verify(DirAccess.copy_absolute(ProjectSettings.globalize_path(slot), args[1]) == OK, "write the actual d401 checkpoint")
 	physics_frame.disconnect(observe_yard_scale)
-	verify(yard_ticks > 0 and scale_held, "ordinary zoom remains constant through approach, shutters, fight, claim and departure")
+	verify(yard_ticks > 0 and scale_held, "all four edges and the normal zoom hold through arrival, shutters, fight, claim and departure")
 	await stop_host()
 	print("PLAINS YARD ROUTE failures=", failures, " checks=", checks)
 	quit(int(failures!=0))
