@@ -7,12 +7,12 @@ description: 为失序之钟制作和审查整房空间美术：构图、Underwo
 
 ## 适用任务
 
-新建或重做房间时，和[关卡设计](../godot-recoil-level-design/SKILL.md)按[普通房间制作 · 布局与构图](../../../docs/bible/room_authoring.md#布局与构图)共用一张草图。从摆关键地形开始决定画面。专项美术从[按房阶段入口](../../../docs/bible/room_authoring.md#接续与阶段验收)选择 `art`，先看真实来向、当前材质、碰撞与受影响的机位。只有几何或信号的玩法含义改变时补读对应对象和控制器规则。
+新建或重做房间时，和[关卡设计](../godot-recoil-level-design/SKILL.md)按[普通房间制作 · 布局与构图](../../../docs/bible/room_authoring.md#布局与构图)共用一张草图。从门线与可用空腔开始决定画面。专项美术从[按房阶段入口](../../../docs/bible/room_authoring.md#接续与阶段验收)选择 `art`，先看真实来向、当前材质、碰撞与受影响的机位。只有几何或信号的玩法含义改变时补读对应对象和控制器规则。
 
 ## 操作
 
 1. **定尺度与选材。** 核对目标房和邻房实际加载的资源、镜头及[视觉圣经](../../../docs/bible/visual_bible.md)。首次校准画风见[视觉基准](references/versioned-style-standard.md)及 `assets/approved-five-regions.png`、`approved-tiles-and-props.png`、`current-plains-forest-v2.png`。按角色尺度、像素密度和场所选材；缺件再绘，保留源图、提示词、裁切、锚点及哈希。
-2. **先做体量。** 和关卡一起在玩家尺度的无字图上决定主岩体或建筑结构、下一落脚点及危险边界，再补短台。先遮掉纹理和道具，从入口看哪里收紧、哪里展开、主岩体两侧是否夹出无用途的细槽。再逐段确定哪些落脚属于连续岩岸，哪些需要脱离主体。让宽岸、短唇与留空对应起跳、瞄准或落稳的空间。地形使用[区域 TileSet](../../../docs/bible/terrain_materials.md#材质与区域)，水平草冠与可站面吻合。独立悬台可保留；基座、根部与真正承托物对齐。按需使用[房间简报](assets/room-brief.template.json)。
+2. **先画可用空间。** 和关卡在等比例无字图上从门线与接收岸开始，画出玩家身体、跃起与下落、交战或避让所占的空腔。再从脚下、边缘和洞顶围合出地形。可站顶面一律水平，垂直断面、远景色块和疏密表达地貌。切换真实碰撞看草冠与脚下是否齐平、悬台和危险是否使用正确宿主。把占地最大的岩体试着留给背景，对比是否多出可玩的往返或交锋。[空间剖面与实景](../../../docs/bible/room_authoring.md#从空腔起稿) · [区域 TileSet](../../../docs/bible/terrain_materials.md#材质与区域) · [房间简报](assets/room-brief.template.json)
 3. **定保护区域。** 标出主角、敌情、互动、落点、门台和预警需要保留的轮廓。独立悬台允许背景留空。固定地刺统一用 `hazard.spikes`，从承托地形 TileSet 的[同条材质定义](../../../docs/bible/terrain_materials.md#表面)取刺片，刺根与危险边共用几何。真实承托和其他附着处检查贴合；纯装饰不引入碰撞或假踏面。
 
 ## 验证与交付
