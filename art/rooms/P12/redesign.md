@@ -19,6 +19,6 @@
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p12.gd
 ```
 
-入口正面拱券和塔内停摆分别使用[门与厂门制作源](production-entry-source.png)和[前厅制作源](tower-hall-source.webp)，由[烘焙入口](../../../tools/art/bake_plains_entrances.sh)生成。
+室外从钟室、塔身到门洞和两侧塔脚共用[整塔来源](continuous_tower/source.json)与[烘焙脚本](continuous_tower/bake.py)。西岸、双桥两侧和塔脚都沿用风铃平原地形。双灯拱门是前后景入口，交互进入 Z01 后才切换石地。[塔内前厅来源](tower-hall-source.webp)
 
 [无字整房](../../../docs/project/worklines/room_rebuild/rooms/P12-outline.svg) · [标注整房](../../../docs/project/worklines/room_rebuild/rooms/P12-sketch.svg) · [手机审核与实录](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p12/)

@@ -15,6 +15,6 @@
 
 正式 P09 直接读取 v45 房源数据。P18 两个不同井肩跳点进入同一落脚面，低位错过跳台落回固定接脚面。下段射退俯冲怪后换乘第二座载台，东去可以从货车登托台越过冲锋怪，回程可以处理冲锋怪并从托台下沿返回。上段实机从第三座载台压制俯冲怪，再至镇闩并双向过门。两次 G01 跨线使用同一扇厂门和同系门槛，G01 后景、实体顶棚与吊装设施均在室内运行。d011 保留共鸣脉冲资格，d008 仍由 P09 一侧首开。
 
-复验运行 `bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p09.gd`。厂门和塔门雕件来自[制作源图](../P12/production-entry-source.png)，按[烘焙入口](../../../tools/art/bake_plains_entrances.sh)切出并与地形同尺度组装。
+复验运行 `bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p09.gd`。[工厂收料门](receiving-v2/README.md)以整张立面按 d220 分切。外侧 658 像素的高窗和立柱落在连续草岸上，室内 318 像素的梁架接到 G01 的顶棚与砖面。
 
 [无字整房](../../../docs/project/worklines/room_rebuild/rooms/P09-outline.svg) · [标注整房](../../../docs/project/worklines/room_rebuild/rooms/P09-sketch.svg) · [手机审核](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/p09/)

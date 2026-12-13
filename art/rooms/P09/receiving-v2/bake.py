@@ -6,13 +6,13 @@ from PIL import Image
 
 SOURCE = Path(__file__).with_name("source.png")
 OUTPUT = SOURCE.parents[4] / "production/assets/scenery/p09_receiving_v2"
-ROOM_BOUNDARY = 331
+ROOM_BOUNDARY = 658
 
 
 def main():
     source = Image.open(SOURCE).convert("RGBA")
     bounds = source.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
-    facade = source.crop(bounds).resize((635, 620), Image.Resampling.NEAREST)
+    facade = source.crop(bounds).resize((976, 954), Image.Resampling.NEAREST)
     exterior = facade.crop((0, 0, ROOM_BOUNDARY, facade.height))
     interior = facade.crop((ROOM_BOUNDARY, 0, facade.width, facade.height))
 

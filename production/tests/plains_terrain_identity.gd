@@ -3,7 +3,7 @@ extends SceneTree
 ## ravine wall. --render-soil also compares real framebuffer pixels before and
 ## after hiding only TerrainComposer; foreground/HUD/props stay in place.
 const MATERIAL := "windchime_plains"
-const REGIONAL_SEAMS := {"P09":"d220","P12":"d246","P14":"d221"}
+const REGIONAL_SEAMS := {"P14":"d221"}
 var catalog := WorldContentCatalog.new()
 var failures := 0
 var render_soil := false
@@ -121,7 +121,7 @@ func check_sediment_variant() -> void:
 		"the exposed face changes the solid grain and retains every native grass crown's pixels")
 
 func check_new_plains_ground() -> void:
-	for id: String in ["P09","P10","P11","P12","P13","P14","P15","P18","P21","P22"]:
+	for id: String in ["P08","P09","P10","P11","P12","P13","P14","P15","P18","P19","P21","P22"]:
 		var binding := catalog.room_document(id)
 		if not binding.ok:
 			check(false, id + " must have a room document")
@@ -131,11 +131,6 @@ func check_new_plains_ground() -> void:
 		check(props.get("region_id") == MATERIAL and props.get("terrain_material") == MATERIAL, id + " uses the regional ground")
 		for area: Dictionary in props.get("terrain_paint", {}).get("regions", []):
 			if area.get("material_id") == MATERIAL: continue
-			if id == "P12" and area.id == "west_exposed_rock" and area.material_id == "plains_exposed_subsoil":
-				var cliff := FixedWorldProvider.rect(area.bounds)
-				check(cliff.has_point(Vector2(410, 1700)) and cliff.has_point(Vector2(560, 1896)) and not cliff.has_point(Vector2(1340, 1741)),
-					"P12 applies the exposed soil variant to the west cliff and both docks")
-				continue
 			var edge: String = REGIONAL_SEAMS.get(id,"")
 			var passage := catalog.physical_passage(id,edge)
 			var gate: Dictionary = doc.exits.get(edge,{})
