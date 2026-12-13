@@ -10,7 +10,7 @@
 
 | 部位 | 原生拼装 |
 | --- | --- |
-| 上渠、堰与下井 | 岸体和检修阶由风铃平原 32 像素、47 邻接地形按碰撞绘制。中央堰的顶草、迎水面、堰脚和连续起跳岸都使用同一套平原 TileSet。仅在 P20 排水口两侧各 32 单位宽的门颊使用 `mill_masonry` 套砌，两房的净开口均为 96 单位。 |
+| 上渠、堰与下井 | 岸体和检修阶由风铃平原 32 像素、47 邻接地形按碰撞绘制。中央堰的顶草、迎水面、堰脚和连续起跳岸都使用同一套平原 TileSet。P20 排水口两侧的井唇沿用平原草岸，两房的净开口均为 96 单位。 |
 | 右下高架 | 后方的宽底扶壁取自 `assets/visual_director/waterworks_v1/well_abutment_left_v1.png`，柱头伸入上渠，柱脚落在下层干岸。巡敌在扶壁前的可走空间活动。 |
 | 渠壁、沉积层 | 远层取自平原原图 `well_curved_wall-generated.png`。水工渠壁 `waterworks_recess_v1.png` 接入两岸，底边沿碎石线渐隐。左下的冲刷痕接上 P20 同一张 `strata_master.webp`。 |
 | 附着件 | 绞盘、短木榫与稀苔使用平原 `well_winch_mount`、`mill_corbel`、`mill_post_segment`、`bank_moss`。下层荆棘逐段附着于泥台的 54 × 24 伤害面。 |
