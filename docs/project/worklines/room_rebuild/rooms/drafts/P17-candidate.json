@@ -435,6 +435,30 @@
           630
         ]
       }
+    },
+    "west_barrel_cache": {
+      "id": "west_barrel_cache",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          144,
+          630
+        ],
+        "amount": 3
+      }
+    },
+    "east_locker_cache": {
+      "id": "east_locker_cache",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1768,
+          452
+        ],
+        "amount": 2
+      }
     }
   },
   "exits": {
@@ -559,7 +583,7 @@
         "name": "LeftYardBarrel",
         "texture": "res://assets/scenery/plains_trail/barrel.png",
         "at": [
-          141,
+          213,
           648
         ],
         "z_index": -5

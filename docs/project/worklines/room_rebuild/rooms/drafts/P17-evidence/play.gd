@@ -108,6 +108,21 @@ func recoil(x: float, y: float) -> bool:
 	touch.jump(false)
 	await ticks(5)
 	return moved and landed
+
+func collect_corner(id: String, at: Vector2, amount: int) -> bool:
+	var before: int = host.active.services.ledger().gold
+	if not verify(await walk(at.x) and await stand(at.y), "reach " + id):
+		return false
+	await snap(id)
+	await use()
+	if not verify(host.active.room.physical_action(id).opened(), "open " + id):
+		return false
+	await ticks(70)
+	if not await walk(at.x + 42) or not await walk(at.x - 42) or not await walk(at.x):
+		return verify(false, "reach the dropped coins at " + id)
+	return verify(host.active.services.ledger().gold == before + amount,
+		"%s paid %d coins on pickup" % [id, amount])
+
 func exercise() -> void:
 	host.enter_room("P04", "d004")
 	await ticks(10)
@@ -123,7 +138,7 @@ func exercise() -> void:
 	await ticks(15)
 	await snap("arrival")
 	var cash: int=host.active.services.ledger().gold
-	if mode=="high":
+	if mode != "low":
 		if not verify(await walk(590) and await stand(200),"drop to the upper sorting gallery from above"): return
 		if not verify(await walk(730) and await jump_mark(842,200),"land on the central cracking parcel bridge"):return
 		if not verify(await jump_mark(1001,215),"jump off before the bridge gives way"):return
@@ -134,6 +149,11 @@ func exercise() -> void:
 		if host.active.acquisition.active:await host.active.acquisition.finished
 		await snap("seat")
 		if not verify(await walk(1392) and await stand(440),"drop from the meeting loft to the east handcart"):return
+		if mode == "sweep":
+			if not verify(await jump_mark(1565, 452), "jump from handcart to the east locker ledge"):
+				return
+			if not await collect_corner("east_locker_cache", Vector2(1768, 452), 2):
+				return
 		if not verify(await walk(1441) and await stand(630),"drop into the luggage yard alongside the lower box"):return
 	else:
 		if not verify(await walk(590) and await stand(200) and await walk(727) and await jump_mark(841,200),"set foot on the packing slats overlooking the suspended sling"):return
@@ -142,13 +162,16 @@ func exercise() -> void:
 		await snap("catch")
 		if not verify(await walk(1001) and await stand(630),"step off the sling into the lower yard"):return
 		if not verify(await walk(1031) and await jump_mark(1247,630),"clear the eastern burr bed in the freight yard"):return
+	var before_luggage: int = host.active.services.ledger().gold
 	if not verify(await walk(1692) and await stand(630),"reach the original luggage chest below the upper seats"):return
 	await use()
 	await ticks(70)
 	if not verify(await walk(1735) and await walk(1635) and await walk(1692),"sweep up the released coins"):return
-	if not verify(host.active.services.ledger().gold==cash+7,"all seven coins reached the wallet"):return
-	if mode!="high":
+	if not verify(host.active.services.ledger().gold == before_luggage + 7,"all seven coins reached the wallet"):return
+	if mode == "low":
 		if not verify(await walk(1554) and await recoil(1569,452),"use the hollow eastern abutment to recoil onto its lower shoulder"):return
+		if not await collect_corner("east_locker_cache", Vector2(1768, 452), 2):
+			return
 		if not verify(await walk(1569) and await recoil(1576,276),"recoil back onto the upper loft from below"):return
 		await use()
 		if not verify(host.active.state.value.receipts.has("wr_P17_primary"),"receive the equipment after collecting the lower box"):return
@@ -159,6 +182,8 @@ func exercise() -> void:
 	else:
 		if not verify(await walk(1230) and await jump_mark(1027,630),"return below the upper bridge and jump the eastern burr bed"):return
 		if not verify(await walk(622) and await jump_mark(420,630),"clear the western burr bed on the way home"):return
+		if not await collect_corner("west_barrel_cache", Vector2(144, 630), 3):
+			return
 		if not verify(await walk(261) and await recoil(179,438),"recoil onto the broad western retaining shelf"):return
 		if not verify(await jump_mark(310,337) and await jump_mark(422,200),"use the rack above the western receiving bay to return to the gallery"):return
 	if not verify(await walk(528) and await jump_mark(475,60),"return through the opening in the old hatch deck"):return
@@ -168,6 +193,14 @@ func exercise() -> void:
 	set_recording(false)
 	if not verify(await walk(1002,"P17") and await cross("P17","d010") and await stand(60),"revisit by the physical entrance"):return
 	verify(host.active.room.physical_action("scatter22_P17").opened() and not host.active.content_sites.markers["wr_P17_primary"].visible,"both independent rewards persist")
+	verify(host.active.room.physical_action("west_barrel_cache").opened() == (mode != "low"),
+		"west barrel chest remembers its own opening")
+	verify(host.active.room.physical_action("east_locker_cache").opened() == (mode != "high"),
+		"east locker chest remembers its own opening")
+	var earned := {"high": 10, "low": 9, "sweep": 12}
+	verify(host.active.services.ledger().gold == cash + earned[mode],
+		"original chest plus detour kept on return")
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	mode = args[0] if not args.is_empty() else "high"

@@ -3,7 +3,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 mode=${1:?choose a route}
-case "$mode" in high|low) ;; *) exit 2 ;; esac
+case "$mode" in high|low|sweep) ;; *) exit 2 ;; esac
 out=$(realpath -m "${2:?supply an unused output directory}")
 mkdir "$out"
 export TRACE_FILE="$out/trace.json" GUNMAN_DATA_HOME="$out/profile"
