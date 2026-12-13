@@ -7,7 +7,7 @@
     "scope": "从平原根颈落入通往菌穴的采集廊，两扇上下出口之间横穿旧采架和菌岸。",
     "goal": "从上口直接看见地势向两侧展开。向西走采架再下草生刺床；向东先看闭合石盖、发光蛾茧和花台哨兵，决定何时开盖。",
     "obstacle": "西刺床隔开采架落地面的左右端，低处巡游体绕守菌岸。东哨兵的射线越过花台，朝灯囊出枪时还要管理反冲站位。",
-    "decision": "不点灯可向西绕架下探，跃刺后与巡游体对阵；在东侧射出光蛾后，可以回到已开的石盖直接落回中层，也可抢上花台打哨兵，走外侧长廊观察底舱后折返。",
+    "decision": "不点灯可向西绕架下探，跃刺后与巡游体对阵；在东侧射出光蛾后，可以回到已开的石盖直接落回中层，也可抢上花台打哨兵，走外侧长廊观察底舱后折返。 从低处望向两边，西侧可以跟着巡游体回到岩龛，东侧则要在低顶下越刺后原路折回。",
     "recovery": "花台下方横贯干架；进入灯盖落口会被架面接住，左沿还接一层菌帽架。M01 的回访口接在右侧干岸，可以从低菌台反冲回架上，沿桥绕回上口。",
     "composition": "原左右实岩内分别开出采架回廊与菌岸。两层共用中央通体空腔，花桥与下方干架之间有支柱。背景由浅根层渐转入菌盖，承受落地和越刺的轮廓全部水平。",
     "actions": [
@@ -16,7 +16,7 @@
       "从 M01 反向回干岸，先穿到中层，再从下方穿上旧桥，以反冲返回日光上口。"
     ],
     "clue_feedback": "花台与门盖同高，蛾从囊飞向灯心后常驻。盖下透出干木横梁和低处接收岸，中央高低桥能从两端相互看到。 真下门的两侧贴壁菌褶与远处青光通向同一个开口，岸头可以在越过门线前停步比较菌岸与洞底。",
-    "payoff": "同一个花桥，去程能点亮并缩短下行，回程能从其下方把有支柱的架面用作登高跳台。",
+    "payoff": "采菌架末端的小箱给 2 枚。低岸巡游体身后有 3 枚，湿岸刺床外有 4 枚。去 M01 可直接从灯盖下行，返回时可从花桥下的支架重新登高。",
     "alternative": "原方案左右 3/4 多为实岩，开盖或绕盖都局限在中间一条竖缝。比较过开两条对称井的草案，选择西采架下穿、东长廊回卷，在中央交会，让不同来向的挑战具有不同地形和敌情。"
   },
   "selected": [
@@ -28,38 +28,47 @@
     "hazard.spikes",
     "enemy.patrol",
     "enemy.sentry",
-    "recovery.anchor"
+    "recovery.anchor",
+    "interaction.coin_chest"
   ],
   "conditions": [
     "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "next": "新版首遇已从紫菌台地主动下到 M01，手机核对洞沿菌光、侧路与两处不同的交战面。",
+  "next": "手机复审采菌架、低岸回头路和刺床外的金币提示，独立首遇对照使用旧版洞沿观察。",
   "trial": {
     "state": "独立候选",
     "verification": "Godot 原生触控实走，真邻房跨门开始并越过真终门。可复跑模式 west、east、return、light。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-    "room_document_sha256": "2ebb5e5c6467b265d4ae9317778391050504c45e74918ddb6d15cae979a50733",
+    "room_document_sha256": "dd9078182ef2f056ce791193a3301f3d2f04216dd7c8c4cf29d3bd27160a7547",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
-        "sha256": "ac06cb87710296c7a48e4bcd7304671d7ab7a9c3b984edb48ba139406f4b90af"
+        "sha256": "6272b6d8f0600dc72ffd29942f67ecc896365e689604ef7afdcbdbcd7c093499"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/west-trace.json",
-        "sha256": "a5deab7d6f2b738e7b815820fd08ab84807be182c324c669860f6512ba8d1699"
+        "sha256": "0e1f71ae1921e85dadefe3776d8d9c64700bf7cb896696b5d22ffa1c161a17a7"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
-        "sha256": "44af7b2b0e0325990d8aee7cc332fd0794da406c14406cb244db09402cfb8ae6"
+        "sha256": "e54eac9db88be6b6fbd1324a71cfa55f586379cff3c503554be2834a86416362"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/return-trace.json",
-        "sha256": "291651574b1b4e1efa974ec2d1f743f5d4670ff72a47ead942cfe04ea568b81b"
+        "sha256": "f53dec14d782a1658c9f454dc05f2aad0c756dab793afd47607236c1d855e28c"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/light-trace.json",
-        "sha256": "2dd9bef99b840863b22a0131a575e8ff4281f2d9be92dd29d6b27355aea50fa0"
+        "sha256": "f856adf0f5fcfce502be84e90e931ffed3faed18cf3f9d86c4e930b1d13e8cc7"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-reload.log",
+        "sha256": "da2d7fac853c6a2d87431e0f2455b489349935dbff0288676d2711898aa8e432"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/west-reload.log",
+        "sha256": "884a19e19de809a818f4fc2bc5d73b16c2e7570bf98ac3d0e7f657fdcf20d85b"
       }
     ]
   },
@@ -69,37 +78,38 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
-          "sha256": "2dc8a4290f1ab07752d70ec31146910458a107e7a15755e5fa0ebff3ed20ec65",
+          "sha256": "af9366e585d71411d1238582a0864e1991c7bda53c2b2d46f6c9d717e3568398",
           "role": "silhouette"
         },
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
-          "sha256": "36d607ab6cd74a2702593937153104cbe973647834d86d9fbc6b41e3d96cc6c3",
+          "sha256": "f97c1f4472a5df236fedb70c620a0b9c44fe797fbd525617f0791d39e6ddf793",
           "role": "annotated"
         }
       ],
-      "input_sha256": "659ffe97aadad7e7aefd9b3f1e25aae0f09f209a39b80a8fac3f89e32abee5f5"
+      "input_sha256": "58164e759db8ff2dc8ca5ee5a02854271093bec2e8ee4a9857e038f976fb4cb9"
     }
   },
   "notes": [
     "光蛾保持停在花旁。西线不用唤蛾也能通过采架和刺床，东部走外廊会与花台哨兵相遇，下岸回访能反向登桥。",
     "新混合远景保留平原石色与深层菌盖，将前景水平踏面与背景伞缘拉开。两处旧架柱承托窗内横木。",
-    "旧源 b382fb51 的无提示首次游玩由 d019 到达 M01，途中受伤两次；直到落下看到房名才确认底门。现源把 M01 同款菌冠靠近真洞两岸，在洞内竖壁加上贴壁菌褶，孔底露出 M01 接收段的青色光层。东廊定向实走在 x918、y910 停步取普通机位，随后真实越门。玩家能否自行识别这项线索仍待本版首遇。"
+    "上版 2ebb5e5c 独立首遇循菌光主动从 d225 进入 M01。保留旧记录作参照。",
+    "三处小箱沿用本房实例收据。定向触控独立走西路、东路，各开箱并检查实际钱包增量，再返回中央菌洞。灯盖直下和逆向登高都可绕开箱子。"
   ],
   "candidate_review": {
-    "input_sha256": "3897c898ab9d5186d8b208fbf356f2c96f7412e56ebea99d5c7524c05ab9d5b4",
+    "input_sha256": "776149d4416d3b1289f9e3f3f2024ae378c44910779fe6ce0c759eb9f5260fee",
     "status": "通过",
-    "reviewer": "新独立 AI 键鼠首遇，M01 首帧与同源完整定向记录对照",
-    "first_read": "可以看见下方左右两块板，右侧带亮黄边和齿轮，优先选了那边。",
-    "observation": "高处窄板、中层木架和草唇、底层紫菌台地易区分。两岸蘑菇围住透青光的缺口，背景巨菌是灰影。进门时先看到右侧齿轮板。",
-    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/first-2ebb5e5c"
+    "reviewer": "独立 AI 审图与实录复核（review_path）",
+    "first_read": "蘑菇洞横向铺开，上层左右架台隔着空档，底部紫色台阶之间有一口发亮的豁口。红衣人站在近顶薄板，木横梁、两侧草地、下层紫边都可落。中上带齿轮的绿条平台怎么运转、灯旁小杆用途、蘑菇帽能否踩都不确定。想从左上箱开始，借中层板绕开刺再去右侧灯边试机关，落到下层跨刺摸箱，回看亮井。",
+    "observation": "绿草沿、紫地和青光出口层级清晰，中间薄板偏暗，远处菌帽可踩性及灯杆和桥关系静态难读。西上箱在 1.3 秒受生命提示短暂遮挡一角，左行后可见。东箱在刺前露出，起跳前能决定是否绕行，跳键和箱短暂靠近。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence"
   },
   "route_review": {
-    "input_sha256": "a38ae575174349df53510100ec0fc1fbe7d8f8ec30d1ba0325e1fdc451443021",
+    "input_sha256": "56244915a761066145112759d8e1d036ce0fa2529bd4ae965f03ffe9a20b1188",
     "status": "通过",
-    "reviewer": "新独立 AI 键鼠首遇，M01 首帧与同源完整定向记录对照",
-    "observation": "独立玩家从 d019 向右，在枪敌处交锋、从右草阶折返下到紫菌层，看见两岸间的青光并主动走下裂隙，经 d225 进入 M01，4/5 心、零死亡。真正到达 M01 由正常帧与主机切房日志确认。连续坐标引用同版定向东廊全程。首遇未走左上分支或裂隙对面的敌台。",
+    "reviewer": "独立 AI 审图与实录复核（review_path）",
+    "observation": "独立审看定向录像与同源轨迹。西线上箱钱包从 0 到 2，清敌后为 5，11 秒靠近西下箱，12 秒增至 8，右返后五心抵达 M01。东线先引蛾点灯、清哨兵，11.6 秒刺床外可见东箱，12.8 秒开箱，13.5 秒钱包从 5 到 9，15.6 至 16.1 秒从低龛越刺跳回高岸，19 秒五心进入 M01。本轮未做独立盲玩。",
     "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
-    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/first-2ebb5e5c"
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence"
   }
 }
