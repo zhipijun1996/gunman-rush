@@ -1,10 +1,13 @@
-候选 SHA-256 f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39
-Godot 4.7.2 gunman_sd1，三十帧录影，真实触屏输入，隔离新档。
+候选 SHA-256 bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec
+Godot 4.7.2 gunman_sd1，固定物理帧率 60，录像 30 帧，隔离新档触控驱动。
 从 P02 经高水横渡 12 项、射铃排水走下井 15 项；从 P20 下井返上游 15 项。三条独立真实配对门轨迹完整。另测满水落空失去一血，回到西冠，然后仍能离井到 P20。
 
 high
-f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/../P19-candidate.json
+bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
 PASS take actual field gun @ P01 (548.9999, 867.9252)
 PASS arm P02 approach @ P02 (1664.0, 1348.0)
@@ -21,30 +24,36 @@ PASS paired door trace finished: complete @ P20 (663.3499, 59.96716)
 CHECKS 12 failures=0
 
 dry
-f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/../P19-candidate.json
+bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
 PASS take actual field gun @ P01 (548.9999, 867.9252)
 PASS arm P02 approach @ P02 (1664.0, 1348.0)
 PASS P02 to P19 through actual upper hatch @ P19 (598.9995, 59.93317)
 PASS drop into the upper inspection well @ P19 (681.3325, 245.9773)
 PASS cross the well to the eastern gauge gallery above the water @ P19 (889.3505, 232.9253)
-PASS clear the patrol over the bank bell @ P19 (826.335, 423.092)
+PASS clear the patrol over the bank bell @ P19 (826.3354, 423.092)
 PASS descend the braced catwalk into the east monitoring berth @ P19 (1030.004, 695.9355)
-PASS deal with the five-coin sluice runner @ P19 (1114.436, 695.9355)
+PASS deal with the five-coin sluice runner @ P19 (1114.452, 695.9355)
 WATER y=857.0 float=845.0
-PASS shoot the east bell; water drains and the floating deck goes down @ P19 (995.2513, 695.9252)
-PASS step into the newly dry sluice @ P19 (882.5852, 838.9565)
-PASS drop through the drained opening into the excavated service gallery @ P19 (852.252, 1091.979)
-PASS clear the moving scouring wheel underneath the basin @ P19 (639.9003, 1091.925)
-PASS jump from the firing pocket over the flush bed of thorns @ P19 (423.2336, 1091.925)
-PASS continue under the crown to the actual P20 outlet @ P20 (660.8999, 59.99165)
-PASS paired door trace finished: complete @ P20 (660.8999, 59.99165)
+PASS shoot the east bell; water drains and the floating deck goes down @ P19 (995.277, 695.9252)
+PASS step into the newly dry sluice @ P19 (882.6108, 838.9565)
+PASS drop through the drained opening into the excavated service gallery @ P19 (852.2776, 1091.957)
+PASS clear the moving scouring wheel underneath the basin @ P19 (639.9338, 1091.925)
+PASS jump from the firing pocket over the flush bed of thorns @ P19 (423.2671, 1091.925)
+PASS continue under the crown to the actual P20 outlet @ P20 (660.9335, 59.99165)
+PASS paired door trace finished: complete @ P20 (660.9335, 59.99165)
 CHECKS 15 failures=0
 
 reverse
-f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/../P19-candidate.json
+bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
 PASS take actual field gun @ P01 (548.9999, 867.9252)
 PASS arm P20 approach @ P20 (650.0, 60.0)
@@ -53,20 +62,20 @@ PASS jump the grate teeth on the dry floor of the lower gallery @ P19 (654.7598,
 PASS cross over the moving scour wheel to the eastern access rack @ P19 (875.7592, 1091.925)
 PASS climb inside the former filled lower abutment @ P19 (940.7385, 838.9877)
 PASS emerge from the lower access at the east monitoring berth @ P19 (992.7484, 695.9722)
-PASS defeat the patrolling east-bank runner from the upper side @ P19 (1077.301, 695.9722)
+PASS defeat the patrolling east-bank runner from the upper side @ P19 (1077.295, 695.9722)
 WATER y=857.0 float=845.0
 WATER y=721.0 float=709.0
-PASS lower then raise the real pontoon from the upstream side @ P19 (1157.925, 695.9248)
-PASS cross the raised float to west crown @ P19 (403.9291, 630.9252)
-PASS ascend the open west inspection well from the weir crown @ P19 (369.2623, 408.9974)
-PASS use the underside of the upper gallery to climb from the west @ P19 (364.929, 245.9551)
-PASS line up underneath the visible intake hatch @ P19 (577.2633, 245.9253)
-PASS recoil directly out through the actual upper intake into P02 @ P02 (1663.897, 1347.963)
-PASS paired door trace finished: complete @ P02 (1663.897, 1347.963)
+PASS lower then raise the real pontoon from the upstream side @ P19 (1157.989, 695.9722)
+PASS cross the raised float to west crown @ P19 (403.993, 630.9252)
+PASS ascend the open west inspection well from the weir crown @ P19 (369.3263, 408.9974)
+PASS use the underside of the upper gallery to climb from the west @ P19 (364.993, 245.9551)
+PASS line up underneath the visible intake hatch @ P19 (577.3273, 245.9253)
+PASS recoil directly out through the actual upper intake into P02 @ P02 (1663.897, 1347.956)
+PASS paired door trace finished: complete @ P02 (1663.897, 1347.956)
 CHECKS 15 failures=0
 
 flood
-f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39  /workspace/gunman-main/docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/../P19-candidate.json
+bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS take actual field gun @ P01 (548.9999, 867.9252)
