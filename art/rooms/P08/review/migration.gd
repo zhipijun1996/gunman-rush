@@ -1,4 +1,9 @@
 extends "res://tests/plains_p08.gd"
+const ISSUED_TOWNS := [
+	"d2de65aed205451ce3dbf1030b533ac4c537abd988ab3b7a8752616051cc0a59",
+	"622ea2a5ef689ace492ed12432a0b474d75c8a646b7c1ec177e0ba9c5cceb61d",
+]
+
 ## Load the earlier P08 revision on the first visit. Start a fresh production
 ## host against that untouched native slot, then walk to the west station.
 class EarlierHost extends WorldGameHost:
@@ -41,7 +46,7 @@ func run() -> void:
 	var room := host.active
 	print("Current P08 ", room.state.value.content_version)
 	proof(room.room.room_id == "P08" and room.state.value.entry == old.entry and await stand(850), "supported d007 entry")
-	proof(old.content_version == "d2de65aed205451ce3dbf1030b533ac4c537abd988ab3b7a8752616051cc0a59" and room.state.value.content_version != old.content_version, "adopt the new content identity")
+	proof(old.content_version in ISSUED_TOWNS and room.state.value.content_version != old.content_version, "adopt the new content identity")
 	proof(room.state.value.receipts == old.receipts and room.state.value.flags == old.flags and room.state.value.rest == old.rest and room.services.ledger().gold == old.services.gold, "preserve receipts, flags, rest and coins")
 	proof(old_slot == FileAccess.get_file_as_bytes(slot), "untouched slot after continue")
 	proof(await walk(570) and await stand(850), "walk to the west station after continue")

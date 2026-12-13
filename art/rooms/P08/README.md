@@ -40,14 +40,19 @@ P09 东街门由外侧开闩，P12 连接塔底和屋脊，P21 承担巡航机�
 - [沿街走到工坊，再穿过木廊到院里](review/street.mp4)。观察两扇门的互动提示、木柱脚下的草边和可下穿的木板。
 - [沿花阶下到井口](review/well.mp4)。本次角色尚未与米拉交谈，落入井口后收到去铃铺的提示，回到井肩。[实机路线记录](review/capture.log)
 - [通路回归](review/route.log)另测已完成调查时往返 P21 和 P12。[室内回归](review/interiors.log)覆盖西驿休息、铃铺交谈与原门返回。
-- [旧版存档回归](review/migration.log)以旧房源建立原生 P08 存档，再从现行房源继续。核对进入位置、金币、收据、剧情与休息记录，确认继续游戏未改写原存档。
+- [旧版存档回归](review/migration.log)分别用原街景和首次接入平原地形的两个版本建立原生 P08 存档，再从现行房源继续。核对进入位置、金币、收据、剧情与休息记录，确认继续游戏未改写原存档。
+- 井肩踏面保持水平，右侧岩壁在踏面下向外延伸，三条斜边均陡于玩家的可站立角度。[全房碰撞检查记录](review/standing.log)覆盖 29 间房和 60 个到达点。使用 [authored_world_rooms.gd](../../../production/tests/authored_world_rooms.gd)，检测玩家实际可以站立的边。
 
 在项目根目录复测。整图脚本沿用旧版本的文件名，载入当前正式房源。整图与录像需要可用的图形显示。
 
 ```bash
 out=$(mktemp -d)
-git show 70fad2c:production/rooms/world/P08.json > "$out/previous.json"
-bash tools/godot.sh --headless --path production --fixed-fps 60 --script "$PWD/art/rooms/P08/review/migration.gd" -- "$out/previous.json"
+for rev in 70fad2c 43f617d
+do
+  git show "$rev":production/rooms/world/P08.json > "$out/previous.json"
+  bash tools/godot.sh --headless --path production --fixed-fps 60 --script "$PWD/art/rooms/P08/review/migration.gd" -- "$out/previous.json"
+done
+bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/authored_world_rooms.gd
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p08_interiors.gd
 bash tools/godot.sh --path production --audio-driver Dummy --fixed-fps 60 --script res://tests/v43_first_overview.gd -- P08 "$out/town.png"
 for clip in street well
