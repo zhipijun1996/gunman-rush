@@ -1,0 +1,1139 @@
+{
+  "schema": 3,
+  "room_id": "P08",
+  "bounds": [
+    0,
+    0,
+    2850,
+    1750
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        78,
+        850
+      ]
+    }
+  },
+  "exits": {
+    "d007": {
+      "point": [
+        0,
+        850
+      ],
+      "spawn": [
+        78,
+        850
+      ],
+      "span": [
+        600,
+        1000
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d008": {
+      "point": [
+        2850,
+        850
+      ],
+      "spawn": [
+        2772,
+        850
+      ],
+      "span": [
+        650,
+        1050
+      ],
+      "direction": [
+        1,
+        0
+      ]
+    },
+    "d016": {
+      "point": [
+        1000,
+        0
+      ],
+      "spawn": [
+        934,
+        54
+      ],
+      "span": [
+        825,
+        1175
+      ],
+      "direction": [
+        0,
+        -1
+      ]
+    },
+    "d400": {
+      "point": [
+        1000,
+        1750
+      ],
+      "spawn": [
+        1094,
+        1659
+      ],
+      "span": [
+        825,
+        1175
+      ],
+      "direction": [
+        0,
+        1
+      ]
+    }
+  },
+  "sites": {
+    "tp_P08": {
+      "at": [
+        300,
+        850
+      ]
+    },
+    "read_sign_p08": {
+      "at": [
+        510,
+        850
+      ]
+    },
+    "town_arrival": {
+      "at": [
+        1480,
+        850
+      ]
+    },
+    "npc20_town": {
+      "at": [
+        1550,
+        850
+      ]
+    },
+    "npc37_town_apprentice": {
+      "at": [
+        2450,
+        850
+      ]
+    },
+    "npc37_town_trader": {
+      "at": [
+        1940,
+        850
+      ]
+    },
+    "npc37_town_archivist": {
+      "at": [
+        1840,
+        1042
+      ]
+    },
+    "npc.freight_worker": {
+      "at": [
+        1610,
+        1042
+      ]
+    }
+  },
+  "actions": [],
+  "entities": {
+    "bell_street": {
+      "id": "bell_street",
+      "definition_id": "platform.solid",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1341,
+          868,
+          329,
+          24
+        ]
+      }
+    },
+    "tea_gallery_opening": {
+      "id": "tea_gallery_opening",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1670,
+          868,
+          126,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "north_receiving_gallery": {
+      "id": "north_receiving_gallery",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          840,
+          72,
+          117,
+          12
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "north_left_cheek": {
+      "id": "north_left_cheek",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          770,
+          -32,
+          190,
+          54
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "north_right_cheek": {
+      "id": "north_right_cheek",
+      "definition_id": "platform.beam",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1040,
+          -32,
+          205,
+          54
+        ],
+        "one_way": false,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "observation_lift": {
+      "id": "observation_lift",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1005,
+          809
+        ],
+        "platform_size": [
+          94,
+          18
+        ],
+        "endpoint": [
+          0,
+          -677
+        ],
+        "period": 4.4,
+        "one_way": true,
+        "motion_mode": "call_dock",
+        "initial_dock": 0,
+        "call_points": [
+          [
+            66,
+            35
+          ],
+          [
+            -75,
+            -748
+          ]
+        ],
+        "call_radius": 82,
+        "section_id": "main"
+      }
+    },
+    "station_rest": {
+      "id": "station_rest",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          384,
+          850
+        ],
+        "parameters": {}
+      }
+    },
+    "lookout_arrival_bridge": {
+      "id": "lookout_arrival_bridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          952,
+          72,
+          66,
+          6
+        ],
+        "one_way": true,
+        "illustrated": true,
+        "appearance": "scenery"
+      }
+    },
+    "market_hatch": {
+      "id": "market_hatch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1160,
+          868,
+          181,
+          12
+        ],
+        "one_way": true
+      }
+    },
+    "west_street": {
+      "id": "west_street",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            868
+          ],
+          [
+            1160,
+            868
+          ],
+          [
+            1160,
+            898
+          ],
+          [
+            1028,
+            931
+          ],
+          [
+            890,
+            1010
+          ],
+          [
+            772,
+            1049
+          ],
+          [
+            574,
+            1082
+          ],
+          [
+            484,
+            1154
+          ],
+          [
+            429,
+            1300
+          ],
+          [
+            451,
+            1480
+          ],
+          [
+            486,
+            1536
+          ],
+          [
+            570,
+            1677
+          ],
+          [
+            958,
+            1677
+          ],
+          [
+            958,
+            1792
+          ],
+          [
+            -40,
+            1792
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "shop_foundation": {
+      "id": "shop_foundation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1796,
+            868
+          ],
+          [
+            2890,
+            868
+          ],
+          [
+            2890,
+            1792
+          ],
+          [
+            1054,
+            1792
+          ],
+          [
+            1054,
+            1677
+          ],
+          [
+            1686,
+            1677
+          ],
+          [
+            1704,
+            1585
+          ],
+          [
+            1780,
+            1456
+          ],
+          [
+            1795,
+            1308
+          ],
+          [
+            1764,
+            1203
+          ],
+          [
+            1675,
+            1135
+          ],
+          [
+            1523,
+            1117
+          ],
+          [
+            1275,
+            1097
+          ],
+          [
+            1170,
+            1097
+          ],
+          [
+            1170,
+            1060
+          ],
+          [
+            2146,
+            1060
+          ],
+          [
+            2146,
+            892
+          ],
+          [
+            1796,
+            892
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "wheel/bell": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "switch.shot",
+      "definition_version": 1,
+      "id": "wheel/bell",
+      "properties": {
+        "initial_active": true,
+        "links": [
+          {
+            "input": "set_active",
+            "output": "active",
+            "target": "wheel/drive"
+          }
+        ],
+        "position": [
+          1448,
+          1344
+        ],
+        "repeat_enabled": true,
+        "state_scope": "attempt"
+      }
+    },
+    "wheel/carrier_0": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "id": "wheel/carrier_0",
+      "properties": {
+        "drive_id": "wheel/drive",
+        "platform_size": [
+          136,
+          18
+        ],
+        "position": [
+          1323,
+          1370
+        ],
+        "one_way": true
+      }
+    },
+    "wheel/carrier_1": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "id": "wheel/carrier_1",
+      "properties": {
+        "drive_id": "wheel/drive",
+        "platform_size": [
+          136,
+          18
+        ],
+        "position": [
+          1100,
+          1593
+        ],
+        "one_way": true
+      }
+    },
+    "wheel/carrier_2": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "id": "wheel/carrier_2",
+      "properties": {
+        "drive_id": "wheel/drive",
+        "platform_size": [
+          136,
+          18
+        ],
+        "position": [
+          877,
+          1370
+        ],
+        "one_way": true
+      }
+    },
+    "wheel/carrier_3": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "id": "wheel/carrier_3",
+      "properties": {
+        "drive_id": "wheel/drive",
+        "platform_size": [
+          136,
+          18
+        ],
+        "position": [
+          1100,
+          1147
+        ],
+        "one_way": true
+      }
+    },
+    "wheel/drive": {
+      "assembly_definition_id": "assembly.windchime_windmill",
+      "assembly_definition_version": 1,
+      "assembly_id": "wheel",
+      "definition_id": "internal.mechanism_orbit",
+      "definition_version": 1,
+      "id": "wheel/drive",
+      "properties": {
+        "angle_offsets_deg": {
+          "carrier_0": 0.0,
+          "carrier_1": 90.0,
+          "carrier_2": 180.0,
+          "carrier_3": 270.0
+        },
+        "carrier_ids": {
+          "carrier_0": "wheel/carrier_0",
+          "carrier_1": "wheel/carrier_1",
+          "carrier_2": "wheel/carrier_2",
+          "carrier_3": "wheel/carrier_3"
+        },
+        "initial_running": true,
+        "position": [
+          1100,
+          1370
+        ],
+        "radius": 223,
+        "period": 9.6
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": [
+      {
+        "name": "ObservationLanding",
+        "texture": "res://assets/scenery/p08/observation_landing.webp",
+        "at": [
+          945,
+          137
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "yard_access_lamp",
+        "texture": "res://assets/scenery/clockheart/lamp.png",
+        "at": [
+          1138,
+          1680
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "WestFence",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          685,
+          870
+        ],
+        "z_index": -13
+      },
+      {
+        "name": "EastVerge",
+        "texture": "res://assets/scenery/plains_trail/orchard_fence.png",
+        "at": [
+          2727,
+          869
+        ],
+        "z_index": -12
+      },
+      {
+        "name": "StationTree",
+        "texture": "res://assets/scenery/p04/road_willow.png",
+        "at": [
+          170,
+          873
+        ],
+        "z_index": -16
+      },
+      {
+        "name": "MillInterior",
+        "texture": "res://assets/scenery/p06/mill_cutaway.webp",
+        "at": [
+          2476,
+          869
+        ],
+        "z_index": -18
+      },
+      {
+        "name": "MillFront",
+        "texture": "res://assets/scenery/p06/mill_facing.webp",
+        "at": [
+          2480,
+          870
+        ],
+        "z_index": -17
+      },
+      {
+        "name": "MillSails",
+        "texture": "res://assets/scenery/p06/mill_sails.webp",
+        "at": [
+          2469,
+          617
+        ],
+        "z_index": -16,
+        "spin_seconds": 36
+      },
+      {
+        "name": "GardenHedge",
+        "texture": "res://assets/scenery/p04/field_verge.png",
+        "at": [
+          203,
+          870
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "LaneGrass",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          741,
+          871
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "WorkshopGrass",
+        "texture": "res://assets/scenery/p04/field_verge.png",
+        "at": [
+          2678,
+          871
+        ],
+        "z_index": -8,
+        "flip": true
+      },
+      {
+        "name": "Station",
+        "texture": "res://assets/scenery/p08_mill/station.webp",
+        "at": [
+          481,
+          875
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "BellFoundry",
+        "texture": "res://assets/scenery/p08_mill/bellhall.webp",
+        "at": [
+          1706,
+          1064
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "RepairYard",
+        "texture": "res://assets/scenery/p08_mill/smith.webp",
+        "at": [
+          2448,
+          875
+        ],
+        "z_index": -10
+      },
+      {
+        "name": "ObservationTruss",
+        "texture": "res://assets/scenery/p08/observation_hoist.webp",
+        "at": [
+          1034,
+          618
+        ],
+        "z_index": -12,
+        "source_rect": [
+          121,
+          0,
+          402,
+          618
+        ]
+      },
+      {
+        "name": "LowerSupply",
+        "texture": "res://assets/scenery/plains_trail/storage_crates.png",
+        "at": [
+          1404,
+          1679
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "Feet",
+        "texture": "res://assets/scenery/p08/observation_hoist.webp",
+        "at": [
+          1094.5,
+          870
+        ],
+        "z_index": -12,
+        "source_rect": [
+          0,
+          286,
+          765,
+          252
+        ]
+      },
+      {
+        "name": "TicketBooth",
+        "texture": "res://assets/scenery/plains_trail/waiting_shelter.png",
+        "at": [
+          806,
+          870
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "HoistSwitchSupport",
+        "texture": "res://assets/scenery/p05/landing_bearer.png",
+        "at": [
+          1072,
+          879
+        ],
+        "z_index": -10,
+        "source_rect": [
+          11,
+          0,
+          104,
+          39
+        ]
+      },
+      {
+        "name": "Awning",
+        "texture": "res://assets/scenery/p11/wind_laundry.webp",
+        "at": [
+          2216,
+          710
+        ],
+        "z_index": -22
+      },
+      {
+        "name": "WestGrass",
+        "texture": "res://assets/scenery/p03/gully_sedge.png",
+        "at": [
+          825,
+          1680
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "LaneTuft",
+        "texture": "res://assets/scenery/p04/field_verge.png",
+        "at": [
+          1598,
+          1686
+        ],
+        "z_index": -11
+      },
+      {
+        "name": "BridgePiers",
+        "texture": "res://assets/scenery/p08_mill/arcade.webp",
+        "at": [
+          1100,
+          1696
+        ],
+        "z_index": -37
+      },
+      {
+        "name": "CableHead",
+        "texture": "res://assets/scenery/p03/haul_headstock.png",
+        "at": [
+          961,
+          165
+        ],
+        "z_index": -10
+      },
+      {
+        "name": "StationFlag",
+        "texture": "res://assets/scenery/p01/p01_wind_ribbon.png",
+        "at": [
+          714,
+          871
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "AxleMount",
+        "texture": "res://assets/scenery/p12/dock_frame.webp",
+        "at": [
+          1129,
+          1685
+        ],
+        "z_index": -26
+      },
+      {
+        "name": "Beam",
+        "texture": "res://assets/scenery/p03/haul_headstock.png",
+        "at": [
+          1111,
+          1127
+        ],
+        "z_index": -14
+      },
+      {
+        "name": "MarketDrop",
+        "texture": "res://assets/scenery/p08_mill/drop_pennant.svg",
+        "at": [
+          1250,
+          916
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "HallDrop",
+        "texture": "res://assets/scenery/p08_mill/drop_pennant.svg",
+        "at": [
+          1733,
+          916
+        ],
+        "z_index": -4
+      },
+      {
+        "name": "ExitDrop",
+        "texture": "res://assets/scenery/p08_mill/drop_pennant.svg",
+        "at": [
+          1000,
+          1110
+        ],
+        "z_index": -7
+      }
+    ],
+    "illustrated_rest_station": true
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "main",
+        "trigger": [
+          0,
+          0,
+          2850,
+          1750
+        ],
+        "display": [
+          0,
+          0,
+          2850,
+          1750
+        ]
+      }
+    ]
+  },
+  "zone_areas": {
+    "P08_station": [
+      0,
+      530,
+      625,
+      480
+    ],
+    "P08_market": [
+      625,
+      0,
+      1550,
+      985
+    ],
+    "P08_workshop": [
+      2175,
+      530,
+      675,
+      620
+    ],
+    "P08_courtyard": [
+      787,
+      985,
+      1345,
+      765
+    ]
+  },
+  "save_layout_version": 1,
+  "buildings": {
+    "west_station": {
+      "name": "西驿休息室",
+      "at": [
+        570,
+        850
+      ],
+      "rest": [
+        504,
+        366
+      ],
+      "room": {
+        "schema": 3,
+        "room_id": "P08",
+        "bounds": [
+          0,
+          0,
+          832,
+          480
+        ],
+        "root": {
+          "definition_id": "room.standard",
+          "definition_version": 1,
+          "properties": {
+            "region_id": "windchime_plains",
+            "start_point": [
+              132,
+              366
+            ],
+            "terrain_material": "windchime_plains"
+          }
+        },
+        "exits": {},
+        "entities": {
+          "floor": {
+            "id": "floor",
+            "definition_id": "platform.solid",
+            "definition_version": 1,
+            "properties": {
+              "rect": [
+                0,
+                384,
+                832,
+                96
+              ],
+              "illustrated": true,
+              "appearance": "scenery"
+            }
+          },
+          "indoor_bench": {
+            "id": "indoor_bench",
+            "definition_id": "recovery.station",
+            "definition_version": 1,
+            "properties": {
+              "position": [
+                504,
+                366
+              ],
+              "parameters": {}
+            }
+          }
+        },
+        "sites": {},
+        "camera": {
+          "profile": "fixed_arena",
+          "zoom": 1.65,
+          "zones": [
+            {
+              "id": "interior",
+              "trigger": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "display": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "anchor": [
+                416,
+                240
+              ],
+              "look_up": false,
+              "look_down": false
+            }
+          ]
+        },
+        "scenery": {
+          "pieces": [
+            {
+              "name": "InteriorElevation",
+              "texture": "res://assets/scenery/p08/west_station_interior.webp",
+              "at": [
+                416,
+                480
+              ],
+              "z_index": -10
+            }
+          ]
+        }
+      },
+      "street_reach": 15
+    },
+    "mira_shop": {
+      "name": "米拉铃铺",
+      "at": [
+        1830,
+        850
+      ],
+      "room": {
+        "schema": 3,
+        "room_id": "P08",
+        "bounds": [
+          0,
+          0,
+          832,
+          480
+        ],
+        "root": {
+          "definition_id": "room.standard",
+          "definition_version": 1,
+          "properties": {
+            "region_id": "windchime_plains",
+            "start_point": [
+              132,
+              366
+            ],
+            "terrain_material": "windchime_plains"
+          }
+        },
+        "exits": {},
+        "entities": {
+          "floor": {
+            "id": "floor",
+            "definition_id": "platform.solid",
+            "definition_version": 1,
+            "properties": {
+              "rect": [
+                0,
+                384,
+                832,
+                96
+              ],
+              "illustrated": true,
+              "appearance": "scenery"
+            }
+          }
+        },
+        "sites": {
+          "npc20_town": {
+            "at": [
+              550,
+              366
+            ]
+          },
+          "town_arrival": {
+            "at": [
+              550,
+              366
+            ],
+            "illustrated": true
+          }
+        },
+        "camera": {
+          "profile": "fixed_arena",
+          "zoom": 1.65,
+          "zones": [
+            {
+              "id": "interior",
+              "trigger": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "display": [
+                0,
+                0,
+                832,
+                480
+              ],
+              "anchor": [
+                416,
+                240
+              ],
+              "look_up": false,
+              "look_down": false
+            }
+          ]
+        },
+        "scenery": {
+          "illustrated_rest_station": true,
+          "pieces": [
+            {
+              "name": "InteriorElevation",
+              "texture": "res://assets/scenery/p08/mira_shop_interior.webp",
+              "at": [
+                416,
+                480
+              ],
+              "z_index": -10
+            }
+          ]
+        }
+      }
+    }
+  }
+}
