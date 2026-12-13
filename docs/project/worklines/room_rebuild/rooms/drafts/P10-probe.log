@@ -1,5 +1,5 @@
 P10 横剖面候选验证
-当前独立候选 SHA-256 b3140a9ea019c20650659d9c2c1ab589a6f81a02f4231ad77cfcd0b7e66c7028
+当前独立候选 SHA-256 fd514d754866e7eb41d135986f49cf3fc7fc9f5fdd8aca9f282ba0dc71206fd9
 无字全房图是 Godot 原生完整画面，标注图在该画面上叠加当前版本的连续真实身位采样。
 实岩像素以整房边界为分母，1px 栅格求所有 terrain.polygon 并集；不计中景和可穿行木架。
 P10 实岩面积 54.46% → 24.54%。
@@ -7,17 +7,17 @@ P10 实岩面积 54.46% → 24.54%。
 P06 入 · 上料　越刹车兽、弹起、射磨梁，经绒冠和鸟哨进 P11。
 P06 / d014 → P11 / d012；physical_arrival；96 个连续身位样本。
 PLAINS P10 failures=0 checks=13
-轨迹 from-lower.json　f5fd9d4d3d49a7b31d737b947b22678d40d1c42cbb523702e3f8be19f188a5a4
+轨迹 from-lower.json　9638533d5c23247d348a4aa8ddd3cc0100501fb22d9223e7b5b96713622b3288
 
 P11 入 · 卸料　取容量，从西侧切轮后落下，借回带返 P06。
 P11 / d012 → P06 / d014；physical_arrival；115 个连续身位样本。
 PLAINS P10 failures=0 checks=13
-轨迹 from-roof.json　1aff16c74ddffabaac20659483da3804c94e1e78e67963c929756bc6c606b098
+轨迹 from-roof.json　aa98f20c3b85355414d6d287a0323043bf35715705aa083677de4afed2c4a0f8
 
 带 H 自 P11 入 · 风井　沿风井换边，经冠顶进 P22。
 P11 / d012 → P22 / d595；physical_arrival；156 个连续身位样本。
 PLAINS P10 failures=0 checks=19
-轨迹 crown-pass-trace.json　086a2eae2abe114762002ba53133523c514afdf447de566552bd5db27a0fba50
+轨迹 crown-pass-trace.json　109eddda4f6e26baaf89906860ba0ab48d9af35a8580f75993581f62c4f6f8e4
 
 横剖面检查 section.log：所有朝上的地形边水平；所有岩体内部无重叠。
 对照 mistimed-wheel.log：相同落口/过口在齿轮扫来时通过会受伤，等待离开危险区后可无伤通过。
@@ -30,3 +30,5 @@ bash tools/godot.sh --path production --fixed-fps 60 --audio-driver Dummy --reso
 旧版对照：P10-evidence/run.sh intake-before /tmp/p10-intake-old；现版：P10-evidence/run.sh intake-after /tmp/p10-intake-new。
 
 各房 run.sh 的 MODE 使用独立新目录。随件视频均以 Godot 正式角色控制器接收触摸输入，编为 800×450、30fps。当前证据以房卡 trial.probe_artifacts 的 SHA 为准。旧轮次记录只用于历史对照。
+
+后景对照以 b3140a9e 为基线。比对 JSON，唯一变更为移除 scenery.wall，原有连续过门轨迹逐帧坐标与生命值均复现。
