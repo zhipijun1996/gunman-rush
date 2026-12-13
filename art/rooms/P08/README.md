@@ -54,6 +54,6 @@ for clip in street well
 do
   mkdir -p "$out/$clip"
   bash tools/godot.sh --path production --audio-driver Dummy --fixed-fps 60 --resolution 960x540 --script "$PWD/art/rooms/P08/review/capture.gd" -- --frames="$out/$clip" --clip="$clip"
-  ffmpeg -framerate 30 -i "$out/$clip/%04d.jpg" -c:v libx264 -crf 22 -pix_fmt yuv420p -movflags +faststart "$out/$clip.mp4"
+  ffmpeg -framerate 30 -i "$out/$clip/%04d.jpg" -c:v libx264 -crf 26 -maxrate 1650k -bufsize 1700k -threads 2 -pix_fmt yuv420p -movflags +faststart "$out/$clip.mp4"
 done
 ```
