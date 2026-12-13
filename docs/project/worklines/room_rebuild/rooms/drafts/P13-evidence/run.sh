@@ -4,8 +4,8 @@ set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 case "${1:-}" in
-  east|crown|quarry|freight|return|miss|wall) ;;
-  *) echo "Choose one of east|crown|quarry|freight|return|miss|wall" >&2; exit 2 ;;
+  east|crown|quarry|freight|return|miss|wall|reentry) ;;
+  *) echo "Choose one of east|crown|quarry|freight|return|miss|wall|reentry" >&2; exit 2 ;;
 esac
 out=$(realpath -m "${2:?choose a fresh output directory}")
 mkdir -- "$out"
