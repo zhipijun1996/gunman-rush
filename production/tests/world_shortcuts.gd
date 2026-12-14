@@ -65,6 +65,10 @@ func shut_from_plains() -> void:
 	await frames(45)
 	room.controller.router.set_move_axis(0)
 	await press_up(room)
+	var ceiling := float(room.active_document.exits.d223.span[0])
+	for y in [ceiling+20,gate.position.y-150]:
+		var ray := PhysicsRayQueryParameters2D.create(Vector2(93,y),Vector2(-1,y),1)
+		check(room.player.get_world_2d().direct_space_state.intersect_ray(ray).get("collider")==gate.wall,"closed forest gate seals airborne crossing at "+str(y))
 	check(gate.wall.collision_layer==1 and room.player.position.x>gate.position.x and room.player.is_on_floor(),"outside collision holds a walking body")
 	check(not room.state.has(FLAG) and not catalog.passage_access("P01","d223",room.state.value.flags).matches,"outer key cannot open the inner latch")
 	check(catalog.shortcut_candidate(room.state,"F08","d223").is_empty(),"claim rejects a spoofed source room")

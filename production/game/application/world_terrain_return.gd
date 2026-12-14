@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 			# Multiple physics ticks can run before rendering one frame.
 			if Engine.get_process_frames() < cover_frame+2: return
 			if not relocated:
-				if not source.recovery.relocate(source):
+				if not source.recovery.relocate(source,true):
 					_failed("terrain_anchor_unavailable","当前进入侧没有安全落点。")
 					return
 				relocated = true

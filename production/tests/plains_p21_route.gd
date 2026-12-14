@@ -53,7 +53,7 @@ func fight_in_yard() -> bool:
 	print("YARD_WON ", Engine.get_process_frames())
 	await ticks(145)
 	if not await walk(gate.position.x) or not await stand(557): return false
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(30)
 	if not verify(session.state.has("encounter_P21_clear") and session.services.ledger().gold == gold_before+45, "confirm the locked first-win purse"): return false
 	if not await walk(1310) or not await stand(557): return false

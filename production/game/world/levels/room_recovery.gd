@@ -78,7 +78,7 @@ func retry(session: OrdinaryRoomSession) -> void:
 		session.policy.protect_player()
 
 ## The world host calls this same verifier under its opaque curtain.
-func relocate(session: OrdinaryRoomSession) -> bool:
+func relocate(session: OrdinaryRoomSession, allow_room_entry := false) -> bool:
 	if session.controller.actor_resources.health.terminal: return false
 	var point := entry_point
 	var reset_section := session.room.section_at(session.player.position)
@@ -89,10 +89,11 @@ func relocate(session: OrdinaryRoomSession) -> bool:
 			break
 	if arena_landing.is_finite():
 		point = arena_landing
-	elif not selected.is_empty():
+	elif not selected.is_empty() and reset_section == section:
 		point = FixedWorldProvider.point(selected.point)
-		if reset_section != section or session.room.section_at(point) != section: return false
-	elif not session.room.retry_anchors.is_empty():
+		if session.room.section_at(point) != section or not safe(session.room,session.player,point):
+			point = entry_point
+	elif not allow_room_entry and not session.room.retry_anchors.is_empty() and session.room.section_at(point) != reset_section:
 		return false
 	if not point.is_finite() or not safe(session.room,session.player,point): return false
 	var was_active := session.controller.active

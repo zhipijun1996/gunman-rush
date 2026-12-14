@@ -686,7 +686,7 @@ func _physics_process(delta: float) -> void:
 		_observe_passages()
 	if room != null and controller != null and controller.active:
 		if not room.retry_anchors.is_empty(): recovery.observe(room,player)
-		elif not recovery.entry_verified: recovery.observe_arrival(room,player)
+		if not recovery.entry_verified: recovery.observe_arrival(room,player)
 	if not pending_death.is_empty():
 		retry_delay -= delta
 		if retry_delay <= 0: _settle_death()

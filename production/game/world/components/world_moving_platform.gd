@@ -156,7 +156,17 @@ func sample_position(clock: float) -> Vector2:
 func path_position(distance: float,smooth: bool) -> Vector2:
 	return origin+path.sample(distance,smooth)
 
+var cart_hint: Label
+
+func update_cart_hint() -> void:
+	if cart_hint == null: return
+	cart_hint.visible = motion_running and carries_player()
+	if not cart_hint.visible: return
+	var driving := controller.driven_cart == self
+	cart_hint.text = ("← → 行驶　" if driving else "") + controller.router.interact_prompt("松柄" if driving else "握柄驾驶")
+
 func step_cart(delta: float) -> void:
+	update_cart_hint()
 	if is_instance_valid(controller) and controller.driven_cart == self:
 		if not motion_running or not carries_player() or controller.traversal.busy(): end_driving()
 	var axis := controller.router.sample_axes() if is_instance_valid(controller) and controller.driven_cart == self else 0.0
@@ -242,6 +252,18 @@ func element_bind(context: Dictionary) -> void:
 	water = context.runtime.nodes.get(water_source_id)
 	if motion_mode == "follow_water" and water != null: jump_to(initial_position())
 	controller.motor.repositioned.connect(end_driving)
+	if motion_mode == "manual_cart":
+		cart_hint = Label.new()
+		cart_hint.position = Vector2(-150,-88)
+		cart_hint.size.x = 300
+		cart_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cart_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cart_hint.add_theme_font_override("font",EquipmentMenu.UI_FONT)
+		cart_hint.add_theme_font_size_override("font_size",16)
+		cart_hint.add_theme_constant_override("outline_size",5)
+		cart_hint.z_index = 8
+		cart_hint.hide()
+		add_child(cart_hint)
 
 func reset_attempt() -> void:
 	equipment_time_scale = 1.0

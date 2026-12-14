@@ -22,7 +22,7 @@ func begin(id: String, edge: String, wall := true) -> bool:
 	return verify(session.room.room_id==id and session.player.is_on_floor() and host.last_error.is_empty(),"receiving bank "+id+"/"+edge)
 
 func interact() -> void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(8)
 
 func step_up(x: float, y: float) -> bool:

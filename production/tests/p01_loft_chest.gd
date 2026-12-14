@@ -49,13 +49,10 @@ func close(session: OrdinaryRoomSession) -> void:
 func press_touch(session: OrdinaryRoomSession) -> void:
 	session.touch_controls.set_enabled(true)
 	await frames(1)
-	for pressed: bool in [true,false]:
-		var event := InputEventScreenTouch.new()
-		event.index = 2
-		event.position = session.touch_controls.interact_center
-		event.pressed = pressed
-		root.push_input(event,true)
-		await frames(2)
+	var driver := preload("res://tests/plains_touch_driver.gd").new()
+	driver.attach(session)
+	driver.interact()
+	await frames(4)
 
 func invalid_docs() -> void:
 	var doc := WorldRoomDocument.read(DOCUMENT)

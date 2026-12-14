@@ -24,7 +24,7 @@ func tap_button(button: Button) -> bool:
 func use_site(id: String) -> bool:
 	var sites := host.active.content_sites
 	if not sites.near(id) or not host.active.player.is_on_floor(): return false
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	for frame in 6: await process_frame
 	if sites.menu.visible_panel() and sites.menu.heading.text == "交互":
 		var chosen := false
@@ -146,7 +146,7 @@ func inspect_clock_from_town() -> bool:
 func use_observation_lift() -> bool:
 	var deck := host.active.room.element_runtime.nodes.get("observation_lift") as WorldMovingPlatform
 	if deck == null or not deck.carries_player(): return false
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	for frame in 320:
 		await physics_frame
 		if deck.carries_player() and absf(host.active.player.position.y - 105) < 1.5:
@@ -155,6 +155,7 @@ func use_observation_lift() -> bool:
 
 func use_vertical_door(destination: String, edge: String) -> bool:
 	var before := host.active
+	var attempts := host.passage_attempts
 	var gate: Dictionary = host.active_doc.exits[edge]
 	var upwards := float(gate.direction[1]) < 0
 	if upwards: touch.jump(true)
@@ -163,6 +164,9 @@ func use_vertical_door(destination: String, edge: String) -> bool:
 		if host.crossing or before != host.active:
 			touch.move(0)
 			touch.jump(false)
+		elif host.passage_attempts > attempts and not host.last_error.is_empty():
+			# Stop steering into a rejected door once its rollback has completed.
+			break
 		elif not upwards:
 			var dx := float(gate.point[0]) - host.active.player.position.x
 			touch.move(signf(dx) if absf(dx) > 2.0 else 0.0)

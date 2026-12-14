@@ -211,7 +211,7 @@ func check_cover(nodes: Dictionary) -> void:
 	check(masked.image.get_pixel(7,13).r8==255,"custom foreground opens under the player")
 	session.player.reset_at(Vector2(180,325))
 	custom._process(1)
-	check(masked.image.get_pixel(7,13).r8==0,"a nearby body on the other side of the explicit observation boundary cannot reveal the cloth")
+	check(masked.image.get_pixel(7,8).r8==255 and masked.image.get_pixel(16,13).r8==0,"outside the observation boundary the body stays readable but the surrounding cloth stays closed")
 	var candidate:=session.state.candidate()
 	candidate.flags.append("discovered_path")
 	check(session.state.commit(candidate,session.state.revision),"discover path while nearby")

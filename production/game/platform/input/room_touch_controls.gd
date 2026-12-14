@@ -14,8 +14,6 @@ var pause_button := Rect2()
 var healing_button := Rect2()
 var _heal_label := ""
 var session: OrdinaryRoomSession
-var interact_center := Vector2.ZERO
-var interaction_radius := 44.0
 var router: InputRouter
 var aim_origin: Node2D
 var enabled := false
@@ -132,8 +130,6 @@ func _configure_layout(safe: Rect2, viewport_size: Vector2) -> void:
 	map_button = Rect2(Vector2(safe.end.x-map_size.x-16*map_scale,safe.position.y+14*map_scale),map_size)
 	pause_button = Rect2(map_button.position-Vector2(70,0)*scale_factor,Vector2(60,52)*scale_factor)
 	healing_button = Rect2(safe.position+Vector2(24*scale_factor,safe.size.y-280*scale_factor),Vector2(180,60)*scale_factor)
-	interaction_radius = jump_radius * .76
-	interact_center = _right_idle - Vector2(radius * .55, radius + interaction_radius + gap*.5)
 	_layout_size = viewport_size
 	queue_redraw()
 
@@ -211,8 +207,6 @@ func handle_touch(event: InputEvent) -> bool:
 				region = &"hook"
 			elif event.position.distance_to(jump_center) <= jump_hit_radius:
 				region = &"jump"
-			elif event.position.distance_to(interact_center) <= interaction_radius:
-				region = &"interact"
 			elif _safe_rect.has_point(event.position):
 				region = &"left" if event.position.x < _safe_rect.get_center().x else &"right"
 			if get_tree().paused:
@@ -243,8 +237,6 @@ func handle_touch(event: InputEvent) -> bool:
 				_update_stick(&"hook", event.position)
 			elif region == &"jump":
 				router.set_jump_held(&"touch", true)
-			elif region == &"interact":
-				router.request_action(&"interact")
 			else:
 				# Keep the exact touch origin; clamping it would create an aim
 				# vector on an edge tap. Drawing alone is clipped to the viewport.
@@ -451,9 +443,6 @@ func _draw() -> void:
 	draw_arc(jump_center,jump_radius,0,TAU,48,Color(BRASS,0.48),1)
 	var font := FONT
 	draw_string(font,jump_center+Vector2(-jump_radius,7),"跳跃",HORIZONTAL_ALIGNMENT_CENTER,jump_radius*2,20,TEXT)
-	draw_circle(interact_center,interaction_radius,Color(INK,.34))
-	draw_arc(interact_center,interaction_radius,0,TAU,40,Color(BRASS,.63),2)
-	draw_string(font,interact_center+Vector2(-interaction_radius,7),"互动",HORIZONTAL_ALIGNMENT_CENTER,interaction_radius*2,20,TEXT)
 	for stick: Dictionary in [{"at":_left_idle,"action":&"left","label":"移动"},{"at":_right_idle,"action":&"right","label":"瞄准"}]:
 		if not stick.action in _captures.values():
 			draw_string(font,stick.at+Vector2(-radius,7),stick.label,HORIZONTAL_ALIGNMENT_CENTER,radius*2,18,TEXT)

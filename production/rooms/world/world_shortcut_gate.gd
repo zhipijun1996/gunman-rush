@@ -36,7 +36,13 @@ func _ready() -> void:
 	wall.collision_mask = 0
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(32,100)
+	# A locked horizontal shortcut must seal the entire traversable seam,
+	# including the part a jumping actor can reach above the timber.
+	var height := 100.0
+	var exit_row: Dictionary = session.active_document.exits[row.id]
+	if exit_row.direction[1] == 0 and exit_row.has("span"):
+		height = maxf(height, position.y - float(exit_row.span[0]))
+	shape.size = Vector2(32,height)
 	collision.shape = shape
 	collision.position.y = -shape.size.y*.5
 	wall.add_child(collision)
@@ -91,7 +97,7 @@ func _physics_process(_delta: float) -> void:
 	if _at_latch():
 		hint.text = session.controller.router.interact_prompt("再试门闩" if failed else "打开门闩")
 	elif not latch.is_finite():
-		hint.text = "横闩在另一侧。"
+		hint.text = "森林捷径 · 从森林侧开闩" if row.id == "d223" else "横闩在另一侧。"
 	else:
 		return
 	hint.show()

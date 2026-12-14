@@ -39,7 +39,7 @@ func at_house(id: String) -> bool:
 	return host != null and host.active != null and host.active.room.room_id == "P08" and host.active.interior_id == id
 
 func enter_or_leave(id: String) -> bool:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	for frame in 160:
 		await physics_frame
 		if not host.crossing and at_house(id) and host.active.player.is_on_floor():
@@ -78,7 +78,7 @@ func do_rest() -> bool:
 	var charger := room.room.station_animation
 	if not verify(charger != null and charger.indoors and not charger.illustrated and is_equal_approx(charger.position.y, 384.0), "west station renders the live charging apparatus at floor height"):return false
 	var menu:=room.equipment_menu
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	for i in 8: await process_frame
 	if not verify(menu.panel.visible and menu.mode=="rest" and not menu.rest.disabled,"west charging station opens the real rest and equipment panel"):return false
 	await observe("west_station_service")
@@ -92,7 +92,7 @@ func do_rest() -> bool:
 
 func interaction(id: String) -> bool:
 	var sites:=host.active.content_sites
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	for i in 6: await process_frame
 	if sites.menu.visible_panel() and sites.menu.heading.text=="交互":
 		for button:Button in sites.menu.choices.get_children():

@@ -144,7 +144,7 @@ func explore(expect_uninspected: bool) -> bool:
 	if not milestone(await walk(318) and await jump(188,350), "leave the upper deck for town grade"): return false
 	if not milestone(await walk(94) and await stand(350), "reach the town latch from the forecourt"): return false
 	if not host.active.state.has("town_east_wicket_open"):
-		touch.tap(touch.controls.interact_center)
+		touch.interact()
 		await ticks(12)
 	if not milestone(host.active.state.has("town_east_wicket_open"), "open the town shortcut from the correct side"): return false
 	return milestone(await side("P08", "d008", -1) and await stand(850) and await side("P09", "d008", 1) and await stand(350), "return through the town shortcut in both directions")

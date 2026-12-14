@@ -46,7 +46,7 @@ var _last_tick := -1
 
 func interact_prompt(action: String) -> String:
 	if current_device == &"gamepad": return "左摇杆 ↑　"+action
-	if touch_enabled and current_device == &"touch": return "互动　"+action
+	if touch_enabled and current_device == &"touch": return "左杆 ↑　"+action
 	return ("↑ / W　" if get_meta(&"world_up_interaction",false) else "W　")+action
 
 func weapon_skill_prompt(touch_label: String) -> String:

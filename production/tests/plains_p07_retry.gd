@@ -96,7 +96,7 @@ func clear_on_foot(reset_rail:WorldShotRail)->void:
 			"the initial pistol also defeats the entire second wave without touching a rail plate"):return
 	await ticks(15)
 	if not check(raised() and await walk(1864) and await land(578),"the alternate combat route opens both shutters"):return
-	t.tap(t.controls.interact_center)
+	t.interact()
 	await ticks(18)
 	check(session_retry.state.has("encounter_P07_clear") and session_retry.services.ledger().gold==35,
 			"the direct route earns the same single 35-coin payment")

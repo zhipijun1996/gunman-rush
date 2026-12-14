@@ -21,7 +21,7 @@ func load_bank(id:String,edge:String)->bool:
 	return verify(host.active!=null and room.room.room_id==id and host.last_error.is_empty(),"load "+id+" through "+edge)
 
 func use()->void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(8)
 
 func climb(x:float,y:float)->bool:
