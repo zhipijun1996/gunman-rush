@@ -324,3 +324,9 @@ bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://t
 - `p02_connections.gd` 采样贴壁、洞顶和洞内身体遮罩。`v43_early_plains.gd -- P02` 用触屏输入验证上下车提示和渡架驾驶。上述用例由 `python3 tools/check_ordinary_rooms.py` 调用。
 
 本次在 Godot 中模拟触屏。Android 真机升级、触控手感和暂停恢复仍待实测。
+
+## v45 Android 试玩 03 单侧捷径
+
+P01 ↔ F08 和 P08 ↔ P09 的横向捷径共用升栅门。门楼从地面接到房间上界，永久门楣和活动栅门沿同一边线封口。F08、P09 的亮柄侧上推开闩，提交成功才播放抬栅，移动碰撞跟随栅底。开门存档重入后直接恢复通行。F08 仍为接收段。
+
+`world_shortcuts.gd` 从四个来向贴门跳跃，并从原门顶上方落下，检查身体无法挤进边界夹层。另验拒写保持锁闭、扳杆先行、升栅后通行与重读。P01 开场和 P09 庭院用例覆盖两条捷径的实际往返。
