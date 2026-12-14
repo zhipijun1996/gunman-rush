@@ -1,0 +1,54 @@
+name: Publish playable world
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-playtest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GUNMAN_TOOLCHAIN_ROOT: /tmp/gunman-toolchains
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            config
+            tools
+            production
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: config/ci_python_version.txt
+      - run: bash tools/cloud_setup.sh --godot-only
+      - name: Export production and isolated review games
+        run: |
+          bash tools/room_review/mobile/build.sh "$RUNNER_TEMP/site" --pages
+          cd "$RUNNER_TEMP/site"
+          test -s index.wasm && test -s review/play/index.wasm
+          python3 "$GITHUB_WORKSPACE/tools/room_review/mobile/stamp_pages.py" .
+          sha256sum *.pck review/play/*.pck index.wasm > checksums.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: release
