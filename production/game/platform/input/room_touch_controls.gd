@@ -443,7 +443,8 @@ func _draw() -> void:
 	draw_arc(jump_center,jump_radius,0,TAU,48,Color(BRASS,0.48),1)
 	var font := FONT
 	draw_string(font,jump_center+Vector2(-jump_radius,7),"跳跃",HORIZONTAL_ALIGNMENT_CENTER,jump_radius*2,20,TEXT)
-	for stick: Dictionary in [{"at":_left_idle,"action":&"left","label":"移动"},{"at":_right_idle,"action":&"right","label":"瞄准"}]:
+	var aim_label := "瞄准" if session.controller.shoot_ability.enabled else "未拾枪"
+	for stick: Dictionary in [{"at":_left_idle,"action":&"left","label":"移动"},{"at":_right_idle,"action":&"right","label":aim_label}]:
 		if not stick.action in _captures.values():
 			draw_string(font,stick.at+Vector2(-radius,7),stick.label,HORIZONTAL_ALIGNMENT_CENTER,radius*2,18,TEXT)
 	if not _heal_label.is_empty():

@@ -1,6 +1,5 @@
 extends SceneTree
-## An external Android-pack probe. One fresh save first takes the ditch without
-## a gun, returns through d001 for the weapon, and clears the same ditch above it.
+## Android-pack probe of mandatory pickup, low road and recoil route.
 const Fingers := preload("plains_touch_driver.gd")
 var fingers := Fingers.new()
 var host := WorldGameHost.new()
@@ -79,17 +78,26 @@ func try_paths() -> void:
 	var deck:=FixedWorldProvider.rect(props.practice_loft.properties.rect)
 	var crest:=FixedWorldProvider.rect(props.east_crest.properties.rect)
 	var verge:=FixedWorldProvider.point(host.active_doc.sites.east_gate_approach.at)
+	var gun_x:=host.active.opening.position.x
+	fingers.move(1)
+	await ticks(75)
+	fingers.move(0)
+	if not check(host.active.opening.can_reach() and not host.active.state.has("gun"),"holding right waits for pickup"): return
+	fingers.interact()
+	await ticks(8)
+	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"pick up before proceeding"): return
+	if host.active.acquisition.active: await host.active.acquisition.finished
 	var low:=await ground_at(1065)
-	if not check(low.is_finite() and absf(low.y-946)<1,"the unarmed low road starts in the furrow"): return
+	if not check(low.is_finite() and absf(low.y-946)<1,"the low road starts in the furrow"): return
 	if not check(await follow_steps(2077),"reach the grassy overlook above the field patrol"): return
 	if not check(absf((await ground_at(2079)).y-864)<1,"set up an ordinary jump from the east grass shoulder"): return
 	fingers.move(1)
 	fingers.jump(true)
 	var first_eave:=await ground_at(2210)
 	fingers.jump(false)
-	if not check(first_eave.is_finite() and absf(first_eave.y-798)<1,"the shed is reachable from the shoulder without a gun"): return
+	if not check(first_eave.is_finite() and absf(first_eave.y-798)<1,"the shed is reachable from the shoulder without recoil"): return
 	if not check(await walk_to(verge.x) and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity and not host.active.room.enemies.well_grub.health.terminal,"cross above the visible field patrol with full health"): return
-	if not check(await walk_through(1,"P02") and not host.active.state.has("gun"),"unarmed low road enters P02"): return
+	if not check(await walk_through(1,"P02") and host.active.state.has("gun"),"armed low road enters P02"): return
 	if not check(await walk_through(-1,"P01"),"re-enter P01 from its east side"): return
 	if not check((await ground_at(2420)).is_finite(),"return to the open east edge of the pasture"): return
 	fingers.move(-1)
@@ -103,11 +111,7 @@ func try_paths() -> void:
 	var upper_back:=await ground_at(2055)
 	fingers.jump(false)
 	if not check(upper_back.is_finite() and absf(upper_back.y-crest.position.y)<1 and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"jump west onto the upper drying frame at full health (landed %s, health %s)"%[upper_back,host.active.controller.actor_resources.health.current]): return
-	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return
-	fingers.interact()
-	await ticks(8)
-	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"pick up the real weapon after backtracking"): return
-	if host.active.acquisition.active: await host.active.acquisition.finished
+	if not check(host.active.opening==null and await follow_steps(gun_x),"armed backtrack to the starting field"): return
 	if not check(await walk_to(deck.get_center().x),"stand under the practice loft"): return
 	fingers.jump(true)
 	await ticks(7)

@@ -194,19 +194,37 @@ func route_and_respawn() -> void:
 	root.add_child(pilot)
 	var source:=pilot.active
 	await frames(110)
-	check(await walk_to(source,1066),"an unarmed player reaches the broad level bed from the spawning field")
+	var gun_x:=source.opening.position.x
+	source.controller.router.set_move_axis(1)
+	await frames(75)
+	source.controller.router.set_move_axis(0)
+	check(source.opening.can_reach() and not source.state.has("gun"),"holding right stops at the item without auto-claiming it")
+	check(await walk_to(source,source.room.start_point.x),"can still walk back from the gun")
+	source.controller.router.set_move_axis(1)
+	source.controller.router.request_action(&"jump")
+	await frames(20)
+	check(not source.player.is_on_floor(),"running jump leaves the ground")
+	await frames(55)
+	source.controller.router.request_action(&"jump_release")
+	source.controller.router.set_move_axis(0)
+	check(source.opening.can_reach() and not source.state.has("gun"),"jumping past the gun lands within reach")
+	source.controller.router.request_action(&"interact")
+	await frames(5)
+	check(source.state.has("gun"),"pick up to continue")
+	if source.acquisition.active: await source.acquisition.finished
+	check(await walk_to(source,1066),"an armed player reaches the broad level bed from the spawning field")
 	await frames(12)
-	check(source.player.is_on_floor() and absf(source.player.position.y-928)<2,"unarmed approach rests on the dry bed, a full bank lower than the crest")
+	check(source.player.is_on_floor() and absf(source.player.position.y-928)<2,"armed approach rests on the dry bed, a full bank lower than the crest")
 	source.controller.router.set_move_axis(1)
 	await frames(40)
 	source.controller.router.set_move_axis(0)
 	check(source.player.is_on_floor() and source.player.position.x<1114 and absf(source.player.position.y-928)<2,"merely holding right stops against the shoulder of the eastern bank")
-	check(await jump_onto_bank(source),"the unarmed player can jump from the foot of the grass bank onto its wide crown")
+	check(await jump_onto_bank(source),"the armed player can jump from the foot of the grass bank onto its wide crown")
 	source.controller.router.set_move_axis(1)
 	for i in 460:
 		await physics_frame
 		if pilot.active.room.room_id=="P02" and not pilot.crossing: break
-	check(pilot.active.room.room_id=="P02" and not pilot.active.controller.shoot_ability.enabled,"walk across d001 without claiming gun and remain unarmed")
+	check(pilot.active.room.room_id=="P02" and pilot.active.controller.shoot_ability.enabled,"walk across d001 after pickup")
 	pilot.active.controller.router.set_move_axis(0)
 	await frames(4)
 	pilot.active.controller.router.set_move_axis(-1)
@@ -214,14 +232,10 @@ func route_and_respawn() -> void:
 		await physics_frame
 		if pilot.active.room.room_id=="P01" and not pilot.crossing: break
 	pilot.active.controller.router.set_move_axis(0)
-	check(pilot.active.room.room_id=="P01" and pilot.active.opening!=null and not pilot.active.opening.waking,"return to a standing unarmed actor and an available ground gun")
+	check(pilot.active.room.room_id=="P01" and pilot.active.opening==null and pilot.active.controller.shoot_ability.enabled,"armed return has no pickup stop")
 	source=pilot.active
-	check(await preload("plains_start_input.gd").follow_steps(source,source.opening.position.x),"walk west over the real grass shoulders and reach the unclaimed gun")
+	check(await preload("plains_start_input.gd").follow_steps(source,gun_x),"backtrack to the starting field")
 	await frames(2)
-	source.controller.router.request_action(&"interact")
-	await frames(5)
-	check(source.state.has("gun"),"claim ground gun after initially walking past it")
-	if source.acquisition.active: await source.acquisition.finished
 	await missed_crossing(source)
 	await eastern_cut_envelope(source)
 	var health:=source.controller.actor_resources.health
@@ -291,6 +305,10 @@ func run() -> void:
 	input.interact()
 	await frames(3)
 	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and not s.acquisition.active and store.revision==before,"failed pickup save leaves weapon in the grass")
+	input.move(1)
+	await frames(35)
+	input.move(0)
+	check(s.opening.can_reach() and s.opening.prompt.visible,"save failure keeps the player in reach to retry")
 	store.writable=true
 	input.interact()
 	await frames(3)
