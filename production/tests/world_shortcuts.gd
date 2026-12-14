@@ -65,6 +65,10 @@ func shut_from_plains() -> void:
 	await frames(45)
 	room.controller.router.set_move_axis(0)
 	await press_up(room)
+	var ceiling := float(room.active_document.exits.d223.span[0])
+	for y in [ceiling+20,gate.position.y-150]:
+		var ray := PhysicsRayQueryParameters2D.create(Vector2(93,y),Vector2(-1,y),1)
+		check(room.player.get_world_2d().direct_space_state.intersect_ray(ray).get("collider")==gate.lintel,"closed forest gate seals airborne crossing at "+str(y))
 	check(gate.wall.collision_layer==1 and room.player.position.x>gate.position.x and room.player.is_on_floor(),"outside collision holds a walking body")
 	check(not room.state.has(FLAG) and not catalog.passage_access("P01","d223",room.state.value.flags).matches,"outer key cannot open the inner latch")
 	check(catalog.shortcut_candidate(room.state,"F08","d223").is_empty(),"claim rejects a spoofed source room")
@@ -91,6 +95,8 @@ func forest_latch() -> void:
 	check(not gate.opened and gate.wall.collision_layer==1 and not s.state.has(FLAG),"failed storage keeps timber and collision closed")
 	store.writable=true
 	await press_up(s)
+	check(gate.opened and gate.wall.collision_layer==1,"the bolt releases before the moving grille clears the floor")
+	await frames(26)
 	var rev := s.state.revision
 	check(gate.opened and gate.wall.collision_layer==0 and s.state.value.receipts.has(FLAG),"nearby forest-side key commits one permanent unlock")
 	await press_up(s)
@@ -100,6 +106,35 @@ func forest_latch() -> void:
 	if s.controller!=null:
 		check(s.room.get_node("ForestShortcutGate").opened and s.state.revision==rev,"load reinstalls the physically open gate")
 	await close(s)
+
+func high_approaches() -> void:
+	for side: Array in [["P01","d223"],["F08","d223"],["P08","d008"],["P09","d008"]]:
+		var s := await open_room(side[0],Storage.new(),side[1])
+		if s.controller==null: await close(s); continue
+		for frame in 180:
+			if s.controller.active and s.player.is_on_floor(): break
+			await physics_frame
+		check(s.controller.active and s.player.is_on_floor(),side[0]+" ready for controlled high approach")
+		var gate := s.room.get_node("ForestShortcutGate" if side[1]=="d223" else "Latch_d008")
+		var door: Dictionary = s.active_document.exits[side[1]]
+		var point := FixedWorldProvider.point(door.point)
+		var outward := float(door.direction[0])
+		var high := maxf(40.0,float(door.span[0])-90.0)
+		s.player.reset_at(Vector2(point.x-outward*95,high))
+		s.controller.router.set_move_axis(outward)
+		var minimum := INF
+		for frame in 95:
+			await physics_frame
+			minimum = minf(minimum,(point.x-s.player.position.x)*outward)
+		check(minimum>=gate.arch.WIDTH and s.player.is_on_floor() and not gate.opened,side[0]+" descending above the former wall top stays outside the locked seam")
+		s.controller.router.request_action(&"jump")
+		var peak := s.player.position.y
+		for frame in 90:
+			await physics_frame
+			peak = minf(peak,s.player.position.y)
+			minimum = minf(minimum,(point.x-s.player.position.x)*outward)
+		check(peak<point.y-50 and minimum>=gate.arch.WIDTH and not gate.opened,side[0]+" jumping against the grille cannot enter the seam")
+		await close(s)
 
 func ability_and_receivers() -> void:
 	var acquired := catalog.lookup("events","W").row as Dictionary
@@ -133,6 +168,7 @@ func run() -> void:
 	if failures==0:
 		await shut_from_plains()
 		await forest_latch()
+		await high_approaches()
 		await ability_and_receivers()
 	print("WORLD SHORTCUTS failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

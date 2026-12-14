@@ -55,7 +55,7 @@ func side(room_id: String, door: String, direction: int) -> bool:
 	return await cross(room_id,door)
 
 func use_chest() -> void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(12)
 
 func start_host() -> void:

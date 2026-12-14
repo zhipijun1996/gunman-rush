@@ -27,3 +27,9 @@
 PR 面向 main，源码合入、试玩更新和商店发布分别按授权执行。试玩优先复用同源已验 Web 包，通过 deploy-prepared-playtest.yml 发布，`prepared_ref`绑定完整40位提交SHA（短SHA会被checkout当作分支／标签）；缺包或运行源变化时重建并执行相关检查。公开后核 build-info.json、PCK 身份和真实入口。
 
 现有 prepared 工作流会替换整站；独立预览使用独立目标。构建、导出与部署方法按相关工程文档加载，不成为日常任务的固定上下文。
+
+## 正式世界网页试玩
+
+main 更新时由 `production-pages.yml` 使用锁定工具链从 production 构建并整体发布。[正式入口](https://zhipijun1996.github.io/gunman-rush/) 从标题开始，同浏览器同站点保留存档。[审核入口](https://zhipijun1996.github.io/gunman-rush/review/) 可直接进入六个测试点，使用临时进度。不要用旧 prepared 包覆盖当前站点。
+
+本地运行 `bash tools/room_review/mobile/build.sh /tmp/world-web --pages`，然后运行 `python3 tools/room_review/mobile/stamp_pages.py /tmp/world-web`。从输出目录启动 HTTP 服务。发布后比对根目录和 review/play 的 build-info.json 中的 source_commit 和包摘要，再用同一浏览器验证新游戏、审核切房和继续游戏。

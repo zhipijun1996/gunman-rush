@@ -40,7 +40,7 @@ static func binding(action: String, device: StringName, profile: Dictionary, hea
 				var mapped := key(profile,"shoot")
 				return mouse(int(profile.mouse_shoot_button))+(" / "+mapped if not profile.keyboard.shoot.is_empty() else "")
 			return text("right_stick")+" + "+("R1" if style=="ps" else "R" if style=="switch" else "RB" if style=="xbox" else "R1 / RB") if device==&"gamepad" else text("touch_right")
-		"pickup": return key(profile,"up") if device==&"keyboard_mouse" else text("left_stick")+" ↑" if device==&"gamepad" else "互动"
+		"pickup": return key(profile,"up") if device==&"keyboard_mouse" else text("left_stick")+" ↑" if device==&"gamepad" else "左杆 ↑"
 		"drop": return (key(profile,"down") if device==&"keyboard_mouse" else text("left_stick")+" ↓" if device==&"gamepad" else text("touch_left")+" ↓")+" + "+jump
 		"heal": return OS.get_keycode_string(int(heal.get("keyboard_key",KEY_C))) if device==&"keyboard_mouse" else pad_face(int(profile.get("gamepad_heal_button",JOY_BUTTON_B)),style) if device==&"gamepad" else "按住回复"
 		"look": return key(profile,"up")+" / "+key(profile,"down") if device==&"keyboard_mouse" else text("left_stick")+" ↑ ↓" if device==&"gamepad" else text("touch_left")+" ↑ ↓"

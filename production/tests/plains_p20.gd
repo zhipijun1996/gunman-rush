@@ -72,7 +72,7 @@ func descend() -> bool:
 	return await step_to(200) and await arrive("P20")
 
 func use() -> void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(5)
 
 func descend_to_gear() -> bool:

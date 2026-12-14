@@ -42,7 +42,7 @@ class Desktop extends "res://tests/plains_touch_driver.gd":
 		if down: contacts[index]=point
 		else: contacts.erase(index)
 
-	func tap(_point:Vector2) -> void:
+	func interact() -> void:
 		key(KEY_W,true)
 		key(KEY_W,false)
 

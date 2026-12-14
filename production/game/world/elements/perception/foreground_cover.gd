@@ -76,6 +76,10 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player): return
 	var at := to_local(player.global_position)
 	var can_observe := not approach_bounds.has_area() or approach_bounds.has_point(at)
+	# The observation corridor controls discovery, never actor visibility.
+	# Include one mask sample beyond the collision box for bilinear filtering.
+	var body_radius := player.shape.get_rect().size.length() * .5 + SAMPLE_PX * 2 if approach_bounds.has_area() else 0.0
+	var radius := maxf(body_radius, reveal_radius if can_observe else 0.0)
 	var visible_area := get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()
 	var cropped := visible_area.intersection(bounds)
 	var visible_tiles := {}
@@ -93,14 +97,14 @@ func _process(delta: float) -> void:
 	for key: Vector2i in chunks.keys():
 		var tile: Dictionary = chunks[key]
 		var area: Rect2 = tile.area
-		var intersects := can_observe and at.distance_to(at.clamp(area.position,area.end)) <= reveal_radius
-		if intersects or tile.open: advance_tile(tile,at,delta,intersects)
+		var intersects := radius > 0 and at.distance_to(at.clamp(area.position,area.end)) <= radius
+		if intersects or tile.open: advance_tile(tile,at,delta,intersects,radius,body_radius)
 		if not visible_tiles.has(key) and not tile.open:
 			tile.rect.free(); chunks.erase(key)
 			changed = true
 	if changed: queue_redraw()
 
-func advance_tile(tile: Dictionary, at: Vector2, delta: float, observing: bool) -> void:
+func advance_tile(tile: Dictionary, at: Vector2, delta: float, observing: bool, radius: float, body_radius: float) -> void:
 	var area: Rect2 = tile.area
 	var image: Image = tile.image
 	var levels: PackedFloat32Array = tile.levels
@@ -112,10 +116,11 @@ func advance_tile(tile: Dictionary, at: Vector2, delta: float, observing: bool) 
 		for x: int in size.x:
 			var i := y*size.x+x
 			var point := area.position+(Vector2(x,y)+Vector2(0.5,0.5))*step
-			var reveal := observing and point.distance_squared_to(at) <= reveal_radius*reveal_radius
+			var distance_sq := point.distance_squared_to(at)
+			var reveal := observing and distance_sq <= radius*radius
 			var aim := 1.0 if reveal else 0.0
 			var duration := fade_out_s if reveal else restore_s
-			var value := aim if duration == 0 else move_toward(levels[i],aim,delta/duration)
+			var value := aim if duration == 0 or (body_radius > 0 and distance_sq <= body_radius*body_radius) else move_toward(levels[i],aim,delta/duration)
 			levels[i] = value
 			if value > 0: opened = true
 			var encoded := roundi(value*255)

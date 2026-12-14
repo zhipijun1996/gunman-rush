@@ -131,6 +131,12 @@ func shaft_motion(id: String, edge: String) -> void:
 		pilot.active.player.reset_at(Vector2(311,871))
 		await frames(6)
 		expect(pilot.active.player.is_on_floor() and not pilot.active.state.has("discover_p02_low_slope") and preload("p02_grass_mask.gd").opacity(pilot.active,Vector2(382,898))>.95,"west bank starts outside the observation corridor with the physical root face closed")
+		var cover: WorldForegroundCover = pilot.active.room.element_runtime.nodes.grass_cutaway
+		for sample: Vector2 in [Vector2(311,871),Vector2(330,868),Vector2(409,839),Vector2(420,932)]:
+			pilot.active.player.reset_at(sample)
+			cover._process(1.0/60.0)
+			check_body_mask(pilot.active,sample)
+		pilot.active.player.reset_at(Vector2(311,871))
 		pilot.active.controller.router.set_move_axis(-1)
 		await frames(28)
 		expect(pilot.active.player.is_on_wall() and pilot.active.room.room_id=="P02" and not pilot.active.state.has("discover_p02_low_slope"),"the lower west bank ends at its solid foot rather than the western room boundary")
@@ -188,3 +194,9 @@ func run() -> void:
 		await shaft_motion("P19","d330")
 	print("P02 CONNECTIONS failures=",failures," checks=",checks)
 	quit(1 if failures else 0)
+
+
+func check_body_mask(session: OrdinaryRoomSession, at: Vector2) -> void:
+	for dy: float in [-16.0,0.0,16.0]:
+		var opacity := preload("p02_grass_mask.gd").opacity(session,at+Vector2(0,dy))
+		expect(opacity>=0 and opacity<0.1,"grass leaves the whole body visible at "+str(at)+" offset "+str(dy))

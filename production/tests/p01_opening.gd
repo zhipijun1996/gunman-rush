@@ -267,7 +267,7 @@ func run() -> void:
 		if wake.waking: seen[wake.body.authored_pose.frame]=true
 	check(seen.size()>=5 and seen.has(0) and seen.has(7) and not wake.waking and s.controller.active,"original down, rising and final canonical idle poses run in sequence")
 	check(shots==0 and s.player.position.distance_to(floor_point)<2 and store.payload.receipts.has(PlainsOpening.WAKE) and not store.payload.receipts.has(PlainsOpening.TAKE),"wake does not grant weapon or buffer a recoil")
-	input.tap(s.touch_controls.interact_center)
+	input.interact()
 	await frames(3)
 	check(not s.state.has("gun"),"interact at spawn cannot collect distant item")
 	await close_session(s)
@@ -285,14 +285,14 @@ func run() -> void:
 		if s.player.position.x>=s.opening.position.x-5: break
 	input.move(0)
 	await frames(3)
-	check(s.opening.can_reach() and "互动" in s.opening.prompt.text and not s.sign_reader.hint.visible,"mobile approach exposes device-specific pickup near actual gun")
+	check(s.opening.can_reach() and "左杆 ↑" in s.opening.prompt.text and not s.sign_reader.hint.visible,"mobile approach exposes device-specific pickup near actual gun")
 	store.writable=false
 	var before:=store.revision
-	input.tap(s.touch_controls.interact_center)
+	input.interact()
 	await frames(3)
 	check(not s.state.has("gun") and not s.controller.shoot_ability.enabled and not s.acquisition.active and store.revision==before,"failed pickup save leaves weapon in the grass")
 	store.writable=true
-	input.tap(s.touch_controls.interact_center)
+	input.interact()
 	await frames(3)
 	check(s.state.has("gun") and s.controller.shoot_ability.enabled and store.payload.receipts.has(PlainsOpening.TAKE) and store.revision==before+1,"real touch interaction atomically grants ownership and unlocks shooting")
 	check(s.acquisition.active and not s.controller.active,"after waking and taking the gun, the victory pose owns input")

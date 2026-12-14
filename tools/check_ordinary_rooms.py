@@ -152,6 +152,7 @@ if __name__ == "__main__":
             "playable_world_audio": "PLAYABLE WORLD AUDIO",
             "player_settings": "PLAYER SETTINGS",
             "world_terrain_return": "WORLD TERRAIN RETURN",
+            "plains_hazard_returns": "PLAINS HAZARD RETURNS",
             "world_recovery_presentation": "WORLD RECOVERY PRESENTATION",
             "ordinary_room": "ORDINARY ROOM",
             "room_camera_contract": "ROOM CAMERA CONTRACT",
@@ -190,6 +191,7 @@ if __name__ == "__main__":
             "plains_windkeeper_retry": "PLAINS P22",
             "plains_p18": "P18 TUNING",
             "plains_p09": "P09 COURTYARD",
+            "plains_health": "PLAINS HEALTH",
             "plains_p21_route": "PLAINS YARD ROUTE",
             "plains_p21_recovery": "PLAINS P21 RECOVERY",
             "plains_p12": "PLAINS P12",
@@ -230,5 +232,9 @@ if __name__ == "__main__":
         if "PLAINS INTRO failures=0" not in touch:
             raise RuntimeError(touch)
         print(touch.strip())
+        ferry = godot("--fixed-fps", "60", "--script", "res://tests/v43_early_plains.gd", "--", "P02")
+        if "V43 EARLY P02 failures=0" not in ferry:
+            raise RuntimeError(ferry)
+        print(ferry.strip())
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         sys.exit(str(error))

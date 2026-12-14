@@ -51,6 +51,12 @@ func fire(direction: Vector2) -> void:
 	drag(AIM,controls.right_center+direction.normalized()*controls.radius)
 	lift(AIM)
 
+func interact() -> void:
+	lift(MOVE)
+	finger(MOVE,controls.left_center,true)
+	drag(MOVE,controls.left_center+Vector2.UP*controls.radius)
+	lift(MOVE)
+
 func tap(point: Vector2) -> void:
 	finger(USE,point,true)
 	lift(USE)

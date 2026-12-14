@@ -36,7 +36,7 @@ func walk(x: float) -> bool:
 	return absf(x-room.player.position.x)<9
 
 func interact() -> void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(4)
 
 func landed(y: float) -> bool:
@@ -69,7 +69,7 @@ func jump_to(x: float, shot: Vector2 = Vector2.ZERO, fire_at := 18, use_at := Ve
 			left_floor=true
 			if use_at.is_finite() and not airborne_use.is_finite() and player.position.distance_to(use_at)<WorldRoomDressing.REACH:
 				airborne_use=player.position
-				touch.tap(touch.controls.interact_center)
+				touch.interact()
 		elif left_floor: break
 	touch.jump(false)
 	touch.move(0)
@@ -88,7 +88,7 @@ func vertical_shot(fire_at: int, test_underside := false) -> float:
 		await physics_frame
 		top=minf(top,player.position.y)
 		if test_underside and not player.is_on_floor() and player.get_real_velocity().y>=0.0:
-			touch.tap(touch.controls.interact_center)
+			touch.interact()
 			test_underside=false
 		if player.is_on_floor(): break
 	touch.jump(false)

@@ -1,0 +1,25 @@
+<style>
+#tools{position:fixed;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;background:#111c;border-radius:0 0 9px 9px;padding:3px;z-index:10;font:13px system-ui;color:#ffd385;white-space:nowrap}
+#tools button,#tools a{font:inherit;text-decoration:none;border:0;padding:6px;color:white;background:#243438;border-radius:5px;touch-action:manipulation}
+#tools button.active{background:#80532c}
+</style>
+<nav id="tools"><a href="../">返回</a><span id="meter"></span></nav>
+<script>
+const controls=document.querySelector('#tools'),meter=document.querySelector('#meter')
+let room=new URLSearchParams(location.search).get('room')
+window.showHealth=value=>meter.textContent='HP '+value
+for(const id of ['P01','F08','P08','P09','P02','P03']){
+ const btn=document.createElement('button')
+ btn.textContent=id
+ btn.classList.toggle('active',id===room)
+ btn.onclick=()=>{
+  if(!window.jumpReview)return
+  controls.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn))
+  meter.textContent=''
+  history.replaceState({},'', '?room='+id)
+  window.jumpReview(id)
+  document.querySelector('canvas').focus()
+ }
+ controls.insertBefore(btn,meter)
+}
+</script>

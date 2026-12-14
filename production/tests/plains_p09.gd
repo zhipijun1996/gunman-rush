@@ -77,7 +77,7 @@ func ride(id: String, upper_y: float) -> bool:
 func drive_back_threat(id: String, hold_x: float, floor_y: float) -> bool:
 	var session := host.active
 	var threat: EnemyActor = session.room.enemies[id]
-	for i in 4:
+	for i in 6:
 		if threat.health.terminal: break
 		if not await walk(hold_x) or not await stand(floor_y): return false
 		touch.fire(threat.motor.global_position-session.player.global_position)
@@ -102,13 +102,16 @@ func cover_upper_deck() -> bool:
 	var session := host.active
 	var carrier := session.room.element_runtime.nodes.air_lift as WorldMovingPlatform
 	var threat: EnemyActor = session.room.enemies.upper_diver
-	for i in 2:
+	for i in 4:
+		# At the apex, leave the deck before a downward recoil can break contact.
+		if i >= 2 and carrier.position.y <= 537: break
 		if threat.health.terminal: break
 		touch.fire(threat.motor.global_position-session.player.global_position)
-		touch.move(-.8)
-		await ticks(12)
+		for frame in 26:
+			var offset := carrier.position.x - session.player.position.x
+			touch.move(clampf(offset / 24.0,-1,1))
+			await physics_frame
 		touch.move(0)
-		await ticks(12)
 		if not carrier.carries_player(): break
 	print("P09 upper guard hp=",threat.health.current," player=",session.player.position," carrier=",carrier.position)
 	return carrier.carries_player()
@@ -138,13 +141,13 @@ func explore(expect_uninspected: bool) -> bool:
 	if not milestone(await walk(1139) and await jump(1012,660) and await jump(821,750), "return across the cargo top to the fixed junction"): return false
 	record("west")
 	if not milestone(await jump(697,679) and await walk(646), "reach the third carrier from the factory junction"): return false
-	if not milestone(await board("air_lift",535,679,625) and await ride("air_lift",588), "ride the third slanted carrier toward town"): return false
+	if not milestone(await board("air_lift",505,679,595) and await ride("air_lift",588), "ride the third slanted carrier toward town"): return false
 	if not milestone(await cover_upper_deck(), "address the upper dive from the moving platform"): return false
 	if not milestone(await jump(371,445), "dismount onto the upper fixed deck"): return false
 	if not milestone(await walk(318) and await jump(188,350), "leave the upper deck for town grade"): return false
 	if not milestone(await walk(94) and await stand(350), "reach the town latch from the forecourt"): return false
 	if not host.active.state.has("town_east_wicket_open"):
-		touch.tap(touch.controls.interact_center)
+		touch.interact()
 		await ticks(12)
 	if not milestone(host.active.state.has("town_east_wicket_open"), "open the town shortcut from the correct side"): return false
 	return milestone(await side("P08", "d008", -1) and await stand(850) and await side("P09", "d008", 1) and await stand(350), "return through the town shortcut in both directions")

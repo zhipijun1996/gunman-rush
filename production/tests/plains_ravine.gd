@@ -21,7 +21,7 @@ func load_bank(id:String,edge:String)->bool:
 	return verify(host.active!=null and room.room.room_id==id and host.last_error.is_empty(),"load "+id+" through "+edge)
 
 func use()->void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(8)
 
 func climb(x:float,y:float)->bool:
@@ -163,7 +163,7 @@ func crest_cache()->bool:
 	if not verify(await jump(884,258,Vector2(-.82,1),19),"diagonal gun recoil carries the second jump to the east chest bank"):return false
 	mark("basin_landing")
 	var grub:EnemyActor=room.room.enemies.orchard_grub
-	if not verify(actor.position.distance_to(grub.motor.position)>32 and not grub.health.terminal and await walk(961) and await defend_firing_position(grub),"land clear of the patrolling field grub and counter from the basin rim"):return false
+	if not verify(actor.position.distance_to(grub.motor.position)>32 and not grub.health.terminal and await walk(970) and await defend_firing_position(grub),"land clear of the patrolling field grub and counter from the basin rim"):return false
 	if not verify(await walk(1064) and await climb(1151,174),"step up onto the middle shoulder beyond the old chest position"):return false
 	var guard:EnemyActor=room.room.enemies.crown_outrider
 	if not verify(not clear_aim(guard),"the shoulder screens the climber from the crown charger's attack"):return false
@@ -205,7 +205,7 @@ func defend_firing_position(enemy:EnemyActor)->bool:
 		var direction:=actor.position.direction_to(enemy.motor.position)
 		touch.move(signf(direction.x))
 		touch.fire(direction)
-		await ticks(14)
+		await ticks(18)
 		touch.move(0)
 		await ticks(9)
 	return enemy.health.terminal

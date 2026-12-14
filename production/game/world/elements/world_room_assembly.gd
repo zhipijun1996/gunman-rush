@@ -121,6 +121,12 @@ static func _settled_enemy_point(room: FixedWorldRoom, definition: EnemyDefiniti
 	return point
 
 
+# Encounter overrides win. Keep legacy demo resources and other biomes isolated.
+const PLAINS_HEALTH := {
+	"patrol":9, "diver":9, "hopper":9, "fan_sentry":9,
+	"charger":14, "sentry":14, "ground_fan_sentry":14, "root_bell":14,
+}
+
 static func spawn_enemy(room: FixedWorldRoom, placement: Dictionary,controller: PlayerController,policy: FrameDamagePolicy,lifetime: DemoLifetime,saved: Dictionary,entry_anchor: Vector2) -> EnemyActor:
 	var id := str(placement.id)
 	# Practice targets always return to their authored perch, including old saves
@@ -130,10 +136,17 @@ static func spawn_enemy(room: FixedWorldRoom, placement: Dictionary,controller: 
 	var actor := body.get_node("Actor") as EnemyActor
 	body.ground_recovery_enabled = actor.definition.behavior_id != &"forest_crossbranch"
 	actor.set_meta(&"world_persistent_corpse",true)
-	if placement.has("max_health"):
-		actor.definition=actor.definition.duplicate(true) as EnemyDefinition
-		actor.definition.health_definition.max_health=float(placement.max_health)
-		actor.definition.health_definition.initial_current=float(placement.max_health)
+	var plains_default := room.region_id == "windchime_plains" and not placement.has("max_health") and PLAINS_HEALTH.has(placement.behavior)
+	var hp := actor.definition.health_definition
+	if plains_default or placement.has("max_health"):
+		var old_capacity := hp.max_health
+		hp.max_health = float(PLAINS_HEALTH[placement.behavior] if plains_default else placement.max_health)
+		hp.initial_current = hp.max_health
+		# Pre-upgrade saves stored current health only. Keep dead enemies dead
+		# and never promote a new low-health snapshot on subsequent entries.
+		if plains_default and old_capacity < hp.max_health and not saved.has("capacity") and saved.get("health",0) == old_capacity:
+			saved = saved.duplicate()
+			saved.health = hp.max_health
 	# _ready binds the patrol's home. The persisted motor position describes
 	# where its current trip resumes, even after several visits to this room.
 	body.position = _settled_enemy_point(room,actor.definition,FixedWorldProvider.point(placement.point))

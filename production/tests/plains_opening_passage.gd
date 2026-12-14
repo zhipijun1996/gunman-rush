@@ -104,7 +104,7 @@ func try_paths() -> void:
 	fingers.jump(false)
 	if not check(upper_back.is_finite() and absf(upper_back.y-crest.position.y)<1 and host.active.controller.actor_resources.health.current==host.active.controller.actor_resources.health.capacity,"jump west onto the upper drying frame at full health (landed %s, health %s)"%[upper_back,host.active.controller.actor_resources.health.current]): return
 	if not check(await follow_steps(host.active.opening.position.x),"backtrack on foot to the grass weapon"): return
-	fingers.tap(fingers.controls.interact_center)
+	fingers.interact()
 	await ticks(8)
 	if not check(host.active.state.has("gun") and host.active.controller.shoot_ability.enabled,"pick up the real weapon after backtracking"): return
 	if host.active.acquisition.active: await host.active.acquisition.finished

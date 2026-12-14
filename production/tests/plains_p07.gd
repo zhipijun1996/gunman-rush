@@ -140,6 +140,9 @@ func wait_wave(number:int)->bool:
 		if fight.next_wave==number:
 			for id:String in fight.waves[number-1]:
 				if not host.active.room.enemies.has(id):return false
+				var actor: EnemyActor = host.active.room.enemies[id]
+				var expected := 14 if id == "ridge_lookout" else 9
+				if not check(actor.health.capacity == expected, "wave health "+id+" "+str(actor.health.capacity)): return false
 			return true
 		await physics_frame
 	return false
@@ -268,9 +271,9 @@ func play()->void:
 	await mark("arena_open")
 	if not check(await walk(1864) and await land(578),"walk through the raised east shutter toward the signal bell"):return
 	await mark("confirm");await ticks(18)
-	t.tap(t.controls.interact_center);await ticks(18)
+	t.interact();await ticks(18)
 	if not check(s.state.has("encounter_P07_clear") and s.services.ledger().gold==35,"confirm the fixed 35-coin encounter purse"):return
-	t.tap(t.controls.interact_center);await ticks(10)
+	t.interact();await ticks(10)
 	if not check(s.services.ledger().gold==35,"repeated interaction issues no second purse"):return
 	await mark("cleared")
 	if not check(await walk(1930) and await vault(2017,550) and await vault(2124,518),"climb the two short station benches toward P08"):return

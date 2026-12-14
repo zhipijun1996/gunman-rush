@@ -52,7 +52,7 @@ func arrive(id: String) -> bool:
 	return check(false,"reach "+id)
 
 func use() -> void:
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(5)
 
 func room_changed(_id: String) -> void:

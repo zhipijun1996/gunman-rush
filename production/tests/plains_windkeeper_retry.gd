@@ -40,7 +40,7 @@ func run() -> void:
 	# The separate route covers reaching this deck and charging via touch.
 	old.player.reset_at(old.room.rest_point)
 	await ticks(3)
-	touch.tap(touch.controls.interact_center)
+	touch.interact()
 	await ticks(3)
 	if not proof(fight.battle_active() and not old.equipment_menu.panel.visible and not old._equipment_access("rest",""),"sealed combat keeps the live charge station unavailable even at its socket"): await finish();return
 	for i in 8000:
