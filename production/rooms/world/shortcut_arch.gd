@@ -51,7 +51,9 @@ func _draw() -> void:
 		draw_texture(MOSS,Vector2(-36,-142))
 	if handle:
 		# Mirror the switch atlas so the grip points into the playable room.
-		draw_texture_rect_region(TIMBER,Rect2(33,-119,21,82),Rect2(10,52,25,105))
+		# A fixed jamb and flared stone foot carry the winch even with the leaf raised.
+		draw_texture_rect_region(TIMBER,Rect2(21,-122,47,122),Rect2(0,95,47,122))
+		draw_texture_rect_region(TIMBER,Rect2(18,-42,51,12),Rect2(32,25,51,12))
 		draw_set_transform(Vector2(86,-94),0,Vector2(-1,1))
 		draw_texture_rect_region(SWITCH,Rect2(0,0,64,64),Rect2(64*roundi(lever*5),0,64,64))
 

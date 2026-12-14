@@ -140,6 +140,9 @@ func wait_wave(number:int)->bool:
 		if fight.next_wave==number:
 			for id:String in fight.waves[number-1]:
 				if not host.active.room.enemies.has(id):return false
+				var actor: EnemyActor = host.active.room.enemies[id]
+				var expected := 14 if id == "ridge_lookout" else 9
+				if not check(actor.health.capacity == expected, "wave health "+id+" "+str(actor.health.capacity)): return false
 			return true
 		await physics_frame
 	return false

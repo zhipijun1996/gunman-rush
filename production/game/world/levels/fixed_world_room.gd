@@ -133,6 +133,7 @@ func snapshot() -> Dictionary:
 		if actor.get_meta("wave_attempt",false):continue
 		if actor.definition.behavior_id == &"chime_target": continue
 		result[id] = actor.region_snapshot(true,actor.attack_behavior is ForestCrossbranchBehavior)
+		if region_id == "windchime_plains": result[id]["capacity"] = actor.health.capacity
 		var remains:=EnemyPresentationBinding.remains(actor.motor.get_node("Presentation"))
 		if actor.health.terminal and remains!=null:
 			var support:=remains.support_node()
