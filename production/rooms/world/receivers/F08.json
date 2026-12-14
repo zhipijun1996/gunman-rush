@@ -96,5 +96,37 @@
         ]
       }
     ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/forest/hollow.webp",
+    "pieces": [
+      {
+        "name": "HollowTrunk",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "at": [
+          605,
+          1910
+        ],
+        "z_index": -9
+      },
+      {
+        "name": "HollowCrown",
+        "texture": "res://assets/scenery/forest/old_trunk.png",
+        "at": [
+          605,
+          1700
+        ],
+        "z_index": -10
+      },
+      {
+        "name": "HollowBough",
+        "texture": "res://assets/scenery/forest/thorn_forest_v2_hook_root.png",
+        "at": [
+          571,
+          1726
+        ],
+        "z_index": -7
+      }
+    ]
   }
 }
