@@ -5,7 +5,7 @@ const WEST := "west_station"
 const MIRA := "mira_shop"
 const STREET := {WEST: Vector2(570,850), MIRA: Vector2(1830,850)}
 const DOOR := Vector2(132,366)
-const BENCH := Vector2(504,366)
+const CHARGER := Vector2(504,366)
 const COUNTER := Vector2(550,366)
 var shell: WorldShell
 var saved_inside := {}
@@ -73,12 +73,14 @@ func leave(id: String) -> bool:
 	return true
 
 func do_rest() -> bool:
-	if not verify(await walk(BENCH.x) and await stand(BENCH.y),"reach the west bench without a jump"):return false
+	if not verify(await walk(CHARGER.x) and await stand(CHARGER.y),"reach the west charging station without a jump"):return false
 	var room:=host.active
+	var charger := room.room.station_animation
+	if not verify(charger != null and charger.indoors and not charger.illustrated and is_equal_approx(charger.position.y, 384.0), "west station renders the live charging apparatus at floor height"):return false
 	var menu:=room.equipment_menu
 	touch.tap(touch.controls.interact_center)
 	for i in 8: await process_frame
-	if not verify(menu.panel.visible and menu.mode=="rest" and not menu.rest.disabled,"west bench opens the real rest and equipment panel"):return false
+	if not verify(menu.panel.visible and menu.mode=="rest" and not menu.rest.disabled,"west charging station opens the real rest and equipment panel"):return false
 	await observe("west_station_service")
 	if not verify(await tap_button(menu.rest),"confirm rest on the real menu"):return false
 	for frame in 330:
@@ -154,7 +156,7 @@ func street_death_after_rest() -> bool:
 	for frame in 300:
 		await physics_frame
 		if at_house(WEST) and not host.crossing: break
-	if not verify(at_house(WEST) and not host.crossing and host.active.player.is_on_floor() and host.active.player.position.distance_to(BENCH)<3, "outdoor death returns to the supported indoor west bench"): return false
+	if not verify(at_house(WEST) and not host.crossing and host.active.player.is_on_floor() and host.active.player.position.distance_to(CHARGER)<3, "outdoor death returns to the supported indoor west charging station"): return false
 	var live := host.active
 	if not verify(live.state.value.cycle == cycle+1 and live.state.value.hp == live.controller.actor_resources.health.capacity and live.services.ledger().gold == 35, "one death cycle restores health and preserves the wallet"): return false
 	return await leave(WEST)
@@ -164,7 +166,7 @@ func replay_checkpoint(id: String) -> bool:
 	writer.store_buffer(saved_inside[id])
 	writer.close()
 	await start_host()
-	var expected:=BENCH if id==WEST else DOOR
+	var expected:=CHARGER if id==WEST else DOOR
 	if not await after_restart(id,expected):return false
 	if not verify(host.active.services.ledger().gold==35 and (id!=MIRA or host.active.state.has("town_arrival")),id+" preserves progress in a freshly constructed world"):return false
 	return await leave(id)

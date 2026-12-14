@@ -225,13 +225,13 @@ func p03_east()->bool:
 	mark("wash")
 	if not verify(await shoot_enemy("ravine_floor_grub"),"counter the patrol across the cyclic grate"):return false
 	if not verify(await pass_grate(937),"wait for a real retraction and cross the exposed wash floor"):return false
-	if not verify(await climb(1033,2650) and await climb(1101,2566) and await climb(1179,2480),"the ground route climbs the entire opposite bank"):return false
+	if not verify(await climb(1074,2614) and await climb(1185,2494),"the ground route climbs the entire opposite bank"):return false
 	if not verify(await walk(1211) and await climb(1167,2372),"turn west onto the east servicing platform from below"):return false
 	if not verify(await walk(1114) and await jump(1170,2246,Vector2(-.20,1),16),"recoil past the dock lip and reach the same W entrance without using the trolley"):return false
-	if not verify(await walk(1106) and await stand(2372) and await walk(1212) and await stand(2480),"descend from the east dock over the service bay"):return false
+	if not verify(await walk(1106) and await stand(2372) and await walk(1212) and await stand(2494),"descend from the east dock over the service bay"):return false
 	if not verify(await walk(947) and await stand(2734) and await pass_grate(747),"cross the grate again in its next safe interval"):return false
-	if not verify(await walk(629) and await climb(566,2658) and await climb(492,2576),"missed freight crossing has climbable west bank return steps"):return false
-	if not verify(await climb(413,2492) and await climb(337,2412) and await climb(261,2336) and await climb(194,2260),"the west bank climbs back to the original valley entry"):return false
+	if not verify(await walk(629) and await climb(554,2622) and await walk(504) and await climb(439,2494),"missed freight crossing has climbable west bank shelves"):return false
+	if not verify(await climb(321,2376) and await climb(194,2260),"the west bank climbs back to the original valley entry"):return false
 	if not verify(await climb(311,2260) and await climb(470,2170) and await walk(665) and await stand(2554),"drop onto the real rail car above the grate"):return false
 	mark("rail")
 	if not verify(await push_trolley(1) and await push_trolley(2),"two actual sidearm impacts carry the rider to the east switchback dock"):return false
@@ -260,9 +260,9 @@ func p03_east()->bool:
 	if not verify(await walk(1173) and await stand(2246),"drop down from the east wall gate onto the actual rail landing"):return false
 	mark("root_refuge")
 	if not verify(await walk(1081) and await stand(2372),"the service scaffold catches the return even when the trolley is on the opposite bank"):return false
-	if not verify(await walk(1175) and await walk(1212) and await stand(2480) and await walk(1110) and await stand(2566),"switch back along the graded eastern bank"):return false
+	if not verify(await walk(1175) and await walk(1212) and await stand(2494) and await walk(1080) and await stand(2614),"switch back along the graded eastern bank"):return false
 	if not verify(await shoot_enemy("ravine_floor_grub") and await walk(935) and await stand(2734) and await pass_grate(747) and await walk(629),"return through the grounded wash and its real safe window"):return false
-	if not verify(await climb(566,2658) and await climb(492,2576) and await climb(413,2492) and await climb(337,2412) and await climb(261,2336) and await climb(194,2260) and await side("P02","d002",-1),"exit the valley through the same foot door after the return"):return false
+	if not verify(await climb(554,2622) and await walk(504) and await climb(439,2494) and await climb(321,2376) and await climb(194,2260) and await side("P02","d002",-1),"exit the valley through the same foot door after the return"):return false
 	mark("end")
 	return true
 
@@ -295,9 +295,8 @@ func push_trolley(dock:int)->bool:
 	return false
 
 func take_old_road() -> bool:
-	if not verify(await walk(2800) and await climb(2710,844),"leave the cart road and jump up the first level orchard bank"):return false
-	if not verify(await walk(2577) and await climb(2457,764),"jump up to the resting place above the orchard fence"):return false
-	return verify(await walk(2372) and await climb(2280,692),"ordinary movement reaches the upper field road")
+	if not verify(await walk(2880) and await climb(2782,808),"jump from the road to the broad orchard bank"):return false
+	return verify(await walk(2516) and await climb(2420,692),"ordinary movement reaches the upper field road from the orchard bank")
 
 func p04_west()->bool:
 	if not await load_bank("P03","d003") or not verify(await side("P04","d003",-1) and await stand(925),"walk west from the summit into P04"):return false
@@ -317,9 +316,8 @@ func p04_west()->bool:
 	if not await walk(1930) or not await stand(692):return false
 	if not await walk(1252) or not verify(await climb(1080,682),"cross the break on the upper bridge"):return false
 	if not await walk(841) or not await climb(785,670):return false
-	if not await walk(775) or not await climb(700,581):return false
-	if not await walk(664) or not await climb(574,503):return false
-	if not await walk(517) or not await climb(428,425):return false
+	if not verify(await walk(729) and await climb(653,546),"climb from the west bridge shoulder to the broad field bank"):return false
+	if not verify(await walk(539) and await climb(462,425),"jump from the field bank to the forest road"):return false
 	if not verify(not room.state.has("discover_p04_old_road_niche") and await side("P05","d004",-1) and await stand(700),"main road reaches the forest side without opening the culvert"):return false
 	mark("end")
 	return true

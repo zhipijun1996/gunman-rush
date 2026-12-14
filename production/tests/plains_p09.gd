@@ -1,21 +1,36 @@
 extends "res://tests/plains_p18.gd"
 func run()->void:
-	var store:=PlayableWorldSave.new()
-	store.configure_world(slot,false)
-	host=FieldArrival.new()
-	host.storage=store
-	host.room_changed.connect(rebind)
-	root.add_child(host)
+	configure_capture()
+	var args := OS.get_cmdline_user_args()
+	var from_checkpoint := args.has("--checkpoint")
+	if from_checkpoint:
+		var index := args.find("--checkpoint") + 1
+		if index >= args.size() or DirAccess.copy_absolute(args[index], ProjectSettings.globalize_path(slot)) != OK:
+			quit(1)
+			return
+		await start_host()
+	else:
+		var store := PlayableWorldSave.new()
+		store.configure_world(slot, false)
+		host = FieldArrival.new()
+		host.storage = store
+		host.room_changed.connect(rebind)
+		root.add_child(host)
 	if not host.active:
 		printerr("OPEN ",host.last_error)
 		quit(1)
 		return
 	await ticks(12)
-	var ok:=await tune_and_climb()
-	if ok: ok=milestone(await use_vertical_door("P09","d011"),"enter the forecourt from the workshop roof")
-	if ok and not OS.get_cmdline_user_args().has("--clip"):
+	var ok := true
+	if from_checkpoint:
+		ok = milestone(host.active.room.room_id == "P09" and host.active.state.value.entry == "d011" and host.active.state.has("intro_active_skill"), "resume the genuine d011 checkpoint")
+	else:
+		ok = await tune_and_climb()
+		if ok: ok = milestone(await use_vertical_door("P09","d011"), "enter the forecourt from the workshop roof")
+	if ok: save_review_arrival("P09")
+	if ok and not args.has("--clip") and capture_dir.is_empty():
 		ok = await roof_approaches()
-	if ok: ok=await explore()
+	if ok: ok = await explore(not from_checkpoint)
 	print("P09 COURTYARD checks=",checks," failures=",failures)
 	await stop_host()
 	remove_route_save()
@@ -37,53 +52,99 @@ func milestone(ok:bool,label:String)->bool:
 	if not ok:failures+=1
 	return ok
 
-func choose(x:float)->bool:
-	var before:=host.active.player.position
-	var center:Vector2=touch.controls.left_center
-	var dir:=signf(x-before.x)
-	touch.finger(touch.MOVE,center,true)
-	touch.drag(touch.MOVE,center+Vector2(dir,-0.8).normalized()*touch.controls.radius)
-	for frame in 430:
+func board(id: String, target: float, start_y: float, cutoff: float) -> bool:
+	var carrier := host.active.room.element_runtime.nodes[id] as WorldMovingPlatform
+	for tick in 380:
 		await physics_frame
-		if dir*(x-host.active.player.position.x)<=1:break
-	touch.lift(touch.MOVE)
-	return absf(host.active.player.position.x-x)<12
-
-func branch(x:float,y:float)->bool:
-	var moved:=await choose(x)
-	return milestone(moved and await stand(y),"walk to branch landing "+str(Vector2(x,y)))
-
-func explore()->bool:
-	if not milestone(await stand(1936),"lower tuning door reception"):return false
-	if not await walk(556):return false
-	# Only step onto the lowest flight when moving towards its uphill end.
-	if not await branch(194,1682):return false
-	if not await branch(517,1442):return false
-	if not await branch(795,1250):return false
-	if not milestone(await walk(1800) and await stand(1250),"read stopped industrial door before heart inspection"):return false
-	touch.move(1)
-	for tick in 150:
+		if carrier.position.y >= cutoff: break
+	touch.jump(true)
+	var moved := await walk(target)
+	touch.jump(false)
+	for tick in 32:
+		if carrier.carries_player(): return moved
 		await physics_frame
-		if host.last_error=="passage_requirements_unmet" and not host.crossing:break
-	touch.move(0)
-	if not milestone(host.active.room.room_id=="P09" and host.last_error=="passage_requirements_unmet" and not host.active.state.has("heart_inspected"),"east gate sends the uninspected player back to a grounded apron"):return false
-	if not await walk(804):return false
-	if not await branch(313,850):return false
-	if not milestone(await walk(94) and await stand(850),"reach the town latch from the forecourt"):return false
+	print("carrier ", id, " player=", host.active.player.position, " start=", start_y, " dock=", carrier.position)
+	return false
+
+func ride(id: String, upper_y: float) -> bool:
+	var carrier := host.active.room.element_runtime.nodes[id] as WorldMovingPlatform
+	for tick in 200:
+		if not carrier.carries_player(): return false
+		if carrier.position.y <= upper_y: return true
+		await physics_frame
+	return false
+
+func drive_back_threat(id: String, hold_x: float, floor_y: float) -> bool:
+	var session := host.active
+	var threat: EnemyActor = session.room.enemies[id]
+	for i in 4:
+		if threat.health.terminal: break
+		if not await walk(hold_x) or not await stand(floor_y): return false
+		touch.fire(threat.motor.global_position-session.player.global_position)
+		await ticks(26)
+	print("P09 threat ",id," hp=",threat.health.current," player=",session.player.position)
+	return await walk(hold_x) and await stand(floor_y)
+
+func intercept_lower_dive() -> bool:
+	var session := host.active
+	var threat: EnemyActor = session.room.enemies.lower_diver
+	var health := session.controller.actor_resources.health.current
+	if not await walk(359) or not await stand(1066): return false
+	for frame in 240:
+		if threat.attack_behavior.state == &"telegraph":
+			print("P09 dive warning after ",frame," ticks, from ",threat.motor.position," to ",threat.attack_behavior.attack_goal)
+			if not await pulse(threat.motor.position - session.player.position): return false
+			return threat.health.terminal and session.controller.actor_resources.health.current == health and await stand(1066)
+		await physics_frame
+	return false
+
+func cover_upper_deck() -> bool:
+	var session := host.active
+	var carrier := session.room.element_runtime.nodes.air_lift as WorldMovingPlatform
+	var threat: EnemyActor = session.room.enemies.upper_diver
+	for i in 2:
+		if threat.health.terminal: break
+		touch.fire(threat.motor.global_position-session.player.global_position)
+		touch.move(-.8)
+		await ticks(12)
+		touch.move(0)
+		await ticks(12)
+		if not carrier.carries_player(): break
+	print("P09 upper guard hp=",threat.health.current," player=",session.player.position," carrier=",carrier.position)
+	return carrier.carries_player()
+
+func explore(expect_uninspected: bool) -> bool:
+	if not milestone(await stand(1436), "lower tuning door reception"): return false
+	record("climb")
+	if not milestone(await jump(551,1344), "jump onto the fixed launch bank"): return false
+	if not milestone(await walk(433) and await stand(1436) and await jump(551,1344), "a missed launch falls to a fixed catch and the player can retry"): return false
+	if not milestone(await board("lower_air",625,1344,1285) and await ride("lower_air",1190), "board the first moving platform and ride to the upper end"): return false
+	if not milestone(await jump(395,1066), "land on the lower transfer deck beneath the air threat"): return false
+	if OS.get_cmdline_user_args().has("--pulse"):
+		if not milestone(await intercept_lower_dive(), "intercept a committed dive with a pulse and land the recoil without damage"): return false
+	elif not milestone(await drive_back_threat("lower_diver",354,1066), "hold the transfer deck under the first dive"): return false
+	if not milestone(await walk(395) and await board("middle_air",466,1066,1034) and await ride("middle_air",937), "board the second moving platform and carry toward the junction"): return false
+	if not milestone(await jump(695,836) and await walk(760) and await jump(821,750), "land on the open loading yard"): return false
+	record("factory")
+	if not milestone(await walk(910) and await jump(1012,660) and await jump(1180,750), "use real cargo top and land in the yard"): return false
+	if not milestone(await walk(1290) and await jump(1444,630,Vector2(-.92,.39),12) and await jump(1682,750) and await walk(1760) and await stand(750), "use the upper edge to bypass the rushing enemy and reach the entrance"): return false
+	if expect_uninspected and not milestone(not host.active.state.has("heart_inspected"), "counterexample enters P09 without an inspection record"): return false
+	if not milestone(await side("G01", "d220", 1) and await stand(650), "enter the roofed receiving hall through the open loading gate"): return false
+	if not milestone(await walk(510) and await stand(650), "reach the first indoor receiving bay"): return false
+	if not milestone(await side("P09", "d220", -1) and await stand(750), "return through the same factory gate"): return false
+	record("")
+	if not milestone(await walk(1585) and await drive_back_threat("runner",1585,750), "face the yard enemy from the factory side"): return false
+	if not milestone(await walk(1170) and await stand(750), "return underneath the elevated firing ledge"): return false
+	if not milestone(await walk(1139) and await jump(1012,660) and await jump(821,750), "return across the cargo top to the fixed junction"): return false
+	record("west")
+	if not milestone(await jump(697,679) and await walk(646), "reach the third carrier from the factory junction"): return false
+	if not milestone(await board("air_lift",535,679,625) and await ride("air_lift",588), "ride the third slanted carrier toward town"): return false
+	if not milestone(await cover_upper_deck(), "address the upper dive from the moving platform"): return false
+	if not milestone(await jump(371,445), "dismount onto the upper fixed deck"): return false
+	if not milestone(await walk(318) and await jump(188,350), "leave the upper deck for town grade"): return false
+	if not milestone(await walk(94) and await stand(350), "reach the town latch from the forecourt"): return false
 	if not host.active.state.has("town_east_wicket_open"):
 		touch.tap(touch.controls.interact_center)
 		await ticks(12)
-	if not milestone(host.active.state.has("town_east_wicket_open"),"open the P08 shortcut from the correct side"):return false
-	if not milestone(await side("P08","d008",-1) and await side("P09","d008",1),"old town wicket works from both sides after the handle is pulled"):return false
-	if not await walk(364) or not await branch(717,621):return false
-	if not await branch(484,429):return false
-	if not await branch(745,227):return false
-	if not await branch(540,62):return false
-	if not milestone(await walk(650) and await stand(62),"ordinary stair route to tower threshold"):return false
-	if not milestone(await use_vertical_door("Z01","d246"),"ordinary jump past the tower boundary"):return false
-	if not milestone(await walk(1785) and await stand(2936) and await use_site("heart_inspected") and host.active.state.has("heart_inspected"),"inspect the stopped axle in the tower and obtain the service reading"):return false
-	if not milestone(await use_vertical_door("P09","d246"),"return from the clock tower onto its fixed sill"):return false
-	if not milestone(await walk(846) and await stand(1250),"descend onto the eastern inspection road"):return false
-	if not await walk(1780):return false
-	if not milestone(await side("G01","d220",1),"present the reading and enter the works"):return false
-	return milestone(await side("P09","d220",-1),"return from the works to the eastern road")
+	if not milestone(host.active.state.has("town_east_wicket_open"), "open the town shortcut from the correct side"): return false
+	return milestone(await side("P08", "d008", -1) and await stand(850) and await side("P09", "d008", 1) and await stand(350), "return through the town shortcut in both directions")

@@ -1,0 +1,30 @@
+fd514d754866e7eb41d135986f49cf3fc7fc9f5fdd8aca9f282ba0dc71206fd9  P10-candidate.json
+f260b7ab0b9498b1aea4a18edc6f09cc60b6c41b1a40948b06088d634dd95de2  P11-candidate.json
+ed46e030efc60055c5194f817666027d06f7fdb8cbe04610a592fe120844715b  P22-candidate.json
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS P10 candidate starts from paired, supported arrival
+PASS P10 first opposite recoil lands on the real receiving bank
+PASS P10 frame 03: same right edge of the arrival at x975
+CONTACT 03 missed step frame=362 position=(976.1409, 2926.925) HP=5.0
+  intake_swift (1244.948, 1984.511) idle attacks=0 HP=3.0
+  rotor_swallow (706.0712, 1214.533) idle attacks=0 HP=3.0
+  brake_gunner (575.5, 2776.0) idle attacks=0 HP=3.0
+PASS P10 walk left beneath the brake bank in search of another route
+CONTACT 04 lower passage x515 frame=501 position=(515.6373, 2926.925) HP=5.0
+  intake_swift (1312.089, 1881.343) idle attacks=0 HP=3.0
+  rotor_swallow (773.0707, 1111.349) idle attacks=0 HP=3.0
+  brake_gunner (553.0748, 2776.0) idle attacks=0 HP=3.0
+CONTACT after reversing direction, without a downward input frame=640 position=(792.9729, 2926.925) HP=5.0
+  intake_swift (1188.276, 1952.174) idle attacks=0 HP=3.0
+  rotor_swallow (649.2764, 1182.174) idle attacks=0 HP=3.0
+  brake_gunner (599.5748, 2776.0) idle attacks=0 HP=3.0
+PASS P10 horizontal search stays on the flush intake floor
+PASS P10 walk straight across the actual hatch to the far side without leaving
+PASS P10 walk back onto the visible grated mouth
+PASS P10 waiting on the grate stays in the mill
+PASS P10 intentionally drop through the grate into the original P06 receiver
+PLAINS P10 failures=0 checks=9

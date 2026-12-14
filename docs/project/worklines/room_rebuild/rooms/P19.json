@@ -1,0 +1,226 @@
+{
+  "room": "P19",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "P02 通往 P20 的露天灌渠。闸槽的水位决定横渡浮板，还是从槽底下到检修层。",
+    "goal": "从上游看清两侧铃位与浮台，沿西岸或槽底去往 P20。回访时穿过扫轮，从东侧返回高水面，再登西侧检修廊出井。",
+    "obstacle": "上层巡守和东岸冲锋怪守住铃位。满水会造成伤害并封住渠底泄口，退水露出横扫轴轮与底板荆棘。",
+    "decision": "从吊台切入高浮台可以回避对岸的守卫。选择清掉东岸守卫射铃后，水面和浮台同时下降，原来淹没的检修喉口成为入下井的捷径。",
+    "recovery": "从西冠错脚踏入满水会实际损失一血并回到西冠，可立即重试。底井两端与齿轮旁安全袋设落脚锚，出口站台有空间准备越障。",
+    "composition": "远处延续 P02 的田野、水路和风车，柳岸与冲刷土坡收向槽底。两根检修柱承接上层步道和铃架，双墩撑住槽底并让出轴轮和荆棘的行程。两岸与底部落脚面统一使用风铃平原地形。",
+    "actions": [
+      "从上口跃向绞盘巡台，向下辨认吊台、浮台和东岸铃",
+      "保留高水过西堰，或从东岸射铃，落入退水泄口，越扫淤轮和荆棘到 P20",
+      "反向从 P20 穿过检修层，借东架返回铃位，再由高浮台跳至西侧检修廊，反冲出井"
+    ],
+    "clue_feedback": "水尺刻度、水面与浮台位置同步变化；轮轴扫动范围能从泄口或西边安全袋看清。高水有实际危险，低水让身体通过原先淹没的泄口。",
+    "payoff": "保留高水的玩家绕开下井与两只原守卫。地面捷径让探索者遇到原有掉落，井腹覆盖含实体威胁的返途。",
+    "alternative": "旧西堰和右下岸芯把人挤在外沿。现在井芯打开，两侧检修层落在不同高度。实测岩体占房框 16.88%，固定实体合计 17.29%。"
+  },
+  "selected": [
+    "enemy.charger",
+    "enemy.patrol",
+    "hazard.gear",
+    "hazard.spikes",
+    "platform.moving",
+    "platform.timber",
+    "recovery.anchor",
+    "switch.shot",
+    "terrain.polygon",
+    "zone.water_level"
+  ],
+  "conditions": [
+    "锁定 d330 接 P02、d331 接 P20；原两只怪与掉落仍在。P20 的 TG03 奖励路径保留。"
+  ],
+  "next": "复看双钟的控制范围与左下方出口，比较玩家只看普通机位时的选择。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "从 P02 经高水横渡 12 项、射铃排水走下井 15 项；从 P20 下井返上游 15 项。三条独立真实配对门轨迹完整。另测满水落空失去一血，回到西冠，然后仍能离井到 P20。 本轮另测单击西钟，13 项通过。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json",
+    "room_document_sha256": "842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-probe.log",
+        "sha256": "878177cf1ab9803a1c5599ae0565adfcddd68913d25f2795f1df5dcc484bdd46"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-arrival.webp",
+        "sha256": "954492a8991d1555c5c55c4cf64efc103f1a3cfebad82909608125ddbacecf20"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-return.webp",
+        "sha256": "9b34da2401520c714de2d2bb87e01df7119f64a0fd517ed62e4cba95de91caea"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-deck.webp",
+        "sha256": "282b0084b5520b93436f098cd9da4ca869f66d3c0c2978f2f08efd87249eb737"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/comparison.webp",
+        "sha256": "3ca23e59c3bdc4ad7d39034f933190d335988efb610754abe5b030773a3013f1"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry-trace.json",
+        "sha256": "2f2992e86fbc1e2f13bbc3b557bb4bb1d2723bd1863713c2096243a4ec6b2b48"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.log",
+        "sha256": "bb52a1f3db29ecba26912f1dcdd1936a8ad5f05c7085c3a453e12b6ba3877170"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.mp4",
+        "sha256": "d2efaa4a939f3e91ea93abd3a2826b4a98d40665f58c2e29a67dbef43955a5fe"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.webp",
+        "sha256": "549417c32f02e68f6af31e8a286897a4db432c42447f209120f381f30123b70a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/flood.log",
+        "sha256": "eabe25b3fb3f2e372ff4b85e878eb0272137fdf3b41fc4ebcc482afd4318d19e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high-trace.json",
+        "sha256": "853025b32e1d9b9304afb038ca16fd2b8a4510115cccc36ffede7fb9c4236e84"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high.log",
+        "sha256": "538b7017a4f50880956c6513b740fd728600ae6b0cf75e3e271379473f5154b1"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high.mp4",
+        "sha256": "dc0d685fe4ec9b553218aae19d18c9b4b234a9f609795758e992edcc5e06290b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/play.gd",
+        "sha256": "d7d8d7d7f4a3297ac3ceccc23370f483c2e0b5c106f397565229ce27e4ebd20d"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse-trace.json",
+        "sha256": "2ab5bb1cd5259389ec36f34f593a2e62d17283ddd2210905846602a320ab049c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse.log",
+        "sha256": "70ffad84a25480787ee1010fc3326dbe6b1f01bfa6209bb21a0c7babb5301152"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse.mp4",
+        "sha256": "e9fe02d31e3db3b1377b12f44b3087ed1383a05d0f764b69b3a038671d160539"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh",
+        "sha256": "8da7797d13b35d314451555643ecf6f200f54083ab124c42de3098ce1d148faf"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/whole.gd",
+        "sha256": "4554b5abc6f80dbb123e1dc6364a8754ad869e84c910cec677423c78e915989f"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/whole.webp",
+        "sha256": "d659f58217b7d6cd59ba980ef1b1298cba4f980990755f1be323d44979900dea"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-water-probe.gd",
+        "sha256": "47353bb2e3f1b570363ab840f6e37b8f10cabf9719a686db074edab4498e3577"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/section.svg",
+        "sha256": "0c1a1eb2ed01ef5f054fdb6abff5fc0d13d751768454d0b4cf8c4c2e9e650dfd"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/west.log",
+        "sha256": "c0d671e880deb4dc28f61c817fc8885fba9a72df2c2b389b24226d370a076404"
+      },
+      {
+        "path": "production/assets/scenery/p19/inspection_knee.png",
+        "sha256": "8e2150e2722743217dfe17024ae468574495211f07a35764a3f4181594fc8526"
+      },
+      {
+        "path": "production/assets/scenery/p19/winch.png",
+        "sha256": "4369d411a8717b769a35e7429642579f9cbfb7eed39f083b7e53eacacefd6239"
+      },
+      {
+        "path": "production/assets/scenery/p19/outlet_strata.png",
+        "sha256": "723cf8bc1a611e3b0d663a8e6c2e39a203ff1653d342192b6ee599557b1fcfef"
+      },
+      {
+        "path": "production/assets/scenery/p19/storage_apron.png",
+        "sha256": "7a0082bc8cef24767d78a7421e00f08f974f2c29930e673b76b94e235f7f351e"
+      },
+      {
+        "path": "production/assets/scenery/p19/gallery_buttress.png",
+        "sha256": "30f63cb601d43ce4972089894925140fad8b3da53712c5f896ed5190dacc1aef"
+      },
+      {
+        "path": "production/assets/scenery/p19/sluice_vanes.png",
+        "sha256": "3b25a0f5e255f1100f966d506d3f0f59e30fc601e9693795d35d089ef96b1db3"
+      },
+      {
+        "path": "production/assets/scenery/p19/high_water_stave.png",
+        "sha256": "458cfadcde0f1a4a71191b6314d0a6e78f803315a0dd1a8911296d42037d8491"
+      },
+      {
+        "path": "production/assets/scenery/p19/silt_grass.png",
+        "sha256": "c7b09785de0e8f0280c89fde999f8d7f73e9e18bf4c27b3fe9e65ebfc6a810a8"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-silhouette.svg",
+          "sha256": "b15c3fc48f7977167e8ae1cc92b240f13e5c36a3d205bb4071c209d1a9b1d837",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P19-annotated.svg",
+          "sha256": "f3d6380ba3dadbccc4d9e0f13c8bc3c553dda9dab94add52f496d4df981bca6a",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "be1fb6fc342a1308585e876a2c41feb8a8d7c2a6cc048cee0a83fdee4a3e74ac"
+    }
+  },
+  "notes": [
+    "使用入口宽镜头提前显示浮板，双侧红纹水尺和导流板区分高水危险与下穿口。",
+    "comparison.webp 从上到下是旧水工壁与新露天灌渠。同尺剖面和实走轨迹均取自本版，旧版 replay-f3cd0bf5 只作历史记录。"
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "input_sha256": "d55346dbc706a970a6cb73e4cc35d628901248d4bcb28070c83f74a30442fa01",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "first_read": "先注意到中央水槽、两端红标和底部双下箭头。两钟像一组控制，中央小板像浮台。两岸和下廊的威胁可分，右上支架用途不明。",
+    "observation": "中央水面和下廊层次可读，左侧像较安全的绕行。静止画面难预判两钟的分工。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/whole.webp"
+  },
+  "previous_candidate_feedback": [
+    {
+      "room_document_sha256": "ac52f89ec493bbca70c5b9a5dd56cfc601536a9c769f130db3328a2eaf741b73",
+      "observation": "从上口落到浮台，看见了双岸的钟和游兵。尝试射左钟后未辨认出水位变化，本次掉一格生命，未过右岸。"
+    },
+    {
+      "room_document_sha256": "f3cd0bf5cd505e52b2ea4439f68b62febb02c1c5f99bf745ec53dbebee22aa39",
+      "observation": "旧候选的格栅、亮色堰腹、沉积壁面各自分离，材质不协调。过往键鼠实玩只对应原画面。",
+      "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/replay-f3cd0bf5",
+      "archive_commit": "70fad2c283569b8f373c24ff12212cb214565c3f",
+      "archive_paths": [
+        "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/high.mp4",
+        "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.mp4",
+        "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/reverse.mp4"
+      ]
+    }
+  ],
+  "route_review": {
+    "status": "通过",
+    "input_sha256": "626cf86125baf2d71002c25de2cadef06aa389eea33558b71f90c237c89d1415",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "observation": "high 入场见双钟、浮板与岸兽，3–5 秒借高水向左。dry 在 3–6 秒清右岸、射东钟，水位与浮板同降，7–10 秒下廊跨刺，同达 P20。reverse 约 5–10 秒降再升，11–16 秒返上阶至 P02。三条采样完成且余 5 血。左下出口提示较弱，东岸机位裁掉导流板底尖。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/dry.mp4"
+  }
+}

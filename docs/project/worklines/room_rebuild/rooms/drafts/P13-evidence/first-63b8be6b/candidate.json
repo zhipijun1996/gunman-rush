@@ -1,0 +1,905 @@
+{
+  "schema": 3,
+  "room_id": "P13",
+  "bounds": [
+    0,
+    0,
+    1750.0,
+    2150.0
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        80,
+        750
+      ]
+    }
+  },
+  "exits": {
+    "d017": {
+      "point": [
+        0,
+        750
+      ],
+      "spawn": [
+        80,
+        750
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d018": {
+      "point": [
+        1750,
+        425
+      ],
+      "spawn": [
+        1668,
+        425
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        225,
+        625
+      ]
+    },
+    "d019": {
+      "point": [
+        850,
+        2150
+      ],
+      "spawn": [
+        939,
+        2042
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        650,
+        1050
+      ]
+    }
+  },
+  "sites": {},
+  "actions": [],
+  "save_layout_version": 1,
+  "entities": {
+    "west_quarry_wall": {
+      "id": "west_quarry_wall",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            -40
+          ],
+          [
+            560,
+            -40
+          ],
+          [
+            560,
+            110
+          ],
+          [
+            332,
+            110
+          ],
+          [
+            332,
+            175
+          ],
+          [
+            109,
+            175
+          ],
+          [
+            109,
+            346
+          ],
+          [
+            59,
+            346
+          ],
+          [
+            59,
+            553
+          ],
+          [
+            -45,
+            553
+          ]
+        ]
+      }
+    },
+    "crane_ridge": {
+      "id": "crane_ridge",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            560,
+            -40
+          ],
+          [
+            1795,
+            -40
+          ],
+          [
+            1795,
+            222
+          ],
+          [
+            1630,
+            222
+          ],
+          [
+            1630,
+            115
+          ],
+          [
+            1190,
+            115
+          ],
+          [
+            1190,
+            71
+          ],
+          [
+            560,
+            71
+          ]
+        ]
+      }
+    },
+    "old_road": {
+      "id": "old_road",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            768
+          ],
+          [
+            635,
+            768
+          ],
+          [
+            635,
+            822
+          ],
+          [
+            485,
+            822
+          ],
+          [
+            485,
+            862
+          ],
+          [
+            203,
+            862
+          ],
+          [
+            203,
+            940
+          ],
+          [
+            66,
+            940
+          ],
+          [
+            66,
+            1167
+          ],
+          [
+            -45,
+            1167
+          ]
+        ]
+      }
+    },
+    "high_gate": {
+      "id": "high_gate",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1294,
+            443
+          ],
+          [
+            1795,
+            443
+          ],
+          [
+            1795,
+            1010
+          ],
+          [
+            1678,
+            1010
+          ],
+          [
+            1678,
+            792
+          ],
+          [
+            1580,
+            792
+          ],
+          [
+            1580,
+            588
+          ],
+          [
+            1462,
+            588
+          ],
+          [
+            1462,
+            536
+          ],
+          [
+            1294,
+            536
+          ]
+        ]
+      }
+    },
+    "brake_beam": {
+      "id": "brake_beam",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          787,
+          613,
+          337,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "west_observation": {
+      "id": "west_observation",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            419
+          ],
+          [
+            92,
+            419
+          ],
+          [
+            92,
+            405
+          ],
+          [
+            565,
+            405
+          ],
+          [
+            565,
+            456
+          ],
+          [
+            337,
+            456
+          ],
+          [
+            337,
+            484
+          ],
+          [
+            128,
+            484
+          ],
+          [
+            128,
+            522
+          ],
+          [
+            -45,
+            522
+          ]
+        ]
+      }
+    },
+    "upper_pick": {
+      "id": "upper_pick",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          780,
+          262,
+          355,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "mid_west_face": {
+      "id": "mid_west_face",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            1133
+          ],
+          [
+            70,
+            1133
+          ],
+          [
+            70,
+            1162
+          ],
+          [
+            533,
+            1162
+          ],
+          [
+            533,
+            1220
+          ],
+          [
+            452,
+            1220
+          ],
+          [
+            452,
+            1260
+          ],
+          [
+            147,
+            1260
+          ],
+          [
+            147,
+            1430
+          ],
+          [
+            -45,
+            1430
+          ]
+        ]
+      }
+    },
+    "sorting_walk": {
+      "id": "sorting_walk",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          615,
+          1005,
+          612,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "east_cut": {
+      "id": "east_cut",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1452,
+            1006
+          ],
+          [
+            1658,
+            1006
+          ],
+          [
+            1658,
+            976
+          ],
+          [
+            1795,
+            976
+          ],
+          [
+            1795,
+            1445
+          ],
+          [
+            1684,
+            1445
+          ],
+          [
+            1684,
+            1249
+          ],
+          [
+            1594,
+            1249
+          ],
+          [
+            1594,
+            1132
+          ],
+          [
+            1452,
+            1132
+          ]
+        ]
+      }
+    },
+    "east_freight": {
+      "id": "east_freight",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            1176,
+            1379
+          ],
+          [
+            1623,
+            1379
+          ],
+          [
+            1623,
+            1334
+          ],
+          [
+            1795,
+            1334
+          ],
+          [
+            1795,
+            1725
+          ],
+          [
+            1690,
+            1725
+          ],
+          [
+            1690,
+            1531
+          ],
+          [
+            1480,
+            1531
+          ],
+          [
+            1480,
+            1483
+          ],
+          [
+            1306,
+            1483
+          ],
+          [
+            1306,
+            1442
+          ],
+          [
+            1176,
+            1442
+          ]
+        ]
+      }
+    },
+    "weighbridge": {
+      "id": "weighbridge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          493,
+          1448,
+          457,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "west_lower_dock": {
+      "id": "west_lower_dock",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            1404
+          ],
+          [
+            97,
+            1404
+          ],
+          [
+            97,
+            1597
+          ],
+          [
+            330,
+            1597
+          ],
+          [
+            330,
+            1644
+          ],
+          [
+            411,
+            1644
+          ],
+          [
+            411,
+            1718
+          ],
+          [
+            877,
+            1718
+          ],
+          [
+            877,
+            1777
+          ],
+          [
+            647,
+            1777
+          ],
+          [
+            647,
+            1817
+          ],
+          [
+            287,
+            1817
+          ],
+          [
+            287,
+            1885
+          ],
+          [
+            104,
+            1885
+          ],
+          [
+            104,
+            1937
+          ],
+          [
+            -45,
+            1937
+          ]
+        ]
+      }
+    },
+    "bottom_sling": {
+      "id": "bottom_sling",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1000,
+          1821,
+          393,
+          19
+        ],
+        "one_way": true
+      }
+    },
+    "west_root_shore": {
+      "id": "west_root_shore",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -45,
+            1908
+          ],
+          [
+            117,
+            1908
+          ],
+          [
+            117,
+            2023
+          ],
+          [
+            504,
+            2023
+          ],
+          [
+            504,
+            2070
+          ],
+          [
+            741,
+            2070
+          ],
+          [
+            741,
+            2190
+          ],
+          [
+            -45,
+            2190
+          ]
+        ]
+      }
+    },
+    "root_shore": {
+      "id": "root_shore",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            908,
+            2060
+          ],
+          [
+            1497,
+            2060
+          ],
+          [
+            1497,
+            1967
+          ],
+          [
+            1708,
+            1967
+          ],
+          [
+            1708,
+            1682
+          ],
+          [
+            1795,
+            1682
+          ],
+          [
+            1795,
+            2190
+          ],
+          [
+            908,
+            2190
+          ]
+        ]
+      }
+    },
+    "upper_portal_stop": {
+      "id": "upper_portal_stop",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            410,
+            679
+          ],
+          [
+            454,
+            679
+          ],
+          [
+            454,
+            768
+          ],
+          [
+            410,
+            768
+          ]
+        ]
+      }
+    },
+    "freight_echo": {
+      "id": "freight_echo",
+      "definition_id": "traversal.portal_pair",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          466,
+          736
+        ],
+        "paired_offset": [
+          -42,
+          950
+        ],
+        "facings": [
+          "right",
+          "right"
+        ],
+        "portal_size": [
+          16,
+          90
+        ],
+        "exit_clearance": 6,
+        "section_id": "main"
+      }
+    },
+    "quarry_saw": {
+      "id": "quarry_saw",
+      "definition_id": "hazard.gear",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          776,
+          951
+        ],
+        "travel": [
+          0,
+          103
+        ],
+        "period": 4.8,
+        "phase": 0.28,
+        "section_id": "main"
+      }
+    },
+    "cargo_teeth": {
+      "id": "cargo_teeth",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1324,
+          1359,
+          94,
+          20
+        ],
+        "facing": "up"
+      }
+    },
+    "causeway_watch": {
+      "id": "causeway_watch",
+      "definition_id": "enemy.sentry",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1408,
+          425
+        ]
+      }
+    },
+    "sorting_diver": {
+      "id": "sorting_diver",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1163,
+          1204
+        ]
+      }
+    },
+    "old_road_apron": {
+      "id": "old_road_apron",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          60,
+          704,
+          94,
+          66
+        ],
+        "point": [
+          107,
+          750
+        ],
+        "section": "main"
+      }
+    },
+    "sorting_bay": {
+      "id": "sorting_bay",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          998,
+          941,
+          94,
+          66
+        ],
+        "point": [
+          1045,
+          987
+        ],
+        "section": "main"
+      }
+    },
+    "weigh_bay": {
+      "id": "weigh_bay",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          643,
+          1384,
+          94,
+          66
+        ],
+        "point": [
+          690,
+          1430
+        ],
+        "section": "main"
+      }
+    },
+    "root_apron": {
+      "id": "root_apron",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          938,
+          1996,
+          94,
+          66
+        ],
+        "point": [
+          985,
+          2042
+        ],
+        "section": "main"
+      }
+    }
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "causeway_watch": {
+        "species_id": "species.7aa003bee373",
+        "drop_profile_id": "drop.7aa003bee373.t0"
+      },
+      "sorting_diver": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
+      }
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/p15/limestone_gallery.webp",
+    "pieces": [
+      {
+        "name": "root_beacon",
+        "texture": "res://assets/scenery/mushroom_caverns/glowcap.png",
+        "at": [
+          1016,
+          2060
+        ],
+        "z_index": -8
+      }
+    ]
+  },
+  "camera": {
+    "zoom": 1.45
+  }
+}

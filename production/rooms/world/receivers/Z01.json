@@ -7,7 +7,7 @@
     0,
     0,
     2475,
-    3000
+    2725
   ],
   "root": {
     "definition_id": "room.standard",
@@ -16,29 +16,36 @@
       "region_id": "world_clockheart",
       "terrain_material": "world_clockheart",
       "start_point": [
-        1537,
-        2936
+        170,
+        2250
       ]
     }
   },
   "exits": {
     "d246": {
       "point": [
-        1475,
-        3000
+        0,
+        2250
       ],
       "spawn": [
-        1537,
-        2936
+        170,
+        2250
       ],
       "span": [
-        1300,
-        1650
+        2050,
+        2450
       ],
       "direction": [
-        0,
-        1
-      ]
+        -1,
+        0
+      ],
+      "interaction": {
+        "at": [
+          170,
+          2250
+        ],
+        "label": "返回观景台"
+      }
     }
   },
   "entities": {
@@ -47,162 +54,119 @@
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "material": "ground",
         "points": [
           [
-            1518,
-            2954
+            -40,
+            2268
           ],
           [
-            1958,
-            2954
+            950,
+            2268
           ],
           [
-            1958,
-            2910
+            950,
+            2218
           ],
           [
-            2040,
-            2910
+            1080,
+            2218
           ],
           [
-            2040,
-            3020
+            1080,
+            2725
           ],
           [
-            1518,
-            3020
+            -40,
+            2725
           ]
-        ]
+        ],
+        "material": "ground"
       }
     },
-    "instrument_wall": {
-      "id": "instrument_wall",
+    "sealed_inner_shaft": {
+      "id": "sealed_inner_shaft",
       "definition_id": "terrain.polygon",
       "definition_version": 1,
       "properties": {
-        "material": "ground",
         "points": [
           [
-            1958,
-            -40
+            950,
+            1720
           ],
           [
-            2040,
-            -40
+            1080,
+            1720
           ],
           [
-            2040,
-            2910
+            1080,
+            2218
           ],
           [
-            1958,
-            2910
+            950,
+            2218
           ]
-        ]
-      }
-    },
-    "shaft_left": {
-      "id": "shaft_left",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "material": "ground",
-        "points": [
-          [
-            1090,
-            2750
-          ],
-          [
-            1396,
-            2750
-          ],
-          [
-            1396,
-            3020
-          ],
-          [
-            1090,
-            3020
-          ]
-        ]
-      }
-    },
-    "west_shaft_shoulder": {
-      "id": "west_shaft_shoulder",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "material": "ground",
-        "points": [
-          [
-            1060,
-            -40
-          ],
-          [
-            1152,
-            -40
-          ],
-          [
-            1152,
-            2750
-          ],
-          [
-            1060,
-            2750
-          ]
-        ]
+        ],
+        "material": "ground"
       }
     }
   },
   "sites": {
     "heart_inspected": {
       "at": [
-        1785,
-        2936
+        640,
+        2250
       ],
       "illustrated": true
     }
   },
   "actions": [],
   "camera": {
-    "zoom": 1.6,
+    "zoom": 1.4,
     "zones": [
       {
-        "id": "landing",
+        "id": "entry_hall",
         "trigger": [
           0,
           0,
           2475,
-          3000
+          2725
         ],
         "display": [
-          1110,
-          2420,
-          935,
-          580
+          0,
+          1855,
+          1075,
+          535
         ]
       }
     ]
   },
   "scenery": {
-    "backdrop": "res://assets/scenery/gear_city/wheel_hall.webp",
+    "backdrop": "res://assets/scenery/clockheart/tower_entry_hall.webp",
     "pieces": [
       {
-        "name": "stopped_shaft",
-        "texture": "res://assets/scenery/clockheart/weights.png",
+        "name": "tower_threshold",
+        "texture": "res://assets/scenery/clockheart/tower_inside.webp",
         "at": [
-          1910,
-          2875
+          170,
+          2268
         ],
-        "z_index": -8
+        "z_index": -7
       },
       {
         "name": "inspection_gauge",
         "texture": "res://assets/scenery/clockheart/gauge.png",
         "at": [
-          1785,
-          2954
+          640,
+          2268
+        ],
+        "z_index": -8
+      },
+      {
+        "name": "near_oil_lamp",
+        "texture": "res://assets/scenery/clockheart/lamp.png",
+        "at": [
+          334,
+          2268
         ],
         "z_index": -8
       }
@@ -210,10 +174,10 @@
   },
   "zone_areas": {
     "Z01_hall": [
-      1110,
-      2420,
-      935,
-      580
+      0,
+      1830,
+      1080,
+      695
     ]
   }
 }

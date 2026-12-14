@@ -328,28 +328,16 @@
             1104
           ],
           [
-            765,
+            844,
             1104
           ],
           [
-            765,
-            1030
+            868,
+            1045
           ],
           [
-            818,
-            1030
-          ],
-          [
-            818,
-            956
-          ],
-          [
-            867,
-            956
-          ],
-          [
-            867,
-            876
+            887,
+            984
           ],
           [
             915,
@@ -360,32 +348,24 @@
             812
           ],
           [
-            992,
+            1010,
             812
           ],
           [
-            992,
-            742
+            1031,
+            725
           ],
           [
-            1056,
-            742
+            1078,
+            725
           ],
           [
-            1056,
-            663
+            1102,
+            642
           ],
           [
-            1105,
-            663
-          ],
-          [
-            1105,
-            595
-          ],
-          [
-            1165,
-            595
+            1140,
+            642
           ],
           [
             1165,
@@ -396,27 +376,7 @@
             554
           ],
           [
-            1417,
-            600
-          ],
-          [
             1440,
-            665
-          ],
-          [
-            1471,
-            740
-          ],
-          [
-            1508,
-            791
-          ],
-          [
-            1518,
-            846
-          ],
-          [
-            1537,
             850
           ],
           [
@@ -981,80 +941,6 @@
         "material": "ground"
       }
     },
-    "mill_orchard_terraces": {
-      "id": "mill_orchard_terraces",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1360,
-            515
-          ],
-          [
-            1410,
-            515
-          ],
-          [
-            1410,
-            589
-          ],
-          [
-            1453,
-            589
-          ],
-          [
-            1453,
-            656
-          ],
-          [
-            1494,
-            656
-          ],
-          [
-            1494,
-            728
-          ],
-          [
-            1532,
-            728
-          ],
-          [
-            1532,
-            792
-          ],
-          [
-            1573,
-            792
-          ],
-          [
-            1573,
-            852
-          ],
-          [
-            1512,
-            852
-          ],
-          [
-            1460,
-            775
-          ],
-          [
-            1415,
-            709
-          ],
-          [
-            1360,
-            634
-          ],
-          [
-            1327,
-            562
-          ]
-        ],
-        "material": "ground"
-      }
-    },
     "feed_pan": {
       "id": "feed_pan",
       "definition_id": "platform.moving",
@@ -1084,6 +970,45 @@
         "initial_running": false
       }
     },
+    "ditch_lower_deck": {
+      "id": "ditch_lower_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          759,
+          1030,
+          128,
+          14
+        ]
+      }
+    },
+    "ditch_middle_deck": {
+      "id": "ditch_middle_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          812,
+          956,
+          110,
+          14
+        ]
+      }
+    },
+    "ditch_upper_deck": {
+      "id": "ditch_upper_deck",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          860,
+          876,
+          80,
+          14
+        ]
+      }
+    },
     "mill_clutch": {
       "id": "mill_clutch",
       "definition_id": "switch.pressure",
@@ -1105,6 +1030,42 @@
             "target": "feed_pan"
           }
         ]
+      }
+    },
+    "mill_ferry": {
+      "id": "mill_ferry",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1641,
+          815
+        ],
+        "platform_size": [
+          112,
+          18
+        ],
+        "one_way": true,
+        "route": [
+          [
+            13,
+            -77
+          ],
+          [
+            -2,
+            -153
+          ],
+          [
+            -41,
+            -222
+          ],
+          [
+            -99,
+            -270
+          ]
+        ],
+        "period": 5.2,
+        "endpoint_dwell": 0.65
       }
     }
   },
@@ -1245,8 +1206,64 @@
           852
         ],
         "z_index": -7
+      },
+      {
+        "name": "DitchLowerBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          847,
+          1091
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "DitchMiddleBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          869,
+          1017
+        ],
+        "z_index": -5,
+        "flip": true
+      },
+      {
+        "name": "DitchUpperBrace",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "source_rect": [
+          30,
+          39,
+          49,
+          53
+        ],
+        "at": [
+          900,
+          936
+        ],
+        "z_index": -5,
+        "flip": true
       }
-    ]
+    ],
+    "mill_cues": {
+      "drive": "grain_balance/drive",
+      "arm": "mill_ferry",
+      "pivot": [
+        1434,
+        738
+      ]
+    }
   },
   "camera": {
     "zoom": 1.6,

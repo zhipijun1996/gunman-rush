@@ -59,8 +59,18 @@ func room_changed(_id: String) -> void:
 	touch.attach(host.active)
 
 func leave_bank() -> bool:
+	if not await move_to(703): return false
+	if host.active.player.position.y > 260:
+		touch.jump(true)
+		if not await stand(210): return false
+		touch.jump(false)
+		await ticks(3)
+	touch.jump(true)
+	await ticks(9)
 	var gate:=FixedWorldProvider.point(host.active_doc.exits.d009.spawn)
 	if not await move_to(gate.x) or not await stand(gate.y): return false
+	touch.jump(false)
+	await ticks(3)
 	touch.jump(true)
 	return await arrive("P02")
 
@@ -80,6 +90,7 @@ func investigate() -> void:
 	if not check(room.room.enemies.is_empty() and dressing.objects[SHARD].visible and not chest.opened(),"a quiet dry bank contains two distinct unclaimed objects"): return
 	await use()
 	if not check(not room.state.value.receipts.has(SHARD) and not room.state.value.receipts.has("income:"+MONEY),"interact at the mouth cannot claim either item"): return
+	if not await move_to(394) or not await stand(shard.y): return
 	if not await move_to(shard.x) or not await stand(shard.y): return
 	if not check(room.services.ledger().gold==ledger_gold and int(room.state.value.inventory.get("health_shard",0))==pieces,"walking over both objects auto-collects neither"): return
 	await use()
@@ -105,6 +116,32 @@ func investigate() -> void:
 	if not await leave_bank(): return
 	check(host.active.controller.actor_resources.health.current==life and host.active.state.has("discover_p02_low_slope"),"return to the P02 ledge unharmed")
 
+func box_first() -> void:
+	if not await move_to(677) or not await stand(871) or not await move_to(477): return
+	if not await move_to(400) or not await arrive("P16"): return
+	var room:=host.active
+	var box:=room.room.physical_action(MONEY)
+	var shard:=FixedWorldProvider.point(host.active_doc.sites[SHARD].at)
+	var gold:int=room.services.ledger().gold
+	if not await move_to(box.position.x) or not await stand(box.position.y): return
+	await use()
+	await ticks(58)
+	if not await move_to(box.position.x+64) or not await move_to(box.position.x-64): return
+	if not check(box.opened() and room.services.ledger().gold==gold+40 and not room.state.value.receipts.has(SHARD),"the box pays first and leaves the fragment below"): return
+	if not await move_to(704) or not await stand(box.position.y): return
+	touch.finger(touch.MOVE,touch.controls.left_center,true)
+	touch.drag(touch.MOVE,touch.controls.left_center+Vector2.DOWN*touch.controls.radius)
+	touch.jump(true)
+	await ticks(8)
+	touch.jump(false)
+	touch.move(0)
+	if not await stand(shard.y) or not await move_to(shard.x): return
+	await use()
+	if not check(room.acquisition.active and room.state.value.receipts.has(SHARD),"the timber shortcut reaches the fragment on the same visit"): return
+	await room.acquisition.finished
+	if not await leave_bank(): return
+	check(not host.active.state.has("gun") and host.active.state.value.receipts.has(SHARD) and host.active.services.ledger().gold==gold+40,"both rewards return through the grass mouth unarmed")
+
 func run() -> void:
 	root.add_child(host)
 	host.room_changed.connect(room_changed)
@@ -114,6 +151,16 @@ func run() -> void:
 	await investigate()
 	check(await host.active.audio_service.shutdown(),"release room sounds after the two round trips")
 	host.free()
+	if not failures:
+		host=FieldTerracePilot.new()
+		root.add_child(host)
+		host.room_changed.connect(room_changed)
+		host.enter_room("P02","d001")
+		await ticks(8)
+		touch.attach(host.active)
+		await box_first()
+		check(await host.active.audio_service.shutdown(),"release audio after box-first route")
+		host.free()
 	await process_frame
 	print("PLAINS P16 failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

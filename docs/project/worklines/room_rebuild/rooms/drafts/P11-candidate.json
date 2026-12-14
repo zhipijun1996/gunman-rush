@@ -1,0 +1,590 @@
+{
+  "schema": 3,
+  "room_id": "P11",
+  "bounds": [
+    0,
+    0,
+    3400,
+    1175
+  ],
+  "exits": {
+    "d013": {
+      "point": [
+        3400,
+        750
+      ],
+      "spawn": [
+        3352,
+        750
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        550,
+        950
+      ]
+    },
+    "d012": {
+      "point": [
+        0,
+        500
+      ],
+      "spawn": [
+        48,
+        500
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "span": [
+        300,
+        700
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        3352,
+        750
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/lowlands.webp",
+    "pieces": []
+  },
+  "sites": {},
+  "camera": {
+    "zoom": 1.4
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "mill_outrider": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
+      },
+      "arch_watch": {
+        "species_id": "species.7aa003bee373",
+        "drop_profile_id": "drop.7aa003bee373.t0"
+      },
+      "underarch_grazer": {
+        "species_id": "species.2411e8295a35",
+        "drop_profile_id": "drop.2411e8295a35.t0"
+      }
+    }
+  },
+  "entities": {
+    "drift_seed": {
+      "id": "drift_seed",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1320,
+          368
+        ],
+        "platform_size": [
+          124,
+          24
+        ],
+        "one_way": true,
+        "endpoint": [
+          170,
+          0
+        ],
+        "route": [],
+        "period": 4.8,
+        "endpoint_dwell": 0.33,
+        "phase_offset": 0,
+        "sink_speed": 52,
+        "rise_speed": 90,
+        "max_sink": 112,
+        "state_scope": "attempt",
+        "section_id": "main"
+      }
+    },
+    "pass_crosswind": {
+      "id": "pass_crosswind",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1198,
+          216,
+          407,
+          296
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          1,
+          0
+        ],
+        "wind_acceleration": 320,
+        "wind_speed_cap": 90
+      }
+    },
+    "back_porch_coins": {
+      "id": "back_porch_coins",
+      "definition_id": "interaction.coin_chest",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1596,
+          698
+        ],
+        "cache_id": "scatter22_P11",
+        "amount": 0
+      }
+    },
+    "mill_outrider": {
+      "id": "mill_outrider",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1050,
+          301
+        ]
+      }
+    },
+    "arch_watch": {
+      "id": "arch_watch",
+      "definition_id": "enemy.sentry",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1928,
+          280
+        ]
+      }
+    },
+    "underarch_grazer": {
+      "id": "underarch_grazer",
+      "definition_id": "enemy.patrol",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          2740,
+          1013
+        ]
+      }
+    },
+    "east_root_briar": {
+      "id": "east_root_briar",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          2640,
+          572,
+          65,
+          20
+        ],
+        "facing": "up"
+      }
+    },
+    "west_cutbank": {
+      "id": "west_cutbank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            0,
+            518
+          ],
+          [
+            520,
+            518
+          ],
+          [
+            520,
+            578
+          ],
+          [
+            310,
+            578
+          ],
+          [
+            310,
+            700
+          ],
+          [
+            112,
+            700
+          ],
+          [
+            112,
+            1032
+          ],
+          [
+            0,
+            1032
+          ]
+        ]
+      }
+    },
+    "east_cutbank": {
+      "id": "east_cutbank",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            2940,
+            768
+          ],
+          [
+            3400,
+            768
+          ],
+          [
+            3400,
+            1032
+          ],
+          [
+            3255,
+            1032
+          ],
+          [
+            3255,
+            875
+          ],
+          [
+            3090,
+            875
+          ],
+          [
+            3090,
+            821
+          ],
+          [
+            2940,
+            821
+          ]
+        ]
+      }
+    },
+    "wash_bed": {
+      "id": "wash_bed",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            0,
+            1032
+          ],
+          [
+            3400,
+            1032
+          ],
+          [
+            3400,
+            1175
+          ],
+          [
+            0,
+            1175
+          ]
+        ]
+      }
+    },
+    "west_drying_rack": {
+      "id": "west_drying_rack",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          470,
+          410,
+          310,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "orchard_roost": {
+      "id": "orchard_roost",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            790,
+            320
+          ],
+          [
+            1200,
+            320
+          ],
+          [
+            1200,
+            363
+          ],
+          [
+            1090,
+            389
+          ],
+          [
+            905,
+            391
+          ],
+          [
+            790,
+            364
+          ]
+        ]
+      }
+    },
+    "watch_crown": {
+      "id": "watch_crown",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            1572,
+            300
+          ],
+          [
+            2160,
+            300
+          ],
+          [
+            2160,
+            351
+          ],
+          [
+            2024,
+            383
+          ],
+          [
+            1740,
+            384
+          ],
+          [
+            1572,
+            348
+          ]
+        ]
+      }
+    },
+    "chime_span": {
+      "id": "chime_span",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2165,
+          444,
+          350,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "thorn_lip": {
+      "id": "thorn_lip",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "material": "ground",
+        "points": [
+          [
+            2380,
+            592
+          ],
+          [
+            2820,
+            592
+          ],
+          [
+            2820,
+            637
+          ],
+          [
+            2632,
+            668
+          ],
+          [
+            2445,
+            650
+          ],
+          [
+            2380,
+            629
+          ]
+        ]
+      }
+    },
+    "tower_overlook": {
+      "id": "tower_overlook",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2800,
+          675,
+          265,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "crossing_loft": {
+      "id": "crossing_loft",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1100,
+          600,
+          370,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "sluice_cap": {
+      "id": "sluice_cap",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1468,
+          716,
+          315,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "low_weir": {
+      "id": "low_weir",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1230,
+          882,
+          279,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "reed_shelf": {
+      "id": "reed_shelf",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          1848,
+          846,
+          345,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "wash_sill": {
+      "id": "wash_sill",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          2515,
+          905,
+          335,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "sluice_cutter": {
+      "id": "sluice_cutter",
+      "definition_id": "hazard.gear",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          2140,
+          889
+        ],
+        "travel": [
+          0,
+          -109
+        ],
+        "period": 3.4,
+        "phase": 0.0,
+        "state_scope": "attempt",
+        "path_mode": "linear",
+        "endpoint_dwell": 0.3
+      }
+    },
+    "sluice_teeth": {
+      "id": "sluice_teeth",
+      "definition_id": "hazard.spikes",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1795,
+          1012,
+          108,
+          20
+        ],
+        "facing": "up"
+      }
+    },
+    "culvert_bellows": {
+      "id": "culvert_bellows",
+      "definition_id": "traversal.launcher",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          697,
+          1027
+        ],
+        "launch_direction": [
+          -0.2,
+          -1
+        ],
+        "launch_speed": 1840,
+        "face_size": [
+          96,
+          12
+        ]
+      }
+    },
+    "net_knot": {
+      "id": "net_knot",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          812,
+          849,
+          240,
+          16
+        ],
+        "one_way": true
+      }
+    }
+  }
+}

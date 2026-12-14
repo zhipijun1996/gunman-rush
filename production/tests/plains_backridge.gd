@@ -90,6 +90,11 @@ func ride_down() -> bool:
 
 func freight() -> bool:
 	if not await begin("P14","d018"):return false
+	var terrain := session.room.get_node("TerrainComposer") as TerrainComposer
+	var threshold := terrain.seams.filter(func(seam: Dictionary) -> bool:
+		return seam.axis == "vertical" and seam.x == 1328 and seam.start == 518
+	)
+	if not verify(threshold.size() == 1 and not threshold[0].swap_materials and threshold[0].texture.ends_with("plains_gear_city_transitions.png"), "the authored bank uses a plains-to-gear transition tile at the existing threshold"): return false
 	marker("start")
 	if not await walk(940) or not await stand(633):return verify(false,"stone weighing apron")
 	if not await step_up(1055,572) or not await step_up(1210,500):return false

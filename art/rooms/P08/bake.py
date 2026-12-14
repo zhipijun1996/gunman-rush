@@ -142,6 +142,16 @@ def bake_interiors():
             for top, bottom, y, end_y in ((0, threshold, 0, 384), (threshold, 480, 384, 480)):
                 part = plate.crop((left, top, right, bottom))
                 result.paste(part.resize((end_x - x, end_y - y), Image.Resampling.LANCZOS), (x, y))
+        if name == "west_station":
+            # Clear the former painted bench beneath the window. The actual
+            # charging station is assembled in Godot at the existing anchor.
+            patch = Image.open(SOURCE / "west_station_wall_patch.webp").convert("RGB")
+            blend = Image.new("L", patch.size)
+            for y in range(patch.height):
+                for x in range(patch.width):
+                    edge = min(x, patch.width - 1 - x, y, patch.height - 1 - y)
+                    blend.putpixel((x,y), min(255, edge * 64))
+            result.paste(patch, (438,347), blend)
         result.save(OUTPUT / (name + "_interior.webp"), quality=94, method=6)
 
 

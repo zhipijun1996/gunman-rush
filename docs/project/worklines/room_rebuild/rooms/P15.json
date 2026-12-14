@@ -1,89 +1,115 @@
 {
   "room": "P15",
-  "stage": "art",
-  "accepted_stages": [
-    "design"
-  ],
+  "stage": "design",
+  "accepted_stages": [],
   "approval": [],
   "design": {
-    "scope": "现行入穴空间复原、相邻路线与构图迁移校准。",
-    "goal": "从亮岸看清东侧折返点，下探菌光，再认回原上岸。",
-    "obstacle": "地形遮挡下层，长降落需要能看清下一段实际支撑。",
-    "clue_feedback": "石舌在东侧结束，洞顶与可站面的轮廓分别引向下层和回程台阶。",
-    "decision": "从上岸停步观察后继续下探或原路回去，重试时利用真实下层岸。",
-    "payoff": "从狭槽转为天然洞口，前往 M01 接收段或返到 P13。",
-    "recovery": "下层可站岸与东侧台阶已经过实际往返；无独立致死惩罚或作战消耗声明。",
+    "scope": "从平原根颈落入通往菌穴的采集廊，两扇上下出口之间横穿旧采架和菌岸。",
+    "goal": "从上口直接看见地势向两侧展开。向西走采架再下草生刺床；向东先看闭合石盖、发光蛾茧和花台哨兵，决定何时开盖。",
+    "obstacle": "西刺床隔开采架落地面的左右端，低处巡游体绕守菌岸。东哨兵的射线越过花台，朝灯囊出枪时还要管理反冲站位。",
+    "decision": "不点灯可向西绕架下探，跃刺后与巡游体对阵；在东侧射出光蛾后，可以回到已开的石盖直接落回中层，也可抢上花台打哨兵，走外侧长廊观察底舱后折返。 从低处望向两边，西侧可以跟着巡游体回到岩龛，东侧则要在低顶下越刺后原路折回。",
+    "recovery": "花台下方横贯干架；进入灯盖落口会被架面接住，左沿还接一层菌帽架。M01 的回访口接在右侧干岸，可以从低菌台反冲回架上，沿桥绕回上口。",
+    "composition": "原左右实岩内分别开出采架回廊与菌岸。两层共用中央通体空腔，花桥与下方干架之间有支柱。背景由浅根层渐转入菌盖，承受落地和越刺的轮廓全部水平。",
     "actions": [
-      "观察落点",
-      "降层",
-      "沿地形折返",
-      "普通跳跃",
-      "越过实体门线"
+      "从接收台左侧落到采架背面，向右跳过根生刺床，再转到下层处理巡游体。",
+      "从右侧落在闭石盖，移到稳固木桥射灯囊，等蛾停在花上，再选择走开口还是守桥哨兵外侧。",
+      "从 M01 反向回干岸，先穿到中层，再从下方穿上旧桥，以反冲返回日光上口。"
     ],
-    "composition": "保持看见东端转折、下层踏面和材质过渡，专项美术避免造出假踏面。"
+    "clue_feedback": "花台与门盖同高，蛾从囊飞向灯心后常驻。盖下透出干木横梁和低处接收岸，中央高低桥能从两端相互看到。 真下门的两侧贴壁菌褶与远处青光通向同一个开口，岸头可以在越过门线前停步比较菌岸与洞底。",
+    "payoff": "采菌架末端的小箱给 2 枚。低岸巡游体身后有 3 枚，湿岸刺床外有 4 枚。去 M01 可直接从灯盖下行，返回时可从花桥下的支架重新登高。",
+    "alternative": "原方案左右 3/4 多为实岩，开盖或绕盖都局限在中间一条竖缝。比较过开两条对称井的草案，选择西采架下穿、东长廊回卷，在中央交会，让不同来向的挑战具有不同地形和敌情。"
   },
   "selected": [
-    "terrain.polygon"
+    "terrain.polygon",
+    "platform.timber",
+    "environment.local_light",
+    "switch.light",
+    "gate.masonry",
+    "hazard.spikes",
+    "enemy.patrol",
+    "enemy.sentry",
+    "recovery.anchor",
+    "interaction.coin_chest"
   ],
   "conditions": [
-    "从 P13/d019 与 M01/d225 的接收岸出发。M01 是接收段，实际世界进展按锁包。"
+    "d019 接 P13；d225 接 M01，沿原门和能力资格。"
   ],
-  "applicability": {
-    "recovery": {
-      "applicable": false,
-      "reason": "本轮仅复看下层落点和原路回升，没有战斗、机制失败或死亡恢复变化。"
-    }
+  "next": "手机复审采菌架、低岸回头路和刺床外的金币提示，独立首遇对照使用旧版洞沿观察。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "Godot 原生触控实走，真邻房跨门开始并越过真终门。可复跑模式 west、east、return、light。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P15-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
+    "room_document_sha256": "dd9078182ef2f056ce791193a3301f3d2f04216dd7c8c4cf29d3bd27160a7547",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-grotto.log",
+        "sha256": "6272b6d8f0600dc72ffd29942f67ecc896365e689604ef7afdcbdbcd7c093499"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/west-trace.json",
+        "sha256": "0e1f71ae1921e85dadefe3776d8d9c64700bf7cb896696b5d22ffa1c161a17a7"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
+        "sha256": "e54eac9db88be6b6fbd1324a71cfa55f586379cff3c503554be2834a86416362"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/return-trace.json",
+        "sha256": "f53dec14d782a1658c9f454dc05f2aad0c756dab793afd47607236c1d855e28c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/light-trace.json",
+        "sha256": "f856adf0f5fcfce502be84e90e931ffed3faed18cf3f9d86c4e930b1d13e8cc7"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-reload.log",
+        "sha256": "da2d7fac853c6a2d87431e0f2455b489349935dbff0288676d2711898aa8e432"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/west-reload.log",
+        "sha256": "884a19e19de809a818f4fc2bc5d73b16c2e7570bf98ac3d0e7f657fdcf20d85b"
+      }
+    ]
   },
   "checks": {
     "sketch": {
       "status": "通过",
       "artifacts": [
         {
-          "role": "annotated",
-          "path": "docs/project/worklines/room_rebuild/rooms/P15-sketch.svg",
-          "sha256": "095f51231a0f4cf040163c9e423547df438f8fb4f2df3fe2a928ba3b4d834400"
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-silhouette.svg",
+          "sha256": "af9366e585d71411d1238582a0864e1991c7bda53c2b2d46f6c9d717e3568398",
+          "role": "silhouette"
         },
         {
-          "role": "silhouette",
-          "path": "docs/project/worklines/room_rebuild/rooms/P15-outline.svg",
-          "sha256": "b75ca80a6ac781b09bb5470291956c9a34cf0c1e87dfb43c021b218b79e70c38"
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P15-annotated.svg",
+          "sha256": "f97c1f4472a5df236fedb70c620a0b9c44fe797fbd525617f0791d39e6ddf793",
+          "role": "annotated"
         }
       ],
-      "input_sha256": "d6b917ecaeb3c65f36725ded4b764bd3dbcd94b97ac0bde8fc563dadcf004f62"
-    },
-    "recovery": {
-      "status": "不适用"
-    },
-    "normal_camera": {
-      "status": "通过",
-      "input_sha256": "b3df18ec7bd70016bfea9e7c9114cc2d573d3a5c50445796ab1cec696473d508",
-      "artifacts": [
-        {
-          "path": "build/room-production/P15-lower-bank-full.png",
-          "sha256": "36f7a160be9b2287fba8df668015086d58579e32835cd37293cbac9cc51412bf"
-        },
-        {
-          "path": "build/room-production/P15-lower-bank-no-dressing.png",
-          "sha256": "61b74d43ace339602e62f6b0934e214a0d37425c20901e47c567eec45c41591b"
-        }
-      ],
-      "next": "覆盖 x≈929.67、y≈909.93 的下岸画面和图层切换。独立正常机位还覆盖东端和过 d225。"
-    },
-    "motion": {
-      "status": "通过",
-      "input_sha256": "b3df18ec7bd70016bfea9e7c9114cc2d573d3a5c50445796ab1cec696473d508",
-      "artifacts": [
-        {
-          "path": "build/room-production/grotto.mp4",
-          "sha256": "0e136d6d789eadca0f7cb2d7e71dd9e32a6ef776844a3022c0aaaba7ad84c1cf"
-        }
-      ],
-      "next": "正式输入回放覆盖 d019 起点、落岸、M01 接收及返 P13。真实设备和声音另验。"
+      "input_sha256": "58164e759db8ff2dc8ca5ee5a02854271093bec2e8ee4a9857e038f976fb4cb9"
     }
   },
-  "next": "按已核机位保护草沿和形体辨识。下次改造景只重看受影响机位，改地形则复走往返。",
   "notes": [
-    "无历史美术接续实走了 d019→东折→d225→M01→原路返回共 17 项；实体材质在 P15 仍是平原，进入 M01 才切换。",
-    "下岸同机位对照移去造景后，草沿、实体、主角轮廓位置一致。菌盖靠近真实脚点，后续修改保留草沿辨识。"
-  ]
+    "光蛾保持停在花旁。西线不用唤蛾也能通过采架和刺床，东部走外廊会与花台哨兵相遇，下岸回访能反向登桥。",
+    "新混合远景保留平原石色与深层菌盖，将前景水平踏面与背景伞缘拉开。两处旧架柱承托窗内横木。",
+    "上版 2ebb5e5c 独立首遇循菌光主动从 d225 进入 M01。保留旧记录作参照。",
+    "三处小箱沿用本房实例收据。定向触控独立走西路、东路，各开箱并检查实际钱包增量，再返回中央菌洞。灯盖直下和逆向登高都可绕开箱子。"
+  ],
+  "candidate_review": {
+    "input_sha256": "776149d4416d3b1289f9e3f3f2024ae378c44910779fe6ce0c759eb9f5260fee",
+    "status": "通过",
+    "reviewer": "独立 AI 审图与实录复核（review_path）",
+    "first_read": "蘑菇洞横向铺开，上层左右架台隔着空档，底部紫色台阶之间有一口发亮的豁口。红衣人站在近顶薄板，木横梁、两侧草地、下层紫边都可落。中上带齿轮的绿条平台怎么运转、灯旁小杆用途、蘑菇帽能否踩都不确定。想从左上箱开始，借中层板绕开刺再去右侧灯边试机关，落到下层跨刺摸箱，回看亮井。",
+    "observation": "绿草沿、紫地和青光出口层级清晰，中间薄板偏暗，远处菌帽可踩性及灯杆和桥关系静态难读。西上箱在 1.3 秒受生命提示短暂遮挡一角，左行后可见。东箱在刺前露出，起跳前能决定是否绕行，跳键和箱短暂靠近。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence"
+  },
+  "route_review": {
+    "input_sha256": "56244915a761066145112759d8e1d036ce0fa2529bd4ae965f03ffe9a20b1188",
+    "status": "通过",
+    "reviewer": "独立 AI 审图与实录复核（review_path）",
+    "observation": "独立审看定向录像与同源轨迹。西线上箱钱包从 0 到 2，清敌后为 5，11 秒靠近西下箱，12 秒增至 8，右返后五心抵达 M01。东线先引蛾点灯、清哨兵，11.6 秒刺床外可见东箱，12.8 秒开箱，13.5 秒钱包从 5 到 9，15.6 至 16.1 秒从低龛越刺跳回高岸，19 秒五心进入 M01。本轮未做独立盲玩。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence/east-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P15-evidence"
+  }
 }

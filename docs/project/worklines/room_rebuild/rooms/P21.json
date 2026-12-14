@@ -1,0 +1,105 @@
+{
+  "room": "P21",
+  "stage": "compare",
+  "accepted_stages": [],
+  "approval": [
+    {
+      "scope": "P21 失败回休息处，西驿的休息设施使用充电站。",
+      "source": "用户本轮反馈「p21失败回休息处。休息处应该是一个充电站不是长凳，需要修改」。"
+    }
+  ],
+  "design": {
+    "scope": "把 P08 来向、镇下旧风车院、巡航机战斗、主动领赏与通往 P18 的出口放进同一间屋。",
+    "goal": "从井口先读出首领、车道和两侧检修架，再下到院底应战。",
+    "obstacle": "巡航机装甲会弹开正面射击，落铃追踪停留点，地波沿地面扩散，车轮追到边缘会刹停。",
+    "decision": "从井口可返回西驿，也能沿吊廊下落开战。近端可跳上检修架躲地波，远端能从车道获得主铃射线；冲车逼近时向下反冲越过。",
+    "recovery": "地形由两层吊台、车道及两侧检修架承接。西驿充电后如在本房战败，真实复活在 P08 西驿的充电站，可以从原井重新挑战。",
+    "composition": "全房 800×450。左上来向是连到屋架的井唇与中层吊廊，下面两座检修架承担换位。风车远景定位，首领的主铃和刹车姿态在四条物理内缘以内。",
+    "actions": [
+      "从 P08 井口落到第一块吊台，读出落点和首领再往下",
+      "根据落铃和地波决定留地面射击主铃、跳台避开地波或反冲越过车身",
+      "主动确认首次胜利，领 45 币，过 d401 到 P18"
+    ],
+    "clue_feedback": "主铃和装甲的命中特效不同，冲车会转身预警。地波、落铃和真实车身决定玩家要走哪一层。",
+    "payoff": "玩家先在高处看到全场，再自己决定入场。通关后原份世界进度与下一间调律棚接上。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "gate.masonry@gate_mode=portcullis"
+  ],
+  "conditions": [
+    "v45 从 P08 经 d400 首访，需米拉对话和 Z01 现场调查，并保留初始枪；东侧 d401 要实际确认 P21 胜利。",
+    "使用已发放 P07 清场档实走到 P21，无授予后期能力。"
+  ],
+  "next": "请按新单屏房的当前完整图和实战小段复核灯光、攻防可读性及首玩；旧多区布局的首玩口述与对比记录已归档。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "badc55446c644058b518948cd4ec74c431f6ef32aadd8b600da3dbbd8d89a068",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-outline.svg",
+          "sha256": "4ba947c8abe3823abfbc640cef2a797153ac6fd419f28a80ce661b4e17c47137",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P21-sketch.svg",
+          "sha256": "febefebfe5593a1b5227dccf1bfbf4ffc969eb1c6fa5781456ae90ec22985e9d",
+          "role": "annotated"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "b40b4ba89bd8f78eb577e17f93c129ed424fa7ee8f44835e369e47291d1bc55d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P21-1280x720.webp",
+          "sha256": "2c1f2a071bf5b22e8e57010857a922bc20bee4692c2c84e71759a50fb734680a"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "a5451c2a8e0c8c836f06c127cc051a65d267a7c9f3f82cbc9e60a5c03189004b",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P21.mp4",
+          "sha256": "531e21ec29820061e7e7e788c60253a84706266b5d3e18d845c7ee9c5e4b5915"
+        }
+      ],
+      "next": "完整路线与击破见同目录的 P21-route.log 与 P21-duel.log。"
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "充电、真实死亡和重复入井共 29 项已实测，当前只归档连贯输入日志。专项录像待补。"
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "新井口吊廊需要无标注首玩。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "旧多区画面只作为历史几何对照，待审新房。"
+    },
+    "approval": {
+      "status": "未验",
+      "next": "待手机审看当前版本。"
+    }
+  },
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/P08.json",
+      "production/game/application/world_rest_sequence.gd",
+      "production/game/content/world_native_boss.gd",
+      "production/game/content/world_encounter_arena.gd",
+      "production/game/content/world_content_room_bridge.gd"
+    ],
+    "visual": [
+      "production/assets/scenery/p08/west_station_interior.webp",
+      "production/game/presentation/world/station/world_charging_station.gd",
+      "production/assets/scenery/p07/rail_hangers.webp"
+    ]
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "room": "P09",
+  "stage": "art",
+  "accepted_stages": [
+    "design",
+    "implementation"
+  ],
+  "approval": [
+    {
+      "scope": "按手机已展示的整房草图范围开工",
+      "source": "用户在对话中补充「还有p09」"
+    }
+  ],
+  "design": {
+    "scope": "完整左侧改为从 P18 接收岸到镇闩的空中攀登，右侧露天货场接封闭 G01。",
+    "goal": "从 P18 在真实来向上依次搭三座斜行载台，分岔去开西侧回镇闩或从东侧进工厂。",
+    "obstacle": "三台各自斜行，前两台先左后右送到货场分岔，第三台回到上层西侧。固定接力点受俯冲怪威胁。",
+    "clue_feedback": "空中仅用载台边缘、轨道定位钉与固定接力台引路。仅在真实边界门标亮框；下部除 P18 返井之外都是实体回收面。",
+    "decision": "看准台端位置换乘，在中途固定台先避过俯冲锁点或打断，然后选去右侧工厂或继续向左攀登。",
+    "payoff": "上层左闩开通回镇近路；东侧继续由露天走向封闭的厂房。",
+    "recovery": "错过第一座移动台有实体接脚面；穿越时可退到固定接力台。白盒再实走带怪的连续失误重试。",
+    "actions": [
+      "从 P18 接收岸跳到固定出发台",
+      "搭第一座载台向左上到中段固定台",
+      "搭第二座载台向右上到分岔",
+      "从露天货场进厂，或过第三座载台和俯冲怪到左上镇闩"
+    ],
+    "composition": "左缘是连续岩壁，唯一穿过墙体的是高处镇门。底部只留 P18 井口。右部沿露天货轨接实体厂墙，室内屋盖止于门内。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.moving@motion_mode=cycle",
+    "platform.shot_rail",
+    "enemy.diver",
+    "enemy.charger",
+    "enemy.sentry"
+  ],
+  "conditions": [
+    "v45 门线。d008 西边且房内首开，d011 南边且需共鸣脉冲，d220 东边。"
+  ],
+  "next": "手机审看左上岩岸、左下井口和工厂正反向。当前整房独立首玩待封存。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "a96020083f33691dea1b6d7b0b314dcbc267618a466cdfa7d4d097469d440b4b",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-sketch.svg",
+          "sha256": "8395fe6b0a5f382ac5d5c180096936fb0b7e246ce8e7969cd6886d6538accdbf",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-outline.svg",
+          "sha256": "247b6dfabcbd854a177e31928450195723f643a6a81bbbc8caea51ac09a5355f",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-incoming.svg",
+          "sha256": "67de3ef323444af215a396d98c4600a238044b37896633fd0d72aed58422ab62",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-junction.svg",
+          "sha256": "b39dbcb7a8d8e27b1dd6dac825e5565f3418b72afff1a8754bd176ebaf4de686",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-outgoing.svg",
+          "sha256": "e452b67a7bce6771471e333b92256b5ad950bb1e976f63784801881ea94e2160",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-seams.svg",
+          "sha256": "cf8aa517030773d6d66aee3582e008ee7c466bc3fa964470980c2f951d7ca1d1",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-air-high.svg",
+          "role": "silhouette",
+          "sha256": "376ff46861a7115603a68df520b0c9045b797917b5b2ecd06b051f4294d16082"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P09-lower-transfer.svg",
+          "role": "silhouette",
+          "sha256": "dac3f0a93f2dbeb5bad4dfcfc9892b644e73f6ac8e4e89db7ab3d10a0d4841d4"
+        }
+      ]
+    },
+    "approval": {
+      "status": "通过",
+      "input_sha256": "a96020083f33691dea1b6d7b0b314dcbc267618a466cdfa7d4d097469d440b4b",
+      "artifacts": [
+        {
+          "path": "art/rooms/P09/redesign.md",
+          "sha256": "b01378e5e6e069212835f6b9fc3f24a946d8b7b4540e9d72a2c1c1ed575cb200"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "d7c0479bc9d48cd9a60fa4710ea41a82631e56c77e47ad280034e23c799b698d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/factory.mp4",
+          "sha256": "fd607b33fb5c4ddbc207367aa619cff772e12dcd453794798e5f6cdb3d7c99f2"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/west.mp4",
+          "sha256": "060cbcf87ef5d7aa983cca1e82f2029798468b57325dedbf57a4a7460203a6f9"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "d7c0479bc9d48cd9a60fa4710ea41a82631e56c77e47ad280034e23c799b698d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/climb.mp4",
+          "sha256": "93e1aaf999416b3e119efb9ce5187c7a7dcd457c6f510d65433e6e58a97c43bb"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "b99557f33de942e785fa1346f6c5b2bdac13d6c6bc0b7d3337bebc59137ee39d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/lower.webp",
+          "segment": "shaft_approach",
+          "sha256": "ac3b92d28879fe9a28ca3596a7b1083ca8d40345d252f05221e5eb621502e2ba"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/upper.webp",
+          "segment": "town_upper",
+          "sha256": "fe2272d3d3074910f0f65214eedc6a856608a462a5e022a2cf433c070c3c519d"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/approach.webp",
+          "segment": "factory_seam",
+          "sha256": "0e919374d20edb7cf298811c31b721e49829ce9a997a09ecedc42b2c7d822556"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/outside.webp",
+          "segment": "factory_seam",
+          "sha256": "1b040e5e13ce5274c520721e2aab9aeafa92b75a886a7344ac940a85d026166b"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/inside.webp",
+          "segment": "factory_seam",
+          "sha256": "43ad240a09b06dd99dc25b5e170ec2b20ca2fa7809bf0e2036ac60c9cc907a53"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/reverse.webp",
+          "segment": "factory_seam",
+          "sha256": "2c8f9ccad11d51fe1bf12c83a0b41345669c8a0c2d700cd645fb3bf08cb1ccec"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "b99557f33de942e785fa1346f6c5b2bdac13d6c6bc0b7d3337bebc59137ee39d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/climb.mp4",
+          "segment": "shaft_approach",
+          "sha256": "93e1aaf999416b3e119efb9ce5187c7a7dcd457c6f510d65433e6e58a97c43bb"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/west.mp4",
+          "segment": "town_upper",
+          "sha256": "060cbcf87ef5d7aa983cca1e82f2029798468b57325dedbf57a4a7460203a6f9"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P09/factory.mp4",
+          "segment": "factory_seam",
+          "sha256": "fd607b33fb5c4ddbc207367aa619cff772e12dcd453794798e5f6cdb3d7c99f2"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "首遇报告在末次井口立面修订前，保留原件与构建标记。现版路线用正式触控重新验证。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "作者对照已保存。手机页继续审看复杂路线与过门。见 docs/project/worklines/room_rebuild/evidence/P09/comparison.md。"
+    }
+  },
+  "notes": [
+    "按无字图先分别盘点左缘、下缘和右缘。第一轮审查看见底部有两条竖缝，将第二条封成落脚岩体；复核逐边计数为一、一、一。",
+    "左侧三个移动台的连续无怪路线从 P18 接收坐标到镇闩落点。中转与高台分别测试俯冲怪对同一停位的影响。",
+    "拆掉左下悬空门架与左上越出岩岸的栅片。下部接收台落地灯作为真实井口地标；工厂入口由砖墩、排气筒与同源的内外厂房切片跨 d220 接续。",
+    "首领房封场接入后，用当前运行时重走本房正式路线，重录三段原速实机并抽取普通机位。",
+    "收料门室外立面扩大至 658，沿草岸过 d220 后进入砖面厂房。实机 39 项通过，双向过门时屏边裁切，G01 左缘的回复提示会短暂遮人，室外右侧土层边缘可见细亮线。",
+    "相邻房 P08 的井肩下缘收陡后重走正式路线，无录屏分支 45 项通过，实录分支 39 项。本房地形、门位、机位和画面素材无变化。",
+    "中转台加宽，首次俯冲换来向。新一轮触控与普通机位补拍，脉冲反击另走 d011 访档。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/receivers/G01.json",
+      "production/tests/plains_p09.gd",
+      "production/rooms/world/P08.json",
+      "production/rooms/world/P18.json"
+    ],
+    "visual": [
+      "production/rooms/world/receivers/G01.json",
+      "production/assets/scenery/p09_receiving_v2/receiving_bay.webp"
+    ]
+  },
+  "art_segments": [
+    "shaft_approach",
+    "town_upper",
+    "factory_seam"
+  ]
+}

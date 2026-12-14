@@ -4,6 +4,7 @@ extends Node2D
 ## Receipts, story flags, quest items, currency and equipment share one revision.
 signal station_departure(origin: String, destination: String, revision: int)
 const REACH := 44.0
+const INTRO_PULSE := "intro_active_skill"
 var session: OrdinaryRoomSession
 var rows := {}
 var positions := {}
@@ -11,6 +12,7 @@ var markers := {}
 var quests := {}
 var menu: WorldContentMenu
 var hint: Label
+var pulse_diaphragm: Sprite2D
 
 func install(host: OrdinaryRoomSession, doc: Dictionary) -> void:
 	session=host
@@ -79,6 +81,13 @@ func add_site(row: Dictionary, kind: String, site: Dictionary) -> void:
 		npc.texture=UnderworldActors.icon_texture(&"merchant")
 		UnderworldActors.place_humanoid(npc,Vector2.ZERO)
 		mark.add_child(npc)
+	elif row.id==INTRO_PULSE and site.get("illustrated",false):
+		pulse_diaphragm = Sprite2D.new()
+		pulse_diaphragm.texture = WorldAcquisitionPresentation.PULSE
+		pulse_diaphragm.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pulse_diaphragm.position.y = -72
+		pulse_diaphragm.scale = Vector2.ONE * .76
+		mark.add_child(pulse_diaphragm)
 	elif site.get("illustrated",false):
 		pass
 	elif row.get("reward_kind")=="equipment" and EquipmentCatalog.ICONS.has(row.catalog_id):
@@ -114,6 +123,8 @@ func refresh(_revision: int) -> void:
 		node.visible=not (info.kind=="rewards" and done(id))
 		if info.kind=="npcs" and (not eligible(info.data) or (info.data.services==["dialogue"] and text_for(id).is_empty() and giver_events(id).is_empty())): node.hide()
 		node.modulate=Color.WHITE if eligible(info.data) else Color("9899a0")
+	if is_instance_valid(pulse_diaphragm):
+		pulse_diaphragm.visible = not done(INTRO_PULSE)
 
 func near(id: String) -> bool:
 	if not rows.has(id) or not session.lifetime.active or not session.controller.active or not session.player.is_on_floor(): return false
@@ -125,12 +136,28 @@ func near(id: String) -> bool:
 
 func _physics_process(_delta: float) -> void:
 	if menu==null: return
+	if menu.visible_panel():
+		hint.hide()
+		return
 	var nearby:=choices()
-	hint.visible=not nearby.is_empty() and not menu.visible_panel()
-	if hint.visible:
+	if not nearby.is_empty():
 		var id:=nearby[0]
-		hint.text=session.controller.router.interact_prompt(title(rows[id].data))
-		hint.position=positions[id]-Vector2(hint.get_minimum_size().x*.5,68)
+		_show_hint(positions[id],session.controller.router.interact_prompt(title(rows[id].data)))
+	elif _pulse_in_approach():
+		_show_hint(positions[INTRO_PULSE],"调律台 · 领取共鸣脉冲")
+	else:
+		hint.hide()
+
+func _pulse_in_approach() -> bool:
+	if not is_instance_valid(pulse_diaphragm) or not pulse_diaphragm.visible or not session.controller.active:
+		return false
+	var difference: Vector2 = session.player.position - positions[INTRO_PULSE]
+	return session.player.is_on_floor() and absf(difference.x) <= 380 and absf(difference.y) <= 160
+
+func _show_hint(point: Vector2, text: String) -> void:
+	hint.text = text
+	hint.position = point - Vector2(hint.get_minimum_size().x * .5, 68)
+	hint.show()
 
 func choices() -> Array[String]:
 	var ids: Array[String]=[]
@@ -149,7 +176,7 @@ func interact() -> bool:
 	return true
 
 static func title(row: Dictionary) -> String:
-	if row.id=="intro_active_skill": return "共鸣脉冲"
+	if row.id==INTRO_PULSE: return "共鸣脉冲"
 	var label := str(row.get("label",row.get("display_name",row.get("name",row.get("interaction","调查")))))
 	if row.has("reward_kind"):
 		var item := WorldGrantResult.catalog_item(row)
@@ -182,8 +209,9 @@ func pending_gift_names(npc_id: String) -> PackedStringArray:
 func text_for(id: String) -> String:
 	var row: Dictionary=rows[id].data
 	var lines:=PackedStringArray()
-	if row.id=="intro_active_skill":
-		return "朝目标瞄准，轻触技能键或按 Q。短暂蓄力后，脉冲将沿瞄准方向射出。"
+	if row.id==INTRO_PULSE:
+		var controls := session.controller.router.weapon_skill_prompt("脉冲")
+		return "瞄准右下方的练习铃，%s。短暂蓄力后，脉冲沿瞄准方向射出。练好或想继续走时，沿工作台上方的木台逐层跳上屋顶。" % controls
 	if row.has("dialogue"):
 		for line: Dictionary in row.dialogue: lines.append(str(line.speaker)+"　"+str(line.text))
 	elif rows[id].kind=="npcs":
@@ -241,7 +269,7 @@ func grant(next: Dictionary, row: Dictionary) -> bool:
 	elif kind in ["branch_material","exploration_tool"]:
 		next.inventory[row.formal_item_id]=int(next.inventory.get(row.formal_item_id,0))+quantity
 	elif kind=="active_skill":
-		if row.id!="wr_P18_intro_skill" or row.existing_world_event!="intro_active_skill": return false
+		if row.id!="wr_P18_intro_skill" or row.existing_world_event!=INTRO_PULSE: return false
 	elif kind not in ["main_story","core_repair","movement_ability","key","workshop_service","weapon_unlock","ending_qualification"]: return false
 	record(next,row)
 	return true

@@ -191,6 +191,7 @@ if __name__ == "__main__":
             "plains_p18": "P18 TUNING",
             "plains_p09": "P09 COURTYARD",
             "plains_p21_route": "PLAINS YARD ROUTE",
+            "plains_p21_recovery": "PLAINS P21 RECOVERY",
             "plains_p12": "PLAINS P12",
             "plains_p11": "PLAINS P11",
             "plains_p10": "PLAINS P10",

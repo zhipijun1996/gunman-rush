@@ -1,0 +1,116 @@
+{
+  "room": "P22",
+  "stage": "compare",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "从 P10 塔冠跳进一间完整可见的风闸机房，挑战、充电、退出和战后领取共用同一块屋顶。",
+    "goal": "第一次由地板检修口来到右台，认清低处挑战点与两块可撤退的踏面。接受挑战后，读牧风者的转身和地刺预告，决定守侧台或借风换到中台。",
+    "obstacle": "右台下方是通往 P10 的检修口，右台与高起的中台之间有侧风。战斗封住检修口。第三阶段地刺沿整片屋面抬起，首领能追上全部三块踏面。",
+    "decision": "充电后可左跳到中台，从左缘落到挑战钟，也可以从右台往下回 P10。战中守侧台能保持射击视线，跨风口向中台换位能避开一轮冲刺，却会缩短与首领的距离。",
+    "recovery": "普通下落由相邻台面或地板接住。地刺阶段采用已经踩稳的实体台面恢复；真战败回右台已启用的充电站，重新选择挑战。",
+    "composition": "一个正常倍率的 800×450 屋面。东侧充电台接住垂直来向，中台略高，西台面向战后奖励。屋顶风纹穿过东、中两台的跳线，地板与三侧围挡厚度都向画外生长。",
+    "actions": [
+      "从 P10 经 d595 跳上右侧踏面，在充电点观察中台与风向",
+      "跨到中台再走下，主动发起挑战。冲刺与地刺出现时依据首领朝向，决定守台、跳台或从下方换侧",
+      "关闭地刺后回西台主动领鞋簧，再从中台下方的检修口返回 P10"
+    ],
+    "clue_feedback": "风线自右向左偏上，松杆落点会受风影响。首领转身、足部冲击和整排长出的地刺分别提示换正面、换高度与尽早站台。",
+    "payoff": "一眼读全挑战场，再靠自己的站位选择解决三阶段；进入、充电、回返与领取均用正式动作。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "zone.environment@mode=wind",
+    "platform.timber",
+    "recovery.station",
+    "gate.masonry"
+  ],
+  "conditions": [
+    "d595 保留原 H 条件、门线、收落踏面与回 P10 的出口。P22 是主动挑战的可选首领房。"
+  ],
+  "next": "请在手机审看整屋、交战片段、读招和三台的换位体验。",
+  "trial": {
+    "state": "正式房源与本轮候选相同",
+    "verification": "从 P10 进场，三级与一级分别持续输出。前者仍能速杀，后者有三阶段安全登台。战后由右岸走回 P10，重进领奖与读档。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P22-candidate.json",
+    "room_document_sha256": "96c09f593b1995fe8a0215176d08c5852282d689f962399c727aa491a21ce311",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-route.log",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-route.log",
+        "sha256": "de53c3958511259fc9b43863d0983c3538dec967dae01561c080da143a3a9c6a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-retry.log",
+        "sha256": "10101913f8b8f2592a0d8dc4a85a3bf6a7a126dae8ebd366974188cf723c65a2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1280x720.json",
+        "sha256": "fffc5ee0c56f6a0ac9f48b51648a7eab12b3e0d3b85a55d614c2c184b7a5e0f1"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1560x720.json",
+        "sha256": "7ffc15bfff2bf1cbdfa6e8e90e47e3d79843e45f7787b371ab090a3b097d2994"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-960x720.json",
+        "sha256": "da9847ee2a66f6ce68e793b2621be9f3ed2f95fb3ac337d2ee68c60a79e7d4f6"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-silhouette.svg",
+          "sha256": "c92a641fa11146ac7e6b193cf29f1d81ee832c006d9dc59158b060666b1e46b3",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P22-annotated.svg",
+          "sha256": "62a246ae11bef796ff5c0937f8ba400078ec81c84d5c1991a59a1a09da17a9ed",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "56868fe82956c5eb9728a3a38a8179a8f63fa1e2e1df3fcc45301d6591490b1a"
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "77fece3619d5f9006c28ce9a064118861b52c1f4e8684200391d1a2e6736c45a",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22.mp4",
+          "sha256": "d4baac94af4a128781080b433a7a1317f6a3d0bd23b83cee123f13ff74d3fa4c"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "309123146b8368fd3beb12c20f3ec75a9e9ec09d8f072e582ad0311a1c9d2e30",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/boss-camera/P22-1280x720.webp",
+          "sha256": "aceba27a5ca4d083444affdc16c33ef4b530e535f0a72704acf73c6f5b4a9561"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "战中无法充电、真死亡回充电台及拒绝异常旧存档均已实测。专项恢复录像待补。"
+    },
+    "approval": {
+      "status": "未验",
+      "next": "待本轮手机审看。"
+    }
+  },
+  "notes": [
+    "正式与候选房源逐字相同。v45 世界建设预留为 3000×1700，真实房间只占贴住 d595 原门线的 800×450。",
+    "东侧检修口在预警期间可撤退，等两扇闸门落稳后四边才封闭。三阶段均使用 1.6 的普通倍率。",
+    "本轮过门净宽 96。三档实战片段为进入地刺预警起的四秒。历史三种窗口的视口范围另存，未重新拍摄所有比例。"
+  ],
+  "candidate_review": {
+    "status": "未验",
+    "observation": "本次单屏新布局待独立读图与手机审看。"
+  }
+}

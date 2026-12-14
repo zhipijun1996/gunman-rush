@@ -1,0 +1,175 @@
+{
+  "room": "P17",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "P04 旧路暗门下的旅人歇脚处。高低两条回井路沿途各能看到一处偏离归路的货龛。",
+    "goal": "旅人旧席留有无忧余音，下层行李箱有七币。东壁龛与西桶后的小箱各自可选。",
+    "obstacle": "中央旧包板踩踏后开裂。离板早能登上东阁，迟跳会落在货兜；货院两片扎根的荆棘改变向东取箱、向西归门的起跳位置。",
+    "decision": "早离脆板可先取装备，再由手推车跳进东壁龛，也能直接下院开行李箱。迟跳落进货兜后可先下院，从储物架反冲回营地。低路回井时，越过西侧地刺后能继续深入桶后取箱，折回托架上井。",
+    "recovery": "板下木兜接住下落，到东侧地面为第一次荆棘留了起跳区。西岸托架和东岸装卸口各自接通上廊。",
+    "composition": "东拱的天光托出旅人旧席，东下行李箱在货堆旁，东中小箱藏入席下的岩龛。西侧最低层有一只木桶，过桶能看到拱脚小箱。",
+    "actions": [
+      "从 P04 开出的暗门落在旧廊，踏上即将开裂的包板",
+      "选择及时离板上阁，或听板裂落入接应兜，下货院跳过荆棘寻箱",
+      "从旅人座俯看下层，再从西托架反冲归门；先拿行李的人也能从东岸先折回座前"
+    ],
+    "clue_feedback": "承重板发出开裂反馈，迟跳后角色和包板下面的兜出现在同一区域。行李与两张旧席分居同一东岸两层，收下两件东西后真实原门可返回。",
+    "payoff": "西侧从托架下沿向里走到木桶后，三币。东侧从储物架往岩龛内走，两币。可依次取余音、东龛、行李箱与西桶，十二币随同门返回。",
+    "alternative": "原版连续坡占去 87.18% 的房间。保留拱眼天光，把坡腹换成货兜和可双向通行的货院；实岩占 23.77%。"
+  },
+  "selected": [
+    "hazard.spikes",
+    "interaction.coin_chest",
+    "platform.crumble",
+    "platform.timber",
+    "recovery.anchor",
+    "terrain.polygon"
+  ],
+  "conditions": [
+    "暗门 d010、无忧余音 wr_P17_primary 和七币 scatter22_P17 使用原记录。新增两箱用各自房内 ID 保存。"
+  ],
+  "next": "手机复核暗拱前横板、储物架到东壁龛的接缝，以及三箱的预读。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "三个新档从 P04 暗门进入。快渡取装备、七币与西桶三币，迟跳落兜取七币、东龛两币与装备。另一次走完装备与三箱共十二币。三次均同门归返，重进核对开箱状态、余额与装备收据。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P17-candidate.json",
+    "room_document_sha256": "ba069573bf591b3689b5c43ac8b01d0f19729232d1bdc8004a50be3365c532ae",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-probe.log",
+        "sha256": "81d6db2bce55dba80c73a60626940b0fd7adf5b4717984c95413164294ec68c2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-arrival.webp",
+        "sha256": "cf3155d9c831dfa28f589e26cc7b1e1aa63e8a7544197517fe1c7b7f4ee6b1a6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-return.webp",
+        "sha256": "8c17f2fe4cb1a1f45b2558448adec027e26ac4993349d8d986e6b15a19bd652c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/catch.webp",
+        "sha256": "5da8a90478d3f9190151036679ec3614ad6b1f957f4f896121a738a86566232e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/comparison.webp",
+        "sha256": "3ab7fd044621c5cbf71cb930687259d0d1c5e72545ec4ed3b7c6e5ef56b2fac6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/east_locker_cache.webp",
+        "sha256": "10555f8ea7aad3fa46abe614d92c2b45a1dc2deb87c57a3ca53f5ddecf696370"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high-trace.json",
+        "sha256": "680fa2e73f5283ea0fae7c5f3f0e4fffd22596b2fdb28eeabacd13b8f97bb036"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high.log",
+        "sha256": "4f8dfa1654faf3a2593ae0e77563907a9e4d81260543ca83d338c51417c9bd30"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high.mp4",
+        "sha256": "dc9f5953dc7f00425342c92d14cc368ac753565947eabfa0fc641cdab14b37f8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low-trace.json",
+        "sha256": "f353bd8da816a1ccf639fb9a828908be5085dd9052656c2c73c11eef08e39ae4"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low.log",
+        "sha256": "5dc76737c83122d71c4e78d7d1993bdcbbf9f2c2d4cf4335107540e88cac0ea8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/low.mp4",
+        "sha256": "c131a09a86ffd38f70b94ade55a5e77dae907079376e177dff4f10b56bd05ccd"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/play.gd",
+        "sha256": "ed704192c13d5f81c17c3dcf21da51d8670c710f35b406307837484da21d048b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/run.sh",
+        "sha256": "695cd3fe9dda05a1d620ea9a586ee52fa326a0cbaf145fa333b34df60c9c8bc1"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/seat.webp",
+        "sha256": "fa03c5a847ce8e3a5548c7d4c47d1223b3e6da2eb1b36ecdaaf0736658d29c69"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/sweep-trace.json",
+        "sha256": "beab02e09b92a641122b674ea87c00cb92f4b2887b5e18f1bb8c5038008e1e48"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/sweep.log",
+        "sha256": "5c7253dade826686fd852f267eb402078b637fc16dd5661c0556657edf8eeeac"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/west_barrel_cache.webp",
+        "sha256": "fdc6adfca1f521f0d19bd508aea486751139e917a8ed19216ea517e3c102982f"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/whole.gd",
+        "sha256": "f7ab810518301ccad1e090d9f0113423938c5a0dbd56c8998258095f5ec8d367"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/whole.webp",
+        "sha256": "cfb6113f54e77253ab6a1c1c7d284558e984543ec7e9f7e7314b7affd8a97a0f"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-silhouette.svg",
+          "sha256": "53eb3e19fd7e7f8f86d6687696b817edddbf2854e13198829a827adbadadeefd",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P17-annotated.svg",
+          "sha256": "4e234fff9d4594771ae78e73b3942bcb4fc48c2f4cb5f427bcbfbd9ac8348e9b",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "7243be5d8b3cf933428efd1f5792178bc87352c09be225441990fceeca8a7f1d"
+    }
+  },
+  "notes": [
+    "房界内实心固定碰撞占比 23.6%。暗拱前的木廊明度接近砌体，需在正常镜头看板沿。",
+    "取箱要有开盖、实体金币入账和重进状态。快渡和迟跳各试一只偏路箱，通收路线另核同局三箱。",
+    "378b09ab 首遇存档对应增设两箱前的版本。"
+  ],
+  "candidate_review": {
+    "input_sha256": "b58deec0431d9ce7d1c7aee62c2ed26a588850348b97da4304fbd716d532b3e1",
+    "status": "通过",
+    "reviewer": "独立 AI 审图 review_path",
+    "first_read": "左暗右亮的两孔石拱下，一排细板横穿上层，底部平地被两段刺切开。红衣人在左上吊灯板，金边横板、草沿可站，石柱肩与背景混在一起。上层中间六小块像活动桥，帐篷前人影、落地小金点功能不明。想先走上层连跳到右边帐篷，再逐层下取两箱，跨刺回左底找第三箱。",
+    "observation": "亮拱与营地清楚，箱与木桶、布包色形可分，能读出上下可逆回路。暗拱侧细板同石肩反差弱，六格桥失效时机、帐篷前小金件用途无法静读。普通镜头看到踏空有承接、交互有演出、下层地箱压近瞄准圈，均未见阻断。"
+  },
+  "previous_candidate_feedback": [
+    {
+      "room_document_sha256": "5e6fe8f2688099802aaa0ec9a18f2880ea41b582a3ca2501c4d51ad7760a66d4",
+      "observation": "旧阶版首遇找到两项奖励并走回归门。反馈对应旧房源，新坡版另行复核。"
+    },
+    {
+      "room_document_sha256": "3e8ee82408c331bc9734d660664c66b6ee6ea23d7314f9f14989192a63d13d52",
+      "observation": "试玩者第一次从半坡起跳就登上木阁。取到无忧余音、开箱获得七币，最后从出生点附近向上跳回 P04，生命保持全满。"
+    },
+    {
+      "room_document_sha256": "378b09ab824b0d8b7aa6d85a1d8e95f753d357236f4f5e655d2a200d250c0514",
+      "observation": "整图是水平石廊，左上进门、中层零散落脚、底层有两处短刺，右端上营地和下宝箱。石拱亮处能把玩家视线引向座椅，首遇从刺上横板看到棚顶和箱子后，我主动改走上层取无忧余音，再从棚左退下走中台到箱边。两层各有去处，掉落后也可再登上。暗拱附近的细横板会融进横向砖缝，首遇尝试保持高路时掉到底层，对走空或台面变化未取得足够画面分辨。",
+      "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/first-378b09ab"
+    }
+  ],
+  "route_review": {
+    "input_sha256": "ebe0bc93775162f5cef569361c1060acfb260c7825be8fb4a07ac7210269da01",
+    "status": "通过",
+    "reviewer": "独立 AI 审看 review_path（无字整图先读、普通镜头原速录像顺序抽帧及同源轨迹核对）",
+    "observation": "high 从 d010 进，2–3 秒踩桥接跳，6.17 秒得无忧余音。8–10.6 秒略过中龛落地开箱得 7。14、16.5 秒连越两刺，西刺前已见木桶箱，17.83 秒提示，18.1 秒开，18.67 秒 HUD 7→10。20.5–24 秒借西侧岩肩与货板上返 P04。low 在 2.5 秒站等，3.5 秒落下板，5.83 秒两箱与营地同屏。先得地箱 7，再抬升，11.83–12.17 秒东龛 7→9，16 秒仍能取饰品，经恢复的上桥 23 秒同门回，均五心。桥坍塌时机难从静止外形预判，地面箱与触控瞄准圈叠近，未妨碍本片开箱。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P17-evidence/high-trace.json"
+  }
+}

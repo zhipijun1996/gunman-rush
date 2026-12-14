@@ -1,0 +1,153 @@
+{
+  "room": "P11",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "风车与塔侧之间的排水沟和风干架。两扇横门保留正式位置，五币箱沿用 scatter22_P11。",
+    "goal": "西入可以争取风干架顶端，东入可以钻进泄水沟：两侧都能看见另一条线，能在沟心的网和横梁上换层。",
+    "obstacle": "高岸冲锋兽占据借绒冠起跳的岸头，高架哨兵盯着落台；下沟有巡虫、竖向切轮和同材根刺。切轮最低点封住水平通行。",
+    "decision": "上层要提前清出跑跳面，趁绒冠还高越过风口；下层可等齿轮抬起后穿过，选择跃过沟底根刺再反攀取币，或沿接应架提前换高度。",
+    "recovery": "从高架落下可被交叉木梁接住，也可落到一整片平渠再找下一段。下层西端的鼓风踏板把人送回同一接收岸。",
+    "composition": "先画横剖面再围岸。上方是风口、两个被守的台头与刺岸；沟底在同一水平区下穿，沟心有可从下方登上的横梁。高台下能看见连续的山坡和田野，木梁与升降切轮的轨道横纵相交。",
+    "actions": [
+      "绕过架顶冲锋，在受风的绒冠上抉择离台时机，破开哨兵射界后越刺离场。",
+      "从东岸落进底沟，处理巡虫；候切轮升起横穿，跃过平床根刺，再折上低堰进横梁取币。",
+      "在西沟带着水平输入切入鼓风踏板，越过可穿过的木架回到进门的高岸。"
+    ],
+    "clue_feedback": "高处能看见齿轮完整的上下行程。踩近才会承重的绒冠、扎在草面的刺和最下层的承接床在普通机位都有对应实体。",
+    "payoff": "上行取得射界和较短出路，下行可领取五枚风铃币；同处的中层横梁接住失败与自选换层。"
+  },
+  "selected": [
+    "platform.windchime_dandelion",
+    "zone.environment",
+    "interaction.coin_chest",
+    "enemy.charger",
+    "enemy.sentry",
+    "enemy.patrol",
+    "hazard.spikes",
+    "terrain.polygon",
+    "platform.timber",
+    "hazard.gear",
+    "traversal.launcher"
+  ],
+  "conditions": [
+    "保留 d012、d013 两端正常初访资格和五币箱。"
+  ],
+  "next": "手机复核田野前的下层细梁与风口方向。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
+    "room_document_sha256": "f260b7ab0b9498b1aea4a18edc6f09cc60b6c41b1a40948b06088d634dd95de2",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/play.gd",
+        "sha256": "78812c3af2bd52122ab558bb64d4fe3aa6b97464dcaff4cbd273836c1bb20eb5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/run.sh",
+        "sha256": "5f674462b7fb90b2c7635c7401963b400b42d282d8d56ebe362f4da267419288"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/full.webp",
+        "sha256": "9614ce4564c46f60c9b859035f1a1fd278c38a2eaf15df5ad656c9d53449891e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/section.log",
+        "sha256": "c3b3c3b411fcc39421caba1ebc6d005acc3a1d4a337792d7cabbf7d8b9a67c5a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/overview.gd",
+        "sha256": "222e9ac607a5c069eb3db961642d69f0a69143a7289dc789d44b62af09c4f2aa"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/early-cutter.log",
+        "sha256": "67189309878986502b8b27118136d7af359382f56516f388e37bf47f3e1d880e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-trace.json",
+        "sha256": "7537b801ca85d4f5ac3aad542830278767eec9d5962c5c5a8ded953a88db2579"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.log",
+        "sha256": "44d222f4e3cc1a7be131865050f3316f5fe1a9815ced036cc390bad404b7b2ec"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-trace.json",
+        "sha256": "f94fba28db928b87978246c1599a24056451ca5bd18641cf10f4c2d1a10783da"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.log",
+        "sha256": "cf1599e8f07ecf090b4fe70b3c58fb3d053e857b722aa5a0688e3e3978143e08"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east.mp4",
+        "sha256": "7c2f4b49eef111d90bb1c749c672ef62be2bdc6ddb8e6492b8c61234d4b2959c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-capture.log",
+        "sha256": "2974616dff600cb731746125af98387bf22ffa1bfea8db30859d8051d9eecfe5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west.mp4",
+        "sha256": "ae0946f9e6e3d7c19e66b73276b6e49ec3f8a46239912f52ee738ec7d1fbbcbc"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-capture.log",
+        "sha256": "5da1857cf74c5ca79f610239d915d248112ad30a6de0485f18fdaea01b49d7a5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-probe.log",
+        "sha256": "3854e8162d94bff5b8d145d2f6a27b96667b5ba04621257a284006a8e3b53c7e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-capture-trace.json",
+        "sha256": "4e6be33fb5758c6a063126b62fb4cd67dee3ac75ab8d7b279f20f7d1d0faade4"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/west-capture-trace.json",
+        "sha256": "bae9edc73a61c4e5b40ad0651188a2070c2c901f69bef8281330900d4505ec10"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-silhouette.svg",
+          "sha256": "3b6bf35f3d66a3f760f8a4e3f08ad3fc0bcf0c90e6f52c2c576f4ccd9db893e3",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P11-annotated.svg",
+          "sha256": "d12d66c0ee3b4691b1d9803e053159afe8d082de2eec07e261891861dd6141e3",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "a47a434171b0f2f80d3558cfd76c667593047f562bce3ac7e6687d3c7e605dca"
+    }
+  },
+  "notes": [
+    "本次更换碰撞与路线，前版审核与消融只作历史记录。",
+    "本轮去掉半透明淤泥内壁，用同机位全景与连续实机复看。原版首遇与回访记录只用于对照。"
+  ],
+  "candidate_review": {
+    "input_sha256": "3abc078017d87d73216da236dbb461f2fc758a9cf57b93c7f4da0ab33b761a8b",
+    "status": "通过",
+    "reviewer": "独立 AI 无字图与同版录像审看",
+    "first_read": "横跨山谷的两块高草岛最显眼，野猪和持械人各占一头。左端出来先踏上右上细板，想避开两敌就会往下找蓝箱所在的板，再绕过竖轨齿轮和右岛尖刺去右崖。中间浅纹像鸟群，横推方向读不出，树影前的下层细板需再找一眼。",
+    "observation": "正常机位入场只见右上细板与首岛边缘，起步留白够看清第一跳。两敌依次出现，山色和村舍都浅，能分清前景的草沿和敌人。浅色浮台与田地混色，移动时才好辨认，风纹仍不如浮台位移直观。约 11.3 秒红刺从屏幕底边露出，下落前已可预判，实际还有左边空地接人。下层蓝箱和竖轨齿轮在东行上路没有形成全图里那样显眼的分岔。村舍前薄板虽细，连续降阶时未见遮住落点或画面露底。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/open-air.md"
+  },
+  "route_review": {
+    "input_sha256": "fbec03a9391a5cbc224a892bd91fe9bbd3689131645cea3d230ef19a76f16253",
+    "status": "通过",
+    "reviewer": "独立 AI 定向实录与连续轨迹复核",
+    "observation": "0.00 秒从 d012 门内起步，沿平地直走，约 2.13 秒登细板，此时才见野猪。3.40 秒上草岛迎击，反冲退到左沿，敌倒后才去右端。5.30 秒在边缘停步，等浅色浮台靠拢，约 6.40 秒落上，随台右移下沉。7.13 秒离台，7.33 秒可见向左下的弹道，身体升向右岸。8.00 秒守卫先射，8.20 秒两发弹道错层，8.33 秒守卫闪白，人物又退到左沿，未掉落。清场后穿过岛面，11.00 秒落细板，12.33 秒先落红刺左边，13.07 秒越过去，约 13.77 秒再落薄板，14.8 秒踏上出口岸。15.77 秒切黑，15.90 秒已在 P12 钟心观景台，5/5。另核同版 west-seam 记录，反向从 P12 下到低处，等齿轮抬起后经过，折返取五币箱，再借弹板回 P10。early-cutter 同处趁齿轮下行抢过则掉血。未看片验证下层发现难度与失手重试。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/east-capture-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/open-air.md"
+  }
+}

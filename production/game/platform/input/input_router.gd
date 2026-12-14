@@ -49,6 +49,11 @@ func interact_prompt(action: String) -> String:
 	if touch_enabled and current_device == &"touch": return "互动　"+action
 	return ("↑ / W　" if get_meta(&"world_up_interaction",false) else "W　")+action
 
+func weapon_skill_prompt(touch_label: String) -> String:
+	if current_device == &"gamepad": return "按 Y / △"
+	if current_device == &"touch": return "轻触「%s」" % touch_label
+	return "按 Q"
+
 func sample_axes() -> float:
 	return axis
 

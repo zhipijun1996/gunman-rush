@@ -1,13 +1,121 @@
 {
   "room": "P13",
-  "stage": "compare",
+  "stage": "design",
   "accepted_stages": [],
   "approval": [],
   "design": {
-    "decision": "从 P03 认回沟谷，选择去工城旧闸或乘吊斗下探地穴，再沿原路返回。",
-    "actions": ["观察落点", "选择分支", "叫台或乘台", "越过实体门线"]
+    "scope": "三门采石转运场。P14 在高岸，P03 接旧路，P15 接井底。三处在同一座开敞货场能看到不同高度的去向。",
+    "goal": "从高闸往下能看懂锯桥和东货架的区别；从菌穴往上，要找到可穿越的低吊架，自己跑进旧货口，在西路与升向高闸之间重新定向。",
+    "obstacle": "分拣梁的齿轮沿竖轨切过站面；东井跳过分拣区，落到盘旋俯冲体和扎根刺床一侧。高闸的哨兵守住从低桥抬头的落点。",
+    "decision": "向西可从闸口反冲登上吊车冠梁，越过机架去左上取箱并俯瞰 P03。下矿可沿木梁跳过锯轨，到西肩落向称重廊；也可沿外侧竖井落到刺床的窄侧，抢在俯冲前换边。",
+    "recovery": "低岸留有吊架及回路，上方折跃出口接货岸向右延长。右上制动梁未抓住时，分拣梁向西伸出的部分在锯轨之外接人，可转去西肩并沿称重廊回到低岸。",
+    "composition": "从高闸到西路，高架与低桥上下重用同一空腔。从菌岸到称重廊，货架有落在踏面上的立柱。东侧让开曾经占满实岩的区域，以东货床接落；西侧崖腹为凹入的斜断面，连续横岩岸承担落脚。",
+    "actions": [
+      "高闸前判断哨兵方向，向上抢冠梁或向下选锯桥、东侧刺床。",
+      "沿正在切过木梁的轮锯行程抢跳，换到下方西肩；东侧则看空中俯冲并跨刺床。",
+      "从菌岸反冲穿上吊架，跨到低货口，跑进折跃。站稳后越过门座回 P03 或从伸长的右岸追上制动梁去 P14。"
+    ],
+    "clue_feedback": "上下货口都紧贴岩面，出口后的落岸向制动梁延伸。锯轮沿着真实导轨扫过梁身，刺床生在东岸草面；蘑菇立在真下洞接收岸。",
+    "payoff": "冠梁西端有 3 枚，过锯后向西折进分拣岸可取 2 枚。俯冲体下方的刺床将东侧 4 枚与下行捷径隔开，需越刺取箱再跳回来。由 P15 上来可先越真井去西岸取 2 枚。四处均用独立一次性木箱，原门线和奖励身份各自保留。",
+    "alternatives": "在旧实岩上加短台无法给东侧来向腾出落区。试画单直井后把东侧开成直落近路、西侧留作有稳定接应的分层行程，又在真上闸搭出冠梁，给不同目的的回访分流。"
   },
-  "selected": ["platform.moving@motion_mode=call_dock", "enemy.patrol", "enemy.charger"],
-  "notes": ["相邻房分别按短资格通路和折返下探复验；两路可从 P13 选择，勿把交集当重复体验结论。"],
-  "next": "若审核相邻节奏，按真实回访档从 P03 到此再选两条分支，记录选择、等候和返回机位。"
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "traversal.portal_pair",
+    "hazard.gear",
+    "hazard.spikes",
+    "enemy.diver",
+    "enemy.sentry",
+    "recovery.anchor",
+    "interaction.coin_chest"
+  ],
+  "conditions": [
+    "保持 d017 替代路线、d018 东闸和 d019 双向接收；独立能力沿真实 P03 回访档。"
+  ],
+  "next": "手机核对绕行取箱与回程的节奏，注意灰色岩面前的木梁和俯冲体遮挡。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "真实 Godot 触控驱动，三门七条连续线路。crown、quarry、freight、wall 逐次检查到箱、开盖、拾取全额、重复互动及回路。east、return、miss 覆盖直行和失手接应。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P13-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P13-fold.log",
+    "room_document_sha256": "823ab08da71e31d392685687b4731778a0336206b9bcbe1dfd629f5c8224e843",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-fold.log",
+        "sha256": "afc6c1220612b3799bf0e0a7a793df20dfd047b5a6601242e8b994677425e068"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/reentry.log",
+        "sha256": "c0e792a871a454de2b6532ee0943724440ab6978670a5cd350be57c8bf96a4ff"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/east-trace.json",
+        "sha256": "e5e8b23e09f8cfa12c467b6d96d7f1db0b8d8710d985f80a560695ba98ee5d76"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/crown-trace.json",
+        "sha256": "52d41167a22837aea85295097978c20fdcf0d9e2549ce9cdcab093b16ccb0946"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/quarry-trace.json",
+        "sha256": "bba03d2ab48a0e26da7a50cea0b721ca41e39d411d33c8d9281fb9c7ae28da45"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/freight-trace.json",
+        "sha256": "2c346fb8f36a9e52627d5a885d44cc4f8788c432e3cc299d96c6d4a97e327610"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/return-trace.json",
+        "sha256": "9a0beda02b4ed5212e05526a346fbeedeae58f6bc78722f97c6cf5e4827da88c"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/miss-trace.json",
+        "sha256": "bc6ddeac7fac4d8d31beaf826644392584129a67c380b60859bb7d01b3491183"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/wall-trace.json",
+        "sha256": "90944921d53a2d9a2581a6569d6a244947dd8afb90386f24de24eb91770e578f"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-silhouette.svg",
+          "sha256": "6e7f200f70f230270e688025f4668b33e8a4692e975c69c39a9559fa67b461e0",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P13-annotated.svg",
+          "sha256": "f321e3689b64c27bead56f43c8bd16d5867fcb3a2365859d52b5cf44934f05d7",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "eea654dd58bbfa1bff1766761eb026edcf23a503a0e227e430cf9264b24c8a77"
+    }
+  },
+  "notes": [
+    "形成性无目标首遇在 63b8be6b 上拍到西墙一小撮草、出货口后只露一截高板。现版把 13 像素岩唇与另一个 4 像素毛边并入墙线，接货岸向右多出 52 像素，制动板向左多出 67 像素；旧首遇原文和画面留在历史 SHA 目录。",
+    "故意从折跃出货岸往右走失手，能落到锯轨西边的分拣梁，全程五心；沿西肩转回地穴。冠梁有了真正的取高通行线，东部刺床曾经位于不能进入的实岩里。",
+    "四箱共 11 金币。逐条实走从邻房入场，核对开箱前后钱包差和同次第二次互动，再从实门离房。上一轮 b21746cf 的独立复玩仅说明原有折跃与西壁轮廓。"
+  ],
+  "candidate_review": {
+    "status": "通过",
+    "input_sha256": "ebac2bef10260120a6b1fd76e820df44b3a2d450cfbcc69d503410715684b43e",
+    "reviewer": "独立 AI 审图 review_path",
+    "first_read": "中央高井，细木架错开向下，两壁草沿探进井里。先想翻过短墙借横木上左顶拿箱，再绕开吊轮往下落。右边隔刺箱要先看飞虫。",
+    "observation": "木梁和竖撑的层次可分。左墙两个折跃口像两道门，缩小后梁上的小金件难分用途，静图也看不清锯轮行程。箱子均落在实岸并可单独认出。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/full.webp"
+  },
+  "route_review": {
+    "status": "通过",
+    "input_sha256": "ad5466f96839810288ef6217a69d5568143fa24948f732ff9abd8e21d6b8e037",
+    "reviewer": "独立 AI 审看 review_path（无字整图先读、普通镜头原速录像顺序抽帧及同源轨迹核对）",
+    "observation": "东岸射手先入画，清掉后有 5 币。4 秒落长梁，5.7 秒趁轮在梁下向左跳。6.3 秒才露出箱角，7 秒落西肩可继续向右下或折向箱，8 秒出现提示，8.17 秒弹两币，8.5 秒钱包从 5 到 7。再次互动无新增。10.7 至 13.7 秒回身下低梁，见飞虫和右刺，直落菌岸，15.57 秒五心七币落到 P15 顶板。西肩折返有收益，过轮前看不到箱，薄梁与灰壁反差小，“生命已满”短时靠近箱。其余三处取箱另见日志与物理轨迹。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/quarry-trace.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P13-evidence/quarry.mp4"
+  }
 }

@@ -224,6 +224,10 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		var saved := storage.load_profile()
 		if catalog != null and storage is PlayableWorldSave:
 			saved = SAVE_REVISIONS.restore(saved, canonical, content_identity, catalog)
+		if not saved.get("accepted",false) and saved.get("reason") == "room_content_save_version_mismatch":
+			room.free()
+			room = null
+			return "room_content_save_version_mismatch"
 		if catalog != null and saved.get("payload") is Dictionary and not saved.payload.is_empty():
 			var saved_version: String=str(saved.payload.get("content_version",""))
 			var current_version: String=state.content.data.content_version
@@ -360,6 +364,10 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 		room.station_animation = WorldChargingStation.new()
 		room.station_animation.illustrated = document.get("scenery", {}).get("illustrated_rest_station", false)
 		room.station_animation.position = room.rest_point
+		if not interior_id.is_empty() and not room.station_animation.illustrated:
+			room.station_animation.indoors = true
+			var body := player.get_node("CollisionShape2D") as CollisionShape2D
+			room.station_animation.position.y += body.position.y + body.shape.get_rect().end.y
 		room.add_child(room.station_animation)
 	for zone: Dictionary in room.environment_zones:
 		var fixture := WorldEnvironmentZone.new()

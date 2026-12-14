@@ -16,6 +16,10 @@ static func passage_error(exits: Variant) -> String:
 		if not id is String or id.is_empty() or not gate is Dictionary: return "room_exits_invalid"
 		if not vector(gate.get("spawn")): return "room_entry_spawn_required"
 		# Older documents recorded door anchors without opening a physical channel.
+		if gate.has("interaction"):
+			var handle: Variant = gate.interaction
+			if not gate.has("span") or not handle is Dictionary or not vector(handle.get("at")) or not handle.get("label") is String or handle.label.is_empty():
+				return "room_door_interaction_invalid"
 		if not gate.has("span"): continue
 		if not vector(gate.get("point")) or not vector(gate.get("direction")) or not vector(gate.span):
 			return "room_door_geometry_invalid"

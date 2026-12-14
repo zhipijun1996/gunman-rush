@@ -1,0 +1,26 @@
+P11 横剖面候选验证
+当前独立候选 SHA-256 f260b7ab0b9498b1aea4a18edc6f09cc60b6c41b1a40948b06088d634dd95de2
+无字全房图是 Godot 原生完整画面，标注图在该画面上叠加当前版本的连续真实身位采样。
+实岩像素以整房边界为分母，1px 栅格求所有 terrain.polygon 并集；不计中景和可穿行木架。
+P11 实岩面积 39.43% → 19.35%。
+
+P10 入 · 风干架　打通风口，离台反冲，上架清哨，跃过刺岸。
+P10 / d012 → P12 / d013；physical_arrival；156 个连续身位样本。
+PLAINS P11 failures=0 checks=16
+轨迹 east-trace.json　7537b801ca85d4f5ac3aad542830278767eec9d5962c5c5a8ded953a88db2579
+
+P12 入 · 泄水沟　穿过升降切轮，跨刺登堰取币，借鼓风回西岸。
+P12 / d013 → P10 / d012；physical_arrival；165 个连续身位样本。
+PLAINS P11 failures=0 checks=17
+轨迹 west-trace.json　f94fba28db928b87978246c1599a24056451ca5bd18641cf10f4c2d1a10783da
+
+横剖面检查 section.log：所有朝上的地形边水平；所有岩体内部无重叠。
+对照 early-cutter.log：相同落口/过口在齿轮扫来时通过会受伤，等待离开危险区后可无伤通过。
+从仓库根运行（输出目录须为新的路径）：
+bash docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/run.sh east-seam /tmp/P11-route
+bash docs/project/worklines/room_rebuild/rooms/drafts/P11-evidence/run.sh west /tmp/P11-film --capture
+bash tools/godot.sh --path production --fixed-fps 60 --audio-driver Dummy --resolution 3400x1175 --script "$PWD/docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/overview.gd" -- "$PWD/docs/project/worklines/room_rebuild/rooms/drafts/P11-candidate.json" /tmp/P11.png
+
+各房 run.sh 的 MODE 使用独立新目录。随件视频均以 Godot 正式角色控制器接收触摸输入，编为 800×450、30fps。当前证据以房卡 trial.probe_artifacts 的 SHA 为准。旧轮次记录只用于历史对照。
+
+后景对照以 bb60c143 为基线。比对 JSON，唯一变更为移除 scenery.wall，原有连续过门轨迹逐帧坐标与生命值均复现。

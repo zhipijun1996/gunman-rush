@@ -1,0 +1,233 @@
+{
+  "room": "P08",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "安全的回访小镇。在街上找到休息和交易，借升降廊往返观景台，在桥下读出旧院入口。",
+    "goal": "在西驿认站、铃铺交谈。去塔内调查之后，从镇下井进入旧院。",
+    "obstacle": "守住街道平层的安全感，同时让下穿口、落井位置和上行方向在普通视野中能够分开识别。",
+    "decision": "街面两处红旗下穿。铃铺门侧通往长桌，吊台一侧更靠近井。左移到草沿外落井，或先在水平轮台上停留。回程可射铃调整轮台的停位。",
+    "recovery": "调查前下井会退到右井肩。错过上岸时可等下一块轮台。若误停轮，从井底射右侧铃再次启动。",
+    "composition": "同 P07 与 P09 的天际线。西驿有独立风向标，红篷铃铺吃住两层，铁砧作坊衬风磨。下层从三孔桥间透远景。草沿和黄边薄板区分实地与可下穿面。",
+    "actions": [
+      "敲钟登记后直过街心，向米拉问路",
+      "从店前下穿至长桌，向左初探旧井",
+      "借转轮上岸，从木面反冲回街",
+      "乘吊台到观景台调查塔内，原路回镇落井",
+      "从旧院回井肩，再次搭轮回街"
+    ],
+    "clue_feedback": "两面红旗只标街面下穿板。长桌厅西沿用井灯标出最后一块实地，转轮右侧的铃能停复踏台。",
+    "payoff": "交谈和塔内检修都完成后，原先退回井肩的位置会送到 P21。",
+    "alternative": "花园剖面产生多重地平线。全封石窖割断平原视野。直接掏空后像一个圆窗，采用承托街道的三孔桥。"
+  },
+  "selected": [
+    "assembly.windchime_windmill",
+    "platform.moving@motion_mode=call_dock",
+    "platform.timber",
+    "terrain.polygon"
+  ],
+  "conditions": [
+    "v45 四个门及两处店门位置保留。正式街道不替换，隔离档试玩。"
+  ],
+  "next": "复核第一次落井时的提示、停轮后能否找到制动铃；正式替换前仍需旧档迁移。",
+  "trial": {
+    "state": "candidate",
+    "verification": "Godot 实机触控，镇内行程与西驿、铃铺分别复验。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P08-candidate.json",
+    "room_document_sha256": "b2e0e6db03a70af7c3b28f5252e2a8d77d8447fcbbbe551bb2f01a82479e7abf",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/run.log",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/run.log",
+        "sha256": "63ad9ea333ba8eb29afe51e64b596d05c1a34a9ddbc37947edf516ee6e37ebba"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/doors.log",
+        "sha256": "ca00eee5b696e591c9f0174d88249760749e5217442d07c12bd970bddc21314d"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.log",
+        "sha256": "b7b9c425ec91f2a649336d55e487755099da81d4d78a6702fe487f1d19a27ec8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/play.gd",
+        "sha256": "42f7fa2aee5a030a43415df29837c282cec7dc79f0ffb103c6b625e3a1989ab5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/doors.gd",
+        "sha256": "d5a15d3e99f4f4c29dd1d5093b86c075aa177ee0a54a53ee98315aa6c15fc6d2"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.gd",
+        "sha256": "2bbb8dcc36f2a496c4897e1f9772a3fe201729fbced629efbd51e53da1344f44"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/run.sh",
+        "sha256": "254cd63a2a748e006c8c5bf9ae94f5845602906b788c13872669a6129c178c19"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/return.json",
+        "sha256": "02a68ac2eac21b2d4fc26f8f2d650b4ffa25bf90900219b44b38581223a22f98"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/street.mp4",
+        "sha256": "fd8fc8ab8354b03fb9be8999d852c1e82db222aa9e2a55669a88f4c20138be3f"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/well.mp4",
+        "sha256": "d1dfdde313d98f5436a01a15cbe3e80a323106bed7d06387da41042c464c228a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/wheel.mp4",
+        "sha256": "37da6e6bf886838ca52c3c25cda35ac363013abb703df951691e41a0c81ac180"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/lift.mp4",
+        "sha256": "4f529adf531e0cf0dc6bf3886707f9881180c7c30c3c2989089601609de506a9"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/yard.mp4",
+        "sha256": "09eeaa69a9247ce28fa35a817d2110aaa3e2f664dd57893171f601f9b6a0ef89"
+      },
+      {
+        "path": "production/assets/scenery/clockheart/lamp.png",
+        "sha256": "33f4d29c6a2a2b47b1dfc3b1a7d184a4b32d2eda4189258ebb2a861e2ff26124"
+      },
+      {
+        "path": "production/assets/scenery/p01/p01_wind_ribbon.png",
+        "sha256": "d701ea9e3e8e658ae41f761dfd870a0039de20c8139a38b26a263aebad4bcb38"
+      },
+      {
+        "path": "production/assets/scenery/p03/gully_sedge.png",
+        "sha256": "d32f9cbf4f2642330e550cebcb37cb168627b4040696f064e849e2e0b43c6f18"
+      },
+      {
+        "path": "production/assets/scenery/p03/haul_headstock.png",
+        "sha256": "8d372dd772ab817a71ff6c3afc088f8d70b69388646e7109aab36c828e746386"
+      },
+      {
+        "path": "production/assets/scenery/p04/field_verge.png",
+        "sha256": "e848b4dc906c412b704f39425e6c2e0ca6b77a4ed6f275c169182abcfc23dc89"
+      },
+      {
+        "path": "production/assets/scenery/p04/road_willow.png",
+        "sha256": "a533b3dca7c48900f01efad8dd08824bb4b47b1ebf55a39838f5ddab44edd2f8"
+      },
+      {
+        "path": "production/assets/scenery/p05/landing_bearer.png",
+        "sha256": "551510fab14a331a698eba6e698a8737ab1f638f68c1ab7331ae7e0f4eef4955"
+      },
+      {
+        "path": "production/assets/scenery/p06/mill_cutaway.webp",
+        "sha256": "cff65dadf5e33595b30835562a459d531ad6cca365c188195793527d0b9aef23"
+      },
+      {
+        "path": "production/assets/scenery/p06/mill_facing.webp",
+        "sha256": "4088eae3fb07714ec1c16ddff0a56d8c2725542655523eb23a61c70c2a3ee863"
+      },
+      {
+        "path": "production/assets/scenery/p06/mill_sails.webp",
+        "sha256": "c8c41614bafd8379d431281ad2ca6683b6a475332a8c35c6cd786fcccdb4f1ea"
+      },
+      {
+        "path": "production/assets/scenery/p08/observation_hoist.webp",
+        "sha256": "ceccb0052e65d4b8aa90891018266163c5a1b39cdea4bcc15263e52966c81937"
+      },
+      {
+        "path": "production/assets/scenery/p08/observation_landing.webp",
+        "sha256": "da9bd4fdcf53e04b4975908875a102852a0003012c16e73dd76ffa749e0cf459"
+      },
+      {
+        "path": "production/assets/scenery/p08_mill/arcade.webp",
+        "sha256": "6ab5fa76002c30448f94afab3366f16dfce055414aa989e2f9c729a8e9a993ce"
+      },
+      {
+        "path": "production/assets/scenery/p08_mill/bellhall.webp",
+        "sha256": "0c07f9884b247b0d81ce0656c01e0d6d83d7c212e4e56fac06b23acc1d3ffcbe"
+      },
+      {
+        "path": "production/assets/scenery/p08_mill/drop_pennant.svg",
+        "sha256": "1d462081875527f7743cd782e044affbdbe2b80194382291117798c55a38cae9"
+      },
+      {
+        "path": "production/assets/scenery/p08_mill/smith.webp",
+        "sha256": "966b865cbb97a8e3b9adc1d19cddaeadcfee8007ad1f8ca7f5053523e263bbb8"
+      },
+      {
+        "path": "production/assets/scenery/p08_mill/station.webp",
+        "sha256": "350053f6f5183369bbc1c0a840c5e0830ef00014e0ce8b51a92c1526bb22e1e0"
+      },
+      {
+        "path": "production/assets/scenery/p11/wind_laundry.webp",
+        "sha256": "fab3b62b1598c60616fb6c90ac8464785687790841f7b0872d53af9387c5923a"
+      },
+      {
+        "path": "production/assets/scenery/p12/dock_frame.webp",
+        "sha256": "279a6d79585d0e6b634c13ac7ce18c8932cf0b89fac8bcf4b68e22dcb740e541"
+      },
+      {
+        "path": "production/assets/scenery/plains_trail/orchard_fence.png",
+        "sha256": "c40a38e7a402eecf6453ca1d17b6dd022819a161192806d744d0cd45e2817ab4"
+      },
+      {
+        "path": "production/assets/scenery/plains_trail/storage_crates.png",
+        "sha256": "7fc8f65cdf613f44ce0d793050e97ba37d52d67f5bfd8d240c3acea4c1e99c45"
+      },
+      {
+        "path": "production/assets/scenery/plains_trail/waiting_shelter.png",
+        "sha256": "c7ec0d2f3cf1db41f73c947b79bb538a9938bf06026211fb1ddb1930f1537443"
+      },
+      {
+        "path": "production/assets/scenery/plains_trail/lowlands.webp",
+        "sha256": "1435d8779442588bbe65c0b92aeb6ba318081d11a6de8d6e1f2ec11f4323cdbb"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/approaches.gd",
+        "sha256": "8a6cfb655c7d979cb471b3468127f081fa337f724cbd2a087cabf8b6520938e5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/approaches.log",
+        "sha256": "c3aaac4884bb5c38adb43c6899d3df0f9a6f7131f4d1f3bf5b3097365085eae6"
+      }
+    ]
+  },
+  "notes": [
+    "旧院受阻时指向街心吊台与观景台右侧塔门。",
+    "无字整图保留正式角色和场景内红旗。绿色路线取自实走采样。首轮读图与录像审看不等于独立手动首遇。"
+  ],
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.png",
+          "sha256": "c7125fb405c7d0ddbd34711ccd4af02b72798952bce55156ede77318f43e105c",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/section.svg",
+          "sha256": "c7a785ac08de7d78fe4472a8f6b1e5e91379357332b6a431f146e8d2ecd359ef",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "75daa9c3d05bc589a3d8fbb7a4edf65a807e8310b3c92a10ddca316b16e81ac7"
+    }
+  },
+  "candidate_review": {
+    "status": "通过",
+    "input_sha256": "bf7128a71a7356f4f1044bf426b668ccc3963de9e5ccd66feb4c5008612b2c81",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "first_read": "地面横穿钟铺村街，升降架是向上的支线。两个红色下箭头引到同一地窖。地下大轮、右悬钟、底部缺口构成另一条竖线。",
+    "observation": "轮端平台薄，钟与店铺装饰相似，尚难猜明触发方式。井灯处识别出草边。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.png"
+  },
+  "route_review": {
+    "status": "通过",
+    "input_sha256": "58de1c3c61b3068351b7ee5dee7426ec8737f0fa96b1d64336f810b4e3ee3c03",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "observation": "well 由东旗下到长桌，左灯和断边引向拱桥。未获记录时退回灯边并提示上行。wheel 右移后看清钟和轮，154–286 帧经左弧上行，回到西旗。yard 经西旗和轮心入井，在 P21 看到钟车，回程退到井唇。d016 至 d400 连续，保留对顶栏字和首次发现制动铃的疑问。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/return.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/yard.mp4"
+  }
+}

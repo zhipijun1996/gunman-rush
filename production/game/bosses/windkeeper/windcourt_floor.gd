@@ -1,5 +1,5 @@
 extends Node2D
-## The native guardian grows the thorn bed only after it lands on its first perch.
+## The native guardian grows the thorn bed as the last health band is reached.
 ## Terrain-return keeps the most recently reached real perch inside the closed arena.
 var boss: WindkeeperPressureEncounter
 var session: OrdinaryRoomSession
@@ -31,11 +31,9 @@ func bind(native_boss: WindkeeperPressureEncounter, room: OrdinaryRoomSession, b
 	art.bands = [{"rect":band,"face":"up","atlas":WorldSpikeArt.atlas_for(session.room, band, "up")}]
 	art.hide()
 	add_child(art)
-	boss.phase_changed.connect(_phase)
 	boss.defeated.connect(_disable)
 
-func _phase(stage: int) -> void:
-	if stage != 3 or growing or not boss.thorns_ready(): return
+func _warn() -> void:
 	growing = true
 	if not last_perch.is_finite():
 		for point: Vector2 in boss.reward_stands:
@@ -54,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		_disable(boss)
 		art.hide()
 		return
+	if boss.active and boss.thorns_ready() and not growing: _warn()
 	for i: int in boss.reward_stands.size():
 		var slab := boss._support_rects[i]
 		var feet := session.player.position + Vector2(0,18)

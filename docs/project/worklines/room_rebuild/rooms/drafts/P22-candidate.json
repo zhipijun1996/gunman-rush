@@ -1,0 +1,352 @@
+{
+  "schema": 3,
+  "room_id": "P22",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    1250,
+    800,
+    450
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        585,
+        1620
+      ]
+    }
+  },
+  "exits": {
+    "d595": {
+      "point": [
+        550,
+        1700
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        375,
+        725
+      ],
+      "spawn": [
+        585,
+        1620
+      ]
+    }
+  },
+  "actions": [],
+  "entities": {
+    "west_roof": {
+      "id": "west_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            1700
+          ],
+          [
+            502,
+            1700
+          ],
+          [
+            502,
+            1740
+          ],
+          [
+            -40,
+            1740
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "east_roof": {
+      "id": "east_roof",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            598,
+            1700
+          ],
+          [
+            840,
+            1700
+          ],
+          [
+            840,
+            1740
+          ],
+          [
+            598,
+            1740
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "lee_bench": {
+      "id": "lee_bench",
+      "definition_id": "recovery.station",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          690,
+          1620
+        ],
+        "parameters": {}
+      }
+    },
+    "west_wind_shutter": {
+      "id": "west_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          -32,
+          1500,
+          32,
+          200
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 250
+      }
+    },
+    "east_wind_shutter": {
+      "id": "east_wind_shutter",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          800,
+          1500,
+          32,
+          200
+        ],
+        "gate_mode": "portcullis",
+        "state_scope": "attempt",
+        "tether_reach": 250
+      }
+    },
+    "west_perch": {
+      "id": "west_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          90,
+          1628,
+          184,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "mid_perch": {
+      "id": "mid_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          333,
+          1596,
+          166,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "east_perch": {
+      "id": "east_perch",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          562,
+          1638,
+          184,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "roof_crosswind": {
+      "id": "roof_crosswind",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          449,
+          1460,
+          103,
+          237
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          -0.32,
+          -1
+        ],
+        "wind_acceleration": 1250,
+        "wind_speed_cap": 450
+      }
+    }
+  },
+  "zone_areas": {
+    "P22_entry": [
+      480,
+      1250,
+      320,
+      450
+    ],
+    "P22_arena": [
+      0,
+      1250,
+      800,
+      450
+    ]
+  },
+  "sites": {
+    "enc_P22": {
+      "at": [
+        345,
+        1682
+      ],
+      "start_at": [
+        408,
+        1682
+      ],
+      "arena": {
+        "trigger": [
+          130,
+          1500,
+          324,
+          200
+        ],
+        "entry_gate": "west_wind_shutter",
+        "exit_gate": "east_wind_shutter",
+        "warning_seconds": 1.92,
+        "whole_room": true
+      },
+      "boss": {
+        "id": "windkeeper",
+        "at": [
+          320,
+          1635
+        ],
+        "bounds": [
+          0,
+          1250,
+          800,
+          450
+        ]
+      }
+    },
+    "wr20_equipment_B28": {
+      "at": [
+        114,
+        1610
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.6,
+    "zones": [
+      {
+        "id": "roof",
+        "trigger": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "display": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "profile": "fixed_arena"
+      },
+      {
+        "id": "storm_standing",
+        "trigger": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "display": [
+          0,
+          1250,
+          800,
+          450
+        ],
+        "profile": "fixed_arena",
+        "encounter": "enc_P22",
+        "priority": 3
+      }
+    ]
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "WestDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          182,
+          1846
+        ],
+        "source_rect": [
+          16,
+          0,
+          182,
+          217
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "CentreDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          416,
+          1814
+        ],
+        "source_rect": [
+          16,
+          0,
+          164,
+          217
+        ],
+        "z_index": -7
+      },
+      {
+        "name": "EastDeckSupport",
+        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
+        "at": [
+          654,
+          1856
+        ],
+        "source_rect": [
+          16,
+          0,
+          182,
+          217
+        ],
+        "z_index": -7
+      }
+    ],
+    "illustrated_rest_station": true
+  }
+}

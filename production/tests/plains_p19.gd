@@ -97,13 +97,10 @@ func check_channel_materials() -> void:
 		Vector2(321,1135),Vector2(415,1072),Vector2(495,1072),Vector2(530,1072),Vector2(286,1124)]
 	for point: Vector2 in turf:
 		verify(terrain.material_at(point,"")=="windchime_plains","the weir and its entire launch bank use the native plains ground at "+str(point))
-	var west_jamb := Rect2(120,1100,32,80)
-	var east_jamb := Rect2(248,1100,32,80)
 	for row: Dictionary in room.terrain_paint.get("regions",[])+room.terrain_paint.get("surfaces",[]):
-		if row.get("material_id",room.terrain_material)==room.terrain_material: continue
-		var bounds := FixedWorldProvider.rect(row.bounds)
-		verify(west_jamb.encloses(bounds) or east_jamb.encloses(bounds),"cross-region terrain paint stays inside the outlet jambs")
-	verify(terrain.material_at(Vector2(136,1118),"")=="mill_masonry" and terrain.material_at(Vector2(257,1118),"")=="mill_masonry","the P20 drain keeps its two stone jambs")
+		verify(row.get("material_id",room.terrain_material)=="windchime_plains","no other terrain material interrupts the banks")
+	for lip: Vector2 in [Vector2(136,1118),Vector2(257,1118)]:
+		verify(terrain.material_at(lip,"")=="windchime_plains","the P20 drain continues the same turf at "+str(lip))
 	for node: Node in room.element_runtime.nodes.values():
 		verify(not node is WorldCrumblePlatform,"the route from the lower patrol to the weir stays on permanent ground")
 

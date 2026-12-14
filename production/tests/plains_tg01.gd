@@ -121,7 +121,7 @@ func at_shelf() -> bool:
 	var board_y:=board.position.y-18
 
 	if not check(await landed(925) and await walk(3280) and await defeat(room.room.enemies.road_grub),"clear the cart road on the east field"):return false
-	for leg in [[2800,2710,844],[2577,2457,764],[2372,2280,692]]:
+	for leg in [[2880,2782,808],[2516,2420,692]]:
 		if not await walk(leg[0]):return false
 		await jump_to(leg[1])
 		if not check(await landed(leg[2]) and await walk(leg[1]),"normal jump reaches the next field terrace"):return false

@@ -1,0 +1,183 @@
+{
+  "room": "P10",
+  "stage": "design",
+  "accepted_stages": [],
+  "approval": [],
+  "design": {
+    "scope": "风车底舱与轴楼。P06 的进料口、P11 的屋面门及 H 开放的 P22 冠顶各保留原位。",
+    "goal": "从进料口穿过刹车岸，在飞轮与风帆之间抢高抵达屋面。回程能从容量轴承背后进入磨坊西腹。",
+    "obstacle": "低口的冲锋兽占着弹射踏面，东门俯冲鸟封屋面。西腹制动轮在下放的吊脚板与收料台之间横扫；荆棘占了收料台的背风端。",
+    "decision": "从低岸越过冲锋再折回弹射器，射动磨梁后可在东袋整备或截上风帆。反向拿到容量后，能走中央快降或穿轴下挑台，看齿轮错身落进西腹，再遇底岸的守卫。",
+    "recovery": "下井底部的左右草岸与木格齐平，初次射失和走入刹车台下都能在本房横向折返。木格下可见井衬和梯档，只有在木格上主动下穿才回 P06。东袋和磨梁短鼻岸接住东侧失手，西腹有收料台和下层回带，三路在进料口相接。",
+    "composition": "纵向共用轴心，低部同一高度同时容纳东侧上料、西侧卸料；上部风井为真实的活鸟弹钩、侧向退路与高岸留出横向净空。两处木轮架之间直接见山脊与天空，西腹从轮轴下方到收料岸能看见连续的田野。",
+    "actions": [
+      "从刹车兽反面折上弹射踏面，给磨梁打一枪取得向东袋起跳的高度。",
+      "从装满会下沉的风帆瞄准屋面，处理俯冲鸟后穿过门线。",
+      "反向从轴后下放，让轮齿扫过自己的上一处身位，切过回带，在冲锋兽起动时离开刹车岸。",
+      "取得 H 后进风井，以活鸟反踢或东侧恢复台转向高侧，再经两个冠顶吊点进 P22。"
+    ],
+    "clue_feedback": "轮毂是东西路线的交叉口。西托台可见齿轮完整横扫和下方荆棘位置，先在高处等待后落下能把危险留在身后。",
+    "payoff": "容量奖励 wr_P12_primary 与原三门用途保留。普通枪能完成两个底部门向，H 对应独立的冠顶线。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "recovery.anchor",
+    "traversal.hook",
+    "enemy.diver",
+    "zone.environment",
+    "traversal.launcher",
+    "enemy.charger",
+    "platform.shot_rail",
+    "platform.windchime_dandelion",
+    "hazard.gear",
+    "hazard.spikes"
+  ],
+  "conditions": [
+    "d012、d014 公共路线及容量扣不加钩索门槛，d595 仍读取 H。"
+  ],
+  "next": "手机复核西侧风架下方与底井格栅的辨识度。",
+  "trial": {
+    "state": "独立候选",
+    "verification": "作者使用正式 Godot 宿主，通过双向真实接缝完整走房；详见当前实测日志、无字全图及连续轨迹。",
+    "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P10-candidate.json",
+    "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
+    "room_document_sha256": "fd514d754866e7eb41d135986f49cf3fc7fc9f5fdd8aca9f282ba0dc71206fd9",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/play.gd",
+        "sha256": "2f6c666a997304f423191e732b3230d865185e381c989dc70d1d5971a17c9a86"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/run.sh",
+        "sha256": "0387177100a9501ea2faf466a350bef5d67986748da57199b8cf3b2c4cf08412"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/full.webp",
+        "sha256": "69a9e035dc16b768c652a9cf6fe93aa1836e194b37aeab92bee61057ae6f1b6b"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/section.log",
+        "sha256": "b7705cd1a903525960716d2c8943188dd5c05bf2b6d5f593b954c14cecee9499"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/overview.gd",
+        "sha256": "222e9ac607a5c069eb3db961642d69f0a69143a7289dc789d44b62af09c4f2aa"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/mistimed-wheel.log",
+        "sha256": "f21af506dfd49e9aad893b7c35e1985b9ac306193c556b83e44eba8bcdec945a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-lower.json",
+        "sha256": "9638533d5c23247d348a4aa8ddd3cc0100501fb22d9223e7b5b96713622b3288"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach.log",
+        "sha256": "32a0fd54848427d7e08532bff473eb6f3befd0bebcf4e4fbd735391677c76c91"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-roof.json",
+        "sha256": "aa98f20c3b85355414d6d287a0323043bf35715705aa083677de4afed2c4a0f8"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector.log",
+        "sha256": "4143475f6a45eba8fdd43fc701a1d8c38f41b345c9f1cfb0999da0ced798a2e5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass-trace.json",
+        "sha256": "109eddda4f6e26baaf89906860ba0ab48d9af35a8580f75993581f62c4f6f8e4"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass.log",
+        "sha256": "e3f24a3b135128215dd74f9b0350fa5f66f953c4acc6951a60cf8694daf1cef5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown.log",
+        "sha256": "3920311fcb8cd2f32c3dd31ceac002377c2da9c7787f5d84989c1a1052005a2d"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake.gd",
+        "sha256": "e2dc17844fd691563c24af9ceec927522c793cf8a3172227e53512cf82722398"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-before.log",
+        "sha256": "89e9b46762060bc5ed6253882f3de41d7a6336b161cf8e6bf955a8bee5e7d872"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-after.log",
+        "sha256": "987dea61b6ce9fe7dedc1dacb695f6b95dbbe9c869756852f244bc812f289c6a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/intake-after.mp4",
+        "sha256": "74c1f11a2e06189026d04c7548b81ed5648d3a9db11f68c88d90b6f748e5acfd"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach.mp4",
+        "sha256": "2f73366d0d73ac34cbd9d4d661a25c3ffa8e1182e18435d4127304d576c5cda6"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/approach-capture.log",
+        "sha256": "bf3135a4531e198f6a9765cfebb5929d826c0b8c9ef33ca7002f2c4dbdbc849a"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector.mp4",
+        "sha256": "d0063f9764f860baaf7c88c2f345c0b11acc2f8c8067f48bc6de95e72c012881"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/collector-capture.log",
+        "sha256": "5c19079249ccfdc3b6afdb6e9d76b87cc857ca29b9cbacc430ad7127b7329572"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass.mp4",
+        "sha256": "fbe05d09373b01fa9b0172d14ad6a18608d0230aa4d7cad9b548f9bfe10c4f99"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/crown-pass-capture.log",
+        "sha256": "5f3f59502d936b295daba2e173f56300033b1a2ae882bfcba997d0f1cfbe9c96"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-probe.log",
+        "sha256": "994076b7a42755173aad7df0a360368b028a8be27ac20be7005317ed15748c04"
+      }
+    ]
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-silhouette.svg",
+          "sha256": "80e9f673164bec0e5f09338660b99482008d9665195a1a702ddedcc8389bd559",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/drafts/P10-annotated.svg",
+          "sha256": "01697640ce19391d9561ac496d997a57dc5e7fc0575c6ca60ee5d5f8f1585171",
+          "role": "annotated"
+        }
+      ],
+      "input_sha256": "2549cf09548e62f75580db83bb6cf5d414178c829fbacc3a885692ec5c5652c9"
+    }
+  },
+  "notes": [
+    "上一版 cb68169 的独立首遇中，玩家从 x975 向左到 x515，再向右寻找踏石时意外进入 P06。新版在同一位置复演，横穿两侧、停在木格都留在 P10，主动下穿进入 P06。旧版首遇保留作原始反例。",
+    "本轮去掉半透明淤泥内壁，用同机位全景与连续实机复看。原版首遇与回访记录只用于对照。"
+  ],
+  "candidate_review": {
+    "input_sha256": "211a6807fa36827a9ad7ffd7bdd2ab5f244f4e7cde6eb58e7797487189231f79",
+    "status": "通过",
+    "reviewer": "独立 AI 无字图与同版录像审看",
+    "first_read": "双风车沿左墙一高一低，右侧吊杆台和左上台夹出一道竖井。从底部进会先踩小草块，经斜索吊篮往右宽台上，躲开左侧的齿轮和刺，再沿浅蓝竖纹往上。铜圈和悬空的细小支架看不出能否借力，顶部大木门架比头顶细板更像出口。",
+    "observation": "普通视角进门看不到双风车。先见左边野猪、小草块和上方悬板，暗色切面与淡钟楼分得开，草沿给出着地点。飞鸟出现时左边的风车脚稳在平台上，转动叶片未盖住右岸落点。6.73 秒鸟身局部叠在小地图下沿，6.83 秒已能完整看到。左岸弹板的小箭头和吊篮右端的亮点比敌人弱，开火后能读出运行方向，开火前难凭外形判断触发方式。此程真正出口在右岸，整图所猜的上井并非本次必经。未见持续露底或基座滑动。",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/open-air.md"
+  },
+  "route_review": {
+    "input_sha256": "5f98a1d09fd39ad1e4ab64f9387c8f0913cde7e89432273e7d445e91010a6081",
+    "status": "通过",
+    "reviewer": "独立 AI 定向实录与连续轨迹复核",
+    "observation": "0.00–1.48 秒从 P06 坡腰回升的风车顶跳起，短暂切黑，从 d014 底口上来，先向左落小草块。2.13 秒落到野猪面前，马上越过它，2.75 秒落在其背后，折返借小箭头弹起。3.87 秒落斜轨篮，向右开火后人向左退，篮沿斜轨右上移。等到约 5.10 秒再起跳，5.97 秒先踩右岸，6.55 秒折回左上浅色浮台，绕开左边齿轮。6.73 秒向左下开火让身体升向右上，此时右上露出飞鸟。7.23 秒在出口台刚站住就迎击，日志第 656 帧为预告，682 帧已俯冲，686 帧才出手。约 7.30 秒命中，身体被推到台子最左端，仍站住。停到 8.4 秒再向右收币，10.10 秒经 d012 切入 P11 风铃上路。全程 5/5。预告可见不等于新手能在这段时间内落稳兼反应。另核同版反向 collector 日志，回落到野猪岸时只剩 4/5，仍经草块回 P06。未看片验证反向受伤成因、死亡重试或上井。",
+    "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/from-lower.json",
+    "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P10-evidence/open-air.md"
+  }
+}

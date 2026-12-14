@@ -440,6 +440,9 @@ static func _strip_layout_art(layout: Dictionary) -> void:
 		scenery.erase(key)
 	if scenery.is_empty(): layout.erase("scenery")
 	layout.root.properties.erase("terrain_paint")
+	for element: Dictionary in layout.get("entities", {}).values():
+		if element.get("definition_id") == "platform.moving":
+			element.properties.erase("rigging_style")
 	if layout.get("lesson") is Dictionary:
 		for key: String in ["introduce", "practice", "check", "retry"]:
 			if layout.lesson.get(key) is String: layout.lesson.erase(key)

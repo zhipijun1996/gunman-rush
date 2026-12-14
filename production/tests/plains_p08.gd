@@ -1,4 +1,4 @@
-extends "res://tests/plains_route_driver.gd"
+extends "res://tests/plains_p12_route.gd"
 ## Walk from an issued, cleared P07 into the station, visit Mira, descend into the
 ## courtyard and walk back upstairs. All motion and menu choices use touch input.
 
@@ -105,7 +105,7 @@ func jump_and_fire_from_tread() -> bool:
 	await ticks(50)
 	return await walk(931) and await stand(1042) and await enter_stair(980) and await walk(1328) and await stand(850)
 
-func enter_windmill_yard() -> bool:
+func approach_windmill_well() -> bool:
 	# The lower entrance leads off the courtyard through four alternating flights.
 	if not await walk(1720): return false
 	await descend()
@@ -113,15 +113,35 @@ func enter_windmill_yard() -> bool:
 	await descend()
 	for landing: Vector2 in [Vector2(898,1089), Vector2(1105,1267), Vector2(920,1448), Vector2(1084,1659)]:
 		if not await walk(landing.x) or not await stand(landing.y): return false
+	return true
+
+func enter_windmill_yard() -> bool:
+	if not await approach_windmill_well(): return false
 	return verify(await use_vertical_door("P21", "d400"), "descend past the cellar sill and land in P21")
 
-func cellar() -> bool:
-	if not await enter_windmill_yard(): return false
-	if not verify(await use_vertical_door("P08", "d400"), "jump back through the same seam and land in the cellar"): return false
+func climb_cellar() -> bool:
 	if not await walk(1090) or not await stand(1659): return false
 	for landing: Vector3 in [Vector3(1015,920,1448), Vector3(975,1105,1267), Vector3(1037,898,1089)]:
 		if not await enter_stair(landing.x) or not await walk(landing.y) or not await stand(landing.z): return false
 	return await enter_stair(944) and await walk(960) and await walk(930) and await stand(1042)
+
+func cellar() -> bool:
+	if not await enter_windmill_yard(): return false
+	if not verify(await use_vertical_door("P08", "d400"), "jump back through the same seam and land in the cellar"): return false
+	return await climb_cellar()
+
+func inspect_clock_from_town() -> bool:
+	if not await walk(1005) or not await jump(1005, 782) or not await use_observation_lift():
+		return verify(false, "reach the north exit by the observation lift")
+	if not verify(await use_vertical_door("P12", "d016") and await stand(2226), "reach the lookout from town"): return false
+	save_review_arrival("P12")
+	if not verify(await p12_south_to_shore() and await p12_shore_to_bridge() and await p12_bridge_to_door(), "climb the lookout and clear the bridge spikes"): return false
+	if not verify(await p12_enter_tower(), "actively enter the ground-level tower hall"): return false
+	if not verify(not host.active.state.has("heart_inspected"), "entering the tower does not award inspection"): return false
+	if not verify(await walk(640) and await use_site("heart_inspected") and host.active.state.has("heart_inspected"), "inspect the stopped axle in person"): return false
+	if not verify(await p12_leave_tower(), "actively return through the same tower door"): return false
+	if not verify(await p12_door_to_shore() and await p12_return_south(), "recall the bridge and return to the next safe western bank"): return false
+	return verify(await use_vertical_door("P08", "d016") and await stand(54), "return to town with the inspection record")
 
 func use_observation_lift() -> bool:
 	var deck := host.active.room.element_runtime.nodes.get("observation_lift") as WorldMovingPlatform
@@ -168,11 +188,20 @@ func market() -> void:
 	if not verify(await walk(931) and await stand(1042) and await enter_stair(980) and await measure_stair_walk(1328) and await stand(850), "walk up the same treads with continuous weight transfer"): return
 	if not verify(await walk(1480) and await stand(850) and session.content_sites.near("town_arrival"), "return on foot to Mira's counter"): return
 	if not verify(await jump_and_fire_from_tread(), "jump and fire freely from an actual tread, then regain the street"): return
+	if not await approach_windmill_well(): return
+	var was_blocked := not await use_vertical_door("P21", "d400")
+	if not verify(was_blocked and host.active.room.room_id == "P08" and host.last_error == "passage_requirements_unmet" and "检修记录" in host.notice.text and await stand(1659), "Mira alone leaves the yard locked and the fallback grounded"): return
+	if not await climb_cellar() or not await enter_stair(1010) or not await walk(1328) or not await inspect_clock_from_town(): return
+	if not await leave_north_apron(): return
 	if not verify(await cellar(), "return from P21 up the actual stair landings to the lower town"): return
 	if not verify(await enter_stair(1010) and await walk(1328) and await stand(850), "regain the street on foot after the cellar circuit"): return
 	if not verify(await walk(1005) and await jump(1005, 782) and await use_observation_lift(), "board the hoist with an ordinary jump and ring it to reach the roof"): return
 	if not verify(await use_vertical_door("P12", "d016"), "jump out of the roof and land in P12"): return
 	verify(await use_vertical_door("P08", "d016") and await stand(54) and host.active.state.has("town_arrival"), "walk back into the roof opening and land on its P08 arrival ledge")
+
+func leave_north_apron() -> bool:
+	# The west edge of the upper ledge is open all the way to the town street.
+	return await walk(757) and await stand(850)
 
 func run() -> void:
 	var checkpoint := "res://tests/fixtures/v43_road_after_town.json"

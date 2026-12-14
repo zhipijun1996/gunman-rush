@@ -77,6 +77,7 @@ func populate(doc: Dictionary) -> void:
 	for row: Dictionary in host.content_context.get("rewards",[]):
 		if doc.get("sites",{}).has(row.id) and row.get("reward_kind") in ["health_fragment","lost_gear"]:
 			offers[row.id]=row
+	preload("res://rooms/world/plains_mill_hints.gd").install(host,doc)
 	if offers.is_empty():
 		set_physics_process(false)
 		return

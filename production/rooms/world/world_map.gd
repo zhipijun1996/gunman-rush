@@ -276,10 +276,10 @@ func draw_region(canvas: CanvasItem, box: Rect2, miniature := false) -> void:
 		canvas.draw_string(FONT, at + Vector2(-60, 6), id, HORIZONTAL_ALIGNMENT_CENTER, 120, 20, GOLD if id == focus_room else INK)
 		var markers := known_markers(id)
 		if markers.has("rest"):
-			var bench: Vector2 = origin + markers.rest*scale_factor
-			canvas.draw_line(bench+Vector2(-6,-2),bench+Vector2(6,-2),INK,3)
-			canvas.draw_line(bench+Vector2(-4,-2),bench+Vector2(-4,4),INK,2)
-			canvas.draw_line(bench+Vector2(4,-2),bench+Vector2(4,4),INK,2)
+			var charge: Vector2 = origin + markers.rest*scale_factor
+			canvas.draw_rect(Rect2(charge+Vector2(-5,-7),Vector2(10,14)),INK,false,2)
+			canvas.draw_line(charge+Vector2(-2,-9),charge+Vector2(2,-9),INK,2)
+			canvas.draw_polyline(PackedVector2Array([charge+Vector2(1,-4),charge+Vector2(-2,0),charge+Vector2(2,0),charge+Vector2(-1,4)]),INK,1.5,true)
 		if markers.has("station"):
 			var stop: Vector2 = origin + markers.station*scale_factor
 			canvas.draw_arc(stop,8,0,TAU,18,GOLD,2,true)

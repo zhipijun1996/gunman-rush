@@ -1,0 +1,216 @@
+{
+  "room": "P12",
+  "stage": "art",
+  "accepted_stages": [
+    "design",
+    "implementation"
+  ],
+  "approval": [
+    {
+      "scope": "按手机已展示的整房草图范围开工",
+      "source": "用户在对话中回复「开始正式制作」"
+    }
+  ],
+  "design": {
+    "scope": "用 P11 岩口下落与回程吊篮、南侧宽岩台和反冲、东侧抬高的 B 桥及一段连续门坪连接三处来向。",
+    "goal": "用初始跳枪从 P08 经西岸和双桥抵达塔底正面门，保留 P11 返程及高处收藏。",
+    "obstacle": "南侧上段需要反冲高度。石岛要射铃切换桥面。东侧 B 桥与门坪齐平，入口前的 TileSet 地刺使过早的普通跳失去落脚。",
+    "clue_feedback": "P11 岩口看得到固定接脚岸与吊篮缆绳。南口可看到宽台和上方亮岩沿。东边刺沿连接真实门坪，刺后留完整安全面和正面门。",
+    "decision": "从宽台用初始枪向下略偏右射击上岸，在石岛切换到 B，再向左开枪借反冲越过刺带。",
+    "payoff": "过刺落到连续前坪，停步辨认塔门。西侧回程吊篮连接 P11 高程和西岸，无需另外攀爬。",
+    "recovery": "南侧尝试不足时落回宽台；桥端早跳中刺回石岛。西岸可召回吊篮，向南逐段落回 P08 接收岸。",
+    "actions": [
+      "由 P08 普通跳上宽岩台，向下略偏右射击反冲到西岸",
+      "由 P11 下落到西侧固定接脚岸，返程召吊篮回原高度",
+      "经 A 到固定石岛，射铃切换 B 并越过门坪刺带",
+      "沿连续门坪走到塔底正面门"
+    ],
+    "composition": "由西岸完整岩脊、固定石岛和东侧塔基把挑战分段。两侧以大块可站面和直接高差建立轮廓，刺根取自承托地形 TileSet。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.solid",
+    "platform.moving@motion_mode=call_dock",
+    "assembly.windchime_flip_bridge",
+    "hazard.spikes",
+    "recovery.anchor"
+  ],
+  "conditions": [
+    "保留 v45 的 d016、d013、d246，W 与 D 仅用于原高处收藏。"
+  ],
+  "next": "手机审看右侧整塔轮廓及塔底门两侧。当前整房独立首玩待封存。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "input_sha256": "c8e25080543ce2b9d3baebe46c618a9c52f4486c82ebe3204743bf9d29516a84",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-sketch.svg",
+          "sha256": "f6b193e26629f487f35c81c38710e04edce6c620c825b1461bb714d9bd0a94e2",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-outline.svg",
+          "sha256": "4b14547c32819f4d6b6f35c0d434a6e1ee3bfe492731840b2efd743db2902c0d",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-arrival.svg",
+          "sha256": "962fea37017baebc340eeed16f0787b04722af9167e35afe68f2467005185458",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-incoming.svg",
+          "sha256": "6ade6613a06efcf43695a870a988cf4935838469e1dbea95701076a249053286",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-outgoing.svg",
+          "sha256": "03f8c7d3633904edc63523bdc26442bdc9aa02a0596bcaec57ac2ff844bb3574",
+          "role": "silhouette"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-door.svg",
+          "sha256": "308005f0839916b4450954807208540544a89c86c53c99337652eb7cc5c23ad4",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P12-west-link.svg",
+          "sha256": "8867ddc993213267c33aac0572238b0033b11909ea24c623e9544c65a9962c34",
+          "role": "silhouette"
+        }
+      ]
+    },
+    "approval": {
+      "status": "通过",
+      "input_sha256": "c8e25080543ce2b9d3baebe46c618a9c52f4486c82ebe3204743bf9d29516a84",
+      "artifacts": [
+        {
+          "path": "art/rooms/P12/redesign.md",
+          "sha256": "9de352b9b915c30899b00bcfd22f4917d2de69a47da20bd5ff508eebc2797263"
+        }
+      ]
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "10adcfdb236f13c42eb90714f544508711a1bdb88ff3d1fb5fa62c2e74be6114",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
+          "sha256": "853500e80a6284319ddb745c5f13c55f08b72a536e40e05175ac354911a3d80f"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
+          "sha256": "2831f5f81838999ef41502fe923b3995427a1d7e424fff7ae59af1df67b28b71"
+        }
+      ]
+    },
+    "recovery": {
+      "status": "通过",
+      "input_sha256": "10adcfdb236f13c42eb90714f544508711a1bdb88ff3d1fb5fa62c2e74be6114",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/terrace.mp4",
+          "sha256": "5fec42ca8688d84a48919c6db04fbd199dd2cd2cf72606425f5276cdc9b72daf"
+        }
+      ]
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "a72e2b18fc0a2951644766f074eabfd8bc31373dad88127f7a05301bc93d5eab",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/outside.webp",
+          "sha256": "ed81b840930f1603b0f5c28bc5a8374027bbbe13dab80c90fd87e008b4183be9",
+          "segment": "tower_entry"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/inside.webp",
+          "sha256": "8786e50cc054033aa4a5bcdce9fcf38de9ec71013695f28242be96f787b3f4fc",
+          "segment": "tower_entry"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west-lower.webp",
+          "segment": "west_lift",
+          "sha256": "dfcb9026be6ad807a386ef827a682a9c743d6c25ad8073476e4c1b25e50d28b8"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west-upper.webp",
+          "segment": "west_lift",
+          "sha256": "306baea2f46f44a9b8a68dda659735f2f6665206ecd5d51ecacbc81a397b9491"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/tower-forecourt.webp",
+          "segment": "tower_entry",
+          "sha256": "8732232ef1e6b6920112738b2a2be2bd909eff5fb1cd1a9dd11c64284c3c7656"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/tower-return.webp",
+          "segment": "tower_entry",
+          "sha256": "ccc904bccfbc52d7d52e942a7319845ebf1712b62706ec7b99577349a975d4f0"
+        }
+      ]
+    },
+    "motion": {
+      "status": "通过",
+      "input_sha256": "a72e2b18fc0a2951644766f074eabfd8bc31373dad88127f7a05301bc93d5eab",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/door.mp4",
+          "sha256": "853500e80a6284319ddb745c5f13c55f08b72a536e40e05175ac354911a3d80f",
+          "segment": "tower_entry"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/west.mp4",
+          "segment": "west_lift",
+          "sha256": "2831f5f81838999ef41502fe923b3995427a1d7e424fff7ae59af1df67b28b71"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "未验",
+      "input_sha256": "36d20c760eb80e4b4e9f3165d186560ad58e5122f43a5806b1c3f99ea0d77a80",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/evidence/P12/first-observation.md",
+          "sha256": "994cd4f017b0e9b864d4ef4968a45aef01d903514cf34e5388910a018d3f5fe7"
+        }
+      ],
+      "next": "保留旧版独立首遇原件。西侧改后已做定点实机美术复核，本版的新首遇尚未封存。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "作者对照已保存。手机页继续审看复杂路线与过门。见 docs/project/worklines/room_rebuild/evidence/P12/comparison.md。"
+    }
+  },
+  "notes": [
+    "局部旧案西侧连续小台并入下口；东侧抬高 B 桥，使刺后直接接上整段门坪。",
+    "Godot 同一桥面下对照普通早跳、反冲、只移除地刺三种情况，验证刺带提供实际挑战。",
+    "西侧实录原先只进入运行验收。新版上下岸正常机位核对绞盘和支架的落点，西侧实录同时登记在运行和美术运动项。",
+    "塔脚拱门、连续扶壁和上部钟室用同一张全高资产，撤掉塔门上方的独立重复塔墙。d246、吊篮和场地碰撞维持原实走范围。",
+    "首领房封场接入后，用当前运行时重走本房正式路线，重录三段原速实机并抽取普通机位。",
+    "西岸和整塔脚下连续使用平原地形。实机 26 项通过，双灯拱门交互往返 Z01。匀速跑过时提示较短。",
+    "相邻房 P08 的井肩下缘收陡后重走正式路线，26 项通过。本房地形、门位、机位和画面素材无变化。",
+    "第二桥向右收短 30，石岛到铰点 44。双桥、提前越刺回岛、塔内往返和西侧通行复测。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/world/receivers/Z01.json",
+      "production/tests/plains_p12.gd",
+      "production/rooms/world/P08.json",
+      "production/rooms/world/P11.json",
+      "production/tests/plains_p12_route.gd"
+    ],
+    "visual": [
+      "production/rooms/world/receivers/Z01.json",
+      "production/game/presentation/world/carrier_hardware.gd",
+      "production/assets/plains_v07/native/pulley_switch.png",
+      "production/assets/plains_v07/native/mill_gear.png",
+      "production/assets/underworld_plains/mechanisms/carrier_fine.png"
+    ]
+  },
+  "art_segments": [
+    "west_lift",
+    "tower_entry"
+  ]
+}

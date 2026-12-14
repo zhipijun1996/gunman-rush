@@ -118,6 +118,7 @@ static func document_error(document: Dictionary, control_order: Array[String] = 
 	for id: String in entities: graph[id] = []
 	var boolean_writers := {}
 	var sections := {"main":true}
+	for zone_id: String in document.get("zone_areas", {}): sections[zone_id] = true
 	var volumes: Variant = document.root.properties.get("section_volumes", [])
 	if not volumes is Array: return "section_volumes:array_required"
 	for volume: Variant in volumes:

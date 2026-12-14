@@ -1,0 +1,849 @@
+{
+  "schema": 3,
+  "room_id": "P10",
+  "bounds": [
+    0,
+    0,
+    1400,
+    3000
+  ],
+  "exits": {
+    "d012": {
+      "point": [
+        1400,
+        2000
+      ],
+      "spawn": [
+        1352,
+        2000
+      ],
+      "direction": [
+        1,
+        0
+      ],
+      "span": [
+        1800,
+        2200
+      ]
+    },
+    "d014": {
+      "point": [
+        850,
+        3000
+      ],
+      "spawn": [
+        898,
+        2927
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "span": [
+        675,
+        1025
+      ]
+    },
+    "d595": {
+      "point": [
+        550,
+        0
+      ],
+      "spawn": [
+        592,
+        58
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "span": [
+        375,
+        725
+      ]
+    }
+  },
+  "actions": [],
+  "save_layout_version": 1,
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        1352,
+        2000
+      ]
+    }
+  },
+  "scenery": {
+    "backdrop": "res://assets/scenery/plains_trail/clock_horizon.webp",
+    "pieces": [
+      {
+        "name": "mill_axle_works",
+        "texture": "res://assets/scenery/plains_trail/mill_drive_frame.png",
+        "at": [
+          409,
+          1928
+        ],
+        "z_index": -6
+      },
+      {
+        "name": "working_axle_sails",
+        "texture": "res://assets/scenery/p06/mill_sails.webp",
+        "at": [
+          380,
+          1898
+        ],
+        "spin_seconds": 5.2,
+        "z_index": -5
+      }
+    ]
+  },
+  "sites": {
+    "wr_P12_primary": {
+      "at": [
+        648,
+        1910
+      ]
+    }
+  },
+  "camera": {
+    "zoom": 1.4
+  },
+  "zone_areas": {
+    "P10_main": [
+      0,
+      1790,
+      1400,
+      1210
+    ],
+    "P10_crown": [
+      0,
+      0,
+      1400,
+      1790
+    ]
+  },
+  "entities": {
+    "public_sill": {
+      "id": "public_sill",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            968,
+            2018
+          ],
+          [
+            1400,
+            2018
+          ],
+          [
+            1400,
+            3000
+          ],
+          [
+            1009,
+            3000
+          ],
+          [
+            1009,
+            2945
+          ],
+          [
+            1084,
+            2862
+          ],
+          [
+            1160,
+            2690
+          ],
+          [
+            1135,
+            2570
+          ],
+          [
+            1021,
+            2490
+          ],
+          [
+            922,
+            2450
+          ],
+          [
+            885,
+            2410
+          ],
+          [
+            885,
+            2370
+          ],
+          [
+            1130,
+            2370
+          ],
+          [
+            1170,
+            2295
+          ],
+          [
+            1190,
+            2170
+          ],
+          [
+            1120,
+            2110
+          ],
+          [
+            968,
+            2062
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "western_tower": {
+      "id": "western_tower",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            755,
+            1976
+          ],
+          [
+            629,
+            2015
+          ],
+          [
+            497,
+            2024
+          ],
+          [
+            390,
+            2110
+          ],
+          [
+            329,
+            2230
+          ],
+          [
+            296,
+            2360
+          ],
+          [
+            268,
+            2555
+          ],
+          [
+            291,
+            2720
+          ],
+          [
+            343,
+            2790
+          ],
+          [
+            635,
+            2790
+          ],
+          [
+            694,
+            2833
+          ],
+          [
+            764,
+            2833
+          ],
+          [
+            764,
+            2858
+          ],
+          [
+            703,
+            2886
+          ],
+          [
+            658,
+            2927
+          ],
+          [
+            660,
+            3000
+          ],
+          [
+            0.0,
+            3000.0
+          ],
+          [
+            0.0,
+            340.0
+          ],
+          [
+            245,
+            340
+          ],
+          [
+            221,
+            485
+          ],
+          [
+            189,
+            602
+          ],
+          [
+            163,
+            740
+          ],
+          [
+            246,
+            810
+          ],
+          [
+            642,
+            810
+          ],
+          [
+            642,
+            854
+          ],
+          [
+            482,
+            888
+          ],
+          [
+            392,
+            957
+          ],
+          [
+            307,
+            1050
+          ],
+          [
+            251,
+            1168
+          ],
+          [
+            235,
+            1310
+          ],
+          [
+            266,
+            1468
+          ],
+          [
+            351,
+            1510
+          ],
+          [
+            505,
+            1510
+          ],
+          [
+            505,
+            1555
+          ],
+          [
+            420,
+            1581
+          ],
+          [
+            363,
+            1653
+          ],
+          [
+            327,
+            1744
+          ],
+          [
+            286,
+            1832
+          ],
+          [
+            286.0,
+            1928.0
+          ],
+          [
+            755.0,
+            1928.0
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "receiver_bottom": {
+      "id": "receiver_bottom",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            886,
+            2945
+          ],
+          [
+            1009,
+            2945
+          ],
+          [
+            1009,
+            3000
+          ],
+          [
+            886,
+            3000
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "upper_well_east": {
+      "id": "upper_well_east",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            770,
+            0
+          ],
+          [
+            1400,
+            0
+          ],
+          [
+            1400,
+            1767
+          ],
+          [
+            1230,
+            1746
+          ],
+          [
+            1110,
+            1786
+          ],
+          [
+            924,
+            1810
+          ],
+          [
+            854,
+            1730
+          ],
+          [
+            945,
+            1584
+          ],
+          [
+            993,
+            1420
+          ],
+          [
+            945,
+            1326
+          ],
+          [
+            846,
+            1248
+          ],
+          [
+            817,
+            1216
+          ],
+          [
+            817,
+            1170
+          ],
+          [
+            1090,
+            1170
+          ],
+          [
+            1106,
+            1110
+          ],
+          [
+            1095,
+            1053
+          ],
+          [
+            972,
+            1038
+          ],
+          [
+            944,
+            1003
+          ],
+          [
+            981,
+            954
+          ],
+          [
+            1034,
+            883
+          ],
+          [
+            1038,
+            729
+          ],
+          [
+            989,
+            622
+          ],
+          [
+            946,
+            545
+          ],
+          [
+            839,
+            476
+          ],
+          [
+            752,
+            453
+          ],
+          [
+            707,
+            414
+          ],
+          [
+            707,
+            365
+          ],
+          [
+            882,
+            365
+          ],
+          [
+            891,
+            275
+          ],
+          [
+            834,
+            162
+          ],
+          [
+            770,
+            84
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "crown_left": {
+      "id": "crown_left",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            344,
+            0
+          ],
+          [
+            344,
+            238
+          ],
+          [
+            290,
+            297
+          ],
+          [
+            245,
+            340
+          ],
+          [
+            0,
+            340
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "crown_ledge": {
+      "id": "crown_ledge",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          489,
+          76,
+          281,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "axle_rail": {
+      "id": "axle_rail",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          703,
+          1928,
+          115,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "axle_recovery": {
+      "id": "axle_recovery",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          600,
+          1870,
+          168,
+          58
+        ],
+        "point": [
+          675,
+          1910
+        ]
+      }
+    },
+    "axle_eye": {
+      "id": "axle_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          595,
+          1540
+        ],
+        "hang_enabled": true
+      }
+    },
+    "spire_eye": {
+      "id": "spire_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          608,
+          427
+        ],
+        "hang_enabled": false
+      }
+    },
+    "crown_eye": {
+      "id": "crown_eye",
+      "definition_id": "traversal.hook",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          530,
+          120
+        ],
+        "hang_enabled": true
+      }
+    },
+    "east_landing_retry": {
+      "id": "east_landing_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          822,
+          1105,
+          140,
+          69
+        ],
+        "point": [
+          875,
+          1152
+        ]
+      }
+    },
+    "rotor_swallow": {
+      "id": "rotor_swallow",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          715,
+          1164
+        ]
+      }
+    },
+    "rotor_exhaust": {
+      "id": "rotor_exhaust",
+      "definition_id": "zone.environment",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          570,
+          800,
+          252,
+          625
+        ],
+        "mode": "wind",
+        "wind_pattern": "directional",
+        "wind_direction": [
+          0.18,
+          -1
+        ],
+        "wind_acceleration": 3400,
+        "wind_speed_cap": 1300
+      }
+    },
+    "intake_screen": {
+      "id": "intake_screen",
+      "definition_id": "platform.timber",
+      "definition_version": 1,
+      "properties": {
+        "rect": [
+          644,
+          2963,
+          243,
+          16
+        ],
+        "one_way": true
+      }
+    },
+    "feed_kicker": {
+      "id": "feed_kicker",
+      "definition_id": "traversal.launcher",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          484,
+          2785
+        ],
+        "launch_direction": [
+          0.32,
+          -1
+        ],
+        "launch_speed": 1510,
+        "face_size": [
+          86,
+          12
+        ]
+      }
+    },
+    "brake_gunner": {
+      "id": "brake_gunner",
+      "definition_id": "enemy.charger",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          565,
+          2772
+        ]
+      }
+    },
+    "mill_spar": {
+      "id": "mill_spar",
+      "definition_id": "platform.shot_rail",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          695,
+          2508
+        ],
+        "platform_size": [
+          200,
+          16
+        ],
+        "stations": [
+          [
+            0,
+            0
+          ],
+          [
+            88,
+            -129
+          ]
+        ],
+        "move_speed": 175,
+        "settle_s": 0.15,
+        "state_scope": "attempt"
+      }
+    },
+    "grain_sail": {
+      "id": "grain_sail",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          762,
+          2176
+        ],
+        "platform_size": [
+          144,
+          24
+        ],
+        "one_way": true,
+        "endpoint": [
+          135,
+          0
+        ],
+        "route": [],
+        "period": 4.8,
+        "endpoint_dwell": 0.33,
+        "phase_offset": 0,
+        "sink_speed": 45,
+        "rise_speed": 90,
+        "max_sink": 100,
+        "state_scope": "attempt",
+        "section_id": "main"
+      }
+    },
+    "intake_swift": {
+      "id": "intake_swift",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          912,
+          1980
+        ]
+      }
+    },
+    "east_pocket_retry": {
+      "id": "east_pocket_retry",
+      "definition_id": "recovery.anchor",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          969,
+          2300,
+          112,
+          70
+        ],
+        "point": [
+          1040,
+          2352
+        ]
+      }
+    }
+  },
+  "content_bindings": {
+    "enemy_instances": {
+      "rotor_swallow": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
+      },
+      "brake_gunner": {
+        "species_id": "species.57fe007fea69",
+        "drop_profile_id": "drop.57fe007fea69.t0"
+      },
+      "intake_swift": {
+        "species_id": "species.1203cf9f0fa5",
+        "drop_profile_id": "drop.1203cf9f0fa5.t1"
+      }
+    }
+  }
+}

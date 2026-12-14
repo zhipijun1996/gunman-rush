@@ -13,25 +13,10 @@ func check(ok: bool, detail: String) -> void:
 		failures += 1
 		printerr("FAIL authored world ",detail)
 
-# Only the two translated, unmodified branch interiors retain their pre-rule slopes.
-const LEGACY_X_TRANSLATION := {"P16":330.0, "P20":260.0}
-const PRIOR_WALKABLE_SLOPES := {
-	"P16": "ffeb2df641b5a77ffb4d77a8045123f3ce47f048017c0147273c235366ffce34",
-	"P20": "0c84bc9e1a86e90548a003da7318019c64a3066584ee25912a77b8ba5879a6ed",
-}
-
 func verify_standing_edges(session: OrdinaryRoomSession, doc: Dictionary) -> void:
 	var bounds := FixedWorldProvider.rect(doc.bounds)
 	var edges := preload("res://game/world/levels/room_surface_geometry.gd").tilted_standing_edges(session.room, bounds, session.player.floor_max_angle)
-	var slopes := PackedStringArray()
-	var shift := float(LEGACY_X_TRANSLATION.get(doc.room_id,0.0))
-	for edge in edges:
-		slopes.append("%.3f,%.3f -> %.3f,%.3f" % [edge.x-shift,edge.y,edge.z-shift,edge.w])
-	if slopes.is_empty(): return
-	slopes.sort()
-	var fingerprint := "\n".join(slopes).sha256_text()
-	check(PRIOR_WALKABLE_SLOPES.get(doc.room_id,"")==fingerprint,
-		"%s has a tilted standing surface: %s" % [doc.room_id,", ".join(slopes)])
+	check(edges.is_empty(), "%s has a tilted standing surface: %s" % [doc.room_id, str(edges)])
 
 func verify(doc: Dictionary) -> void:
 	var session := OrdinaryRoomSession.new()

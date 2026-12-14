@@ -152,7 +152,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		return
 	var sky_offset := Vector2.INF
 	if active != null:
-		if not edge.is_empty() and active_doc.exits.has(edge):
+		if not edge.is_empty() and active_doc.exits.has(edge) and not active_doc.exits[edge].has("interaction"):
 			sky_offset = passage_sky.get("offset",Vector2.ZERO) + FixedWorldProvider.point(active_doc.exits[edge].point) - FixedWorldProvider.point(doc.exits[edge].point)
 		else:
 			passage_sky.clear()
@@ -214,7 +214,7 @@ func _physics_process(delta: float) -> void:
 			waiting_for_clearance = ""
 	for id: String in active_doc.exits:
 		var gate: Dictionary = active_doc.exits[id]
-		if not gate.has("span") or waiting_for_clearance==id or not Passage.crossed(gate,before,at):
+		if not gate.has("span") or gate.has("interaction") or waiting_for_clearance==id or not Passage.crossed(gate,before,at):
 			continue
 		var passage := catalog.physical_passage(active.room.room_id,id)
 		if not passage.ok: continue
@@ -360,6 +360,7 @@ func transfer(edge: String, destination: String) -> void:
 	if crossing or active.acquisition.active: return
 	var from: String = active.room.room_id
 	var source_gate: Dictionary = active_doc.exits[edge]
+	var uses_handle := source_gate.has("interaction")
 	var incoming := active.player.velocity
 	var current := active.player.position
 	var rollback := FixedWorldProvider.point(source_gate.spawn)
@@ -377,10 +378,11 @@ func transfer(edge: String, destination: String) -> void:
 	var doc := read_destination(destination)
 	var at := Vector2.ZERO
 	var contract: Dictionary = catalog.lookup("doors",edge).row
+	var access := catalog.passage_access(from,edge,active.state.value.flags,active.state.value.services.equipped)
 	var cover: String = contract.get("discovery",{}).get("runtime_plan",{}).get("kind","")
 	if cover == "breakable_cover" and not active.state.value.receipts.has("passage_break:"+edge):
 		last_error = "passage_requirements_unmet"
-	elif not catalog.passage_access(from,edge,active.state.value.flags,active.state.value.services.equipped).matches:
+	elif not access.matches:
 		last_error = "passage_requirements_unmet"
 	elif doc.has("error") or not doc.get("exits") is Dictionary or not doc.exits.has(edge):
 		last_error = "passage_destination_missing"
@@ -388,10 +390,12 @@ func transfer(edge: String, destination: String) -> void:
 		last_error = "passage_geometry_invalid"
 	else:
 		var receiving: Dictionary = doc.exits[edge]
-		if FixedWorldProvider.point(receiving.direction)!=-FixedWorldProvider.point(source_gate.direction):
+		if receiving.has("interaction") != uses_handle:
+			last_error = "passage_interaction_mismatch"
+		elif FixedWorldProvider.point(receiving.direction)!=-FixedWorldProvider.point(source_gate.direction):
 			last_error = "passage_direction_mismatch"
 		else:
-			at = Passage.mapped_position(source_gate,receiving,current)
+			at = FixedWorldProvider.point(receiving.spawn) if uses_handle else Passage.mapped_position(source_gate,receiving,current)
 			last_error = await Passage.validate_landing(self,doc,receiving,at,active.player)
 	if last_error.is_empty():
 		enter_room(destination,edge,doc,at)
@@ -406,10 +410,16 @@ func transfer(edge: String, destination: String) -> void:
 		issue_remaining = 2.5
 		notice.text = "入口暂不可通行。可离开门口，再走回来重试。"
 		if last_error == "passage_requirements_unmet":
-			var door: Dictionary = catalog.lookup("doors",edge).row
-			if door.get("one_way_from") != null and not active.state.has(door.unlock_flag):
-				var latch_side: Dictionary = catalog.lookup("rooms",door.one_way_from).row
+			if contract.get("one_way_from") != null and not active.state.has(contract.unlock_flag):
+				var latch_side: Dictionary = catalog.lookup("rooms",contract.one_way_from).row
 				notice.text = "门闩需要从「%s」一侧开启。" % latch_side.name
+			elif WorldContentSites.INTRO_PULSE in access.get("missing", []) and active_doc.get("sites", {}).has(WorldContentSites.INTRO_PULSE):
+				notice.text = "先到下层工作台领取共鸣脉冲。"
+			elif edge == "d400" and from == "P08":
+				if "town_arrival" in access.get("missing", []):
+					notice.text = "先到铃铺找米拉。"
+				elif "heart_inspected" in access.get("missing", []):
+					notice.text = "旧院需要检修记录。乘街心吊台上观景台，从右侧进塔。"
 		notice.modulate.a = 1.0
 		notice.show()
 		_lock_session(false)
@@ -421,7 +431,7 @@ func transfer(edge: String, destination: String) -> void:
 	await _uncover()
 	var target := FixedWorldProvider.point(doc.exits[edge].spawn)
 	entry_trace = [at]
-	var stable := await land_after_crossing(direction,incoming,target)
+	var stable := await land_after_crossing(Vector2.ZERO,Vector2.ZERO,target) if uses_handle else await land_after_crossing(direction,incoming,target)
 	if not stable:
 		# The fallback was checked in the destination physics world before the
 		# commit. Re-cover any interrupted entry before restoring its safe apron.

@@ -25,7 +25,7 @@ func setup(seams: Array[Dictionary], geometry: Dictionary) -> void:
 					var texture := TerrainMaterialRegistry.texture(seam.texture)
 					for point: Vector2 in clip:
 						var relative := point-box.position
-						if seam.stone_on_right: relative.x = 32-relative.x
+						if seam.swap_materials: relative.x = 32-relative.x
 						uv.append((source.position+relative)/Vector2(texture.get_size()))
 					patches.append({"points":clip,"uv":uv,"texture":texture})
 			y += height
@@ -37,7 +37,7 @@ func _horizontal(seam: Dictionary) -> void:
 	while x<float(seam.end):
 		var width := minf(32,float(seam.end)-x)
 		var box := Rect2(x,float(seam.x)-16,width,32)
-		var source := Vector2(posmod(floori(x/32),3)*32,32 if seam.stone_on_right else 0)
+		var source := Vector2(posmod(floori(x/32),3)*32,32 if seam.swap_materials else 0)
 		for shape: PackedVector2Array in seam.shapes:
 			for clip: PackedVector2Array in Geometry2D.intersect_polygons(shape,UnderworldPolygonTerrain.rectangle_points(box)):
 				if Geometry2D.triangulate_polygon(clip).is_empty(): continue

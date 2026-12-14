@@ -10,7 +10,7 @@
 
 | 部位 | 原生拼装 |
 | --- | --- |
-| 上渠、堰与下井 | 岸体和检修阶由风铃平原 32 像素、47 邻接地形按碰撞绘制。中央堰的顶草、迎水面、堰脚和连续起跳岸都使用同一套平原 TileSet。仅在 P20 排水口两侧各 32 单位宽的门颊使用 `mill_masonry` 套砌，两房的净开口均为 96 单位。 |
+| 上渠、堰与下井 | 岸体和检修阶由风铃平原 32 像素、47 邻接地形按碰撞绘制。中央堰的顶草、迎水面、堰脚和连续起跳岸都使用同一套平原 TileSet。P20 排水口两侧的井唇沿用平原草岸，两房的净开口均为 96 单位。 |
 | 右下高架 | 后方的宽底扶壁取自 `assets/visual_director/waterworks_v1/well_abutment_left_v1.png`，柱头伸入上渠，柱脚落在下层干岸。巡敌在扶壁前的可走空间活动。 |
 | 渠壁、沉积层 | 远层取自平原原图 `well_curved_wall-generated.png`。水工渠壁 `waterworks_recess_v1.png` 接入两岸，底边沿碎石线渐隐。左下的冲刷痕接上 P20 同一张 `strata_master.webp`。 |
 | 附着件 | 绞盘、短木榫与稀苔使用平原 `well_winch_mount`、`mill_corbel`、`mill_post_segment`、`bank_moss`。下层荆棘逐段附着于泥台的 54 × 24 伤害面。 |
@@ -27,4 +27,24 @@ bash tools/godot.sh --headless --path production --import
 GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p19.gd
 GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_save_compatibility.gd
 bash art/rooms/plains_intro/record.sh P19 /tmp/plains-room-review
+```
+
+## 双钟水渠候选
+
+[候选房源](../../../docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json)从上井先给出双钟、整块浮板和两岸红色水纹柱。沿东侧下降时镜头逐渐收回原倍率。红色标记固定在高水位，两根柱子之间的浮台和水线同时落下。草岸与右侧短木板之间的两片黄铜导流板朝下收口，指向排水后能穿过的空隙。下廊东端沿用平原的 `storage_crates.png`，只作场景货物。碰撞、掉落和正式房源保持原样。
+
+两件专属素材由 [bake_canal_markers.py](bake_canal_markers.py) 原生逐像素绘制，底边中心对齐候选的同名构件，不缩放、不裁切。运行 `python3 art/rooms/P19/bake_canal_markers.py` 可重建并打印 SHA-256。
+
+| 文件 | 像素 | SHA-256 |
+| --- | --- | --- |
+| `high_water_stave.png` | 20 × 64 | `458cfadcde0f1a4a71191b6314d0a6e78f803315a0dd1a8911296d42037d8491` |
+| `sluice_vanes.png` | 116 × 76 | `3b25a0f5e255f1100f966d506d3f0f59e30fc601e9693795d35d089ef96b1db3` |
+
+用[候选触控驱动](../../../docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh)从相邻房进入。`high` 走高水浮板，`dry` 射东钟后下泄口，`reverse` 自 P20 回井，`flood` 测误落恢复，`west` 在西冠只射一次西钟并检查水位和浮台。
+
+```bash
+out=$(mktemp -d)
+for mode in high dry reverse flood west; do
+  bash docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh "$mode" "$out/$mode"
+done
 ```
