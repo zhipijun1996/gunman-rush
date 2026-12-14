@@ -51,7 +51,7 @@ func tune_and_climb(check_courtyard_gate := false)->bool:
 	if not verify(not host.active.state.has("intro_active_skill"),"approach leaves the tuning pulse unclaimed"):return false
 	if not check_position(await use_site("intro_active_skill") and host.active.state.has("intro_active_skill"),"take pulse by touching the workbench"):return false
 	if host.active.acquisition.active:await host.active.acquisition.finished
-	if not check_position(await walk(710) and await stand(647),"choose a firing position on the practice floor"):return false
+	if not check_position(await stand(544),"aim directly from the workbench"):return false
 	var bell:EnemyActor=host.active.room.enemies.test_bell
 	var damage: Array=[]
 	bell.health.changed.connect(func(res: ActorResourceResult):
@@ -67,14 +67,32 @@ func tune_and_climb(check_courtyard_gate := false)->bool:
 	if not check_position(not damage.is_empty(),"pulse hits the target before the normal firing finger releases"):return false
 	touch.drag(touch.AIM,aim_point)
 	touch.lift(touch.AIM)
-	await ticks(22)
-	if not await walk(663) or not check_position(await leap(607,595),"ordinary jump out of the practice lane"):return false
-	if not await walk(552) or not check_position(await leap(500,544),"return to the tuning bench"):return false
-	for step:Vector2 in [Vector2(476,423),Vector2(484,309),Vector2(464,193),Vector2(451,62)]:
-		if not check_position(await leap(step.x,step.y),"climb a supported workshop gallery"):return false
-	return true
+	return await ride_tuning_hoist()
+
+func ride_tuning_hoist() -> bool:
+	var lift := host.active.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
+	if not verify(lift.motion_running, "committed skill hit starts the hoist"): return false
+	if not await walk(509) or not check_position(await leap(613,462) and lift.carries_player(), "jump across onto the tuning hoist"): return false
+	for frame in 250:
+		await physics_frame
+		if lift.position.y <= 88.1: break
+	if not check_position(lift.carries_player() and await stand(62), "ride past both galleries"): return false
+	return check_position(await walk(451) and await stand(62), "step onto the roof sill")
 
 func remove_route_save() -> void:
 	for suffix in ["", ".backup"]:
 		if FileAccess.file_exists(slot + suffix):
 			DirAccess.remove_absolute(slot + suffix)
+
+func pulse(direction: Vector2) -> bool:
+	var center: Vector2 = touch.controls.right_center
+	touch.finger(touch.AIM,center,true)
+	touch.drag(touch.AIM,center+direction.normalized()*touch.controls.radius)
+	await ticks(2)
+	touch.tap(touch.controls.skill_center)
+	await ticks(4)
+	var charged := host.active.controller.shoot_ability.behavior().phase == &"intro_pulse"
+	await ticks(53)
+	touch.drag(touch.AIM,center)
+	touch.lift(touch.AIM)
+	return charged

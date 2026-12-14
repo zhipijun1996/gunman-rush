@@ -130,11 +130,14 @@ func physics_tick(delta: float) -> void:
 	else:
 		_camp_age += delta
 	_pending_phase = 3 if health.current <= health.capacity * _config().phase_three_health else (2 if health.current <= health.capacity * _config().phase_two_health else 1)
+	# Warn during the finishing combo, even if the player beats the mount.
+	if _pending_phase == 3:
+		_thorns_released = true
 	match mode:
 		&"intro":
 			if clock <= 0: _enter(&"observe", 0)
 		&"phase_transition":
-			# Mount a verified platform before releasing the floor thorns.
+			# Mount a verified platform before starting the next attack.
 			# The warning clock continues during the real locked physical leap.
 			if stage_phase == 3 and _supports_bound and not _standing_on_support():
 				if not _hop_active and _state_age >= _config().traverse_warning_seconds:
@@ -147,7 +150,6 @@ func physics_tick(delta: float) -> void:
 					motor.queue_redraw()
 					return
 			if clock <= 0:
-				if stage_phase == 3: _thorns_released = true
 				phase_changed.emit(stage_phase)
 				_event(&"windkeeper_phase", {"phase": stage_phase})
 				_select_group()

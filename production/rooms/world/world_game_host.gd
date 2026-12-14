@@ -419,7 +419,7 @@ func transfer(edge: String, destination: String) -> void:
 				if "town_arrival" in access.get("missing", []):
 					notice.text = "先到铃铺找米拉。"
 				elif "heart_inspected" in access.get("missing", []):
-					notice.text = "旧院需要检修记录。沿北边外阶走到观景台，从右侧进塔。"
+					notice.text = "旧院需要检修记录。乘街心吊台上观景台，从右侧进塔。"
 		notice.modulate.a = 1.0
 		notice.show()
 		_lock_session(false)

@@ -148,7 +148,7 @@
         "rect": [
           462,
           327,
-          151,
+          86,
           12
         ],
         "one_way": true
@@ -188,8 +188,8 @@
       "definition_version": 1,
       "properties": {
         "point": [
-          844,
-          645
+          577,
+          554
         ]
       }
     },
@@ -205,6 +205,29 @@
           12
         ],
         "one_way": true
+      }
+    },
+    "tuning_hoist": {
+      "id": "tuning_hoist",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          632,
+          488
+        ],
+        "endpoint": [
+          -44,
+          -400
+        ],
+        "platform_size": [
+          128,
+          16
+        ],
+        "one_way": true,
+        "period": 4.0,
+        "endpoint_dwell": 2.0,
+        "initial_running": false
       }
     }
   },
@@ -223,7 +246,7 @@
     ]
   },
   "camera": {
-    "zoom": 1.6,
+    "zoom": 1.4,
     "zones": [
       {
         "id": "work_yard",

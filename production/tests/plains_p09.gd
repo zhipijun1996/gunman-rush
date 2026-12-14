@@ -85,6 +85,19 @@ func drive_back_threat(id: String, hold_x: float, floor_y: float) -> bool:
 	print("P09 threat ",id," hp=",threat.health.current," player=",session.player.position)
 	return await walk(hold_x) and await stand(floor_y)
 
+func intercept_lower_dive() -> bool:
+	var session := host.active
+	var threat: EnemyActor = session.room.enemies.lower_diver
+	var health := session.controller.actor_resources.health.current
+	if not await walk(359) or not await stand(1066): return false
+	for frame in 240:
+		if threat.attack_behavior.state == &"telegraph":
+			print("P09 dive warning after ",frame," ticks, from ",threat.motor.position," to ",threat.attack_behavior.attack_goal)
+			if not await pulse(threat.motor.position - session.player.position): return false
+			return threat.health.terminal and session.controller.actor_resources.health.current == health and await stand(1066)
+		await physics_frame
+	return false
+
 func cover_upper_deck() -> bool:
 	var session := host.active
 	var carrier := session.room.element_runtime.nodes.air_lift as WorldMovingPlatform
@@ -107,7 +120,9 @@ func explore(expect_uninspected: bool) -> bool:
 	if not milestone(await walk(433) and await stand(1436) and await jump(551,1344), "a missed launch falls to a fixed catch and the player can retry"): return false
 	if not milestone(await board("lower_air",625,1344,1285) and await ride("lower_air",1190), "board the first moving platform and ride to the upper end"): return false
 	if not milestone(await jump(395,1066), "land on the lower transfer deck beneath the air threat"): return false
-	if not milestone(await drive_back_threat("lower_diver",354,1066), "hold the transfer deck under the first dive"): return false
+	if OS.get_cmdline_user_args().has("--pulse"):
+		if not milestone(await intercept_lower_dive(), "intercept a committed dive with a pulse and land the recoil without damage"): return false
+	elif not milestone(await drive_back_threat("lower_diver",354,1066), "hold the transfer deck under the first dive"): return false
 	if not milestone(await walk(395) and await board("middle_air",466,1066,1034) and await ride("middle_air",937), "board the second moving platform and carry toward the junction"): return false
 	if not milestone(await jump(695,836) and await walk(760) and await jump(821,750), "land on the open loading yard"): return false
 	record("factory")
@@ -123,7 +138,7 @@ func explore(expect_uninspected: bool) -> bool:
 	if not milestone(await walk(1139) and await jump(1012,660) and await jump(821,750), "return across the cargo top to the fixed junction"): return false
 	record("west")
 	if not milestone(await jump(697,679) and await walk(646), "reach the third carrier from the factory junction"): return false
-	if not milestone(await board("air_lift",535,679,625) and await ride("air_lift",551), "ride the third slanted carrier toward town"): return false
+	if not milestone(await board("air_lift",535,679,625) and await ride("air_lift",588), "ride the third slanted carrier toward town"): return false
 	if not milestone(await cover_upper_deck(), "address the upper dive from the moving platform"): return false
 	if not milestone(await jump(371,445), "dismount onto the upper fixed deck"): return false
 	if not milestone(await walk(318) and await jump(188,350), "leave the upper deck for town grade"): return false

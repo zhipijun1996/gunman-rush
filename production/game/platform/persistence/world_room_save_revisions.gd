@@ -75,8 +75,9 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 			if drop.room != id: continue
 			var from_grub: bool = id == "P01" and str(drop.source).begins_with("enemy:P01/well_grub:cycle:")
 			var from_cache: bool = id == "P03" and drop.source == "chest:P03/scatter22_P03"
-			if from_grub or from_cache:
-				var origin: Array = doc.entities.well_grub.properties.point if from_grub else doc.entities.scatter22_P03.properties.position
+			var from_bank: bool = id == "P16" and drop.source == "chest:P16/coin20_P16"
+			if from_grub or from_cache or from_bank:
+				var origin := coin_origin(drop.source, doc, doc.root.properties.start_point)
 				drop.position = origin.duplicate()
 				drop.safe = origin.duplicate()
 				drop.velocity = [0, 0]

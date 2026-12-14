@@ -52,12 +52,13 @@ func check_roof_lock() -> bool:
 
 func claim_and_leave(practice: bool) -> bool:
 	if practice:
-		if not milestone(await side("P21", "d401", -1) and await stand(687), "west return to cleared yard"): return false
+		if not milestone(await side("P21", "d401", -1) and await stand(557), "west return to cleared yard"): return false
 		if not milestone(await side("P18", "d401", 1) and await stand(437), "second genuine d401 arrival"): return false
 	if not await claim_pulse(): return false
 	var receipt: Dictionary = host.active.state.value.receipts[PULSE].duplicate()
-	if practice and not await practice_retry(): return false
-	if not await climb_gallery(): return false
+	if practice:
+		if not await practice_retry() or not await ride_tuning_hoist(): return false
+	elif not await climb_gallery(): return false
 	if not milestone(await use_vertical_door("P09","d011") and await stand(1436), "reach P09 and stand on the entrance curb"): return false
 	if not verify(host.active.state.has(PULSE) and host.active.state.value.receipts[PULSE] == receipt, "award survives the real door"): return false
 	if practice:
@@ -90,7 +91,7 @@ func practice_reform() -> bool:
 	var wallet: int = session.services.ledger().gold
 	var hp := session.controller.actor_resources.health.current
 	for shot in 5:
-		if not await walk(710) or not await stand(647): return false
+		if not await walk(425) or not await stand(544): return false
 		if not await pulse(bell.motor.global_position-session.player.global_position): return false
 		if defeated[0] >= 0: break
 		await ticks(150)
@@ -102,7 +103,7 @@ func practice_reform() -> bool:
 	var expected := roundi(bell.definition.recovery_duration * Engine.physics_ticks_per_second)
 	print("P18 TARGET reformed physics ticks=", elapsed, " frame=", Engine.get_process_frames())
 	if not milestone(absi(elapsed-expected) <= 1 and bell.health.current == bell.health.capacity, "the target reforms at full health on its timer"): return false
-	if not await walk(710) or not await stand(647): return false
+	if not await walk(425) or not await stand(544): return false
 	await ticks(30)
 	if not await pulse(bell.motor.global_position-session.player.global_position): return false
 	if not milestone(bell.health.current < bell.health.capacity, "a real shot hits the reformed target"): return false
@@ -113,32 +114,18 @@ func climb_gallery() -> bool:
 		if not milestone(await leap(step.x,step.y), "ordinary jump to supported board"): return false
 	return true
 
-func pulse(direction: Vector2) -> bool:
-	var center: Vector2 = touch.controls.right_center
-	touch.finger(touch.AIM,center,true)
-	touch.drag(touch.AIM,center+direction.normalized()*touch.controls.radius)
-	await ticks(2)
-	touch.tap(touch.controls.skill_center)
-	await ticks(4)
-	var charged := host.active.controller.shoot_ability.behavior().phase == &"intro_pulse"
-	await ticks(53)
-	touch.drag(touch.AIM,center)
-	touch.lift(touch.AIM)
-	return charged
-
 func practice_retry() -> bool:
-	if not milestone(await walk(710) and await stand(647), "stand in the practice lane"): return false
+	if not milestone(await walk(425) and await stand(544), "stand on the workbench apron"): return false
 	var bell: EnemyActor = host.active.room.enemies.test_bell
 	var damage: Array = []
 	bell.health.changed.connect(func(res: ActorResourceResult):
 		if res.operation == &"damage" and res.amount_applied < 0: damage.append(res.amount_applied))
 	var hp := host.active.controller.actor_resources.health.current
 	var wallet: int = host.active.services.ledger().gold
-	if not milestone(await pulse(Vector2.UP) and damage.is_empty(), "miss in a harmless direction"): return false
+	var lift := host.active.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
+	if not milestone(await pulse(Vector2.UP) and damage.is_empty() and not lift.motion_running, "miss in a harmless direction"): return false
 	await ticks(150)
-	if not await walk(710) or not await stand(647): return false
+	if not await walk(425) or not await stand(544): return false
 	if not milestone(await pulse(bell.motor.global_position-host.active.player.global_position) and not damage.is_empty(), "retry and hit the practice bell"): return false
 	if not verify(host.active.controller.actor_resources.health.current == hp and host.active.services.ledger().gold == wallet, "practice causes no wounds or income"): return false
-	await ticks(22)
-	if not await walk(663) or not milestone(await leap(607,595), "climb out of the practice lane"): return false
-	return await walk(552) and milestone(await leap(500,544), "return to the workshop and choose the roof route")
+	return true

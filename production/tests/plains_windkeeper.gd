@@ -4,6 +4,7 @@ extends "res://tests/plains_roof_driver.gd"
 var fight: WorldRoomEncounter
 var boss: WindkeeperPressureEncounter
 var took_perch := false
+var rank := 1
 var whole_room_frames := 0
 var whole_room_held := true
 
@@ -19,7 +20,7 @@ func hook_return_loadout() -> bool:
 	var state:=host.active.state
 	var saved:=state.candidate()
 	saved.flags.append("H")
-	saved.inventory["attack_rank"]=3
+	saved.inventory["attack_rank"]=rank
 	saved.inventory["health_shard"]=8
 	return state.commit(saved,state.revision)
 
@@ -32,9 +33,7 @@ func climb_court() -> bool:
 func descend_court() -> bool:
 	return await walk(450) and await stand(1682)
 
-func deck_crossings() -> bool:
-	var deck: Rect2 = boss._support_rects[0]
-	var middle: Rect2 = boss._support_rects[1]
+func deck_crossings(deck: Rect2, middle: Rect2) -> bool:
 	var gap := (deck.end.x + middle.position.x) * 0.5
 	var foot := deck.position.y - 18
 	if not await walk(deck.get_center().x) or not await jump(deck.get_center().x, foot):
@@ -71,6 +70,8 @@ func battle() -> bool:
 	var room:=host.active
 	var entered_phases:={}
 	var thorn_time:=0
+	var live_floor:=0
+	var early_warning:=false
 	for i in 8200:
 		await physics_frame
 		if host.active!=room or room.controller.actor_resources.health.terminal:break
@@ -97,10 +98,10 @@ func battle() -> bool:
 			touch.jump(true)
 		touch.move(axis)
 		if boss.thorns_ready():thorn_time+=1
-		# Leave a full attack in each later phase. A player with an upgraded
-		# gun can otherwise finish the guardian during the preceding combo.
-		var wait_for_mount:=boss.health.current<=boss.health.capacity*.28 and thorn_time<65
-		if i%16==0 and not wait_for_mount and boss.accepts_combat_damage():
+		if boss.stage_phase==2 and boss.thorns_ready() and room.room.hazards.is_empty():
+			early_warning=true
+		if not room.room.hazards.is_empty():live_floor+=1
+		if i%16==0 and boss.accepts_combat_damage():
 			var target:=boss.motor.position+Vector2(0,-10)
 			var sight:=at.direction_to(target)
 			var muzzle:Vector2=room.player.get_node("CourierVisual").muzzle_position(sight)
@@ -111,7 +112,8 @@ func battle() -> bool:
 	touch.move(0)
 	touch.jump(false)
 	print("P22 fight result ",boss.health.current," hits ",boss._accepted_hits," phases ",entered_phases," perch ",took_perch)
-	return boss.health.terminal and room.controller.active and entered_phases.size()==3
+	print("P22 rank ",rank," thorn frames ",thorn_time," live ",live_floor)
+	return boss.health.terminal and room.controller.active and early_warning and live_floor>0
 
 func route() -> void:
 	if not await prepare("P10","d595"):return
@@ -139,13 +141,24 @@ func route() -> void:
 		if boss.active:break
 	if not proof(boss.active and not fight.arena.entry_gate.active and not fight.arena.exit_gate.active,"accept the challenge and see both real shutters seal"):return
 	var before:int=host.active.services.ledger().gold
-	if not proof(await battle() and took_perch,"fight three phases at ordinary scale with the four viewport edges fixed and the player, guardian and rotor in view, and land on a safe perch"):return
+	if not proof(await battle(),"continuous fire sees both a phase-two warning and a live thorn bed before victory"):return
+	if rank==1 and not proof(took_perch,"reach a safe deck in phase three with the player, guardian and rotor in view"):return
 	for i in 300:
 		await physics_frame
 		if fight.arena.cleared:break
 	if not proof(fight.arena.cleared and host.active.services.ledger().gold==before and host.active.state.has("encounter_P22_clear"),"the last bell impact persists victory and opens both gates without the legacy twenty coins"):return
 	if not proof(not host.active.services.ledger().owned.has("B28") and not host.active.state.value.receipts.has("wr20_equipment_B28"),"the alcove's loot stays unclaimed after victory"):return
-	if not proof(await deck_crossings(),"walk off a real maintenance-deck gap onto the grass, then jump from the same deck to the next"):return
+	if not proof(room.room.hazards.is_empty(),"defeat retracts the thorn bed"):return
+	if rank==3:return
+	var deck:=boss._support_rects[0]
+	var middle:=boss._support_rects[1]
+	if not proof(await walk(770) and await stand(1682),"reach the floor beside the east wall"):return
+	touch.move(-1)
+	if not proof(await cross("P10","d595") and await stand(58),"walk left through the east side of the hatch without an obstructed arrival"):return
+	if not proof(await walk(567),"line up below the hatch before collecting the reward"):return
+	touch.jump(true)
+	if not proof(await cross("P22","d595") and await stand(1620) and await climb_court(),"return to collect the outstanding spring after victory"):return
+	if not proof(await deck_crossings(deck,middle),"walk off a real maintenance-deck gap onto the grass, then jump from the same deck to the next"):return
 	if not proof(await walk(114) and await jump(114,1610),"return to the west perch after the floor thorns retract"):return
 	await use_chest()
 	if host.active.acquisition.active:await host.active.acquisition.finished
@@ -165,7 +178,15 @@ func route() -> void:
 
 func run() -> void:
 	physics_frame.connect(observe_frame)
+	rank=3
 	await route()
+	if failures==0:
+		await stop_host()
+		for suffix in ["",".bak",".backup",".tmp"]:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(slot+suffix))
+		rank=1
+		took_perch=false
+		await route()
 	physics_frame.disconnect(observe_frame)
 	proof(whole_room_frames>0 and whole_room_held,"the native viewport covers the entire room through charge, fight, pickup animation and revisit")
 	await finish()

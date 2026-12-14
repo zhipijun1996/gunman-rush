@@ -376,23 +376,7 @@
             554
           ],
           [
-            1417,
-            600
-          ],
-          [
             1440,
-            665
-          ],
-          [
-            1471,
-            740
-          ],
-          [
-            1508,
-            791
-          ],
-          [
-            1518,
             850
           ],
           [
@@ -957,60 +941,6 @@
         "material": "ground"
       }
     },
-    "mill_orchard_terraces": {
-      "id": "mill_orchard_terraces",
-      "definition_id": "terrain.polygon",
-      "definition_version": 1,
-      "properties": {
-        "points": [
-          [
-            1360,
-            515
-          ],
-          [
-            1440,
-            515
-          ],
-          [
-            1423,
-            593
-          ],
-          [
-            1454,
-            669
-          ],
-          [
-            1480,
-            749
-          ],
-          [
-            1510,
-            844
-          ],
-          [
-            1505,
-            852
-          ],
-          [
-            1460,
-            775
-          ],
-          [
-            1415,
-            709
-          ],
-          [
-            1360,
-            634
-          ],
-          [
-            1327,
-            562
-          ]
-        ],
-        "material": "ground"
-      }
-    },
     "feed_pan": {
       "id": "feed_pan",
       "definition_id": "platform.moving",
@@ -1079,58 +1009,6 @@
         ]
       }
     },
-    "grain_terrace_low": {
-      "id": "grain_terrace_low",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1480,
-          792,
-          108,
-          14
-        ]
-      }
-    },
-    "grain_terrace_mid": {
-      "id": "grain_terrace_mid",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1439,
-          728,
-          94,
-          14
-        ]
-      }
-    },
-    "grain_terrace_high": {
-      "id": "grain_terrace_high",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1409,
-          656,
-          91,
-          14
-        ]
-      }
-    },
-    "grain_terrace_entry": {
-      "id": "grain_terrace_entry",
-      "definition_id": "platform.timber",
-      "definition_version": 1,
-      "properties": {
-        "rect": [
-          1398,
-          584,
-          58,
-          14
-        ]
-      }
-    },
     "mill_clutch": {
       "id": "mill_clutch",
       "definition_id": "switch.pressure",
@@ -1152,6 +1030,42 @@
             "target": "feed_pan"
           }
         ]
+      }
+    },
+    "mill_ferry": {
+      "id": "mill_ferry",
+      "definition_id": "platform.moving",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1641,
+          815
+        ],
+        "platform_size": [
+          112,
+          18
+        ],
+        "one_way": true,
+        "route": [
+          [
+            13,
+            -77
+          ],
+          [
+            -2,
+            -153
+          ],
+          [
+            -41,
+            -222
+          ],
+          [
+            -99,
+            -270
+          ]
+        ],
+        "period": 5.2,
+        "endpoint_dwell": 0.65
       }
     }
   },
@@ -1340,68 +1254,16 @@
         ],
         "z_index": -5,
         "flip": true
-      },
-      {
-        "name": "OrchardLowerBrace",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          30,
-          39,
-          49,
-          53
-        ],
-        "at": [
-          1523,
-          853
-        ],
-        "z_index": -5
-      },
-      {
-        "name": "OrchardMidBrace",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          30,
-          39,
-          49,
-          53
-        ],
-        "at": [
-          1497,
-          788
-        ],
-        "z_index": -5
-      },
-      {
-        "name": "OrchardHighBrace",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          30,
-          39,
-          49,
-          53
-        ],
-        "at": [
-          1468,
-          717
-        ],
-        "z_index": -5
-      },
-      {
-        "name": "OrchardEntryBrace",
-        "texture": "res://assets/scenery/plains_trail/mill_timber_bent.png",
-        "source_rect": [
-          30,
-          39,
-          49,
-          53
-        ],
-        "at": [
-          1450,
-          643
-        ],
-        "z_index": -5
       }
-    ]
+    ],
+    "mill_cues": {
+      "drive": "grain_balance/drive",
+      "arm": "mill_ferry",
+      "pivot": [
+        1434,
+        738
+      ]
+    }
   },
   "camera": {
     "zoom": 1.6,

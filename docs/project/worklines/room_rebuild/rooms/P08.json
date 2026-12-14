@@ -17,7 +17,7 @@
       "乘吊台到观景台调查塔内，原路回镇落井",
       "从旧院回井肩，再次搭轮回街"
     ],
-    "clue_feedback": "两面向下红旗挂在可穿板下，第三面标井口轴线。制动铃与四块踏台同停同转。井灯标右侧接收岸。",
+    "clue_feedback": "两面红旗只标街面下穿板。长桌厅西沿用井灯标出最后一块实地，转轮右侧的铃能停复踏台。",
     "payoff": "交谈和塔内检修都完成后，原先退回井肩的位置会送到 P21。",
     "alternative": "花园剖面产生多重地平线。全封石窖割断平原视野。直接掏空后像一个圆窗，采用承托街道的三孔桥。"
   },
@@ -30,21 +30,21 @@
   "conditions": [
     "v45 四个门及两处店门位置保留。正式街道不替换，隔离档试玩。"
   ],
-  "next": "请审看与两间邻房的连续感、下穿提示及轮台回程。正式迁移前校准受阻提示并补历史存档及相邻房复验。",
+  "next": "复核第一次落井时的提示、停轮后能否找到制动铃；正式替换前仍需旧档迁移。",
   "trial": {
     "state": "candidate",
     "verification": "Godot 实机触控，镇内行程与西驿、铃铺分别复验。",
     "room_document": "docs/project/worklines/room_rebuild/rooms/drafts/P08-candidate.json",
-    "room_document_sha256": "7bdb60feefae5bb9b9dc3ad2bd45ff729b746f6a84ff47bcd6a2e9d36e28cce7",
+    "room_document_sha256": "b2e0e6db03a70af7c3b28f5252e2a8d77d8447fcbbbe551bb2f01a82479e7abf",
     "probe_log": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/run.log",
     "probe_artifacts": [
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/run.log",
-        "sha256": "e6868d4061aa9fd1426775ac87c46081eb645dad1622117eacfa916262596259"
+        "sha256": "63ad9ea333ba8eb29afe51e64b596d05c1a34a9ddbc37947edf516ee6e37ebba"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/doors.log",
-        "sha256": "50ca72b674f9212027984a72bfb61e60b4bfc320fd5a1f3203d30552189814db"
+        "sha256": "ca00eee5b696e591c9f0174d88249760749e5217442d07c12bd970bddc21314d"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.log",
@@ -68,27 +68,27 @@
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/return.json",
-        "sha256": "700ff77e055e68dfa5cadc57e5c8d9f84c2478e5002b950fdd2f913d08a76688"
+        "sha256": "02a68ac2eac21b2d4fc26f8f2d650b4ffa25bf90900219b44b38581223a22f98"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/street.mp4",
-        "sha256": "ac583783febf09a29450338e1c3061677e484855e26f98120daf2eb31898cefe"
+        "sha256": "fd8fc8ab8354b03fb9be8999d852c1e82db222aa9e2a55669a88f4c20138be3f"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/well.mp4",
-        "sha256": "83b280c6193decd8243572e32b89a1274140ff25bf49911a1223bcbfc2a0d686"
+        "sha256": "d1dfdde313d98f5436a01a15cbe3e80a323106bed7d06387da41042c464c228a"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/wheel.mp4",
-        "sha256": "65c7ca1e3d7016ac69b8c287291577d693872314957002d6f1c96b3a0de7dbbd"
+        "sha256": "37da6e6bf886838ca52c3c25cda35ac363013abb703df951691e41a0c81ac180"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/lift.mp4",
-        "sha256": "b7688fd8eed61f68e65ab11f5f7076571d76248c8b9f72acbb9ff6c78f7e05b0"
+        "sha256": "4f529adf531e0cf0dc6bf3886707f9881180c7c30c3c2989089601609de506a9"
       },
       {
         "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/yard.mp4",
-        "sha256": "0af2fc5457eaf3d6d9fecbd53810727b8bb80001d830908a8020f101985354c6"
+        "sha256": "09eeaa69a9247ce28fa35a817d2110aaa3e2f664dd57893171f601f9b6a0ef89"
       },
       {
         "path": "production/assets/scenery/clockheart/lamp.png",
@@ -181,11 +181,19 @@
       {
         "path": "production/assets/scenery/plains_trail/lowlands.webp",
         "sha256": "1435d8779442588bbe65c0b92aeb6ba318081d11a6de8d6e1f2ec11f4323cdbb"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/approaches.gd",
+        "sha256": "8a6cfb655c7d979cb471b3468127f081fa337f724cbd2a087cabf8b6520938e5"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/approaches.log",
+        "sha256": "c3aaac4884bb5c38adb43c6899d3df0f9a6f7131f4d1f3bf5b3097365085eae6"
       }
     ]
   },
   "notes": [
-    "现场剧情受阻仍出现“北边外阶”的共用文案。实际通过街心吊台去 P12。",
+    "旧院受阻时指向街心吊台与观景台右侧塔门。",
     "无字整图保留正式角色和场景内红旗。绿色路线取自实走采样。首轮读图与录像审看不等于独立手动首遇。"
   ],
   "checks": {
@@ -194,7 +202,7 @@
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.png",
-          "sha256": "9a032e93aa532f0174f0eba5eaf0c41a28ecf3eb390caf28bebb5c0b8f488600",
+          "sha256": "c7125fb405c7d0ddbd34711ccd4af02b72798952bce55156ede77318f43e105c",
           "role": "silhouette"
         },
         {
@@ -203,22 +211,22 @@
           "role": "annotated"
         }
       ],
-      "input_sha256": "61d265e5a88f681d7382bfce1f1d0f56f13e2b448fbe5d4da310281c0b11cc06"
+      "input_sha256": "75daa9c3d05bc589a3d8fbb7a4edf65a807e8310b3c92a10ddca316b16e81ac7"
     }
   },
   "candidate_review": {
     "status": "通过",
-    "input_sha256": "bc73e9cdbeb90329ce57268cab53fe29b5be72d32a2380022705f162e4d7eb28",
-    "reviewer": "p08_final_review（先独立盲读，再审看录像，未亲自操控）",
-    "first_read": "从左边红围巾出发，我会先向右经过小屋读告示，试高架底部拉杆和悬吊细台，再去钟铺找人。地面、地下餐室和桥底两边的草边最像实地，带黄边的薄横板像能站的机关，屋瓦、桥墩和风车叶像背景。两处红色向下标识明确能下到餐室，再从左侧第三个标识跳到轮架，去右侧小钟或底部立灯，回程会试着乘轮台上来。第三个标记上方木带与桥身融在一起，看不清可走多远。高架顶出画，尚不确定能去哪里。最底部两块草地间的缝像会坠落。",
-    "observation": "街上站钟、休息室门、米拉和店门依次出现。普通机位圆窗和铁砧比风车更有辨识度。长桌层的草边在 x1170 结束，红旗在 x1000，齐平横木容易误读为能走到旗上的踩面。井口受阻文案仍指向北边外阶。",
+    "input_sha256": "bf7128a71a7356f4f1044bf426b668ccc3963de9e5ccd66feb4c5008612b2c81",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "first_read": "地面横穿钟铺村街，升降架是向上的支线。两个红色下箭头引到同一地窖。地下大轮、右悬钟、底部缺口构成另一条竖线。",
+    "observation": "轮端平台薄，钟与店铺装饰相似，尚难猜明触发方式。井灯处识别出草边。",
     "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/whole.png"
   },
   "route_review": {
     "status": "通过",
-    "input_sha256": "791093c8f92d6d919e6b86c97207958ea1ece8f37c8319ca8218270af0e3a533",
-    "reviewer": "p08_final_review（先独立盲读，再审看录像，未亲自操控）",
-    "observation": "逐帧核对 yard 的 245 帧，其余四段按动作抽帧。东旗下落触发拒绝后能回井唇，射铃能停复转轮，登轮后右跳回长桌，穿西板回街。吊台上升未见漂移。d016 到 d400 经西旗和两处轮台连续下行，P08 内 362 物理帧，约 6.03 秒，全程 5 血，无后期能力。可达 P21 并反向回井唇。本项只评价熟练路线，未覆盖初见升降台、错过轮台和东门开闩录像。",
+    "input_sha256": "58de1c3c61b3068351b7ee5dee7426ec8737f0fa96b1d64336f810b4e3ee3c03",
+    "reviewer": "visualcheck（先读整图，再抽看普通机位与核对轨迹，未亲自操控）",
+    "observation": "well 由东旗下到长桌，左灯和断边引向拱桥。未获记录时退回灯边并提示上行。wheel 右移后看清钟和轮，154–286 帧经左弧上行，回到西旗。yard 经西旗和轮心入井，在 P21 看到钟车，回程退到井唇。d016 至 d400 连续，保留对顶栏字和首次发现制动铃的疑问。",
     "trace": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/return.json",
     "evidence": "docs/project/worklines/room_rebuild/rooms/drafts/P08-evidence/yard.mp4"
   }

@@ -25,7 +25,7 @@ func p12_shore_to_bridge() -> bool:
 	if not await p12_ring_bridge(1) or not await walk(1016): return false
 	if not await jump(1082,1722): return false
 	await ticks(4)
-	return await jump(1163, 1709) and await walk(1256)
+	return await jump(1188, 1709) and await walk(1256)
 
 func p12_bridge_to_door() -> bool:
 	return await jump(1450, 1722, Vector2.LEFT, 7) and await walk(1908) and await stand(1722)

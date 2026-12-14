@@ -156,11 +156,20 @@ func exercise() -> void:
 		await snap("arrival")
 		if not verify(await walk(679) and await stand(246),"drop into the upper inspection well"):return
 		if not verify(await jump_mark(888,233),"cross the well to the eastern gauge gallery above the water"):return
-		if mode in ["high","flood"]:
+		if mode in ["high","flood","west"]:
 			if not verify(await walk(813) and await stand(476),"drop from the outer lip to the braced inspection walk"):return
 			if not verify(await walk(681) and await stand(682),"steer from the catwalk onto the high pontoon"):return
 			if not verify(await walk(595) and await jump_mark(405,631),"use the water-height shortcut to the western crown"):return
 			await snap("deck")
+			if mode=="west":
+				if not verify(await walk(351) and await stand(631),"stand clear of the west bell"):return
+				var basin: WorldWaterLevel = host.active.room.element_runtime.nodes.spillway_basin
+				var target := Vector2(419,611)
+				touch.fire(host.active.player.position.direction_to(target))
+				await ticks(110)
+				var deck: Node2D = host.active.room.element_runtime.nodes.weighing_pontoon
+				print("WATER y=",basin.actual_surface_y," float=",deck.position.y)
+				if not verify(not basin.high and is_equal_approx(basin.actual_surface_y,857.0) and is_equal_approx(deck.position.y,845.0),"one west shot drains the basin and lowers the pontoon"):return
 			if mode=="flood":
 				var health:float=host.active.controller.actor_resources.health.current
 				await walk(511)

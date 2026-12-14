@@ -28,3 +28,23 @@ GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production
 GUNMAN_DATA_HOME="$(mktemp -d)" bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_save_compatibility.gd
 bash art/rooms/plains_intro/record.sh P19 /tmp/plains-room-review
 ```
+
+## 双钟水渠候选
+
+[候选房源](../../../docs/project/worklines/room_rebuild/rooms/drafts/P19-candidate.json)从上井先给出双钟、整块浮板和两岸红色水纹柱。沿东侧下降时镜头逐渐收回原倍率。红色标记固定在高水位，两根柱子之间的浮台和水线同时落下。草岸与右侧短木板之间的两片黄铜导流板朝下收口，指向排水后能穿过的空隙。下廊东端沿用平原的 `storage_crates.png`，只作场景货物。碰撞、掉落和正式房源保持原样。
+
+两件专属素材由 [bake_canal_markers.py](bake_canal_markers.py) 原生逐像素绘制，底边中心对齐候选的同名构件，不缩放、不裁切。运行 `python3 art/rooms/P19/bake_canal_markers.py` 可重建并打印 SHA-256。
+
+| 文件 | 像素 | SHA-256 |
+| --- | --- | --- |
+| `high_water_stave.png` | 20 × 64 | `458cfadcde0f1a4a71191b6314d0a6e78f803315a0dd1a8911296d42037d8491` |
+| `sluice_vanes.png` | 116 × 76 | `3b25a0f5e255f1100f966d506d3f0f59e30fc601e9693795d35d089ef96b1db3` |
+
+用[候选触控驱动](../../../docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh)从相邻房进入。`high` 走高水浮板，`dry` 射东钟后下泄口，`reverse` 自 P20 回井，`flood` 测误落恢复，`west` 在西冠只射一次西钟并检查水位和浮台。
+
+```bash
+out=$(mktemp -d)
+for mode in high dry reverse flood west; do
+  bash docs/project/worklines/room_rebuild/rooms/drafts/P19-evidence/run.sh "$mode" "$out/$mode"
+done
+```

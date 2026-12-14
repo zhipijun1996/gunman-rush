@@ -175,9 +175,32 @@ func wall_climb(start_x: float, facing: int, finish_x: float, center_y: float) -
 	touch.jump(false)
 	return kicks>0 and await walk(finish_x) and await stand(center_y)
 
+func ferry_crossing() -> bool:
+	var ferry: WorldMovingPlatform=host.active.room.element_runtime.nodes.mill_ferry
+	if not await walk(1645): return false
+	for attempt in 2:
+		for frame in 440:
+			if ferry.carries_player() and ferry.position.y>785: break
+			if not ferry.carries_player() and player.is_on_floor() and ferry.position.y>790:
+				touch.jump(true)
+				await ticks(8)
+				touch.jump(false)
+			await physics_frame
+		if not verify(ferry.carries_player(),"board the mill arm from the road"): return false
+		for frame in 210:
+			if ferry.position.y<(735 if attempt==0 else 566): break
+			await physics_frame
+		print("P06 mill arm departure ",player.position," deck=",ferry.position)
+		if attempt==0:
+			if not verify(await jump(1510,834),"leaving too early drops to the bridge under the arm"): return false
+			if not await walk(1645): return false
+		else:
+			if not verify(ferry.carries_player() and ferry.position.y>550 and await jump(1407,497),"step off the rising arm with one jump and land on the roof road"): return false
+	return true
+
 func tower() -> bool:
 	if not verify(await walk(2200) and await jump(2070,834),"return along the field lane and across the mill drain"): return false
-	if not verify(await walk(1587) and await jump(1554,774) and await jump(1520,710) and await jump(1471,638) and await jump(1453,566) and await jump(1431,497) and await walk(1387),"climb the supported mill galleries from the bridge to the mill"): return false
+	if not await ferry_crossing(): return false
 	if not verify(await walk(1344) and await stand(497),"follow the upper road to the mill tower"): return false
 	touch.jump(true)
 	await ticks(22)

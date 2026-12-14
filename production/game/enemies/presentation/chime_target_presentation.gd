@@ -23,6 +23,9 @@ func _draw() -> void:
 				var at:=Vector2.from_angle(float(i)*TAU/6+gather*.3)*lerpf(24,4,gather)
 				draw_rect(Rect2(at.round(),Vector2(2,2)),Color(.82,.9,.57,gather))
 		return
+	var emblem := WorldAcquisitionPresentation.PULSE
+	var size := Vector2(emblem.get_size()) * .68
+	draw_texture_rect(emblem, Rect2(Vector2(0,-36) - size*.5, size), false, Color(1,1,1,.85 + .15*sin(clock*4)))
 	var frame:=int(clock*8)%4
 	var tint:=Color(1.4,1.25,.9) if hit>0 else Color.WHITE
 	draw_texture_rect_region(SHEET,Rect2(-32,-34,64,64),Rect2(frame*64,0,64,64),tint)

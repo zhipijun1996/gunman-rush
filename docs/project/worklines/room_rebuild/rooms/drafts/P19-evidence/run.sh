@@ -3,11 +3,11 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 mode=${1:?choose a route}
-case "$mode" in high|dry|reverse|flood) ;; *) exit 2 ;; esac
+case "$mode" in high|dry|reverse|flood|west) ;; *) exit 2 ;; esac
 out=$(realpath -m "${2:?supply an unused output directory}")
 mkdir "$out"
 export TRACE_FILE="$out/trace.json" GUNMAN_DATA_HOME="$out/profile"
-if [[ "$mode" == flood ]]; then unset TRACE_FILE; fi
+if [[ "$mode" == flood || "$mode" == west ]]; then unset TRACE_FILE; fi
 args=(--headless)
 if [[ ${3:-} == --capture ]]; then
  export CAPTURE_DIR="$out/frames" SNAP_DIR="$out"

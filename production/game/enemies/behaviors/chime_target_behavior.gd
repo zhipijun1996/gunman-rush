@@ -2,6 +2,19 @@ class_name ChimeTargetBehavior
 extends EnemyAttackBehavior
 ## Re-forming practice creature. Same real hit/health pipeline, no combat attack.
 var reform_age := 0.0
+
+func configure(owner_actor: EnemyActor, target: PlayerController, damage_policy: FrameDamagePolicy, scope: DemoLifetime, id: StringName, safe_points: Array[Vector2]) -> void:
+	super(owner_actor, target, damage_policy, scope, id, safe_points)
+	actor.damageable.damaged.connect(_on_practice_hit)
+
+func _on_practice_hit(context: Dictionary) -> void:
+	if not context.get("skill_attack", false) or context.get("source_faction") != &"player": return
+	var room := actor.motor.get_parent() as FixedWorldRoom
+	if room == null: return
+	var hoist := room.element_runtime.nodes.get("tuning_hoist") as WorldMovingPlatform
+	if hoist != null and hoist.element_can_receive("set_active", true):
+		hoist.element_restore(hoist.element_propose("set_active", true))
+
 func advance(delta: float) -> bool:
 	if not _active(): return true
 	state_time += delta

@@ -42,8 +42,9 @@ func release(shell: WorldShell) -> void:
 	shell.free()
 	await process_frame
 
-func continued(id: String, gold: int) -> void:
-	var slot := install(id)
+func continued(id: String, gold: int, fixture := "") -> void:
+	if fixture.is_empty(): fixture = FIXTURES + id + ".json"
+	var slot := install(id, fixture)
 	var bytes := FileAccess.get_file_as_bytes(slot.path)
 	var old: Dictionary = JSON.parse_string(bytes.get_string_from_utf8()).payload
 	var shell := await on_title(slot)
@@ -73,6 +74,14 @@ func continued(id: String, gold: int) -> void:
 				room.player.reset_at(orchard.position)
 				await ticks(8)
 				check(orchard.open_chest(room.state.revision) and orchard.opened() and not orchard.open_chest(room.state.revision), "new four-coin chest can be opened once after Continue")
+		"P16":
+			var chest := room.room.physical_action("coin20_P16") as WorldCoinChest
+			var drops: Dictionary = room.services.ledger().drops
+			if check(chest != null and chest.opened() and drops.keys() == old.services.drops.keys() and not drops.is_empty(), "P16 retains the opened purse and outstanding units"):
+				for coin: Dictionary in drops.values():
+					var original: Dictionary = old.services.drops[coin.id]
+					check(coin.source == original.source and coin.amount == original.amount and FixedWorldProvider.point(coin.safe).is_equal_approx(chest.position), "P16 moves each original unit to the new bank")
+				check(room.checkpoint() and slot.load_profile().payload.content_version == WorldRoomDocument.save_identity(host.active_doc,host.catalog.bundle_sha256), "P16 saves the authenticated bank layout")
 		"P08":
 			check(room.state.value.visited_states.P07.content_version != old.visited_states.P07.content_version, "the formal town also authenticates the cached P07 revision")
 			room.controller.router.set_move_axis(-1)
@@ -86,7 +95,7 @@ func continued(id: String, gold: int) -> void:
 		check(fight.arena.cleared and fight.arena.entry_gate.active and fight.arena.exit_gate.active and not fight.battle_active(), "cleared P07 keeps both shutters open after the new wave roster")
 		check(not fight.confirm() and not host.active.room.enemies.has("yard_hopper") and host.active.services.ledger().gold == 35 and host.active.state.value.receipts == old.receipts, "P07 cannot spawn the extra fighter or repay 35 on confirmation")
 	await release(shell)
-	check(FileAccess.get_file_as_bytes(FIXTURES + id + ".json") == bytes, id + " archive retains original bytes after play")
+	check(FileAccess.get_file_as_bytes(fixture) == bytes, id + " archive retains original bytes after play")
 
 func partial_chest(room: OrdinaryRoomSession, old: Dictionary) -> void:
 	var chest := room.room.physical_action("scatter22_P03") as WorldCoinChest
@@ -274,6 +283,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for row: Array in [["P01",8],["P03",7],["P05",9],["P07",35],["P08",35]]:
 		await continued(row[0], row[1])
+	# Native checkpoint from the 03f9990 P16 room immediately after opening its purse.
+	await continued("P16", 0, "res://tests/fixtures/v45_p16_bank.json")
 	for id: String in ["P09","P10","P12","P13","P21"]:
 		await promoted_apron(id)
 	await town_checkpoint("P08", "v43_town_apron.json")

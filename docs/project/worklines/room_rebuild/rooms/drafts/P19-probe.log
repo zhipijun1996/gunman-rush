@@ -1,9 +1,9 @@
-候选 SHA-256 bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec
+候选 SHA-256 842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd
 Godot 4.7.2 gunman_sd1，固定物理帧率 60，录像 30 帧，隔离新档触控驱动。
-从 P02 经高水横渡 12 项、射铃排水走下井 15 项；从 P20 下井返上游 15 项。三条独立真实配对门轨迹完整。另测满水落空失去一血，回到西冠，然后仍能离井到 P20。
+高水、排水与反向复走均有实机录像及配对门轨迹。另测误落高水回到西冠、单发西钟排空后离井。
 
 high
-bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
+842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
@@ -24,7 +24,7 @@ PASS paired door trace finished: complete @ P20 (663.3499, 59.96716)
 CHECKS 12 failures=0
 
 dry
-bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
+842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
@@ -49,7 +49,7 @@ PASS paired door trace finished: complete @ P20 (660.9335, 59.99165)
 CHECKS 15 failures=0
 
 reverse
-bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
+842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
@@ -75,7 +75,7 @@ PASS paired door trace finished: complete @ P02 (1663.897, 1347.956)
 CHECKS 15 failures=0
 
 flood
-bdab63b8246d81e3a95c00f58d13eafeb2d7d6df6c3114ab559bb0f367c75eec  P19-candidate.json
+842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd  P19-candidate.json
 Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
 
 PASS take actual field gun @ P01 (548.9999, 867.9252)
@@ -91,3 +91,23 @@ PASS leave the eastern bank patrol untouched @ P19 (360.0, 631.0)
 PASS descend the outlet from the dry crown @ P19 (169.3333, 967.9998)
 PASS reach P20 via the west outlet @ P20 (662.6666, 59.96716)
 CHECKS 12 failures=0
+
+west
+842b0d354f7b53d684cb6a6ff3f836f2b34a2b8f302285f8bea999b22240abcd  P19-candidate.json
+Godot Engine v4.7.2.stable.custom_build.gunman_sd1.ed1daf0bf - https://godotengine.org
+
+PASS take actual field gun @ P01 (548.9999, 867.9252)
+PASS arm P02 approach @ P02 (1664.0, 1348.0)
+PASS P02 to P19 through actual upper hatch @ P19 (598.9995, 59.93317)
+PASS drop into the upper inspection well @ P19 (681.3325, 245.9773)
+PASS cross the well to the eastern gauge gallery above the water @ P19 (889.3505, 232.9253)
+PASS drop from the outer lip to the braced inspection walk @ P19 (811.35, 475.9827)
+PASS steer from the catwalk onto the high pontoon @ P19 (681.35, 681.9772)
+PASS use the water-height shortcut to the western crown @ P19 (404.0168, 630.9252)
+PASS stand clear of the west bell @ P19 (347.6834, 630.9252)
+WATER y=857.0 float=845.0
+PASS one west shot drains the basin and lowers the pontoon @ P19 (266.1074, 630.9252)
+PASS leave the eastern bank patrol untouched @ P19 (266.1074, 630.9252)
+PASS descend the outlet from the dry crown @ P19 (170.7741, 967.9773)
+PASS reach P20 via the west outlet @ P20 (664.1074, 59.98975)
+CHECKS 13 failures=0
