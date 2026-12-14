@@ -29,7 +29,7 @@ func run() -> void:
 		await close(s)
 	check(count==22,"resident plains encounter coverage")
 	await check_saves()
-	print("PLAINS HEALTH enemies=",count," failures=",failures," checks=",checks)
+	print("PLAINS HEALTH checks=",checks," failures=",failures," enemies=",count)
 	quit(int(failures>0))
 
 func check_saves() -> void:

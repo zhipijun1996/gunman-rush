@@ -106,8 +106,13 @@ func defeat(enemy: EnemyActor) -> bool:
 	for shot in 10:
 		if enemy.health.terminal: return true
 		var aim:=room.player.position.direction_to(enemy.motor.position)
+		# Counter recoil while clearing the road next to the room seam.
+		touch.move(signf(aim.x))
 		touch.fire(aim)
-		await ticks(28)
+		await ticks(17)
+		touch.move(0)
+		await ticks(11)
+		if host.active != room or not is_instance_valid(enemy): return false
 	return enemy.health.terminal
 
 func at_shelf() -> bool:
