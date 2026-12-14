@@ -64,8 +64,11 @@ func clear_patrol(id: String) -> bool:
 	var grub: EnemyActor=host.active.room.enemies[id]
 	for i in 8:
 		if grub.health.terminal: return true
+		touch.move(signf(grub.motor.position.x-host.active.player.position.x))
 		touch.fire(host.active.player.position.direction_to(grub.motor.position))
-		await ticks(28)
+		await ticks(25)
+		touch.move(0)
+		await ticks(3)
 	return grub.health.terminal
 
 func touch_outer_briar() -> bool:
@@ -148,6 +151,11 @@ func route() -> void:
 	if not verify(await clear_patrol("dry_bank_grub"),"use the sidearm on the exposed bank patrol"):return
 	var hp := host.active.controller.actor_resources.health.current
 	if not verify(await walk(757) and await stand(916), "follow the broken deck east to the outlet stair"): return
+	# Multi-hit fights change the patrol phase. Watch the bank before dropping.
+	var scout: EnemyActor = host.active.room.enemies.silt_channel_scout
+	for frame in 180:
+		if scout.motor.position.x > 730: break
+		await physics_frame
 	if not verify(await walk(690) and await stand(990), "descend onto the lower right bank beneath the gallery"): return
 	if not verify(host.active.controller.actor_resources.health.current==hp and not host.active.room.enemies.silt_channel_scout.health.terminal,"the arrival is safe before engaging the lower scout"): return
 	if not verify(await clear_patrol("silt_channel_scout"), "fight the fixed five-coin scout on the lower right dry bank"): return

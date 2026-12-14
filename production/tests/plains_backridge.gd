@@ -41,9 +41,10 @@ func shoot(id: String) -> bool:
 		var direction:=session.player.position.direction_to(enemy.motor.position)
 		touch.move(signf(direction.x))
 		touch.fire(direction)
-		await ticks(14)
+		await ticks(21)
 		touch.move(0)
-		await ticks(9)
+		await ticks(2)
+		if not is_instance_valid(enemy): return false
 	return enemy.health.terminal
 
 func marker(label: String) -> void:
@@ -55,7 +56,7 @@ func creek_road() -> bool:
 	marker("start")
 	if not await walk(260) or not verify(await shoot("grass_grub"),"clear the field grub from the grassy approach"): return false
 	if not await walk(928) or not await step_up(1010,668) or not await step_up(1118,587) or not await step_up(1244,507) or not await step_up(1380,425): return false
-	if not verify(await shoot("turning_scout"),"clear the charger and take the upper road"):return false
+	if not await walk(1450) or not verify(await shoot("turning_scout"),"clear the charger and take the upper road"):return false
 	if session.player.position.x<1350 and not await step_up(1420,425): return false
 	return verify(await walk(1615) and await side("P14","d018",1) and await side("P13","d018",-1),"P14 side of the ridge returns to the upper apron")
 

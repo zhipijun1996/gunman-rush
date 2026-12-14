@@ -329,7 +329,8 @@ func cross_gauge() -> bool:
 	if not check(cart.carries_player() and is_zero_approx(cart.cart_distance),"board the measuring ferry at its west mooring"): return false
 	if not destination_in_view(Vector2(1744,653),"landward receiving edge before driving"): return false
 	await wait_ticks(2)
-	if not check(cart.cart_hint.visible and "握柄" in cart.cart_hint.text and "左杆" in cart.cart_hint.text,"the touch rider sees how to start driving"): return false
+	var control := "左杆" if host.active.controller.router.current_device == &"touch" else "W"
+	if not check(cart.cart_hint.visible and "握柄" in cart.cart_hint.text and control in cart.cart_hint.text,"the rider sees the active device control for driving"): return false
 	await interact()
 	if not check(host.active.controller.driven_cart==cart,"interaction takes the crank"): return false
 	if not check(cart.cart_hint.visible and "行驶" in cart.cart_hint.text and "松柄" in cart.cart_hint.text,"the driving prompt explains both steering and releasing"): return false
@@ -353,6 +354,10 @@ func field() -> void:
 	still("furrow")
 	if not await vault(2310,719.7655): return
 	if not await fight("east_road_grub"): return
+	# A second recoil can put us back in the furrow. Use the same real exit jump.
+	if host.active.player.position.x < 2220:
+		if not await walk_to(2172) or not await land(769): return
+		if not await vault(2310,719.7655): return
 	if not await walk_to(2718) or not await side("P03","d002",1): return
 	if not await land(float(host.active_doc.exits.d002.spawn[1])): return
 	mark("d002")
