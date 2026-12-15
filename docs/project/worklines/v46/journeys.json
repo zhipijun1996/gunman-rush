@@ -1,0 +1,58 @@
+[
+  {
+    "id": "mill",
+    "name": "去镇上时先认出风车，回程从肩台落下",
+    "question": "第一次上坡能否同时看懂东边的安全路和头顶暂时够不到的捷径？",
+    "proposal": "让运粮配重降下的一瞬露出风车的影子。赶路者顺势去东口，停下观察的人能辨认竖井另一侧的回落台。爬墙后从原来的等候位向上折返。",
+    "falsifier": "遮住高台轮廓再测回访。若记忆、折返方向都不变，预示没有起作用。无爬墙者能从下方直接上肩台也要复核。",
+    "sources": {"P05": ["traversal.launcher"], "P06": ["internal.counterweight","switch.pressure"], "P10": ["traversal.hook"]},
+    "probes": [
+      {"from":"P05","to":"P07","flags":[],"via":["d005","d006"]},
+      {"from":"P06","to":"P10","flags":[],"via":null},
+      {"from":"P06","to":"P10","flags":["W"],"via":["P06_link_1","d014"]},
+      {"from":"P10","to":"P06","flags":[],"via":["d014","P06_link_1"]},
+      {"from":"P06","to":"F16","flags":[],"via":null},
+      {"from":"P06","to":"F16","flags":["H"],"via":["d224"]}
+    ]
+  },
+  {
+    "id": "coach",
+    "name": "让镇口从战场变成一条能放心走的归路",
+    "question": "玩家为什么要离开第一波里最稳的掩体？",
+    "proposal": "先让车底挡住高处的视线，第二波让跳怪逼玩家离开车底。保留近侧巡路怪作为空中命中目标，或提前清掉它再利用射击滑轨换高。清场后让站台铃声传进来，回程复用这条街。",
+    "falsifier": "分别移走高台哨兵、预先清掉近敌，比较落点和换层时机。如果站桩和原地连跳都同样安全，重排遮挡与敌人入场。",
+    "sources": {"P07":["enemy.ground_fan_sentry","enemy.hopper","platform.shot_rail","enemy.patrol"]},
+    "probes": [
+      {"from":"P07","to":"P08","flags":[],"via":null},
+      {"from":"P07","to":"P08/P08_station","flags":["encounter_P07_clear"],"via":["d007"]},
+      {"from":"P08/P08_station","to":"P07","flags":["encounter_P07_clear"],"via":["d007"]}
+    ]
+  },
+  {
+    "id": "ditch",
+    "name": "跟着水声偏离田埂，带着齿轮回到岔口",
+    "question": "玩家能否主动选择钻入下层，取到奖励后知道主路朝哪走？",
+    "proposal": "下层的流水和断断续续的反光先穿过田埂。跌到沟底仍看得见入口，回程从旧田具背面踩下配重，看见上游露出的踏面。出沟时地标重新指向东坡。",
+    "falsifier": "从主路直接经过、下探中途撤退、取物后折返各走一次。若进入靠误跌、撤退靠死亡，或回程只是倒放平台序列，重做沟口。",
+    "sources": {"P02":["zone.foreground_cover"],"P19":["enemy.charger"],"P20":["switch.pressure"]},
+    "probes": [
+      {"from":"P02","to":"P03","flags":[],"via":["d002"]},
+      {"from":"P02","to":"P20","flags":[],"via":["d330","d331"]},
+      {"from":"P20","to":"P03","flags":[],"via":["d331","d330","d002"]}
+    ]
+  },
+  {
+    "id": "wicket",
+    "name": "从工城一侧打开小镇东街",
+    "question": "回到街角时，玩家能否立刻认出先前隔门看到的地方？",
+    "proposal": "让修配台打铁的节奏穿过门缝，远侧开闩后第一次完整看到匠人的动作。下一次回镇可以直接穿过。",
+    "falsifier": "关掉提示文字再从工城侧返回。如果只凭任务箭头认路，重选视线和声源。",
+    "sources": {},
+    "probes": [
+      {"from":"P08/P08_workshop","to":"P09","flags":[],"via":null},
+      {"from":"P09","to":"P08/P08_workshop","flags":[],"via":null},
+      {"from":"P09","to":"P08/P08_workshop","flags":["town_east_wicket_open"],"via":["d008"]},
+      {"from":"P08/P08_workshop","to":"P09","flags":["town_east_wicket_open"],"via":["d008"]}
+    ]
+  }
+]

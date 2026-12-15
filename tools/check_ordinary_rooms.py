@@ -137,6 +137,7 @@ def check_plains_branch_restart():
 
 if __name__ == "__main__":
     try:
+        subprocess.run([sys.executable, str(ROOT / "tools/v46.py"), "check"], cwd=ROOT, check=True)
         check_catalog()
         check_mechanism_libraries()
         godot("--import")
