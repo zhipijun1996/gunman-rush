@@ -458,3 +458,30 @@ func _draw() -> void:
 	if map_requested.has_connections() and not map_drawn_by_hud:
 		draw_rect(map_button,Color(INK,.7))
 		draw_string(font,map_button.position+Vector2(0,map_button.size.y*.65),"地图",HORIZONTAL_ALIGNMENT_CENTER,map_button.size.x,20,TEXT)
+
+## The horizontal stick alone may cross a walkable seam. Never re-issue a
+## vertical action, an aim, a jump, or a release into the new room.
+func walking_contact() -> Dictionary:
+	if not enabled or not router.has_application_focus or router.current_device != &"touch":
+		return {}
+	for id: int in _captures:
+		if _captures[id] == &"left" and not is_zero_approx(router.axis):
+			return {"finger":id,"center":left_center,"position":left_center+_left_offset,
+				"layout":_layout_size,"running":_move_running,"side":_move_direction}
+	return {}
+
+func resume_walk(contact: Dictionary) -> void:
+	if not enabled or not router.has_application_focus or _layout_size != contact.layout:
+		return
+	var id: int = contact.finger
+	if _captures.has(id) or _captures.values().has(&"left"): return
+	router.activate_device(&"touch")
+	_captures[id] = &"left"
+	left_center = contact.center
+	_left_offset = (Vector2(contact.position) - left_center).limit_length(radius)
+	_move_running = contact.running
+	_move_direction = contact.side
+	_vertical_ready = false
+	var axis := router.profile.axis(_left_offset / radius, "left_sensitivity")
+	router.set_source_axis(&"touch", _movement_axis(axis.x))
+	queue_redraw()

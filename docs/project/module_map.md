@@ -4,6 +4,7 @@
 
 | 要修改的内容 | 实现与数据 |
 | --- | --- |
+| V46 跨房动态试装 | [验证记录](worklines/v46/motion.md)、[共享坐标](../../production/game/presentation/world/field_camera.gd)、[输入交接](../../production/rooms/world/passage_stride.gd)、[录制工具](../../tools/v46_motion) |
 | V46 视觉开发 | [原画与美术设定](worklines/v46/art.md)、[独立试装](../../tools/v46_art)、[分层绘制](../../production/game/presentation/world/scenic_layers.gd) |
 | V46 跨房设计与回归 | [交接](worklines/v46/foundation.md)、[设计索引](../../tools/room_review/world_graph.py)、[诊断命令](../../tools/v46.py)、[反例测试](../../tests/test_v46_foundation.py) |
 | 默认试玩与存档 | [标题、暂停与世界生命周期](../../production/game/application/world_shell.gd)、[游戏世界](../../production/rooms/world/world.tscn)、[跨房宿主](../../production/rooms/world/world_game_host.gd)、[世界存档](../../production/game/platform/persistence/playable_world_save.gd) |

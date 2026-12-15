@@ -183,6 +183,7 @@ if __name__ == "__main__":
             "plains_old_road": "PLAINS OLD ROAD",
             "plains_p05": "PLAINS P05",
             "plains_p06": "PLAINS P06",
+            "field_stride": "FIELD STRIDE",
             "plains_p07": "PLAINS P07",
             "plains_p07_retry": "PLAINS P07 RETRY",
             "plains_p08": "PLAINS P08",
@@ -230,6 +231,10 @@ if __name__ == "__main__":
             if not re.search(rf"^{re.escape(label)} (?:checks=\d+ )?failures=0\b", output, re.MULTILINE):
                 raise RuntimeError(output)
             print(output.strip())
+        motion = godot("--fixed-fps", "60", "--script", str(ROOT / "tools/v46_motion/route.gd"))
+        if "FIELD ROUTE failures=0 swaps=4 " not in motion:
+            raise RuntimeError(motion)
+        print(motion.strip())
         touch = godot("--fixed-fps", "60", "--script", "res://tests/plains_intro_rooms.gd", "--", "--touch")
         if "PLAINS INTRO failures=0" not in touch:
             raise RuntimeError(touch)

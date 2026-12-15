@@ -196,3 +196,20 @@ func world_hook_direction(viewport_position: Vector2) -> Vector2:
 	if not is_instance_valid(aim_origin):return Vector2.ZERO
 	var world := aim_origin.get_canvas_transform().affine_inverse()*viewport_position
 	return (world-aim_origin.global_position-Vector2(0,-6)).normalized()
+
+func walking_keys() -> Array[int]:
+	var result: Array[int] = []
+	if router.current_device != &"keyboard_mouse" or not router.has_application_focus:
+		return result
+	for action in ["left","right"]:
+		for key in router.profile.values.keyboard[action]:
+			if _held.get(int(key),false): result.append(int(key))
+	return result
+
+func resume_walk(keys: Array[int]) -> void:
+	if keys.is_empty() or not router.has_application_focus: return
+	for key in keys:
+		_blocked_until_release.erase(key)
+		_held[key] = true
+	router.activate_device(&"keyboard_mouse")
+	router.set_source_axis(&"keyboard_mouse",float(_action_held("right"))-float(_action_held("left")))

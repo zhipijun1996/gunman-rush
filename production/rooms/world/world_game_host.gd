@@ -33,6 +33,9 @@ var game_hud: DemoGameHud
 var route_map: Control
 var terrain_return: WorldTerrainReturn
 var crossing := false
+var field_camera: Node
+var _stride := preload("res://rooms/world/passage_stride.gd").new()
+var _through_road := false
 var curtain := ColorRect.new()
 var previous_center := Vector2.ZERO
 var waiting_for_clearance := ""
@@ -356,11 +359,23 @@ func _transfer_to_site(from: String, departure: String, destination: String, arr
 	crossing = false
 	crossing_finished.emit(active.room.room_id,arrival,last_error.is_empty())
 
+func _input(event: InputEvent) -> void:
+	if crossing: _stride.observe(event)
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT,
+			NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_PAUSED]:
+		_stride.clear()
+
 func transfer(edge: String, destination: String) -> void:
 	if crossing or active.acquisition.active: return
 	var from: String = active.room.room_id
 	var source_gate: Dictionary = active_doc.exits[edge]
 	var uses_handle := source_gate.has("interaction")
+	var linked := not uses_handle and is_instance_valid(field_camera) and bool(field_camera.covers(from,edge,destination))
+	# The mill road has a level, verified receiving strip in both directions.
+	_through_road = not uses_handle and edge == "d006" and from in ["P06","P07"]
+	if _through_road: _stride.begin(active)
 	var incoming := active.player.velocity
 	var current := active.player.position
 	var rollback := FixedWorldProvider.point(source_gate.spawn)
@@ -369,12 +384,13 @@ func transfer(edge: String, destination: String) -> void:
 	passage_attempts += 1
 	last_error = ""
 	_lock_session(true)
-	curtain.color = Color.BLACK
-	curtain.show()
+	if not linked:
+		curtain.color = Color.BLACK
+		curtain.show()
 	crossing_started.emit(from,edge,destination)
-	# Keep one complete covered frame before moving the camera or changing worlds.
-	await get_tree().process_frame
-	await get_tree().process_frame
+	if not linked:
+		await get_tree().process_frame
+		await get_tree().process_frame
 	var doc := read_destination(destination)
 	var at := Vector2.ZERO
 	var contract: Dictionary = catalog.lookup("doors",edge).row
@@ -400,6 +416,10 @@ func transfer(edge: String, destination: String) -> void:
 	if last_error.is_empty():
 		enter_room(destination,edge,doc,at)
 	if not last_error.is_empty():
+		_stride.clear()
+		_through_road = false
+		curtain.color = Color.BLACK
+		curtain.show()
 		active.player.reset_at(rollback+Vector2.UP)
 		for frame: int in 30:
 			await get_tree().physics_frame
@@ -428,7 +448,7 @@ func transfer(edge: String, destination: String) -> void:
 		return
 	var direction := FixedWorldProvider.point(source_gate.direction)
 	follow_camera.force_update_scroll()
-	await _uncover()
+	if not linked: await _uncover()
 	var target := FixedWorldProvider.point(doc.exits[edge].spawn)
 	entry_trace = [at]
 	var stable := await land_after_crossing(Vector2.ZERO,Vector2.ZERO,target) if uses_handle else await land_after_crossing(direction,incoming,target)
@@ -445,10 +465,20 @@ func transfer(edge: String, destination: String) -> void:
 		follow_camera.force_update_scroll()
 		await _uncover()
 		last_error = "arrival_motion_interrupted"
+		_stride.clear()
+	# The last manual step has already consumed this tick. Hand back the
+	# motor on the next tick so a held direction never steps twice.
+	if stable and _through_road: await get_tree().physics_frame
 	active.player.reset_motion()
 	active.controller.jump_ability.on_landed()
 	previous_center = active.player.position
 	_lock_session(false)
+	if _through_road:
+		_stride.restore(active)
+		if stable and signf(active.controller.router.axis) == direction.x:
+			active.player.normal_velocity.x = active.player.tuning.ground_speed * active.controller.router.axis
+			active.player.velocity.x = active.player.normal_velocity.x
+	_through_road = false
 	crossing = false
 	crossing_finished.emit(destination,edge,true)
 
@@ -456,6 +486,9 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 	var body := active.player
 	var dt := 1.0/Engine.physics_ticks_per_second
 	var stride_frames := ceili(Passage.WALK_SECONDS/dt)
+	var run_in := _through_road and direction.x * incoming.x > 0.0
+	if run_in:
+		stride_frames = ceili((Passage.REARM_DISTANCE + 3.0)/(body.tuning.ground_speed*dt))
 	body.normal_velocity.y = incoming.y
 	if direction.y<0:
 		# A paired upward door shows a short, steered physical hop out of the
@@ -476,7 +509,7 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 		await get_tree().physics_frame
 		var axis := 0.0
 		if direction.x!=0 and frame<stride_frames:
-			axis = direction.x*Passage.WALK_AXIS
+			axis = direction.x if run_in else direction.x*Passage.WALK_AXIS
 		elif direction.y<0:
 			axis = clampf((target.x-body.position.x)/12.0,-1.0,1.0)
 		body.step(axis,dt)
