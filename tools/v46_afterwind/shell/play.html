@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>试玩 · 风歇之时</title><link rel="stylesheet" href="theme.css">
+<style>
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:linear-gradient(90deg,#100c1afc,#171224e8 37%,#18102a44),url(sunset.jpg) center/cover fixed;user-select:none;-webkit-user-select:none}
+body.playing{background:#080612;overflow:hidden;touch-action:none}
+#game{position:fixed;inset:0;margin:auto;outline:none;width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);height:auto;aspect-ratio:16/9;touch-action:none}
+#intro{position:relative;width:min(94%,1000px);padding:16px max(5vw,env(safe-area-inset-left));margin:auto;top:50%;transform:translateY(-50%)}
+h1{margin:16px 0 8px}p{color:#f7e9db;text-shadow:0 1px 3px #120f1e}
+#info{font-size:13px;color:var(--gold)}
+.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:20px 0 14px}
+progress{accent-color:var(--gold);width:min(100%,350px)}
+button:disabled{opacity:.55}
+@media(max-height:460px){#intro{font-size:14px}h1{font-size:30px;margin:5px 0}.actions{margin:10px 0}.primary{padding:9px 16px}}
+@media(max-height:305px){#intro{top:0;transform:none}}
+</style></head><body>
+<canvas id="game" hidden width="1280" height="720" tabindex="0" aria-label="风歇之时游戏画面"></canvas>
+<section id="intro"><a href="./">← 返回实机录屏</a>
+<h1>风歇之时</h1><p>横屏游玩　·　左杆移动，上推互动</p><p>跳起后右杆斜向身后下方，松手借反冲飞越。</p>
+<div class="actions"><button id="resume" class="primary" hidden>继续</button><button id="play" class="primary">开始游戏</button><button id="tour">观看自动演示</button></div>
+<progress id="bar" hidden max="100" value="0"></progress>
+<p id="info" role="status">首次载入约 52 MB，建议使用 Wi-Fi。</p>
+<a id="retry" href="play.html" hidden>重新载入 ↻</a></section>
+<script src="game/runtime.js"></script><script src="game/boot.js"></script></body></html>

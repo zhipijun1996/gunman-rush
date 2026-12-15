@@ -2,6 +2,7 @@
 
 | 任务 | 目标 | 依赖 | 状态 | 入口 |
 | --- | --- | --- | --- | --- |
+| V46-AFTERWIND | M5.0 风歇之时三室连续探索、录屏与手机试玩 | V46-SEAMS | done | [交接](worklines/v46/afterwind.md) |
 | V46-SEAMS | M4.3.2 运粮场过界、连续镜头与动态试装 | V46-ART | done | [交接](worklines/v46/motion.md) |
 | V46-ART | M4.3.1A 世界美术设定、风铃平原手记及静态分层试装 | V46-FOUNDATION | done | [交接](worklines/v46/art.md) |
 | V46-FOUNDATION | M4.3.0–M4.3.1 继承审计、独立运行、全图接缝与探索路径检查 | CONTENT-CHANNEL-V1 | done | [交接](worklines/v46/foundation.md) |

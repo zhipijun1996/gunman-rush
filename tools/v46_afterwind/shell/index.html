@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>风歇之时 · 失序之钟</title><link rel="stylesheet" href="theme.css"></head>
+<body><main>
+<header><span class="brand"><svg width="29" height="35" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 1L29 17 15 35 1 17Z M15 4V9 M7 21H23 Q20 19 20 15A5 5 0 0 0 10 15Q10 19 7 21Z"/><circle fill="currentColor" cx="15" cy="24" r="1"/></svg>失序之钟</span><small>风铃平原　/　V46 M5.0</small></header>
+<div class="group"><div><h1>风歇之时</h1><p>穿过磨坊，从麦田上方回来。</p></div><a class="primary" href="play.html">横屏试玩 ↗</a></div>
+<nav aria-label="录屏路线"><button aria-pressed="true">01　借风登架</button><button aria-pressed="false">02　潜入麦渠</button></nav>
+<video id="film" preload="none" playsinline controls poster="sunset.jpg" src="sunset.mp4" aria-label="借风登架实机录屏"></video>
+<div class="track"><p id="caption"></p><a id="direct" href="sunset.mp4">单独打开视频 ↗</a></div>
+<div class="chapters"></div>
+<div class="legend"><h2>足迹</h2><b id="position"></b></div>
+<svg id="plot" viewBox="-190 -1060 3650 1430" role="img" aria-label="根据实机记录绘制的路线，圆点随视频移动">
+<g stroke="#776681" stroke-width="3" stroke-dasharray="25 25"><path d="M1840 -1020V330 M-150 -300H1840"/></g>
+<text x="655" y="-850">风止钟庭</text><text x="2220" y="-850">倒悬磨坊</text><text x="30" y="290">逆风收割场</text>
+<g id="floor" stroke-width="24"></g><polyline id="other" stroke="#796786" stroke-width="13" stroke-dasharray="22 18" fill="none"/>
+<polyline id="route" fill="none" stroke="#ffce84" stroke-width="15" stroke-linejoin="round"/>
+<circle id="cursor" r="45" fill="#9dfff5" stroke="#133444" stroke-width="14"/></svg>
+<div class="legend"><span style="color:var(--gold)">━ 当前路线</span><span>┄ 另一条路线</span><span>平台示意位置</span></div>
+<details><summary>试玩操作与录制说明</summary><p>推荐横屏。左杆移动，上推互动。跳起后用右杆向身后斜下方瞄准，松手借反冲越过缺口。错过吊台可以等它返回，也可以在暂停里回到落脚点。</p><p>两段都是 Godot 实机，脚本驱动角色输入。画面按每秒 30 帧录制，声音按事件时间后期混入。下图用角色坐标绘制，竖线和横线只示意分区。</p></details>
+<footer><span>风铃平原 · 三室联通试玩版</span><a href="game/credits.txt">引擎与素材许可</a><a href="play.html">进入游戏 →</a></footer>
+</main><script src="trace.js"></script><script src="guide.js"></script></body></html>
