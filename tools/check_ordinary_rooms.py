@@ -141,6 +141,7 @@ if __name__ == "__main__":
         check_catalog()
         check_mechanism_libraries()
         godot("--import")
+        subprocess.run([sys.executable, str(ROOT / "tools/v46_art/check.py")], cwd=ROOT, check=True)
         print("ROOM PRODUCTION", check_room_production())
         check_player_settings_restart()
         check_plains_gear_restart()

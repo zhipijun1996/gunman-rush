@@ -1,0 +1,15 @@
+{
+  "room":"P06","view":[800,450],"travel":32,
+  "images":{"horizon":[1672,941],"windmill":[1254,1254],"banks":[1672,941],"hoist":[1254,1254],"ensemble":[1774,887]},
+  "layers":[
+    {"id":"sky","texture":"horizon","rect":[-40,-25,880,495],"depth":0.16},
+    {"id":"mill","texture":"windmill","rect":[521,-77,356,356],"depth":0.69},
+    {"id":"shore","texture":"banks","rect":[-40,-15,880,495],"depth":1},
+    {"id":"carrier","texture":"hoist","rect":[314,201,112,112],"depth":1},
+    {"id":"weevil","texture":"ensemble","region":[460,392,436,414],"rect":[509,231,34,32],"depth":1},
+    {"id":"courier","texture":"ensemble","region":[0,240,459,566],"rect":[173,262,35,43],"depth":1}
+  ],
+  "ledges":[[0,280,305,"shore"],[326,413,278,"carrier"],[472,800,263,"shore"]],
+  "feet":{"courier":[193,305],"weevil":[527,263],"mill":[705,263]},
+  "cable":[[264,305],[264,213],[480,213],[480,263]]
+}
