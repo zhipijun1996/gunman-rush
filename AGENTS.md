@@ -1,5 +1,7 @@
 # Gunman Rush 开发入口
 
+V46 接续先读[当前地基与实测边界](docs/project/worklines/v46/foundation.md)。V46 的开发基线是 `v46/develop`，V45 归档与主线保持独立。跨房设计先运行 `python3 tools/v46.py check`、`python3 tools/v46.py room 房号` 和 `python3 tools/v46.py journey`。区分地图规划、已有房源、实机证据和设计假设。
+
 重做游戏的工程根目录是 `production/`。这里使用[工具链锁](config/toolchain.json)指定的 Godot 4.7.2 gunman_sd1，所有 `res://` 路径都相对这个目录。按 F5 运行 [标题场景](production/game/application/world_shell.tscn)，选择「新游戏」从 P01 开始。仓库顶层的 Godot 工程用于复玩冻结平原。两个工程有各自的资源扫描范围和用户数据目录。
 
 1. 读[当前状态](docs/project/current_state.md)、[任务表](docs/project/tasks.md)对应行及其 `docs/project/worklines/` 交接。

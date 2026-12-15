@@ -1,5 +1,7 @@
 # Codex 协作与交付
 
+V46 工作从 `origin/v46/develop` 接续，后续 V46 主题分支和 PR 以它为目标。保留 `archive/v45-1948a532f` 作为完整还原点。后文的 main 发布流程仅适用于主线。
+
 ## 开始与恢复
 
 新任务从最新 origin/main 建主题分支／工作树；接续任务先核原分支、未提交改动和依赖版本。按 [任务表](tasks.md) 找父议题，再读相关圣经、对象规范和 [模块导航](module_map.md)。管理与完成口径见 [项目管理](project_management.md)。
