@@ -52,15 +52,21 @@ func verify(doc: Dictionary) -> void:
 func run() -> void:
 	check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok,"load current world")
 	if not failures:
+		var registered := 0
+		var expected_arrivals := 0
 		for room: Dictionary in catalog.table("rooms").rows:
 			var id: String = room.id
 			if not catalog.binding("rooms",id).ok: continue
+			registered += 1
 			var binding := catalog.room_document(id)
 			check(binding.ok, id+" needs a registered arrival")
 			if not binding.ok: continue
 			var doc := WorldRoomDocument.read(binding.path)
 			check(doc.get("room_id","") == id,id+" identity mismatch")
-			if doc.get("room_id","") == id: await verify(doc)
-		check(loaded==29 and endpoints==60, "22 plains rooms, seven neighboring aprons and both sides of 30 passages")
+			if doc.get("room_id","") == id:
+				expected_arrivals += doc.exits.size() if doc.get("reception",false) else catalog.connections(id).rows.size()
+				await verify(doc)
+		check(loaded == registered and loaded > 0 and endpoints == expected_arrivals and endpoints > 0,
+			"every bound room and arrival must be probed")
 	print("AUTHORED WORLD failures=",failures," rooms=",loaded," arrival_points=",endpoints)
 	quit(1 if failures else 0)

@@ -29,7 +29,7 @@ func legacy_import(original: Dictionary, room_id: String, signature: String, rel
 		progress.receipts.wr_P16_primary = {"source":"wr_P16_primary","source_hash":MetaSaveService.canonical_json(shard).sha256_text(),"revision":9}
 	progress.content_version = signature
 	var next := PlayableWorldSave.new()
-	next.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false,"migration")
+	next.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),"migration")
 	var foreign := progress.duplicate(true)
 	foreign.content_version = "unknown earlier geometry".sha256_text()
 	previous.content_version = foreign.content_version
@@ -181,7 +181,7 @@ func previous_channel(source: String, in_room: bool) -> void:
 	var slot := PlayableWorldSave.new()
 	var folder := "user://prior_weir_%d_%s" % [OS.get_process_id(), in_room]
 	DirAccess.make_dir_recursive_absolute(folder)
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()), false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	var source_slot := folder.path_join("playable_world_v37.json") if in_room else slot.path
 	var channel := WorldRoomDocument.read(catalog.room_document("P19").path)
 	var cellar := WorldRoomDocument.read(catalog.room_document("P20").path)
@@ -344,7 +344,7 @@ func released_road_slots() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var previous:=folder.path_join("playable_world_v34.json")
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	for sample: String in ["old_road_review_save.json","old_road_derrick_save.json","v34_old_road_last.json"]:
 		var fixture:="res://tests/fixtures/"+sample
 		DirAccess.copy_absolute(fixture,previous)
@@ -382,7 +382,7 @@ func published_forest_approach(fixture: String, release: int) -> void:
 	for suffix: String in ["",".backup"]:
 		check(DirAccess.copy_absolute(fixture,older+suffix)==OK,"install the published forest arrival")
 	var slot := PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	if release==38:
 		var imported:=slot.load_profile()
 		var expected:=expected_release(before)
@@ -433,7 +433,7 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 	var slot := PlayableWorldSave.new()
 	var folder:="user://fork_chest_%d"%OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	var source_slot:=folder.path_join("playable_world_v38.json")
 	var writer:=FileAccess.open(source_slot,FileAccess.WRITE)
 	writer.store_buffer(bytes)
@@ -555,7 +555,7 @@ func issued_mill_apron(start: String, release := 41) -> void:
 	var path := folder.path_join(PlayableWorldSave.SLOT_PATH.get_file())
 	var source := folder.path_join("playable_world_v%d.json" % release)
 	var slot := PlayableWorldSave.new()
-	slot.configure_world(path,false)
+	slot.configure_legacy_import(path)
 	check(DirAccess.copy_absolute(sample,source)==OK,"install actual native checkpoint on "+start)
 	var host := WorldGameHost.new()
 	host.storage=slot
@@ -602,7 +602,7 @@ func issued_formal_mill(start: String, release := 41) -> void:
 	var original: Dictionary = JSON.parse_string(bytes.get_string_from_utf8())
 	check(DirAccess.copy_absolute(fixture,source)==OK,"install the PR169 "+start+" checkpoint")
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	var translated:=slot.load_profile()
 	var expected:=expected_release(original.payload)
 	check(translated.accepted and translated.get("payload")==expected and translated.revision==original.profile_revision,
@@ -673,7 +673,7 @@ func refresh_after_migration(marker_only: bool) -> void:
 	check(writer.commit(before,fixture.profile_revision),"install the station's pre-departure state")
 	var bytes:=FileAccess.get_file_as_bytes(writer.path)
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	var host:=WorldGameHost.new()
 	host.storage=slot
 	root.add_child(host)
@@ -706,7 +706,7 @@ func foreign_neighbor() -> void:
 	writer.save_kind="playable_world"
 	writer.configure(folder.path_join("playable_world_v42.json"),false)
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	for attempt: String in ["unknown_active","unknown_cached","unsigned_cache","malformed_cache","malformed_switch","malformed_refresh","future_room"]:
 		var old:Dictionary=source.payload.duplicate(true)
 		match attempt:

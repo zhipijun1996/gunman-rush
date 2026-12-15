@@ -31,7 +31,7 @@ func restart_mill(stage: String, release: int) -> void:
 	var fixture := "res://tests/fixtures/v41_mill_p06.json" if release==41 else "res://tests/fixtures/v42_mill_neighbor.json"
 	if stage=="import": check(DirAccess.copy_absolute(fixture,prior)==OK,"install the issued mill profile")
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()),false)
+	slot.configure_legacy_import(folder.path_join(PlayableWorldSave.SLOT_PATH.get_file()))
 	host=WorldGameHost.new()
 	host.storage=slot
 	root.add_child(host)
@@ -73,7 +73,7 @@ func run() -> void:
 		for suffix: String in ["",".backup"]:
 			check(DirAccess.copy_absolute(fixture_path,previous+suffix)==OK,"install the native v34 burrow slot")
 	var slot:=PlayableWorldSave.new()
-	slot.configure_world()
+	slot.configure_legacy_import(PlayableWorldSave.SLOT_PATH)
 	host.storage=slot
 	root.add_child(host)
 	await ticks(10)

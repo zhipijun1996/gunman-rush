@@ -2,16 +2,21 @@ class_name PlayableWorldSave
 extends WorldSaveService
 ## Gameplay slot for the continuous world. The base service owns native atomic
 ## writes, browser storage, envelope checksums and recovery of a valid backup.
-const SLOT_PATH := "user://playable_world_v45.json"
+const SLOT_PATH := "user://playable_world_v46.json"
 var previous_folder := ""
 const START_ROOM := "P01"
 const NEW_GAME := {"new_game":true}
 static var reset_signature := "playable_world_new_game".sha256_text()
 func configure_world(save_path := SLOT_PATH, use_web := OS.has_feature("web"), slot := "local") -> void:
 	save_kind = "playable_world"
-	key_prefix = "gunman_rush.rebuild.world.v45."
-	previous_folder = save_path.get_base_dir() if save_path.get_file()==SLOT_PATH.get_file() else ""
+	key_prefix = "gunman_rush.rebuild.world.v46."
+	previous_folder = ""
 	configure(save_path,use_web,slot)
+
+## Explicit compatibility checks only. Neither launch nor "new game" scans older slots.
+func configure_legacy_import(save_path: String, slot := "local") -> void:
+	configure_world(save_path, false, slot)
+	previous_folder = save_path.get_base_dir()
 
 func accepts_payload(payload: Dictionary) -> bool:
 	if payload==NEW_GAME: return true

@@ -2,7 +2,7 @@ class_name WorldSettings
 extends RefCounted
 ## Preferences have their own checked envelope. Replacing a world never touches this slot.
 signal changed
-const SLOT := "user://player_settings_v1.json"
+const SLOT := "user://player_settings_v46.json"
 const PROFILE := "plains04_construction"
 static var _current: WorldSettings
 var storage := WorldSaveService.new()
@@ -20,7 +20,7 @@ static func current() -> WorldSettings:
 
 func open(path: String, profile: String) -> void:
 	storage.save_kind = "player_settings"
-	storage.key_prefix = "gunman_rush.settings.v1."
+	storage.key_prefix = "gunman_rush.settings.v46."
 	storage.configure(path, OS.has_feature("web"), profile)
 	storage.content_version = FileAccess.get_sha256("res://config/input_profile.json")
 	storage.payload_validator = valid
@@ -32,31 +32,9 @@ func open(path: String, profile: String) -> void:
 		revision = int(loaded.revision)
 		if not loaded.payload.is_empty():
 			value = loaded.payload.duplicate(true)
-		elif path == SLOT and profile == PROFILE and not storage.web:
-			_import_old_native_slot()
 	else:
 		error = storage.status
 	_apply_audio()
-
-func _import_old_native_slot() -> void:
-	var current_dir := OS.get_user_data_dir()
-	if current_dir.get_file() != "Gunman Rush Rebuild":
-		return
-	var old_path := current_dir.get_base_dir().path_join("Gunman Rush").path_join(SLOT.get_file())
-	if not FileAccess.file_exists(old_path) and not FileAccess.file_exists(old_path + ".backup"):
-		return
-	var old := WorldSaveService.new()
-	old.configure(old_path, false, PROFILE)
-	old.save_kind = storage.save_kind
-	old.content_version = storage.content_version
-	old.payload_validator = valid
-	var result := old.load_profile()
-	if result.get("accepted", false) and not result.payload.is_empty():
-		if storage.commit(result.payload, int(result.revision)):
-			revision = int(result.revision)
-			value = result.payload.duplicate(true)
-		else:
-			error = storage.status
 
 func valid(candidate: Dictionary) -> bool:
 	if not candidate.get("input") is Dictionary or not candidate.get("reduced") is bool:

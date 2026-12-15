@@ -165,7 +165,7 @@ func _message(text: String) -> void:
 
 func show_title() -> void:
 	_clear(&"title")
-	_frame("失序之钟","风铃未息，旅途再启。",true)
+	_frame("失序之钟","V46 开发版 · V45 地图基线",true)
 	_button("BeginAdventure","新游戏",request_new_game,true)
 	var saved := storage.startup_room()
 	var continue_button := _button("ContinueAdventure","继续游戏",continue_game)

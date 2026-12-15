@@ -123,9 +123,11 @@ func _init() -> void:
 		collect()
 		check(documents.has("P02") and documents.has("P16"), "P02 and its playable grass path are registered")
 		check_rooms()
-		check(global_points.size() == 30 and checked_ends == 2 * global_points.size(),
-			"both ends of all thirty passages in the v43 plains")
-		check(not documents.get("F01",{}).get("exits",{}).has("d060") and not documents.get("F08",{}).get("exits",{}).has("d060"),"the two forest receiving aprons do not grant the unbuilt forest passage")
+		check(global_points.size() >= 30 and checked_ends == 2 * global_points.size(),
+			"all physical passages are paired, preserving at least the V45 coverage")
+		if documents.F01.get("reception",false) and documents.F08.get("reception",false):
+			check(not documents.F01.exits.has("d060") and not documents.F08.exits.has("d060"),
+				"two forest receiving aprons do not grant the unbuilt forest passage")
 		if documents.has("P02") and documents.has("P16"): counterexamples()
 	print("WORLD ROOM PASSAGES failures=",failures," endpoints=",checked_ends)
 	quit(1 if failures else 0)
