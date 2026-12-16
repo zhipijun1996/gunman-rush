@@ -258,14 +258,12 @@ func _tree() -> void:
 		if ripe > .02: _fruit(tip, .16 * sin(4 * t), ripe * 1.18)
 
 func _curtain(gate: Rect2, offset: int) -> void:
-	var foot := Vector2(gate.position.x, gate.end.y)
-	draw_line(foot + Vector2(5, -1.5), foot + Vector2(62, -1.5), Color("#da9864"), 3.0)
 	var width := gate.size.x / STRANDS
 	for i in STRANDS:
 		var anchor := gate.position + Vector2((i + .5) * width, -2)
 		var lean := bends[offset + i]
 		var shift := lean / 48.0
-		var short := [24.0, 7.0, 16.0, 9.0, 22.0, 12.0, 32.0][i] as float
+		var short := [6.0, 14.0, 8.0, 17.0, 9.0, 12.0, 21.0][i] as float
 		var height := gate.size.y - short - 15 * shift * shift
 		var strip := PackedVector2Array()
 		var edge := PackedVector2Array()
@@ -279,8 +277,10 @@ func _curtain(gate: Rect2, offset: int) -> void:
 		for j in edge.size(): strip.append(edge[-j - 1])
 		draw_colored_polygon(strip, INK if i % 2 == 0 else BARK)
 		if i in [0, 3, 6]:
-			var start := strip[8] + Vector2(1, -1)
-			var bend := strip[13] + Vector2(-22, 4 * shift - (9 if i == 3 else 0))
+			# Match the three curls at shoulder height even under the shorter
+			# ceiling. Keep them attached to the displaced edge of each strand.
+			var start := _strand_point(strip, height, 82) + Vector2(1, -1)
+			var bend := _strand_point(strip, height, 27) + Vector2(-22, 4 * shift - (9 if i == 3 else 0))
 			var tip := bend + Vector2(-8 + 12 * shift, -17 - 8 * absf(shift))
 			var hook := PackedVector2Array()
 			for j in 11:
@@ -289,3 +289,8 @@ func _curtain(gate: Rect2, offset: int) -> void:
 				hook.append(bend.bezier_interpolate(bend + Vector2(-14,3), tip + Vector2(-15,-1), tip, j / 10.0))
 			draw_polyline(hook, ORANGE, 5)
 			draw_circle(tip, 2.5, ORANGE)
+
+func _strand_point(edge: PackedVector2Array, height: float, above_tip: float) -> Vector2:
+	var k := 15.0 * (1.0 - above_tip / height)
+	var j := floori(k)
+	return edge[j].lerp(edge[j + 1], k - j)

@@ -58,10 +58,12 @@ func configure(root, case_name: String) -> void:
 		log_file.store_line("tick,x,y,cx,cy,grounded,collected,step,age,axis,jump,aim_x,aim_y,exit,traversal,burst,held,drop,hook_x,hook_y")
 
 func _scenario() -> Array:
-	var nest := [
+	var approach := [
 		["walk",1540],["wait",26],["walk",1700],["wait",24],
-		["walk",1980],["wait",34],["walk",1610],["wait",15],
 	]
+	var inside := [["walk",1980],["wait",34],["walk",1610],["wait",15]]
+	var nest := approach+inside
+	var first_visit := approach+[["walk",1780],["wait",28]]+inside
 	var lip := [
 		["walk",820],["jump",657],["walk",435],["boost",350,-0.1,16],
 		["walk",385],["wait",12],["boost",635,0.6,15],
@@ -76,7 +78,7 @@ func _scenario() -> Array:
 		["wait",16],["walk",2450],["wait",23],["run",1,130],
 	]
 	var ridge := [
-		["walk",1315],["boost",1650,0.83,14],["wait",16],
+		["wait",20],
 		["walk",2100],["jump",2230],["walk",2445],["wait",35],
 		["walk",2520],["jump",2780],["run",1,85],
 	]
@@ -88,7 +90,12 @@ func _scenario() -> Array:
 	var missed := [["wait",32],["walk",358],["wait",15],["walk",905],["land"],["drop",905]]
 	match scenario:
 		"forward": return [1,false,start+climb+water,2]
-		"explore": return [1,false,start+nest+climb+ridge,2,true]
+		"explore": return [1,false,start+first_visit+climb+[
+			["walk",1315],["boost",1670,0.94,18],
+		]+ridge,2,true]
+		"switchback": return [1,false,start+climb+[
+			["walk",1440],["land"],["wait",23],["boost",1670,0.45,17],
+		]+ridge,2,true]
 		"reverse": return [2,false,start+[
 			["walk",1700],["wait",22],["boost",1410,-1,16],
 			["wait",16],
@@ -237,6 +244,8 @@ func _observe(p: Vector2) -> void:
 	if p.y < 530 and p.x>=1080 and p.x<=1425:
 		visited["shaft"] = true
 	if not body.grounded_contact():
+		if p.x >= 1600 and p.x < 1615 and p.y > 620 and p.y < 742:
+			visited["curtain"] = true
 		return
 	if absf(p.y-1272)<2 and p.x<407 and visited.has("lip"):
 		visited["bank"] = true
@@ -254,13 +263,14 @@ func _observe(p: Vector2) -> void:
 		visited["low"] = true
 	if absf(p.y-982)<2 and p.x>1680 and p.x<1960:
 		visited["water"] = true
-	if absf(p.y-807)<2 and p.x>1600 and p.x<1790:
+	if absf(p.y-742)<2 and p.x>=1627 and p.x<1736:
 		visited["ridge"] = true
 
 func _required() -> Array:
 	match scenario:
 		"forward": return ["lip","shoulder","low","water"]
-		"explore": return ["nest","lip","shoulder","ridge"]
+		"explore": return ["nest","lip","shoulder","curtain","ridge"]
+		"switchback": return ["lip","shoulder","low","curtain","ridge"]
 		"reverse": return ["water","low","pool"]
 		"recovery": return ["pool","nest","water"]
 		"high_miss": return ["shoulder","pool","nest"]
