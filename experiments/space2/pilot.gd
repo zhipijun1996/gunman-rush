@@ -102,12 +102,25 @@ var accepted := ""
 var fired := false
 var done := false
 
+func _rescue() -> Array:
+	# Follow chase to the right dock, watch the first sail, then return via
+	# the left bell. At the foot of the well take the basket instead of the tunnel.
+	var chase: Array = ROUTES.chase.steps
+	return [["wait",135]] + chase.slice(0,44) + [["wait",98]] + chase.slice(45,71) + [
+		["wait",78],["walk",972],["jump",0,12],["boost",0,-1,0,15],["land",0],
+		["wait",255],["jump",1,22],["land",1],
+		["walk",1138],["wait",204],
+		["walk",934],["land",0],["wait",8],["drop",0,22],["land",0],["wait",23],["drop",0,22]
+	]
+
 func setup(host, case_name: String) -> void:
 	room = host
 	player = room.player
 	actor = room.actor
 	take = case_name
 	var data: Variant = ROUTES.get(take)
+	if take == "rescue":
+		data = {"steps":_rescue()}
 	if take == "probe":
 		var source := OS.get_environment("SPACE_PROBE")
 		if source.is_empty():
@@ -139,7 +152,7 @@ func setup(host, case_name: String) -> void:
 	if trace == null:
 		_error("Cannot write trace to " + out_dir)
 		return
-	trace.store_line("tick,x,y,cx,cy,grounded,collected,step,axis,jump,aim_x,aim_y,exit,command,age,accepted_jump,fired,traversal,charges,vx,vy,bells,shortcut,bridge,R,rx,ry,L,lx,ly,latch,port,beetle")
+	trace.store_line("tick,x,y,cx,cy,grounded,collected,step,axis,jump,aim_x,aim_y,exit,command,age,accepted_jump,fired,traversal,charges,vx,vy,bells,shortcut,bridge,R,rx,ry,L,lx,ly,latch,port,beetle,ferry,deck_y,riding,saved,ferry_age")
 	if take == "manual":
 		get_tree().paused = true
 		_manual_input(true)
@@ -235,6 +248,12 @@ func after(tick: int) -> void:
 	else:
 		record.resize(record.size()+9)
 	record.append_array(PackedStringArray([int(room.latch_open),room.port,room.hazard.phase if room.hazard else -1]))
+	var ferry = room.get("ferry")
+	if ferry:
+		record.append_array(PackedStringArray([ferry.phase,ferry.deck.position.y,
+			int(ferry.riding),int(ferry.saved),ferry.age]))
+	else:
+		record.resize(record.size()+5)
 	trace.store_csv_line(record)
 	age += 1
 	var reached := false

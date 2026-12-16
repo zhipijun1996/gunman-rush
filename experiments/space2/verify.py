@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-EXITS = {"forward": 2, "chase": 2, "left": 2, "fall": 1, "wall": 3, "hook": 4}
+EXITS = {"forward": 2, "chase": 2, "left": 2, "fall": 1, "wall": 3, "hook": 4, "rescue": 1}
 
 
 def check_surfaces(layout):
@@ -22,6 +22,42 @@ def check_surfaces(layout):
         for (x, y), (u, v) in edges:
             if (u - x) * area > 0 and y != v:
                 raise ValueError(f"sloped top on poly {index}: {x},{y} -> {u},{v}")
+
+
+def check_ferry(rows, rescued=False):
+    """Follow real contacts all the way to the nest, independently of the saved flag."""
+    layout = json.loads(Path(__file__).with_name("layout.json").read_text())["ferry"]
+    x, y, width, _ = layout["nest"]
+    bottom = layout["deck"][1]
+    top = layout["top"]
+    boarded = arrived = delivered = settled = False
+    for r in rows:
+        phase = r["ferry"]
+        deck = float(r["deck_y"])
+        on_board = r["riding"] == "1"
+        saved = r["saved"] == "1"
+        if not top - 0.1 <= deck <= bottom + 0.1:
+            raise ValueError(f"carrier outside travel range: {deck}")
+        if r["L"] != "2" or r["R"] != "2":
+            if phase != "bound" or saved or on_board:
+                raise ValueError("carrier activated without both winds")
+        if phase in ("ready", "returning"):
+            boarded = arrived = False
+        if phase == "rising" and on_board and deck > bottom - 30:
+            boarded = True
+        if phase == "high" and abs(deck - top) < 1 and boarded:
+            arrived = True
+        if saved and not delivered:
+            if not (arrived and phase == "joining" and not on_board and r["grounded"] == "1"
+                    and x - 12 <= float(r["x"]) <= x + width + 12 and abs(float(r["y"]) - (y - 18)) < 1):
+                raise ValueError(f"delivery without a ride and nest landing at {r['tick']}")
+            delivered = True
+        if delivered and not saved:
+            raise ValueError("lost delivery state on return")
+        if phase == "home" and delivered:
+            settled = True
+    if delivered != rescued or settled != rescued:
+        raise ValueError("unexpected reunion outcome")
 
 
 def verify(path, route):
@@ -46,10 +82,11 @@ def verify(path, route):
     def events(key):
         return {r[key] for r in rows}
 
+    check_ferry(rows, rescued=route == "rescue")
     end = rows[-1]
-    if route in ("forward", "chase", "fall", "left"):
+    if route in ("forward", "chase", "fall", "left", "rescue"):
         require(events("traversal") == {"free"}, "unexpected ability")
-    expected = {"chase": "RL", "left": "L", "fall": "R"}.get(route, "")
+    expected = {"chase": "RL", "rescue": "RL", "left": "L", "fall": "R"}.get(route, "")
     order = []
     previous = {"R": "0", "L": "0", "bridge": "0", "shortcut": "0"}
     for r in rows:

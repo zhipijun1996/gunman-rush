@@ -33,6 +33,7 @@ var hero := HERO.new()
 var camera := Camera2D.new()
 var hooks: Array[GrappleAnchor] = []
 var mechanism
+var ferry
 var sound
 var hazard
 var decor
@@ -90,11 +91,13 @@ func _ready() -> void:
 	hero.setup(actor)
 	actor.traversal.hook_contact.connect(_pull_latch)
 	mechanism = _module("mechanism")
+	ferry = _module("ferry")
 	hazard = _module("hazard")
 	decor = _module("decor")
 	if mechanism:
 		mechanism.z_index = 5
 		mechanism.setup(self)
+	if ferry: ferry.setup(self)
 	if hazard:
 		hazard.z_index = 6
 		hazard.setup(self)
@@ -196,7 +199,8 @@ func restart(entry: int, equipped: bool, fresh := false) -> void:
 	for anchor in hooks: anchor.reset_attempt()
 	if mechanism: mechanism.reset(fresh or fresh_retry)
 	if hazard: hazard.reset(fresh or fresh_retry)
-	if sound: sound.reset()
+	if ferry: ferry.reset(fresh or fresh_retry)
+	if sound: sound.reset(fresh or fresh_retry)
 	_lead = 0.0
 	_climb_time = 0.0
 	_focus = player.position.clamp(HALF_VIEW, SIZE - HALF_VIEW)
@@ -220,6 +224,7 @@ func _physics_process(delta: float) -> void:
 	if exit_id == 0 and actor.active:
 		if hazard: hazard.advance(delta)
 		if mechanism: mechanism.advance(delta)
+		if ferry: ferry.advance(delta)
 		hero.advance(delta)
 		_check_exit(player.position)
 		if not atlas: _follow(delta)

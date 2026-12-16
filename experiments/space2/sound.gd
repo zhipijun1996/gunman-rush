@@ -4,6 +4,8 @@ extends Node
 const RATE := 24000
 const FRAME := 800 # capture.gd records 30 frames per second
 var _player: PlayerMotor
+var _ferry
+var _heard_chick := false
 var _fall := 0.0
 var _voices := {}
 var _pcm := {}
@@ -12,6 +14,7 @@ var _record: FileAccess
 
 func setup(room) -> void:
 	_player = room.player
+	_ferry = room.ferry
 	var folder := OS.get_environment("SPACE_FRAMES")
 	if not folder.is_empty():
 		_record = FileAccess.open(folder.path_join("room.s16"), FileAccess.WRITE)
@@ -27,19 +30,29 @@ func setup(room) -> void:
 	_make("kick", _impact(0.24, 134.0, 0.27, 0.38))
 	_make("land", _impact(0.12, 104.0, 0.14, 0.19))
 	_make("wood", _impact(0.34, 203.0, 0.24, 0.13))
+	_make("sail", _sail())
+	_bird_calls()
 	_cue("air")
 	room.actor.shoot_ability.shot_fired.connect(func(_direction, _id): _cue("kick"))
 	var mechanism = room.mechanism
 	mechanism.bell_struck.connect(_strike)
 	mechanism.bridge_opened.connect(func(): _cue("wood"))
-	mechanism.dock_raised.connect(func(_side): _cue("wood"))
+	mechanism.dock_raised.connect(_release)
 	mechanism.shortcut_raised.connect(func(): _cue("wood"))
+	_ferry.departed.connect(func(): _cue("sail"))
+	_ferry.reunited.connect(func(): _cue("duet"))
+
+func _release(_side: String) -> void:
+	_heard_chick = true
+	_cue("wood")
+	_cue("reply")
 
 func _strike(side: String) -> void:
 	_cue(side)
 	_cue("gust")
 
-func reset() -> void:
+func reset(fresh := false) -> void:
+	if fresh: _heard_chick = false
 	_fall = 0.0
 	for key in _voices:
 		if key != "air": _voices[key].stop()
@@ -47,6 +60,10 @@ func reset() -> void:
 		if key != "air": _positions.erase(key)
 
 func advance() -> void:
+	if not _heard_chick and _ferry.phase == "bound" and _ferry.age >= 0.3:
+		if _player.position.distance_to(_ferry.deck.get_center()) < 270.0:
+			_heard_chick = true
+			_cue("chick")
 	if _player.is_on_floor():
 		if _fall > 170.0: _cue("land")
 		_fall = 0.0
@@ -108,6 +125,49 @@ func _exit_tree() -> void:
 	if _record:
 		RenderingServer.frame_post_draw.disconnect(_mix_frame)
 		_record.close()
+
+# Bake the pauses into the same PCM for live play and capture. A reset stops
+# the whole exchange, including any reply which hasn't sounded yet.
+func _bird_calls() -> void:
+	var call := PackedFloat32Array()
+	call.resize(roundi(RATE*0.45))
+	_chirp(call, 0.0, 0.11, 1650, 2240, 1960, 0.066)
+	_chirp(call, 0.19, 0.20, 1820, 2410, 1480, 0.059)
+	_make("chick", call)
+	call.fill(0.0)
+	# Give the wooden dock transient space before the chick answers.
+	_chirp(call, 0.12, 0.17, 1570, 2270, 2100, 0.053)
+	_make("reply", call)
+	call.fill(0.0)
+	call.resize(roundi(RATE*1.4))
+	_chirp(call, 0.12, 0.16, 1650, 2240, 1960, 0.063)
+	# The parent answers in a lower register as the chick crosses the gap.
+	_chirp(call, 0.43, 0.31, 990, 1480, 1180, 0.083)
+	_chirp(call, 0.78, 0.22, 1250, 1380, 880, 0.069)
+	_chirp(call, 1.04, 0.19, 1820, 2410, 1760, 0.056)
+	_make("duet", call)
+
+func _chirp(out: PackedFloat32Array, start: float, duration: float,
+		from_hz: float, crest: float, to_hz: float, level: float) -> void:
+	var offset := roundi(start*RATE)
+	var phase := 0.0
+	for i in roundi(duration*RATE):
+		var t := float(i)/RATE
+		var u := t/duration
+		var hz := lerpf(from_hz, crest, smoothstep(0.0, 0.36, u))
+		hz = lerpf(hz, to_hz, smoothstep(0.36, 1.0, u))
+		phase += TAU/RATE * hz * (1.0 + 0.013*sin(TAU*32*t))
+		var envelope := smoothstep(0.0, 0.13, u)*(1.0-smoothstep(0.45, 1.0, u))
+		out[offset+i] = level*envelope*(sin(phase) + 0.14*sin(2.0*phase))
+
+func _sail() -> PackedFloat32Array:
+	# A pair of soft canvas beats, fading into a single puff of wind.
+	var out := _wind(1.35, true)
+	for i in out.size():
+		var t := float(i)/RATE
+		var flutter := (1.0-smoothstep(0.28, 0.67, t))*sin(TAU*5.5*t)
+		out[i] *= 0.68 + 0.41*flutter
+	return out
 
 # A low hum and a beating pair carry the tail after the brighter skirt fades.
 func _bell(hz: float) -> PackedFloat32Array:
