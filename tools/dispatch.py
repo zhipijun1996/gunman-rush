@@ -14,6 +14,9 @@ from work_knowledge import select
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = 'docs/project/worklines'
+# Only production authors and directors can continue. The first scope is the default.
+SCOPES = {'director': ('region', 'global'), 'art': ('global', 'region', 'room'),
+          'level': ('room',), 'environment': ('room',)}
 MEDIA = {'.png', '.jpg', '.webp', '.mp4', '.webm', '.ogg', '.wav', '.txt'}
 
 
@@ -68,7 +71,7 @@ def validate(plan, board):
         require(re.fullmatch(r'[a-z][a-z0-9_-]{0,47}', name), f'非法任务名 {name}')
         require(isinstance(t, dict) and set(t) <= {
             'role', 'brief', 'accept', 'rules', 'free', 'needs', 'room', 'read', 'write', 'review',
-            'region', 'phase', 'skill', 'selection'
+            'region', 'phase', 'skill', 'selection', 'scope'
         }, f'{name} 任务字段错误')
         for key in ('role', 'brief', 'accept', 'free'):
             string(t.get(key), key)
@@ -80,6 +83,12 @@ def validate(plan, board):
             string(t['region'], 'region')
         phase = t.get('phase', 'production')
         require(phase in ('ideation', 'merge', 'production', 'resume', 'review'), '未知阶段')
+        if 'scope' in t:
+            scope = t['scope']
+            require(phase not in ('review', 'ideation') and scope in SCOPES.get(t['role'], ()),
+                    '此阶段或角色不能沿用该范围')
+            require(scope == 'global' or 'room' in t or scope == 'region' and 'region' in t,
+                    '缺少延续所需的房间或区域')
         if phase == 'ideation':
             require(t['role'] == 'art' and not t.get('read') and not t.get('selection')
                     and not t.get('needs'), '整房首轮走 prepare，美术首轮只给游戏身份与匿名硬条件')
@@ -235,6 +244,11 @@ def packet(t, info, review=False, issues=()):
         return encode(data)
     data = {**instructions(info['worker']), '角色': t['role'], '任务': t['brief'], '必须遵守': t['rules'], '自主决定': t['free'],
             '验收': t['accept'], '按需读取': t['read'], '仅可写入': t['write']}
+    key = session_key(t, info)
+    if key:
+        data['职责范围'] = {'global': '全局', 'region': '区域', 'room': '房间'}[key[1]]
+        if key[1] != 'global':
+            data['职责范围'] += ' ' + key[2]
     if 'winner' in info:
         data['唯一入选稿'] = info['winner']
         if 'drawing' in info:
@@ -247,6 +261,39 @@ def packet(t, info, review=False, issues=()):
         data['待修复'] = issues
     return ('只执行本子任务。已有写集文件可读。缺必要信息请列出缺口及用途。'
             '自行检查并回报证据与局限，不提交、不再委派。\n' + encode(data))
+
+
+def session_key(t, info):
+    scopes = SCOPES.get(t['role'])
+    if not scopes or t.get('phase') in ('review', 'ideation'):
+        return None
+    scope = t.get('scope', scopes[0])
+    region = info.get('facts', {}).get('plan', {}).get('region', t.get('region'))
+    target = {'global': '*', 'region': region, 'room': t.get('room')}[scope]
+    if target and (scope == 'global' or target != '*'):
+        return [t['role'], scope, target]
+
+
+def prior_author(data, key, view):
+    """Only the latest matching submission can establish continuity."""
+    if not key:
+        return None
+    for event in reversed(data['events']):
+        if event.get('session') != key or event['action'] != 'submit':
+            continue
+        if view['states'][event['task']] in ('waiting', 'stale', 'blocked'):
+            return None
+        actor = event['actor']
+        if any('token' in rec and (rec['actor'] == actor or rec.get('session') == key)
+               for rec in data['records'].values()):
+            return None
+        source = data['plan']['tasks'][event['task']]
+        info = inputs(source)
+        if (session_key(source, info) == key and event['input'] == digest(info)
+                and event['output'] == digest(hashes(source['write']))):
+            return actor
+        break
+    return None
 
 
 def snapshot(t):
@@ -336,9 +383,10 @@ def update(data, args, ancestors):
     if cmd in ('start', 'review'):
         review = cmd == 'review'
         require(f'{cmd} {name}' in view['next'], f'{name} 当前 {step}，不能 {cmd}')
-        actor = string(args.actor, '新 Agent 的 task_name')
-        require(re.fullmatch('[a-z0-9_]+', actor) and actor not in data['agents'],
-                '需使用新的独立 Agent 名称')
+        actor = string(args.actor, 'Agent 的 task_name')
+        resume = getattr(args, 'resume', False)
+        require(re.fullmatch('[a-z0-9_]+', actor) and (actor in data['agents']) == resume,
+                '默认需新的独立 Agent 名称，延续须明确指定本队列原作者')
         art_round = not review and t.get('phase') == 'ideation'
         if art_round:
             if any(local(p).exists() for p in t['write']):
@@ -349,21 +397,32 @@ def update(data, args, ancestors):
             actor = 'art_' + secrets.token_hex(8)
             require(actor not in data['agents'], '匿名派工名冲突，请重试')
         info = inputs(t)
+        key = None if review else session_key(t, info)
+        if resume:
+            require(actor == prior_author(data, key, view), '人员冲突、超出延续范围或原版过期，请新开')
         if not review:
             existing = [p for p in t['write'] if local(p).is_file() and local(p).stat().st_size]
             rec['baseline'] = digest(hashes(existing))
             records[name] = rec
             rec['input'] = digest(info)
         rec.update(state='reviewing' if review else 'working', actor=actor, token=secrets.token_hex(12))
-        data['agents'].append(actor)
+        if key:
+            rec['session'] = key
+        else:
+            rec.pop('session', None)
+        if not resume:
+            data['agents'].append(actor)
         body = packet(t, info, review, rec.get('issues', []))
         report = '' if art_round else '回复限300字，列状态、位置、证据、风险、下一步。'
-        return dict(task_name=actor, fork_turns='none', token=rec['token'],
+        job = dict(target=actor) if resume else dict(task_name=actor, fork_turns='none')
+        return dict(**job, token=rec['token'],
                     message=f"根目录 {ROOT}。{report}原样附回执 {rec['token']}。{body}")
     require(step == ('working' if cmd == 'submit' else 'reviewing')
             and rec.get('token') == args.token, f'{name} 状态为 {step}，拒绝过期或错误的回执')
     event = dict(task=name, actor=rec['actor'], action=cmd, input=rec['input'])
     if cmd == 'submit':
+        if 'session' in rec:
+            event['session'] = rec['session']
         frozen = snapshot(t)
         output = digest({p: frozen[p] for p in t['write']})
         require(output != rec['baseline'], '交付物与派工前相同')
@@ -457,6 +516,8 @@ def main():
         'reset': 'id reason', 'block': 'id reason', 'finish': 'evidence'
     }.items():
         sub = commands.add_parser(cmd)
+        if cmd == 'start':
+            sub.add_argument('--resume', action='store_true', help='仅沿用同范围、同版的原负责人')
         for field in fields.split():
             sub.add_argument(field)
     try:

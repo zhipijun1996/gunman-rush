@@ -158,10 +158,34 @@ def required(build):
     return ROLES | ({'quality'} if build.get('counter') else set())
 
 
+def scope(build, report):
+    """A segment alone never establishes a continuous trip, even on old passed builds."""
+    if report.get('basis') not in ('play', 'realtime'):
+        return 'frames'
+    claim = report.get('coverage')
+    if build.get('route') and isinstance(claim, dict) and claim.get('route') == build['route']:
+        start, end, count = (claim.get(k) for k in ('start_frame', 'end_frame', 'continuous_frames'))
+        if (set(claim) == {'route', 'start_frame', 'end_frame', 'continuous_frames'}
+                and all(type(n) is int for n in (start, end, count))
+                and start >= 0 and end - start + 1 == count > 2):
+            return 'full'
+    return 'partial'
+
+
+def coverage(build):
+    result = dict(full=[], partial=[], frames=[])
+    for report in [*build.get('earlier', []), *build['reviews'].values()]:
+        if report['role'] != 'director':
+            row = {key: report[key] for key in ('role', 'reviewer', 'basis', 'segment')}
+            result[scope(build, report)].append(dict(row, **report.get('coverage', {})))
+    return result
+
+
 def live(build):
-    if build.get('counter'):
-        return build['reviews'].get('quality', {}).get('basis') in ('play', 'realtime')
-    return any(r.get('basis') in ('play', 'realtime') for r in build['reviews'].values())
+    # Without a declared route, retain the original medium-only gate.
+    accepted = ('full',) if build.get('route') else ('partial',)
+    return any(scope(build, report) in accepted for role, report in build['reviews'].items()
+               if role != 'director' and (not build.get('counter') or role == 'quality'))
 
 
 def verdict(build):
@@ -231,6 +255,9 @@ def review(state, path, first=False):
         fields.add('basis')
         if not first:
             fields.add('segment')
+            if 'coverage' in report:
+                require(scope(build, report) == 'full', '整程须沿本版主路线实操或原速连续观察，核对起止帧与连续帧数')
+                fields.add('coverage')
     require(set(report) == fields and report['fingerprint'] == build['fingerprint'],
             '须提供本版指纹与对应角色字段')
     reviewer = string(report['reviewer'], '审核人').strip().casefold()
@@ -255,12 +282,14 @@ def review(state, path, first=False):
             if role == 'director':
                 require(required(build) - {'director'} <= reviews.keys(), '总监须等独审齐备')
                 require(report['verdict'] != 'pass' or (live(build) and verdict(build) != 'rework'),
-                        '缺原速或实操证据（启用反向复审时由 quality 提供），或仍有退回')
+                        '缺符合本版范围的原速或实操证据（启用反向复审时由 quality 提供），或仍有退回')
         if role in reviews:
-            # An independent full-speed recheck can supplement a frame-only opinion.
+            # A new reviewer may extend a passed observation before the director signs.
             require(modern and role != 'director' and 'director' not in reviews
-                    and reviews[role]['basis'] == 'frames' and reviews[role]['verdict'] == 'pass'
-                    and report['basis'] != 'frames', '不能覆盖审核或撤销退回')
+                    and reviews[role]['verdict'] == 'pass' and report['basis'] != 'frames'
+                    and (reviews[role]['basis'] == 'frames' or
+                         (scope(build, reviews[role]) == 'partial' and 'coverage' in report)),
+                    '不能覆盖审核或撤销退回')
     prior = [*reviews.values(), *observed, *build.get('earlier', [])]
     require(all(reviewer != r['reviewer'].strip().casefold() and notes != r['notes'].strip()
                 for r in prior), '需要不同审核人独立审核')
@@ -276,6 +305,11 @@ def review(state, path, first=False):
 def build_version(state, a):
     versions = state['builds']
     require(not needs_layout(state) and all(b['version'] != a.version for b in versions), '缺布局或版本号重复')
+    route = {}
+    if getattr(a, 'route', None) is not None:
+        points = [string(point, '路线节点').strip() for point in a.route]
+        require(len(set(points)) >= 2, '请注明主路线起终点，往返须注明途经点')
+        route['route'] = points
     suffix = Path(a.video).suffix.lower()
     signatures = {'.mp4': b'ftyp', '.ogv': b'OggS', '.webm': b'\x1aE\xdf\xa3', '.gif': b'GIF8'}
     with local(a.video).open('rb') as f:
@@ -290,8 +324,8 @@ def build_version(state, a):
         require(all(state['files'][new] != state['files'][old] for new, old in zip(evidence[:2], prior[:2])),
                 '返工后需重新构建和录像')
     versions.append(dict(version=string(a.version, '版本'), layout=len(state['layouts']),
-                         evidence=evidence, fingerprint=digest([state, a.version]), reviews={},
-                         first=[], counter=state.get('counter', False)))
+                         evidence=evidence, fingerprint=digest([state, a.version, *route.values()]), reviews={},
+                         first=[], counter=state.get('counter', False), **route))
 
 
 def advance(root, state, a):
@@ -376,6 +410,7 @@ def run(a):
             result.update(version=last['version'], fingerprint=last['fingerprint'], creative=verdict(last))
             if 'first' in last:
                 result.update(first=len(last['first']), live=live(last),
+                              route=last.get('route'), coverage=coverage(last),
                               outstanding=sorted(required(last) - last['reviews'].keys()))
             else:
                 result['legacy'] = '历史判定，未按新版首遇与连续观察规则复核'
@@ -400,6 +435,8 @@ def parser():
         child = sub.add_parser(name)
         for arg in args:
             child.add_argument(arg)
+        if name == 'build':
+            child.add_argument('--route', nargs='+', metavar='节点', help='按走法指定需整程独审的起点、途经点与终点')
     return cli
 
 

@@ -176,5 +176,53 @@ python3 tools/dispatch.py -b "$board" status
 ```
 
 - 作者用 start 回执 submit。独审另起 review，审核回执用于 `approve 任务 回执 证据` 或 reject。回报控制在 300 字内，列状态、交付位置、证据、风险与下一动作。盲审只给当轮输出的脱敏媒体，文件名、画面、问题均需人工排除剧透。同行用 peer，role 可指定 gameplay_review、art_review 或默认 quality。同行核对合同和证据，独审不写作者文件。
-- 退回时给现象、影响、复测要求，作者自主决定修法。新作者 start 重交，再换审核者。美术首轮用 phase=ideation、role=art，重派时自动换空目录并更新后继引用，不转交上轮作品或评语。连续两轮同一问题先找另一专业定位根因，通过 `split 任务 子任务表.json` 插入前置交付，原任务承担整合。子任务表即 tasks 的键值结构。调度者负责判断是否同一问题。
+- 退回时给现象、影响、复测要求，作者自主决定修法。同一职责与范围优先由了解本次制作的原作者复修，必要时换人接手。每轮独审换人。美术首轮用 phase=ideation、role=art，重派时自动换空目录并更新后继引用，不转交上轮作品或评语。连续两轮同一问题先找另一专业定位根因，通过 `split 任务 子任务表.json` 插入前置交付，原任务承担整合。子任务表即 tasks 的键值结构。调度者负责判断是否同一问题。
 - 指纹覆盖输入、房间、角色入口、知识、选稿、交付和审阅文件。过期会阻断下游。先停止受影响的在途写入，再用 `reset 任务 原因` 回收该项及后继。不可推进用 `block 任务 原因`。已退问题继续保留，原样重交拒收。全通过且完成集成复测后用 `finish 证据`。工作线只保存可恢复的当前结论和下一步，不复制任务状态。
+
+## 反馈与复测
+
+### 用户反馈与返工
+
+调度者保留用户原意、证据和已授权范围。每个独立现象选一类，涉及多种可能原因先走 `mixed`，让总监分派相关专业定位。用 `python3 tools/work_feedback.py --help` 查类别。结果仅供调度，不整包转发。owner 负责专业判断，consult 按需另请，fresh 逐人另开。retest 在独立初读封存后才用于对照。整房仍按当版 work_spatial 要求补齐审核。
+
+```bash
+# 地形像出口却不通。预览最早出问题的任务及后继，不写队列
+python3 tools/work_feedback.py layout -b "$board" --task layout
+# 整个区域的天空显得拥挤。只有一处取景受影响可用 composition
+python3 tools/work_feedback.py region_art
+# 支线绕路不值
+python3 tools/work_feedback.py play
+# 用户已明确授权本次全局画风变更，且明确要求以后沿用
+python3 tools/work_feedback.py style --authorized --lasting
+```
+
+`--authorized` 只标示用户已明确确认的具体范围，不能代签。方向变更、越界与最终里程碑仍按用户实际授权。一次审美意见只修当次。仅当用户明确表示长期适用才加 `--lasting`，交 curator 记来源、适用边界与例外，经专业复核再进索引。命令只给建议，不写知识、审批或派工状态。确认影响范围后停受影响在途工作，独审退回走 reject，已结或过期走 reset。首遇只给脱敏材料和中性问题，首稿走专用匿名包，两者均不收案例、用户批评或解答。
+
+### 延续与换人
+
+同一队列中，任务可设 `scope`。游戏总监用 `director/global`，区域总监用 `director/region`（默认，给 region 或 room），两人分开。美术总监用 `art/global`（默认），区域美术用 `art/region`，房间美术可用 `art/room`。level、environment 按 room 延续。斜线前为 role，后为 scope。美术匿名试稿照旧用 phase=ideation，无 scope。首稿、顾问、首遇和每次独审分别新开。
+
+```bash
+python3 tools/dispatch.py -b "$board" start layout original_author --resume
+```
+
+调度者先核实原会话仍在、未受污染且有足够上下文。显式延续核本队列同角色、同范围最近一次有记录的提交、输入与产物指纹和在途冲突。将返回的 target、message 交 followup_task，仍用本轮新回执 submit。跨队列或旧记录无身份依据、依赖失效、房间或区域越界、人员不可用或上下文过长时，先按需回收在途任务，再用新名字 start，按 task_name、message、fork_turns 派发。接手人仅取当前有效事实、授权、待决问题与必要交付位置。实际人员身份、跨队列冲突和上下文余量靠调度者核实。匿名选稿二创继续走 author.md 私下映射，不能把作者身份写入匿名材料。
+
+### 独审覆盖范围
+
+只在需要整程验证的版本上指定主路线。起点、途经点、终点按实际顺序写入本版指纹。以下例子仅供调度，首遇前不发路线。
+
+```bash
+python3 tools/work_spatial.py "$group" build v2 room.zip run.mp4 panorama.png --route 底口 巢 底口
+python3 tools/work_spatial.py "$group" status
+```
+
+专审继续用 `segment` 写实际范围。只有实操或连续原速看完该路线时，在原回执加下列字段。按同一连续记录的帧号计，首尾都算。抽帧、仅两帧、跳看或走到半途的回执不加此字段。
+
+```json
+{"coverage":{"route":["底口","巢","底口"],"start_frame":11,"end_frame":910,"continuous_frames":900}}
+```
+
+`status` 的 `coverage.full` 列整程，`partial` 列局部及范围未核实的动态记录，`frames` 列抽帧。声明路线后，至少一位专审须覆盖整程，启用反向审核须由 quality 覆盖，方有 `live=true`。总监签字前可另派同角色用新文件补验已有的局部通过意见，原证据保留，退回不可覆盖。未指定路线时 `route=null`，沿用旧媒介条件，`live` 不证明走完全程。每版按需声明，历史结论不变。
+
+工具核对声明、帧数与版本。实际是否连续经过这些地点，仍由调度对照原始回执与同版记录确认。

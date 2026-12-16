@@ -78,15 +78,19 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd('layout', self.file('plan'), self.file('feasibility'))
 
-    def build(self, name):
+    def build(self, name, route=None):
         return self.cmd('build', name, self.file(name),
                         self.file(name+'.webm', b'\x1aE\xdf\xa3'+name.encode()),
-                        self.file(name+'.png', b'\x89PNG\r\n\x1a\n'+name.encode()))
+                        self.file(name+'.png', b'\x89PNG\r\n\x1a\n'+name.encode()),
+                        *(['--route', *route] if route else []))
 
-    def report(self, version, role, verdict='pass', reviewer=None, basis='realtime', segment='过缝后到出口'):
+    def report(self, version, role, verdict='pass', reviewer=None, basis='realtime', segment='过缝后到出口',
+               coverage=None):
         name = reviewer or role
         path = self.base.root / (version['version']+name+'.json')
         row = dict(fingerprint=version['fingerprint'], reviewer=name, notes='检查'+name)
+        if coverage is not None:
+            row['coverage'] = coverage
         if role != 'first':
             row.update(role=role, verdict=verdict)
         if role != 'director':
@@ -99,7 +103,7 @@ class SpatialReview(unittest.TestCase):
         dispatch.save(path, row)
         return self.cmd('first' if role == 'first' else 'review', path)
 
-    def solo(self, counter=False):
+    def solo(self, counter=False, route=None):
         contract = dispatch.load(self.contract)
         dispatch.save(self.contract, dict(contract, mission=dict(primary='connector')))
         args = ['freeze', 'P06', self.paths[0], '--contract', self.contract]
@@ -111,7 +115,7 @@ class SpatialReview(unittest.TestCase):
         self.base.observe()
         self.cmd('select', '保留经过的节奏，试走转角可见性')
         self.cmd('layout', self.file('plan'), self.file('feasibility'))
-        return self.build('one')
+        return self.build('one', route)
 
     def test_short_route_keeps_review(self):
         v = self.solo()
@@ -138,7 +142,11 @@ class SpatialReview(unittest.TestCase):
             self.report(v, 'director')
         self.assertFalse(self.cmd('status')['live'])
         self.report(v, 'gameplay_review', reviewer='fresh', basis='play')
-        self.assertEqual(self.report(v, 'director')['creative'], 'pass')
+        final = self.report(v, 'director')
+        self.assertEqual(final['creative'], 'pass')
+        self.assertTrue(final['live'])
+        self.assertIsNone(final['route'])
+        self.assertFalse(final['coverage']['full'])
         old = dispatch.load(self.group / 'spatial.json')['builds'][-1]['earlier'][0]
         Path(old['source']).write_text('changed')
         with self.assertRaises(ValueError):
@@ -160,6 +168,58 @@ class SpatialReview(unittest.TestCase):
             self.report(v, 'director')
         self.report(v, 'quality', reviewer='counter-fresh')
         self.assertEqual(self.report(v, 'director')['creative'], 'pass')
+
+    def test_counter_route_supplement_keeps_partial_and_requires_continuity(self):
+        route = ['底口', '巢', '底口']
+        v = self.solo(counter=True, route=route)
+        full = dict(route=route, start_frame=11, end_frame=910, continuous_frames=900)
+        self.assertEqual(v['route'], route)
+        self.report(v, 'first')
+        self.report(v, 'art_review', basis='frames')
+        self.report(v, 'gameplay_review', coverage=full)
+        self.report(v, 'quality', basis='play', segment='只走到左井')
+        status = self.cmd('status')
+        self.assertFalse(status['live'])
+        self.assertEqual(status['coverage']['partial'][0]['segment'], '只走到左井')
+        self.assertEqual(status['coverage']['frames'][0]['role'], 'art_review')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director')
+        for basis, claim in [
+            ('frames', full), ('play', None), ('play', dict(full, route=route[:-1])),
+            ('realtime', dict(full, end_frame=12, continuous_frames=2)),
+            ('play', dict(full, continuous_frames=2)), ('play', dict(full, start_frame=True)),
+        ]:
+            with self.subTest(basis=basis, claim=claim), self.assertRaises(ValueError):
+                self.report(v, 'quality', reviewer='retry', basis=basis, coverage=claim)
+        with self.assertRaises(ValueError):
+            self.report(v, 'quality', reviewer='Quality', coverage=full)
+        self.report(v, 'quality', reviewer='new', segment='底口至巢再回底口', coverage=full)
+        result = self.report(v, 'director')
+        self.assertEqual(result['creative'], 'pass')
+        self.assertTrue(result['live'])
+        self.assertEqual(result['coverage']['partial'], status['coverage']['partial'])
+        self.assertEqual({r['role'] for r in result['coverage']['full']}, {'quality', 'gameplay_review'})
+        self.assertEqual(self.cmd('status'), result)
+
+    def test_route_rework_cannot_be_replaced_or_carried_into_next_version(self):
+        route = ['入口', '出口']
+        v = self.solo(route=route)
+        full = dict(route=route, start_frame=0, end_frame=899, continuous_frames=900)
+        self.report(v, 'first')
+        self.report(v, 'art_review', 'rework', basis='play')
+        with self.assertRaises(ValueError):
+            self.report(v, 'art_review', reviewer='fresh', coverage=full)
+        result = self.report(v, 'gameplay_review', coverage=full)
+        self.assertTrue(result['live'])
+        self.assertEqual(result['creative'], 'rework')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director')
+        with self.assertRaises(ValueError):
+            self.build('two', route=['入口'])
+        w = self.build('two')
+        self.assertIsNone(w['route'])
+        self.assertFalse(w['live'])
+        self.assertFalse(w['coverage']['full'])
 
     def test_counter_is_independent(self):
         v = self.solo(counter=True)

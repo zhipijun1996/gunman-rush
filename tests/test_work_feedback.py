@@ -1,0 +1,169 @@
+"""Feedback is coordinator-only. Reuse stays inside the existing dispatch transaction."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import dispatch
+import work_feedback
+
+
+def task(name, role='level', **extra):
+    return dict(role=role, brief='private case', accept='internal check', free='choose',
+                review=dict(mode='peer', brief='check'), write=[f'{name}.txt'], **extra)
+
+
+class FeedbackTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.enterContext(patch.object(dispatch, 'ROOT', self.root))
+        self.enterContext(patch('work_room.room_facts', side_effect=lambda r: {'plan': {'region': r[0]}}))
+        self.enterContext(patch.object(dispatch, 'select', return_value=[]))
+        self.board = self.root / 'dispatch.json'
+
+    def act(self, command, id='a', **args):
+        return dispatch.run(SimpleNamespace(command=command, id=id, board=self.board.name, **args))
+
+    def init(self, **tasks):
+        self.board.unlink(missing_ok=True)
+        path = self.root / 'plan.json'
+        dispatch.save(path, dict(goal='secret', tasks=tasks))
+        self.act('init', plan=path)
+
+    def submit(self, actor='author', name='a', text='initial'):
+        job = self.act('start', name, actor=actor)
+        (self.root / f'{name}.txt').write_text(text)
+        self.act('submit', name, token=job['token'], evidence='hidden report')
+        return job
+
+    def test_routes_require_explicit_scope_and_preference(self):
+        for issue in work_feedback.ROUTES:
+            result = work_feedback.plan(issue)
+            self.assertNotIn(result['owner']['role'], ['coordinator', *result['fresh']])
+            self.assertIn('限本次', result['memory'])
+        self.assertEqual(work_feedback.plan('play')['owner'], dict(role='level', scope='room'))
+        self.assertEqual(work_feedback.plan('region_art')['owner'], dict(role='art', scope='region'))
+        style = work_feedback.plan('style', lasting=True)
+        self.assertEqual(style['owner'], dict(role='art', scope='global'))
+        self.assertIn('候选', style['memory'])
+        self.assertIn('须用户确认', style['confirm'])
+        self.assertIn('已确认', work_feedback.plan('style', authorized=True)['confirm'])
+
+    def test_impact_matches_reset_and_never_exposes_the_board(self):
+        self.init(a=task('a'), b=task('b', needs=['a']), c=task('c', needs=['b']), z=task('z'))
+        self.act('start', actor='writer')
+        self.act('start', 'z', actor='parallel')
+        original = self.board.read_bytes()
+        preview = work_feedback.impact(self.board.name, 'a')
+        self.assertEqual(original, self.board.read_bytes())
+        self.assertEqual(preview['stop'], ['a'])
+        for secret in ('writer', 'private case', 'secret', 'token'):
+            self.assertNotIn(secret, dispatch.encode(preview))
+        self.act('reset', reason='reported')
+        self.assertEqual(list(preview['states']), dispatch.load(self.board)['events'][-1]['affected'])
+
+    def test_continuity_scopes_and_conflicts(self):
+        for role, scope, room_b, allowed in (
+                ('level', 'room', 'P01', True), ('level', 'room', 'P02', False),
+                ('environment', 'room', 'R01', False), ('director', 'region', 'P02', True),
+                ('director', 'region', 'R01', False), ('director', 'global', 'R01', True),
+                ('art', 'global', 'R01', True), ('art', 'region', 'R01', False)):
+            with self.subTest(role=role, scope=scope, room=room_b):
+                self.init(**{n: task(n, role, room=room, scope=scope)
+                             for n, room in [('a', 'P01'), ('b', room_b), ('c', 'P01')]})
+                self.submit(text=f'{role}{scope}{room_b}')
+                if not allowed:
+                    with self.assertRaises(ValueError):
+                        self.act('start', 'b', actor='author', resume=True)
+                    continue
+                self.assertEqual(self.act('start', 'b', actor='author', resume=True)['target'], 'author')
+                with self.assertRaises(ValueError):
+                    self.act('start', 'c', actor='author', resume=True)
+
+    def test_fresh_observers_and_new_token_for_original_author(self):
+        a = task('build/a', room='P01')
+        a['review'] = dict(mode='blind', brief='observe', read=['build/a.txt'])
+        self.init(a=a)
+        (self.root / 'build').mkdir()
+        job = self.act('start', actor='author')
+        path = self.root / 'build/a.txt'
+        path.write_text('v1')
+        self.act('submit', token=job['token'], evidence='private')
+        with self.assertRaises(ValueError):
+            self.act('review', actor='author', resume=True)
+        peer = self.act('review', actor='first')
+        self.act('reject', token=peer['token'], finding='spoiler', impact='cost', retest='repeat')
+        with self.assertRaises(ValueError):
+            self.act('start', actor='first', resume=True)
+        output = io.StringIO()
+        argv = ['dispatch.py', '-b', self.board.name, 'start', 'a', 'author', '--resume']
+        with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(output):
+            dispatch.main()
+        retry = json.loads(output.getvalue())
+        self.assertEqual(set(retry), {'message', 'target', 'token'})
+        self.assertIn('spoiler', retry['message'])
+        with self.assertRaises(ValueError):
+            self.act('submit', token=retry['token'], evidence='unchanged')
+        path.write_text('v2')
+        with self.assertRaises(ValueError):
+            self.act('submit', token=job['token'], evidence='late')
+        self.act('submit', token=retry['token'], evidence='reworked')
+        with self.assertRaises(ValueError):
+            self.act('review', actor='first')
+        message = self.act('review', actor='second')['message']
+        for secret in ('spoiler', 'private', 'repeat', 'author', 'P01'):
+            self.assertNotIn(secret, message)
+
+    def test_expired_or_replaced_author_and_scope_changes(self):
+        self.init(a=task('a', 'director', region='P'), b=task('b', 'director', region='P'),
+                  c=task('c', 'director', scope='global'), d=task('d', 'art', region='P', scope='region'))
+        self.submit()
+        for name in ('c', 'd'):
+            with self.assertRaises(ValueError):
+                self.act('start', name, actor='author', resume=True)
+        (self.root / 'a.txt').write_text('external change')
+        with self.assertRaises(ValueError):
+            self.act('start', 'b', actor='author', resume=True)
+        self.act('reset', reason='stale')
+        self.submit('new', text='new release')
+        with self.assertRaises(ValueError):
+            self.act('start', 'b', actor='author', resume=True)
+        with patch.object(dispatch, 'select', return_value=[{'summary': 'changed'}]):
+            with self.assertRaises(ValueError):
+                self.act('start', 'b', actor='new', resume=True)
+
+    def test_no_continuity_for_drafts_or_reviewers(self):
+        self.init(a=task('a', 'art'), b=task('build/b', 'art', phase='ideation'),
+                  c=task('c', 'art', phase='review'))
+        self.submit()
+        for name in ('b', 'c'):
+            with self.assertRaises(ValueError):
+                self.act('start', name, actor='author', resume=True)
+        for role in ('level', 'quality', 'gameplay_review', 'art_review', 'challenge', 'composition'):
+            with self.assertRaises(ValueError):
+                self.init(a=task('a', role, scope='global'))
+
+    def test_stale_prerequisite_expires_the_old_session(self):
+        self.init(a=task('a', 'world'), b=task('b', 'director', room='P01', needs=['a']),
+                  c=task('c', 'director', room='P02'))
+        self.submit()
+        review = self.act('review', actor='peer')
+        self.act('approve', token=review['token'], evidence='verified')
+        prior = self.submit('original', 'b')
+        self.assertIn('区域 P', prior['message'])
+        (self.root / 'a.txt').write_text('changed')
+        self.assertEqual(self.act('status')['states']['b'], 'waiting')
+        with self.assertRaises(ValueError):
+            self.act('start', 'c', actor='original', resume=True)
+
+
+if __name__ == '__main__':
+    unittest.main()
