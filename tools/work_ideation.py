@@ -2,6 +2,7 @@
 import math
 
 from dispatch import encode, require, save
+from work_mission import ABILITIES, HISTORY, plan as mission_plan
 from work_roles import route
 from work_room import entry_centers, room_facts
 
@@ -12,17 +13,15 @@ LENSES = (
     '从系统出发。简单规则相遇时，玩家能自己发现什么出乎意料又合乎逻辑的用法？',
     '从动作出发。玩家如何用身体和时机做出有意味的选择，熟练后又会怎样改变走法？',
 )
-ABILITIES = {'W': '爬墙', 'H': '钩索', 'D': '二段跳', 'Q': '反冲无敌'}
-HISTORY = {
-    'recoil': '已接触用反冲改变空中方向',
-    'timing': '已接触观察节奏后穿越',
-    'patrol': '已接触巡逻和冲锋的威胁',
-    'optional': '已接触离开主路寻找回报',
-    'shortcut': '已接触从另一侧打开近路',
-    'return': '已接触获得能力后折返',
-}
+MISSION_LENSES = (
+    '自由构思。怎样的经历最能体现房间意图？',
+    '从移动和停留出发。沿途哪里值得改变速度、走位或时机，哪里适合一气呵成？',
+    '从第一眼的感受出发。离开后会记住什么？',
+    '从规则与行动的关系出发。玩家熟悉这里后，能发现怎样的新用法？',
+)
 SYSTEMS = ('可借用已登记的行为，如感知接近与遮挡、受力和破坏、压力与穿越触发、'
-           '追击与引诱、改变通行条件或保留结果。自由组合，具体联动需验证。也可以提出新规则。')
+           '追击与引诱、改变通行条件或保留结果。行为可以带来压力、帮助或变化，也可以让玩家安静通过。'
+           '按意图取舍，具体联动需验证。也可以提出新规则。')
 
 
 def numeric(value):
@@ -126,23 +125,15 @@ def validate_visit(hard, start, goal, abilities):
 
 
 def prepare(root, room, contract):
-    required = {'entry', 'goal', 'abilities'}
-    require(isinstance(contract, dict) and required <= contract.keys() <= required | {'history', 'stage'},
-            '只接受 entry、goal、abilities 以及可选 history、stage。禁用自由简报和自定义方向')
+    mission = mission_plan(contract)
     facts = room_facts(room)
     ports = [d['id'] for d in facts['plan']['doors']]
     require(contract['entry'] in ports and contract['goal'] in ports, '首访接口不属于本房')
-    for field, valid in [('abilities', ABILITIES), ('history', HISTORY)]:
-        values = contract.get(field, [])
-        require(isinstance(values, list) and all(v in valid for v in values)
-                and len(values) == len(set(values)), f'{field} 必须是无重复的已知代号列表')
-    stage = contract.get('stage', '未指定')
-    require(stage in ('早期', '中期', '后期', '未指定'), '未知进程')
     hard = anonymous_facts(facts)
     start, goal = [ports.index(contract[key])+1 for key in ('entry', 'goal')]
     validate_visit(hard, start, goal, contract['abilities'])
     guide = route('ideation')
-    common = dict(只读入口=guide['read'], 游戏身份=IDENTITY, 进程=stage,
+    common = dict(只读入口=guide['read'], 游戏身份=IDENTITY, 进程=contract.get('stage', '未指定'),
                   首访=dict(从口=start, 到口=goal, 已有额外能力=contract['abilities']),
                   此前可能经历=[HISTORY[v] for v in contract.get('history', [])],
                   可用系统=SYSTEMS, 空间与动作=hard,
@@ -156,7 +147,12 @@ def prepare(root, room, contract):
                        'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
                        '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
                        '不加文字、样式表、标识、注释或外链。')
-    for i, lens in enumerate(LENSES):
+    lenses = LENSES
+    if mission['brief']:
+        common['房间意图'] = mission['brief']
+        common['说明'] += '房间意图可质疑。若有更合适的体验，可提出替代意图并说明理由，仍需满足硬条件。'
+        lenses = MISSION_LENSES[:mission['count']]
+    for i, lens in enumerate(lenses):
         packet = dict(common, 切入点=lens)
         save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))
-    return dict(room=room, packets=len(LENSES))
+    return dict(room=room, packets=len(lenses))

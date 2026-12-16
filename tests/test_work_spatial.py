@@ -83,11 +83,136 @@ class SpatialReview(unittest.TestCase):
                         self.file(name+'.webm', b'\x1aE\xdf\xa3'+name.encode()),
                         self.file(name+'.png', b'\x89PNG\r\n\x1a\n'+name.encode()))
 
-    def report(self, version, role, verdict='pass', reviewer=None):
-        path = self.base.root / (version['version']+role+'.json')
-        dispatch.save(path, dict(fingerprint=version['fingerprint'], role=role, notes='检查'+role,
-                                 reviewer=reviewer or role, verdict=verdict))
-        return self.cmd('review', path)
+    def report(self, version, role, verdict='pass', reviewer=None, basis='realtime', segment='过缝后到出口'):
+        name = reviewer or role
+        path = self.base.root / (version['version']+name+'.json')
+        row = dict(fingerprint=version['fingerprint'], reviewer=name, notes='检查'+name)
+        if role != 'first':
+            row.update(role=role, verdict=verdict)
+        if role != 'director':
+            row.update(basis=basis)
+            if role != 'first':
+                row['segment'] = segment
+        # Never alter the previously sealed record when testing duplicate identities.
+        if path.exists():
+            path = self.base.root / ('attempt-' + path.name)
+        dispatch.save(path, row)
+        return self.cmd('first' if role == 'first' else 'review', path)
+
+    def solo(self, counter=False):
+        contract = dispatch.load(self.contract)
+        dispatch.save(self.contract, dict(contract, mission=dict(primary='connector')))
+        args = ['freeze', 'P06', self.paths[0], '--contract', self.contract]
+        if counter:
+            args.append('--counter')
+        self.assertEqual(self.cmd(*args)['mode'], 'solo')
+        with self.assertRaises(ValueError):
+            self.cmd('select', '过早')
+        self.base.observe()
+        self.cmd('select', '保留经过的节奏，试走转角可见性')
+        self.cmd('layout', self.file('plan'), self.file('feasibility'))
+        return self.build('one')
+
+    def test_short_route_keeps_review(self):
+        v = self.solo()
+        task = self.base.task()
+        packet = dispatch.packet(task, dispatch.inputs(task))
+        self.assertIn('outline/01.svg', packet)
+        self.assertIn('房间意图', packet)
+        self.assertNotIn('FIRST_VIEW', packet)
+        self.assertNotIn('私有', packet)
+        with self.assertRaises(ValueError):
+            self.report(v, 'art_review')
+        self.report(v, 'first', basis='frames')
+        with self.assertRaises(ValueError):
+            self.report(v, 'first', reviewer='FIRST')
+        with self.assertRaises(ValueError):
+            self.report(v, 'gameplay_review', reviewer='First')
+        with self.assertRaises(ValueError):
+            self.report(v, 'gameplay_review', segment='')
+        self.report(v, 'gameplay_review', basis='frames')
+        with self.assertRaises(ValueError):
+            self.report(v, 'first', reviewer='late')
+        self.report(v, 'art_review', basis='frames')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director')
+        self.assertFalse(self.cmd('status')['live'])
+        self.report(v, 'gameplay_review', reviewer='fresh', basis='play')
+        self.assertEqual(self.report(v, 'director')['creative'], 'pass')
+        old = dispatch.load(self.group / 'spatial.json')['builds'][-1]['earlier'][0]
+        Path(old['source']).write_text('changed')
+        with self.assertRaises(ValueError):
+            self.cmd('status')
+
+    def test_missing_spatial_record_cannot_downgrade_selection(self):
+        self.solo()
+        (self.group / 'spatial.json').unlink()
+        with self.assertRaises(ValueError):
+            dispatch.inputs(self.base.task())
+
+    def test_counter_must_see_the_journey(self):
+        v = self.solo(counter=True)
+        self.report(v, 'first')
+        self.report(v, 'gameplay_review')
+        self.report(v, 'art_review')
+        self.report(v, 'quality', basis='frames')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director')
+        self.report(v, 'quality', reviewer='counter-fresh')
+        self.assertEqual(self.report(v, 'director')['creative'], 'pass')
+
+    def test_counter_is_independent(self):
+        v = self.solo(counter=True)
+        self.report(v, 'first')
+        self.report(v, 'gameplay_review')
+        self.report(v, 'art_review')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director')
+        with self.assertRaises(ValueError):
+            self.report(v, 'quality', reviewer='art_review')
+        r = self.report(v, 'quality', 'rework')
+        self.assertEqual(r['creative'], 'rework')
+        with self.assertRaises(ValueError):
+            self.report(v, 'director', reviewer='dir')
+        newer = self.build('two')
+        self.assertEqual(newer['first'], 0)
+        self.assertIn('quality', newer['outstanding'])
+        with self.assertRaises(ValueError):
+            self.report(v, 'first', reviewer='stale')
+
+    def test_pair_keeps_synthesis_and_role_isolation(self):
+        old = dispatch.load(self.contract)
+        dispatch.save(self.contract, dict(old, mission=dict(primary='play', secondary=['landmark'])))
+        with self.assertRaises(ValueError):
+            self.freeze()
+        self.cmd('freeze', 'P06', *self.paths[:2], '--contract', self.contract)
+        self.base.observe()
+        with self.assertRaises(ValueError):
+            self.cmd('select', '跳过比较')
+        self.cmd('expose')
+        self.assertIn('房间意图', dispatch.load(self.group / 'challenge/facts.json'))
+        self.assertNotIn('首访', dispatch.load(self.group / 'composition/facts.json'))
+        self.cmd('advise', self.file('a'), self.file('b'))
+        self.base.distill(**self.base.synthesis(2))
+        self.cmd('rework', self.base.draft)
+        self.base.decide('original')
+        self.assertIn('outline/02.svg', dispatch.inputs(self.base.task())['drawing'])
+        # Editing the original staffing plan cannot steer a sealed review.
+        dispatch.save(self.contract, old)
+        art = self.cmd('focus', 'art_review')
+        play = self.cmd('focus', 'gameplay_review')
+        self.assertNotEqual(art['问题'], play['问题'])
+        self.assertTrue(play['房间意图'])
+        self.assertNotIn('play', art['问题'])
+        with self.assertRaises(ValueError):
+            self.cmd('focus', 'blind')
+
+    def test_legacy_batch_and_new_no_contract(self):
+        self.cmd('freeze', 'P06', *self.paths)
+        self.assertEqual(self.cmd('status')['mode'], 'studio')
+        self.assertTrue(self.cmd('focus', 'quality')['问题'])
+        legacy = {'reviews': {r: dict(verdict='pass') for r in spatial.ROLES}}
+        self.assertEqual(spatial.verdict(legacy), 'pass')
 
     def test_review_and_rework(self):
         self.advise()
@@ -96,17 +221,26 @@ class SpatialReview(unittest.TestCase):
         self.cmd('layout', self.file('plan'), self.file('feasibility'))
         first = self.build('one')
         self.assertEqual(first['creative'], 'pending')
+        self.assertIn('revision.svg', dispatch.inputs(self.base.task())['drawing'])
+        self.report(first, 'first')
         self.report(first, 'art_review', 'rework')
         self.assertEqual(self.cmd('status')['creative'], 'rework')
         second = self.build('two')
         with self.assertRaises(ValueError):
             self.report(first, 'director')
-        self.report(second, 'director')
         with self.assertRaises(ValueError):
-            self.report(second, 'art_review', reviewer='director')
+            self.report(second, 'first', reviewer='art_review')
+        with self.assertRaises(ValueError):
+            self.report(second, 'first')
+        self.report(second, 'first', reviewer='new-observer')
+        with self.assertRaises(ValueError):
+            self.report(second, 'director')
+        with self.assertRaises(ValueError):
+            self.report(second, 'art_review', reviewer='new-observer')
         self.report(second, 'art_review')
         self.assertEqual(self.cmd('status')['creative'], 'pending')
-        self.assertEqual(self.report(second, 'gameplay_review')['creative'], 'pass')
+        self.assertEqual(self.report(second, 'gameplay_review')['creative'], 'pending')
+        self.assertEqual(self.report(second, 'director')['creative'], 'pass')
         for path in [self.group / 'revision.svg', self.base.root / 'one.webm', self.base.root / 'two.png']:
             prior = path.read_bytes()
             path.write_bytes(b'changed')

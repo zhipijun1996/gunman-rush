@@ -184,7 +184,10 @@ def inputs(t):
     if 'selection' in t:
         from work_selection import selected
         try:
-            path, signature = selected(local(t['selection']), t['room'])
+            from work_spatial import handoff
+            manifest = local(t['selection'])
+            path, signature = selected(manifest, t['room'])
+            info.update(handoff(manifest))
         except (KeyError, TypeError) as exc:
             raise ValueError('选稿记录损坏，请核对 selection') from exc
         info.update(winner=path.relative_to(ROOT).as_posix(), decision=signature)
@@ -234,6 +237,10 @@ def packet(t, info, review=False, issues=()):
             '验收': t['accept'], '按需读取': t['read'], '仅可写入': t['write']}
     if 'winner' in info:
         data['唯一入选稿'] = info['winner']
+        if 'drawing' in info:
+            data['入选图'] = info['drawing']
+        if info.get('intent'):
+            data['房间意图'] = info['intent']
     if 'facts' in info:
         data['房间事实'] = info['facts']
     if issues:

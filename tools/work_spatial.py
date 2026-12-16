@@ -6,9 +6,10 @@ import re
 import tempfile
 from xml.etree import ElementTree as ET
 
-from dispatch import digest, encode, hashes, load, local, require, save, single_writer, string
+from dispatch import ROOT, digest, encode, hashes, load, local, require, save, single_writer, string
 from work_ideation import anonymous_facts, prepare
 import work_selection as selection
+from work_mission import plan, program as staffing, for_role
 from work_synthesis import concept, markdown, rework
 
 NS = 'http://www.w3.org/2000/svg'
@@ -48,19 +49,27 @@ def drawing(path):
 def freeze(root, a):
     require(not any(root.iterdir()), '每轮选择使用独立空目录')
     context = {}
+    contract = load(local(a.contract)) if a.contract else {}
     if a.contract:
         with tempfile.TemporaryDirectory() as tmp:
-            prepare(Path(tmp), a.room, load(local(a.contract)))
+            prepare(Path(tmp), a.room, contract)
             packet = json.loads(load(Path(tmp) / '0.json')['message'])
             context = {k: packet[k] for k in ('首访', '进程', '此前可能经历')}
+    # Historic callers could freeze four drawings without visit facts.
+    program = plan(contract) if a.contract else staffing({})
+    if program['brief']:
+        context['房间意图'] = program['brief']
+    require(len(a.candidates) == program['count'], f"本次需 {program['count']} 份独立图文")
     paths = [local(p) for p in a.candidates]
     images = {digest(concept(p)): drawing(local(str(Path(name).with_suffix('.svg'))))
               for p, name in zip(paths, a.candidates)}
-    require(len(set(images.values())) == len(images) == 4, '需要四份独立构思和不同图稿')
+    require(len(set(images.values())) == len(images) == len(paths), '需要独立构思和不同图稿')
     group = selection.freeze_concepts(root, a.room, paths)
     for code, key in group['codes'].items():
         (root / 'outline' / f'{code}.svg').write_text(images[key], encoding='utf-8')
-    state = dict(batch=digest(group), files={}, layouts=[], builds=[], context=context)
+    group['spatial'] = digest([program, context, a.counter])
+    state = dict(batch=digest(group), files={}, layouts=[], builds=[], context=context,
+                 program=program, counter=a.counter)
     group['seal'] = digest(group)
     save(root / 'group.json', group)
     return state
@@ -81,6 +90,8 @@ def expose(root, facts, rows, context):
         folder = root / name
         folder.mkdir()
         data = anonymous_facts(facts)
+        if '房间意图' in context:
+            data['房间意图'] = context['房间意图']
         if name == 'challenge':
             data.update(context)
         save(folder / 'facts.json', data)
@@ -99,15 +110,19 @@ def check(root, state):
     group = selection.read_state(root / 'group.json')
     facts, rows = selection.verify(root, group)
     original = {k: group[k] for k in ('room', 'facts', 'codes', 'format')}
+    if 'program' in state:
+        original['spatial'] = digest([state['program'], state['context'], state['counter']])
+        require(group.get('spatial') == original['spatial'], '房间使命或复审安排已变')
     require(digest(dict(original, round='outline')) == state['batch'], '匿名批次不符')
     if group['round'] != 'outline':
         selection.reviewed(root, group, rows)
     if 'observation' in state:
         require(state['observation'] == digest(group['observation']), '初读记录已变')
-    if group['round'] in ('reworked', 'selected'):
+    if group['round'] in ('reworked', 'selected') and 'plan' in group:
         require(state.get('revision') == digest([group['plan'], group['revision']]), '缺少绑定的二创图稿')
     if group['round'] == 'selected':
-        winner, decision = selection.selected(root / 'group.json')
+        require('advice' in state or state.get('solo'), '缺少顾问评议或单稿裁决')
+        _, decision = selection.selected(root / 'group.json')
         require(state.get('decision', decision) == decision, '选稿已变')
         state['decision'] = decision
     return group, facts, rows
@@ -121,27 +136,93 @@ def attach(state, *names):
     return list(names)
 
 
+def handoff(manifest):
+    """Bound drawing and intent only, never the candidate directory or review history."""
+    root = manifest.parent
+    if not (root / 'spatial.json').exists():
+        require('spatial' not in selection.read_state(manifest), '入选图文缺同版空间记录')
+        return {}
+    state = load(local((root / 'spatial.json').relative_to(ROOT).as_posix()))
+    group, _, _ = check(root, state)
+    require(group['round'] == 'selected', '无入选图文')
+    chosen = ('revision.svg' if group.get('version') == 'revision'
+              else f"outline/{group['choice']}.svg")
+    drawing_path = (root / chosen).relative_to(ROOT).as_posix()
+    return dict(drawing=drawing_path, drawing_hash=hashes([drawing_path])[drawing_path],
+                intent=state.get('program', {}).get('brief', ''))
+
+
+def required(build):
+    return ROLES | ({'quality'} if build.get('counter') else set())
+
+
+def live(build):
+    if build.get('counter'):
+        return build['reviews'].get('quality', {}).get('basis') in ('play', 'realtime')
+    return any(r.get('basis') in ('play', 'realtime') for r in build['reviews'].values())
+
+
 def verdict(build):
     reviews = build['reviews']
     if any(r['verdict'] == 'rework' for r in reviews.values()):
         return 'rework'
-    return 'pass' if reviews.keys() == ROLES else 'pending'
+    if 'first' in build and (not build['first'] or not live(build)):
+        return 'pending'
+    return 'pass' if reviews.keys() == required(build) else 'pending'
 
 
-def review(state, path):
+def review(state, path, first=False):
     build = state['builds'][-1]
     report = load(local(path))
-    require(set(report) == {'fingerprint', 'role', 'reviewer', 'verdict', 'notes'}
-            and report['fingerprint'] == build['fingerprint'], '审核必须绑定本版动态证据')
-    role = report['role']
+    require(isinstance(report, dict), '审核须为 JSON 对象')
+    modern = 'first' in build
+    fields = {'fingerprint', 'reviewer', 'notes'}
+    if not first:
+        fields.update(('role', 'verdict'))
+    if modern and report.get('role') != 'director':
+        fields.add('basis')
+        if not first:
+            fields.add('segment')
+    require(set(report) == fields and report['fingerprint'] == build['fingerprint'],
+            '须提供本版指纹与对应角色字段')
     reviewer = string(report['reviewer'], '审核人').strip().casefold()
     notes = string(report['notes'], '独立观察与复测依据').strip()
-    require(role in ROLES - build['reviews'].keys() and report['verdict'] in ('pass', 'rework'),
-            '重复角色或无效裁决')
+    reviews = build['reviews']
+    observed = build.get('first', [])
+    role = report.get('role')
+    if modern and role != 'director':
+        require(report['basis'] in ('play', 'realtime', 'frames'), '标明实操、原速连续观看或截帧')
+        if not first:
+            string(report['segment'], '可复查的路线与片段')
+    if first:
+        require(modern and not reviews, '首遇记录应在专业复审前封存')
+        for previous in state['builds'][:-1]:
+            seen = [*previous.get('first', []), *previous['reviews'].values(), *previous.get('earlier', [])]
+            require(all(reviewer != r['reviewer'].strip().casefold() for r in seen),
+                    '历版首遇与审核者已经见过该房间，须另派首遇')
+    else:
+        require(role in required(build) and report['verdict'] in ('pass', 'rework'), '角色或裁决无效')
+        if modern:
+            require(observed, '先封存独立首遇')
+            if role == 'director':
+                require(required(build) - {'director'} <= reviews.keys(), '总监须等独审齐备')
+                require(report['verdict'] != 'pass' or (live(build) and verdict(build) != 'rework'),
+                        '缺原速或实操证据（启用反向复审时由 quality 提供），或仍有退回')
+        if role in reviews:
+            # An independent full-speed recheck can supplement a frame-only opinion.
+            require(modern and role != 'director' and 'director' not in reviews
+                    and reviews[role]['basis'] == 'frames' and reviews[role]['verdict'] == 'pass'
+                    and report['basis'] != 'frames', '不能覆盖审核或撤销退回')
+    prior = [*reviews.values(), *observed, *build.get('earlier', [])]
     require(all(reviewer != r['reviewer'].strip().casefold() and notes != r['notes'].strip()
-                for r in build['reviews'].values()), '需要不同审核人独立审核')
+                for r in prior), '需要不同审核人独立审核')
     attach(state, path)
-    build['reviews'][role] = dict(report, source=path)
+    if first:
+        observed.append(dict(report, source=path))
+    else:
+        if role in reviews:
+            build.setdefault('earlier', []).append(reviews[role])
+        reviews[role] = dict(report, source=path)
 
 
 def build_version(state, a):
@@ -161,16 +242,24 @@ def build_version(state, a):
         require(all(state['files'][new] != state['files'][old] for new, old in zip(evidence[:2], prior[:2])),
                 '返工后需重新构建和录像')
     versions.append(dict(version=string(a.version, '版本'), layout=len(state['layouts']),
-                         evidence=evidence, fingerprint=digest([state, a.version]), reviews={}))
+                         evidence=evidence, fingerprint=digest([state, a.version]), reviews={},
+                         first=[], counter=state.get('counter', False)))
 
 
 def advance(root, state, a):
     group, facts, rows = check(root, state)
     stage = group['round']
     action = a.action
-    if action == 'status':
+    if action in ('status', 'focus'):
         return
-    if action == 'expose':
+    if action == 'select':
+        require('observation' not in state and state.get('program', {}).get('count') == 1,
+                '直选限单稿初读后，已派顾问则走提炼')
+        selection.select_single(root, group, rows, a.reason)
+        state.update(solo=True, observation=digest(group['observation']), decision=digest(group))
+        group['seal'] = digest(group)
+        save(root / 'group.json', group)
+    elif action == 'expose':
         require(stage == 'revealed' and 'observation' not in state, '须先封存初读，只能揭示一次')
         expose(root, facts, rows, state.get('context', {}))
         state['observation'] = digest(group['observation'])
@@ -194,12 +283,12 @@ def advance(root, state, a):
         group['seal'] = digest(group)
         save(root / 'group.json', group)
     else:
-        require(stage == 'selected' and 'advice' in state, '须完成顾问评议与总监对照选稿')
+        require(stage == 'selected', '须完成总监选稿')
         last = state['builds'][-1] if state['builds'] else None
         current = last and last['layout'] == len(state['layouts'])
-        if action == 'review':
+        if action in ('review', 'first'):
             require(current, '缺少当前布局的动态证据')
-            review(state, a.report)
+            review(state, a.report, action == 'first')
             return
         require(not current or verdict(last) == 'rework', '本版尚未退回')
         if action == 'layout':
@@ -220,14 +309,25 @@ def run(a):
         else:
             state = load(manifest)
             advance(root, state, a)
+        if a.action == 'focus':
+            require('review' in state.get('program', {}), '旧批次无使命包')
+            return for_role(state['program'], a.role)
         if a.action != 'status':
             state['seal'] = digest(state)
             save(manifest, state)
         result = dict(selection=selection.read_state(root / 'group.json')['round'], creative='pending')
+        if 'program' in state:
+            program = state['program']
+            result.update(mode=program['mode'], deepen=program['deepen'], counter=state['counter'])
         if state['builds']:
             last = state['builds'][-1]
             if last['layout'] == len(state['layouts']):
                 result.update(version=last['version'], fingerprint=last['fingerprint'], creative=verdict(last))
+                if 'first' in last:
+                    result.update(first=len(last['first']), live=live(last),
+                                  outstanding=sorted(required(last) - last['reviews'].keys()))
+                else:
+                    result['legacy'] = '历史判定，未按新版首遇与连续观察规则复核'
         return result
 
 
@@ -238,9 +338,10 @@ def parser():
     first = sub.add_parser('freeze')
     first.add_argument('room')
     first.add_argument('--contract')
-    first.add_argument('candidates', nargs=4)
-    for command in ('expose', 'advise composition challenge', 'rework draft', 'layout layout feasibility',
-                    'build version artifact video panorama', 'review report', 'status'):
+    first.add_argument('--counter', action='store_true')
+    first.add_argument('candidates', nargs='+')
+    for command in ('focus role', 'select reason', 'expose', 'advise composition challenge', 'rework draft', 'layout layout feasibility',
+                    'build version artifact video panorama', 'first report', 'review report', 'status'):
         name, *args = command.split()
         child = sub.add_parser(name)
         for arg in args:

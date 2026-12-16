@@ -11,6 +11,7 @@ from work_synthesis import concept, distill, rework, versions
 TEXT = ('title', 'idea', 'visit', 'revisit', 'risk')
 GEOMETRY = dict(ground=4, ledges=3, lifts=5, route=2, **{'return': 2}, shots=2)
 NUMBERS = [f'{i:02}' for i in range(1, 13)]
+CONCEPT_COUNTS = (1, 2, 4, 12)
 
 
 def proposal(row):
@@ -79,7 +80,7 @@ def freeze(root, room, candidates):
 
 
 def freeze_concepts(root, room, candidates):
-    require(len(candidates) in (4, 12), '需要 4 或 12 份匿名构思稿')
+    require(len(candidates) in CONCEPT_COUNTS, '需要 1、2、4 或 12 份匿名构思稿')
     items = [concept(p) for p in candidates]
     require(len({item['outline'].strip() for item in items}) == len(items),
             '存在完全相同的空间草图，独立补稿后再封存')
@@ -114,9 +115,9 @@ def read_state(manifest):
         seal = state.pop('seal', None)
         require(seal == digest(state), '封存记录已变')
     codes = state['codes']
-    count = len(codes)
-    require(count in ((4, 12) if state.get('format') == 'concept' else (4,))
-            and set(codes) == set(NUMBERS[:count]), '匿名编号不完整')
+    counts = CONCEPT_COUNTS if state.get('format') == 'concept' else (4,)
+    require(isinstance(codes, dict) and len(codes) in counts
+            and set(codes) == set(NUMBERS[:len(codes)]), '匿名编号不完整')
     return state
 
 
@@ -153,10 +154,21 @@ def details_hash(root):
 
 def reviewed(root, state, rows):
     require(details_hash(root) == state['details'], '揭示材料已变')
-    if state['round'] != 'revealed':
+    if state['round'] in ('distilled', 'reworked') or 'version' in state:
+        require('plan' in state, '缺少构思提炼记录')
+    if 'plan' in state:
         require(state.get('format') == 'concept', '只有构思稿可进行二次创作')
         return versions(root, state, rows)
     return {}
+
+
+def select_single(root, state, rows, reason):
+    """Only work_spatial may accept a solo drawing after checking its packet."""
+    require(state.get('format') == 'concept' and state['round'] == 'revealed' and state.get('observation')
+            and set(state['codes']) == set(rows) == {'01'}, '仅可在单稿初读揭示后直接选定')
+    reviewed(root, state, rows)
+    state.update(round='selected', choice='01', archived=[], reason=string(reason, '选择依据与灰盒验证问题'))
+    save(root / 'selected.json', rows['01'])
 
 
 def selected(manifest, room=None):
@@ -173,6 +185,11 @@ def selected(manifest, room=None):
         require(state['choice'] == state['plan']['base'] and state.get('version') in drafts,
                 '对照版本不符')
         require(load(winner) == drafts[state['version']], '入选稿已变')
+        return winner, digest(state)
+    if state.get('format') == 'concept' and len(state['codes']) == 1:
+        _, rows = verify(root, state)
+        reviewed(root, state, rows)
+        require(load(winner) == rows['01'], '入选稿已变')
         return winner, digest(state)
     # Preserve signatures for historical decisions and geometry proposals.
     fingerprint = state['codes'][state['choice']]

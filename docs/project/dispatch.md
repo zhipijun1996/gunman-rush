@@ -1,4 +1,4 @@
-# 自主协作 V1.2
+# 自主协作 V1.3
 
 ## 收到“开始工作”
 
@@ -13,19 +13,35 @@
 - 执行 `python3 tools/work_roles.py 角色 --skill 技能名`。省略技能名取该角色首项。[角色表](roles.json)为唯一映射，每包一个 flow 和一个仓库 Skill。预算是整个任务相关上下文的目标区间，工具对入口按 UTF-8 字节数除三粗估。超量先去历史与重复资料，再拆任务，保留硬约束。缺资料只请求“缺什么，影响什么”，补入批准的最小事实后重发。
 - 新任务用 `spawn_agent` 的 task_name、message 和 `fork_turns="none"`。不复制完整对话、队列、其他人的自评、原始日志。回执号放在消息里，不另传给工具。每份首稿、两位顾问、首遇和各项独审均分别新开，二创续用原作者。总监在同区用 followup_task 延续，转区、不可用、上下文过长时仅交接区域承诺、近期体验、未兑现线索、待决取舍与用户授权。总监不兼任独审。
 - 默认沿用当前模型与推理设置。用户指定差异化配置时先查本次可用模型和深度，只有独立新会话才设置相应字段。不可用时说明实际采用值。记录真实配置，不宣称同模型多份草图代表多个模型。工具或权限缺失时继续可做项，不把主 Agent 自评签成独立审查。
-- [知识索引](knowledge/README.md)按角色、阶段和区域返回摘要。首轮只投放游戏身份与必要事实，合流时才给相关专业明确认可的参考及其适用范围。盲审不拿知识。索引只用于找依据。经验先候选再复核，不把一次成功变成每间房的配方。共享工作区的阅读隔离依赖消息与角色遵守，非文件系统沙箱。发现误读、提前揭示或作者信息泄露，废弃该轮受污染的独审并换人。
+- [知识索引](knowledge/README.md)按角色、阶段和区域返回摘要。首轮只投放游戏身份、必要事实与匿名意图，合流时才给相关专业明确认可的参考及其适用范围。盲审不拿知识。索引只用于找依据。经验先候选再复核，不把一次成功变成每间房的配方。共享工作区的阅读隔离依赖消息与角色遵守，非文件系统沙箱。发现误读、提前揭示或作者信息泄露，废弃该轮受污染的独审并换人。
 
 ## 整房与美术
 
-**第一轮只有匿名事实。** 总监在内部确认进程和来向，调度只拿房号、首访出入口、额外能力和已知经历代号生成消息。禁止转交原始 work_room 输出、房名、题材描述、区域或机关名、原有解法、示例稿和额外的自由文本。命名、环境叙事、坐标施工与对照参考留到选定后。以下演示一次普通四案派工。
+### 先决定这段旅程的作用
+
+沿实际邻接与能力状态安排区域节奏。world 核对可达的来向和去向，总监在区域交接里用几句话记下玩家刚做了什么、此处值得经历什么、下一段如何接续。相邻房重复同一动作或连续施压时，判断重复是否有发展。支线逆行、回访与主线节奏不同时，标明本次取哪条路径，其余留给实走。没有可靠信息就不填，不按房间面积推断类型。
+
+| 首要使命 | 着重判断 | 起稿建议 |
+| --- | --- | --- |
+| landmark 地标 | 经过时怎样逐步看清并记住这个地方 | duo |
+| connector 连接 | 来去是否顺畅，切换是否自然 | solo |
+| play 游玩 | 每条主要走法沿途如何形成有变化的局面 | duo |
+| explore 探索 | 各分支的发现如何串联，尽头与回程意味着什么 | studio |
+| feature 特色 | 特色如何改变玩家的体验，离开亮点后怎样 | studio |
+| service 功能叙事 | 停留、理解、使用和再次离开是否自然 | solo |
+
+`mission.primary` 表达首要使命，可用 `secondary` 列出兼顾项。`before`、`after` 可记录相邻节奏，代号为 calm 舒缓、build 渐紧、peak 高压、release 回落。总监可用 `mode` 覆盖建议，solo 单稿、duo 双稿、studio 四稿。按创意分歧与风险决定成本。尺寸、使命与人数互相独立。保留自由构思，作者可说明何时应改变意图或舍弃次要目标。用户拍板的区域方向、重大变更与正式验收另行确认。
+
+以下以兼顾游玩的探索房演示。旧合同不写 mission 仍可四案起稿。plan 输出只供调度和总监使用，deepen 是可选深化分工。首轮只分发 prepare 为各人生成的消息，包含匿名硬条件和由代号投影的短意图。禁发房名、描述、题材、区域名、机关名、原布局、自由简报、案例和派工人数。第一轮无需为满足类型凑齐道具。
 
 ```bash
 mkdir -p build/r1
-printf '%s\n' '{"entry":"d005","goal":"d006","abilities":[],"history":["recoil","patrol","optional"],"stage":"早期"}' >build/r1/contract.json
+printf '%s\n' '{"entry":"d005","goal":"d006","abilities":[],"history":["recoil","patrol","optional"],"stage":"早期","mission":{"primary":"explore","secondary":["play"],"before":"calm","after":"build"}}' >build/r1/contract.json
+python3 tools/work_mission.py plan build/r1/contract.json
 python3 tools/work_selection.py build/r1/jobs prepare P06 build/r1/contract.json
 # 分发四份消息，分别收齐同名 .md 和 .svg
 group=build/r1/group
-python3 tools/work_spatial.py "$group" freeze P06 build/r1/a.md build/r1/b.md build/r1/c.md build/r1/d.md --contract build/r1/contract.json
+python3 tools/work_spatial.py "$group" freeze P06 build/r1/a.md build/r1/b.md build/r1/c.md build/r1/d.md --contract build/r1/contract.json --counter
 # 先只给总监 outline/ 下的匿名图文。以下初读仅演示格式
 python3 tools/work_selection.py "$group" observe '01 先登高，能否折返？02 会绕进侧室，出口通哪？03 想靠窗看对岸，岔口还能看见吗？04 先走下层，上层能回来吗？'
 python3 tools/work_spatial.py "$group" expose
@@ -34,15 +50,16 @@ python3 tools/work_spatial.py "$group" advise build/r1/space.md build/r1/play.md
 ```
 
 - entry、goal 是真实接口 ID，abilities 只列首访已持有的 W/H/D/Q。可选 stage 为早期、中期、后期，history 可从 recoil、timing、patrol、optional、shortcut、return 中选已确认的接触经历。不推定玩家一定学会。派工前检查首访出入口和区间方向、所需能力及本房可得能力。匿名剧情条件是否满足仍由总监核对。室内门的 entry_reference_world 只作参考，不能当成已验证出生点。新的动作和系统联动需单列假设。无法表达的硬条件由调度另派工程补匿名投影与测试，不能把原档塞给作者。
-- 首轮四名 ideation 作者，切入点为自由、探索、系统、动作，每人独立负责整间房的空间与玩法。用无语义任务名和路径，只给对应 prepare 消息和中立交付位置。每版亲绘同名无字、无署名 SVG，格式见匿名包。UTF-8 Markdown 首段只写空间关系，独占一行的 `---` 后写玩家行动、后果、回访与待证问题。不填标题、坐标清单或机关专用字段。另行委托的 art 匿名美术试验不代替空间顾问。
-- 用 work_spatial.py 在 build/ 下的新目录封存四对图文。--contract 复用 prepare 的同版条件，原文件不外传。调度核对匿名性、同版关系，私存作者映射。先只给总监 outline/ 下按编号的 md 与 svg，逐案记录第一眼的去向、关系与疑问。observe 封存前不看玩法。历史 work_selection.py 的 freeze、freeze_concepts 不单独用于新整房。
-- expose 后分别派两名独立顾问，各自只读其角色入口和同名目录中的匿名事实与四案。composition 只看空间段与剪影，按正常视域辨认开口、留白和遮挡，不加载旧画风、精细资产或题材。challenge 看完整匿名图文，推演玩家行动、取舍、失手和回程，不塞局部挑战。彼此隔离，不发总监初读。各按编号交独立意见到目录外。advise 绑定两份意见后，才将玩法与两路意见交同一总监。
+- 依 prepare 返回的 packets 数量逐一派 ideation 作者，每人独立负责整间房的空间与玩法。用无语义任务名和路径，只给对应 prepare 消息和中立交付位置。每版亲绘同名无字、无署名 SVG，格式见匿名包。UTF-8 Markdown 首段只写空间关系，独占一行的 `---` 后写玩家行动、后果、回访与待证问题。不填标题、坐标清单或机关专用字段。另行委托的 art 匿名美术试验不代替空间顾问。
+- 用 work_spatial.py 在 build/ 下的新目录封存对应数量的图文。`--counter` 在亮点可能遮蔽其余旅程时增派反向审核，和选稿人数无关。`--contract` 复用 prepare 的同版条件，原文件不外传。调度核对匿名性、同版关系，私存作者映射。先只给总监 outline/ 下按编号的 md 与 svg，逐案记录第一眼的去向、关系与疑问。observe 封存前不看玩法。历史 work_selection.py 的 freeze、freeze_concepts 不单独用于新整房。
+- 单稿也要 observe。揭示后若值得直接验证，按总监原文执行 `python3 tools/work_spatial.py "$group" select '取舍理由与待验证的问题'`，跳至胜出稿合流。也可退回或升级到下述顾问与二创流程。多案不得直选。
+- expose 后分别派两名独立顾问，各自只读其角色入口和同名目录中的匿名事实与本轮各稿。composition 只看空间段与剪影，按正常视域辨认开口、留白和遮挡，不加载旧画风、精细资产或题材。challenge 看完整匿名图文，推演玩家行动、取舍、失手和回程，不塞局部挑战。彼此隔离，不发总监初读。各按编号交独立意见到目录外。advise 绑定两份意见后，才将玩法与两路意见交同一总监。
 - 收齐该步所有参与者的最终交付回执后再封存。封存后若依赖文件发生变更，即使只改了一个字，也要保留原证据，从最早受影响的步骤重开复审，逐项重新验证依赖该版本的后续审核结论，禁止改写哈希绕过校验。
 - 本节路径均相对仓库。保留同案各版原件，使用新路径交新稿。示例、来源和评法不发给作者。调度只核材料、记录原文与重派，不替专业角色改稿、代画或裁决。
 
 ### 总监提炼与二次创作
 
-概念稿揭示后不能直接 select。总监定下值得守住的体验，逐案提炼玩家行为、后果和取舍。只试与主体验相容的机会，可以不混搭。下例让 03 的玩家在岔口也能像 01 那样看清局面，舍弃 04 的锁路做法，以免玩家看懂后也无法改道。调度按总监原文记录。
+多案或已派顾问的单稿走本节。总监定下值得守住的体验，逐案提炼玩家行为、后果和取舍。只试与主体验相容的机会，可以不混搭。下例让 03 的玩家在岔口也能像 01 那样看清局面，舍弃 04 的锁路做法，以免玩家看懂后也无法改道。调度按总监原文记录。
 
 ```bash
 group=build/r1/group
@@ -71,24 +88,39 @@ python3 tools/work_selection.py "$group" decide revision '同入口同能力直�
 
 ### 胜出稿合流
 
-- 只有 decide 产出胜出概念。后续任务用 room 与 selection 绑定 group.json，只把 selected.json 和对应胜出 SVG 交给制作。由胜出空间作者承接 level，与 composition 在同一版等比例整图、标注版和关键机位上共同构图。此时才给题材与认可参考。按真实入口、身体和屏幕尺度对齐视线、支撑、动作净空与危险轮廓。只由布局负责人写几何。
-- 定稿前由 engineer 在隔离试验中验证高风险假设，如接缝、动作极限、相位、镜头遮挡与失手恢复。反馈给两位作者再定布局。只有胜出稿进灰盒。正式实施另核[授权与阶段验收](../bible/room_authoring.md#接续与阶段验收)。正式资产另需用户批准。
-- 冻结同版可运行包、整房全景和真实相机正常速度实走片段，保留影响判断的动作、反馈与动效。注明版本、起点、输入与未测项。静态拼图或脚本通关不能替代动态观察。先另开[首遇盲审](../../.agents/skills/godot-room-playtest-review/review.md)，只给脱敏玩家材料与中性问题，封存第一反应。独立首遇记录单独留证，不用攻略纠正观察。
-- 再分别新开 art_review 与 gameplay_review，独立看同版动态与全景，先记判断再对照首遇。制作者与前轮顾问不签独审。空间审查追踪整房剪影、可见性和再认，玩法审查追踪行为、抉择、后果和回程。试删除、开洞、缩小和逆向，说明具体损失、保留或改进，区分假设与实测。若一段只增加路程，退回追问作用，允许删减或保留有用的空白。禁以数量、硬性密度或能通关代替创作验收。
-- 同一总监结合独审和首遇裁定。三方同版通过只代表创作验收，技术、设备、用户确认分列。按因退回，核心体验失败由总监重选或重开构思，空间和视域退联合构图，动作或实施退相应专业，证据失真重采。停写并 reset 受影响任务及后继，保留旧版，按变化重做布局验证或构建。新构建重做首遇与各项审查，合屏后也复查同机位。
+按选定版本用 room 和 selection 绑定 group.json。调度包自动附入选正文、对应 SVG 与匿名意图。只读点名的文件。由作者承接 level，按需给该专业认可参考，旧图与评语不随包广播。短连接可以一人统合，复杂分区可以分派，最终几何始终由一位整房主设计师合并。必要时允许重开构思。
+
+- 先从总监的主次使命和相邻路段出发。主设计师沿最快合法走法、主动绕行和回访串起整房。大型探索可分开推敲内部空间，只给各作者相邻入口、玩家带来的信息和状态、去向及可改边界。各尽头的收获可以是视野、线索、近路或新理解。合并后从一段实际末态进入下一段，检查互相看见、影响和重新辨认的关系。
+- challenge 从起点到终点推演连续游玩，玩家为何观察、改变走位、行动或喘息。encounter 按需核对已有敌人、危险面与环境行为。地形与动态行为共同设计。可以调整空间、收短路段、移除无用威胁或保留安静。特殊机制只深入了一处时，另外看每条路余下的部分。无需为房间类型发明新机关。
+- composition 在整房、局部、实际跟随镜头与角色动作之间来回看，允许提出空间替代方案。engineer 隔离测试预警、动作余地、镜头遮挡、失误和恢复。灰盒中承担压力的行为需可体验，替身和未实装部分单列。按[制作方法](../bible/room_authoring.md#布局与构图)保留同版布局、风险试验及未决事项。正式制作另核[阶段授权](../bible/room_authoring.md#接续与阶段验收)。
+
+### 动态证据与分工
+
+冻结同版构建、全景和真实跟随镜头的原速整程。按实际走法保留连贯行程，包含转场、回头、失败与空段，剪辑后的亮点不能代替整程。记录版本、来向、输入、假设与未验内容。首遇先用脱敏材料和中性问题，先记观察再给其他人看。专审人员互相隔离，先沿无标注画面判断、再看全景和首遇。制作者、前轮顾问不能签独审。
+
+- art_review 沿角色视野查占屏、空间层次、视觉落点与预警。gameplay_review 查各走法的压力、抉择、操作变化、失手和回程。启用 `--counter` 时独立 quality 同时检查撇开主要亮点后最弱的一段。审查者可提出删减、变化或留白的理由，不按事件密度打分。独审交定前互不看结论。总监最后对照使命裁决。
+- 正常速度与逐帧检查分开。可选 `python3 tools/work_journey.py 路径.csv --source script` 索引长移、停顿、折返和镜头占比，按当前参数覆盖 `--hz 60 --view 800 450 --body 24 36`。CSV 必须有连续 tick 与 x,y,cx,cy。脚本停留不等于犹豫，折返投影不等于原路。工具不判断趣味，正文仍需说明时间换来了什么。
+- 合流后按需用 focus 获取封存版本的一个角色问题，只有被派的人收本职问题。匿名构思和首遇仍走各自专用入口。仅调度者保留身份映射，同一人跨版本沿用同一代号。审核的独立性与媒介真实性仍需核对实际派工和回执，工具无法鉴定谁真正看过录像。
 
 ```bash
-# 布局和风险试验交定后，登记两份记录
+python3 tools/work_spatial.py "$group" focus challenge
 python3 tools/work_spatial.py "$group" layout build/r1/layout.md build/r1/feasibility.md
 python3 tools/work_spatial.py "$group" build v1 build/r1/room.zip build/r1/run.mp4 build/r1/panorama.png
-# 首遇另行封存后，用 build 返回的 fingerprint 逐人登记。最后交总监
+# 调度给首遇原文附上真实身份代号、观察方式和本次构建指纹
+python3 tools/work_spatial.py "$group" first build/r1/first.json
+python3 tools/work_spatial.py "$group" focus gameplay_review
 python3 tools/work_spatial.py "$group" review build/r1/space-review.json
 python3 tools/work_spatial.py "$group" review build/r1/play-review.json
+# 只有启用 --counter 的批次登记这份反向审核
+python3 tools/work_spatial.py "$group" review build/r1/counter-review.json
 python3 tools/work_spatial.py "$group" review build/r1/director-review.json
 python3 tools/work_spatial.py "$group" status
 ```
 
-每人独立一份 JSON，如 `{"fingerprint":"当版指纹","role":"art_review","reviewer":"本轮独立代号","verdict":"rework","notes":"下落时前景遮住回程台，复测正常速度转身画面"}`。三份 role 依次为 art_review、gameplay_review、director，reviewer 不同。verdict 为 pass 或 rework。任一退回即按因重做，布局、试验与构建新交件用新路径和新版本，不覆盖历史文件。
+- 首遇交 `{"fingerprint":"当版指纹","reviewer":"独立代号","basis":"frames","notes":"未经提示的首遇原文和局限"}`。可多份。之前已见过该房的人不能担任首遇。
+- 专审交 `{"fingerprint":"当版指纹","role":"art_review","reviewer":"另一代号","basis":"realtime","segment":"直穿 06–11 秒","verdict":"rework","notes":"转身后前景遮住回程台，需复看转身落脚"}`。basis 用 play 亲自操作、realtime 连续原速观看或 frames 抽帧。技术回放和截帧可发现问题，意见须注明实际覆盖范围。总监只交 fingerprint、role=director、reviewer、verdict、notes。
+- verdict 取 pass 或 rework。至少一位独立专业复审须以 play 或 realtime 覆盖整程。启用反向审核时，quality 本人需满足这一点。若只缺动态核验，可在总监签字前另派同角色以新文件补验原本仅看截帧的通过意见，保留旧记录。状态中的 live 表示这项媒介条件，outstanding 列未交角色。缺证留待验，无权代签。历史批次带 legacy 时仅展示当时结论，不能当作新版验收。
+- 任一退回都不能被另一人的通过覆盖。找最早受影响环节，按因回到创意、构图、制作或证据采集。停写、reset 受影响任务及后继，交新路径与版本，修改布局时重新登记布局和试验。复测退回点及其上下游，重新观察完整走法，首遇与专审另开。合屏后再核同机位。技术、设备、真人与用户确认另列。
 
 ## 派工与恢复
 

@@ -1,0 +1,126 @@
+"""Translate a typed visit contract to a private staffing plan or a single role's question."""
+import argparse
+
+from dispatch import encode, load, local, require, string
+from work_roles import route
+
+
+ABILITIES = {'W': '爬墙', 'H': '钩索', 'D': '二段跳', 'Q': '反冲无敌'}
+HISTORY = {
+    'recoil': '已接触用反冲改变空中方向',
+    'timing': '已接触观察节奏后穿越',
+    'patrol': '已接触巡逻和冲锋的威胁',
+    'optional': '已接触离开主路寻找回报',
+    'shortcut': '已接触从另一侧打开近路',
+    'return': '已接触获得能力后折返',
+}
+MODES = {'solo': 1, 'duo': 2, 'studio': 4}
+PACE = {'calm': '舒缓', 'build': '渐紧', 'peak': '高压', 'release': '回落'}
+MISSIONS = {
+    'landmark': dict(mode='duo', deepen=['composition', 'art'],
+                     intent='让玩家记住这里，并凭印象认路',
+                     art_review='移动中最先认出的是什么？换个方向还认得吗？',
+                     gameplay_review='回到这里时，玩家能借熟悉的特征判断去向吗？',
+                     director='这处记忆在区域里有何独特作用？'),
+    'connector': dict(mode='solo', deepen=['level'],
+                      intent='让来去自然，顺畅衔接前后的节奏',
+                      art_review='转场时出口和落脚处能否及时进入视野？',
+                      gameplay_review='往返中哪里会误走或被迫停顿？',
+                      director='从相邻经历走来，这段停留的长短合适吗？'),
+    'play': dict(mode='duo', deepen=['level', 'challenge', 'encounter'],
+                 intent='让各条路线沿途都有值得琢磨的局部玩法，亮点之外也好玩',
+                 art_review='连续行动时能及时读出下一处选择及其后果吗？',
+                 gameplay_review='分路实走时，哪些段落有意思，哪些只剩赶路或重复？',
+                 director='各段乐趣如何呼应，局部亮点是否掩盖了其余路段的空白？'),
+    'explore': dict(mode='studio', deepen=['level', 'composition', 'challenge'],
+                    intent='让分支各有发现又能彼此串联，走到每个尽头都有收获',
+                    art_review='分岔和重逢处有哪些能辨认方向的视觉线索？',
+                    gameplay_review='逐路走到底发现了什么，折返后还能接上原来的探索吗？',
+                    director='各片空间能独立成立又让人理解它们的联系吗？'),
+    'feature': dict(mode='studio', deepen=['level', 'art', 'composition'],
+                    intent='给玩家一段在别处难以替代的体验',
+                    art_review='最特殊的瞬间在实际镜头里是否清楚？',
+                    gameplay_review='玩家能亲自感受这处独特之处，并理解自己的行动结果吗？',
+                    director='拿掉最显眼的设计，整个区域会失去什么？'),
+    'service': dict(mode='solo', deepen=['level', 'story'],
+                    intent='让玩家容易理解并使用这里提供的功能，再从容离开',
+                    art_review='需要使用的地方是否一眼能找到，状态变化是否看得清？',
+                    gameplay_review='找到、使用、再离开时，哪里会困惑或多走冤枉路？',
+                    director='这项功能在此时此地是否方便，反复使用会不会拖慢行程？'),
+}
+DEFAULT_REVIEW = dict(art_review='实际视野中，形体层次和行动线索是否清楚？',
+                      gameplay_review='首访与回访时，玩家实际做出了哪些选择？',
+                      director='这段体验对所在区域有何价值？')
+QUESTIONS = {
+    'level': '往返实走时，空间和行动怎样共同支持这段经历？',
+    'composition': '哪些形体和留白能让人在移动中读懂整房？',
+    'art': '如何用视觉关系传达这段经历并保护行动线索？',
+    'story': '这里的用途和使用后的变化，怎样让玩家自然理解？',
+    'challenge': '哪些地方值得玩家做判断，哪些地方应该留出喘息？',
+    'encounter': '若有动态行为，玩家能如何察觉、应对并重新尝试？',
+    'engineer': '哪一处假设最需要用真实身体、相机与输入先行验证？',
+}
+
+
+def plan(contract):
+    """Validate the shared fields here. prepare additionally checks real ports and reachability."""
+    required = {'entry', 'goal', 'abilities'}
+    require(isinstance(contract, dict) and required <= contract.keys() <= required | {'history', 'stage', 'mission'},
+            '只接受 entry、goal、abilities 以及可选 history、stage、mission')
+    for field in ('entry', 'goal'):
+        string(contract[field], field)
+    for field, valid in [('abilities', ABILITIES), ('history', HISTORY)]:
+        values = contract.get(field, [])
+        require(isinstance(values, list) and all(isinstance(v, str) and v in valid for v in values)
+                and len(values) == len(set(values)), f'{field} 必须是无重复的已知代号列表')
+    require(contract.get('stage', '未指定') in ('早期', '中期', '后期', '未指定'), '未知进程')
+    return program(contract.get('mission', {}))
+
+
+def program(mission):
+    """Staffing and review defaults also apply to older workflows without a visit contract."""
+    require(isinstance(mission, dict) and mission.keys() <= {'primary', 'secondary', 'before', 'after', 'mode'},
+            'mission 只接受 primary、secondary、before、after、mode')
+    primary = mission.get('primary')
+    require(not mission or isinstance(primary, str) and primary in MISSIONS, '需要已知的 primary 代号')
+    secondary = mission.get('secondary', [])
+    require(isinstance(secondary, list) and all(isinstance(v, str) and v in MISSIONS for v in secondary)
+            and primary not in secondary and len(set(secondary)) == len(secondary), 'secondary 需要不同的其他使命代号')
+    recommended = MISSIONS[primary]['mode'] if primary else 'studio'
+    mode = mission.get('mode', recommended)
+    require(isinstance(mode, str) and mode in MODES, 'mode 只接受 solo、duo、studio')
+    aims = [MISSIONS[k] for k in [primary, *secondary]] if primary else []
+    brief = aims[0]['intent'] + '。' if aims else ''
+    if secondary:
+        brief += '可兼顾' + '、'.join(a['intent'] for a in aims[1:]) + '。'
+    for key, label in [('before', '进入前'), ('after', '离开后')]:
+        if key in mission:
+            pace = mission[key]
+            require(isinstance(pace, str) and pace in PACE, f'{key} 需要已知节奏代号')
+            brief += label + '节奏' + PACE[pace] + '。'
+    deepen = list(dict.fromkeys(role for aim in aims for role in aim['deepen']))
+    review = {role: ''.join(a[role] for a in aims) or default for role, default in DEFAULT_REVIEW.items()}
+    return dict(primary=primary, secondary=secondary, before=mission.get('before'), after=mission.get('after'),
+                recommended_mode=recommended, mode=mode, count=MODES[mode], brief=brief,
+                deepen=deepen or ['composition', 'challenge'], review=review,
+                quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
+
+
+def for_role(result, role):
+    """Never include other roles, private staffing or dispatch these as blind packets."""
+    questions = {**QUESTIONS, **result['review'], 'quality': result['quality']}
+    require(role in questions, '请使用受支持的深化或审核角色，首轮与盲审走专用入口')
+    return dict(只读入口=route(role)['read'], 房间意图=result['brief'], 问题=questions[role])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    command = parser.add_subparsers(dest='action', required=True).add_parser('plan')
+    command.add_argument('contract', help='与 prepare 共用的仓库相对合同路径')
+    command.add_argument('--role', help='仅输出本角色的只读入口、匿名意图和问题')
+    args = parser.parse_args()
+    try:
+        result = plan(load(local(args.contract)))
+        print(encode(result if args.role is None else for_role(result, args.role)))
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        parser.error(str(exc))
