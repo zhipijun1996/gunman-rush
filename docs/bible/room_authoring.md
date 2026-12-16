@@ -36,7 +36,7 @@
 
 ### 草图送审前的取舍
 
-草图附直接邻房接缝与无标注轮廓。上下出口从倒数第二个踏面看向末台、缺口和接收岸底面；同侧多层特别检查是不是多读出一扇门。先尝试疑似通路，再核对真实越界方向。用户确认草图后实例化；实测需要改变主路线或出口读法时，先确认修订草图。
+草图附直接邻房接缝与无标注轮廓。上下出口从倒数第二个踏面看向末台、缺口和接收岸底面；同侧多层特别检查是不是多读出一扇门。先尝试疑似通路，再核对真实越界方向。用户确认或在其授权内由区域总监签选后实例化；实测需要改变主路线或出口读法时，先确认修订草图。
 
 保留剖面中承担行动、预读和恢复的空腔，从边界、洞顶或构件围出岩岸和短台。每段主路从实际来向用同一角色尺度看一次无字画面，认出场所、下一处可站面和危险边界。岩壁从山体或洞顶生出，建筑从受力构件追到基座。连续等距等高小台、突兀断口或用途不明的下凹若打断主形，优先重排地形。把箭头加回去只用于复核解法。
 
@@ -73,20 +73,31 @@
 
 ## 接续与阶段验收
 
-从仓库根目录使用 `python3 tools/room_review/room_production.py context 房号 --stage design --intent '本次意图'`。引擎以 [工具链锁](../../config/toolchain.json) 为准。首次使用先运行 `python3 tools/setup_environment.py --engine-only` 与 `bash tools/godot.sh --headless --path production --import`。上下文指向本仓库的 skill 版本和现行记录。表内 `read` 按入口与本房条件使用；实现、美术和对照按已选对象展开。首遇审核按[独立审核 skill](../../.agents/skills/godot-room-playtest-review/SKILL.md)使用独立任务与筛过的玩家输入。
+新房或实质重做先走独立构思。总监提供区域身份、必要进度和真实边界，每个创作者只收自身任务包及 `python3 tools/work_roles.py ideation` 指定的首轮资料。四份匿名整房图分别完成，总监先看无字图、留观察，再揭示玩法并选一案。合流前隔离已有布局和美术案例，合流后才给获认可的参考。选稿可深化或全部退回。独立审核从单案灰盒开始。
+
+下表用于选定后的制作与证据核对。授权的工程角色可从仓库根用 `python3 tools/room_review/room_production.py context 房号 --stage design --intent '本次意图'` 核实现有输入。该命令含旧布局信息，禁止把原始输出转发给独立构思或首遇角色。阶段角色从[角色表](../project/roles.json)解析其单一默认技能，用 `python3 tools/work_roles.py 角色 --skill 技能` 切换同角色专项。质量策略的技能列表仅核覆盖，不整包加载。引擎和导入以[工具链锁](../../config/toolchain.json)为准。真实首遇用 `review prepare` 后的玩家包和独立 `blind` 角色。封存后另派对照审核。
 
 <!-- room-stage-routes -->
-| 阶段 | 仓库 skill | 本阶段入口 | 必需证据 | 下一步 |
+| 阶段 | 负责角色 | 本阶段入口 | 必需证据 | 下一步 |
 | --- | --- | --- | --- | --- |
-| `design` | `godot-recoil-level-design,godot-room-art` | `docs/bible/room_authoring.md#布局与构图,docs/project/worklines/room_rebuild/scope.md` | `sketch` | 从可用来向画共用草图，比较关系，按原确认规则送审。 |
-| `implementation` | `godot-recoil-level-design` | `docs/bible/room_authoring.md#普通房间组装,docs/project/module_map.md` | `sketch,approval,runtime,recovery` | 对确认草图和对象查完整合同，从真实来向实走关键段及恢复。 |
-| `art` | `godot-room-art` | `docs/bible/visual_bible.md,docs/bible/terrain_materials.md` | `normal_camera,motion` | 按实际材质与关键机位组装和复看，保护路线、信号与轮廓。 |
-| `compare` | `godot-room-playtest-review` | `.agents/skills/godot-room-playtest-review/review.md,docs/project/worklines/room_rebuild/scope.md` | `first_encounter,comparison` | 核对已封存首遇、目标和认可范围，落实针对性复核。 |
+| `design` | `level` | `docs/bible/room_authoring.md#布局与构图,docs/project/worklines/room_rebuild/scope.md` | `sketch` | 从入选方案联合构图，保留需验证的体验。 |
+| `implementation` | `engineer` | `docs/bible/room_authoring.md#普通房间组装,docs/project/module_map.md` | `sketch,approval,runtime,recovery` | 对确认草图和对象查完整合同，从真实来向实走关键段及恢复。 |
+| `art` | `environment` | `docs/bible/visual_bible.md,docs/bible/terrain_materials.md` | `normal_camera,motion` | 按实际材质与关键机位组装和复看，保护路线、信号与轮廓。 |
+| `compare` | `gameplay_review` | `.agents/skills/godot-room-playtest-review/review.md,docs/project/worklines/room_rebuild/scope.md` | `first_encounter,comparison` | 核对已封存首遇、目标和认可范围，落实针对性复核。 |
 <!-- /room-stage-routes -->
 
 `catalog --kind object` 浏览机关与预组，`catalog --kind enemy` 浏览怪物与首领。`catalog` 显示全库范围，`search` 可按判断、改变的条件、能力和环境检索，`detail ID@字段=模式` 展开该选择及其必要依赖；加 `--read-contract` 一并读取选中项目和依赖的现行正文。区域筛选使用正式运行区域，例如 `--region windchime_plains`。在进入施工前打开详情指向的对象页，再按 Definition 和运行合同确认默认值、端口、实际互作、恢复与状态寿命。完整入口和样例结果见[房间生产交接](../project/worklines/room_rebuild/scope.md#逐房生产入口)。
 
-房间记录保留现行目标、简短决定、受影响证据和认可来源。可保留既有认可的具体范围。实现从已经确认的草图继续；主路线、出口读法或关键体验发生实质变化时把受影响内容送审。技术检查与专业判断分别记录；独立 AI 审核和人类首玩分别归档。声明阶段已接受时，`check ROOM --stage STAGE` 会核对必需证据、内容指纹和产物哈希。对选定风险设置不适用时，应说明实际空间或机制为什么不触发该风险。CI 的普通房检查拒绝仓库记录中无证据的阶段接受声明。新建或实质重做的整房用 `check ROOM --stage delivery` 一起检查四阶段；工作线只有在此门槛成立后才记录整房接受 `delivery`。局部修改继续走受影响阶段。独立对照的通过记录应引用首遇工具的封存收据，保证房号和首遇原件哈希一致。
+房间记录保留现行目标、简短决定、受影响证据和认可来源。可保留既有认可的具体范围。实现从已经确认的草图继续；主路线、出口读法或关键体验发生实质变化时重新选稿。超出授权、区域方向改变和最终里程碑由用户确认。技术检查与专业判断分别记录；独立 AI 审核和人类首玩分别归档。声明阶段已接受时，`check ROOM --stage STAGE` 会核对必需证据、内容指纹和产物哈希。对选定风险设置不适用时，应说明实际空间或机制为什么不触发该风险。CI 的普通房检查拒绝仓库记录中无证据的阶段接受声明。新建或实质重做的整房用 `check ROOM --stage delivery` 一起检查四阶段；工作线只有在此门槛成立后才记录整房接受 `delivery`。局部修改继续走受影响阶段。独立对照的通过记录应引用首遇工具的封存收据，保证房号和首遇原件哈希一致。
+
+### 授权内的草图选用
+
+历史用户认可沿用 `approval` 中的范围和来源。区域总监在授权范围内选稿时，设置 `checks.approval.authority` 为 `director`，只用于该房当前草图的施工。不要把总监意见写入用户认可。除现行输入指纹外，`checks.approval.artifacts` 登记两份 JSON 的相对路径、SHA-256 和以下 `role`。
+
+- `authorization` 由主调度记录实际用户授权，写 `authority=user`、`scope=room_selection`、明确的 `rooms` 房号列表和 `source` 原始授权出处。
+- `selection` 由总监记录 `authority=director`、`scope=room_selection`、`room`、匿名选稿编号 `choice`、依据 `reason`、`input_sha256` 当前草图指纹、`authorization_sha256` 授权文件摘要。
+
+工具核对身份声明与文件一致性，授权来源真实性由交付人复核。两份材料都不能证明用户已体验或接受最终内容。
 
 ### 手机网页送审
 

@@ -57,6 +57,10 @@ jobs:
           python3 tools/check_docs.py
           python3 tools/check_quality.py
           python3 -m unittest discover -s tests -p test_context_navigation.py
+          python3 -m unittest discover -s tests -p 'test_dispatch*.py'
+          python3 -m unittest discover -s tests -p 'test_work_*.py'
+          python3 tools/work_knowledge.py check
+          PYTHONPATH=tools python3 -m unittest discover -s tools/room_review -p test_production_gate.py
       - name: Install locked editor
         run: python3 tools/setup_environment.py --engine-only
       - name: Standalone room composition

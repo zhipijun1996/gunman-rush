@@ -4,6 +4,7 @@
 
 | 要修改的内容 | 实现与数据 |
 | --- | --- |
+| 自主任务与上下文 | [主 Agent 工作流](dispatch.md)、[子任务队列](../../tools/dispatch.py)、[房间最小事实](../../tools/work_room.py) |
 | 默认试玩与存档 | [标题、暂停与世界生命周期](../../production/game/application/world_shell.gd)、[游戏世界](../../production/rooms/world/world.tscn)、[跨房宿主](../../production/rooms/world/world_game_host.gd)、[世界存档](../../production/game/platform/persistence/playable_world_save.gd) |
 | 地图与实体关卡 | [世界输入](../data/world/README.md)、[房间路径绑定](../../production/config/imported_world/bindings.json)、[前三房](../../production/rooms/world)、[相邻接收段](../../production/rooms/world/receivers) |
 | 装配和试玩 | [OrdinaryRoomSession](../../production/rooms/ordinary_room_session.gd)、[房间编解码器](../../production/game/world/levels/world_room_document.gd)、[共享装配](../../production/game/world/elements/world_room_assembly.gd) |

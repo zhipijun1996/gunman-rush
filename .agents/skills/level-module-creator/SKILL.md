@@ -1,22 +1,20 @@
 ---
 name: level-module-creator
-description: 固定房间/Section内容制作与机关复用；名称保留兼容，不用于随机模块扩池。
+description: 将唯一入选方案接入正式控制器，搭建固定房间灰盒或获授权的实装。
 ---
 
-# level-module-creator
+# 房间工程实现
 
 ## 适用任务
 
-固定房间/Section内容制作与机关复用；名称保留兼容，不用于随机模块扩池。
+只接收入选空间、接口、角色尺度、验证问题和写集。先核[世界输入](../../../docs/data/world/README.md)与当前版本绑定。未授权的演练使用隔离副本，保留正式房源原状。
 
 ## 操作
 
-1. 以 schema 3 房间数据放置地形、机关与怪物，给每个实例稳定 ID。
-2. 在 `production/` 的实际控制器、材质和机关消费者中检查入口、落点、信号与恢复。
-3. 旧世界设计仅用于冻结平原的复现。
+1. 核对 construction 的 bounds_world 和 opening_world，沿 schema 3 在同一房源写地形、实例及稳定 ID。标明未实现的假设，不用未入选方案填空。
+2. 沿 `production/` [普通房间宿主](../../../docs/bible/room_authoring.md#普通房间组装)接入实际控制器、材质、怪物和[机关](../../../docs/data/world_objects.md)。保持几何和外观分工、端口类型、唯一状态提交与事件驱动表现。新增行为先确认独立定义、恢复与消费合同。
+3. 用真实身体从指定来向检查门台、上下门落脚、视野、资源和受挫后的再尝试。无法按图兑现时附反例退回设计，核心参数和物理保持不变。
 
 ## 验证与交付
 
-用真实Motor验证出返程、上下门落脚、镜头及状态；按任务区分结构与完整美术/遭遇。
-
-[世界输入](../../../docs/data/world/README.md) · [房间制作](../../../docs/bible/room_authoring.md) · [验收](../../../docs/project/development.md)
+运行 `python3 tools/check_ordinary_rooms.py` 与受影响专项。交同源房间、实际启动方式、版本、进返程与失败证据。定向检查、真实输入和未实装内容分列，独审材料由集成方另备。

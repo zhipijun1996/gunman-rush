@@ -1,0 +1,102 @@
+[
+  {
+    "id": "game.identity",
+    "category": "identity",
+    "region": "*",
+    "topic": "identity",
+    "status": "current",
+    "by": "canonical",
+    "summary": "《失序之钟》是固定世界类银河恶魔城。跳跃、反冲与已获能力服务于探索、战斗与回访。",
+    "source": "docs/bible/game_design.md",
+    "sha256": "34642d1481cffa9c887c9e9cc004921af9a0c0ea5fa6530365bc192e6a566f7f"
+  },
+  {
+    "id": "player.motion",
+    "category": "engineering",
+    "region": "*",
+    "topic": "motion",
+    "status": "current",
+    "by": "canonical",
+    "summary": "角色运动参数取正式工程调校，按当前已获能力验证。",
+    "source": "production/config/player_tuning.json",
+    "sha256": "30f3654ae68e114ebbabf8b1912faa2b8513af4c6c9fcb1884a1be4a324640f0"
+  },
+  {
+    "id": "world.camera",
+    "category": "engineering",
+    "region": "*",
+    "topic": "camera",
+    "status": "current",
+    "by": "canonical",
+    "summary": "正常机位核验使用正式相机的缩放、视野前移与跟随参数。",
+    "source": "production/config/world_camera.json",
+    "sha256": "e0aa25785ffb449c821ab4472455d63d7ca4f71e53d765a9a3e9259255a60e47"
+  },
+  {
+    "id": "world.connectivity",
+    "category": "world",
+    "region": "*",
+    "topic": "connectivity",
+    "status": "current",
+    "by": "canonical",
+    "summary": "现行世界内容取版本锁所指不可变包，通行资格需按来向复核。",
+    "source": "production/config/imported_world/current.lock.json",
+    "sha256": "848873b1bca960e025b4332a34c69b9afde64a74f1948440503f4e016e1f3c25"
+  },
+  {
+    "id": "world.binding",
+    "category": "world",
+    "region": "*",
+    "topic": "binding",
+    "status": "current",
+    "by": "canonical",
+    "summary": "须区分已装配房间、跨区接收段和仅存在规划的地点。",
+    "source": "production/config/imported_world/bindings.json",
+    "sha256": "6616d85537a59a007ee0289f6aefc9ad0e029eed7c360655c17c82928f36f1d2"
+  },
+  {
+    "id": "plains.p14-gate",
+    "category": "visual",
+    "region": "P",
+    "topic": "gate",
+    "status": "current",
+    "by": "user",
+    "summary": "认可跨区货闸设计方向，含远处货桥、嵌岩侧门与飞轮兑现。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P14.json",
+    "sha256": "3285d8e54b77a7bc59757de64c1d5ee62c35b23584cbec8adf00dab4cb5293e6",
+    "approval_index": 1
+  },
+  {
+    "id": "plains.opening",
+    "category": "experience",
+    "region": "P",
+    "topic": "opening",
+    "status": "current",
+    "by": "record",
+    "summary": "P01 从醒来到拾枪，理解向下射击可将身体向上推，可自选晾草架练习或走普通东路。 已接受阶段 design。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P01.json",
+    "sha256": "91d448bb27a064cc056e6bf3b457fe2c9e392322d72e07e7ca6c033b6c7f97d0"
+  },
+  {
+    "id": "plains.yard",
+    "category": "experience",
+    "region": "P",
+    "topic": "yard",
+    "status": "current",
+    "by": "record",
+    "summary": "P09 从 P18 在真实来向上依次搭三座斜行载台，分岔去开西侧回镇闩或从东侧进工厂。 已接受阶段 design、implementation。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P09.json",
+    "sha256": "0cae4f67ff97da548b6907a8588baf4d010c664de15d57cc69a94f31f04039cd"
+  },
+  {
+    "id": "plains.review",
+    "category": "lesson",
+    "region": "P",
+    "topic": "review",
+    "status": "candidate",
+    "by": "curator",
+    "summary": "设计方向与实现验收应分别留证，能否推广到其他区待审。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P14.json",
+    "sha256": "3285d8e54b77a7bc59757de64c1d5ee62c35b23584cbec8adf00dab4cb5293e6"
+  }
+]

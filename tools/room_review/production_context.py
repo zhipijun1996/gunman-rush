@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 
+from work_roles import route as role_route
 from room_review.production_sources import (
     ELEMENTS, IMPORT, METHOD, PROJECT, ROOT, WORKLINE, digest, process, read_json, rel, resource, snapshot,
 )
@@ -34,8 +35,9 @@ def routes():
     result = {}
     for line in rows.splitlines():
         if line.startswith("| `"):
-            stage, skills, inputs, required, action = (x.strip() for x in line.split("|")[1:-1])
-            result[stage.strip("`")] = dict(skills=skills.strip("`").split(","),
+            stage, role, inputs, required, action = (x.strip() for x in line.split("|")[1:-1])
+            owner = role_route(role.strip("`"))
+            result[stage.strip("`")] = dict(skills=[owner["skill"]], worker=owner,
                                           inputs=inputs.strip("`").split(","),
                                           required=required.strip("`").split(","), action=action)
     if not result:
@@ -216,6 +218,8 @@ def context(world, catalog, room, stage, intent):
         "new_game": "标题新游戏，醒来未拾枪" if room == "P01" else None,
         "skills": [{"path": rel(SKILLS / skill / "SKILL.md"), "sha256": digest(SKILLS / skill / "SKILL.md")}
                    for skill in route["skills"]],
+        "worker": route["worker"],
+        "audience": "工程核对与选稿后接续，禁止发送给独立构思或首遇",
         "read": route["inputs"],
         "method": rel(METHOD),
         "checks": evaluate(world, room, record, stage, signatures),
@@ -277,7 +281,10 @@ def validate_file(path, kind):
     if suffix == ".md":
         return header.lstrip().startswith(b"#")
     if suffix == ".json":
-        return isinstance(read_json(path), dict)
+        try:
+            return isinstance(read_json(path), dict)
+        except ValueError:
+            return False
     return False
 
 
@@ -332,6 +339,49 @@ def standing_surfaces(room, path):
                 fixed_solid_fraction=data["fixed_solid_fraction"])
 
 
+def approval_error(room, record, evidence):
+    """Called only after paths, file types, digests and source signature match."""
+    def present(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    proof = evidence["artifacts"]
+    authority = evidence.get("authority", "user")
+    approvals = record.get("approval", [])
+    if not isinstance(approvals, list) or any(
+            not isinstance(a, dict) or a.get("authority", "user") != "user"
+            or a.get("scope") == "room_selection" for a in approvals):
+        return "用户认可记录中不得登记其他角色的决定"
+    if authority == "user":
+        for entry in proof:
+            path = ROOT / entry["path"]
+            payload = read_json(path) if path.suffix.lower() == ".json" else {}
+            if (entry.get("role") in ("authorization", "selection")
+                    or payload.get("authority", "user") != "user"
+                    or payload.get("scope") == "room_selection"):
+                return "总监选稿和授权材料不能作为用户确认"
+        if not any(present(a.get("scope")) and present(a.get("source")) for a in approvals):
+            return "需要用户确认的具体范围和来源"
+        return None
+    if (authority != "director" or len(proof) != 2
+            or any(not entry["path"].endswith(".json") for entry in proof)
+            or sorted(str(entry.get("role")) for entry in proof) != ["authorization", "selection"]):
+        return "需要用户授权和区域总监选稿的两份 JSON 证据"
+    files = {entry["role"]: entry for entry in proof}
+    grant = read_json(ROOT / files["authorization"]["path"])
+    decision = read_json(ROOT / files["selection"]["path"])
+    if (grant.get("authority") != "user" or grant.get("scope") != "room_selection"
+            or not isinstance(grant.get("rooms"), list) or room not in grant["rooms"]
+            or not present(grant.get("source"))):
+        return "用户授权必须注明本房、出处和逐房选稿范围"
+    if (decision.get("authority") != "director" or decision.get("scope") != "room_selection"
+            or decision.get("room") != room or not present(decision.get("choice"))
+            or not present(decision.get("reason"))
+            or decision.get("authorization_sha256") != files["authorization"]["sha256"]
+            or decision.get("input_sha256") != evidence["input_sha256"]):
+        return "总监选稿需绑定授权和本房当前草图，注明匿名编号与依据"
+    return None
+
+
 def evaluate(world, room, record, stage, signatures=None):
     if stage == "delivery":
         shared = source_signatures(world, room, record) if record else None
@@ -369,8 +419,11 @@ def evaluate(world, room, record, stage, signatures=None):
             if evidence.get("input_sha256") != expected[kind]:
                 errors.append("来源已变或未登记，按当前来源复核后更新指纹")
             proof = evidence.get("artifacts", [])
-            if not proof:
+            if (not isinstance(proof, list) or not proof
+                    or any(not isinstance(entry, dict) or not isinstance(entry.get("path"), str)
+                           for entry in proof)):
                 errors.append("缺证据产物")
+                proof = []
             for item in proof:
                 path = ROOT / item["path"]
                 if not path.resolve().is_relative_to(ROOT) or not validate_file(path, kind):
@@ -383,10 +436,10 @@ def evaluate(world, room, record, stage, signatures=None):
                 missing = set(record.get("art_segments", [])) - {item.get("segment") for item in proof}
                 if missing:
                     errors.append(f"缺少重点区段的 {kind} 证据：{', '.join(sorted(missing))}")
-            if kind == "approval" and not any(
-                approved.get("scope") and approved.get("source") for approved in record.get("approval", [])
-            ):
-                errors.append("需要用户确认的具体范围和来源")
+            if kind == "approval" and not errors:
+                error = approval_error(room, record, evidence)
+                if error:
+                    errors.append(error)
             if kind == "comparison":
                 first = checks.get("first_encounter", {}).get("artifacts", [])
                 seal_ref = evidence.get("seal_receipt")
@@ -400,6 +453,8 @@ def evaluate(world, room, record, stage, signatures=None):
                         errors.append("首遇封存收据与房号或观察原件不符")
             if errors:
                 state, action = "失败", "；".join(errors)
+            elif kind == "approval" and evidence.get("authority") == "director":
+                action = "区域总监授权内选稿，仅用于本房施工，不代表用户认可"
             elif not evidence.get("next"):
                 action = ("草图文件和来源匹配；构图与玩法需单独审看"
                           if kind == "sketch" else "来源指纹与证据哈希匹配")

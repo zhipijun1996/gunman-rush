@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import sys
+from work_roles import REGISTRY, roles, validate_roles
 from quality import task_record_paths, ROOT, policy, read_json, validate_record, validate_asset
 
 
@@ -30,15 +31,17 @@ def validate(root=ROOT):
             errors.append(f'Invalid/duplicate skill metadata: {path}')
             continue
         names.add(meta[1])
-        if meta[1] in p['core_skills']:
-            errors.extend(f'{meta[1]}: {error}' for error in skill_workflow_errors(content))
+        errors.extend(f'{meta[1]}: {error}' for error in skill_workflow_errors(content))
         for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)', content):
             if not target.startswith(('http:', 'https:', '#')) and not (path.parent / target.split('#')[0]).is_file():
                 errors.append(f'Broken skill reference: {path}: {target}')
+    if p.get('role_registry') != REGISTRY:
+        errors.append('Quality task coverage and role dispatch must share the role registry')
+    owners = validate_roles(names)
     if not set(p['core_skills']) <= names:
         errors.append('Missing core skills')
     for task_type, rule in p['task_types'].items():
-        if not set(rule.get('skills', [])) <= names:
+        if not set(rule.get('skills', [])) <= owners.keys():
             errors.append(f'Unknown task skill: {task_type}')
     room_skills = {'godot-recoil-level-design', 'godot-room-art'}
     for kind in ('ordinary_room', 'level_module', 'region'):
@@ -73,7 +76,7 @@ def main():
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         return 1
-    print(f'PASS: {len(policy()["core_skills"])} core skills, references, {len(policy()["templates"])} templates, current content records; STATIC ONLY.')
+    print(f'PASS: {len(roles())} roles, {sum(len(r["skills"]) for r in roles().values())} routed skills, references, {len(policy()["templates"])} templates, current content records; STATIC ONLY.')
     return 0
 
 
