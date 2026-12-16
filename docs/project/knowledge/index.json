@@ -120,5 +120,69 @@
     "summary": "仅限风铃平原 P06。用户认可 0af9bb364 归巢动态灰盒。A1 保持直行、双铃换岸、主动搭乘与落巢，四份美术独立探索。正式画风未定，待核无提示折返及连续全程。",
     "source": "docs/project/worklines/autonomy/bells-case.md",
     "sha256": "590d4a74db6088dab7b75146c9523bd3d314515c1d76b0cfa18a237db65f7216"
+  },
+  {
+    "id": "dawn_readability",
+    "category": "lesson",
+    "region": "P",
+    "topic": "dawn-readability",
+    "status": "current",
+    "by": "art_review",
+    "summary": "复查移动中的机关反馈时，沿跟随镜头查看触发前后的相邻帧，核对动作、目标响应和遮挡的先后。抽帧能定位线索，玩家能否看懂触发原因，还需让新玩家按正常速度无提示试玩。",
+    "source": "docs/project/knowledge/dawn.md",
+    "sha256": "1bb31cfe949d3977ff0d4227902e230878c11a57fe61404711a15c5465c235f3",
+    "routes": {
+      "director": [
+        "resume"
+      ],
+      "environment": [
+        "production"
+      ],
+      "animation": [
+        "production"
+      ],
+      "art": [
+        "production"
+      ],
+      "art_review": [
+        "review"
+      ],
+      "gameplay_review": [
+        "review"
+      ]
+    }
+  },
+  {
+    "id": "dawn_evidence",
+    "category": "lesson",
+    "region": "P",
+    "topic": "dawn-evidence",
+    "status": "current",
+    "by": "quality",
+    "summary": "比较视觉效果时，用同版实机沿同一路线逐项开关效果，核对同一时刻的角色、相机和机关状态。影片同步只验证导出。性能另记运行环境、计时范围和未测项，手机表现需在目标机实测。",
+    "source": "docs/project/knowledge/dawn.md",
+    "sha256": "1bb31cfe949d3977ff0d4227902e230878c11a57fe61404711a15c5465c235f3",
+    "routes": {
+      "engineer": [
+        "production"
+      ],
+      "integration": [
+        "production"
+      ],
+      "quality": [
+        "review"
+      ]
+    }
+  },
+  {
+    "id": "plains.dawn-handoff",
+    "category": "experience",
+    "region": "P",
+    "topic": "dawn-handoff",
+    "status": "current",
+    "by": "director",
+    "summary": "仅限风铃平原 P06。用户认可限 A0 灰盒试验。A2《晨潮》返工版经抽帧留作参照，正式画风未定，缺全程原速独审与无提示折返证据。邻房不预设玩家参与过归巢，另试两种经历如何影响辨路。",
+    "source": "docs/project/worklines/autonomy/dawn-handoff.md",
+    "sha256": "f829bed7e6f1ff1f6765ae972869cffe5f796022f11197491534c66bed487789"
   }
 ]

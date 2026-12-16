@@ -23,6 +23,12 @@ python3 tools/work_knowledge.py select blind review --region P
 
 阶段为 `ideation`、`merge`、`production`、`review`、`resume`。首轮构思和创意角色最多获得身份及工程事实。盲审和主调度的返回始终为空。区域用锁包区号，如 P，缺省只含全局条目。区域总监换会话时读取本区 resume 摘要和获派的当前授权。默认只展开最近四项经历、两项视觉范围及两项经验，更早的内容按具体疑问单独调取。
 
+## 按专业投放经验
+
+`lesson` 可以用可选的 `routes` 指定角色与阶段，例如 `{"environment":["production"],"art_review":["review"]}`。有此字段时仅交给列出的组合，curator 保留维护权限。沿用默认经验受众的条目可省略字段。显式受众限默认经验角色及 art、environment、animation。不得开通首轮构思、首遇或主调度。区域和来源校验仍然生效，先过滤再占两条经验的名额。空表、未知角色、重复或无效阶段均报错并排除该条。
+
+以风铃平原为例，制作时环境作者只拿动态辨识方法，工程接收同版对照方法。区域经历单列，保留用户实际认可的阶段。首遇的媒体和问题中不附方法或结论。重查可运行 `python3 -m unittest discover -s tests -p 'test_dawn_knowledge.py'`。
+
 ## 变更与复核
 
 1. 知识管理角色按[维护流程](../flows/curator.md)在同一 PR 中提出 `candidate`，引用仓库内真实材料。用 `sha256sum 文件路径` 计算 source 的 SHA-256。每个 id 唯一，topic 标明讨论对象，适用区域重叠的现行同类条目不能重复主题或摘要。单条不超过 200 字。

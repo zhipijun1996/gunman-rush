@@ -20,6 +20,7 @@ AUDIENCE = {
     'experience': {'director', 'world', 'level', 'story', 'encounter'},
     'lesson': {'director', 'quality', 'gameplay_review', 'art_review', 'engineer', 'integration'},
 }
+LESSON_RECIPIENTS = AUDIENCE['lesson'] | {'art', 'environment', 'animation'}
 # Only these canonical sources may supply initial facts. Do not follow links in them.
 FOUNDATION = {
     'identity': {'docs/bible/game_design.md'},
@@ -38,6 +39,19 @@ def experience_summary(record):
     stages = record['accepted_stages']
     require('design' in stages, '缺少已接受设计')
     return f"{record['room']} {record['design']['goal']} 已接受阶段 {'、'.join(stages)}。"
+
+
+def check_routes(row, role_ids):
+    if 'routes' not in row:
+        return
+    routes = row['routes']
+    require(row['category'] == 'lesson', '仅 lesson 可指定 routes')
+    require(isinstance(routes, dict) and routes, 'routes 需为非空角色表')
+    for role, phases in routes.items():
+        require(role in role_ids and role in LESSON_RECIPIENTS, f'routes 不允许角色 {role}')
+        require(isinstance(phases, list) and phases
+                and all(phase in PHASES and phase != 'ideation' for phase in phases)
+                and len(set(phases)) == len(phases), f'routes 角色 {role} 的阶段无效或重复')
 
 
 def check_source(row, role_ids):
@@ -83,6 +97,11 @@ def collect():
         seen.add(key)
         require(row['category'] in AUDIENCE and row['region'].strip(), f'{key} 分类或作用域错误')
         require(row['status'] in ('current', 'candidate', 'retired'), f'{key} 未知状态')
+        try:
+            check_routes(row, role_ids)
+        except ValueError as exc:
+            errors.append(f'{key} {exc}')
+            continue
         if row['status'] != 'current':
             continue
         summary = row['summary'].strip()
@@ -115,9 +134,12 @@ def select(role, phase, region=None):
         category = row['category']
         if row['region'] not in ('*', region) or category not in allowed:
             continue
-        readers = AUDIENCE[category]
-        if readers != '*' and role != 'curator' and role not in readers:
-            continue
+        if role != 'curator':
+            if 'routes' in row:
+                if phase not in row['routes'].get(role, ()):
+                    continue
+            elif AUDIENCE[category] != '*' and role not in AUDIENCE[category]:
+                continue
         if category in remaining:
             if remaining[category] == 0:
                 continue

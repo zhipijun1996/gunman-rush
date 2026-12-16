@@ -16,6 +16,10 @@
 | A2.7 | 分层调色与局部雾光，收住支架、旗绳与花穗的对比度，留出面具、白鸟、铜铃与踏面的读图空间。没有全屏后期滤镜。 |
 | A2.8 | [首遇与独审](observations.md)、[总监复审](verdict.md)及[技术核验](results.md)。先修短边采样与三角化，再依反馈补底口下穿标记、击铃短弧，整条路线重新录制。 |
 
+## 交给下一个房间
+
+合流后按需查[美术与技术制作交接](craft.md)。[本区接续](../../docs/project/worklines/autonomy/dawn-handoff.md)单列用户认可范围与待测项。
+
 ## 复现
 
 需要仓库的 Godot、X11、Python 3、带 libx264 和 drawtext 的 FFmpeg、ffprobe。无桌面时可在独立显示上启动 Xvfb，建议 4800×2800、24 位色。默认使用 :176 和 Mesa 软件渲染，已有桌面可设 DISPLAY。使用新的构建目录，已有隔离副本时跳过 stage。运行时不应同时改动来源文件。
