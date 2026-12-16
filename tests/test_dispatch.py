@@ -47,6 +47,7 @@ class DispatchTests(unittest.TestCase):
     def test_roles_are_bounded(self):
         for change in (dict(role='unknown'), dict(role='ideation'), dict(role='blind'),
                        dict(skill='art-director'), dict(phase='ideation', role='art', read=['old.png']),
+                       dict(phase='ideation', role='level', write=['build/level.json']),
                        dict(review=dict(mode='peer', role='director', brief='select'))):
             self.plan['tasks']['source'] = task('source.txt', **change)
             with self.subTest(change=change), self.assertRaises(ValueError):
@@ -60,6 +61,42 @@ class DispatchTests(unittest.TestCase):
         packet = self.act('start', actor='replacement')
         with self.assertRaises(ValueError):
             self.act('submit', token=packet['token'], evidence='unchanged')
+
+    def test_art_ideation_keeps_private_contract_for_peer_only(self):
+        self.enterContext(patch.object(dispatch, 'select', return_value=[{'summary': 'secret knowledge'}]))
+        art = 'build/secret_place/secret_draft.png'
+        for room in (None, 'P06'):
+            with self.subTest(room=room):
+                self.board.unlink(missing_ok=True)
+                (self.root / art).unlink(missing_ok=True)
+                draft = task(art, role='art', phase='ideation', brief='secret brief',
+                             accept='secret acceptance', rules=['secret rule'], free='secret choice',
+                             review={'mode': 'peer', 'brief': 'secret review'})
+                if room:
+                    draft['room'] = room
+                else:
+                    draft['region'] = 'secret region'
+                self.plan['tasks'] = {'secret_task': draft}
+                self.init()
+                job = self.act('start', 'secret_task', actor='secret_artist')
+                self.assertEqual(job['fork_turns'], 'none')
+                self.assertEqual(self.act('status')['active'], {'secret_task': job['task_name']})
+                for private in ('secret', 'P06', '已确认摘要', 'private goal', 'build/'):
+                    self.assertNotIn(private, dispatch.encode(job))
+                for visible in ('art.md', 'art-director', '游戏身份', '调度者落盘', job['token']):
+                    self.assertIn(visible, job['message'])
+                body = json.loads(job['message'][job['message'].index('{'):])
+                self.assertEqual('房间事实' in body, bool(room))
+                if room:
+                    self.assertNotIn('d005', dispatch.encode(body))
+                    self.assertTrue(body['房间事实']['接口'])
+                    self.assertTrue(body['房间事实']['视野'])
+                (self.root / art).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / art).write_bytes(b'draft')
+                self.act('submit', 'secret_task', token=job['token'], evidence='saved')
+                peer = self.act('review', 'secret_task', actor='reader')
+                for visible in (art, 'secret acceptance', 'secret rule', 'secret review'):
+                    self.assertIn(visible, peer['message'])
 
     def test_new_art_round_uses_empty_paths_and_updates_consumers(self):
         art = 'build/page.png'
@@ -76,7 +113,9 @@ class DispatchTests(unittest.TestCase):
         self.assertNotIn('PRIOR', packet['message'])
         self.assertNotIn(art, packet['message'])
         new = 'build/artist2/page.png'
-        self.assertIn(new, packet['message'])
+        self.assertNotIn(new, packet['message'])
+        self.assertNotEqual(first['task_name'], packet['task_name'])
+        self.assertEqual(dispatch.load(self.board)['plan']['tasks']['source']['write'], [new])
         self.assertEqual(dispatch.load(self.board)['plan']['tasks']['final']['read'], [new])
         self.assertTrue((self.root / art).exists())
 

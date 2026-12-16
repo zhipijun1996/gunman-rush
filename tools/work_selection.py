@@ -1,34 +1,40 @@
-"""Four independent whole-room proposals. Only the coordinator handles the key."""
+"""Blind review of independent whole-room proposals. Only the coordinator handles the key."""
 import argparse
+import json
 import math
+import re
 import secrets
 
-from dispatch import context, instructions, digest, encode, load, local, require, save, single_writer, string
-from work_room import entry_centers, room_facts
+from dispatch import digest, encode, load, local, require, save, single_writer, string
+from work_ideation import prepare
+from work_room import room_facts
 
 TEXT = ('title', 'idea', 'visit', 'revisit', 'risk')
 GEOMETRY = dict(ground=4, ledges=3, lifts=5, route=2, **{'return': 2}, shots=2)
-NUMBERS = ['01', '02', '03', '04']
+NUMBERS = [f'{i:02}' for i in range(1, 13)]
 
 
-def prepare(root, room, brief, prompts):
-    require(isinstance(prompts, list) and len(prompts) == 4 and len(set(prompts)) == 4,
-            '四个独立切入点，第一案保留完全自由')
-    require('自由' in string(prompts[0], '自由案'), '第一案留给自由构思')
-    facts = room_facts(room)
-    guide = instructions(context('ideation', 'ideation', facts['plan']['region']))
-    common = dict(guide, 简报=string(brief.strip(), '简报'), 房间事实=facts)
-    common['入场角色中心坐标'] = entry_centers(facts)
-    common['交付'] = ('仅返回一份匿名 JSON，无作者、方向或自评。地形坐标 y 向下。'
-                    'ground [[左,顶,宽,高]]，ledges 单向踏面 [[左,顶,宽]]，'
-                    'lifts [[左,顶,宽,终点左,终点顶]]。不使用的数组留空。'
-                    'route 首访脚底轨迹、return 回访路径、shots 三个机位中心均为 [[x,y]]。'
-                    'title 标题、idea 体验、visit 首访与失败恢复、revisit 回访变化、risk 待验证问题均为字符串。'
-                    '调度将统一出图。只读两个指定入口，不查原作、历史、其他任务或兄弟文件。')
-    for i, prompt in enumerate(prompts):
-        packet = dict(common, 切入点=string(prompt, '切入点'))
-        save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))
-    return dict(room=room, packets=4)
+def concept(path):
+    require(path.suffix == '.md', '匿名构思请用 .md 纯文本')
+    source = path.read_text(encoding='utf-8-sig')
+    sections = re.split(r'(?m)^[ \t]*---[ \t]*$', source)
+    require(len(sections) == 2, '用独占一行的 --- 分隔空间关系草图与玩法取舍')
+    # Keep the indentation of diagrams, with or without plain Markdown fences.
+    sections[0] = re.sub(r'(?m)^[ \t]*```(?:text|plain|plaintext)?[ \t]*$', '', sections[0])
+    row = {key: string(part.strip('\n'), key) for key, part in zip(('outline', 'details'), sections)}
+    for part in row.values():
+        require(not re.search(r'(?im)^[ \t]*(?:#{1,6}[ \t]+\w|(?:作者|署名|标题|题目|方案名|切入点|'
+                              r'author|title)\s*[:：])', part), '请去掉标题和署名，保持匿名')
+        require(not re.search(r'(?m)^\s*```|\x00|\]\([^)]*\)|\{\s*"[^"]+"\s*:', part), '只收纯文本')
+        try:
+            value = json.loads(part)
+        except ValueError:
+            pass
+        else:
+            require(not isinstance(value, (dict, list)), '构思稿不收 JSON')
+        require(not re.search(r'(?i)(?:\d\s*[,，]\s*[+-]?\d|[xy]\s*[:：=]\s*[+-]?\d|'
+                              r'\d\s*(?:px\b|像素))', part), '请用相对空间关系，不写施工坐标')
+    return row
 
 
 def proposal(row):
@@ -90,18 +96,49 @@ def sheet(row, facts, annotated=False, shot=None):
 
 def freeze(root, room, candidates):
     require(len(candidates) == 4, '需要四案')
-    facts = room_facts(room)
     items = [proposal(load(p)) for p in candidates]
     require(len({digest([sorted(c[k]) for k in ('ground', 'ledges', 'lifts')]) for c in items}) == 4,
             '存在完全相同的空间，独立补稿后再封存')
+    return archive(root, room, items, 'geometry')
+
+
+def freeze_concepts(root, room, candidates):
+    require(len(candidates) in (4, 12), '需要 4 或 12 份匿名构思稿')
+    items = [concept(p) for p in candidates]
+    require(len({item['outline'].strip() for item in items}) == len(items),
+            '存在完全相同的空间草图，独立补稿后再封存')
+    return archive(root, room, items, 'concept')
+
+
+def outline(item, facts, kind):
+    return ('.md', item['outline']) if kind == 'concept' else ('.svg', sheet(item, facts))
+
+
+def archive(root, room, items, kind):
+    facts = room_facts(room)
     secrets.SystemRandom().shuffle(items)
     state = {'room': room, 'facts': digest(facts), 'round': 'outline', 'codes': {}}
+    if kind == 'concept':
+        state['format'] = kind
+    visible = root / 'outline'
+    visible.mkdir(parents=True)
     for code, item in zip(NUMBERS, items):
         state['codes'][code] = digest(item)
         save(root / 'private' / (code + '.json'), item)
-        visible = root / 'outline'
-        visible.mkdir(exist_ok=True)
-        (visible / (code + '.svg')).write_text(sheet(item, facts))
+        suffix, content = outline(item, facts, kind)
+        (visible / (code + suffix)).write_text(content, encoding='utf-8')
+    return state
+
+
+def read_state(manifest):
+    state = load(manifest)
+    if state.get('format') == 'concept':
+        seal = state.pop('seal', None)
+        require(seal == digest(state), '封存记录已变')
+    codes = state['codes']
+    count = len(codes)
+    require(count in ((4, 12) if state.get('format') == 'concept' else (4,))
+            and set(codes) == set(NUMBERS[:count]), '匿名编号不完整')
     return state
 
 
@@ -109,19 +146,22 @@ def verify(root, state):
     facts = room_facts(state['room'])
     require(digest(facts) == state['facts'], '房间事实已变，重新选稿')
     rows = {}
-    require(set(state['codes']) == set(NUMBERS), '匿名编号不完整')
     for code, fingerprint in state['codes'].items():
         item = load(root / 'private' / (code + '.json'))
-        require(digest(item) == fingerprint and
-                (root / 'outline' / (code + '.svg')).read_text() == sheet(item, facts),
-                '候选或无字图已变')
+        require(digest(item) == fingerprint, '候选已变')
+        suffix, content = outline(item, facts, state.get('format'))
+        require((root / 'outline' / (code + suffix)).read_text(encoding='utf-8') == content, '初读材料已变')
         rows[code] = item
     return facts, rows
 
 
-def expose(root, facts, rows):
+def expose(root, facts, rows, kind):
+    (root / 'details').mkdir()
     for code, item in rows.items():
         name = root / 'details' / code
+        if kind == 'concept':
+            name.with_suffix('.md').write_text(item['details'], encoding='utf-8')
+            continue
         save(name.with_suffix('.json'), {k: item[k] for k in TEXT})
         name.with_suffix('.svg').write_text(sheet(item, facts, True))
         for n, focus in enumerate(item['shots']):
@@ -134,10 +174,10 @@ def details_hash(root):
 
 
 def selected(manifest, room=None):
-    state = load(manifest)
+    state = read_state(manifest)
     require(room is None or room == state['room'], '选稿房号不一致')
-    require(state.get('round') == 'selected' and set(state.get('codes', {})) == set(NUMBERS)
-            and state.get('choice') in NUMBERS and state.get('observation')
+    require(state.get('round') == 'selected' and state.get('choice') in state['codes']
+            and state.get('observation')
             and state.get('reason'), '需总监先选定一案')
     winner = manifest.parent / 'selected.json'
     require(not winner.is_symlink(),
@@ -152,30 +192,34 @@ def run(a):
     root = manifest.parent
     require(a.folder.startswith('build/'), '草稿工作区须放在 build/')
     with single_writer(manifest):
-        if a.action in ('prepare', 'freeze'):
+        if a.action in ('prepare', 'freeze', 'freeze_concepts'):
             require(not any(root.iterdir()), '每轮选择使用独立空目录')
         if a.action == 'prepare':
-            return prepare(root, a.room, local(a.brief).read_text(), load(local(a.directions)))
-        if a.action == 'freeze':
-            state = freeze(root, a.room, [local(p) for p in a.candidates])
+            return prepare(root, a.room, load(local(a.contract)))
+        if a.action in ('freeze', 'freeze_concepts'):
+            collect = freeze_concepts if a.action == 'freeze_concepts' else freeze
+            state = collect(root, a.room, [local(p) for p in a.candidates])
         else:
-            state = load(manifest)
+            state = read_state(manifest)
             facts, rows = verify(root, state)
             if a.action == 'observe':
                 require(state['round'] == 'outline', '观察已经封存')
                 state.update(observation=string(a.observation, '审图记录'), round='revealed')
-                state['details'] = expose(root, facts, rows)
+                state['details'] = expose(root, facts, rows, state.get('format'))
             else:
                 require(state['round'] == 'revealed' and details_hash(root) == state['details'],
                         '须先封存初读，且揭示材料不得改变')
                 reason = string(a.reason, '选择依据与灰盒验证问题')
                 state.update(round=a.action, reason=reason)
                 if a.action != 'reject':
+                    require(a.code in rows, '本轮没有该编号')
                     state['choice'] = a.code
                 if a.action == 'select':
                     state['round'] = 'selected'
                     save(root / 'selected.json', rows[a.code])
                     state['archived'] = sorted(set(rows) - {a.code})
+        if state.get('format') == 'concept':
+            state['seal'] = digest(state)
         save(manifest, state)
     return {k: state[k] for k in ('room', 'round', 'choice', 'archived') if k in state}
 
@@ -185,11 +229,12 @@ if __name__ == '__main__':
     parser.add_argument('folder')
     sub = parser.add_subparsers(dest='action', required=True)
     prep = sub.add_parser('prepare')
-    for name in ('room', 'brief', 'directions'):
-        prep.add_argument(name)
-    freeze_cmd = sub.add_parser('freeze')
-    freeze_cmd.add_argument('room')
-    freeze_cmd.add_argument('candidates', nargs=4)
+    prep.add_argument('room')
+    prep.add_argument('contract')
+    for command in ('freeze_concepts', 'freeze'):
+        freeze_cmd = sub.add_parser(command)
+        freeze_cmd.add_argument('room')
+        freeze_cmd.add_argument('candidates', nargs='+' if command == 'freeze_concepts' else 4)
     sub.add_parser('observe').add_argument('observation')
     for command in ('select', 'revise', 'reject'):
         op = sub.add_parser(command)

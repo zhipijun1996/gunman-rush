@@ -81,6 +81,21 @@ def room_facts(room):
         _select(event, "event", "zone", "requires") for event in world.data["events"]
         if event["room"] == room and event["event"] in world.abilities
     ]
+    # One state can be opened from several rooms. Preserve the local interaction
+    # site and prerequisites, never the action text, display name or reward.
+    local_events = []
+    for event in world.data['events']:
+        if event['event'] in world.abilities:
+            continue
+        sites = [s for s in event.get('interaction_sites', []) if s['room'] == room]
+        if not sites and event['room'] == room:
+            sites = [event]
+        for site in sites:
+            row = _select(event, 'event', 'requires', 'automatic_on_entry', 'permanent')
+            row['zone'] = site.get('zone', plan['default_zone'])
+            local_events.append(row)
+    if local_events:
+        plan['local_events'] = local_events
     plan["zone_links"] = [
         _select(link, "id", "from", "to", "requires", "reverse_requires")
         for link in source["zone_links"]
@@ -92,7 +107,7 @@ def room_facts(room):
     for door in construction["doors"]:
         key, other = door["id"], door["other_room"]
         connection = connections[key]
-        detail = _select(door, "id", "other_room", "kind", "opening_world")
+        detail = _select(door, "id", "other_room", "kind", "opening_world", "entry_reference_world")
         if door["kind"] == "physical":
             detail["side"] = _opening_side(world, construction, door)
         detail["zone"] = connection.get("zone_by_room", {}).get(room, door.get("zone"))

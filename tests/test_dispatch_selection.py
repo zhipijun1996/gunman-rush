@@ -1,5 +1,4 @@
 """Blind review ordering, version integrity and production handoff."""
-import json
 from pathlib import Path
 import sys
 import tempfile
@@ -37,21 +36,88 @@ class RoomSelection(unittest.TestCase):
     def observe(self):
         self.run_cmd('observe', observation='FIRST_VIEW')
 
-    def test_separate_prompts(self):
-        brief, prompts = self.root / 'brief.txt', self.root / 'directions.json'
-        brief.write_text('独立创作')
-        directions = ['完全自由', 'MUSIC', 'LIFE', 'SHAPE']
-        dispatch.save(prompts, directions)
-        self.run_cmd('prepare', brief=str(brief), directions=str(prompts))
-        for i, prompt in enumerate(directions):
-            packet = dispatch.load(self.group / f'{i}.json')
-            self.assertEqual(packet['fork_turns'], 'none')
-            message = packet['message']
-            self.assertEqual(json.loads(message)['入场角色中心坐标']['d005'], [934, 1638])
-            for word in ('d005', 'ground_speed', 'level-ideation', 'ideation.md', prompt):
-                self.assertIn(word, message)
-            for word in (set(directions) - {prompt}) | {'game_design.md', 'entities', 'P14', 'source'}:
-                self.assertNotIn(word, message)
+    def concepts(self, count=4):
+        paths = []
+        for i in range(count):
+            path = self.root / f'author{i}.md'
+            path.write_text(f'    出口{i}\n入口 ↗\n---\n首访要绕行{i}\n回程较快\n')
+            paths.append(str(path))
+        return paths
+
+    def test_concept_review_and_handoff(self):
+        for count in (4, 12):
+            with self.subTest(count=count):
+                self.group = self.root / f'group{count}'
+                manifest = self.group / 'group.json'
+                candidates = self.concepts(count)
+                self.run_cmd('freeze_concepts', candidates=candidates)
+                names = {f'{i:02}.md' for i in range(1, count + 1)}
+                outline, details = self.group / 'outline', self.group / 'details'
+                self.assertEqual({p.name for p in outline.iterdir()}, names)
+                for p in outline.iterdir():
+                    self.assertTrue(p.read_text().startswith('    出口'))
+                    self.assertNotIn('首访', p.read_text())
+                self.assertNotIn('author', manifest.read_text())
+                with self.assertRaises(ValueError):
+                    self.run_cmd('observe', observation=' ')
+                with self.assertRaises(ValueError):
+                    self.run_cmd('select', code='01', reason='early')
+                self.assertFalse(details.exists())
+                self.observe()
+                self.assertEqual({p.name for p in details.iterdir()}, names)
+                self.assertEqual({((outline / name).read_text(), (details / name).read_text())
+                                  for name in names},
+                                 {tuple(Path(p).read_text().rstrip().split('\n---\n')) for p in candidates})
+                with self.assertRaises(ValueError):
+                    self.run_cmd('select', code=f'{count + 1:02}', reason='unknown')
+                code = f'{count:02}'
+                result = self.run_cmd('select', code=code, reason='best')
+                self.assertEqual(len(result['archived']), count - 1)
+                path, _ = selection.selected(manifest, 'P06')
+                self.assertEqual(dispatch.load(path), dict(outline=(outline / f'{code}.md').read_text(),
+                                                           details=(details / f'{code}.md').read_text()))
+                dispatch.save(path, {'changed': True})
+                with self.assertRaises(ValueError):
+                    selection.selected(manifest, 'P06')
+
+    def test_character_map_fences_preserve_indent(self):
+        file = self.root / 'sketch.md'
+        file.write_text('```text\n    壁\n  ╱  ╲\n```\n---\n回访')
+        self.assertEqual(selection.concept(file)['outline'], '    壁\n  ╱  ╲')
+
+    def test_concept_limits_and_anonymity(self):
+        paths = self.concepts(12)
+        for invalid in (paths[:3], paths[:5], paths + paths[:1], paths[:3] + paths[:1], self.candidates):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.run_cmd('freeze_concepts', candidates=invalid)
+        for invalid in ('无分隔线', '一 --- 二', '一\n---\n二\n---\n三', '一\n---\n ',
+                        '---\n二', '# 标题\n一\n---\n二', '一\n---\n作者：甲',
+                        '{"title":"test"}\n---\n二', '一\n---\n[1]', '一\n---\n站在 (-10, 20)',
+                        '落点 x=30\n---\n二', '宽 100px\n---\n二'):
+            Path(paths[0]).write_text(invalid)
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.run_cmd('freeze_concepts', candidates=paths[:4])
+        self.assertFalse(any(self.group.iterdir()))
+
+    def test_concept_tampering(self):
+        self.run_cmd('freeze_concepts', candidates=self.concepts())
+        for filename, changed in [('outline/01.md', '换图'), ('private/01.json', '{}')]:
+            p = self.group / filename
+            original = p.read_text()
+            p.write_text(changed)
+            with self.assertRaises(ValueError):
+                self.observe()
+            p.write_text(original)
+        self.assertFalse((self.group / 'details').exists())
+        self.observe()
+        state = dispatch.load(self.manifest)
+        dispatch.save(self.manifest, dict(state, observation='替换初读'))
+        with self.assertRaises(ValueError):
+            self.run_cmd('select', code='02', reason='stale')
+        dispatch.save(self.manifest, state)
+        (self.group / 'details/03.md').write_text('新说明')
+        with self.assertRaises(ValueError):
+            self.run_cmd('select', code='02', reason='stale')
 
     def test_blind_release_single_winner_and_stale_decision(self):
         self.freeze()
@@ -99,12 +165,14 @@ class RoomSelection(unittest.TestCase):
 
     def test_revise_and_reject_do_not_release_graybox(self):
         for action in ('revise', 'reject'):
-            self.group = self.root / action
-            self.freeze()
-            self.observe()
-            self.run_cmd(action, code='01', reason='samey')
-            with self.assertRaises(ValueError):
-                selection.selected(self.group / 'group.json')
+            for mode, candidates in [('freeze', self.candidates), ('freeze_concepts', self.concepts())]:
+                self.group = self.root / mode / action
+                self.run_cmd(mode, candidates=candidates)
+                self.observe()
+                self.run_cmd(action, code='01', reason='samey')
+                self.assertFalse((self.group / 'selected.json').exists())
+                with self.assertRaises(ValueError):
+                    selection.selected(self.group / 'group.json')
 
 
 if __name__ == '__main__':

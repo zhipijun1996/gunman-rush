@@ -82,7 +82,7 @@ def validate(plan, board):
         require(phase in ('ideation', 'merge', 'production', 'resume', 'review'), '未知阶段')
         if phase == 'ideation':
             require(t['role'] == 'art' and not t.get('read') and not t.get('selection')
-                    and not t.get('needs'), '整房首轮走 prepare，美术首轮只给简报与硬条件')
+                    and not t.get('needs'), '整房首轮走 prepare，美术首轮只给游戏身份与匿名硬条件')
         if 'selection' in t:
             require(local(t['selection']).name == 'group.json' and 'room' in t, '入选稿应绑定房间和 group.json')
         review = t.get('review')
@@ -193,13 +193,25 @@ def packet(t, info, review=False, issues=()):
                 encode({**guide, '问题': r['brief'], '验收': t['accept'], '约束': t['rules'],
                         '交付物': t['write'], '参考': r['read'],
                         '复测': [i['retest'] for i in issues], '房间事实': info.get('facts')}))
+    if t.get('phase') == 'ideation':
+        from work_ideation import IDENTITY, anonymous_facts
+        entry = info['worker']['route']
+        data = {'只读入口': entry['read'], '建议上下文预算': entry['budget'], '游戏身份': IDENTITY,
+                '任务': '独立探索视觉方向。自定题材、构图与光色，确保角色、落脚点和危险轮廓清晰。'
+                        '只读指定的两个入口，不查原房、历史、旧图、其他任务或候选。',
+                '交付': '仅回复匿名无字小稿，另附角色比例、需保护的视觉关系和待验证问题。'
+                        '由调度者落盘，不读写其他文件、不提交、不再委派。'}
+        if 'facts' in info:
+            data['房间事实'] = anonymous_facts(info['facts'])
+            data['画面尺寸'] = info['facts']['scale']['viewport']
+        return encode(data)
     data = {**instructions(info['worker']), '角色': t['role'], '任务': t['brief'], '必须遵守': t['rules'], '自主决定': t['free'],
             '验收': t['accept'], '按需读取': t['read'], '仅可写入': t['write']}
     if 'winner' in info:
         data['唯一入选稿'] = info['winner']
     if 'facts' in info:
         data['房间事实'] = info['facts']
-    if issues and t.get('phase') != 'ideation':
+    if issues:
         data['待修复'] = issues
     return ('只执行本子任务。已有写集文件可读。缺必要信息请列出缺口及用途。'
             '自行检查并回报证据与局限，不提交、不再委派。\n' + encode(data))
@@ -295,10 +307,15 @@ def update(data, args, ancestors):
         actor = string(args.actor, '新 Agent 的 task_name')
         require(re.fullmatch('[a-z0-9_]+', actor) and actor not in data['agents'],
                 '需使用新的独立 Agent 名称')
-        if not review and t.get('phase') == 'ideation':
+        art_round = not review and t.get('phase') == 'ideation'
+        if art_round:
             if any(local(p).exists() for p in t['write']):
                 require(step == 'rework' or rec, '美术首轮须用空白路径')
                 replace_art_paths(data, name, actor)
+            # Keep the requested name private, including when it identifies a room.
+            data['agents'].append(actor)
+            actor = 'art_' + secrets.token_hex(8)
+            require(actor not in data['agents'], '匿名派工名冲突，请重试')
         info = inputs(t)
         if not review:
             existing = [p for p in t['write'] if local(p).is_file() and local(p).stat().st_size]
@@ -308,8 +325,9 @@ def update(data, args, ancestors):
         rec.update(state='reviewing' if review else 'working', actor=actor, token=secrets.token_hex(12))
         data['agents'].append(actor)
         body = packet(t, info, review, rec.get('issues', []))
+        report = '' if art_round else '回复限300字，列状态、位置、证据、风险、下一步。'
         return dict(task_name=actor, fork_turns='none', token=rec['token'],
-                    message=f"根目录 {ROOT}。回复限300字，列状态、位置、证据、风险、下一步。原样附回执 {rec['token']}。{body}")
+                    message=f"根目录 {ROOT}。{report}原样附回执 {rec['token']}。{body}")
     require(step == ('working' if cmd == 'submit' else 'reviewing')
             and rec.get('token') == args.token, f'{name} 状态为 {step}，拒绝过期或错误的回执')
     event = dict(task=name, actor=rec['actor'], action=cmd, input=rec['input'])
