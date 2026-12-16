@@ -135,7 +135,13 @@ def for_role(result, role, *, region=None):
     if 'duties' in result:
         packet['硬职责'] = result['duties']
     if region:
-        packet.update(区域方向=region['identity'], 区域问题=REGIONAL_QUESTIONS[role])
+        identity = dict(region['identity'])
+        # Retain the signed historic region record. Only project its current scope.
+        if identity.get('来源') == 'docs/data/creative_direction/windchime_plains.json':
+            identity['方向'] = identity['方向'].replace('和共用像素画风', '')
+            if role in ('art', 'composition', 'director', 'art_review'):
+                packet['画风依据'] = '用户已选 P06《晨潮》返工版，见 docs/bible/dawn_style.md。灰盒只核空间与可读性。'
+        packet.update(区域方向=identity, 区域问题=REGIONAL_QUESTIONS[role])
         if role in QUESTIONS or role == 'director':
             packet['总监提议（待验证）'] = region['proposal']
     return packet

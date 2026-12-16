@@ -291,6 +291,8 @@ class SpatialReview(unittest.TestCase):
             packet = self.cmd('focus', role)
             self.assertIn('风铃平原', packet['区域方向']['区域'])
             self.assertIn('铜铃', packet['区域方向']['方向'])
+            self.assertNotIn('共用像素画风', str(packet))
+            self.assertEqual('画风依据' in packet, role in ('art', 'composition', 'director', 'art_review'))
             self.assertNotIn('FIRST_VIEW', str(packet))
             self.assertEqual('私有假设' in str(packet), role not in ('art_review', 'gameplay_review', 'quality'))
             self.assertNotIn(packet['区域问题'], questions)
