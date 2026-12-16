@@ -148,9 +148,14 @@ def prepare(root, room, contract):
                   可用系统=SYSTEMS, 空间与动作=hard,
                   说明='坐标向右向下，边界为左、顶、宽、高。基础运动以首访已获能力为限。'
                        '地面反冲只有水平分量，空中可改变方向，落地恢复。匿名条件不能自行取消。',
-                  交付='先独立探索和推翻弱案，交一份匿名的整房概念。第一段用空间关系草图让人读出整房，'
-                       '文字或字符图均可。另起一行写 --- ，之后讲玩家做了什么、结果与仍需证伪的假设。'
-                       '不署名、不命名、不提创作指令或方向。不做施工数据、灰盒或美术。')
+                  交付='独立探索并推翻弱案。对整房空间和玩法共同负责，自绘一张无字整房 SVG，'
+                       '让人能依角色和视野读懂全房尺度、形体、留白与接口。配同名 .md，'
+                       '第一段仅交空间关系草图或轮廓说明。独占一行写 --- ，之后讲玩家行为、结果与待证伪假设。'
+                       '不署名、不命名、不提创作指令或方向。不做施工数据、灰盒或成品美术。'
+                       'SVG 根用 xmlns="http://www.w3.org/2000/svg" 与 viewBox，限数字坐标和 '
+                       'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
+                       '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
+                       '不加文字、样式表、标识、注释或外链。')
     for i, lens in enumerate(LENSES):
         packet = dict(common, 切入点=lens)
         save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))
