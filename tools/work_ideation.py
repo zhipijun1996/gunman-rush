@@ -124,8 +124,8 @@ def validate_visit(hard, start, goal, abilities):
     require(exit_port['分区'] in reached and permitted(exit_port), '首访目标分区或出口所需能力不可达')
 
 
-def prepare(root, room, contract):
-    mission = mission_plan(contract)
+def ideation(room, contract):
+    mission = mission_plan(contract, room=room)
     facts = room_facts(room)
     ports = [d['id'] for d in facts['plan']['doors']]
     require(contract['entry'] in ports and contract['goal'] in ports, '首访接口不属于本房')
@@ -149,11 +149,19 @@ def prepare(root, room, contract):
                        'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
                        '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
                        '不加文字、样式表、标识、注释或外链。')
+    if 'duties' in mission:
+        common['硬职责'] = mission['duties']
+        common['说明'] += '硬职责逐项保留，玩法段解释如何兑现和验证。具体布局、敌人选择和节奏由你设计。'
     lenses = LENSES
     if mission['brief']:
         common['房间意图'] = mission['brief']
         common['说明'] += '房间意图可质疑。若有更合适的体验，可提出替代意图并说明理由，仍需满足硬条件。'
         lenses = MISSION_LENSES[:mission['count']]
+    return mission, common, lenses
+
+
+def prepare(root, room, contract):
+    _, common, lenses = ideation(room, contract)
     for i, lens in enumerate(lenses):
         packet = dict(common, 切入点=lens)
         save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))

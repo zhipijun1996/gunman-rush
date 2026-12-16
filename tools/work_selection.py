@@ -4,6 +4,7 @@ import math
 import secrets
 
 from dispatch import digest, encode, load, local, require, save, single_writer, string
+from work_duty import room_duties
 from work_ideation import prepare
 from work_room import room_facts
 from work_synthesis import concept, distill, rework, versions
@@ -124,6 +125,8 @@ def read_state(manifest):
 def verify(root, state):
     facts = room_facts(state['room'])
     require(digest(facts) == state['facts'], '房间事实已变，重新选稿')
+    if 'duties' in state:
+        require(state['duties'] == room_duties(state['room']), '房间硬职责已变，重新起稿')
     rows = {}
     for code, fingerprint in state['codes'].items():
         item = load(root / 'private' / (code + '.json'))

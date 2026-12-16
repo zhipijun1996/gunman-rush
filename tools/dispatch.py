@@ -255,6 +255,8 @@ def packet(t, info, review=False, issues=()):
             data['入选图'] = info['drawing']
         if info.get('intent'):
             data['房间意图'] = info['intent']
+        if info.get('duties'):
+            data['硬职责'] = info['duties']
     if 'facts' in info:
         data['房间事实'] = info['facts']
     if issues:

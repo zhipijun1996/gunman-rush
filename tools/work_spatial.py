@@ -1,15 +1,13 @@
 """Bind anonymous room drawings, independent advice and creative reviews to one selection."""
 import argparse
-import json
 from pathlib import Path
 import re
-import tempfile
 from xml.etree import ElementTree as ET
 
 from dispatch import ROOT, digest, encode, hashes, load, local, require, save, single_writer, string
-from work_ideation import anonymous_facts, prepare
+from work_ideation import anonymous_facts, ideation
 import work_selection as selection
-from work_mission import plan, program as staffing, for_role
+from work_mission import program as staffing, for_role
 from work_synthesis import concept, markdown, rework
 
 NS = 'http://www.w3.org/2000/svg'
@@ -48,15 +46,14 @@ def drawing(path):
 
 def freeze(root, a):
     require(not any(root.iterdir()), '每轮选择使用独立空目录')
-    context = {}
-    contract = load(local(a.contract)) if a.contract else {}
     if a.contract:
-        with tempfile.TemporaryDirectory() as tmp:
-            prepare(Path(tmp), a.room, contract)
-            packet = json.loads(load(Path(tmp) / '0.json')['message'])
-            context = {k: packet[k] for k in ('首访', '进程', '此前可能经历')}
-    # Historic callers could freeze four drawings without visit facts.
-    program = plan(contract) if a.contract else staffing({})
+        program, packet, _ = ideation(a.room, load(local(a.contract)))
+        context = {k: packet[k] for k in ('首访', '进程', '此前可能经历')}
+    else:
+        # Historic callers could freeze four drawings without visit facts.
+        program, context = staffing({}, room=a.room), {}
+    if 'duties' in program:
+        context['硬职责'] = program['duties']
     if program['brief']:
         context['房间意图'] = program['brief']
     require(len(a.candidates) == program['count'], f"本次需 {program['count']} 份独立图文")
@@ -67,6 +64,10 @@ def freeze(root, a):
     group = selection.freeze_concepts(root, a.room, paths)
     for code, key in group['codes'].items():
         (root / 'outline' / f'{code}.svg').write_text(images[key], encoding='utf-8')
+    if 'duties' in program:
+        group['duties'] = program['duties']
+        if program['brief']:
+            group['intent'] = program['brief']
     group['spatial'] = digest([program, context, a.counter])
     state = dict(batch=digest(group), files={}, layouts=[], builds=[], context=context,
                  program=program, counter=a.counter)
@@ -90,8 +91,9 @@ def expose(root, facts, rows, context):
         folder = root / name
         folder.mkdir()
         data = anonymous_facts(facts)
-        if '房间意图' in context:
-            data['房间意图'] = context['房间意图']
+        for key in ('房间意图', '硬职责'):
+            if key in context:
+                data[key] = context[key]
         if name == 'challenge':
             data.update(context)
         save(folder / 'facts.json', data)
@@ -112,7 +114,14 @@ def check(root, state):
     group = selection.read_state(root / 'group.json')
     facts, rows = selection.verify(root, group)
     original = {k: group[k] for k in ('room', 'facts', 'codes', 'format')}
+    if 'duties' in group:
+        original['duties'] = group['duties']
+    if 'intent' in group:
+        original['intent'] = group['intent']
+        require(group['intent'] == state['program']['brief'], '二创意图与封存内容不一致')
     if 'program' in state:
+        require(group.get('duties') == state['program'].get('duties') == state['context'].get('硬职责'),
+                '房间硬职责与封存内容不一致')
         original['spatial'] = digest([state['program'], state['context'], state['counter']])
         require(group.get('spatial') == original['spatial'], '房间使命或复审安排已变')
     require(digest(dict(original, round='outline')) == state['batch'], '匿名批次不符')
@@ -150,8 +159,11 @@ def handoff(manifest):
     chosen = ('revision.svg' if group.get('version') == 'revision'
               else f"outline/{group['choice']}.svg")
     drawing_path = (root / chosen).relative_to(ROOT).as_posix()
-    return dict(drawing=drawing_path, drawing_hash=hashes([drawing_path])[drawing_path],
-                intent=state.get('program', {}).get('brief', ''))
+    result = dict(drawing=drawing_path, drawing_hash=hashes([drawing_path])[drawing_path],
+                  intent=state.get('program', {}).get('brief', ''))
+    if 'duties' in group:
+        result['duties'] = group['duties']
+    return result
 
 
 def required(build):

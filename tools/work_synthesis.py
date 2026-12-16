@@ -49,8 +49,15 @@ def markdown(row):
     return row['outline'] + '\n---\n' + row['details'] + '\n'
 
 
-def author(plan, row):
-    return markdown(row) + '---\n' + plan['brief'] + '\n'
+def author(plan, row, state):
+    text = markdown(row) + '---\n' + plan['brief'] + '\n'
+    if state.get('intent'):
+        text += '\n房间意图可质疑\n' + state['intent'] + '\n'
+    if state.get('duties'):
+        text += '\n硬职责须逐项保留\n'
+        for key, value in sorted(state['duties'].items()):
+            text += f'- 【{key}】{value}\n'
+    return text
 
 
 def distill(root, state, rows, plan):
@@ -72,7 +79,7 @@ def distill(root, state, rows, plan):
     private = [*findings.values(), *(v for k, row in rows.items() if k != base for v in row.values())]
     require(not any(text.strip() in brief for text in private), '匿名问题不可直接粘贴逐案取舍或其他原稿')
     with (root / 'author.md').open('x', encoding='utf-8') as f:
-        f.write(author(plan, rows[base]))
+        f.write(author(plan, rows[base], state))
     state.update(plan=plan, round='distilled')
 
 
@@ -92,7 +99,7 @@ def versions(root, state, rows):
     plan = state['plan']
     original = rows[plan['base']]
     drafts = {'original': original}
-    expected = {'author.md': author(plan, original)}
+    expected = {'author.md': author(plan, original, state)}
     if state['round'] != 'distilled':
         drafts['revision'] = state['revision']
         expected['revision.md'] = markdown(state['revision'])

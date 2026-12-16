@@ -2,6 +2,7 @@
 import argparse
 
 from dispatch import encode, load, local, require, string
+from work_duty import room_duties
 from work_roles import route
 
 
@@ -77,7 +78,7 @@ REGIONAL_QUESTIONS = {
 }
 
 
-def plan(contract):
+def plan(contract, *, room=None):
     """Validate the shared fields here. prepare additionally checks real ports and reachability."""
     required = {'entry', 'goal', 'abilities'}
     require(isinstance(contract, dict) and required <= contract.keys() <= required | {'history', 'stage', 'mission'},
@@ -89,10 +90,10 @@ def plan(contract):
         require(isinstance(values, list) and all(isinstance(v, str) and v in valid for v in values)
                 and len(values) == len(set(values)), f'{field} 必须是无重复的已知代号列表')
     require(contract.get('stage', '未指定') in ('早期', '中期', '后期', '未指定'), '未知进程')
-    return program(contract.get('mission', {}))
+    return program(contract.get('mission', {}), room=room)
 
 
-def program(mission):
+def program(mission, *, room=None):
     """Staffing and review defaults also apply to older workflows without a visit contract."""
     require(isinstance(mission, dict) and mission.keys() <= {'primary', 'secondary', 'before', 'after', 'mode'},
             'mission 只接受 primary、secondary、before、after、mode')
@@ -115,10 +116,15 @@ def program(mission):
             brief += label + '节奏' + PACE[pace] + '。'
     deepen = list(dict.fromkeys(role for aim in aims for role in aim['deepen']))
     review = {role: ''.join(a[role] for a in aims) or default for role, default in DEFAULT_REVIEW.items()}
-    return dict(primary=primary, secondary=secondary, before=mission.get('before'), after=mission.get('after'),
-                recommended_mode=recommended, mode=mode, count=MODES[mode], brief=brief,
-                deepen=deepen or ['composition', 'challenge'], review=review,
-                quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
+    result = dict(primary=primary, secondary=secondary, before=mission.get('before'), after=mission.get('after'),
+                  recommended_mode=recommended, mode=mode, count=MODES[mode], brief=brief,
+                  deepen=deepen or ['composition', 'challenge'], review=review,
+                  quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
+    if room is not None:
+        duties = room_duties(room)
+        if duties:
+            result['duties'] = duties
+    return result
 
 
 def for_role(result, role, *, region=None):
@@ -126,6 +132,8 @@ def for_role(result, role, *, region=None):
     questions = {**QUESTIONS, **result['review'], 'quality': result['quality']}
     require(role in questions, '请使用受支持的深化或审核角色，首轮与盲审走专用入口')
     packet = dict(只读入口=route(role)['read'], 房间意图=result['brief'], 问题=questions[role])
+    if 'duties' in result:
+        packet['硬职责'] = result['duties']
     if region:
         packet.update(区域方向=region['identity'], 区域问题=REGIONAL_QUESTIONS[role])
         if role in QUESTIONS or role == 'director':
@@ -137,10 +145,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     command = parser.add_subparsers(dest='action', required=True).add_parser('plan')
     command.add_argument('contract', help='与 prepare 共用的仓库相对合同路径')
+    command.add_argument('--room', help='从绑定房源与锁包提取不可取消的职责')
     command.add_argument('--role', help='仅输出本角色的只读入口、匿名意图和问题')
     args = parser.parse_args()
     try:
-        result = plan(load(local(args.contract)))
+        result = plan(load(local(args.contract)), room=args.room)
         print(encode(result if args.role is None else for_role(result, args.role)))
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.error(str(exc))
