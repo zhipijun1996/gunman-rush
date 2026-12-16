@@ -33,6 +33,8 @@ class BlindConcepts(unittest.TestCase):
                 self.assertNotIn(hidden, msg)
             data = json.loads(msg)
             self.assertEqual(data.pop('切入点'), lens)
+            self.assertIn('承重面水平', data['落脚面'])
+            self.assertIn('非承重轮廓和运动轨迹可倾斜', data['落脚面'])
             self.assertEqual(data['首访'], {'从口': 1, '到口': 2, '已有额外能力': []})
             self.assertEqual(len(data['此前可能经历']), 3)
             self.assertIn('---', data['交付'])
