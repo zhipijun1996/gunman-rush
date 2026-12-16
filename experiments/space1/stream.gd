@@ -21,7 +21,8 @@ var room
 var water := PackedVector2Array()
 var tree := PackedVector2Array()
 var roots: Array[Rect2] = []
-var parting := [0.0, 0.0]
+const STRANDS := 7
+var bends := PackedFloat32Array()
 var brim: Vector2
 var pool: Vector2
 var outlet: Vector2
@@ -36,6 +37,7 @@ func setup(host) -> void:
 		tree.append(Vector2(p[0], p[1]))
 	for p in room.plan.roots:
 		roots.append(Rect2(p[0], p[1], p[2], p[3]))
+	bends.resize(roots.size() * STRANDS)
 	for i in range(1, water.size()):
 		if water[i].y - water[i - 1].y > 180.0:
 			brim = water[i - 1] - Vector2(0, DEPTH)
@@ -46,13 +48,19 @@ func setup(host) -> void:
 func _physics_process(delta: float) -> void:
 	if room == null or room.atlas or last_tick == room.tick: return
 	var here: Vector2 = room.player.position
+	if last_tick >= room.tick: bends.fill(0.0)
+	# Only strands touching the courier move. Their tips part around the
+	# shoulders, then settle individually behind the courier in either direction.
 	for i in roots.size():
 		var gate := roots[i]
-		var d := here - here.clamp(gate.position, gate.end)
-		var near := 1.0 - smoothstep(12.0, 90.0, d.length())
-		if last_tick >= room.tick: parting[i] = 0.0
-		var speed := 11.0 if near > parting[i] else 3.8
-		parting[i] = move_toward(parting[i], near, delta * speed)
+		var strength := 1.0 - smoothstep(0, 29, absf(here.y - clampf(here.y, gate.position.y, gate.end.y)))
+		for j in STRANDS:
+			var slot := i * STRANDS + j
+			var dx := gate.position.x + gate.size.x * (j + .5) / STRANDS - 9 - here.x
+			var touch := 1.0 - smoothstep(6, 54, absf(dx))
+			var target := (1.0 if dx >= 0 else -1.0) * 48 * touch * strength
+			var rate := 32.0 if absf(target) > absf(bends[slot]) else 14.0
+			bends[slot] = lerpf(bends[slot], target, 1.0 - exp(-rate * delta))
 	last_tick = room.tick
 	t = last_tick * delta
 	queue_redraw()
@@ -63,6 +71,9 @@ func _draw() -> void:
 	_channel(water[0].x, brim.x)
 	_channel(pool.x, outlet.x)
 	_fall(brim, pool)
+	# Horizontal waterline just above the edge of the receiving shelf.
+	draw_line(brim + Vector2(0, 1), brim + Vector2(192, 1), WHITE, 5)
+	draw_line(brim + Vector2(4, 14), brim + Vector2(122, 14), FOAM, 3)
 	_fall(outlet, water[-1] + Vector2(-15, 90))
 	# Run-out on the dry bank ends in a wedge beneath the spray.
 	draw_colored_polygon(PackedVector2Array([pool, pool + Vector2(62, 0), pool + Vector2(105, DEPTH),
@@ -75,7 +86,7 @@ func _draw() -> void:
 		var index := floori(wave) + k
 		_drift((wave - index) * INTERVAL, index)
 	for i in roots.size():
-		_curtain(roots[i], parting[i])
+		_curtain(roots[i], i * STRANDS)
 
 func _surface(x: float) -> float:
 	for i in range(1, water.size()):
@@ -210,12 +221,12 @@ func _roll(elapsed: float) -> void:
 	_fruit(Vector2(x, y), elapsed * 12, clampf((gate.end.x + 65 - x) / 44, .01, 1))
 
 func _shell(p: Vector2, angle: float) -> void:
-	draw_set_transform(p, angle)
+	draw_set_transform(p, angle, Vector2.ONE * 1.19)
 	var peel := PackedVector2Array([Vector2(-17,-6), Vector2(-5,-2), Vector2(3,-3), Vector2(17,-8),
 		Vector2(12,2), Vector2(6,7), Vector2(-2,9), Vector2(-9,6), Vector2(-17,-6)])
 	draw_colored_polygon(peel.slice(0, -1), ORANGE)
 	draw_polyline(peel, INK, 2.6)
-	draw_line(Vector2(-9,-1), Vector2(2,1), LIGHT, 2.3)
+	draw_line(Vector2(-9,-1), Vector2(5,0), LIGHT, 3.0)
 	draw_set_transform(Vector2.ZERO)
 
 func _fruit(p: Vector2, angle: float, size: float) -> void:
@@ -246,23 +257,23 @@ func _tree() -> void:
 		var ripe := smoothstep(.18, .84, since)
 		if ripe > .02: _fruit(tip, .16 * sin(4 * t), ripe * 1.18)
 
-func _curtain(gate: Rect2, open: float) -> void:
+func _curtain(gate: Rect2, offset: int) -> void:
 	var foot := Vector2(gate.position.x, gate.end.y)
-	draw_line(foot + Vector2(-8, -1.5), foot + Vector2(gate.size.x + 12, -1.5), LIGHT, 3.0)
-	var width := gate.size.x / 7
-	for i in 7:
+	draw_line(foot + Vector2(5, -1.5), foot + Vector2(62, -1.5), Color("#da9864"), 3.0)
+	var width := gate.size.x / STRANDS
+	for i in STRANDS:
 		var anchor := gate.position + Vector2((i + .5) * width, -2)
-		var shift := .5 * sin(t * 2.3 + i) + .45 * sin(t * 4.0 + i * 2)
+		var lean := bends[offset + i]
+		var shift := lean / 48.0
 		var short := [24.0, 7.0, 16.0, 9.0, 22.0, 12.0, 32.0][i] as float
-		var height := gate.size.y - short - open * (56 + 48 * sin(PI * i / 6))
-		var lean := open * (-1 if i < 3 else 1) * (27 + 31 * sin(PI * i / 6))
+		var height := gate.size.y - short - 15 * shift * shift
 		var strip := PackedVector2Array()
 		var edge := PackedVector2Array()
 		for j in 16:
 			var u := j / 15.0
-			var x := -sin(TAU * u + .21 * i) * (10 + 3 * shift) - 19 * pow(u, 8)
-			var p := anchor + Vector2(x + lean * u * u, u * height)
-			var w := width * (.67 - .10 * u) * (1 - pow(u, 10)) + .6
+			var x := -sin(TAU * u + .21 * i) * 9 - 9 * pow(u, 8)
+			var p := anchor + Vector2(x + lean * u * (2 - u), u * height)
+			var w := width * (.67 - .10 * u) * (1 - pow(u, 13)) + 2.5
 			strip.append(p - Vector2(w, 0))
 			edge.append(p + Vector2(w, 0))
 		for j in edge.size(): strip.append(edge[-j - 1])
@@ -270,7 +281,7 @@ func _curtain(gate: Rect2, open: float) -> void:
 		if i in [0, 3, 6]:
 			var start := strip[8] + Vector2(1, -1)
 			var bend := strip[13] + Vector2(-22, 4 * shift - (9 if i == 3 else 0))
-			var tip := bend + Vector2(-8, -17 + 3 * shift)
+			var tip := bend + Vector2(-8 + 12 * shift, -17 - 8 * absf(shift))
 			var hook := PackedVector2Array()
 			for j in 11:
 				hook.append(start.bezier_interpolate(start + Vector2(19,26), bend + Vector2(23,2), bend, j / 10.0))
