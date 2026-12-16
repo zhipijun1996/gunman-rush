@@ -207,6 +207,87 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd('focus', 'blind')
 
+    def test_region_after_selection_is_explicit_and_role_specific(self):
+        self.advise()
+        source = self.group
+        target = self.base.root / 'new'
+        direction = self.file('direction.md', '试探私有假设'.encode())
+        self.group = target
+        with self.assertRaises(ValueError):
+            self.cmd('region', source, direction)
+        self.group = source
+        self.cmd('rework', self.base.draft)
+        self.base.decide()
+        self.assertNotIn('区域方向', self.cmd('focus', 'level'))
+        self.group = target
+        with self.assertRaises(ValueError):
+            self.cmd('region', source, self.file('empty.md', b' '))
+        self.assertTrue(self.cmd('region', source, direction)['needs_layout'])
+        with self.assertRaises(ValueError):
+            self.cmd('region', source, direction)
+        questions = set()
+        for role in ('level', 'composition', 'art', 'story', 'challenge', 'encounter', 'engineer',
+                     'director', 'art_review', 'gameplay_review', 'quality'):
+            packet = self.cmd('focus', role)
+            self.assertIn('风铃平原', packet['区域方向']['区域'])
+            self.assertIn('铜铃', packet['区域方向']['方向'])
+            self.assertNotIn('FIRST_VIEW', str(packet))
+            self.assertEqual('私有假设' in str(packet), role not in ('art_review', 'gameplay_review', 'quality'))
+            self.assertNotIn(packet['区域问题'], questions)
+            questions.add(packet['区域问题'])
+        for role in ('blind', 'first', 'ideation'):
+            with self.assertRaises(ValueError):
+                self.cmd('focus', role)
+        self.assertNotIn('风铃平原', str(spatial.region_identity('unknown')))
+        self.cmd('layout', self.file('new-plan'), self.file('new-test'))
+        self.assertEqual(self.build('new-version')['creative'], 'pending')
+        direction.write_text('changed')
+        with self.assertRaises(ValueError):
+            self.cmd('focus', 'director')
+
+    def test_region_from_pass_preserves_old_seal_and_requires_new_evidence(self):
+        v = self.solo(counter=True)
+        source = self.group
+        target = self.base.root / 'new'
+        direction = self.file('direction.md')
+        self.group = target
+        with self.assertRaises(ValueError):
+            self.cmd('region', source, direction)
+        self.group = source
+        for role in ('first', 'gameplay_review', 'art_review', 'quality', 'director'):
+            self.report(v, role)
+        old = (source / 'spatial.json').read_bytes()
+        self.group = target
+        status = self.cmd('region', source, direction)
+        self.assertEqual(status['creative'], 'pending')
+        self.assertNotIn('fingerprint', status)
+        with self.assertRaises(ValueError):
+            self.build('premature')
+        with self.assertRaises(ValueError):
+            self.report(v, 'first', reviewer='other')
+        self.cmd('layout', self.file('new-plan'), self.file('new-test'))
+        with self.assertRaises(ValueError):
+            self.cmd('layout', self.file('third-plan'), self.file('third-test'))
+        with self.assertRaises(ValueError):
+            self.cmd('build', 'two', self.file('copy', b'one'),
+                     self.file('copy.webm', b'\x1aE\xdf\xa3copy'), self.file('copy.png', b'\x89PNG\r\n\x1a\ncopy'))
+        w = self.build('two')
+        self.assertEqual(w['first'], 0)
+        self.assertIn('quality', w['outstanding'])
+        for old_reviewer in ('FIRST', 'art_review', 'Quality', 'director'):
+            with self.assertRaises(ValueError):
+                self.report(w, 'first', reviewer=old_reviewer)
+        self.report(w, 'first', reviewer='newcomer')
+        for role in ('gameplay_review', 'art_review', 'quality', 'director'):
+            status = self.report(w, role)
+        self.assertEqual(status['creative'], 'pass')
+        self.assertEqual((source / 'spatial.json').read_bytes(), old)
+        self.group = self.base.root / 'next'
+        self.assertTrue(self.cmd('region', target, self.file('next.md'))['needs_layout'])
+        (source / 'spatial.json').write_bytes(old + b' ')
+        with self.assertRaises(ValueError):
+            self.cmd('status')
+
     def test_legacy_batch_and_new_no_contract(self):
         self.cmd('freeze', 'P06', *self.paths)
         self.assertEqual(self.cmd('status')['mode'], 'studio')

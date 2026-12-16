@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-EXITS = {"forward": 2, "chase": 1, "fall": 1, "wall": 3, "hook": 4}
+EXITS = {"forward": 2, "chase": 2, "left": 2, "fall": 1, "wall": 3, "hook": 4}
 
 
 def check_surfaces(layout):
@@ -47,19 +47,41 @@ def verify(path, route):
         return {r[key] for r in rows}
 
     end = rows[-1]
-    if route in ("forward", "chase", "fall"):
+    if route in ("forward", "chase", "fall", "left"):
         require(events("traversal") == {"free"}, "unexpected ability")
-    if route == "forward":
-        require(end["bridge"] == end["R"] == end["L"] == "0", "unintended shell activation")
-    if route in ("chase", "wall", "fall"):
+    expected = {"chase": "RL", "left": "L", "fall": "R"}.get(route, "")
+    order = []
+    previous = {"R": "0", "L": "0", "bridge": "0", "shortcut": "0"}
+    for r in rows:
+        for key in ("R", "L", "bridge", "shortcut"):
+            step = int(r[key]) - int(previous[key])
+            require(step in (0, 1), f"invalid {key} transition at tick {r['tick']}")
+        for side in "RL":
+            if previous[side] == "0" and r[side] != "0":
+                require(r["fired"] == "1", f"passive trigger {side}")
+                order.append(side)
+        require(int(r["bells"]) == len(order), "counter mismatch")
+        if r["shortcut"] == "1":
+            require(r["L"] == r["R"] == "2", "lift used before both bells settled")
+        if r["bridge"] != "0":
+            require("R" in order, "bridge opened without the right bell")
+        previous = r
+
+    require("".join(order) == expected, f"unexpected bell order {order}")
+    require(all(end[k] == "2" for k in expected), "unfinished lift")
+    require(events("port") == {rows[0]["port"]}, "port switch in a continuous run")
+    if "R" in expected:
         require(events("bridge") == set("0123"), "missing bridge phase")
     if route == "chase":
-        require(end["big"] == "2" and end["R"] == end["L"] == "5", "incomplete exchange")
+        require(end["shortcut"] == "1", "missing double-bell connection")
+        # Walk the newly extended deck between the first hollow and the opposite bank.
+        deck = [r for r in rows if r["shortcut"] == "1" and 1980 <= float(r["x"]) <= 2220]
+        require(deck and all(float(r["y"]) < 1300 for r in deck)
+                and any(r["grounded"] == "1" for r in deck), "route does not use the high crossing")
     elif route == "fall":
-        # After the bridge breaks, land on both ledges in order, then return to the bridgehead.
         landings = iter((float(r["x"]), float(r["y"])) for r in rows
                         if r["bridge"] == "3" and r["grounded"] == "1")
-        for x0, x1, y0, y1 in [(1720, 1850, 1330, 1340), (1830, 1960, 1170, 1180),
+        for x0, x1, y0, y1 in [(1720, 1850, 1355, 1365), (1830, 1960, 1215, 1225),
                                (1606, 1728, 984, 988)]:
             require(any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in landings),
                     f"missed recovery near {x0},{y0}")
@@ -72,7 +94,7 @@ def verify(path, route):
         require(travel - abs(positions[-1] - positions[0]) < 0.1, "sideways wobble on wall kicks")
     elif route == "hook":
         require("hook_pull" in events("traversal"), "latch bypass")
-    print(f"{route}: {len(rows)} ticks, exit {end['exit']}, pickups {end['small']} + {end['big']}")
+    print(f"{route}: {len(rows)} ticks, exit {end['exit']}, bells {order}, crossing {end['shortcut']}")
 
 
 if __name__ == "__main__":

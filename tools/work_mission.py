@@ -62,6 +62,21 @@ QUESTIONS = {
 }
 
 
+REGIONAL_QUESTIONS = {
+    'level': '玩家在这里看见或听见什么才想离开近路？到达和折返时，对这片地方的认识怎样变化？',
+    'composition': '移动中哪里让人认出这片地方？哪些轮廓会让人以为能过去或能碰，靠近时会怎样？',
+    'art': '哪些当地的形态或动势会让人想靠近？怎样让能互动的东西和景物各自读得清？',
+    'story': '玩家凭什么猜到此处原来的用途？亲自试过后，什么会让人想再去别处看看？',
+    'challenge': '哪些环境变化值得停步观察或试探？玩家据此改变走法会发现什么？',
+    'encounter': '当地的动静如何预示接触的后果？哪些行为能引出新的走法，哪些只会妨碍探索？',
+    'engineer': '跟随镜头里，哪些接触预期可能与实际结果不符？如何实测行动前后的线索和反馈？',
+    'art_review': '遮去地名，画面哪里能辨出区域？哪一刻最容易把景物当成交互物，或漏掉真正的互动机会？',
+    'gameplay_review': '哪条线索让人想偏离直路？实际接触的结果与事前判断有何出入，回来时还想尝试什么？',
+    'quality': '放下最醒目的地标，哪里仍值得探过去？哪里只剩装饰、误导或无回报的绕行？',
+    'director': '哪些亲手做出的选择让这里有别于别处？从首遇和实走看，哪些期待得到了回应，哪些假设应当放弃？',
+}
+
+
 def plan(contract):
     """Validate the shared fields here. prepare additionally checks real ports and reachability."""
     required = {'entry', 'goal', 'abilities'}
@@ -106,11 +121,16 @@ def program(mission):
                 quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
 
 
-def for_role(result, role):
+def for_role(result, role, *, region=None):
     """Never include other roles, private staffing or dispatch these as blind packets."""
     questions = {**QUESTIONS, **result['review'], 'quality': result['quality']}
     require(role in questions, '请使用受支持的深化或审核角色，首轮与盲审走专用入口')
-    return dict(只读入口=route(role)['read'], 房间意图=result['brief'], 问题=questions[role])
+    packet = dict(只读入口=route(role)['read'], 房间意图=result['brief'], 问题=questions[role])
+    if region:
+        packet.update(区域方向=region['identity'], 区域问题=REGIONAL_QUESTIONS[role])
+        if role in QUESTIONS or role == 'director':
+            packet['总监提议（待验证）'] = region['proposal']
+    return packet
 
 
 if __name__ == '__main__':

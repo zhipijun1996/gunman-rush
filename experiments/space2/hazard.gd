@@ -1,16 +1,16 @@
 extends Node2D
-## Shore crab. Pin its carapace for a high start, or draw it into the hollow.
+## Field beetle. Pin its carapace for a high start, or draw it into the hollow.
 ## It always yields to the player. Nothing moving can shove or crush them.
 const PERCH := Vector2(2100,1380)
 const STONE := Vector2(1818,1680)
 const WARN := 0.72
 const RADIUS := 22.0
 const HEIGHT := 42.0
-const INK := Color("12283b")
-const DEEP := Color("225269")
-const TEAL := Color("359398")
-const LIGHT := Color("81e3d6")
-const EYE := Color("ffb860")
+const INK := Color("17383b")
+const DEEP := Color("2b5341")
+const TEAL := Color("629446")
+const LIGHT := Color("cce78c")
+const EYE := Color("fff6c5")
 enum { WATCH, REAR, RUN, HOP, DASH, DROP, REST }
 var room
 var body: StaticBody2D
@@ -57,7 +57,9 @@ func advance(delta: float) -> void:
 	pinned = false
 	match phase:
 		WATCH:
-			if Rect2(1770,1205,555,495).has_point(p):
+			# The escape ledge is just above the beetle's sight line. A runner
+			# on the completed ferry can pass without ever luring it down.
+			if Rect2(1770,1365,555,335).has_point(p) or Rect2(1856,1310,469,55).has_point(p):
 				_set_phase(REAR)
 		REAR:
 			if age >= WARN:
@@ -87,46 +89,62 @@ func advance(delta: float) -> void:
 	_sync()
 
 func _draw() -> void:
-	var warning := age/WARN if phase == REAR else 0.0
-	var surge := phase in [RUN,DASH] and not pinned
-	var tuck := phase in [HOP,DROP,REST]
-	var bob := sin(clock*3.9) if phase == WATCH else 0.0
-	var shift := sin(55*clock)*warning*1.5
-	var shell := Vector2(shift, bob + warning*3 + pulse*3)
+	var warning := age / WARN if phase == REAR else 0.0
+	var surge := phase in [RUN, DASH] and not pinned
+	var tuck := phase in [HOP, DROP, REST]
+	var shifting := sin(55.0 * clock) * warning * 1.5
 	if phase not in [HOP, DROP]:
-		draw_line(Vector2(-25,-1),Vector2(25,-1),Color("0a1b3288"),4,true)
+		draw_line(Vector2(-25,-1),Vector2(25,-1),Color("16383173"),4)
 	if not tuck:
 		for i in 3:
 			var x := -14.0 + i*13
-			var kick := sin(clock*39+i*2.5) * (5 if surge else 0)
+			var kick := sin(clock*39.0+i*2.5) * (5 if surge else 0)
 			var foot := Vector2(x+5+kick,-2-absf(kick))
 			var points := PackedVector2Array([Vector2(x,-17),foot+Vector2(-4,-2),foot])
-			draw_polyline(points,INK,6,true)
-			draw_polyline(points,LIGHT,2,true)
-		var tip := Vector2(-32-8*warning,-11-6*warning)
-		draw_line(Vector2(-11,-17),tip,INK,8,true)
-		draw_line(Vector2(-11,-17),tip,TEAL,4,true)
-		draw_colored_polygon(PackedVector2Array([tip+Vector2(-10,-8),tip+Vector2(4,-3),tip+Vector2(3,4),tip+Vector2(-10,2),tip+Vector2(-2,-2)]),LIGHT)
-	draw_set_transform(shell)
-	var outline := PackedVector2Array([Vector2(-24,-14),Vector2(-23,-29),Vector2(-17,-41),Vector2(8,-42),Vector2(20,-33),Vector2(25,-16),Vector2(17,-7),Vector2(-15,-6),Vector2(-24,-14)])
-	if tuck:
-		outline[5].y = -4
-		outline[6].y = 0
-		outline[7].y = 0
-	draw_colored_polygon(outline,DEEP)
-	draw_polyline(outline,INK,4,true)
-	draw_colored_polygon(PackedVector2Array([outline[1],outline[2],outline[3],outline[4],outline[5],Vector2(6,-24)]),TEAL)
-	draw_polyline(PackedVector2Array([outline[1],outline[2],outline[3],outline[4]]),LIGHT,3,true)
+			draw_polyline(points,INK,6)
+			draw_polyline(points,LIGHT,2)
+		# Both feelers dip toward the empty landing before the rush.
+		for i in 2:
+			var curl := sin(clock*4.2 + i) * 2.0 if phase == WATCH else 0.0
+			var tip := Vector2(-31-7*i-5*warning,-39+11*i+warning*13+curl)
+			var line := PackedVector2Array([Vector2(-17,-22),tip+Vector2(6,5),tip])
+			draw_polyline(line,INK,4)
+			draw_polyline(line,LIGHT,1.5)
+			draw_rect(Rect2(tip-Vector2(3,3),Vector2(6,6)),INK)
+			draw_rect(Rect2(tip-Vector2(2,2),Vector2(4,4)),EYE)
+	var toe := 0 if tuck else -6
+	var body_shape := PackedVector2Array([Vector2(-22,-42),Vector2(22,-42),
+		Vector2(22,-32),Vector2(25,-15),Vector2(18,toe),Vector2(-18,toe),
+		Vector2(-24,-13),Vector2(-22,-29),Vector2(-22,-42)])
+	draw_colored_polygon(body_shape,DEEP)
+	draw_polyline(body_shape,INK,3)
+	# The leaf veins move, the load-bearing rim stays flat and still.
+	draw_set_transform(Vector2(shifting,0))
+	var wing := PackedVector2Array([Vector2(-10,-39),Vector2(20,-39),Vector2(22,-18),
+		Vector2(17,-9),Vector2(-9,-12),Vector2(-13,-26)])
+	draw_colored_polygon(wing,TEAL)
+	draw_line(Vector2(16,-38),Vector2(-5,-14),LIGHT,2)
 	for i in 2:
-		var x := 3.0+i*7
-		draw_line(Vector2(x,-32),Vector2(x+5,-24),LIGHT,1.7,true)
+		var x := 11 - 7 * i
+		var y := -32 + 8 * i
+		draw_line(Vector2(x,y),Vector2(x+8,y),LIGHT,2)
+		draw_line(Vector2(x,y),Vector2(x,y-6),LIGHT,2)
 	if not tuck:
-		draw_circle(Vector2(-16,-20),6,INK)
-		draw_circle(Vector2(-18,-21),3.5+warning*2,EYE)
-		draw_circle(Vector2(-19,-22),1.4,Color.WHITE)
+		draw_circle(Vector2(-17,-21),7,INK)
+		draw_circle(Vector2(-18,-22),4+warning*1.8,EYE)
+		draw_rect(Rect2(-22,-24,3,5),INK)
+		if warning > 0:
+			for i in 2:
+				var pos := Vector2(-48-i*11,-18)
+				var chevron := PackedVector2Array([pos+Vector2(5,-5),pos,pos+Vector2(5,5)])
+				draw_polyline(chevron,Color(INK,warning),5)
+				draw_polyline(chevron,Color(EYE,warning),2)
+	draw_set_transform(Vector2.ZERO)
+	draw_rect(Rect2(-22,-42,44,5),LIGHT if phase != REST else Color("95f1cb"))
+	draw_rect(Rect2(-22,-42,44,2),EYE)
 	if surge:
 		for i in 2:
-			draw_line(Vector2(26,-21+i*9),Vector2(39+i*8,-21+i*9),LIGHT,1.5,true)
+			draw_line(Vector2(26,-21+i*9),Vector2(39+i*8,-21+i*9),LIGHT,2)
 	if pulse > 0.0:
 		for side in [-1,1]:
-			draw_line(Vector2(side*(45-pulse*23),-5),Vector2(side*(53-pulse*24),-10),Color(LIGHT,pulse),2,true)
+			draw_line(Vector2(side*(45-pulse*23),-5),Vector2(side*(53-pulse*24),-10),Color(LIGHT,pulse),2)

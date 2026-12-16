@@ -9,6 +9,7 @@ extends Node
 ## ["boost"|"hook", dx, dy, axis, ticks]   boost is desired travel, hook is aim
 ## ["land"|"wall", axis, max_ticks=120]   stop on floor / wall attachment
 ## ["climb", axis, ticks]   keep pressing toward wall and jump on attachment
+## ["port", entry]   test re-entry with earned progress and current gear, one idle tick
 ## End-of-step screenshot on X11 for probe only: SPACE_PHOTO=1.
 ## --case=manual: at 60 fps wait after drawing, signal ready, read input.json
 ## as steps. [] ends the session. Do not pause the tree between actions:
@@ -30,26 +31,32 @@ const ROUTES := {
 		["boost",1,0,1,23],["jump",1,23],["land",1],["right",2],["jump",1,11],
 		["boost",1,-0.46,1,20],["land",1],["right",3],["walk",2378],["jump",1,14],
 		["boost",1,-0.9,1,20],["land",1],["wait",3],["jump",-1,23],["land",-1],
-		["jump",-1,10],["boost",0,-1,-1,17],["land",0],["wait",18],["walk",2135],
-		["jump",-1,18],["land",-1],["walk",1816],["jump",-1,9],["boost",-1,0.9,-1,16],
-		["land",-1],["walk",1080],["wait",12],["jump",-1,18],["boost",-1,0.55,-1,18],
-		["land",-1],["walk",780],["wait",8],["jump",-1,10],["boost",0,-1,-1,15],
-		["land",-1],["jump",-1,12],["boost",0,-1,-1,17],["land",-1],["left",6],
-		["jump",-1,20],["land",-1],["walk",387],["wait",28],["walk",777],
-		["land",0],["wait",10],["walk",881],["land",0],["wait",6],
-		["jump",1,11],["boost",0.6,-1,1,16],["land",1],["wait",8],["walk",934],
-		["land",0],["wait",9],["drop",0,40]
+		["jump",0,10],["boost",0,-1,-1,17],["land",-1],["walk",2295],["right",2],
+		["wait",25],["boost",-1,0,-1,24],["walk",2135],["jump",-1,18],["land",-1],
+		["walk",1816],["wait",32],["jump",-1,9],["boost",-1,0.9,-1,16],["land",-1],
+		["walk",1080],["wait",19],["walk",992],["land",0],["wait",14],
+		["jump",-1,12],["boost",-0.38,-1,-1,15],["land",-1],["wait",8],["jump",-1,10],
+		["boost",0,-1,-1,15],["land",-1],["jump",1,21],["land",1],["wait",4],
+		["jump",-1,14],["boost",-0.5,-1,-1,18],["land",-1],["walk",470],["left",2],
+		["wait",25],["boost",1,0,0,14],["wait",24],["walk",625],["land",0],
+		["wait",12],["walk",778],["land",0],["wait",15],["walk",927],
+		["land",0],["wait",63],["right",6],["jump",1,4],["boost",1,0,1,24],
+		["jump",1,4],["boost",1,0,1,22],["jump",1,14],["boost",1,-0.34,1,20],["land",1],
+		["walk",1678],["jump",1,21],["land",1],["jump",1,21],["land",1],
+		["walk",2335],["jump",1,14],["boost",1,-0.9,1,20],["land",1],["right",1],
+		["jump",1,14],["boost",1,-0.89,1,17],["land",1],["jump",1,3],["boost",1,0,1,40]
 	]},
 	"fall": {"steps":[
 		["wait",14],["walk",1400],["jump",1,20],["land",1],["walk",1680],
 		["jump",1,9],["boost",1,0,1,10],["land",1],["jump",1,8],["boost",1,-1,1,10],
 		["land",1],["wait",12],["jump",1,11],["boost",1,-0.52,1,10],["land",1],
 		["walk",2378],["jump",1,14],["boost",1,-0.9,1,20],["land",1],["wait",3],
-		["jump",-1,23],["land",-1],["jump",-1,10],["boost",0,-1,-1,17],["land",0],
-		["wait",22],["walk",1810],["wait",38],["land",0],["wait",12],
-		["jump",1,12],["boost",0,-1,0,16],["land",0],["jump",-1,12],["boost",-0.5,-1,-1,18],
-		["land",-1],["walk",1080],["walk",1000],["land",0],["wait",9],
-		["drop",0,28],["land",0],["wait",6],["drop",0,20]
+		["jump",-1,23],["land",-1],["jump",0,10],["boost",0,-1,-1,17],["land",-1],
+		["walk",2295],["right",2],["wait",25],["boost",-1,0,-1,24],["walk",1810],
+		["wait",92],["land",0],["wait",12],["jump",1,12],["boost",0,-1,0,16],
+		["land",0],["jump",-1,12],["boost",-0.5,-1,-1,18],["land",-1],["walk",1080],
+		["walk",1000],["land",0],["wait",9],["drop",0,28],["land",0],
+		["wait",6],["drop",0,20]
 	]},
 	"wall": {"gear":"W","port":2,"steps":[
 		["walk",2740],["jump",-1,15],["boost",-1,-1,-1,36],["walk",1420,350],["jump",-1,13],
@@ -61,6 +68,21 @@ const ROUTES := {
 		["boost",-1,-0.6,-1,21],["land",-1],["walk",225],["jump",-1,20],["land",-1],
 		["wait",6],["jump",1,13],["boost",0.35,-1,0,18],["land",0],["jump",0,12],
 		["boost",0,-1,0,11],["hook",-1,0.08,-1,95]
+	]},
+	"left": {"steps":[
+		["walk",830],["jump",-1,11],["boost",-1,-0.3,-1,20],["land",-1],["right",7],
+		["jump",-1,10],["boost",0,-1,-1,14],["land",-1],["walk",432],["jump",-1,11],
+		["boost",-1,-0.6,-1,21],["land",-1],["walk",225],["jump",-1,20],["land",-1],
+		["wait",6],["jump",1,13],["boost",0.35,-1,0,18],["land",0],["wait",12],
+		["jump",1,12],["boost",0.7,-1,1,18],["land",1],["walk",470],["left",2],
+		["wait",25],["boost",1,0,0,14],["wait",24],["walk",625],["land",0],
+		["wait",12],["walk",778],["land",0],["wait",15],["walk",927],
+		["land",0],["wait",43],["walk",868],["jump",0,12],["boost",0,-1,0,15],
+		["land",0],["wait",12],["jump",1,12],["boost",0.38,-1,1,15],["land",1],
+		["walk",1360],["jump",1,20],["land",1],["walk",1524],["jump",1,12],
+		["boost",0.3,-1,1,14],["land",1],["walk",1816],["jump",1,20],["land",1],
+		["walk",1956],["jump",1,14],["boost",0.9,-1,1,16],["land",1],["walk",2450],
+		["jump",1,6],["boost",1,0,1,27],["land",1],["right",80]
 	]}
 }
 var room
@@ -117,7 +139,7 @@ func setup(host, case_name: String) -> void:
 	if trace == null:
 		_error("Cannot write trace to " + out_dir)
 		return
-	trace.store_line("tick,x,y,cx,cy,grounded,collected,step,axis,jump,aim_x,aim_y,exit,command,age,accepted_jump,fired,traversal,charges,vx,vy,small,big,bridge,R,rx,ry,L,lx,ly")
+	trace.store_line("tick,x,y,cx,cy,grounded,collected,step,axis,jump,aim_x,aim_y,exit,command,age,accepted_jump,fired,traversal,charges,vx,vy,bells,shortcut,bridge,R,rx,ry,L,lx,ly,latch,port,beetle")
 	if take == "manual":
 		get_tree().paused = true
 		_manual_input(true)
@@ -134,6 +156,8 @@ func _valid_step(value: Variant) -> bool:
 		if typeof(value[i]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value[i]):
 			return false
 	match value[0]:
+		"port":
+			return value.size()==2 and value[1]==int(value[1]) and int(value[1]) in [1,2,3,4]
 		"left","right","wait":
 			if value.size()!=2: return false
 		"walk":
@@ -161,6 +185,13 @@ func before(_tick: int) -> void:
 	accepted = ""
 	aim = Vector2.ZERO
 	match step[0]:
+		"port":
+			var wall := actor.traversal.wall_enabled
+			var hook := actor.traversal.hook_enabled
+			room.restart(int(step[1]),false)
+			room.gear(wall,hook)
+			axis = 0.0
+			limit = 1
 		"walk":
 			if age == 0:
 				axis = signf(step[1]-player.global_position.x)
@@ -198,11 +229,12 @@ func after(tick: int) -> void:
 		int(fired),actor.traversal.state,actor.action_resources.shot_charges,v.x,v.y])
 	var m = room.mechanism
 	if m:
-		record.append_array(PackedStringArray([m.small_count,m.big_count,m.bridge_state,
-			m.shells.R.state,m.shells.R.pos.x,m.shells.R.pos.y,
-			m.shells.L.state,m.shells.L.pos.x,m.shells.L.pos.y]))
+		record.append_array(PackedStringArray([m.bell_count,int(m.shortcut_open),m.bridge_state,
+			m.bells.R.state,m.bells.R.wave.x,m.bells.R.wave.y,
+			m.bells.L.state,m.bells.L.wave.x,m.bells.L.wave.y]))
 	else:
 		record.resize(record.size()+9)
+	record.append_array(PackedStringArray([int(room.latch_open),room.port,room.hazard.phase if room.hazard else -1]))
 	trace.store_csv_line(record)
 	age += 1
 	var reached := false

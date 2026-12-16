@@ -19,7 +19,8 @@ if [[ ${1:-} == stage ]]; then
   exit
 fi
 if [[ ! -f $project/space2/main.tscn ]]; then echo "Run $0 stage first" >&2; exit 2; fi
-engine=(bash tools/godot.sh --path "$project" --audio-driver Dummy)
+engine=(bash tools/godot.sh --path "$project")
+if [[ ${1:-play} != play ]]; then engine+=(--audio-driver Dummy); fi
 case "${1:-play}" in
   play) "${engine[@]}" ;;
   check) "${engine[@]}" --headless --fixed-fps 60 --quit-after 15000 -- --case="${2:-forward}" ;;
@@ -27,11 +28,17 @@ case "${1:-play}" in
     export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
     export LP_NUM_THREADS="${LP_NUM_THREADS:-2}"
     SPACE_PHOTO=1 "${engine[@]}" --disable-vsync --display-driver x11 --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 -- --case="${2:-probe}" ;;
-  atlas|film)
+  atlas|raised|film)
     export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
     export LP_NUM_THREADS="${LP_NUM_THREADS:-2}"
     opt=(--disable-vsync --display-driver x11 --rendering-method gl_compatibility --script "$PWD/experiments/space2/capture.gd")
-    if [[ $1 == atlas ]]; then
+    if [[ $1 == raised ]]; then
+      # This replay uses a fixed overview camera. Keep the follow-camera trace intact.
+      preview=$(mktemp -d "$SPACE_OUT/map.XXXXXX")
+      trap 'rm -rf "$preview"' EXIT
+      SPACE_OUT="$preview" "${engine[@]}" "${opt[@]}" --resolution 4720x2720 --fixed-fps 60 -- --atlas --raised --case=chase
+      mv "$preview/raised.png" "$SPACE_OUT/raised.png"
+    elif [[ $1 == atlas ]]; then
       "${engine[@]}" "${opt[@]}" --resolution 4720x2720 --fixed-fps 60 -- --atlas
     else
       take="${2:-forward}"
@@ -40,7 +47,7 @@ case "${1:-play}" in
       SPACE_FRAMES=$(mktemp -d "$SPACE_OUT/frames.XXXXXX")
       trap 'rm -rf "$SPACE_FRAMES"' EXIT
       "${engine[@]}" "${opt[@]}" --resolution 1280x720 --fixed-fps 30 --quit-after 7500 -- --case="$take"
-      ffmpeg -nostdin -loglevel error -y -framerate 30 -i "$SPACE_FRAMES/%05d.jpg" -an -c:v libx264 -threads 2 -pix_fmt yuv420p -preset veryfast -crf 17 -movflags +faststart "$SPACE_OUT/$take.mp4"
+      ffmpeg -nostdin -loglevel error -y -framerate 30 -i "$SPACE_FRAMES/%05d.jpg" -f s16le -ar 24000 -ac 1 -i "$SPACE_FRAMES/room.s16" -c:a aac -b:a 96k -c:v libx264 -threads 2 -pix_fmt yuv420p -preset veryfast -crf 17 -movflags +faststart "$SPACE_OUT/$take.mp4"
     fi ;;
-  *) echo "stage | play | check CASE | snap CASE | film CASE | atlas" >&2; exit 2 ;;
+  *) echo "stage | play | check CASE | snap CASE | film CASE | atlas | raised" >&2; exit 2 ;;
 esac

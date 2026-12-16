@@ -105,6 +105,8 @@ def expose(root, facts, rows, context):
 def check(root, state):
     require(state.pop('seal') == digest(state), '空间记录已变')
     require(hashes(state['files']) == state['files'], '意见、布局或灰盒证据已变')
+    if 'region' in state:
+        root = local(state['region']['selection']).parent
     for name, fingerprint in state['packets'].items():
         require(packet_digest(root, name) == fingerprint, '匿名材料已变')
     group = selection.read_state(root / 'group.json')
@@ -171,6 +173,52 @@ def verdict(build):
     return 'pass' if reviews.keys() == required(build) else 'pending'
 
 
+def region_identity(code):
+    """Only project confirmed regional material. Never infer identity from the director's draft."""
+    if code != 'P':
+        return dict(区域代号=code, 依据='未绑定已确认的区域方向')
+    path = 'docs/data/creative_direction/windchime_plains.json'
+    data = load(local(path))
+    require(data['region_id'] == 'windchime_plains' and data['decision'] == 'selected'
+            and data['acceptance'] == 'user_confirmed', '风铃平原方向未确认')
+    return dict(区域='风铃平原', 依据='用户仅确认区域方向', 来源=path, 版本=data['version'],
+                身份=string(data['intent']['identity'], '区域身份'),
+                方向=string(data['selection_rationale'], '区域方向'))
+
+
+def needs_layout(state):
+    return len(state['layouts']) == state.get('region', {}).get('after', 0)
+
+
+def current_build(state):
+    if not needs_layout(state) and state['builds']:
+        last = state['builds'][-1]
+        if last['layout'] == len(state['layouts']):
+            return last
+    return None
+
+
+def regional_round(root, a):
+    """Fork the checked record. The original selection and every earlier report stay sealed."""
+    require(a.source.startswith('build/') and not any(root.iterdir()), '区域二创需从 build/ 封存组进入新空目录')
+    manifest = a.source + '/spatial.json'
+    source = local(manifest)
+    state = load(source)
+    group, facts, _ = check(source.parent, state)
+    current = current_build(state)
+    initial = not state['layouts'] and 'region' not in state
+    require(group['round'] == 'selected' and (initial or current and verdict(current) == 'pass'),
+            '须在选稿后首次布局前或灰盒通过后开启区域二创')
+    proposal = string(local(a.direction).read_text(encoding='utf-8-sig'), '总监方向')
+    attach(state, manifest, a.direction)
+    identity = region_identity(facts['plan']['region'])
+    if '来源' in identity and identity['来源'] not in state['files']:
+        attach(state, identity['来源'])
+    selected = state.get('region', {}).get('selection', a.source + '/group.json')
+    state['region'] = dict(selection=selected, after=len(state['layouts']), identity=identity, proposal=proposal)
+    return state
+
+
 def review(state, path, first=False):
     build = state['builds'][-1]
     report = load(local(path))
@@ -227,7 +275,7 @@ def review(state, path, first=False):
 
 def build_version(state, a):
     versions = state['builds']
-    require(state['layouts'] and all(b['version'] != a.version for b in versions), '缺布局或版本号重复')
+    require(not needs_layout(state) and all(b['version'] != a.version for b in versions), '缺布局或版本号重复')
     suffix = Path(a.video).suffix.lower()
     signatures = {'.mp4': b'ftyp', '.ogv': b'OggS', '.webm': b'\x1aE\xdf\xa3', '.gif': b'GIF8'}
     with local(a.video).open('rb') as f:
@@ -284,15 +332,14 @@ def advance(root, state, a):
         save(root / 'group.json', group)
     else:
         require(stage == 'selected', '须完成总监选稿')
-        last = state['builds'][-1] if state['builds'] else None
-        current = last and last['layout'] == len(state['layouts'])
+        current = current_build(state)
         if action in ('review', 'first'):
             require(current, '缺少当前布局的动态证据')
             review(state, a.report, action == 'first')
             return
-        require(not current or verdict(last) == 'rework', '本版尚未退回')
+        require(not current or verdict(current) == 'rework', '本版尚未退回')
         if action == 'layout':
-            require(not state['layouts'] or current, '当前布局尚未验证')
+            require(needs_layout(state) or current, '当前布局尚未验证')
             state['layouts'].append(attach(state, a.layout, a.feasibility))
         else:
             build_version(state, a)
@@ -306,28 +353,32 @@ def run(a):
         if a.action == 'freeze':
             state = freeze(root, a)
             state['packets'] = {'outline': packet_digest(root, 'outline')}
+        elif a.action == 'region':
+            state = regional_round(root, a)
         else:
             state = load(manifest)
             advance(root, state, a)
         if a.action == 'focus':
             require('review' in state.get('program', {}), '旧批次无使命包')
-            return for_role(state['program'], a.role)
+            return for_role(state['program'], a.role, region=state.get('region'))
         if a.action != 'status':
             state['seal'] = digest(state)
             save(manifest, state)
-        result = dict(selection=selection.read_state(root / 'group.json')['round'], creative='pending')
+        selection_path = local(state['region']['selection']) if 'region' in state else root / 'group.json'
+        result = dict(selection=selection.read_state(selection_path)['round'], creative='pending')
+        if 'region' in state:
+            result.update(regional=True, needs_layout=needs_layout(state))
         if 'program' in state:
             program = state['program']
             result.update(mode=program['mode'], deepen=program['deepen'], counter=state['counter'])
-        if state['builds']:
-            last = state['builds'][-1]
-            if last['layout'] == len(state['layouts']):
-                result.update(version=last['version'], fingerprint=last['fingerprint'], creative=verdict(last))
-                if 'first' in last:
-                    result.update(first=len(last['first']), live=live(last),
-                                  outstanding=sorted(required(last) - last['reviews'].keys()))
-                else:
-                    result['legacy'] = '历史判定，未按新版首遇与连续观察规则复核'
+        last = current_build(state)
+        if last:
+            result.update(version=last['version'], fingerprint=last['fingerprint'], creative=verdict(last))
+            if 'first' in last:
+                result.update(first=len(last['first']), live=live(last),
+                              outstanding=sorted(required(last) - last['reviews'].keys()))
+            else:
+                result['legacy'] = '历史判定，未按新版首遇与连续观察规则复核'
         return result
 
 
@@ -340,6 +391,9 @@ def parser():
     first.add_argument('--contract')
     first.add_argument('--counter', action='store_true')
     first.add_argument('candidates', nargs='+')
+    region = sub.add_parser('region', help='在新目录从已选稿或已通过的灰盒进入区域二创')
+    region.add_argument('source', help='原封存组目录')
+    region.add_argument('direction', help='总监本轮方向正文文件，作为待验证提议')
     for command in ('focus role', 'select reason', 'expose', 'advise composition challenge', 'rework draft', 'layout layout feasibility',
                     'build version artifact video panorama', 'first report', 'review report', 'status'):
         name, *args = command.split()

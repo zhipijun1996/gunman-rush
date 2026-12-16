@@ -33,6 +33,7 @@ var hero := HERO.new()
 var camera := Camera2D.new()
 var hooks: Array[GrappleAnchor] = []
 var mechanism
+var sound
 var hazard
 var decor
 var pilot
@@ -100,6 +101,9 @@ func _ready() -> void:
 	if decor:
 		for anchor in hooks: anchor.hide()
 		decor.setup(self)
+	if (case_name.is_empty() and not atlas) or not OS.get_environment("SPACE_FRAMES").is_empty():
+		sound = _module("sound")
+		if sound: sound.setup(self)
 	restart(1, false)
 	if not case_name.is_empty():
 		pilot = _module("pilot")
@@ -192,6 +196,7 @@ func restart(entry: int, equipped: bool, fresh := false) -> void:
 	for anchor in hooks: anchor.reset_attempt()
 	if mechanism: mechanism.reset(fresh or fresh_retry)
 	if hazard: hazard.reset(fresh or fresh_retry)
+	if sound: sound.reset()
 	_lead = 0.0
 	_climb_time = 0.0
 	_focus = player.position.clamp(HALF_VIEW, SIZE - HALF_VIEW)
@@ -219,6 +224,7 @@ func _physics_process(delta: float) -> void:
 		_check_exit(player.position)
 		if not atlas: _follow(delta)
 	if decor: decor.advance(delta)
+	if sound: sound.advance()
 	if pilot: pilot.after(tick)
 	tick += 1
 
@@ -239,8 +245,18 @@ func _follow(delta: float) -> void:
 	# never snap the camera toward a new heading.
 	_lead = lerpf(_lead, player.normal_velocity.x * 0.34, 1.0 - exp(-4.0 * delta))
 	var shaft := 1.0 - smoothstep(90.0,250.0,absf(at.x - 1836.0))
-	var look_up := shaft * (1.0 - smoothstep(48.0,210.0,absf(at.y - 1177.0)))
-	var target := at + Vector2(_lead,-50.0 * look_up)
+	var look_up := shaft * (1.0 - smoothstep(48.0,210.0,absf(at.y - 1219.0)))
+	# The hinges below the bridge should enter the shot before the surface parts.
+	# Keep the upper stone framed on approach. Ease the camera down only for
+	# runners on the bridge, never for the shortcut or for the higher jump.
+	var reveal := 0.0
+	if mechanism and mechanism.bridge_state != 0:
+		reveal = shaft * (1.0 - smoothstep(34.0, 120.0, absf(at.y - 986.0)))
+	var well := (1.0 - smoothstep(170.0,350.0,absf(at.x - 934.0))) * (1.0 - smoothstep(28.0,128.0,absf(at.y - 1290.0)))
+	# On the right landing, show the clapper before the player chooses
+	# between the upper ledge on the left and the doorway to the right.
+	var porch := (1.0 - smoothstep(100.0,220.0,absf(at.x - 2645.0))) * (1.0 - smoothstep(32.0,180.0,absf(at.y - 1032.0)))
+	var target := at + Vector2(_lead - 48.0*porch, 98.0*reveal - 50.0*look_up + 74.0*well - 180.0*porch)
 	var slack := Vector2(19,25)
 	_focus = _focus.clamp(target - slack, target + slack).clamp(HALF_VIEW, SIZE - HALF_VIEW)
 	# Each kick includes a brief free-flight phase before the next attachment.
@@ -258,7 +274,7 @@ func _follow(delta: float) -> void:
 	if _climb_time > 0.0:
 		_lead = 0.0
 		_focus.x = _climb_x
-	var lag := Vector2(145,98)
+	var lag := Vector2(145,98 + 62*porch)
 	var next := camera.position.lerp(_focus, 1.0 - exp(-10.0 * delta))
 	camera.position = next.clamp(at - lag, at + lag).clamp(HALF_VIEW, SIZE - HALF_VIEW)
 	camera.force_update_scroll()

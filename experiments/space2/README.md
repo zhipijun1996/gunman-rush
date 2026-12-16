@@ -1,57 +1,69 @@
-# 双弧追珠 · P06 第五阶段
+# 双铃渡 · 风铃平原 P06
 
-这是可直接运行的隔离实验。地图、机关和收集物仅在本场景生效，未接入世界接缝、正式美术、音效、经济或存档。地形和碰撞以 [layout.json](layout.json) 为准。角色来自 production，沿用正式移动、反冲、附墙、钩索与输入，临时形象和界面使用 art0。房间 2950 × 1700，镜头 800 × 450，角色 24 × 36。
+[手机评审页](https://clock-whole-room.zhipijun1996.chatgpt.site/) · [初入](https://clock-whole-room.zhipijun1996.chatgpt.site/bells/atlas.webp) · [双铃后](https://clock-whole-room.zhipijun1996.chatgpt.site/bells/raised.webp) · [六段实机](https://clock-whole-room.zhipijun1996.chatgpt.site/bells/tour.mp4)
 
-## 首访与回看
+第五阶段的区域二创，隔离动态灰盒。房间 2950 × 1700，镜头 800 × 450，角色 24 × 36。沿用 production 运动、反冲、附墙、钩索和输入，临时形象与界面来自 art0。关内反馈和合成声音只在实验内使用。没有跨房接缝、正式资产、经济和存档。手机页仅供看图与看录像。
 
-从底口空手进来。先自由走，再看各条录像。观察第一眼想去哪，错过动作时下一步是否仍在视野内，以及从另一侧回来能否认出刚才的地形。入口切换、能力切换、出口判定仅供单房测试。1 底、2 右、3 顶、4 左。数字键换入口时保留本局变化，Tab 切换能力，R 重试清空。右口可直接到达，顶口需攀墙，左闩需用钩索。小壳挡路、能踩、会落进凹槽，无伤害。两侧大壳滚入中央后会留下新的踏脚面，右边的板断后可从下面穿过。
+## 先走一趟
 
-先按仓库配置准备锁定的 Godot 及资源。以下命令在仓库根目录运行，stage 仅首次执行，复制到 build/space2/project 并链接两个实验目录。生产版本变化后请移开旧副本再 stage。
+按项目配置准备锁定的 Godot 与资源。仓库根目录执行以下命令。stage 仅首次执行，复制生产工程到 build/space2/project 并链接两个实验目录。生产版本变化后请移开旧副本再 stage。
 
 ```bash
 bash experiments/space2/run.sh stage
 bash experiments/space2/run.sh play
 ```
 
-## 地面与动作
+默认由底口进入。数字键 1 底、2 右、3 顶、4 左，用于测试不同来向，换入口保留本轮变化。Tab 切换能力，R 清空重试。首次体验者只看操作和无标注的实机，不传本页、房名和任务目标。
 
-默认行走、起跳及站立面为水平面。台地高差用大块分层、错位单向台和破板后的穿越来处理。滚壳在台沿下坠，停靠后提供水平接触面。上下壳体的背面、天花和背景可以倾斜。单独运行 `python3 experiments/space2/verify.py --geometry-only` 可检查实体顶边和桥面，不必启动引擎。矩形台由宿主轴对齐生成，动态碰撞与视觉仍需实测。
+## 空间和动作
 
-## 连续输入复核
+[几何与机关位置](layout.json)共用一套坐标。承重顶面保持水平。两翼打开天空，左岸从岩拱下穿，错开短栈与岩肩。中间的井岸用横梁落到墩上，右岸把铃座与回程桥分成两层。背景支撑允许穿行。左下端墙与上面闩座实体相接，唯一的西侧出口在闩门层。
+
+直穿下廊可避开全部铃架。另一条路从任一侧登高，对准铜铃下的铃舌发动反冲，背向铃架回到渡口。途经和停留不触发。每口铃带起一侧渡板，右铃还会打开桥面。双铃归位后，甲虫头顶的高架接通。下路保留，熟练走下路可能更快。原收集珠和自动滚壳已移除。小甲虫能挡路、被踩和落入凹槽，实验中不扣血。
+
+## 回放验证
 
 ```bash
-for run in forward chase fall wall hook; do
+python3 experiments/space2/verify.py --geometry-only
+for run in forward chase left fall wall hook; do
   bash experiments/space2/run.sh check "$run" || exit 1
 done
 python3 experiments/space2/verify.py
+python3 experiments/space2/check_return.py
 python3 tools/work_journey.py build/space2/evidence/fall.csv --source script
 ```
 
-| 回放 | 起止 | 应当看到 |
+| 回放 | 起止 | 观察 |
 | --- | --- | --- |
-| forward | 底到右 | 基础能力快速穿过双凹，不启动大壳 |
-| chase | 底到底 | 登上右岸，追过断桥，换岸取珠，追左壳，再下穿 |
-| fall | 底到底 | 踩青壳，迟到落桥，借两块错台回到桥头 |
-| wall | 右到顶 | 只开攀墙，从高台追到桥面再上竖井 |
-| hook | 底到左 | 只开钩索，沿外侧折上，开闩出房 |
+| forward | 底到右 | 低线穿过两凹，绕开铃架 |
+| chase | 底到右 | 先右后左，踩两侧渡板，回看高架 |
+| left | 底到右 | 先到左铃，换岸，从完整桥面离开 |
+| fall | 底到底 | 右铃后晚到落桥，借错台回收 |
+| wall | 右到顶 | 需攀墙，走中央木塔 |
+| hook | 底到左 | 需钩索，沿外侧折上开闩 |
 
-[Pilot](pilot.gd) 送按键和方向，采样每个 60 Hz 物理帧。verify.py 检查连续帧、角色与相机、出口、桥板变化、换岸和失手回收。它不能判断好不好玩。可用下列输入复核右口跟壳换岸、左口钩开门闩后反向换岸、晚追落桥以及独审的自主探路。同目录的 probe.csv 每次重写。
+[Pilot](pilot.gd) 发送输入，记录 60 Hz 物理帧。verify.py 检查顶面、镜头、出口、击铃顺序、落板和失手回收。check_return.py 先验证贴墙行走与斜向反冲都被左端墙拦住，并能安全落回。另由脚本操作取得不同的铃状态，再由底口重入。按不同来向的试验分组，每组只改变前史，重入后使用同一份按键。脚本不能判断趣味性或代签首遇。
 
-```bash
-for test in rcatch lcatch lagged explore; do
-  SPACE_PROBE="$(cat experiments/space2/study/probes/$test.json)" bash experiments/space2/run.sh check probe
-  cp build/space2/evidence/{probe,$test}.csv
-done
-```
+## 取景与录屏
 
-## 录屏
-
-需 X11 显示和 FFmpeg。输出至 build/space2/evidence，可通过 SPACE_OUT 指定其它绝对路径。实机直接取视口，无声，每秒 30 帧。整房图在初始状态关闭跟随，以相同的像素比例渲染一次，不展示后续机关状态。
+需 X11 和 FFmpeg。默认输出到 build/space2/evidence，可用 SPACE_OUT 覆盖。整房图用固定镜头，raised 真实回放到高架就位。录像取自跟随视口，物理 60 Hz，画面 30 fps。按游戏事件用同一组波形混入声音。
 
 ```bash
 bash experiments/space2/run.sh atlas
+bash experiments/space2/run.sh raised
 bash experiments/space2/run.sh film chase
-SPACE_PROBE="$(cat experiments/space2/study/probes/explore.json)" bash experiments/space2/run.sh film probe
 ```
 
-[草图取舍](study/distill.json)与[几何意图](study/layout.md)保留当时的判断，房间是否成立请结合[复核记录](study/review.md)和实机画面判断。本目录材料用于复核，后续首轮构思不读取。
+## 本轮核验
+
+[三份首遇、三项独审、总监裁决与版本指纹](study/regional.json)只支持本轮灰盒。原作者、首遇和复审分开。首遇与两项专业复核看过截图或连续抽帧，路线复核由另一位 Agent 在 Godot 中分步输入，思考时游戏暂停。操作从左侧失手、重试至击铃，折返后发现渡板并借它登上右岸。可重放这组[实际按键](study/reentry/independent.json)。
+
+```bash
+SPACE_PROBE="$(cat experiments/space2/study/reentry/independent.json)" bash experiments/space2/run.sh check probe
+```
+
+实机录屏和导出包六路共 4,850 个物理帧的角色、镜头和机关状态一致。左侧亮缝封住后，首遇者在贴近时辨出下层是墙，上层闩后才像出口。初入仍有人把卷绳器看成拉手，在铃下也可能挡住提示。还需真人原速核对桥面预警、底口辨认和第二声铃后能否发现画外的高架。未核验手机实时操作或正式内容。
+
+## 版本边界
+
+[上轮四稿与试验](study/review.md)、[旧几何](study/layout.md)、study/probes 与 study/audit.json 对应 `6c1676a92` 的《双弧追珠》。旧录像保留在[上版评审页](https://clock-whole-room.zhipijun1996.chatgpt.site/previous.html)。区域二创从已选方案接续，新独审独立记录。历史作者稿和本次结果不得放入下一间房的匿名首轮。
