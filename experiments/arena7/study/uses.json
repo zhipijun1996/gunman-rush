@@ -1,0 +1,191 @@
+{
+  "room": "P07",
+  "area": "P",
+  "runtime_region": "windchime_plains",
+  "neighbors": {
+    "d006": "P06",
+    "d007": "P08"
+  },
+  "bindings": {
+    "P01": "authored",
+    "P02": "authored",
+    "P03": "authored",
+    "P04": "authored",
+    "P05": "authored",
+    "P06": "authored",
+    "P07": "authored",
+    "P08": "authored",
+    "P09": "authored",
+    "P10": "authored",
+    "P11": "authored",
+    "P12": "authored",
+    "P13": "authored",
+    "P14": "authored",
+    "P15": "authored",
+    "P16": "authored",
+    "P17": "authored",
+    "P18": "authored",
+    "P19": "authored",
+    "P20": "authored",
+    "P21": "authored",
+    "P22": "authored"
+  },
+  "focus": {
+    "enemy.patrol": {
+      "name": "巡逻体",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "读往返，跳过、绕开或先手",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.charger": {
+      "name": "冲锋怪",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "早避冲线，等实体前收势",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.diver": {
+      "name": "俯冲体",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "离开冲线，利用回程反击",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.hopper": {
+      "name": "跃击体",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "让出落区或切层反击",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.sentry": {
+      "name": "单发哨兵",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "从遮挡近身，抓恢复时机",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.fan_sentry": {
+      "name": "飞羽铃哨",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "换层或用遮挡，收势反击",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.ground_fan_sentry": {
+      "name": "行枝铃哨",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "移动窗口或收势期换位",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.root_bell": {
+      "name": "根铃",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "离开、跳避、预告期真实伤害打断",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "enemy.chime_target": {
+      "name": "浮铃芽",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "选择射向与落点，失误后回台重试",
+      "documentation": "docs/data/enemies/plains.md",
+      "region_match": true
+    },
+    "gate.masonry@gate_mode=signal": {
+      "name": "砌体机关门",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "先操作何处，再从哪里过门",
+      "documentation": "docs/data/mechanisms/gate.masonry.md",
+      "region_match": true
+    },
+    "platform.shot_rail": {
+      "name": "受击滑轨台",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "从哪侧射，主动布置落点或腾出射线",
+      "documentation": "docs/data/mechanisms/platform.shot_rail.md",
+      "region_match": true
+    },
+    "assembly.bell_gate": {
+      "name": "风铃与机关门",
+      "implementation": "正式 Definition",
+      "placeable": true,
+      "judgment": "射击方向、过门时机",
+      "documentation": "docs/data/mechanisms/assembly.bell_gate.md",
+      "region_match": true
+    }
+  },
+  "authored_instances": {
+    "enemy.patrol": {
+      "P01": 1,
+      "P02": 2,
+      "P03": 2,
+      "P04": 1,
+      "P05": 2,
+      "P07": 3,
+      "P13": 2,
+      "P19": 1
+    },
+    "enemy.charger": {
+      "P03": 1,
+      "P04": 1,
+      "P05": 1,
+      "P09": 1,
+      "P13": 1,
+      "P19": 1
+    },
+    "enemy.sentry": {
+      "P03": 1,
+      "P09": 1
+    },
+    "platform.shot_rail": {
+      "P03": 1,
+      "P07": 1,
+      "P09": 1
+    },
+    "gate.masonry@gate_mode=signal": {
+      "P07": 2
+    },
+    "enemy.ground_fan_sentry": {
+      "P07": 1
+    },
+    "enemy.hopper": {
+      "P07": 1
+    },
+    "enemy.diver": {
+      "P09": 2
+    },
+    "enemy.chime_target": {
+      "P18": 1
+    }
+  },
+  "assembly_origins_all_modes": {},
+  "planned_enemy_groups_by_species": {
+    "species.2411e8295a35 → enemy.patrol": {
+      "P04": 1,
+      "P09": 1,
+      "P13": 2,
+      "P19": 1
+    },
+    "species.57fe007fea69 → enemy.charger": {
+      "P04": 1,
+      "P09": 1,
+      "P13": 1,
+      "P19": 1
+    }
+  },
+  "scope": "同区和直接邻房。正式实例按生效模式合并，预组仅列来源，规划敌群另计。focus 按定义或模式筛选，世界物种映射到同一行为。空值待核。数量不能证明玩家经历。"
+}
