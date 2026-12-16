@@ -63,6 +63,8 @@ class DispatchTests(unittest.TestCase):
             self.act('submit', token=packet['token'], evidence='unchanged')
 
     def test_art_ideation_keeps_private_contract_for_peer_only(self):
+        from work_room import scale_facts
+        scale = scale_facts()
         self.enterContext(patch.object(dispatch, 'select', return_value=[{'summary': 'secret knowledge'}]))
         art = 'build/secret_place/secret_draft.png'
         for room in (None, 'P06'):
@@ -88,15 +90,38 @@ class DispatchTests(unittest.TestCase):
                 body = json.loads(job['message'][job['message'].index('{'):])
                 self.assertEqual('房间事实' in body, bool(room))
                 if room:
+                    self.assertEqual(body['画面尺寸'], scale['viewport'])
                     self.assertNotIn('d005', dispatch.encode(body))
                     self.assertTrue(body['房间事实']['接口'])
                     self.assertTrue(body['房间事实']['视野'])
+                else:
+                    dimensions = {'画面尺寸（像素）': 'viewport', '视野尺寸（世界单位）': 'view_world',
+                                  '角色碰撞占位（世界单位，非成图尺寸）': 'collision'}
+                    self.assertEqual(set(body), {'只读入口', '建议上下文预算', '游戏身份', '任务', '交付', *dimensions})
+                    for label, key in dimensions.items():
+                        self.assertEqual(body[label], scale[key])
+                        self.assertEqual(len(body[label]), 2)
+                        self.assertTrue(all(n > 0 for n in body[label]))
                 (self.root / art).parent.mkdir(parents=True, exist_ok=True)
                 (self.root / art).write_bytes(b'draft')
                 self.act('submit', 'secret_task', token=job['token'], evidence='saved')
                 peer = self.act('review', 'secret_task', actor='reader')
                 for visible in (art, 'secret acceptance', 'secret rule', 'secret review'):
                     self.assertIn(visible, peer['message'])
+
+    def test_art_ideation_fingerprints_only_visible_scale_without_room(self):
+        scale = dict(viewport=[900, 600], view_world=[600, 400], collision=[20, 30],
+                     movement={'secret': 1})
+        self.enterContext(patch('work_room.scale_facts', return_value=scale))
+        self.plan['tasks'] = {'source': task('build/page.png', role='art', phase='ideation')}
+        self.init()
+        job = self.act('start', actor='artist')
+        self.assertNotIn('secret', job['message'])
+        scale['movement']['secret'] += 1
+        self.assertEqual(self.act('status')['states']['source'], 'working')
+        for key in ('viewport', 'view_world', 'collision'):
+            with self.subTest(key=key), patch.dict(scale, {key: [1, 2]}):
+                self.assertEqual(self.act('status')['states']['source'], 'stale')
 
     def test_new_art_round_uses_empty_paths_and_updates_consumers(self):
         art = 'build/page.png'
@@ -118,6 +143,57 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(dispatch.load(self.board)['plan']['tasks']['source']['write'], [new])
         self.assertEqual(dispatch.load(self.board)['plan']['tasks']['final']['read'], [new])
         self.assertTrue((self.root / art).exists())
+
+    def test_group_files_cannot_bypass_selection(self):
+        root = self.root / 'build/group'
+        (root / 'private').mkdir(parents=True)
+        for filename in ('revision.md', 'private/02.json', 'selected.json'):
+            (root / filename).write_text('draft')
+        for state in ({'format': 'concept', 'room': 'P06', 'codes': {}},
+                      {'room': 'P06', 'facts': 'digest', 'codes': {}}):
+            dispatch.save(root / 'group.json', state)
+            for filename in ('revision.md', 'private/02.json', 'group.json', 'selected.json'):
+                for field in ('read', 'review.read', 'write'):
+                    with self.subTest(filename=filename, field=field, state=state):
+                        self.board.unlink(missing_ok=True)
+                        source = task('source.txt')
+                        owner = source['review'] if field == 'review.read' else source
+                        owner['write' if field == 'write' else 'read'] = [f'build/group/{filename}']
+                        self.plan['tasks'] = {'source': source}
+                        self.init()
+                        with self.assertRaisesRegex(ValueError, 'selection'):
+                            self.act('start', actor='maker')
+
+    def test_unrelated_group_files_remain_readable(self):
+        dispatch.save(self.root / 'ordinary/group.json', {'codes': ['a', 'b']})
+        (self.root / 'ordinary/revision.md').write_text('notes')
+        self.plan['tasks']['source']['read'] = ['ordinary/group.json']
+        self.plan['tasks']['source']['review']['read'] = ['ordinary/revision.md']
+        self.init()
+        self.assertIn('ordinary/revision.md', self.submit()['message'])
+
+    def test_signed_selection_delivery_and_damaged_group_recovery(self):
+        from work_selection import digest
+        facts = {'plan': {'region': 'test'}}
+        self.enterContext(patch('work_room.room_facts', return_value=facts))
+        self.enterContext(patch('work_selection.room_facts', return_value=facts))
+        winner = {'draft': 1}
+        manifest = 'build/group/group.json'
+        state = dict(room='P06', facts=digest(facts), choice='01', round='selected',
+                     reason='fit', observation='seen',
+                     codes={f'0{i}': digest({'draft': i}) for i in range(1, 5)})
+        dispatch.save(self.root / 'build/group/selected.json', winner)
+        self.plan['tasks']['source'].update(room='P06', selection=manifest)
+        self.init()
+        for i, broken in enumerate(({}, {'codes': None})):
+            with self.subTest(broken=broken):
+                dispatch.save(self.root / manifest, state)
+                message = self.act('start', actor=f'worker{i}')['message']
+                self.assertIn('build/group/selected.json', message)
+                self.assertNotIn('group.json', message)
+                dispatch.save(self.root / manifest, broken)
+                self.assertEqual(self.act('status')['states']['source'], 'stale')
+                self.assertEqual(self.act('reset', reason='broken')['states']['source'], 'ready')
 
     def test_room_scope_and_peer_isolation(self):
         self.plan['tasks']['source']['room'] = 'P06'

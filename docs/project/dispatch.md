@@ -25,17 +25,47 @@ printf '%s\n' '{"entry":"d005","goal":"d006","abilities":[],"history":["recoil",
 python3 tools/work_selection.py build/r1/jobs prepare P06 build/r1/contract.json
 # 分发四份消息且分别收稿后执行
 python3 tools/work_selection.py build/r1/group freeze_concepts P06 build/r1/a.md build/r1/b.md build/r1/c.md build/r1/d.md
-python3 tools/work_selection.py build/r1/group observe '总监对本轮空间的逐案初读原文'
-# 仅在总监签下某一案时使用 select
-python3 tools/work_selection.py build/r1/group select 03 '总监选稿依据和待测问题'
+python3 tools/work_selection.py build/r1/group observe '01 先登高，能否折返？02 会绕进侧室，出口通哪？03 想靠窗看对岸，岔口还能看见吗？04 先走下层，上层能回来吗？'
 ```
 
 - entry、goal 是真实接口 ID，abilities 只列首访已持有的 W/H/D/Q。可选 stage 为早期、中期、后期，history 可从 recoil、timing、patrol、optional、shortcut、return 中选已确认的接触经历。不推定玩家一定学会。派工前检查首访出入口和区间方向、所需能力及本房可得能力。匿名剧情条件是否满足仍由总监核对。室内门的 entry_reference_world 只作参考，不能当成已验证出生点。新的动作和系统联动需单列假设。无法表达的硬条件由调度先补匿名投影与测试，不能把原档塞给作者。
 - prepare 只接受上述结构化字段。旧版 brief.txt、directions.json 入口已移除。四份消息唯一差异是自由、探索、系统、动作四个切入点。正常每个切入点独立新开一次，专项实验可各开三次。使用无语义任务名和路径，传对应 message 和中立交付位置。作者只在自己的会话里反复推演，交一份完整构思。美术首轮由调度发出 role=art、phase=ideation 的匿名包，使用返回的随机 task_name，调度负责把回传作品保存到写集。
 - 每案一个 UTF-8 Markdown 文件。首段用相对位置、连通关系或字符草图表达整房，独占一行的 `---` 后写玩家行动、后果、回访及待证问题。首轮不填标题、坐标清单或机关专用字段。原 geometry 命令 `freeze` 仅兼容历史施工资料，不能用于新房首轮。
-- freeze_concepts 接收 4 或 12 份稿件，随机编号。调度先核对匿名性，再只给总监 outline 下的空间关系。observe 封存初读后，给同一位总监 details 中的玩法。比较玩家会采取的行动、能够改变的局面、最快走法和再次到来的选择。只剩通行或缺少值得尝试的经历时用 `reject 原因` 全退，有潜力但关键问题未解用 `revise 编号 原因`。深化只回传该稿与具体疑问，不附其他作品。探索房需对照局部趣味与跨段决策，检查回访和逆行。补稿用新目录重新匿名，保留原轮。拒绝与深化均不产生入选稿。
+- freeze_concepts 接收 4 或 12 份稿件，随机编号。调度核对匿名性，私下留存作者对应关系。只给总监 outline 下的空间关系。observe 封存初读后，给同一位总监 details 中的玩法。以下示例按假定编号演示，实际逐案使用总监原文。示例、评法和后续提炼材料都不发给首轮作者。
 - 收稿后需要向人展示或深化空间时，用 followup_task 请原案关卡设计 Agent 自绘极简交互 SVG 评审草图。仅当原作者不可用时，另派独立关卡设计 Agent，只给同案绘图所需的最少匿名材料。图随对应版本单独交接，遵守原有揭示顺序，不改变首轮稿件格式或总监裁决流程。
-- select 只签一份概念。后续任务用 room 与 selection 绑定 group.json，仅把 selected.json 送去合流。概念文件中的 outline 与 details 是文本。关卡与构图此时才结合题材、玩家尺度、入口和屏幕关系制作等比例整图、标注版、关键机位及接缝校验。进入正式实施前另核[授权与阶段验收](../bible/room_authoring.md#接续与阶段验收)。匿名概念无法单独放行正式制作。
+
+### 总监提炼与二次创作
+
+概念稿揭示后不能直接 select。总监定下值得守住的体验，逐案提炼玩家行为、后果和取舍。只试与主体验相容的机会，可以不混搭。下例让 03 的玩家在岔口也能像 01 那样看清局面，舍弃 04 的锁路做法，以免玩家看懂后也无法改道。调度按总监原文记录。
+
+```bash
+group=build/r1/group
+cat >build/r1/distill.json <<'JSON'
+{
+  "base": "03",
+  "core": "玩家读懂对岸平台的节奏，自己判断走上桥还是下道。",
+  "findings": {
+    "01": "玩家在坡顶看清两路再下跳，判断有据，但一次看尽了终点。",
+    "02": "玩家绕入侧室试踩，凭远处回响确认捷径，直走则错过反馈。",
+    "03": "玩家隔窗预判平台到达时机，能抢上桥，走到岔口却可能忘了节奏。",
+    "04": "玩家落下后退路封闭，下跳前会更慎重，却无法根据新发现改道。"
+  },
+  "brief": "怎样让错过第一次观察的玩家到分路时仍能自己判断平台节奏，又保住提前看懂就能抢上桥的好处？"
+}
+JSON
+python3 tools/work_selection.py "$group" distill build/r1/distill.json
+# 仅将 author.md 正文交原作者，收到完整双段新稿后存为 build/r1/new.md
+python3 tools/work_selection.py "$group" rework build/r1/new.md
+# 假设原作者在岔口增加一处窄窗，总监对照后决定采用
+python3 tools/work_selection.py "$group" decide revision '同入口同能力直跑，原案漏看后只能猜，新稿可从窄窗再判断，早看仍能抢上桥。代价是分路处可能停步。灰盒测直跑能否读清、回程会否误停。'
+```
+
+- 调度在 distill 前核对 brief，若暴露来源、署名、路径、他案内容或指定解法，交总监重写后再封存，调度不改稿。用 followup_task 只将 author.md 正文中的原案与脱敏问题发回原作者。跨会话等原因导致原作者不可用时，独立新开关卡设计 Agent，仅给同案匿名事实与 author.md 正文。作者独立二创，可试后放弃借用。rework 保留原案，生成 revision.md。
+- 同一总监按相同来向、能力与经历对照首遇、最快走法、失手、逆行和适用回访，说明实际改变的选择、增益、代价和待测。保留原案用 `decide original '对照依据和待证'`，选新稿用 `decide revision '对照依据和待证'`。揭示后至裁决前随时可用 `revise 编号 原因` 指定返工或 `reject 原因` 全退，均结束本轮且无入选稿。返工只回传该稿与具体疑问，补稿用新目录重新匿名。
+
+### 胜出稿合流
+
+- 只有 decide 才产出唯一胜出概念。后续任务用 room 与 selection 绑定 group.json，仅把 selected.json 送去合流。概念文件中的 outline 与 details 是文本。关卡与构图此时才结合题材、玩家尺度、入口和屏幕关系制作等比例整图、标注版、关键机位及接缝校验。进入正式实施前另核[授权与阶段验收](../bible/room_authoring.md#接续与阶段验收)。匿名概念无法单独放行正式制作。
 - 关卡深化与场景构图使用同一份空间。先对齐关键镜头中的地面、净空、视线、地标、可行动信号与危险轮廓，再按需分派机关、遭遇与表现。需要调整碰撞时由布局负责人统一改。灰盒只做入选案，按真实角色、能力与镜头探路，测最短绕过、失手恢复、反向和适用回访。合屏后复查同机位。总监据实际体验保留、返修或重选。
 - 先冻结供玩家看的版本，首遇独立封存，再将可定位的反馈送玩法、美术与技术分别核查。截图、录屏、真实输入、设备实测和用户认可分别注明。未实测的路线保留缺口。独立观察若与作者意图相反，先定位可见信号与实际后果，不能通过补发攻略消除问题。
 

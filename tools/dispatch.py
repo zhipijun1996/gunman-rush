@@ -155,7 +155,20 @@ def instructions(ctx):
             '已确认摘要': [item['summary'] for item in ctx['knowledge']]}
 
 
+def check_materials(files):
+    # Group files, even selected.json, must pass through selected() below.
+    for parent in {p for name in files for p in Path(name).parents}:
+        manifest = ROOT / parent / 'group.json'
+        if not manifest.is_file() or manifest.is_symlink():
+            continue
+        state = load(manifest)
+        if isinstance(state, dict) and (state.get('format') == 'concept'
+                                        or {'room', 'facts', 'codes'} <= state.keys()):
+            raise ValueError(f'选稿组内材料不能直接读取，请通过 selection 绑定 {parent}/group.json')
+
+
 def inputs(t):
+    check_materials(t['read'] + t['review'].get('read', []) + t.get('write', []))
     info = {'task': t, 'files': hashes(t['read'])}
     region = t.get('region')
     if 'room' in t:
@@ -164,9 +177,16 @@ def inputs(t):
         actual = info['facts']['plan']['region']
         require(region in (None, actual), '区域与锁包不一致')
         region = actual
+    elif t.get('phase') == 'ideation':
+        from work_room import scale_facts
+        scale = scale_facts()
+        info['scale'] = {key: scale[key] for key in ('viewport', 'view_world', 'collision')}
     if 'selection' in t:
         from work_selection import selected
-        path, signature = selected(local(t['selection']), t['room'])
+        try:
+            path, signature = selected(local(t['selection']), t['room'])
+        except (KeyError, TypeError) as exc:
+            raise ValueError('选稿记录损坏，请核对 selection') from exc
         info.update(winner=path.relative_to(ROOT).as_posix(), decision=signature)
     r = t['review']
     reviewer = 'blind' if r['mode'] == 'blind' else r.get('role', 'quality')
@@ -204,6 +224,11 @@ def packet(t, info, review=False, issues=()):
         if 'facts' in info:
             data['房间事实'] = anonymous_facts(info['facts'])
             data['画面尺寸'] = info['facts']['scale']['viewport']
+        else:
+            scale = info['scale']
+            data['画面尺寸（像素）'] = scale['viewport']
+            data['视野尺寸（世界单位）'] = scale['view_world']
+            data['角色碰撞占位（世界单位，非成图尺寸）'] = scale['collision']
         return encode(data)
     data = {**instructions(info['worker']), '角色': t['role'], '任务': t['brief'], '必须遵守': t['rules'], '自主决定': t['free'],
             '验收': t['accept'], '按需读取': t['read'], '仅可写入': t['write']}

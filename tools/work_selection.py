@@ -1,40 +1,16 @@
 """Blind review of independent whole-room proposals. Only the coordinator handles the key."""
 import argparse
-import json
 import math
-import re
 import secrets
 
 from dispatch import digest, encode, load, local, require, save, single_writer, string
 from work_ideation import prepare
 from work_room import room_facts
+from work_synthesis import concept, distill, rework, versions
 
 TEXT = ('title', 'idea', 'visit', 'revisit', 'risk')
 GEOMETRY = dict(ground=4, ledges=3, lifts=5, route=2, **{'return': 2}, shots=2)
 NUMBERS = [f'{i:02}' for i in range(1, 13)]
-
-
-def concept(path):
-    require(path.suffix == '.md', '匿名构思请用 .md 纯文本')
-    source = path.read_text(encoding='utf-8-sig')
-    sections = re.split(r'(?m)^[ \t]*---[ \t]*$', source)
-    require(len(sections) == 2, '用独占一行的 --- 分隔空间关系草图与玩法取舍')
-    # Keep the indentation of diagrams, with or without plain Markdown fences.
-    sections[0] = re.sub(r'(?m)^[ \t]*```(?:text|plain|plaintext)?[ \t]*$', '', sections[0])
-    row = {key: string(part.strip('\n'), key) for key, part in zip(('outline', 'details'), sections)}
-    for part in row.values():
-        require(not re.search(r'(?im)^[ \t]*(?:#{1,6}[ \t]+\w|(?:作者|署名|标题|题目|方案名|切入点|'
-                              r'author|title)\s*[:：])', part), '请去掉标题和署名，保持匿名')
-        require(not re.search(r'(?m)^\s*```|\x00|\]\([^)]*\)|\{\s*"[^"]+"\s*:', part), '只收纯文本')
-        try:
-            value = json.loads(part)
-        except ValueError:
-            pass
-        else:
-            require(not isinstance(value, (dict, list)), '构思稿不收 JSON')
-        require(not re.search(r'(?i)(?:\d\s*[,，]\s*[+-]?\d|[xy]\s*[:：=]\s*[+-]?\d|'
-                              r'\d\s*(?:px\b|像素))', part), '请用相对空间关系，不写施工坐标')
-    return row
 
 
 def proposal(row):
@@ -132,7 +108,9 @@ def archive(root, room, items, kind):
 
 def read_state(manifest):
     state = load(manifest)
-    if state.get('format') == 'concept':
+    require(isinstance(state, dict), '封存记录无效')
+    if state.get('format') == 'concept' or 'seal' in state:
+        require(state.get('format') == 'concept', '封存类型已变')
         seal = state.pop('seal', None)
         require(seal == digest(state), '封存记录已变')
     codes = state['codes']
@@ -173,18 +151,62 @@ def details_hash(root):
     return digest({p.name: p.read_text() for p in sorted((root / 'details').iterdir())})
 
 
+def reviewed(root, state, rows):
+    require(details_hash(root) == state['details'], '揭示材料已变')
+    if state['round'] != 'revealed':
+        require(state.get('format') == 'concept', '只有构思稿可进行二次创作')
+        return versions(root, state, rows)
+    return {}
+
+
 def selected(manifest, room=None):
     state = read_state(manifest)
     require(room is None or room == state['room'], '选稿房号不一致')
     require(state.get('round') == 'selected' and state.get('choice') in state['codes']
-            and state.get('observation')
-            and state.get('reason'), '需总监先选定一案')
-    winner = manifest.parent / 'selected.json'
-    require(not winner.is_symlink(),
-            '入选稿路径不能重定向')
-    require(digest(load(winner)) == state['codes'][state['choice']], '入选稿已变')
+            and state.get('observation') and state.get('reason'), '需总监先选定一案')
+    root = manifest.parent
+    winner = root / 'selected.json'
+    require(not winner.is_symlink(), '入选稿路径不能重定向')
+    if 'plan' in state or 'version' in state:
+        _, rows = verify(root, state)
+        drafts = reviewed(root, state, rows)
+        require(state['choice'] == state['plan']['base'] and state.get('version') in drafts,
+                '对照版本不符')
+        require(load(winner) == drafts[state['version']], '入选稿已变')
+        return winner, digest(state)
+    # Preserve signatures for historical decisions and geometry proposals.
+    fingerprint = state['codes'][state['choice']]
+    require(digest(load(winner)) == fingerprint, '入选稿已变')
     require(digest(room_facts(state['room'])) == state['facts'], '角色尺度或房间合同已变')
-    return winner, digest([state['room'], state['choice'], state['codes'][state['choice']], state['reason']])
+    return winner, digest([state['room'], state['choice'], fingerprint, state['reason']])
+
+
+def advance(root, state, rows, a):
+    stage = state['round']
+    require(stage in ('revealed', 'distilled', 'reworked'), '须先封存初读，已结束的轮次不可修改')
+    drafts = reviewed(root, state, rows)
+    is_concept = state.get('format') == 'concept'
+    if a.action == 'distill':
+        require(is_concept and stage == 'revealed', '须先揭示构思稿，且只可提炼一次')
+        return distill(root, state, rows, load(local(a.plan)))
+    if a.action == 'rework':
+        require(stage == 'distilled', '须先逐案提炼，且只可提交一次二次构思')
+        return rework(root, state, rows, local(a.draft))
+    if a.action == 'decide':
+        require(stage == 'reworked' and a.version in drafts, '须先完成二次创作，再对照原稿与改稿')
+        state['version'] = a.version
+        code = state['plan']['base']
+    else:
+        require(a.action in ('revise', 'reject') or (a.action == 'select' and not is_concept),
+                '构思稿需经 distill、rework、decide，不能直接选定')
+        code = None if a.action == 'reject' else a.code
+    state.update(round=a.action, reason=string(a.reason, '选择依据与灰盒验证问题'))
+    if a.action != 'reject':
+        require(code in rows, '本轮没有该编号')
+        state['choice'] = code
+    if a.action in ('select', 'decide'):
+        state.update(round='selected', archived=sorted(set(rows) - {code}))
+        save(root / 'selected.json', drafts[a.version] if is_concept else rows[code])
 
 
 def run(a):
@@ -207,21 +229,11 @@ def run(a):
                 state.update(observation=string(a.observation, '审图记录'), round='revealed')
                 state['details'] = expose(root, facts, rows, state.get('format'))
             else:
-                require(state['round'] == 'revealed' and details_hash(root) == state['details'],
-                        '须先封存初读，且揭示材料不得改变')
-                reason = string(a.reason, '选择依据与灰盒验证问题')
-                state.update(round=a.action, reason=reason)
-                if a.action != 'reject':
-                    require(a.code in rows, '本轮没有该编号')
-                    state['choice'] = a.code
-                if a.action == 'select':
-                    state['round'] = 'selected'
-                    save(root / 'selected.json', rows[a.code])
-                    state['archived'] = sorted(set(rows) - {a.code})
+                advance(root, state, rows, a)
         if state.get('format') == 'concept':
             state['seal'] = digest(state)
         save(manifest, state)
-    return {k: state[k] for k in ('room', 'round', 'choice', 'archived') if k in state}
+    return {k: state[k] for k in ('room', 'round', 'choice', 'version', 'archived') if k in state}
 
 
 if __name__ == '__main__':
@@ -236,6 +248,11 @@ if __name__ == '__main__':
         freeze_cmd.add_argument('room')
         freeze_cmd.add_argument('candidates', nargs='+' if command == 'freeze_concepts' else 4)
     sub.add_parser('observe').add_argument('observation')
+    sub.add_parser('distill').add_argument('plan')
+    sub.add_parser('rework').add_argument('draft')
+    decide = sub.add_parser('decide')
+    decide.add_argument('version', choices=('original', 'revision'))
+    decide.add_argument('reason', help='围绕同一体验的原稿与改稿取舍及待测点')
     for command in ('select', 'revise', 'reject'):
         op = sub.add_parser(command)
         if command != 'reject':
