@@ -5,6 +5,7 @@ import re
 from xml.etree import ElementTree as ET
 
 from dispatch import ROOT, digest, encode, hashes, load, local, require, save, single_writer, string
+from m69 import brief as plains
 from work_ideation import anonymous_facts, ideation
 import work_selection as selection
 from work_mission import program as staffing, for_role
@@ -66,8 +67,11 @@ def freeze(root, a):
         (root / 'outline' / f'{code}.svg').write_text(images[key], encoding='utf-8')
     if 'duties' in program:
         group['duties'] = program['duties']
-        if program['brief']:
-            group['intent'] = program['brief']
+    if a.room in plains.ROOMS:
+        space = packet['空间与动作'] if a.contract else anonymous_facts(selection.room_facts(a.room))
+        group['anonymous_space'] = digest([space, plains.REVIEWED[a.room]])
+    if program['brief'] and ('duties' in program or a.room in plains.ROOMS):
+        group['intent'] = program['brief']
     group['spatial'] = digest([program, context, a.counter])
     state = dict(batch=digest(group), files={}, layouts=[], builds=[], context=context,
                  program=program, counter=a.counter)
@@ -114,6 +118,8 @@ def check(root, state):
     group = selection.read_state(root / 'group.json')
     facts, rows = selection.verify(root, group)
     original = {k: group[k] for k in ('room', 'facts', 'codes', 'format')}
+    if 'anonymous_space' in group:
+        original['anonymous_space'] = group['anonymous_space']
     if 'duties' in group:
         original['duties'] = group['duties']
     if 'intent' in group:

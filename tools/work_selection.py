@@ -4,8 +4,9 @@ import math
 import secrets
 
 from dispatch import digest, encode, load, local, require, save, single_writer, string
+from m69 import brief as plains
 from work_duty import room_duties
-from work_ideation import prepare
+from work_ideation import anonymous_facts, prepare
 from work_room import room_facts
 from work_synthesis import concept, distill, rework, versions
 
@@ -125,8 +126,14 @@ def read_state(manifest):
 def verify(root, state):
     facts = room_facts(state['room'])
     require(digest(facts) == state['facts'], '房间事实已变，重新选稿')
-    if 'duties' in state:
-        require(state['duties'] == room_duties(state['room']), '房间硬职责已变，重新起稿')
+    if 'duties' in state or 'anonymous_space' in state:
+        duties = room_duties(state['room'])
+        if 'anonymous_space' in state:
+            signature = digest([anonymous_facts(facts), plains.REVIEWED[state['room']]])
+            require(state['anonymous_space'] == signature, '匿名空间事实或意图已变，重新起稿')
+            clauses, _, _ = plains.card(state['room'])
+            duties.update(clauses)
+        require(state.get('duties', {}) == duties, '房间硬职责已变，重新起稿')
     rows = {}
     for code, fingerprint in state['codes'].items():
         item = load(root / 'private' / (code + '.json'))

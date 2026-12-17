@@ -1,8 +1,11 @@
 """Real spatial seals, encounter-specific independence and revocable art permission."""
 import unittest
+from unittest.mock import patch
 
 import test_work_spatial as fixture
 import dispatch
+from m69 import brief
+from work_duty import room_duties
 import work_grey_gate as gate
 
 
@@ -34,7 +37,9 @@ class GreyGate(unittest.TestCase):
         self.data = dict(creators=['author'], cast=[dict(name='新行为', behavior='轮流干扰',
                          source=str(sp.file('behavior.gd')))], traces=[str(self.trace)])
         duties = self.cmd('status')['duties']
-        self.assertEqual(len(duties), 8)
+        encounter = room_duties('P07')
+        self.assertEqual(len(encounter), 8)
+        self.assertEqual(duties, encounter | brief.card('P07')[0])
         self.checks = {k: dict(segment=f'实走第{i}秒', notes=f'独立观察 {k}',
                                evidence=str(sp.base.root/'one.webm') if k == '战时镜头' else str(self.trace))
                        for i, k in enumerate(duties)}
@@ -78,7 +83,8 @@ class GreyGate(unittest.TestCase):
         for name in (' AUTHOR ', 'FIRST', 'art_review', 'replacement'):
             with self.assertRaises(ValueError):
                 self.cmd('review', **dict(self.report, reviewer=name))
-        for bad in (True, {'封场': self.checks['封场']}, dict(self.checks, 波次=self.checks['同波压力']),
+        encounter_only = {k: self.checks[k] for k in room_duties('P07')}
+        for bad in (True, {'封场': self.checks['封场']}, encounter_only, dict(self.checks, 波次=self.checks['同波压力']),
                     dict(self.checks, 战时镜头=dict(self.checks['战时镜头'], evidence=str(self.trace)))):
             with self.assertRaises(ValueError):
                 self.cmd('review', **dict(self.report, checks=bad))
@@ -104,10 +110,44 @@ class GreyGate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd('art')
 
-    def test_ordinary_room(self):
-        self.version = self.sp.solo()
+    def test_legacy_ordinary_room(self):
+        # Recreate the previous projection without the new room-card seal.
+        with patch.object(brief, 'ROOMS', set()):
+            self.version = self.sp.solo()
         for role in ('first', 'art_review', 'gameplay_review', 'director'):
             self.sp.report(self.version, role)
         self.assertEqual(self.cmd('status')['review'], 'n/a')
+        self.approve()
+        self.assertEqual(self.cmd('art')['art'], 'allowed')
+
+    def test_card_duties_without_encounter(self):
+        self.version = self.sp.solo()
+        status = self.cmd('status')
+        self.assertEqual(status['duties'], brief.card('P06')[0])
+        self.assertEqual(status['review'], 'pending')
+        self.cmd('submit', creators=['author'], traces=[str(self.sp.file('trace.csv'))],
+                 cast=[dict(name='上行落脚面', behavior='验证首次通行和回程跳落',
+                            source=str(self.sp.file('movement.gd')))])
+        self.assertEqual(self.cmd('status')['delivery'], 'submitted')
+        for role in ('first', 'art_review', 'gameplay_review', 'director'):
+            self.sp.report(self.version, role)
+        with self.assertRaises(ValueError):
+            self.approve()
+        for altered in ({}, dict(status['duties'], extra='changed')):
+            with patch.object(brief, 'card', return_value=(altered, '', False)):
+                with self.assertRaisesRegex(ValueError, '硬职责已变'):
+                    self.cmd('status')
+
+    def test_open_room_without_duties(self):
+        sp = self.sp
+        dispatch.save(sp.contract, dict(entry='d004', goal='d005', abilities=[], mission=dict(primary='connector')))
+        sp.cmd('freeze', 'P05', sp.paths[0], '--contract', sp.contract)
+        sp.base.observe()
+        sp.cmd('select', '确认来向')
+        sp.cmd('layout', sp.file('plan'), sp.file('test'))
+        self.version = sp.build('one')
+        self.assertEqual(self.cmd('status')['review'], 'n/a')
+        for role in ('first', 'art_review', 'gameplay_review', 'director'):
+            sp.report(self.version, role)
         self.approve()
         self.assertEqual(self.cmd('art')['art'], 'allowed')

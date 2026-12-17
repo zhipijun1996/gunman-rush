@@ -12,6 +12,8 @@
 
 收到修改意见按[反馈与复测](docs/project/dispatch.md#反馈与复测)分派。主 Agent 核实范围，专业作者改稿，另开独审。个案不自动变成长期约束。
 
+区域创作先走[世界与游戏分工](docs/project/dispatch.md#世界交接与区域创作)。地图源为 clock-world-explorer，游戏以当前锁包的房间轮廓、真实开口与进度为准。先审连续体验，局部问题先在房内解决。工作名、历史描述与地图提案仅供核对，开放房允许不预设玩法。风铃平原当前入口为 [V45 实形审核](docs/project/worklines/plains_m69/scope.md)。
+
 **按需导航**
 
 - [任务表](docs/project/tasks.md)持有进度，`docs/project/worklines/` 保存结果和下一动作。[模块导航](docs/project/module_map.md)定位实际消费者。[协作规则](docs/project/cloud_production.md)管理跨会话分支与交付。

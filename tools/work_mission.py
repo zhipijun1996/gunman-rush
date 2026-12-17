@@ -2,6 +2,7 @@
 import argparse
 
 from dispatch import encode, load, local, require, string
+from m69 import brief as plains
 from work_duty import room_duties
 from work_roles import route
 
@@ -124,6 +125,10 @@ def program(mission, *, room=None):
                   quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
     if room is not None:
         duties = room_duties(room)
+        if room in plains.ROOMS:
+            clauses, soft, result['open'] = plains.card(room)
+            duties.update(clauses)
+            result['brief'] = brief or soft
         if duties:
             result['duties'] = duties
     return result

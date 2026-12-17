@@ -53,11 +53,15 @@ def scale_facts():
                                  "shot_burst_speed", "shot_burst_duration", "max_air_shots"))
 
 
-def entry_centers(facts):
+def entry_centers(facts, world=None):
     """Optional landing constraints for sketches, independent of the original layout."""
     if facts['runtime']['binding'] == 'unbound':
         return {}
-    exits = World().document(facts['room'])['exits']
+    document = (world or World()).document(facts['room'])
+    if world is not None and document['bounds'] != facts['plan']['bounds_world']:
+        # Some prior battle rooms were bound to a cropped frame.
+        return {}
+    exits = document['exits']
     result = {}
     for door in facts['plan']['doors']:
         center = exits.get(door['id'], {}).get('spawn')

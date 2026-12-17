@@ -1,5 +1,7 @@
 # 风铃平原 · M6 区域提案
 
+> 后续改按 [M6.9 V45 实形方案](../plains_m69/scope.md)接续。下文保留当时的假设、验证和待审状态。概念图仅用于对比，不作为制图、派工或施工的底图。
+
 [手机图志](https://chimes-atlas.zhipijun1996.chatgpt.site/) · [高清全图](https://chimes-atlas.zhipijun1996.chatgpt.site/map.png) · [矢量母图](../../../../tools/m6/world.svg)
 
 本次只交付区域设计，供用户决定是否进入连续灰盒。PLAINS-ATLAS-M6 接续 codex/autonomous-workflow 的 b0444bfed，世界基线 world-room-model-45，M5.6 仍可独立复玩。未改 production、冻结版、正式地图锁、存档或 V46。提案的空间、命名和连接不能直接导入，图中区外端仅标接缝。设计中的屏数表示目标视野下的概算，图上距离不用于计算角色跳程。

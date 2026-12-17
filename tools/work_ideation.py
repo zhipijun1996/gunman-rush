@@ -2,9 +2,10 @@
 import math
 
 from dispatch import encode, require, save
+from m69 import brief as plains
 from work_mission import ABILITIES, HISTORY, plan as mission_plan
 from work_roles import route
-from work_room import entry_centers, room_facts
+from work_room import World, entry_centers, room_facts
 
 IDENTITY = '固定世界的侧视类银河恶魔城。玩家通过移动、跳跃、反冲和逐步获得的能力探索、战斗、回访。'
 LENSES = (
@@ -35,7 +36,8 @@ def numeric(value):
 def anonymous_facts(facts):
     plan, scale = facts['plan'], facts['scale']
     zones, states = {}, {}
-    centers = entry_centers(facts)
+    world = World() if facts['room'] in plains.ROOMS else None
+    centers = entry_centers(facts, world)
 
     def zone(key):
         return zones.setdefault(key, f'区{len(zones)+1}')
@@ -68,6 +70,13 @@ def anonymous_facts(facts):
             item['单向'] = '出' if door['one_way_from'] == facts['room'] else '入'
         if door.get('unlock_flag'):
             item['解锁'] = condition(door['unlock_flag'])
+            if world and door.get('one_way_from'):
+                item['初开侧'] = '本侧' if item['单向'] == '出' else '对侧'
+                if door['id'] == 'd008':
+                    item['初开'] = '主动操作'
+                item['解锁后'] = '双向'
+        if world and door['id'] in ('d009', 'd010'):
+            item['发现'] = '接近或走入时在通行判定前记录。仅影响揭示，双向无实体锁。'
         if door.get('first_open_room'):
             here = door['first_open_room'] == facts['room']
             item['初开侧'] = '本侧' if here else '对侧'
@@ -92,12 +101,15 @@ def anonymous_facts(facts):
         result['状态变化'] = [dict(结果=condition(e['event']), 分区=zone(e['zone']),
                                   条件=requirements(e), 入场自动=e['automatic_on_entry'] is True,
                                   永久=e['permanent'] is True) for e in plan['local_events']]
+    if world:
+        result.update({k: numeric(v) for k, v in plains.space(world, facts['room']).items()})
     return result
 
 
 def validate_visit(hard, start, goal, abilities):
     """Necessary ability checks only. Unknown story flags still require review."""
-    entry, exit_port = [hard['接口'][i-1] for i in (start, goal)]
+    entry = hard['接口'][start-1] if start else {'分区': hard['主区']}
+    exit_port = hard['接口'][goal-1]
     require(entry.get('单向') != '出' and exit_port.get('单向') != '入', '首访来向与单向条件冲突')
     owned = set(abilities)
 
@@ -128,13 +140,16 @@ def ideation(room, contract):
     mission = mission_plan(contract, room=room)
     facts = room_facts(room)
     ports = [d['id'] for d in facts['plan']['doors']]
-    require(contract['entry'] in ports and contract['goal'] in ports, '首访接口不属于本房')
+    spawn = room == 'P01' and contract['entry'] == 'start'
+    require((spawn or contract['entry'] in ports) and contract['goal'] in ports, '首访接口不属于本房')
+    require(not spawn or not contract['abilities'], '房内开局尚无额外能力')
     hard = anonymous_facts(facts)
-    start, goal = [ports.index(contract[key])+1 for key in ('entry', 'goal')]
+    start = None if spawn else ports.index(contract['entry'])+1
+    goal = ports.index(contract['goal'])+1
     validate_visit(hard, start, goal, contract['abilities'])
     guide = route('ideation')
     common = dict(只读入口=guide['read'], 游戏身份=IDENTITY, 进程=contract.get('stage', '未指定'),
-                  首访=dict(从口=start, 到口=goal, 已有额外能力=contract['abilities']),
+                  首访=dict(从口=start or '房内出生', 到口=goal, 已有额外能力=contract['abilities']),
                   此前可能经历=[HISTORY[v] for v in contract.get('history', [])],
                   可用系统=SYSTEMS, 空间与动作=hard,
                   落脚面='默认让可站立、跑动和起跳的承重面水平，含桥和移动平台。'
@@ -149,20 +164,32 @@ def ideation(room, contract):
                        'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
                        '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
                        '不加文字、样式表、标识、注释或外链。')
+    if '轮廓' in hard:
+        common['说明'] += ('轮廓与门段共用房内坐标，按点序闭合。轮廓限定可设计范围，内部碰撞自定。'
+                         '入场中心供落脚核对，视野为常规值，战时另核。')
+    if '战场预留尺寸' in hard:
+        common['说明'] += '战场尺寸与战时镜头参数为规划参考，待实机校准。保留既定首领行为。'
     if 'duties' in mission:
         common['硬职责'] = mission['duties']
-        common['说明'] += '硬职责逐项保留，玩法段解释如何兑现和验证。具体布局、敌人选择和节奏由你设计。'
+        common['说明'] += '硬职责逐项保留，玩法段解释如何兑现和验证。'
+        if '轮廓' not in hard:
+            common['说明'] += '具体布局、敌人选择和节奏由你设计。'
     lenses = LENSES
     if mission['brief']:
         common['房间意图'] = mission['brief']
         common['说明'] += '房间意图可质疑。若有更合适的体验，可提出替代意图并说明理由，仍需满足硬条件。'
-        lenses = MISSION_LENSES[:mission['count']]
+        if mission['primary']:
+            lenses = MISSION_LENSES[:mission['count']]
+    elif mission.get('open'):
+        # A blank brief must not acquire a suggested activity through a lens.
+        del common['可用系统']
+        lenses = (None,) * mission['count']
     return mission, common, lenses
 
 
 def prepare(root, room, contract):
     _, common, lenses = ideation(room, contract)
     for i, lens in enumerate(lenses):
-        packet = dict(common, 切入点=lens)
+        packet = dict(common, 切入点=lens) if lens else common
         save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))
     return dict(room=room, packets=len(lenses))

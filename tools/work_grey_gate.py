@@ -91,7 +91,10 @@ def run(args):
         group, _, _ = spatial.check(path.parent, state)
         build = spatial.current_build(state)
         require(build and 'first' in build, '请先封存当前布局的动态灰盒')
-        duties = room_duties(group['room'])
+        # spatial.check verifies the full projection against current sources,
+        # including when this room originally had no duties. Historical groups
+        # without that seal still need the independent encounter lookup.
+        duties = group.get('duties', {}) if 'anonymous_space' in group else room_duties(group['room'])
         require(state.get('program', {}).get('duties', {}) == duties, '职责已变或旧版缺职责，请重新冻结')
         gate = {}
         if path.exists():
