@@ -8,18 +8,25 @@ from dispatch import encode, load, local, require, single_writer
 from work_ideation import ideation, write_packets
 
 
-# Production sources under production/game/. Only the values below go to the authors.
+# Verified against production/game/{player,combat/weapons,enemies/behaviors,
+# world/components,world/mechanisms/hazards,rewards/drops}. Behaviour families,
+# not promises that a particular interaction has already been implemented.
+GAMEPLAY = {
+    '玩家': '可以移动、控制跳高、瞄准射击。射击既能伤敌又产生反向位移。地面可连续开火，有冷却。'
+          '首访空中射击次数见基础运动，落地补充。受伤会损失生命，基础反冲没有无敌保护。',
+    '生物': '地面及空中生物可以巡逻、感知、追击、冲撞、跃扑或远射。攻击可有预兆、出手和收势。'
+          '伤害来自具体接触部位或攻击。可受击、短暂停顿、被击杀，取决于行为和状态。',
+    '环境': '实体能阻挡通行，单向面能从下穿过。危险可持续、移动或周期出现，也能有局部遮护。'
+          '踩踏、命中或穿越可触发变化。可改变支撑、破坏物体、切换通路或留下状态。',
+    '探索': '边界可以连接其他空间。可利用视线、隐藏通道、近路和能力差异组织探索。'
+          '资源可拾取，领取或解锁结果可跨访问保留。',
+}
+# One unguided control. All four get identical game knowledge.
 SUPPLEMENTS = (
     {},
-    # enemies/behaviors/{enemy_patrol_ai,enemy_attack_behavior}.gd
-    dict(可选知识='生物能在一定范围内巡逻，遇阻折返。攻击可以有预兆、出手和恢复阶段。',
-         可选问题='玩家看懂对方的意图后，会想尝试什么？'),
-    # world/mechanisms/hazards/{hazard_area,hazard_exposure,environment_shelter}.gd
-    dict(可选知识='环境危险可以持续生效，也能周期性预警和生效。局部防护能暂时隔绝特定来源的伤害。',
-         可选问题='玩家能怎样试探环境，改变自己面临的风险？'),
-    # rewards/drops/world_resource_pickup.gd
-    dict(可选知识='资源能在靠近且视线畅通时拾取。领取结果可以永久记录，回访时保留。',
-         可选问题='什么发现值得玩家亲自去确认？回来时它还有什么意义？'),
+    dict(可选问题='从沿途的局面变化出发，玩家原来奏效的做法何时需要调整，他怎样重新取得主动？'),
+    dict(可选问题='从整房空间出发，沿途看见和到达的地方怎样互相影响，让玩家改变对方向和机会的判断？'),
+    dict(可选问题='从系统之间的关系出发，玩家怎样在不同处境下发现、利用甚至改变它们彼此的作用？'),
 )
 
 
@@ -36,14 +43,14 @@ def motion_facts():
 def revised_questions(questions):
     """Only send the separately screened, open question intended for this author."""
     require(isinstance(questions, dict) and set(questions) == set('0123'), '须逐包给出问题，可留空')
-    for i, source in enumerate(SUPPLEMENTS):
+    for i in range(len(SUPPLEMENTS)):
         label = questions[str(i)]
         require(isinstance(label, str) and len(label) <= 120 and
                 (not label or (label.endswith('？') and label.count('？') == 1 and
                  not re.search(r'[\r\n/\\]|[A-Za-z]\d+|\d|旧稿|上轮|总监|其他组|此前方案', label))),
                 '只给一句经脱敏核对的开放问题')
         anonymous(label)
-        part = {k: v for k, v in source.items() if k != '可选问题'}
+        part = {}
         if label:
             part['可选问题'] = label
         yield part
@@ -54,8 +61,10 @@ def prepare(root, room, contract, questions=None):
     require(program['count'] == len(SUPPLEMENTS), '当前合同需要四案才可使用此入口')
     common.pop('可用系统', None)
     common.update(motion_facts())
-    common['目标'] = ('实际游玩体验和挑战优先。可自由提出新机制。'
-                    '先设想普通玩家会遇到的局面、压力与反制，以及他为什么愿意主动尝试，再依此决定空间和画面。')
+    common['游戏能力'] = GAMEPLAY
+    common['目标'] = ('实际游玩体验和挑战优先。创作一整段让人想亲自玩的旅程。跟着普通玩家从进房走到出口，'
+                    '让沿途的行动、压力与反制形成有变化的节奏。空间、玩法和关系由你创造。'
+                    '可选问题仅供启发，游戏能力按需使用，可创造新机制，具体联动待验证。')
     supplements = SUPPLEMENTS
     if questions is not None:
         supplements = tuple(revised_questions(questions))

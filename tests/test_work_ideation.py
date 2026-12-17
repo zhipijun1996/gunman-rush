@@ -28,7 +28,8 @@ class BlindConcepts(unittest.TestCase):
         for tag, text in labels.items():
             row = json.loads(load(self.path / f'{tag}.json')['message'])
             self.assertEqual(row.get('可选问题', ''), text)
-            self.assertEqual('可选知识' in row, tag != '0')
+            self.assertNotIn('可选知识', row)
+            self.assertEqual(set(row['游戏能力']), {'玩家', '生物', '环境', '探索'})
             self.assertIn('压力与反制', row['目标'])
             for other in set(labels.values()) - {text, ''}:
                 self.assertNotIn(other, str(row))
@@ -73,7 +74,7 @@ class BlindConcepts(unittest.TestCase):
         jobs = self.path / 'jobs'
         self.assertEqual(prepare_lenses(jobs, 'P11', visit), dict(room='P11', packets=4))
         self.assertEqual(sorted(p.name for p in jobs.iterdir()), [f'{i}.json' for i in range(4)])
-        common, knowledge, questions = [], set(), set()
+        common, questions = [], set()
         for i in range(4):
             job = load(jobs / f'{i}.json')
             self.assertEqual(set(job), {'fork_turns', 'message'})
@@ -81,11 +82,14 @@ class BlindConcepts(unittest.TestCase):
             for hidden in ('P11', 'd012', 'd013', '桥', '移动平台', '等距楼梯', '其他组', '总监'):
                 self.assertNotIn(hidden, job['message'])
             data = json.loads(job['message'])
+            self.assertNotIn('可选知识', data)
             if i:
-                knowledge.add(data.pop('可选知识'))
                 questions.add(data.pop('可选问题'))
             common.append(data)
-        self.assertEqual(len(knowledge), 3)
+        self.assertNotIn('可选问题', common[0])
+        self.assertEqual(set(common[0]['游戏能力']), {'玩家', '生物', '环境', '探索'})
+        for word in ('局面', '空间', '系统'):
+            self.assertTrue(any(word in q for q in questions))
         self.assertEqual(len(questions), 3)
         self.assertTrue(all(q.endswith('？') for q in questions))
         self.assertTrue(all(msg == common[0] for msg in common))
@@ -96,8 +100,24 @@ class BlindConcepts(unittest.TestCase):
             [sys.executable, str(Path(__file__).resolve().parents[1] / 'tools/work_lenses.py'), '--motion-only'],
             cwd=self.path, text=True)
         self.assertEqual(json.loads(sidecar), {'可变跳': common[0].pop('可变跳')})
-        self.assertEqual({k: v for k, v in common[0].items() if k not in ('目标', '落脚面')}, expected)
+        self.assertEqual({k: v for k, v in common[0].items() if k not in ('目标', '落脚面', '游戏能力')}, expected)
         self.assertNotIn('可变跳', expected['空间与动作'])
+
+    def test_open_draft_sources_focus_on_play_and_exclude_prior_work(self):
+        visit = dict(entry='d013', goal='d012', abilities=[], stage='早期')
+        prepare_lenses(self.path, 'P11', visit)
+        base = Path(__file__).resolve().parents[1]
+        for i in range(4):
+            job = load(self.path / f'{i}.json')
+            brief = json.loads(job['message'])
+            self.assertEqual(brief['首访'], dict(从口=2, 到口=1, 已有额外能力=[]))
+            self.assertEqual(len(brief['只读入口']), 2)
+            self.assertEqual(brief['此前可能经历'], [])
+            material = job['message'] + ''.join((base / file).read_text() for file in brief['只读入口'])
+            for phrase in ('失误后', '失手', '重试', '重来', 'P11', '风铃平原', '反复受罚'):
+                self.assertNotIn(phrase, material)
+            for phrase in ('普通玩家', '最省事', '视野', '受伤', '射击', '危险', '可拾取'):
+                self.assertIn(phrase, material)
 
     def test_jump_note_matches_production_hold_and_gravity(self):
         from work_lenses import motion_facts

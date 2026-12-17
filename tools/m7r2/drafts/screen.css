@@ -91,7 +91,8 @@ nav { display: grid; gap: 8px; grid-template-rows: repeat(4, minmax(0, 1fr)); mi
   nav { gap: 5px }
 }
 @media (orientation: landscape) and (max-width: 600px) {
-  .title span, .card svg { display: none }
+  .title { flex-shrink: 0; gap: 5px }
+  .card svg { display: none }
   .card { grid-template-columns: auto minmax(0, 1fr) }
 }
 body:has(dialog[open]) { overflow: hidden }
@@ -136,8 +137,9 @@ article { max-width: 44em; margin: auto; padding: 0 5px 18px }
 article :is(h1,h2,h3,h4) { margin: 1em 0 .2em; font-size: 16px; letter-spacing: normal; color: var(--ink) }
 article :is(p,ul,ol) { margin: .6em 0 }
 article :is(ul,ol) { padding-left: 1.5em }
+article pre { white-space: pre-wrap }
 article hr { border: none; border-top: 1px solid var(--edge); margin-block: 1.2em }
-@media (min-aspect-ratio: 4/3) {
+@media (min-aspect-ratio: 4/3) and (min-width: 540px) {
   #reader.reading { grid-template: "bar bar" auto "view notes" minmax(0, 1fr) "tools notes" auto / minmax(0, 1fr) min(41%, 500px) }
   #notes { height: auto; margin: 0 0 0 12px; padding-left: 10px; border-top: none; border-left: 1px solid var(--edge) }
 }
@@ -147,10 +149,10 @@ article hr { border: none; border-top: 1px solid var(--edge); margin-block: 1.2e
 #exit { position: absolute; top: var(--top); right: var(--right); padding-inline: 14px; background: #101819d9; border: 1px solid #ffffff30; border-radius: 24px }
 
 @media (orientation: portrait) and (min-height: 490px) {
-  #reader:not(.reading,.full,.zoomed) #view::after {
+  #reader.has-space:not(.reading,.full,.zoomed) #view::after {
     content: "双指缩放 · 左右滑动切换 · 可横屏查看";
     position: absolute;
-    bottom: 9%;
+    bottom: 12px;
     width: 100%;
     font-size: 13px;
     color: var(--dim);

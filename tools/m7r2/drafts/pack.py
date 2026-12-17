@@ -16,6 +16,12 @@ from lxml import etree, html
 
 HERE = Path(__file__).resolve().parent
 IDS = ['01', '02', '03', '04']
+EDITIONS = {
+    'r2': dict(title='四份整房初稿', badge='整房初稿',
+               intro='侧视 · 早期房间 · 从右往左走，也可反走<br>基础跳跃 ＋ 定向反冲'),
+    'r3': dict(title='第三轮 · 四份整房草稿', badge='第三轮',
+               intro='首访从右向左 · 四份匿名草稿，编号不分先后'),
+}
 
 
 def require(test, message):
@@ -89,10 +95,10 @@ def validate(site, manifest):
             [a.get('data-id') for a in doc.xpath('//nav/a')], 'Order mismatch')
 
 
-def build(source, output):
-    site = output / 'dist/r2'
+def build(source, output, edition='r2'):
+    site = output / 'dist' / edition
     site.mkdir(parents=True)
-    manifest = dict(route='/r2/', source=str(source.resolve()), command=shlex.join(sys.orig_argv),
+    manifest = dict(route=f'/{edition}/', source=str(source.resolve()), command=shlex.join(sys.orig_argv),
                     inputs={}, dimensions={}, files={}, tools={})
     cards, articles = [], []
 
@@ -115,7 +121,7 @@ def build(source, output):
         articles.append(f'      <article data-id="{i}" hidden>\n{text}\n      </article>')
     page = Template((HERE / 'index.html.in').read_text()).substitute(
         css=(HERE / 'screen.css').read_text(), js=(HERE / 'viewer.js').read_text(),
-        cards='\n'.join(cards), notes='\n'.join(articles))
+        cards='\n'.join(cards), notes='\n'.join(articles), **EDITIONS[edition])
     (site / 'index.html').write_text(page)
     validate(site, manifest)
     manifest['files'] = {p.name: sha(p.read_bytes()) for p in sorted(site.iterdir())}
@@ -128,11 +134,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reader', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--edition', choices=EDITIONS, default='r2')
     args = parser.parse_args()
     require(not args.output.exists(), 'Choose a new output directory')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         result = Path(tmp) / 'bundle'
-        build(args.reader, result)
+        build(args.reader, result, args.edition)
         result.rename(args.output)
-    print('PASS', args.output / 'dist/r2/', 'original SVG hashes, links, notes and JS syntax')
+    print('PASS', args.output / 'dist' / args.edition, 'original SVG hashes, links, notes and JS syntax')

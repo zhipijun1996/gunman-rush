@@ -24,6 +24,8 @@ function fit() {
   const ratio = Number(cards[current].dataset.ratio);
   width = Math.min(view.clientWidth, view.clientHeight * ratio);
   height = width / ratio;
+  // Only place the gesture hint in unused space below the image.
+  reader.classList.toggle('has-space', view.clientHeight - height >= 88);
   scale = 1;
   x = y = 0;
   render();
