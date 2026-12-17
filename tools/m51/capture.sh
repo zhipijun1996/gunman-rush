@@ -10,15 +10,13 @@ mkdir "$out"
 exec > "$out/commands.log" 2>&1
 trap 'echo $? > "$out/status"' EXIT
 set -x
-unset GUNMAN_CHEST_ART
 export DISPLAY=:187 LP_NUM_THREADS=2 M5_OUT="$out" M5_ROOM=P06 GUNMAN_DATA_HOME="$out/data"
 export M5_MODE="$kind"
 script="$PWD/tools/m51/capture.gd"
 args=(--write-movie "$out/full.avi" --fixed-fps 30)
 case "$kind" in
  nest|full) cp tools/m5/rescue.json "$out/route.json";;
- chest-old) export M5_MODE=chests;;
- chest-new) export M5_MODE=chests GUNMAN_CHEST_ART=dawn;;
+ chest-old|chest-new) ;;
  atlas) script=res://tests/m5/take.gd; args=(--audio-driver Dummy --fixed-fps 60);;
  *) exit 2;;
 esac

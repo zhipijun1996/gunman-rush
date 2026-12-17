@@ -23,7 +23,7 @@ func record() -> void:
 			last_phase = phase
 
 func run() -> void:
-	if mode != "chests":
+	if mode not in ["chest-old","chest-new"]:
 		await super.run()
 		return
 	root.add_child(launcher)
@@ -42,6 +42,8 @@ func run() -> void:
 		var sprite := WorldCoinChest.Art.new()
 		host.active.room.add_child(sprite)
 		sprite.configure(WorldCoinChest.tier([5,20,40][i]),Vector2(375+120*i,1545))
+		if mode == "chest-old":
+			sprite.texture = preload("res://assets/objects/chests/coin_chest_motion.png")
 		samples.append(sprite)
 		print("SAMPLE ",i," ",sprite.position," ",sprite.texture.resource_path)
 	for i in 6: await physics_frame

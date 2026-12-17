@@ -2,7 +2,7 @@
 
 [手机审阅](https://morning-gifts.zhipijun1996.chatgpt.site/) · [遭遇对照](encounter.md) · [决策与适用范围](../../docs/project/worklines/autonomy/return-gift.md)
 
-正式口径见 `production/rooms/plains/p06/`。保留原甲虫。东岸的冲锋怪和固定踏石只出现在 `encounter.gd` 测试中。三档宝箱默认使用原图，候选用环境变量 `GUNMAN_CHEST_ART=dawn`。复用同一开盖时钟与出币位置。
+正式口径见 `production/rooms/plains/p06/`。保留原甲虫。东岸的冲锋怪和固定踏石只出现在 `encounter.gd` 测试中。三档宝箱正式使用晨潮图集。`chest-new` 直接录制正式精灵，`chest-old` 仅在录制脚本内替换三只陈列箱的贴图。两者复用同一开盖时钟与出币位置。
 
 ## 验证与重录
 
@@ -10,11 +10,9 @@
 
 ```bash
 set -euo pipefail
-unset GUNMAN_CHEST_ART
 bash tools/godot.sh --headless --path production --import
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/plains_p06.gd
 bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_coin_chests.gd
-GUNMAN_CHEST_ART=dawn bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_coin_chests.gd
 bash tools/m51/encounter.sh
 for scene in nest chest-old chest-new atlas; do
     bash tools/m51/capture.sh "$scene" take

@@ -43,6 +43,32 @@ func fan_from_mouth(chest: WorldCoinChest, drops: Dictionary) -> bool:
 		if not FixedWorldProvider.point(coin.position).is_equal_approx(mouth): return false
 	return true
 
+func dawn_poses() -> void:
+	const sheet := preload("res://assets/objects/chests/coin_chest_dawn.png")
+	const amounts := [5,20,40]
+	const ages := [0.0,.025,.065,.115,.166,.215,.26]
+	const foot := Vector2(101,118)
+	check(sheet.get_size()==Vector2(560,240),"seven poses in three rows")
+	for row in amounts.size():
+		var sprite:=WorldCoinChest.Art.new()
+		var tier:=WorldCoinChest.tier(amounts[row])
+		sprite.configure(tier,foot)
+		check(sprite.texture==sheet and sprite.region_enabled and not sprite.centered,"dawn sheet for "+tier)
+		var elapsed:=0.0
+		for frame in ages.size():
+			if frame==1: sprite.play_open()
+			if frame>0:
+				sprite._process(ages[frame]-elapsed)
+				elapsed=ages[frame]
+			check(sprite.region_rect==Rect2(frame*80,row*80,80,80) and sprite.position==foot and sprite.offset==Vector2(-40,-76),"%s grounded frame %d"%[tier,frame])
+		sprite._process(1.0)
+		var opened:=Rect2(480,row*80,80,80)
+		check(not sprite.is_processing() and sprite.region_rect==opened,"settled lid for "+tier)
+		sprite.set_open(false)
+		sprite.set_open(true)
+		check(not sprite.is_processing() and sprite.region_rect==opened,"restored open lid for "+tier)
+		sprite.free()
+
 func authored_sources() -> void:
 	for region: String in WorldElementCatalog.catalog().mechanism_regions:
 		check(CHEST in WorldElementCatalog.mechanism_palette(region).common,"placeable through the common editor palette in "+region)
@@ -151,6 +177,7 @@ func run() -> void:
 	var ready:=catalog.load_locked()
 	if ready.ok: ready=catalog.load_bindings("res://config/imported_world/bindings.json")
 	if check(ready.ok,"load the production content catalog"):
+		dawn_poses()
 		await authored_sources()
 		await old_purse_and_pending_coins()
 		await mill_lids_clear_the_roof()
