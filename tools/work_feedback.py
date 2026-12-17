@@ -13,6 +13,8 @@ ROUTES = {
              '同能力对照直走、绕行、失手和回访，核实多花时间换来了什么。'),
     'encounter': ('encounter', 'enemy', 'gameplay_review', '遭遇与地形配合',
                   '同入口复测预警、行动余地、失败恢复和整程节奏。'),
+    'enemy': ('enemy', 'encounter', 'gameplay_review', '物种习性、感知与动作反馈',
+              '初读后复测原反例。什么让人想观察？能主动利用所见吗？反馈和预期差在哪，换个做法还成立吗？'),
     'composition': ('composition', 'level', 'art_review', '取景与空间关系',
                     '同机位原速复看视野变化和遮挡，对照整房图。'),
     'visual': ('environment', 'art', 'art_review', '本房画面与绑定',

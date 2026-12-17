@@ -57,6 +57,43 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn('须用户确认', style['confirm'])
         self.assertIn('已确认', work_feedback.plan('style', authorized=True)['confirm'])
 
+    def test_enemy_feedback_keeps_blind_observation_separate_from_retest(self):
+        plan = work_feedback.plan('enemy')
+        self.assertEqual(plan['owner'], dict(role='enemy'))
+        self.assertEqual(plan['consult'], 'encounter')
+        self.assertEqual(plan['fresh'], ['blind', 'gameplay_review'])
+        self.assertEqual(work_feedback.plan('encounter')['owner']['role'], 'encounter')
+
+        media = 'build/run.webm'
+        capture = task('capture', 'integration', skill='review-capture')
+        capture.update(write=[media], review=dict(mode='blind', brief='你会怎么做？', read=[media]))
+        trial = task('trial', 'enemy', needs=['capture'], read=[media])
+        trial['review'] = dict(mode='peer', role='gameplay_review', brief=plan['retest'], read=[media])
+        self.init(capture=capture, trial=trial)
+        job = self.act('start', 'capture', actor='camera')
+        (self.root / 'build').mkdir()
+        (self.root / media).write_bytes(b'sample')
+        self.act('submit', 'capture', token=job['token'], evidence='private')
+        with self.assertRaises(ValueError):
+            self.act('start', 'trial', actor='author')
+        first = self.act('review', 'capture', actor='first')
+        self.assertIn('godot-room-playtest-review', first['message'])
+        for secret in ('private', '主动利用', 'enemy-creator', 'gameplay-reviewer'):
+            self.assertNotIn(secret, first['message'])
+        self.act('approve', 'capture', token=first['token'], evidence='sealed')
+        self.assertIn('enemy-creator', self.submit(name='trial')['message'])
+        for actor in ('first', 'author', 'camera'):
+            with self.assertRaises(ValueError):
+                self.act('review', 'trial', actor=actor)
+        peer = self.act('review', 'trial', actor='independent')
+        self.assertIn('gameplay-reviewer', peer['message'])
+        self.assertIn(plan['retest'], peer['message'])
+        self.assertNotIn('sealed', peer['message'])
+        self.act('reject', 'trial', token=peer['token'], finding='先听后看', impact='误判', retest='对照背向接近')
+        self.assertEqual(self.act('status')['states']['trial'], 'rework')
+        self.act('reset', 'capture', reason='改版重采')
+        self.assertEqual(self.act('status')['states']['trial'], 'waiting')
+
     def test_impact_matches_reset_and_never_exposes_the_board(self):
         self.init(a=task('a'), b=task('b', needs=['a']), c=task('c', needs=['b']), z=task('z'))
         self.act('start', actor='writer')

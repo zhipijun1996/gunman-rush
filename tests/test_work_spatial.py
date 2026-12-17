@@ -54,6 +54,8 @@ class SpatialReview(unittest.TestCase):
         self.freeze()
         with self.assertRaises(ValueError):
             self.cmd('expose')
+        with self.assertRaisesRegex(ValueError, '选稿'):
+            self.cmd('focus', 'enemy')
         self.base.observe()
         self.cmd('expose')
         for role in ('composition', 'challenge'):
@@ -116,6 +118,33 @@ class SpatialReview(unittest.TestCase):
         self.cmd('select', '保留经过的节奏，试走转角可见性')
         self.cmd('layout', self.file('plan'), self.file('feasibility'))
         return self.build('one', route)
+
+    def test_enemy_focus_is_optional_and_bound_to_current_first_observation(self):
+        v = self.solo()
+        self.assertIn('.agents/skills/enemy-creator/SKILL.md', self.cmd('focus', 'enemy')['只读入口'])
+
+        def questions():
+            return self.cmd('focus', 'gameplay_review', '--enemy')
+
+        with self.assertRaisesRegex(ValueError, '首遇'):
+            questions()
+        self.report(v, 'first', reviewer='hidden_first')
+        for role in ('blind', 'enemy', 'art_review'):
+            with self.assertRaises(ValueError):
+                self.cmd('focus', role, '--enemy')
+        packet = questions()
+        self.assertIn('.agents/skills/gameplay-reviewer/SKILL.md', packet['只读入口'])
+        self.assertEqual(packet['构建指纹'], v['fingerprint'])
+        self.assertNotIn('hidden_first', str(packet))
+        self.assertNotIn('怪物复核', self.cmd('focus', 'gameplay_review'))
+        for prompt in ('观察', '主动利用', '反馈'):
+            self.assertIn(prompt, packet['怪物复核'])
+        self.assertEqual(self.report(v, 'gameplay_review', 'rework')['creative'], 'rework')
+        v2 = self.build('two')
+        with self.assertRaisesRegex(ValueError, '首遇'):
+            questions()
+        self.report(v2, 'first', reviewer='fresh')
+        self.assertEqual(questions()['构建指纹'], v2['fingerprint'])
 
     def test_short_route_keeps_review(self):
         v = self.solo()
