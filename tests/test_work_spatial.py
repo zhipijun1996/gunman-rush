@@ -143,7 +143,12 @@ class SpatialReview(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, '首遇'):
             questions()
+        self.assertNotIn('构建指纹', self.cmd('focus', 'art_review'))
         self.report(v, 'first', reviewer='hidden_first')
+        for role in ('art_review', 'gameplay_review', 'quality'):
+            focus = self.cmd('focus', role)
+            self.assertEqual(focus['构建指纹'], v['fingerprint'])
+            self.assertNotIn('hidden_first', str(focus))
         for role in ('blind', 'enemy', 'art_review'):
             with self.assertRaises(ValueError):
                 self.cmd('focus', role, '--enemy')
@@ -158,6 +163,7 @@ class SpatialReview(unittest.TestCase):
         v2 = self.build('two')
         with self.assertRaisesRegex(ValueError, '首遇'):
             questions()
+        self.assertNotIn('构建指纹', self.cmd('focus', 'gameplay_review'))
         self.report(v2, 'first', reviewer='fresh')
         self.assertEqual(questions()['构建指纹'], v2['fingerprint'])
 

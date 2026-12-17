@@ -456,12 +456,13 @@ def run(a):
             if a.role == 'enemy':
                 require('decision' in state, '选稿后才派物种试作')
             packet = for_role(state['program'], a.role, region=state.get('region'))
+            build = current_build(state)
+            if a.role in ('art_review', 'gameplay_review', 'quality') and build and build.get('first'):
+                packet['构建指纹'] = build['fingerprint']
             if getattr(a, 'enemy', False):
                 require(a.role == 'gameplay_review', '怪物独审只派玩法复核者')
-                build = current_build(state)
                 require(build and build.get('first'), '先封存本版独立首遇')
-                packet.update(构建指纹=build['fingerprint'],
-                              怪物复核='什么让你想观察或直接路过？能主动利用所见吗，还是碰巧奏效？'
+                packet.update(怪物复核='什么让你想观察或直接路过？能主动利用所见吗，还是碰巧奏效？'
                                      '实际反馈与直觉有何出入？试着用不同做法推翻自己的判断。')
             return packet
         if a.action != 'status':
