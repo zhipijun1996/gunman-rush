@@ -205,39 +205,40 @@
     },
     "runtime": {
       "status": "未验",
-      "next": "脚本复测两波、开闸、东侧确认、35 金与回访。未重录。"
+      "next": "脚本复测两波五敌、放闸确认、35 金与回访。需同版完整录像。"
     },
     "recovery": {
       "status": "未验",
-      "next": "死亡后返回休息点和重新入场有脚本复测，尚无当版重试录像。"
+      "next": "死亡重试有脚本复测。需同版恢复录像。"
     },
     "normal_camera": {
       "status": "未验",
-      "next": "待核当版正常镜头。"
+      "next": "待复核同版正常镜头。"
     },
     "motion": {
       "status": "未验",
-      "next": "待复核当版连续原速运动。"
+      "next": "待独立连续原速复核。"
     },
     "first_encounter": {
       "status": "未验",
-      "next": "待当版独立首遇及封存。"
+      "next": "待封存当版独立首遇原件。"
     },
     "comparison": {
       "status": "未验",
-      "next": "待当版封存后再作对照。"
+      "next": "待当版首遇封存后再对照。"
     }
   },
   "notes": [
     "原灰盒的两扇闸向外各移 34 单位，与 800 × 450 的镜头两边对齐。轮廓叠加双闸关闭、平台初始面及虚线终点。标注版红点示意第二波的一种朝向，实际以预告时的位置为准。",
     "共享装配、战斗资格、存档迁移、掉落和表现入口有变。M5 录像、原首遇与对照见 P07/pre-m55/record.json。原录像的战斗和门线结论不外推到当版。",
-    "满血提示隐藏后触区仍保留。缺血回复提示的遮挡、右上金币与吊轮相叠、射铃误读和无提示上划均需实操核实。"
+    "满血提示隐藏后触区仍保留。缺血回复提示的遮挡、右上金币与吊轮相叠、射铃误读和无提示上划均需实操核实。",
+    "共用房间装配已改为分别读取受惊和击杀记忆。P07 房源未改，保留原候选读图。旧版录像、实走及重试记录不作为本版验证。"
   ],
   "next": "用当版补录 d006 入场至 d007 出场、死亡重试和正常镜头，重新独审并封存首遇。整房待用户验收。",
   "route_review": {
     "status": "未验",
-    "input_sha256": "b8484ecfd44681673df80195460de068779b4c031ab7bb557a229c00e161e327",
-    "next": "共享运行入口有变，未登记当版整程独审。"
+    "input_sha256": "eb4f24380950c03961e82605d6391468058c010f290dbe48e58c3a689015ad04",
+    "next": "普通房间存档装配已改。待登记本版整程实走和独立观察。"
   },
   "history": [
     {
@@ -250,6 +251,12 @@
       "sha256": "94548203ea44d8252c1bbd9dd5a7c0eeab6cb80ba300d9b6cdb7e52c6b094ba5",
       "commit": "653c4c6677cb0049283c2193124ab45825b31e88",
       "reason": "M5 双闸实录、重试、首遇、独审及收据。录制时尚未更改共享的房间装配、读档和非战斗角色处理。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-m56/record.json",
+      "sha256": "a4f6bf457d62a38169a4ab4b2fa4de1c68d397a32744d4fd8a707f6f2168e755",
+      "commit": "3620b06f7fc5115df3aa207eb4f895b8a5c2b897",
+      "reason": "M5.5 宿主、重试与旧档复测。此后普通房间共用的存档装配新增空壳记忆。"
     }
   ],
   "candidate_review": {
@@ -265,72 +272,49 @@
   },
   "technical_verification": {
     "build": {
-      "commit": "339c0da1651cb9b875eb957bf168b9133ac7a573",
-      "production_tree": "7afbcf00c7f162cadedbc8760bf16a794b34a8c1",
+      "commit": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "production_tree": "d04d92757abe5313edd54c0cba754d6efc1839cf",
       "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
     },
-    "input_sha256": "4c136316dd60fa1695c37081ddbce8687f700daa4058812732f4f76da13a58ea",
-    "visual_input_sha256": "2d969ae03ae14a25bc73d89abec924187f7c7b731dadab510329f565a15a122c",
+    "input_sha256": "79065b0c1d930dfe8cd4a379cb664c64de8b1a3a4ededb8897d2980583811e05",
+    "visual_input_sha256": "328f1797bedf5c114dcc27c632b75f5ba5eba43311fafafb6951c112c8bb0b52",
     "local_tests": [
       {
-        "path": "build/m55/parallel/plains_p07/test.log",
-        "sha256": "fc88073c2a84e07b8db082b131516946fd8a01244e13f7a7f04c3b6299b7a798",
+        "path": "build/m56/parallel/shell_beetle_room/test.log",
+        "sha256": "b0061eb0cf18858e9ac59eea10cd6ebaf6da1a76d8a3616f682f07f7c3b8008d",
+        "result": "SHELL BEETLE ROOM failures=0 checks=113",
+        "scope": "复测旧存档的活体和空壳、记忆写入受阻、d006 回访与续档。含注入致命伤的测试，不据此认定实枪反馈。"
+      },
+      {
+        "path": "build/m56/parallel/plains_p07/test.log",
+        "sha256": "ae4b9627e70a092edb639587f78b9497c2997ab1b62a2462a197454caac6545e",
         "result": "PLAINS P07 failures=0",
-        "scope": "由 P06 东岸跨门，过两波五敌。核对开闸、确认、35 金、P08 往返与续档。"
+        "scope": "西侧入场、两波五敌、放闸确认、35 金、P08 往返与续档。"
       },
       {
-        "path": "build/m55/parallel/shell_beetle_room/test.log",
-        "sha256": "805d1629c266f9f21dd0590b19f1070ce6cc596b5645cd70a046571cb9e51f84",
-        "result": "SHELL BEETLE ROOM failures=0 checks=36",
-        "scope": "两房的旧版测试档继续游戏，核对甲虫位置与记忆、余额、凭证和散币位置。P07 测试从宿主切回 P06，另验拒绝把甲虫编入波次。"
-      },
-      {
-        "path": "build/m55/post/plains_p07_retry.log",
-        "sha256": "c2d43e08492e1bc8aabf845a39c439a00c3ea64c571e18623d50fcf0df21d1af",
+        "path": "build/m56/parallel/plains_p07_retry/test.log",
+        "sha256": "96211c80b4d5926e6267d766c006af0ea094bd7b15626cc3af7ddad6f2624e92",
         "result": "PLAINS P07 RETRY failures=0",
-        "scope": "死亡后回到存档休息点且无奖励。再入西侧，核对东侧拒行、折返确认、单笔奖励与跨门。"
+        "scope": "死亡重返、确认前拒行、一次结算与跨门。"
       },
       {
-        "path": "build/m55/parallel/m5_host_route/test.log",
-        "sha256": "877e49ef02f71c4ad6abf98115d0ede449f2f42f11fd344aca167ab926d58465",
+        "path": "build/m56/parallel/m5_host_route/test.log",
+        "sha256": "58d7ddb13d25adb4768737a57847951dcbcc2b5574dec35856be39d10cba89df",
         "result": "M5 HOST ROUTE failures=0",
-        "scope": "正式宿主从 P05 进入 P06，走主路进 P07，过两波后确认并与 P08 往返，再续档。未走归巢支路。"
+        "scope": "跨房宿主脚本覆盖 P05 至 P08，P07 清场后回访和续档。"
       }
     ],
-    "scope": "正式宿主与隔离场景的脚本测试。测试可使用预设进度、强制写档失败或致命伤，未作真人或设备验收。",
-    "recheck": {
-      "build": {
-        "commit": "61896db088ddaf3f75e39e93ebae8587a5f81a2c",
-        "production_tree": "b051f3956a4e01a62013e878a267eaa342334681",
-        "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    "scope": "正式运行源码为 66a2cfe5e。其后两份测试脚本有变，记录下方摘要。宿主回放和隔离实验可使用预设档、注入伤害或强制写入失败，未作设备或真人验收。",
+    "test_source_commit": "3b90f3d5fc0159710957aac6140c332a56daaa39",
+    "test_changes": [
+      {
+        "path": "production/tests/plains_p06.gd",
+        "sha256": "c3bb0a1e33402610dd8c878aab6a651ec80ea83a8b7774eda6fd8a9fcce5b329"
       },
-      "local_tests": [
-        {
-          "path": "build/m55/recheck/plains_p07/test.log",
-          "sha256": "fc88073c2a84e07b8db082b131516946fd8a01244e13f7a7f04c3b6299b7a798",
-          "result": "PLAINS P07 failures=0",
-          "scope": "由 P06 东岸跨门，过两波五敌。核对开闸、确认、35 金、P08 往返与续档。"
-        },
-        {
-          "path": "build/m55/recheck/shell_beetle_room/test.log",
-          "sha256": "805d1629c266f9f21dd0590b19f1070ce6cc596b5645cd70a046571cb9e51f84",
-          "result": "SHELL BEETLE ROOM failures=0 checks=36",
-          "scope": "两房的旧版测试档继续游戏，核对甲虫位置与记忆、余额、凭证和散币位置。P07 测试从宿主切回 P06，另验拒绝把甲虫编入波次。"
-        },
-        {
-          "path": "build/m55/recheck/plains_p07_retry/test.log",
-          "sha256": "20aed1e9de5dbd2abcd09576be064bc6a8d82eacba30c2cd554465aba04e79b8",
-          "result": "PLAINS P07 RETRY failures=0",
-          "scope": "死亡后回到存档休息点且无奖励。再入西侧，核对东侧拒行、折返确认、单笔奖励与跨门。"
-        },
-        {
-          "path": "build/m55/recheck/m5_host_route/test.log",
-          "sha256": "cd0027122a761be9107ee4a409e89fa26c535caab309be37cde741028c9abf47",
-          "result": "M5 HOST ROUTE failures=0",
-          "scope": "正式宿主从 P05 进入 P06，走主路进 P07，过两波后确认并与 P08 往返，再续档。未走归巢支路。"
-        }
-      ],
-      "scope": "61896db08 仅修改伏壳甲虫下降行为与物种测试。P07 的房源、运行与画面依赖指纹均未变化。新构建另跑宿主脚本与重试，未重录首遇。"
-    }
+      {
+        "path": "production/tests/shell_beetle_room.gd",
+        "sha256": "8fc1d846608010f1ba0d9b79e8483cf5eaa5a38f2b27b720d4c00f0682cb6c48"
+      }
+    ]
   }
 }

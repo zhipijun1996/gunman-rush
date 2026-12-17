@@ -4,7 +4,9 @@
 
 ## 当前交接
 
-[M5.5 正式房与复核](m55-results.md) · [手机实机录屏](https://dawn-beetle.zhipijun1996.chatgpt.site/)。归巢改为喷出拾取币，伏壳甲虫已入库。
+[M5.6 甲壳与宝匣](m56-results.md) · [手机实机与宝箱](https://dawn-shell.zhipijun1996.chatgpt.site/)。三档宝箱切换《晨潮》，甲虫保留安全壳背，活动时露出的身体有接触伤害。
+
+历史版本 · [M5.5 正式房与复核](m55-results.md) · [手机实机录屏](https://dawn-beetle.zhipijun1996.chatgpt.site/)。归巢改为喷出拾取币，伏壳甲虫已入库。
 
 历史版本 · [归巢赠礼与宝箱候选](return-gift.md) · [手机短片与同场景对照](https://morning-gifts.zhipijun1996.chatgpt.site/) · [冲锋怪试放](../../../../tools/m51/encounter.md)。M5 双房试玩和下面的两房交接保留当时版本，不含本轮修订。
 
