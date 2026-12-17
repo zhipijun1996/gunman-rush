@@ -11,6 +11,7 @@ import test_work_spatial as fixture
 import dispatch
 from m69 import brief
 from work_ideation import ideation
+from work_mission import for_role
 from work_room import World
 
 
@@ -49,7 +50,10 @@ class Plains(unittest.TestCase):
                     job = dispatch.load(root / base / room / f'{n}.json')
                     self.assertEqual(job['fork_turns'], 'none')
                     text = job['message']
-                    self.assertNotRegex(text, r'\b[A-Z]\d\d\b|d\d{3}|风铃|风车|粮|平原|晨潮|鸣铃|风暴|牧风|调律|旧路|钟心')
+                    # Only this reviewed landmark fact may use 钟心, never the named room.
+                    redacted = text.replace('世界的钟心就在这座塔中。', '', 1) if room == 'P12' else text
+                    self.assertNotRegex(redacted, r'\b[A-Z]\d\d\b|d\d{3}|风铃|风车|粮|平原|晨潮|鸣铃|风暴|牧风|调律|旧路|钟心')
+                    self.assertNotIn('世界钟心', text)
                     for key, row in rows.items():
                         for hidden in (world.rooms[key]['name'], row['audit'], row['freedom']):
                             self.assertNotIn(hidden, text)
@@ -87,6 +91,30 @@ class Plains(unittest.TestCase):
                 if i == 22:
                     self.assertIn('唯一', msg['硬职责']['解除封锁'])
                     self.assertNotIn('去路', str(msg['硬职责']))
+
+    def test_anonymous_duties_survive_optional_direction(self):
+        for i, required in {
+            8: ('常回', '生活小镇', '温馨', '人情味', '归属感', '下层', '下院', '交谈并带回调查凭据',
+                '东口', '对侧主动开启', '双向通行', '从场景中'),
+            10: ('早期没有钩索', '低层', '完整可玩', '拿到钩索后', '上层', '新玩法'),
+            12: ('世界的钟心', '右端的塔脚', '入塔前', '宏伟', '回访', '攀登挑战', '壁攀', '二段跳'),
+        }.items():
+            entry, goal = VISITS[i - 1]
+            for mission in ({}, {'primary': 'connector'}):
+                with self.subTest(room=i, mission=mission):
+                    plan, packet, _ = ideation(f'P{i:02d}', dict(entry=entry, goal=goal, abilities=[], mission=mission))
+                    duties = packet['硬职责']
+                    for token in required:
+                        self.assertIn(token, ''.join(duties.values()))
+                    for role in ('level', 'gameplay_review', 'director'):
+                        self.assertEqual(for_role(plan, role)['硬职责'], duties)
+
+    def test_open_visit_remains_undirected(self):
+        entry, goal = VISITS[10]
+        plan, packet, lenses = ideation('P11', dict(entry=entry, goal=goal, abilities=[]))
+        self.assertTrue(plan['open'])
+        self.assertFalse({'硬职责', '房间意图', '可用系统', '切入点'} & packet.keys())
+        self.assertEqual(lenses, (None,) * 4)
 
     def test_unreviewed_text_and_private_fields(self):
         rows = dispatch.load(brief.CARDS)

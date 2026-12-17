@@ -1,4 +1,4 @@
-"""Only reviewed neutral text and local numeric constraints reach first-pass authors."""
+"""Only reviewed anonymous duties, optional intent and local constraints reach first-pass authors."""
 import hashlib
 import json
 from pathlib import Path
@@ -16,11 +16,11 @@ REVIEWED = {
     'P05': 'daeaae1b4e6f4c88e98e15a72c8e3ccc',
     'P06': 'd9cb903d888bbd7c003d56e79d3d2e63',
     'P07': 'afed7af78538862e8e4016e0da5b8a24',
-    'P08': '24f2f610a25bbf45e978c611fdca73af',
+    'P08': '390e4c47a192e9a85924ca4f3647b0d8',
     'P09': '4f63833a5bb2c8aba2faa82c59c3c922',
-    'P10': 'a9f578b4a5a1b296e62ee1a2e2f08d25',
+    'P10': '97e26a35516f74e5c7b0b7fbd70f5a61',
     'P11': 'daeaae1b4e6f4c88e98e15a72c8e3ccc',
-    'P12': '606e4ab4c9658b198275b2afcc4f84de',
+    'P12': '5b1fb6a36153f2facb2f9c658622b200',
     'P13': 'daeaae1b4e6f4c88e98e15a72c8e3ccc',
     'P14': 'daeaae1b4e6f4c88e98e15a72c8e3ccc',
     'P15': 'daeaae1b4e6f4c88e98e15a72c8e3ccc',

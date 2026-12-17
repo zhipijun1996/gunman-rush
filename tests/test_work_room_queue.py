@@ -1,0 +1,213 @@
+"""Exercise the room queue through the original selection, spatial and greybox commands."""
+import unittest
+
+import test_work_spatial as fixture
+import dispatch
+import work_grey_gate as gate
+import work_room_queue as queue
+
+
+class RoomQueue(unittest.TestCase):
+    def setUp(self):
+        self.sp = fixture.SpatialReview()
+        self.addCleanup(self.sp.doCleanups)
+        self.sp.setUp()
+        self.root = self.sp.base.root
+        self.folder = self.root / 'queue'
+        self.route = ['出发', '折返', '抵达']
+        self.coverage = dict(route=self.route, start_frame=0, end_frame=150, continuous_frames=151)
+
+    def cmd(self, *args):
+        return queue.run(queue.parser().parse_args([str(self.folder), *map(str, args)]))
+
+    def file(self, name, **row):
+        path = self.root / (name + '.json')
+        dispatch.save(path, dict(fingerprint=self.version['fingerprint'], **row))
+        return path
+
+    def grey(self, *args):
+        return gate.run(gate.parser().parse_args([str(self.sp.group), *map(str, args)]))
+
+    def prepare(self, *later):
+        sp = self.sp
+        sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
+        duties = dispatch.load(sp.group / 'spatial.json')['context']['硬职责']
+        self.cmd('init', 'P06', *later, '--kind', 'place', '--brief', next(iter(duties.values())), '--count', 4)
+        self.assertEqual(self.cmd('bind', sp.group)['stage'], 'outline')
+        sp.base.observe()
+        sp.cmd('expose')
+        sp.cmd('advise', sp.file('a.md'), sp.file('b.md'))
+        sp.base.distill()
+        sp.cmd('rework', sp.base.draft)
+        sp.base.decide()
+        self.assertEqual(self.cmd('status')['stage'], 'layout')
+        if later:
+            source = sp.group
+            sp.group = self.root / 'regional'
+            sp.cmd('region', source, sp.file('direction.md'))
+            self.cmd('bind', sp.group)
+        sp.cmd('layout', sp.file('plan'), sp.file('test'))
+        self.version = sp.build('one', self.route)
+        self.core = self.cmd('status')['core']
+        self.assertEqual(self.core, sp.base.synthesis()['core'])
+
+    def deliver(self, preserved=True):
+        self.delivery = self.file(self.version['version'] + '-delivery', creators=['author'],
+                                  core=self.core, notes='实走依据', preserved=preserved,
+                                  cast=[dict(name='地形', behavior='地形', source=str(self.sp.file('source')))],
+                                  traces=[str(self.sp.file('trace'))])
+        return self.cmd('delivery', self.delivery)
+
+    def finish(self):
+        sp = self.sp
+        duties = self.grey('status')['duties']
+        if duties:
+            self.grey('submit', self.delivery)
+        sp.report(self.version, 'first')
+        if duties:
+            checks = {key: dict(notes='检查'+key, segment='中段', evidence=str(self.root/'one.webm'))
+                      for key in duties}
+            self.grey('review', self.file('duty', reviewer='other', basis='play', verdict='pass', checks=checks))
+        for role in ('art_review', 'gameplay_review'):
+            sp.report(self.version, role)
+        sp.report(self.version, 'quality', coverage=self.coverage)
+        sp.report(self.version, 'director')
+        result = self.cmd('status')
+        self.assertEqual(result['stage'], 'await_user')
+        self.assertEqual(result['art'], 'blocked')
+        self.assertEqual(result['user'], 'pending')
+
+    def test_serial_and_recovery(self):
+        self.prepare('P07', 'P08')
+        self.assertNotIn('P07', str(self.cmd('status')))
+        self.assertEqual(self.deliver()['stage'], 'first')
+        with self.assertRaises(ValueError):
+            self.cmd('next')
+        self.finish()
+        result = self.cmd('next')
+        self.assertEqual(result['room'], 'P07')
+        self.assertEqual(result['count'], 4)
+        self.assertEqual(result['submitted']['art'], 'blocked')
+        with self.assertRaisesRegex(ValueError, '当前一房'):
+            self.cmd('bind', self.sp.group)
+        with self.assertRaises(ValueError):
+            self.cmd('next')
+        self.assertEqual(self.cmd('status')['completed'], 1)
+        board = dispatch.load(self.folder/'queue.json')
+        self.assertNotIn('versions', board['done'][0])
+        receipt = dispatch.local(board['done'][0]['receipt'])
+        dispatch.save(receipt, {})
+        with self.assertRaisesRegex(ValueError, '回执已变'):
+            self.cmd('receipt', 'P06')
+        self.assertEqual(self.cmd('status')['room'], 'P07')
+
+    def test_single_room_cuts(self):
+        self.prepare()
+        self.assertEqual(self.deliver(False)['stage'], 'ruling')
+        with self.assertRaisesRegex(ValueError, '分别留存'):
+            self.cmd('ruling', self.delivery)
+        for reviewer in ('AUTHOR', 'director'):
+            path = self.file('decision', reviewer=reviewer, decision='accept', notes='替代成立')
+            if reviewer == 'AUTHOR':
+                with self.assertRaises(ValueError):
+                    self.cmd('ruling', path)
+            else:
+                self.assertEqual(self.cmd('ruling', path)['stage'], 'first')
+        self.finish()
+        self.assertEqual(self.cmd('next')['stage'], 'complete')
+        self.assertEqual(self.cmd('status')['stage'], 'complete')
+        self.assertEqual(self.cmd('receipt', 'P06')['fingerprint'], self.version['fingerprint'])
+        self.delivery.write_text('changed')
+        with self.assertRaisesRegex(ValueError, '文件已变'):
+            self.cmd('receipt', 'P06')
+
+    def test_whole_rejection_survives_rebuild(self):
+        self.prepare()
+        self.deliver()
+        sp = self.sp
+        sp.report(self.version, 'first')
+        veto = self.file('veto', role='quality', reviewer='outsider', basis='play',
+                         segment='折返', verdict='rework', notes='整案退回，走法无影响')
+        sp.cmd('review', veto)
+        self.assertEqual(self.cmd('status')['stage'], 'rejected')
+        for role in ('art_review', 'gameplay_review'):
+            sp.report(self.version, role)
+        with self.assertRaises(ValueError):
+            sp.report(self.version, 'director')
+        sp.build('two', self.route)
+        with self.assertRaisesRegex(ValueError, '整案退回'):
+            self.cmd('next')
+        self.assertEqual(self.cmd('restart', '新构思')['room'], 'P06')
+        sp.group = self.root / 'new'
+        sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
+        with self.assertRaisesRegex(ValueError, '重新起稿'):
+            self.cmd('bind', sp.group)
+
+    def test_rework_resets_evidence(self):
+        self.prepare()
+        self.deliver()
+        self.sp.report(self.version, 'first')
+        self.sp.report(self.version, 'quality', verdict='rework')
+        self.assertEqual(self.cmd('status')['stage'], 'rework')
+        self.version = self.sp.build('two', self.route)
+        self.assertEqual(self.cmd('status')['stage'], 'delivery')
+        with self.assertRaisesRegex(ValueError, '指纹'):
+            self.cmd('delivery', self.delivery)
+        self.assertEqual(self.deliver()['stage'], 'first')
+        self.delivery.write_text('changed')
+        with self.assertRaisesRegex(ValueError, '文件已变'):
+            self.cmd('status')
+
+    def test_author_cannot_review(self):
+        self.prepare()
+        self.deliver()
+        self.sp.report(self.version, 'first')
+        self.sp.report(self.version, 'quality', reviewer=' AUTHOR ', coverage=self.coverage)
+        with self.assertRaisesRegex(ValueError, '创作者'):
+            self.cmd('status')
+
+    def test_no_batch_reduction_or_disabled_quality(self):
+        self.cmd('init', 'P06', 'P07', '--kind', 'place', '--brief', '保留视野', '--count', 4)
+        self.assertEqual(self.cmd('status')['brief'], '保留视野')
+        self.sp.freeze()
+        with self.assertRaisesRegex(ValueError, '主审'):
+            self.cmd('bind', self.sp.group)
+        self.sp.group = self.root / 'duo'
+        dispatch.save(self.sp.contract, dict(entry='d005', goal='d006', abilities=[],
+                                            mission=dict(primary='connector', mode='duo')))
+        self.sp.cmd('freeze', 'P06', *self.sp.paths[:2], '--counter', '--contract', self.sp.contract)
+        with self.assertRaisesRegex(ValueError, '案数'):
+            self.cmd('bind', self.sp.group)
+
+    def test_per_room_plan_and_actual_brief(self):
+        path = self.root / 'queue-plan.json'
+        dispatch.save(path, [dict(room='P06', kind='place', count=4, brief='不存在的方向'),
+                             dict(room='P07', kind='experience', count=2, brief='另一房方向')])
+        result = self.cmd('init', '--plan', path)
+        self.assertNotIn('另一房方向', str(result))
+        self.sp.cmd('freeze', 'P06', *self.sp.paths, '--counter', '--contract', self.sp.contract)
+        with self.assertRaisesRegex(ValueError, '对应意图'):
+            self.cmd('bind', self.sp.group)
+
+    def test_open_does_not_inherit_direction(self):
+        self.cmd('init', 'P06', '--kind', 'open', '--count', 4)
+        self.sp.cmd('freeze', 'P06', *self.sp.paths, '--counter', '--contract', self.sp.contract)
+        with self.assertRaisesRegex(ValueError, '完全开放'):
+            self.cmd('bind', self.sp.group)
+
+    def test_open_and_experience(self):
+        with self.assertRaises(ValueError):
+            self.cmd('init', 'P06', '--kind', 'open', '--brief', '偷加方向', '--count', 4)
+        with self.assertRaises(ValueError):
+            self.cmd('init', 'P06', '--kind', 'experience', '--count', 4)
+        self.cmd('init', 'P06', '--kind', 'experience', '--brief', '先松后紧', '--count', 4)
+        with self.assertRaises(ValueError):
+            self.cmd('init', 'P06', '--kind', 'open', '--count', 1)
+        path = self.folder / 'queue.json'
+        dispatch.save(path, dict(dispatch.load(path), count=1))
+        with self.assertRaisesRegex(ValueError, '已变'):
+            self.cmd('status')
+
+
+if __name__ == '__main__':
+    unittest.main()
