@@ -1,5 +1,7 @@
 # 风铃平原 · M6.6–M6.9 实形审核与创作规划
 
+首批六房的动态验证转入 [M7 回路](../plains_m7/scope.md)。[中文任务书网页](https://plains-fieldbook.zhipijun1996.chatgpt.site/world-agent.html)可直接复制，另有带 UTF-8 字节顺序标记的文本下载。
+
 [手机图志](https://plains-fieldbook.zhipijun1996.chatgpt.site/) · [高清全图](https://plains-fieldbook.zhipijun1996.chatgpt.site/map.png) · [可转交的世界设计 Agent 任务书](world-agent.md) · [配套 22 房 JSON](../../../../tools/m69/data/handoff.json)
 
 PLAINS-FIELD-M69 接续 codex/autonomous-workflow 的 33644da14。以游戏仓库[正式锁包](../../../../production/config/imported_world/current.lock.json) world-room-model-45 为准。M6.0–6.5 仅保留作创意比较。新图的地形边界和开口出自锁包，房内风物是制图插画，丝毫不能代替碰撞、落脚、战区、镜头或角色实走。七个区外接收房只展示与本区相接的门。用户本轮授权到纸面审查、创作计划和流程接入，未动正式游戏、V46、外部仓库、地图锁或存档。

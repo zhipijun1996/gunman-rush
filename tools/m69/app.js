@@ -181,11 +181,12 @@
     return label("交给另一会话") + title("世界设计 Agent 任务书") +
       para("复制任务书全文，粘贴到新的会话。可同时下载示例，供对方参考。") +
       `<div class="actions"><button class="primary" data-action="copy">复制全文</button>
+       <a class="soft" href="world-agent.html">打开专页</a>
        <a class="soft" download="handoff.json" href="data:application/json;charset=utf-8,${encodeURIComponent(example)}">下载示例</a></div>
        <p id="status" role="status"></p>
        <textarea id="task" readonly aria-label="任务书全文"></textarea>
        <div class="actions"><button class="soft" data-action="select">全选文字</button>
-       <a class="soft" download="world-agent.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(task)}">下载任务书</a></div>`;
+       <a class="soft" download="world-agent.txt" href="data:text/plain;charset=utf-8,%EF%BB%BF${encodeURIComponent(task)}">下载任务书</a></div>`;
   }
   function selectText() {
     const box = $("task");

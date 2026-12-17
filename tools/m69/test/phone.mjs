@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const {Window} = await import(pathToFileURL(require.resolve("happy-dom", {
   paths:[process.cwd()+"/build/m6/ui/mock",process.cwd()+"/tools/m6/test",process.cwd()]
 })).href);
-const file = new URL("../../../build/m69/dist/index.html",import.meta.url);
+const file = process.argv[2] ? pathToFileURL(process.argv[2]+"/index.html") : new URL("../../../build/m69/dist/index.html",import.meta.url);
 const html = readFileSync(file,"utf8");
 const win = new Window({url:file.href,width:390,height:844});
 const doc = win.document;
@@ -139,7 +139,7 @@ for (const [j,r] of routes.entries()) {
 assert.equal(used.size,world.doors.length);
 page("task");
 assert.equal(get("#task").value,task);
-for (const [name,value] of [["handoff.json",example],["world-agent.txt",task]]) {
+for (const [name,value] of [["handoff.json",example],["world-agent.txt","\uFEFF"+task]]) {
   const url = get('[download="'+name+'"]').getAttribute("href");
   assert.equal(decodeURIComponent(url.slice(url.indexOf(",")+1)),value);
   assert.equal(readFileSync(new URL(name,file),"utf8"),value);
@@ -156,6 +156,26 @@ await new Promise(setImmediate);
 read("长按");
 assert.equal(get("#task").selectionStart,0);
 assert.equal(get("#task").selectionEnd,task.length);
+assert.ok(get('a[href="world-agent.html"]'));
+const brief = readFileSync(new URL("world-agent.html", file), "utf8");
+assert.ok(brief.slice(0,1024).includes('<meta charset="utf-8">'));
+doc.body.innerHTML = brief.split("<body>")[1].split("</body>")[0];
+assert.equal(get("pre").textContent,example);
+assert.equal(get("article h1").textContent,task.split("\n")[0].slice(2));
+for (const name of ["world-agent.txt","handoff.json"]) {
+  assert.equal(get(`[download="${name}"]`).getAttribute("href"),name);
+}
+win.eval(get("script:last-of-type").textContent);
+click("#copy");
+await new Promise(setImmediate);
+assert.equal(get("textarea").value,task);
+assert.equal(get("textarea").selectionEnd,task.length);
+copied = null;
+win.navigator.clipboard.writeText = async s => { copied=s; };
+click("#copy");
+await new Promise(setImmediate);
+assert.equal(copied,task);
+assert.ok(get("textarea").hidden);
 console.log(JSON.stringify({scope:"Offline DOM, 390×350 simulated map viewport, no browser or device",
   sha256:createHash("sha256").update(html).digest("hex"),rooms:rooms.length,external:world.external.length,
   checks,doors:used.size,routes:routes.length,stations,pilot:[...new Set(pilot)],zoom:true,copyAndFallback:true,downloads:true},null,2));

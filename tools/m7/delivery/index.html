@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10232c">
+<title>风铃平原 · M7 实机复核</title>
+<style><!--@CSS--></style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 38 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <path d="M18 0V6M9 21Q12 17 12 12A6 6 0 0 1 24 12Q24 17 27 21ZM18 21V26L14 30L18 37L22 30L18 26M1 12H8M31 12H37M4 16H8M28 16H33"/>
+  </svg>
+  <h1>风铃平原</h1><span class="badge">M7 · 灰盒复核</span>
+  <a href="#atlas">六房全图 ↓</a>
+</header>
+<div class="layout">
+<div>
+  <section id="film">
+    <!--@FILM-->
+    <div class="line">
+      <h2>实机走环</h2>
+      <span><!--@LENGTH--></span>
+      <a href="film.mp4">原片 ↗</a>
+    </div>
+    <small class="take">从已通关 P07 的存档开始 · 脚本触控 · <!--@AUDIO--></small>
+    <div class="route">
+      <label for="jump">跳到站点 <small>共 <!--@COUNT--> 站</small></label>
+      <select id="jump"><option value="" disabled selected>选择时码</option><!--@CHOICES--></select>
+    </div>
+    <div class="rail" aria-label="左右滑动查看站点"><!--@STOPS--></div>
+    <p>逐房看挑战和选择，再看镜头过门是否自然，走完一圈有没有回程的动力。</p>
+  </section>
+  <!--@EXTRA-->
+</div>
+<div>
+  <section id="atlas">
+    <div class="line"><h2>六房等比拼图</h2><button data-id="all" data-title="六房等比拼图">放大全图 ↗</button></div>
+    <button id="overview" class="grid" data-id="all" data-title="六房等比拼图" aria-label="放大六房等比拼图"><!--@SVG--></button>
+    <div class="line">
+      <span><i></i>六房门段　<span class="boundary"></span>轮廓</span>
+      <a href="map.png" download="M7-六房拼图.png">保存无损拼图 ↓</a>
+    </div>
+    <div class="line"><h2>逐房原图</h2><span>点图查看 · 双指缩放</span></div>
+    <div class="rooms"><!--@CARDS--></div>
+  </section>
+  <section class="scope">
+    <h2>交付范围</h2>
+    <p>P08、P12、P11、P10 为本轮灰盒，待人工复核后再铺美术。P06、P07 沿用原版。</p>
+    <p>拼图按 V45 边界裁切六张外景全景，门段仅标位置。各房原图为独立取景，游玩镜头以录像为准。本页不含试玩。</p>
+  </section>
+</div>
+</div>
+<footer>
+  <nav><a href="../">风铃平原图志 ↗</a><a href="../world-agent.html">世界设计任务书 ↗</a></nav>
+  <small>失序之钟　·　<!--@VERSION--></small>
+</footer>
+</main>
+<dialog aria-labelledby="title">
+  <div class="line"><strong id="title"></strong><button id="close" autofocus>关闭 ✕</button></div>
+  <div id="viewport" class="grid"><svg id="stage" aria-label="图像查看器"></svg></div>
+  <div id="controls">
+    <button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+    <button id="fit">适屏</button>
+    <button id="legend" aria-pressed="true">隐藏标注</button><a id="open" target="_blank" rel="noopener">原图 ↗</a>
+  </div>
+</dialog>
+<script><!--@JS--></script>
+</body>
+</html>

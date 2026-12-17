@@ -5,6 +5,7 @@
 | AUTONOMOUS-WORK | V45 自主派工、房间使命、连续游玩与独立复核机制 | — | done | [工作线](worklines/autonomy/scope.md) |
 | P07-VISUAL-TRIAL | P07-A2 战后双提与无字引导的隔离试作 | AUTONOMOUS-WORK | done | [试作交接](worklines/autonomy/a2-handoff.md) |
 | PLAINS-DAWN-M5 | P06 归巢与 P07 连战接入正式世界，联测、触控、声音与手机复核 | P07-VISUAL-TRIAL | review | [双房交接](worklines/autonomy/m5-results.md) · [M5.6 甲壳与宝匣](worklines/autonomy/m56-results.md) |
+| PLAINS-LOOP-M7 | 西驿出发的六房连续动态灰盒与实机送审，保留 P06、P07 | PLAINS-FIELD-M69 | review | [整圈交接](worklines/plains_m7/scope.md) |
 | PLAINS-FIELD-M69 | M6.6–6.9 V45 真实轮廓与区域体验复核，匿名职责、世界交接和连续试段 | PLAINS-DAWN-M5 | review | [当前方案](worklines/plains_m69/scope.md) · [世界设计任务书](worklines/plains_m69/world-agent.md) |
 | PLAINS-ATLAS-M6 | 风铃平原区域再创作，22 房探索、进度与空间记忆的手机蓝图 | PLAINS-DAWN-M5 | review | [区域设计与审查](worklines/plains_m6/scope.md) |
 | PLAYABLE-WORLD | 按锁定地图制作实体房间，用正式标题、玩家与镜头、HUD、输入、存档和跨房系统承载新世界，按实机覆盖交接 | CONTENT-CHANNEL-V1 | in_progress | [世界施工与样板](worklines/room_rebuild/scope.md) |
