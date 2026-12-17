@@ -4,7 +4,9 @@
 
 ## 当前交接
 
-[归巢赠礼与宝箱候选](return-gift.md) · [手机短片与同场景对照](https://morning-gifts.zhipijun1996.chatgpt.site/) · [冲锋怪试放](../../../../tools/m51/encounter.md)。M5 双房试玩和下面的两房交接保留当时版本，不含本轮修订。
+[M5.5 正式房与复核](m55-results.md) · [手机实机录屏](https://dawn-beetle.zhipijun1996.chatgpt.site/)。归巢改为喷出拾取币，伏壳甲虫已入库。
+
+历史版本 · [归巢赠礼与宝箱候选](return-gift.md) · [手机短片与同场景对照](https://morning-gifts.zhipijun1996.chatgpt.site/) · [冲锋怪试放](../../../../tools/m51/encounter.md)。M5 双房试玩和下面的两房交接保留当时版本，不含本轮修订。
 
 用户已选定 [P06《晨潮》返工版画风](../../../bible/dawn_style.md)。全游戏共用形体和用光方法，平原另用当地光色与风场。匿名起稿与首遇保持隔离。早期画风待定的表述保留为历史。
 

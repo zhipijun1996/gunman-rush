@@ -1,6 +1,6 @@
 {
   "room": "P07",
-  "stage": "compare",
+  "stage": "implementation",
   "accepted_stages": [],
   "approval": [
     {
@@ -69,7 +69,18 @@
       "production/tests/plains_p07.gd",
       "production/tests/plains_p07_retry.gd",
       "production/tests/plains_start_input.gd",
-      "production/tests/plains_touch_driver.gd"
+      "production/tests/plains_touch_driver.gd",
+      "production/config/world_elements/index.json",
+      "production/config/world_elements/behaviors/array_enemy_placements.json",
+      "production/game/content/world_content_room_bridge.gd",
+      "production/game/enemies/enemy_behavior_registry.gd",
+      "production/game/world/levels/fixed_world_room.gd",
+      "production/game/world/levels/world_room_validation.gd",
+      "production/game/rewards/drops/plains_loot_motion.gd",
+      "production/game/rewards/drops/world_coin_drops.gd",
+      "production/tests/shell_beetle_room.gd",
+      "production/tests/m5_host_route.gd",
+      "production/tests/plains_route_driver.gd"
     ],
     "visual": [
       "production/assets/plains_actors_142/atlases/diver.png",
@@ -138,7 +149,8 @@
       "production/rooms/plains/p07/vista/east1.png",
       "production/rooms/plains/p07/vista/east1.png.import",
       "production/rooms/plains/p07/vista/east2.png",
-      "production/rooms/plains/p07/vista/east2.png.import"
+      "production/rooms/plains/p07/vista/east2.png.import",
+      "production/game/presentation/actors/presentation/enemy_presentation_binding.gd"
     ]
   },
   "trial": {
@@ -159,7 +171,8 @@
         "sha256": "79813281e184cd508c61350d3629bbaf1b194ba9c77f6e0d97ee28d390e7819d"
       }
     ],
-    "verification": "Godot 4.7.2-gunman-sd1，60 Hz，正式 WorldShell 与触控回放。P07/route.json 为 d006 至 d007 的逐三步物理采样，frame 0 取自启动日志，后续 frame 等于原始 tick 加一。"
+    "verification": "Godot 4.7.2-gunman-sd1，60 Hz，正式 WorldShell 与触控回放。P07/route.json 为 d006 至 d007 的逐三步物理采样，frame 0 取自启动日志，后续 frame 等于原始 tick 加一。",
+    "scope": "房源、草图和旧探测原件均未变，沿用 M5 候选读图。此处的技术路线和试验日志仅代表原录制版。"
   },
   "checks": {
     "sketch": {
@@ -191,123 +204,52 @@
       "next": "仅指原灰盒认可和正式接入授权。"
     },
     "runtime": {
-      "status": "通过",
-      "input_sha256": "2f8387b7923981e2a8146e0210527c13133027d9a4bd4dca8adf15ca12ba5c8f",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07-live.mp4",
-          "sha256": "85b59c306d46491fa8e70011a5a0ce21dbd17e2ac1c82324a95dc608c3d5cf5a"
-        }
-      ],
-      "next": "正式触控回放，从 P06 东岸跨 d006，双波清场、铃下确认、升台至 P08。首枪实取，宿主将起点接至东岸。新旧实录 1404 拍除计时外一致。"
+      "status": "未验",
+      "next": "脚本复测两波、开闸、东侧确认、35 金与回访。未重录。"
     },
     "recovery": {
-      "status": "通过",
-      "input_sha256": "2f8387b7923981e2a8146e0210527c13133027d9a4bd4dca8adf15ca12ba5c8f",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07-recovery.mp4",
-          "sha256": "abec6f5df0b96b578fe064b4a6e63611a6382a71b8ce75af190bf45ced54ddd6",
-          "recorded_input_sha256": "f7b7873ca1b57d986a0db6ac1f7685e86bea639bf57d1885facc8c26b8ac11ef",
-          "scope": "返工前恢复片，仅用于对照行为"
-        }
-      ],
-      "next": "恢复行为在新版本重测通过。retry-hud.log 与 retry.log 仅投射物实例编号不同。下述旧片仅作行为对照，恢复时新版 HUD 未验。 正式 WorldShell 触控回放，连续 20 秒，20 fps。东闸受击阵亡，P01 休息点复活后测试脚本直接接至 P06 东岸。步行进入 P07，封场前退回，再入从首波重开。三次东口拒行、同指反拖和再次确认另见 P07/retry.log。",
-      "scope": "恢复行为",
-      "rerun": {
-        "path": "docs/project/worklines/room_rebuild/rooms/P07/retry-hud.log",
-        "sha256": "5072fecac5dee92baeedcd12a980c34f959511a1747591da2003b990e1770a3a"
-      },
-      "hud_review": {
-        "path": "docs/project/worklines/room_rebuild/rooms/P07/recheck-P07.md",
-        "sha256": "5bcdd17d547457754dedeb536a85b3d19daab96513a53b4d6a71d864009d436b"
-      }
+      "status": "未验",
+      "next": "死亡后返回休息点和重新入场有脚本复测，尚无当版重试录像。"
     },
     "normal_camera": {
-      "status": "通过",
-      "input_sha256": "0ea90cf7f18c7b6ebc2166ffde07068667ae1f1825491fa9506cf637c2984dae",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07-camera.webp",
-          "sha256": "faaaeb0daf18874b1db4735efb4f976397df12658a844705c9c2a4049e9c93f0"
-        }
-      ],
-      "next": "正常镜头实录截帧。左下满血遮挡的复审见 recheck-P07.md，缺血后回复提示另验。"
+      "status": "未验",
+      "next": "待核当版正常镜头。"
     },
     "motion": {
-      "status": "通过",
-      "input_sha256": "0ea90cf7f18c7b6ebc2166ffde07068667ae1f1825491fa9506cf637c2984dae",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07-live.mp4",
-          "sha256": "85b59c306d46491fa8e70011a5a0ce21dbd17e2ac1c82324a95dc608c3d5cf5a"
-        }
-      ],
-      "next": "登记 23.40 秒原速运动材料。抽查 2.87、6.07、8.60 秒等处，满血时人物、箭尖、白闪可分。解除该项退回，未验原速连续体验。",
-      "basis": "frames"
+      "status": "未验",
+      "next": "待复核当版连续原速运动。"
     },
     "first_encounter": {
-      "status": "通过",
-      "input_sha256": "0ea90cf7f18c7b6ebc2166ffde07068667ae1f1825491fa9506cf637c2984dae",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07/first-observation.md",
-          "sha256": "08615e662e1a0b992801d7ef0e9709239a7b354f63d5b0da43e928106ad64846"
-        }
-      ],
-      "next": "B 组匿名截图 16 张。第 05 张想跳开贯通黄线，第 09 张想留在坑底，第 12 张想先上推摇杆，也怀疑要射铃。只记录看到和想做的事。",
-      "basis": "frames",
-      "packet": {
-        "path": "docs/project/worklines/room_rebuild/rooms/P07/first-input.json",
-        "sha256": "2e1f39e78d361f6d7dc41057d79fa9dec482e8acd5614543d736891a6b5b680b"
-      },
-      "seal": {
-        "path": "docs/project/worklines/room_rebuild/rooms/P07/first-seal.json",
-        "sha256": "b6094b2b780ecd16b768fb9051a66f0bae8110236e9365f491568dc7c443445b"
-      }
+      "status": "未验",
+      "next": "待当版独立首遇及封存。"
     },
     "comparison": {
-      "status": "通过",
-      "input_sha256": "e2e411bb1a5ebade48b60ee8d304b6511a7c92198d18abe0764e9c0ea6a22792",
-      "artifacts": [
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07/final-compare-P07.md",
-          "sha256": "64da45186f56b2160fb39e908af58262c0b292f999b6c3454ea077971eb035e5"
-        },
-        {
-          "path": "docs/project/worklines/room_rebuild/rooms/P07/recheck-P07.md",
-          "sha256": "5bcdd17d547457754dedeb536a85b3d19daab96513a53b4d6a71d864009d436b"
-        }
-      ],
-      "next": "独立抽帧与轨迹复核通过指定成功路线和图示对应关系。第二波预判、上划与收款瞬间的辨认待实操。满血定点退回已解除。",
-      "seal_receipt": "docs/project/worklines/room_rebuild/rooms/P07/first-seal.json"
+      "status": "未验",
+      "next": "待当版封存后再作对照。"
     }
   },
   "notes": [
     "原灰盒的两扇闸向外各移 34 单位，与 800 × 450 的镜头两边对齐。轮廓叠加双闸关闭、平台初始面及虚线终点。标注版红点示意第二波的一种朝向，实际以预告时的位置为准。",
-    "主线触控按固定方向射击，重试路线按最近的存活敌人瞄准。脚本可证实运动、战斗、门线及状态变化，不能代替真人首遇。",
-    "返工前原件、封存收据、技术路线与 HUD 问题见 docs/project/worklines/room_rebuild/rooms/P07/pre-hud/record.json。两房挂接时开启隐藏满血提示的绘制选项，版本 496e97d03。1730a16f4 仅追加 HUD 测试。",
-    "满血提示隐藏后触区仍保留。缺血回复提示的遮挡、右上金币与吊轮相叠、射铃误读和无提示上划均需实操核实。",
-    "未取得真人无提示首次操作、原速连续独审或手机设备体验结论。首遇仅登记匿名画面观察。回放不能证明操作手感和设备性能。",
-    "总监保留正式接入稿送审，见 docs/project/worklines/autonomy/m5-handoff.md。专业技术复核的通过只限各条所列范围。整房终验未签收。"
+    "共享装配、战斗资格、存档迁移、掉落和表现入口有变。M5 录像、原首遇与对照见 P07/pre-m55/record.json。原录像的战斗和门线结论不外推到当版。",
+    "满血提示隐藏后触区仍保留。缺血回复提示的遮挡、右上金币与吊轮相叠、射铃误读和无提示上划均需实操核实。"
   ],
-  "next": "待用户审看正式整房。无提示实操核实首个铃下输入、拒行后折返和上划，另查缺血提示、原速连续运动和真机触控。",
+  "next": "用当版补录 d006 入场至 d007 出场、死亡重试和正常镜头，重新独审并封存首遇。整房待用户验收。",
   "route_review": {
-    "status": "通过",
-    "trace": "docs/project/worklines/room_rebuild/rooms/P07/route.json",
-    "input_sha256": "840c97626ca4ff86d42ca3f233377511573d9f595e345b2633d5572f6272391c",
-    "reviewer": "gameplay_review / m5compare",
-    "observation": "d006 来向，上窄板入场。446 拍起跳避低冲，第二波向左退入已下沉的槽，飞虫从头顶过。清场后仍是 0 币，1160 拍铃下确认增至 35，随台上升 104，1377 拍进 P08。新旧实录一致。对比技术模拟，1373 拍横轴不同，切房晚 1 拍。按帧及轨迹核对，限此成功路线。",
-    "source": {
-      "path": "docs/project/worklines/room_rebuild/rooms/P07/final-compare-P07.md",
-      "sha256": "64da45186f56b2160fb39e908af58262c0b292f999b6c3454ea077971eb035e5"
-    }
+    "status": "未验",
+    "input_sha256": "b8484ecfd44681673df80195460de068779b4c031ab7bb557a229c00e161e327",
+    "next": "共享运行入口有变，未登记当版整程独审。"
   },
   "history": [
     {
       "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/record.json",
       "sha256": "08a4b5aefed6af7622b3fd6423b08ee1784d543dc49d86c2712ade1c9118bd90",
       "reason": "退回左下满血条遮挡。2.87、6.07、8.60、12.00 秒，复查人物、箭尖与敌人白闪。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-m55/record.json",
+      "sha256": "94548203ea44d8252c1bbd9dd5a7c0eeab6cb80ba300d9b6cdb7e52c6b094ba5",
+      "commit": "653c4c6677cb0049283c2193124ab45825b31e88",
+      "reason": "M5 双闸实录、重试、首遇、独审及收据。录制时尚未更改共享的房间装配、读档和非战斗角色处理。"
     }
   ],
   "candidate_review": {
@@ -321,29 +263,74 @@
       "sha256": "be3c92f9bdae384681ddc3c7d062af6ecb496e7dbe81f75c9d67ae3d5ff6dec5"
     }
   },
-  "capture": {
-    "source_change": "496e97d034df462ae9e78093bb1d98e1f244f2ab",
-    "review_build": {
-      "commit": "1730a16f42e0d68f5460242099c4280c07a108a1",
-      "production_tree": "f286c32a641140e40ccd592e41702977e4c5cf06",
+  "technical_verification": {
+    "build": {
+      "commit": "339c0da1651cb9b875eb957bf168b9133ac7a573",
+      "production_tree": "7afbcf00c7f162cadedbc8760bf16a794b34a8c1",
       "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
     },
-    "scope": "主线同输入重录。496e97d03 至 1730a16f4 仅测试变动。交付主片和随房精简片为两份转码，分列摘要，未作设备帧率验证。",
-    "local_captures": [
+    "input_sha256": "4c136316dd60fa1695c37081ddbce8687f700daa4058812732f4f76da13a58ea",
+    "visual_input_sha256": "2d969ae03ae14a25bc73d89abec924187f7c7b731dadab510329f565a15a122c",
+    "local_tests": [
       {
-        "path": "build/m5/P07-film/full.avi",
-        "sha256": "46a1a9cbdcb7040a0c3b79c2c2991471e5b4dac8aaed8e133c8b18e7eaacea8f"
+        "path": "build/m55/parallel/plains_p07/test.log",
+        "sha256": "fc88073c2a84e07b8db082b131516946fd8a01244e13f7a7f04c3b6299b7a798",
+        "result": "PLAINS P07 failures=0",
+        "scope": "由 P06 东岸跨门，过两波五敌。核对开闸、确认、35 金、P08 往返与续档。"
       },
       {
-        "path": "build/m5/P07-film/trace.csv",
-        "sha256": "591cd0dea8f57ab2392b45eea3670f2459a48ffad844ab983d891dd0840c5739"
+        "path": "build/m55/parallel/shell_beetle_room/test.log",
+        "sha256": "805d1629c266f9f21dd0590b19f1070ce6cc596b5645cd70a046571cb9e51f84",
+        "result": "SHELL BEETLE ROOM failures=0 checks=36",
+        "scope": "两房的旧版测试档继续游戏，核对甲虫位置与记忆、余额、凭证和散币位置。P07 测试从宿主切回 P06，另验拒绝把甲虫编入波次。"
       },
       {
-        "path": "build/m5/P07-film/route.json",
-        "sha256": "52a9ca5d18a163b836daf5851c23455ae76fcd6e22a2acc207478b5cea2e7a13"
+        "path": "build/m55/post/plains_p07_retry.log",
+        "sha256": "c2d43e08492e1bc8aabf845a39c439a00c3ea64c571e18623d50fcf0df21d1af",
+        "result": "PLAINS P07 RETRY failures=0",
+        "scope": "死亡后回到存档休息点且无奖励。再入西侧，核对东侧拒行、折返确认、单笔奖励与跨门。"
+      },
+      {
+        "path": "build/m55/parallel/m5_host_route/test.log",
+        "sha256": "877e49ef02f71c4ad6abf98115d0ede449f2f42f11fd344aca167ab926d58465",
+        "result": "M5 HOST ROUTE failures=0",
+        "scope": "正式宿主从 P05 进入 P06，走主路进 P07，过两波后确认并与 P08 往返，再续档。未走归巢支路。"
       }
     ],
-    "review_mp4_sha256": "4dcdb11a86274fb8189f240f0b9499564193a964fe910ea6d59e70064343b2da",
-    "archive_mp4_sha256": "85b59c306d46491fa8e70011a5a0ce21dbd17e2ac1c82324a95dc608c3d5cf5a"
+    "scope": "正式宿主与隔离场景的脚本测试。测试可使用预设进度、强制写档失败或致命伤，未作真人或设备验收。",
+    "recheck": {
+      "build": {
+        "commit": "61896db088ddaf3f75e39e93ebae8587a5f81a2c",
+        "production_tree": "b051f3956a4e01a62013e878a267eaa342334681",
+        "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+      },
+      "local_tests": [
+        {
+          "path": "build/m55/recheck/plains_p07/test.log",
+          "sha256": "fc88073c2a84e07b8db082b131516946fd8a01244e13f7a7f04c3b6299b7a798",
+          "result": "PLAINS P07 failures=0",
+          "scope": "由 P06 东岸跨门，过两波五敌。核对开闸、确认、35 金、P08 往返与续档。"
+        },
+        {
+          "path": "build/m55/recheck/shell_beetle_room/test.log",
+          "sha256": "805d1629c266f9f21dd0590b19f1070ce6cc596b5645cd70a046571cb9e51f84",
+          "result": "SHELL BEETLE ROOM failures=0 checks=36",
+          "scope": "两房的旧版测试档继续游戏，核对甲虫位置与记忆、余额、凭证和散币位置。P07 测试从宿主切回 P06，另验拒绝把甲虫编入波次。"
+        },
+        {
+          "path": "build/m55/recheck/plains_p07_retry/test.log",
+          "sha256": "20aed1e9de5dbd2abcd09576be064bc6a8d82eacba30c2cd554465aba04e79b8",
+          "result": "PLAINS P07 RETRY failures=0",
+          "scope": "死亡后回到存档休息点且无奖励。再入西侧，核对东侧拒行、折返确认、单笔奖励与跨门。"
+        },
+        {
+          "path": "build/m55/recheck/m5_host_route/test.log",
+          "sha256": "cd0027122a761be9107ee4a409e89fa26c535caab309be37cde741028c9abf47",
+          "result": "M5 HOST ROUTE failures=0",
+          "scope": "正式宿主从 P05 进入 P06，走主路进 P07，过两波后确认并与 P08 往返，再续档。未走归巢支路。"
+        }
+      ],
+      "scope": "61896db08 仅修改伏壳甲虫下降行为与物种测试。P07 的房源、运行与画面依赖指纹均未变化。新构建另跑宿主脚本与重试，未重录首遇。"
+    }
   }
 }

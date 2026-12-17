@@ -1,0 +1,372 @@
+{
+  "room": "P06",
+  "stage": "implementation",
+  "accepted_stages": [],
+  "approval": [
+    {
+      "scope": "用户说“我觉得这个灰盒达到了我的预期”，限 A0 归巢动态灰盒 0af9bb364。",
+      "source": "用户审阅原灰盒的对话，范围见 docs/project/worklines/autonomy/dawn-handoff.md"
+    },
+    {
+      "scope": "用户已选《晨潮》A2 返工版为画风基准，并授权本房正式接入。正式接缝、回访和这一构建的最终体验另验。",
+      "source": "docs/project/worklines/autonomy/m5-production.md"
+    },
+    {
+      "scope": "按计划完成 M5.1 至 M5.4，授权制作和复核。正式整房尚待用户验收。",
+      "source": "本轮用户指令「按照你的计划，完成m5.1到m5.4」"
+    }
+  ],
+  "design": {
+    "scope": "沿用双铃渡归巢布局。正式世界保留 d005 承梁、d014 井口内缘、两只金币箱及其资格。",
+    "goal": "从井下赶路可以直走。愿意回头的人能把低处的幼鸟送上高巢。",
+    "obstacle": "井口两端仍拴着绳。东岸翻桥后会露出缺口，西口铁闩要用钩索拉开。",
+    "clue_feedback": "铃舌受击后风痕沿岸回到井口。每一端松绳时一块渡板升起，帆篮解开后还要有人站稳才上行。",
+    "decision": "可从低廊越过甲虫直接去驿院，也可从任一岸先登高击铃，再决定是否回井登篮。",
+    "payoff": "双铃接通高架。到顶跳上巢台后幼鸟飞去团聚，回访能再乘空篮。路上宝箱与塔顶报酬按正式条件独立领取。",
+    "recovery": "错过巢台，篮子降回井口。西闩前反冲落在短肩上，退回下层栈板能重新起跳。东桥翻开后可以反冲跨过。",
+    "actions": [
+      "跳跃与反冲越过低廊",
+      "在铃架内侧朝铃舌射击",
+      "回到井下登篮",
+      "到顶向右跳上巢台",
+      "下穿帆篮，从承梁左侧下穿回坡道"
+    ],
+    "composition": "沿海面般的花穗逐步抬高视野。保留井底牵绳、两岸风痕、高巢与幼鸟的轮廓，承梁左侧和塔顶两块门楣之间留出清楚缺口。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "platform.solid",
+    "traversal.hook",
+    "interaction.coin_chest"
+  ],
+  "conditions": [
+    "P05 经 d005 到 P06，初始枪足够从低廊进入 P07 的 d006。主路箱 coin20_P06 为 35 币。",
+    "从主路登塔用 W，d014 自身为普通门。上口逆向进入时未持 W 不能开 scatter22_P06 的 12 币箱。西接 F16 的 d224 要求 H。",
+    "双铃、甲虫去向和团聚写入正式档位。离房只保留已提交结果，渡板和桥在回访时就位。铁闩按来向复位。",
+    "从高位帆篮跳到巢台只触发幼鸟飞行。幼鸟到巢后，团聚和妈妈送的 5 金一并写档。旧档已团聚但缺少收入凭证时，回到巢台补领一次。两只宝箱独立结算。"
+  ],
+  "notes": [
+    "房源为 world-room-model-45。相对原灰盒，底口下穿区收在 x768 至 918，塔顶通行区收在 x1139 至 1286。保留原门线和出生点。采用统一 WorldCamera 跟随。",
+    "本轮沿用 M5 的房源、无字图、标注图和动作路线。原独立读图仅覆盖相同布局，旧审核入口见 P06/pre-gift/record.json。原整房录像、首遇和对照均未覆盖赠金。",
+    "三档箱外观可用 GUNMAN_CHEST_ART=dawn 切换候选。默认箱图与奖励接口保持独立，候选画风尚未签收。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/plains/p06/ferry.gd",
+      "production/rooms/plains/p06/hazard.gd",
+      "production/rooms/plains/p06/mechanism.gd",
+      "production/rooms/plains/p06/room.gd",
+      "production/config/player_tuning.json",
+      "production/rooms/world/world_passage.gd",
+      "production/game/application/world_shell.gd",
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/game/player/player_controller.gd",
+      "production/game/player/actions/traversal_ability.gd",
+      "production/game/player/actions/jump_ability.gd",
+      "production/game/combat/weapons/shoot_ability.gd",
+      "production/game/world/components/world_carrier_surface.gd",
+      "production/game/world/components/world_coin_chest.gd",
+      "production/game/rewards/drops/world_coin_drops.gd",
+      "production/game/world/levels/world_room_space.gd",
+      "production/game/world/state/fixed_world_state.gd",
+      "production/game/platform/persistence/playable_world_save.gd",
+      "production/game/platform/persistence/world_room_save_revisions.gd",
+      "production/tests/plains_touch_driver.gd",
+      "production/tests/plains_p06.gd",
+      "production/tests/m5/entry.gd",
+      "production/tests/m5/take.gd",
+      "tools/m5/rescue.json"
+    ],
+    "visual": [
+      "production/rooms/plains/audio/bell.wav",
+      "production/rooms/plains/audio/bell.wav.import",
+      "production/rooms/plains/audio/bolt.wav",
+      "production/rooms/plains/audio/bolt.wav.import",
+      "production/rooms/plains/audio/chick.wav",
+      "production/rooms/plains/audio/chick.wav.import",
+      "production/rooms/plains/audio/duet.wav",
+      "production/rooms/plains/audio/duet.wav.import",
+      "production/rooms/plains/audio/gust.wav",
+      "production/rooms/plains/audio/gust.wav.import",
+      "production/rooms/plains/audio/plank.wav",
+      "production/rooms/plains/audio/plank.wav.import",
+      "production/rooms/plains/audio/scuttle.wav",
+      "production/rooms/plains/audio/scuttle.wav.import",
+      "production/rooms/plains/audio/sound.gd",
+      "production/rooms/plains/audio/tooth.wav",
+      "production/rooms/plains/audio/tooth.wav.import",
+      "production/rooms/plains/audio/wing.wav",
+      "production/rooms/plains/audio/wing.wav.import",
+      "production/rooms/plains/dawn/basalt.png",
+      "production/rooms/plains/dawn/basalt.png.import",
+      "production/rooms/plains/dawn/crest.png",
+      "production/rooms/plains/dawn/crest.png.import",
+      "production/rooms/plains/dawn/meadows.png",
+      "production/rooms/plains/dawn/meadows.png.import",
+      "production/rooms/plains/dawn/props/meadow.png",
+      "production/rooms/plains/dawn/props/meadow.png.import",
+      "production/rooms/plains/dawn/props/mill.png",
+      "production/rooms/plains/dawn/props/mill.png.import",
+      "production/rooms/plains/p06/visual/bank0.png",
+      "production/rooms/plains/p06/visual/bank0.png.import",
+      "production/rooms/plains/p06/visual/bank1.png",
+      "production/rooms/plains/p06/visual/bank1.png.import",
+      "production/rooms/plains/p06/visual/bank2.png",
+      "production/rooms/plains/p06/visual/bank2.png.import",
+      "production/rooms/plains/p06/visual/bank3.png",
+      "production/rooms/plains/p06/visual/bank3.png.import",
+      "production/rooms/plains/p06/visual/bank4.png",
+      "production/rooms/plains/p06/visual/bank4.png.import",
+      "production/rooms/plains/p06/visual/ground.gd",
+      "production/rooms/plains/p06/visual/light.gd",
+      "production/rooms/plains/p06/visual/paint.gd",
+      "production/rooms/plains/p06/visual/stage.gd",
+      "production/rooms/plains/p06/visual/view.gd",
+      "production/rooms/plains/p06/visual/vista.gd",
+      "production/rooms/plains/p06/visual/wind.gd",
+      "production/config/world_camera.json",
+      "production/game/presentation/actors/art/player_presentation_runtime.gd",
+      "production/game/presentation/effects/art/coin_chest_sprite.gd",
+      "production/game/presentation/audio/game_audio.gd"
+    ]
+  },
+  "trial": {
+    "room_document": "production/rooms/world/P06.json",
+    "room_document_sha256": "c621875f1e37512d7ea816b7d8e8cb9e2ae1a896459cdb37f71aa3e950de4e64",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/bound.json",
+        "sha256": "9d6be701840c0d7e61b6aac41dab701c23a342a9cf4bc48414d1ec6cfbe44789"
+      }
+    ],
+    "scope": "原绑定轨迹仅供核对布局与旧路线。赠金时点和到账状态另验。"
+  },
+  "next": "补赠金中断与恢复影像、同版连续实走和独立原速审看。留意总额先变后再抛币引出的接币误读。箱图候选和整房均待用户决定。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-sketch.svg",
+          "sha256": "3e36f4b9de40de399061e1f934fcf07be6e77296f358a972401cc6344e8ab860"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-outline.svg",
+          "sha256": "a72e7e240541a0f520dd3728e551c8fdd767b64e0cbb7c10cfde7f1ce7defe12"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "标注图与无字轮廓的来源已核对。独立首读及取舍见 candidate_review。"
+    },
+    "approval": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/approval.json",
+          "sha256": "ad8538e40b674ef65a12ba378a1829d5526d0cbc462614251d70dce8ac16525d"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "限原灰盒、A2 画风和接入授权。本轮表现与整房未获用户终验。"
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "8182863140345c07506463106c0ddeb7e94e50d3faf941dde641979c16db9cf8",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/nest.mp4",
+          "sha256": "ddf4565302855069d0b118aeead45b5030b40759b36b9a1b89c036c32771cd59"
+        }
+      ],
+      "next": "仅登记 10 秒归巢片段。实录第 1797 拍开始飞行，1881 拍到巢且到账 5 金，期间没有拾币输入。只核局部，未签整程。",
+      "segment": "巢台"
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "独审脚本已核死亡重试、写档受阻、同房提前离巢、模拟旧档补领。旧片仅含西闸，未登记本轮赠金中断和恢复的录像。"
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "ef587f6133c5892e233c19998cb3c13576664d2ead83588b7904ef1d348d698f",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/sequence-a/06.webp",
+          "sha256": "639b1f542c663de4ce2f210861f74a110435ef4e345edb3db859f83848fccdc5"
+        }
+      ],
+      "next": "仅登记归巢段第 226 帧的正常镜头，未审全房画风。",
+      "review": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/art-review.md",
+        "sha256": "643399ec68d0331177792ae02d60b134d4846f2784ebe470d90acc17069be2d2"
+      }
+    },
+    "motion": {
+      "status": "未验",
+      "next": "局部抽帧确认第 205 帧总额变为 5，第 235 帧人物才出现收取反馈，相差约 1 秒。尚未独立原速连续复核。",
+      "basis": "frames",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/nest.mp4",
+          "sha256": "ddf4565302855069d0b118aeead45b5030b40759b36b9a1b89c036c32771cd59"
+        }
+      ]
+    },
+    "first_encounter": {
+      "status": "通过",
+      "input_sha256": "ef587f6133c5892e233c19998cb3c13576664d2ead83588b7904ef1d348d698f",
+      "basis": "frames",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/first-observation.md",
+          "sha256": "183faa4aa9c6c235660eb78df34a8d86f0f146c0c987b587d2fdf3abad371c9c"
+        }
+      ],
+      "packet": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/first-input.json",
+        "sha256": "8f6846e648991b2f03625583fde7cb31d3c7ee5ac7de921ea8db6b6c0dc002a3"
+      },
+      "seal": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/first-seal.json",
+        "sha256": "ef3b560fb2a7ca40f76bd6611f0f98712da657f709a98e7726bd13ef696d0a2a"
+      },
+      "next": "只核对巢台段 8 张匿名抽帧。第 04 张看到总额从 0 变为 5，05–06 张又想接币，07–08 张才认作同一笔。没有连续观看或自行操作。"
+    },
+    "comparison": {
+      "status": "通过",
+      "input_sha256": "0fb17dc1ed725bb31cc878df14d9810998d736cd421514da31d1d4fdd1cac9ac",
+      "basis": "frames",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/gameplay-review.md",
+          "sha256": "ca21ae134cef51140f2ec8a490b84dd4c6bc06f1377d8fad5156707c9c06f3e7"
+        }
+      ],
+      "seal_receipt": "docs/project/worklines/room_rebuild/rooms/P06/reunion/first-seal.json",
+      "next": "定向独审核实团聚时一次入账，参照封存图序确认先到账后飞币可能引发短暂误读。原速下是否误跳追币仍待实操。"
+    }
+  },
+  "route_review": {
+    "status": "未验",
+    "input_sha256": "eca8571deba7ce00219ebc95b3a8cc0a1f1c7aae3b0e760cef4b14b195d896cb",
+    "next": "需独立复核同版从 d005 接收到下穿回 P05 的完整实走及赠金。"
+  },
+  "candidate_review": {
+    "input_sha256": "460990383de56a9da9619d6f672495f0606b1f09f816bb7bdcb24fb5d3f94403",
+    "status": "通过",
+    "first_read": "浅色是实体的前提下，左边细竖线像入口闸，先往右上第一座铃台试能不能打开。中墙有上小缝和下大洞，我会先向右试细板再下到长水平底，踩墙脚小板穿下洞，借右侧高台向上摸第二只铃，再从两片短板抵右口。够不上想从左路底层绕，沿最底朝右找能上去的口，试着追到右下方圆东西。上方断墙里的小方块像另一个可取物，但怎么够到看不出。左右铃高度不一，未读出它们互相还是分别控门。",
+    "observation": "无字轮廓容易把西闸当起点；底部接收镜头补出悬篮幼鸟、左右垂链与右侧钱箱。低路能先去东岸，回头上铃台有选择成本。实录东铃光点经桥引回右链，西铃光点沿两级台地引回左链。两侧横板归位、篮心亮，跳入后带鸟上升，另需向右跃到巢台才见幼鸟飞回。保留两侧高低差和井口回落段，若两铃同处井边，沿光回认同一只篮子的机会就少了。愿不愿探索、是否能猜到救鸟和经济收益均未验。",
+    "reviewer": "gameplay_review / m5play",
+    "source": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/play-P06.md",
+      "sha256": "a390c3a930b21160e6ce2041140c23cf74183301c1f62ac750c9998b5b5404e9"
+    },
+    "scope": "仅沿用未变的整图、房源、布局和登巢动作判断。原审未核赠金。"
+  },
+  "history": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/record.json",
+      "sha256": "a217cff2aa0c7eb641ff5a986f5c290f8abb584128d373d1f616b8ec6564b328",
+      "reason": "复查西闸。原恢复录像 12.7–13.0 秒，满血条盖住人物与台沿。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-gift/record.json",
+      "sha256": "93433262073ab7e679fbbe3cd7577d088a08cec7ab9471777af59ce63cc8f1d5",
+      "commit": "4c08b142dd099416dc27d7d93c1e08a8c97ea35e",
+      "reason": "赠金前 M5 完整登记。原录像、技术路线、首遇、独审及封存收据只反映当时的团聚判定，送鸟全程 0 金。"
+    }
+  ],
+  "reunion": {
+    "input_sha256": "8182863140345c07506463106c0ddeb7e94e50d3faf941dde641979c16db9cf8",
+    "visual_input_sha256": "ef587f6133c5892e233c19998cb3c13576664d2ead83588b7904ef1d348d698f",
+    "local_tests": [
+      {
+        "path": "build/m51/reunion-tests.log",
+        "sha256": "76e48769f15475b819685e29d1c629a9d7bdfb6e29d08fda43f2d7ecca70dd6d",
+        "result": "PLAINS P06 failures=0 checks=85",
+        "scope": "双箱 47 金到团聚 52 金。落台不发，飞行中死亡可重来，写档受阻后同笔重试，旧档到巢补领，已领回访不再发。进度、致命伤和写入受阻使用测试条件。"
+      },
+      {
+        "path": "build/m51/regress/m5_host_saves.log",
+        "sha256": "39690dd1289858bedf76ea87aed8ca16a6f0409668228b7e3a05e3d40f14e338",
+        "result": "M5 SAVE failures=0 checks=100",
+        "scope": "宿主存档回归。日志含两条房间内容存档版本不符警告。"
+      },
+      {
+        "path": "build/m51/regress/m5_host_route.log",
+        "sha256": "c968602d8d418e5226e6d6a58924d6fc6c52b2a16a2090cef7d305cf87c1c7b4",
+        "result": "M5 HOST ROUTE failures=0",
+        "scope": "宿主直行路线，P05、P06、P07 和 P08 进返。未走归巢支路。"
+      }
+    ],
+    "trace": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/trace.csv",
+      "sha256": "8b37483e2b42ac4d4fc07f8185cad90a92f9d445be0c5a6abf0b782bf2ac03b1"
+    },
+    "scope": "仅核对 10 秒正常镜头中的登巢、幼鸟飞行和赠金。没有本轮全程观看、真机操作、画风定稿或用户验收。",
+    "gameplay_review": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/gameplay-review.md",
+      "sha256": "ca21ae134cef51140f2ec8a490b84dd4c6bc06f1377d8fad5156707c9c06f3e7"
+    },
+    "art_review": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/reunion/art-review.md",
+      "sha256": "643399ec68d0331177792ae02d60b134d4846f2784ebe470d90acc17069be2d2"
+    }
+  },
+  "capture": {
+    "scope": "仅核对 10 秒正常镜头中的登巢、幼鸟飞行和赠金。没有本轮全程观看、真机操作、画风定稿或用户验收。",
+    "source_head": "4c08b142dd099416dc27d7d93c1e08a8c97ea35e",
+    "review_build": {
+      "commit": "fe89e979240bb6379ba29705830cd8a2d4c2dcb6",
+      "production_tree": "f6ccd8794a6bd0a6a8197ea3908d42856f9fc908",
+      "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    },
+    "source_note": "在 4c08b142d 工作树上录制，冻结后再准备首遇封存包。录制末清单与 fe89e9792 生产文件一致。开录至结束仅箱图候选分支及资产、两份测试有差异，未设置 GUNMAN_CHEST_ART。归巢逻辑、绘制、输入和采集脚本摘要均未变。",
+    "local_sources": [
+      {
+        "path": "build/m51/capture1/nest/before.sha256",
+        "sha256": "c4d8a3428c2b83da42f317e362381090193a7b37264ca9600137257912f54afd"
+      },
+      {
+        "path": "build/m51/capture1/nest/after.sha256",
+        "sha256": "afc651980e73c6f50f8be114d002358200e11bf87b415f389e85004d3ae6e99a"
+      },
+      {
+        "path": "build/m51/capture1/nest/trace.csv",
+        "sha256": "8b37483e2b42ac4d4fc07f8185cad90a92f9d445be0c5a6abf0b782bf2ac03b1"
+      },
+      {
+        "path": "build/m51/capture1/nest/route.json",
+        "sha256": "de8efc6d175dbc1e003e32931b8531b953e17aa9030c946622b0105229cf8960"
+      },
+      {
+        "path": "build/m51/capture1/nest/full.avi",
+        "sha256": "b4c7f7b81f6710cf928f6098bfac2f8959699227c2cc3b8e5b743d048a3e86bc"
+      }
+    ],
+    "trace": "正式宿主触控回放 2238 步。1797 拍落巢开始飞行，1881 拍团聚，首次从 0 到 5 金。2188 拍到 P05，仍有 5 金。仅在 860–1169 帧绘制，短片取其中 865–1164 帧。",
+    "first_frames": [
+      130,
+      161,
+      183,
+      208,
+      216,
+      226,
+      241,
+      260
+    ],
+    "first_frames_note": "P06/reunion/sequence-a 的 01–08 图按短片零基帧序排列。06.webp 与 nest.webp 逐字节相同。",
+    "first_frame_sha256": [
+      "99db5d7765437ee509192355cf2b356a7d5466ffffc0b327cf08e48afef865e9",
+      "7ce309171d3e5b53a8b9563c404df66a8abbc9b04fba8f9493e28a44dc1ff81a",
+      "bc97a5ad8b979f34a4aacffdf176a5d0e9d0bead4c78dfc6528e28502b0b539f",
+      "d40ca660e6a99fe1a3d335fd86b57f3c40ca3f5ccbda915dd4fcab8f3493084d",
+      "5d93a1fca317c16b277b7c391b934ce0fdb6601640404ec2e59b25d940f9bcd1",
+      "639b1f542c663de4ce2f210861f74a110435ef4e345edb3db859f83848fccdc5",
+      "11515ab8b15a4ff13bd5fde0e8f203ead10adfb8272906abc4523270353f0e06",
+      "de0f23d5c00edcbf6eb4d1a9ae56dbf94ba45a7ab7627e99ea3de4f7f8452a97"
+    ]
+  }
+}

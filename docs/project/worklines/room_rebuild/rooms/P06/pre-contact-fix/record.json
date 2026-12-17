@@ -1,0 +1,291 @@
+{
+  "room": "P06",
+  "stage": "implementation",
+  "accepted_stages": [],
+  "approval": [
+    {
+      "scope": "用户说“我觉得这个灰盒达到了我的预期”，限 A0 归巢动态灰盒 0af9bb364。",
+      "source": "用户审阅原灰盒的对话，范围见 docs/project/worklines/autonomy/dawn-handoff.md"
+    },
+    {
+      "scope": "用户已选《晨潮》A2 返工版为画风基准，并授权本房正式接入。正式接缝、回访和这一构建的最终体验另验。",
+      "source": "docs/project/worklines/autonomy/m5-production.md"
+    },
+    {
+      "scope": "按计划完成 M5.1 至 M5.4，授权制作和复核。正式整房尚待用户验收。",
+      "source": "本轮用户指令「按照你的计划，完成m5.1到m5.4」"
+    }
+  ],
+  "design": {
+    "scope": "沿用双铃渡归巢布局。正式世界保留 d005 承梁、d014 井口内缘、两只金币箱及其资格。",
+    "goal": "从井下赶路可以直走。愿意回头的人能把低处的幼鸟送上高巢。",
+    "obstacle": "井口两端仍拴着绳。东岸翻桥后会露出缺口，西口铁闩要用钩索拉开。",
+    "clue_feedback": "铃舌受击后风痕沿岸回到井口。每一端松绳时一块渡板升起，帆篮解开后还要有人站稳才上行。",
+    "decision": "可从低廊越过甲虫直接去驿院，也可从任一岸先登高击铃，再决定是否回井登篮。",
+    "payoff": "双铃接通高架。到顶跳上巢台后幼鸟飞去团聚，回访能再乘空篮。路上宝箱与塔顶报酬按正式条件独立领取。",
+    "recovery": "错过巢台，篮子降回井口。西闩前反冲落在短肩上，退回下层栈板能重新起跳。东桥翻开后可以反冲跨过。",
+    "actions": [
+      "跳跃与反冲越过低廊",
+      "在铃架内侧朝铃舌射击",
+      "回到井下登篮",
+      "到顶向右跳上巢台",
+      "下穿帆篮，从承梁左侧下穿回坡道"
+    ],
+    "composition": "沿海面般的花穗逐步抬高视野。保留井底牵绳、两岸风痕、高巢与幼鸟的轮廓，承梁左侧和塔顶两块门楣之间留出清楚缺口。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "platform.solid",
+    "traversal.hook",
+    "interaction.coin_chest",
+    "enemy.shell_beetle"
+  ],
+  "conditions": [
+    "P05 经 d005 到 P06，初始枪足够从低廊进入 P07 的 d006。主路箱 coin20_P06 为 35 币。",
+    "从主路登塔用 W，d014 自身为普通门。上口逆向进入时未持 W 不能开 scatter22_P06 的 12 币箱。西接 F16 的 d224 要求 H。",
+    "双铃、甲虫去向和团聚写入正式档位。离房只保留已提交结果，渡板和桥在回访时就位。铁闩按来向复位。",
+    "登巢后幼鸟起飞。相聚后妈妈抬头，团聚与五枚散币一起写档，每枚拾取后才加 1 金。未捡的留在巢台。旧档已团聚但未领过的回巢补发，已直接收款的不再发。两只宝箱独立结算。",
+    "伏壳甲虫可踩，无伤害、无掉落，不计入清场。受惊后沿两级台阶撤下，站在壳上时暂缓移动。"
+  ],
+  "notes": [
+    "房源为 world-room-model-45。相对原灰盒，底口下穿区收在 x768 至 918，塔顶通行区收在 x1139 至 1286。保留原门线和出生点。采用统一 WorldCamera 跟随。",
+    "房源只新增 beetle 实体。沿用原构图和草图，旧轮廓未表现甲虫的撤退路径和散币。旧读图与实走见 P06/pre-m55/record.json。",
+    "三档箱外观可用 GUNMAN_CHEST_ART=dawn 切换候选。默认箱图与奖励接口保持独立，候选画风尚未签收。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/plains/p06/ferry.gd",
+      "production/rooms/plains/p06/mechanism.gd",
+      "production/rooms/plains/p06/room.gd",
+      "production/config/player_tuning.json",
+      "production/rooms/world/world_passage.gd",
+      "production/game/application/world_shell.gd",
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/game/player/player_controller.gd",
+      "production/game/player/actions/traversal_ability.gd",
+      "production/game/player/actions/jump_ability.gd",
+      "production/game/combat/weapons/shoot_ability.gd",
+      "production/game/world/components/world_carrier_surface.gd",
+      "production/game/world/components/world_coin_chest.gd",
+      "production/game/rewards/drops/world_coin_drops.gd",
+      "production/game/world/levels/world_room_space.gd",
+      "production/game/world/state/fixed_world_state.gd",
+      "production/game/platform/persistence/playable_world_save.gd",
+      "production/game/platform/persistence/world_room_save_revisions.gd",
+      "production/tests/plains_touch_driver.gd",
+      "production/tests/plains_p06.gd",
+      "production/tests/m5/entry.gd",
+      "production/tests/m5/take.gd",
+      "tools/m5/rescue.json",
+      "production/config/issued_world_layouts.json",
+      "production/config/world_elements/index.json",
+      "production/config/world_elements/behaviors/array_enemy_placements.json",
+      "production/game/content/world_content_room_bridge.gd",
+      "production/game/content/world_room_encounter.gd",
+      "production/game/enemies/enemy_behavior_registry.gd",
+      "production/game/world/levels/fixed_world_room.gd",
+      "production/game/world/levels/world_room_validation.gd",
+      "production/game/rewards/drops/plains_loot_motion.gd",
+      "production/tests/shell_beetle_room.gd",
+      "production/tests/m5_host_route.gd",
+      "production/tests/plains_route_driver.gd",
+      "production/config/world_elements/definitions/enemy.shell_beetle.json",
+      "production/resources/enemies/shell_beetle.tres",
+      "production/game/enemies/behaviors/shell_beetle_behavior.gd",
+      "production/game/enemies/species/scenes/shell_beetle.tscn",
+      "production/game/enemies/species/shell_beetle_definition.gd",
+      "production/game/enemies/species/shell_beetle_damageable.gd",
+      "production/tests/shell_beetle.gd",
+      "production/tests/plains_p06_coins.gd"
+    ],
+    "visual": [
+      "production/rooms/plains/audio/bell.wav",
+      "production/rooms/plains/audio/bell.wav.import",
+      "production/rooms/plains/audio/bolt.wav",
+      "production/rooms/plains/audio/bolt.wav.import",
+      "production/rooms/plains/audio/chick.wav",
+      "production/rooms/plains/audio/chick.wav.import",
+      "production/rooms/plains/audio/duet.wav",
+      "production/rooms/plains/audio/duet.wav.import",
+      "production/rooms/plains/audio/gust.wav",
+      "production/rooms/plains/audio/gust.wav.import",
+      "production/rooms/plains/audio/plank.wav",
+      "production/rooms/plains/audio/plank.wav.import",
+      "production/rooms/plains/audio/scuttle.wav",
+      "production/rooms/plains/audio/scuttle.wav.import",
+      "production/rooms/plains/audio/sound.gd",
+      "production/rooms/plains/audio/tooth.wav",
+      "production/rooms/plains/audio/tooth.wav.import",
+      "production/rooms/plains/audio/wing.wav",
+      "production/rooms/plains/audio/wing.wav.import",
+      "production/rooms/plains/dawn/basalt.png",
+      "production/rooms/plains/dawn/basalt.png.import",
+      "production/rooms/plains/dawn/crest.png",
+      "production/rooms/plains/dawn/crest.png.import",
+      "production/rooms/plains/dawn/meadows.png",
+      "production/rooms/plains/dawn/meadows.png.import",
+      "production/rooms/plains/dawn/props/meadow.png",
+      "production/rooms/plains/dawn/props/meadow.png.import",
+      "production/rooms/plains/dawn/props/mill.png",
+      "production/rooms/plains/dawn/props/mill.png.import",
+      "production/rooms/plains/p06/visual/bank0.png",
+      "production/rooms/plains/p06/visual/bank0.png.import",
+      "production/rooms/plains/p06/visual/bank1.png",
+      "production/rooms/plains/p06/visual/bank1.png.import",
+      "production/rooms/plains/p06/visual/bank2.png",
+      "production/rooms/plains/p06/visual/bank2.png.import",
+      "production/rooms/plains/p06/visual/bank3.png",
+      "production/rooms/plains/p06/visual/bank3.png.import",
+      "production/rooms/plains/p06/visual/bank4.png",
+      "production/rooms/plains/p06/visual/bank4.png.import",
+      "production/rooms/plains/p06/visual/ground.gd",
+      "production/rooms/plains/p06/visual/light.gd",
+      "production/rooms/plains/p06/visual/paint.gd",
+      "production/rooms/plains/p06/visual/stage.gd",
+      "production/rooms/plains/p06/visual/view.gd",
+      "production/rooms/plains/p06/visual/vista.gd",
+      "production/rooms/plains/p06/visual/wind.gd",
+      "production/config/world_camera.json",
+      "production/game/presentation/actors/art/player_presentation_runtime.gd",
+      "production/game/presentation/effects/art/coin_chest_sprite.gd",
+      "production/game/presentation/audio/game_audio.gd",
+      "production/game/presentation/actors/presentation/enemy_presentation_binding.gd",
+      "production/game/enemies/presentation/shell_beetle_presentation.gd",
+      "production/game/presentation/ui/demo_ui_01/game_hud.gd"
+    ]
+  },
+  "trial": {
+    "state": "bound",
+    "room_document": "production/rooms/world/P06.json",
+    "room_document_sha256": "b419df9f080228ce06b683a5120220f30438ebdce13a907b9699061d21b8fd29",
+    "probe_artifacts": [],
+    "scope": "正式房源。旧轨迹不含新实体与逐枚拾取，未作当版整程证据。"
+  },
+  "next": "复核新增甲虫后的候选、从 d005 起步的完整路线、拾取中断恢复和原速运动。正式整房与箱图候选待用户决定。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-sketch.svg",
+          "sha256": "3e36f4b9de40de399061e1f934fcf07be6e77296f358a972401cc6344e8ab860"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-outline.svg",
+          "sha256": "a72e7e240541a0f520dd3728e551c8fdd767b64e0cbb7c10cfde7f1ce7defe12"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "沿用原构图与两份草图，核对摘要一致。旧独立首读见 P06/pre-m55/record.json。"
+    },
+    "approval": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/approval.json",
+          "sha256": "ad8538e40b674ef65a12ba378a1829d5526d0cbc462614251d70dce8ac16525d"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "限原灰盒、A2 画风和接入授权。本轮表现与整房未获用户终验。"
+    },
+    "runtime": {
+      "status": "未验",
+      "next": "待登记当版正式实录。"
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "脚本复测死亡、写档受阻和部分拾取回访。还需当版中断与恢复录像。"
+    },
+    "normal_camera": {
+      "status": "未验",
+      "next": "待核当版正常镜头。"
+    },
+    "motion": {
+      "status": "未验",
+      "next": "待独立连续原速复核甲虫两级撤退、归巢抛币与拾取。"
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "待封存当版首遇原件。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "待首遇封存后与独审对照。"
+    }
+  },
+  "route_review": {
+    "status": "未验",
+    "input_sha256": "896b89568372b30475082248ef1e0d3d91b30727c4c90b3bfd5caaf980f568fb",
+    "next": "共享运行入口有变，未登记当版整程独审。"
+  },
+  "candidate_review": {
+    "status": "未验",
+    "input_sha256": "3f20fffdada8a088a0902af92453cb1dcc1bb0793aa5cd9c6083db1bef37bb61",
+    "next": "房源新增正式甲虫，需独立审看当前候选。"
+  },
+  "history": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/record.json",
+      "sha256": "a217cff2aa0c7eb641ff5a986f5c290f8abb584128d373d1f616b8ec6564b328",
+      "reason": "复查西闸。原恢复录像 12.7–13.0 秒，满血条盖住人物与台沿。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-gift/record.json",
+      "sha256": "93433262073ab7e679fbbe3cd7577d088a08cec7ab9471777af59ce63cc8f1d5",
+      "commit": "4c08b142dd099416dc27d7d93c1e08a8c97ea35e",
+      "reason": "赠金前 M5 完整登记。原录像、技术路线、首遇、独审及封存收据只反映当时的团聚判定，送鸟全程 0 金。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-m55/record.json",
+      "sha256": "6d9e83aecb7c651821a335e6f10a782707a3e3a991287e94fc31258e7e81dcae",
+      "commit": "653c4c6677cb0049283c2193124ab45825b31e88",
+      "reason": "M5.1 团聚后直接入账 5 金的局部录像、首遇、独审及封存收据。旧甲虫由房内脚本驱动。"
+    }
+  ],
+  "technical_verification": {
+    "build": {
+      "commit": "339c0da1651cb9b875eb957bf168b9133ac7a573",
+      "production_tree": "7afbcf00c7f162cadedbc8760bf16a794b34a8c1",
+      "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    },
+    "input_sha256": "0eb66246563bf7094138605bb2bee92439faaa228ae02ee47e6e549c92fd929d",
+    "visual_input_sha256": "91a286dfa35fb688ec8fdcc30118606b79d22518423d58458050f05c48e485fc",
+    "local_tests": [
+      {
+        "path": "build/m55/parallel/plains_p06/test.log",
+        "sha256": "176c77e86e85f27e5176dedaeffa0052277e67ddfdcf9672f1555cbceb1ac5ac",
+        "result": "PLAINS P06 failures=0 checks=87",
+        "scope": "双箱 47 金，团聚发出五枚散币，拾完后 52 金。含重试、写入受阻和旧档补发。"
+      },
+      {
+        "path": "build/m55/parallel/plains_p06_coins/test.log",
+        "sha256": "395f0d21e93a96d4d0806f39cc558ab4666fd68884954540a3ad9f1fc2f4b4bd",
+        "result": "PLAINS P06 COINS failures=0 checks=78",
+        "scope": "双铃测试档下复测部分拾取后离房续档、散币落点、抛币前死亡、旧档已收款不重发及 B01 吸取。"
+      },
+      {
+        "path": "build/m55/parallel/shell_beetle/test.log",
+        "sha256": "b82ed8849bc69a69122bfeebbbb2977e50d51ac48a1546fcb19f9748d7d4d1b9",
+        "result": "SHELL BEETLE failures=0 checks=22",
+        "scope": "独立场景核对壳面承重、跳离后撤退、无伤和镜像回访。"
+      },
+      {
+        "path": "build/m55/parallel/shell_beetle_room/test.log",
+        "sha256": "805d1629c266f9f21dd0590b19f1070ce6cc596b5645cd70a046571cb9e51f84",
+        "result": "SHELL BEETLE ROOM failures=0 checks=36",
+        "scope": "两房的旧版测试档继续游戏，核对甲虫位置与记忆、余额、凭证和散币位置。P07 测试从宿主切回 P06，另验拒绝把甲虫编入波次。"
+      },
+      {
+        "path": "build/m55/parallel/m5_host_route/test.log",
+        "sha256": "877e49ef02f71c4ad6abf98115d0ede449f2f42f11fd344aca167ab926d58465",
+        "result": "M5 HOST ROUTE failures=0",
+        "scope": "正式宿主从 P05 进入 P06，走主路进 P07，过两波后确认并与 P08 往返，再续档。未走归巢支路。"
+      }
+    ],
+    "scope": "正式宿主与隔离场景的脚本测试。测试可使用预设进度、强制写档失败或致命伤，未作真人或设备验收。"
+  }
+}
