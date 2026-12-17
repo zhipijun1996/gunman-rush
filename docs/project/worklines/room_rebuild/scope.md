@@ -4,6 +4,8 @@
 
 ## 当前逐房状态
 
+[M6 风铃平原区域提案](../plains_m6/scope.md)独立送审。现行世界和 M5 实机基线保持原样。
+
 M5 已把 [P06、P07 两房](../autonomy/m5-results.md)接入正式宿主。下文旧审核对应当时的房源。
 
 [11 房实装与候选对照](https://gunman-room-review.zhipijun1996.chatgpt.site/plains/revision/) · [施工与复测记录](plains-revision.md)。本批从 03f9990 继续。9 间正式房改动，P08 另修正共用指路。三孔桥与水渠保留为隔离试玩候选。
