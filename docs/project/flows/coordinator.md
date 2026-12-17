@@ -10,4 +10,6 @@
 
 收短回执，按因重派，撤销受影响的后继结论。正式资产另需批准。保存下一动作和待决事项。
 
-修改意见先查 `tools/work_feedback.py`，按职责和范围分派。只给对应作者复现所需信息。原会话可用且范围匹配时按 dispatch 的反馈与复测流程用 `start --resume`，每轮首遇与专审换人。要求整程的版本在 build 声明 `--route`，核对 status 的 coverage 和实际连续记录。未核范围不能声称全程通过。
+修改意见先查 `tools/work_feedback.py`，按职责和范围分派。只给对应作者复现所需信息。原会话可用且范围匹配时按 dispatch 的反馈与复测流程用 `start --resume`，每轮首遇与专审换人。要求整程的版本在 build 声明 `--route`，核对 status 的 coverage 和独审回执。未核范围不能声称全程通过。
+
+录屏、整理和人工送审按[分工](../dispatch.md#采集与人工送审)另派。两次分别用 integration 的 review-capture 和 review-delivery，均新开 fork_turns="none"。交付人另负责验收记录归档。调度只核短回执中的版本和状态，将链接或原文路径交给下一人，不读原片和长日志，不转述结论、代签或越权外发。

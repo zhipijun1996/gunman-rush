@@ -53,6 +53,64 @@ class DispatchTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.init()
 
+    def test_documented_capture_delivery_handoff(self):
+        # Run the actual example with temporary byte fixtures, no game or network.
+        doc = Path(__file__).resolve().parents[1] / 'docs/project/dispatch.md'
+        section = doc.read_text().split('## 派工与恢复', 1)[1]
+        self.plan = json.loads(section.split('```json', 1)[1].split('```', 1)[0])
+        folder = self.root / 'build/r1'
+        folder.mkdir(parents=True)
+        source, film = folder / 'room.zip', folder / 'media.zip'
+        source.write_bytes(b'build-1')
+        self.init()
+
+        def start(job, actor, skill):
+            packet = self.act('start', job, actor=actor)
+            self.assertEqual(packet['fork_turns'], 'none')
+            body = json.loads(packet['message'][packet['message'].index('{'):])
+            self.assertEqual(body['只读入口'], dispatch.route('integration', skill)['read'])
+            self.assertEqual(body['仅可写入'], self.plan['tasks'][job]['write'])
+            return packet['token']
+
+        token = start('capture', 'filmer', 'review-capture')
+        film.write_bytes(b'bad timecode')
+        self.act('submit', 'capture', token=token, evidence='private notes')
+        with self.assertRaises(ValueError):
+            self.act('review', 'capture', actor='filmer')
+        check = self.act('review', 'capture', actor='peer')
+        self.assertEqual(check['fork_turns'], 'none')
+        self.assertIn('game-quality-gate', check['message'])
+        self.assertNotIn('private notes', check['message'])
+        self.act('reject', 'capture', token=check['token'], finding='cut', impact='gap', retest='replay')
+        with self.assertRaises(ValueError):
+            self.act('start', 'delivery', actor='editor')
+        new = start('capture', 'retake', 'review-capture')
+        with self.assertRaises(ValueError):
+            self.act('submit', 'capture', token=new, evidence='same rejected recording')
+        film.write_bytes(b'complete')
+        self.act('submit', 'capture', token=new, evidence='take 2')
+        peer = self.act('review', 'capture', actor='second_peer')
+        with self.assertRaises(ValueError):
+            self.act('approve', 'capture', token=check['token'], evidence='old')
+        self.act('approve', 'capture', token=peer['token'], evidence='verified')
+        for actor in ('retake', 'second_peer'):
+            with self.assertRaises(ValueError):
+                self.act('start', 'delivery', actor=actor)
+        editor = start('delivery', 'editor', 'review-delivery')
+        (folder / 'review.zip').write_bytes(b'page')
+        for path in (source, film):
+            with self.subTest(path=path):
+                before = path.read_bytes()
+                path.write_bytes(b'changed')
+                states = self.act('status')['states']
+                self.assertEqual(states, {'capture': 'stale', 'delivery': 'waiting'})
+                with self.assertRaises(ValueError):
+                    self.act('submit', 'delivery', token=editor, evidence='stale')
+                path.write_bytes(before)
+        self.act('reset', 'capture', reason='new build')
+        with self.assertRaises(ValueError):
+            self.act('submit', 'delivery', token=editor, evidence='obsolete')
+
     def test_reset_cannot_resubmit_existing_work(self):
         self.init()
         peer = self.submit()

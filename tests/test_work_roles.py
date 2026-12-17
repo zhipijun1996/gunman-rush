@@ -16,7 +16,7 @@ class RoutingTest(unittest.TestCase):
     def test_every_skill_has_one_role_and_one_bounded_entry(self):
         names = {p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         owners = validate_roles(names)
-        self.assertEqual(len(owners), 26)
+        self.assertEqual(len(owners), 28)
         self.assertEqual(set(owners.values()), set(roles()))
         for skill, role in owners.items():
             with self.subTest(skill=skill):
@@ -27,6 +27,15 @@ class RoutingTest(unittest.TestCase):
                 self.assertEqual(packet["budget"], roles()[role]["budget"])
                 self.assertGreater(packet["tokens_estimate"], 0)
                 self.assertEqual(packet["skill"], skill)
+
+    def test_integration_keeps_default_and_isolates_review_skills(self):
+        self.assertEqual(route("integration")["skill"], "project-integration")
+        for skill in ("review-capture", "review-delivery"):
+            self.assertEqual(route("integration", skill)["read"], [
+                "docs/project/flows/integration.md", f".agents/skills/{skill}/SKILL.md"])
+            for role in ("coordinator", "quality", "blind", "gameplay_review", "art_review"):
+                with self.subTest(role=role, skill=skill), self.assertRaises(ValueError):
+                    route(role, skill)
 
     def test_protected_roles_and_stage_routes(self):
         for role, skill in {"ideation": "level-ideation", "blind": "godot-room-playtest-review",

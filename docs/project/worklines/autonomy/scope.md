@@ -1,12 +1,16 @@
 # 自主协作与风铃平原演练
 
-基于 V45 main 的 1948a532f，分支 codex/autonomous-workflow。范围是[调度](../../dispatch.md)、角色与知识路由、独审、回收和隔离演练。V46 与正式游戏数据保持原样。试验回放见[操作说明](../../../../tools/studio_trial/README.md)。
+基于 V45 main 的 1948a532f，分支 codex/autonomous-workflow。范围是[调度](../../dispatch.md)、角色与知识路由、独审、回收和隔离演练。早期隔离试作保持正式数据原样。M5 起在本分支接入 V45 正式工程，V46 不动。试验回放见[操作说明](../../../../tools/studio_trial/README.md)。
 
 ## 当前交接
 
 用户已选定 [P06《晨潮》返工版画风](../../../bible/dawn_style.md)。全游戏共用形体和用光方法，平原另用当地光色与风场。匿名起稿与首遇保持隔离。早期画风待定的表述保留为历史。
 
-### P07 任务地图
+### M5 双房联测
+
+[正式版证据与接续](m5-results.md) · [创作与技术分工](m5-production.md) · [手机试玩与录屏](https://chimes-dawn-m5.zhipijun1996.chatgpt.site/)
+
+### P07 任务地图（M5 前的历史）
 
 [手机版进度与实机](https://plains-a07.zhipijun1996.chatgpt.site/?view=map) · [A2 总监裁决](a2-handoff.md) · [复现](../../../../experiments/a07/README.md)
 

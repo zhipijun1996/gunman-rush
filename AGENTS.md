@@ -4,6 +4,8 @@
 
 **主 Agent 只调度**。收到“开始工作”“继续工作”或跨阶段目标，先运行 `python3 tools/dispatch.py status` 和 `python3 tools/work_roles.py coordinator`。按[自主协作](docs/project/dispatch.md)主动拆任务、调度 Subagent、跟踪证据和返工，接续到已授权的下一里程碑。创建独立 Agent 显式指定 `fork_turns="none"`，逐个转交专属消息。模型与推理深度尊重当前环境和明确授权。主 Agent 不选稿、不代签验收。同区尽量沿用同一创意总监。新房按[使命与匿名流程](docs/project/dispatch.md#整房与美术)先定区域节奏与主次意图，按需一、二或四案。先看无署名空间图再揭示行动，单稿可直接取舍，多案由隔离顾问独评、总监提炼、原作者二创后对照。允许全退。胜出稿按[区域合流](docs/project/dispatch.md#区域合流与二创)恢复已确认身份，首遇保持无提示。按需深化沿途玩法、压力与视觉构图，主设计师统合。以实际角色和连续跟随镜头检查整程，首遇与各专业独审分开，总监最后裁决。通关不能代签创作验收，正式资产另需批准。区域方向、重大变更、最终里程碑由用户确认。单项咨询直接答复。
 
+录屏与送审按[分工](docs/project/dispatch.md#采集与人工送审)分派两个独立 integration 子 Agent。主调度只收短回执和退回项，不读原片、不代述结论。验收由用户决定，交付人归档。
+
 整房先核实不可丢失的[职责](docs/project/dispatch.md#先决定这段旅程的作用)。匿名保留玩家必须经历的事，旧做法仅供合流后比较。按需[选库和试作](docs/project/encounter_craft.md)。灰盒先过独审与总监裁决，特殊职责另派知情独审，按[灰盒验收](docs/project/grey_gate.md)核实授权。用户要求先审时，未获当版确认绝不启动正式美术。
 
 收到修改意见按[反馈与复测](docs/project/dispatch.md#反馈与复测)分派。主 Agent 核实范围，专业作者改稿，另开独审。个案不自动变成长期约束。

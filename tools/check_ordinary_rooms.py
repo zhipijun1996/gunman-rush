@@ -183,6 +183,8 @@ if __name__ == "__main__":
             "plains_p06": "PLAINS P06",
             "plains_p07": "PLAINS P07",
             "plains_p07_retry": "PLAINS P07 RETRY",
+            "m5_host_saves": "M5 SAVE",
+            "m5_host_route": "M5 HOST ROUTE",
             "plains_p08": "PLAINS P08",
             "plains_p08_interiors": "PLAINS P08 INTERIORS",
             "arena_portcullis": "ARENA PORTCULLIS",
