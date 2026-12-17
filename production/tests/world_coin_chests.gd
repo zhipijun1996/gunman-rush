@@ -125,10 +125,10 @@ func mill_lids_clear_the_roof() -> void:
 	var session:=await enter(WorldRoomDocument.read("res://rooms/world/P06.json"),Slot.new(),"d005")
 	if not session: return
 	var art:=WorldCoinChest.Art
-	var image: Image=art.SHEET.get_image()
 	for id: String in ["coin20_P06","scatter22_P06"]:
 		var chest:=session.room.physical_action(id) as WorldCoinChest
 		if not check(chest!=null,"locate the mill chest "+id): continue
+		var image: Image=chest.chest_sprite.texture.get_image()
 		var foot: Vector2=chest.chest_sprite.global_position
 		var row: int=art.ROWS[chest.tier(chest.amount)]
 		var strikes:=0

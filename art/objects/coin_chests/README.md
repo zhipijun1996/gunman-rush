@@ -13,3 +13,22 @@ python3 art/objects/coin_chests/bake.py
 bash tools/godot.sh --headless --editor --path production --import
 bash tools/godot.sh --path production --rendering-method gl_compatibility --script "$PWD/art/objects/coin_chests/preview.gd" -- /tmp/chest-poses.png
 ```
+
+## 晨潮候选
+
+[原创矢量稿](dawn.svg)按上述三档尺寸重绘箱身、外盖、内衬和锁扣，沿用青蓝平盖、紫红拱盖、金冠罗盘的识别特征。未改动已采用原稿及其烘焙图集。默认启动仍用原图，设置 `GUNMAN_CHEST_ART=dawn` 仅切换正式工程的公共金币宝箱。去掉变量即恢复默认。冻结工程与旧静态宝箱不走此开关。
+
+SVG 整页直出 [560×240 透明图集](../../../production/assets/objects/chests/coin_chest_dawn.png)。从上到下为小中大，帧号从左到右为 0–6，整格 80×80，无额外裁切，格内脚点 (40,76)。Inkscape 1.4 在仓库根目录下可重建并核查。
+
+```sh
+inkscape art/objects/coin_chests/dawn.svg --export-filename=production/assets/objects/chests/coin_chest_dawn.png
+sha256sum art/objects/coin_chests/dawn.svg production/assets/objects/chests/coin_chest_dawn.png
+bash tools/godot.sh --headless --editor --path production --import
+GUNMAN_CHEST_ART=dawn bash tools/godot.sh --headless --path production --fixed-fps 60 --script res://tests/world_coin_chests.gd
+GUNMAN_CHEST_ART=dawn bash tools/godot.sh --path production --rendering-method gl_compatibility --script "$PWD/art/objects/coin_chests/preview.gd" -- /tmp/chest-dawn.png
+```
+
+| 文件 | SHA-256 |
+| --- | --- |
+| dawn.svg | `378924315242a152dd211ee9cfb49c4f5e860b6f2db20abe95626bd924b0ff2b` |
+| coin_chest_dawn.png | `6f6935ea8b6d495ce32e0cfe20b9a0d195c800323c0162c1e366dfdf685e6a16` |
