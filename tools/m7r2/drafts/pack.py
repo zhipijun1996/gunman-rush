@@ -21,7 +21,10 @@ EDITIONS = {
                intro='侧视 · 早期房间 · 从右往左走，也可反走<br>基础跳跃 ＋ 定向反冲'),
     'r3': dict(title='第三轮 · 四份整房草稿', badge='第三轮',
                intro='首访从右向左 · 四份匿名草稿，编号不分先后'),
+    'r4': dict(title='第四轮 · 四份整房草稿', badge='第四轮',
+               intro='首访从右向左 · 编号不分先后'),
 }
+R4_ORIGINALS = {'01', '04'}
 
 
 def require(test, message):
@@ -112,21 +115,32 @@ def build(source, output, edition='r2'):
         w, h = inspect_svg(svg)
         (site / f'{i}.svg').write_bytes(svg)
         manifest['dimensions'][i] = [w, h]
+        number = f'<b>{i}</b>'
+        if edition == 'r4':
+            if i in R4_ORIGINALS:
+                kind, label = 'new', '<span>全新</span>原创'
+            else:
+                kind, label = 'reference', '<span>第三轮</span>原样对照'
+            number = f'<span class="origin {kind}">{number}<small>{label}</small></span>'
         cards.append(f'''    <a class="card" data-id="{i}" data-ratio="{w / h}" href="{i}.svg">
-      <b>{i}</b><img src="{i}.svg" alt="第 {i} 份整房原稿">
+      {number}<img src="{i}.svg" alt="第 {i} 份整房原稿">
       <svg aria-hidden="true"><use href="#chevron"/></svg>
     </a>''')
         text = '\n<hr>\n'.join(f'<h2>{label}</h2>\n' + markdown(read(f'{folder}/{i}.md'))
                                  for folder, label in [('outline', '空间'), ('details', '玩法')])
         articles.append(f'      <article data-id="{i}" hidden>\n{text}\n      </article>')
+    assets = ['pack.py', 'index.html.in', 'screen.css', 'viewer.js']
+    css = (HERE / 'screen.css').read_text()
+    if edition == 'r4':
+        css += (HERE / 'r4.css').read_text()
+        assets.append('r4.css')
     page = Template((HERE / 'index.html.in').read_text()).substitute(
-        css=(HERE / 'screen.css').read_text(), js=(HERE / 'viewer.js').read_text(),
+        css=css, js=(HERE / 'viewer.js').read_text(),
         cards='\n'.join(cards), notes='\n'.join(articles), **EDITIONS[edition])
     (site / 'index.html').write_text(page)
     validate(site, manifest)
     manifest['files'] = {p.name: sha(p.read_bytes()) for p in sorted(site.iterdir())}
-    manifest['tools'] = {name: sha((HERE / name).read_bytes()) for name in
-                         ['pack.py', 'index.html.in', 'screen.css', 'viewer.js']}
+    manifest['tools'] = {name: sha((HERE / name).read_bytes()) for name in assets}
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
 

@@ -49,7 +49,9 @@ function show(index) {
   const card = cards[current];
   sheet.src = el('raw').href = card.href;
   sheet.alt = card.querySelector('img').alt;
-  el('number').textContent = card.dataset.id + ' / 04';
+  const label = card.querySelector('small');
+  if (label) el('number').className = label.parentNode.className;
+  el('number').textContent = card.dataset.id + (label ? '\n' + label.textContent : ' / 04');
   pages.forEach((page, i) => page.hidden = i !== current);
   notes(false);
   if (!dialog.open) dialog.showModal();
