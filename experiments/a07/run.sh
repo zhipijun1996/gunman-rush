@@ -8,7 +8,7 @@ base="$PWD/experiments/arena7"
 project="$root/project"
 export A07=${1:-C} A7_MODE=${2:-keys}
 name=${3:-show}
-[[ $A07 =~ ^[ABCD]$ && $A7_MODE =~ ^(keys|film|sim|play|live)$ && $name =~ ^[a-z0-9_]+$ ]]
+[[ $A07 =~ ^[ABCDEFG]$ && $A7_MODE =~ ^(keys|film|sim|play|live)$ && $name =~ ^[a-z0-9_]+$ ]]
 mkdir -p "$root"
 exec 8>"$root/.stage"
 flock 8

@@ -9,6 +9,8 @@ var sequence: Array = []
 var route
 var tick := 0
 var failed := false
+# During a scripted lead-in only the final frame of each batch is needed.
+var live_from := int(OS.get_environment("A7_LIVE_FROM"))
 
 func _initialize() -> void:
 	Engine.physics_ticks_per_second = 60
@@ -56,7 +58,7 @@ func run() -> void:
 			shots.clear()
 			var action := driver.apply(host.active,device,step,age)
 			var draw := (mode == "film" and tick%2 == 0) or (mode == "keys" and str(tick) in keys)
-			if mode == "live": draw = tick%6 == 0 or age == n-1
+			if mode == "live": draw = (tick >= live_from and tick%6 == 0) or age == n-1
 			RenderingServer.render_loop_enabled = draw
 			await process_frame
 			if draw:

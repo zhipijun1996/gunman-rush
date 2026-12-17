@@ -18,6 +18,7 @@ var site: WorldRoomEncounter
 var feet := Node2D.new()
 var rich := false
 var focused := false
+var show_pounce := false
 var clock := 0.0
 var epoch := -1
 var tracks := {}
@@ -35,6 +36,7 @@ func attach(s: OrdinaryRoomSession, variant: String) -> void:
 	feet.z_index = 11
 	feet.draw.connect(_contacts)
 	focused = variant == "D"
+	show_pounce = OS.get_environment("A07") in ["E","F","G"]
 	rich = variant == "C" or focused
 	if rich: s.policy.batch_resolved.connect(_damage)
 
@@ -71,6 +73,7 @@ func _draw() -> void:
 		if not flock._alive(role): continue
 		var m: Node = flock.group[role]
 		if m.phase == "line": _lane(m)
+		elif show_pounce and m.phase in ["aim","arc","plunge"]: _pounce(m)
 
 func _incoming() -> bool:
 	return flock.arrival.is_finite() and site.arena.warning_points.size() == 3
@@ -123,6 +126,41 @@ func _descent(p: Vector2, goal: Vector2, tracking: bool) -> void:
 		draw_line(a,b,tint,2,true)
 		x += 17
 	_arrow(end,d,tint,1.25)
+
+# Continue the bell's descent into the actual plunge. For the leapers,
+# trace the remaining section of Flock._jump, keeping the beads anchored
+# at the footprint as the source crouches, takes off and catches up.
+func _pounce(m: Node) -> void:
+	var goal: Vector2 = m.attack_goal
+	var at: Vector2 = m.actor.motor.position
+	var tint := AMBER if m.pressing else RED
+	var leap: Vector2 = goal - (m.attack_origin if m.phase == "arc" else at)
+	var lift := 104.0 if m.pressing else lerpf(106,174,smoothstep(100,320,absf(leap.x)))
+	if m.phase == "plunge": lift = 0.
+	var left := 1.0 if m.phase != "arc" else 1.-clampf(m.state_time/m.duration,0.,1.)
+	var direction := (goal-at + Vector2.DOWN*4.*lift*left*left).normalized()
+	var length := 0.0
+	var source := at + Vector2.UP*10.
+	var next := 15.0
+	var last := goal
+	for i in range(1,33):
+		var u := i/32.
+		var point := goal.lerp(at,u) + Vector2.UP*(4.*lift*left*left*u*(1.-u))
+		var step := last.distance_to(point)
+		while next < length+step:
+			var bead := last.lerp(point,(next-length)/step)
+			var shine := pow(.5+.5*cos(next*.058+clock*9.),5.)
+			next += 11.
+			# Keep the rising strand off the face. Merge the two strands
+			# near a vertical jump so they don't flicker over one another.
+			var alpha := smoothstep(19.,28.,bead.distance_to(source))
+			if point.y > last.y: alpha *= smoothstep(4.,19.,absf(goal.x-at.x))
+			if alpha < .01: continue
+			draw_circle(bead,2.3+.5*shine,Color(INK,.87*alpha),true,-1,true)
+			draw_circle(bead,1.38+.45*shine,Color(tint.lerp(LIGHT,shine),alpha),true,-1,true)
+		length += step
+		last = point
+	if length > 31.: _arrow(goal+direction*3.,direction,tint,1.)
 
 func _arrow(tip: Vector2, dir: Vector2, tint: Color, scale_by: float) -> void:
 	var wing := dir.orthogonal()*6*scale_by

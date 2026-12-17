@@ -14,6 +14,12 @@ var clock := 0.0
 var confirmed_at := -1.0
 var native_hud: DemoGameHud
 var saved_tints := {}
+var east_cue: Node2D
+var east_action: Node2D
+var east_winch: Node2D
+var rejected_at := -100.0
+var east_notice: Label
+var return_text := ""
 var contact := Node2D.new()
 
 # Atlas UVs can reverse when the player turns. Screen-space derivatives keep
@@ -66,6 +72,25 @@ func attach(s: OrdinaryRoomSession) -> void:
 		light.shader.code = MORNING
 		body.material = light
 	var variant := OS.get_environment("A07")
+	if variant in ["E","F","G"]:
+		var host := s.get_parent() as WorldGameHost
+		if host:
+			host.crossing_finished.connect(_east_blocked.bind(host))
+		if variant == "G":
+			var release := preload("res://a07/touch_return.gd").new()
+			add_child(release)
+			release.attach(s)
+		if variant in ["F","G"]:
+			east_winch = load("res://a07/east_winch.gd").new()
+			east_winch.z_index = -1
+			add_child(east_winch)
+			east_action = preload("res://a07/east_action.gd").new()
+			add_child(east_action)
+		else:
+			east_cue = preload("res://a07/east_cue.gd").new()
+			east_cue.z_index = -1
+			add_child(east_cue)
+		variant = "D"
 	if variant not in ["A","B","C","D"]: variant = "A"
 	for tag: String in ["vista", "deck", "beasts", "effects"]:
 		var path := "res://a07/%s.gd" % tag
@@ -85,18 +110,46 @@ func attach(s: OrdinaryRoomSession) -> void:
 	add_child(hud)
 	hud.add_child(strip)
 	strip.draw.connect(_status)
-	# Draw the live, device-specific prompt once, in the same header as
-	# the wave label. Its visibility and acceptance stay with the encounter.
+	# Read the encounter's live visibility without drawing its default label.
 	fight.hint.self_modulate.a = 0
+
+# Only replace the fallback on this specific rejected exit. The host still
+# owns notice timing, locking, rollback and all other failure messages.
+func _east_blocked(room_id: String, edge: String, ok: bool, host: WorldGameHost) -> void:
+	if ok or room_id != "P07" or edge != "d007" or host.active != visit: return
+	if host.last_error != "passage_requirements_unmet" or not fight.arena.cleared: return
+	if visit.state.has(fight.encounter.completion_flag): return
+	if host.notice.text != "入口暂不可通行。可离开门口，再走回来重试。": return
+	if east_winch:
+		rejected_at = clock
+		host.notice.text = ""
+		return
+	east_notice = host.notice
+	return_text = "先向左回到东台中央，确认胜利后再出发。"
+	if visit.controller.router.current_device == &"touch":
+		return_text = "松开左杆，向左回到东台中央，再上划确认。"
+	east_notice.text = return_text
 
 func _physics_process(delta: float) -> void:
 	if not visit or not visit.lifetime.active:
 		_restore_hud()
 		strip.hide()
+		if east_cue: east_cue.hide()
+		if east_action: east_action.hide()
 		return
 	clock += delta
 	for part in parts:
 		part.call("present",clock)
+	if east_winch:
+		east_winch.call("present",visit,fight,clock,rejected_at)
+		east_action.call("present",visit,fight,clock)
+	if east_cue:
+		east_cue.visible = visit.visible and visit.controller.active and fight.arena.cleared \
+			and not fight.arena.failed and not visit.state.has(fight.encounter.completion_flag)
+		if east_cue.visible: east_cue.call("present",fight,clock)
+		if is_instance_valid(east_notice) and visit.state.has(fight.encounter.completion_flag):
+			if east_notice.text == return_text: east_notice.text = ""
+			east_notice = null
 	contact.queue_redraw()
 	if is_instance_valid(native_hud) and native_hud.session == visit:
 		_compact_hud()
@@ -146,6 +199,7 @@ func _status() -> void:
 	var tint := LIGHT
 	var portion := 1.0
 	if arena.cleared:
+		if east_cue or east_winch: return
 		tint = JADE
 		if visit.state.has(fight.encounter.completion_flag):
 			if confirmed_at < 0.0: confirmed_at = clock

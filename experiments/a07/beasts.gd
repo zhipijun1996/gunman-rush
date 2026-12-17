@@ -6,12 +6,14 @@ const PLUMAGE := preload("res://a07/beasts/plumage.gd")
 var session: OrdinaryRoomSession
 var carrier: Node
 var cut := ""
+var brief_remains := false
 var entries := {}
 var shadows: Array[Dictionary] = []
 
 func attach(s: OrdinaryRoomSession, variant: String) -> void:
 	session = s
 	cut = variant
+	brief_remains = OS.get_environment("A07") in ["E","F","G"]
 	carrier = s.get_node("Carrier7")
 	z_index = -1
 
@@ -30,12 +32,13 @@ func _bind(actor: EnemyActor) -> Dictionary:
 		settling = PLUMAGE.new()
 		settling.hide()
 		body.remains.add_child(settling)
-	return {"body":body, "original":original, "plume":plume, "settling":settling}
+	return {"tint":body.remains.self_modulate, "body":body, "original":original, "plume":plume, "settling":settling}
 
 func _exit_tree() -> void:
 	for entry: Dictionary in entries.values():
 		if not is_instance_valid(entry.body): continue
 		var body: PlainsRevisionVisual = entry.body
+		if brief_remains and is_instance_valid(body.remains): body.remains.self_modulate = entry.tint
 		for leaf: CanvasItem in [body,body.remains]:
 			if is_instance_valid(leaf) and (leaf.material as ShaderMaterial).shader == FIELD:
 				(leaf.material as ShaderMaterial).shader = entry.original
@@ -80,6 +83,12 @@ func _light(entry: Dictionary, t: float) -> void:
 		if remains.settled or remains.restored: column = 3
 		mat.set_shader_parameter("fold_column",float(column))
 		rest = maxf(rest,smoothstep(.035,.37,remains.age))
+		if brief_remains:
+			# Leave the fall and impact intact. Wash the grounded pose and
+			# its shadow away together without changing support or persistence.
+			var residue := 0.0 if remains.restored else 1.0-smoothstep(.22,.62,remains._contact_age)
+			remains.self_modulate.a = entry.tint.a * residue
+			if residue <= 0.: return
 	var drift := at.x - at.y * .62 - 12.0 * sin(t * 1.41)
 	var sun := .38 + .56 * smoothstep(492.,690.,drift) * (1.0 - smoothstep(964.,1160.,drift))
 	sun += .06 * sin(drift * .046) - .26 * smoothstep(610.,680.,at.y)
@@ -105,6 +114,7 @@ func _light(entry: Dictionary, t: float) -> void:
 		if right-left < 2.: continue
 		var alpha := (.66-air*.49)*(1.-rest*.64)
 		if fallen: alpha *= remains._fade
+		if fallen and brief_remains: alpha *= remains.self_modulate.a
 		var p := to_local(session.room.to_global(Vector2((left+right)*.5,span.z+.1)))
 		shadows.append({"p":p, "r":(right-left)*.5, "a":alpha})
 

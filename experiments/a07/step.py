@@ -1,7 +1,7 @@
 """Advance a paused live build by a batch of ordinary touch inputs."""
 from pathlib import Path
-import sys, json, time
-folder = Path(__file__).resolve().parents[2] / "build/a07/D-review-live"
+import os, sys, json, time
+folder = Path(__file__).resolve().parents[2] / "build/a07" / os.environ.get("A07_SESSION", "D-review-live")
 msg = sys.argv[1] if len(sys.argv)>1 else ""
 ready = folder / 'ready'
 def wait():
