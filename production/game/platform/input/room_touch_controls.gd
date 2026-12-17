@@ -12,6 +12,8 @@ var map_button := Rect2()
 var map_drawn_by_hud := false
 var pause_button := Rect2()
 var healing_button := Rect2()
+# Presentation only. The healing contact always retains its original region.
+var hide_heal_at_full := false
 var _heal_label := ""
 var session: OrdinaryRoomSession
 var router: InputRouter
@@ -147,6 +149,9 @@ func healing_label() -> String:
 func _process(_delta: float) -> void:
 	if enabled and is_instance_valid(session):
 		var healing:=healing_label()
+		if hide_heal_at_full:
+			var hp := session.controller.actor_resources.health
+			if hp.current >= hp.capacity: healing = ""
 		if healing!=_heal_label:
 			_heal_label=healing
 			queue_redraw()

@@ -24,6 +24,7 @@ var hazard := preload("hazard.gd").new()
 var _bar: StaticBody2D
 
 func attach(s: OrdinaryRoomSession) -> void:
+	s.touch_controls.hide_heal_at_full = true
 	session = s
 	actor = s.controller
 	player = s.player
