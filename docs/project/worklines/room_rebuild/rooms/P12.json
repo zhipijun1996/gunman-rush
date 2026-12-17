@@ -93,7 +93,7 @@
     },
     "runtime": {
       "status": "通过",
-      "input_sha256": "cab6cdfc0b76f9f491b20c515499713b34e19f879a98faaa7019a94fdc59b088",
+      "input_sha256": "3f5d51e20678634e4d2d038335c1c72dbd15459d813f1ab686fcf801203fa86c",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/touch02-door.mp4",
@@ -107,7 +107,7 @@
     },
     "recovery": {
       "status": "通过",
-      "input_sha256": "cab6cdfc0b76f9f491b20c515499713b34e19f879a98faaa7019a94fdc59b088",
+      "input_sha256": "3f5d51e20678634e4d2d038335c1c72dbd15459d813f1ab686fcf801203fa86c",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P12/touch02-terrace.mp4",
@@ -195,7 +195,8 @@
     "平原敌人生命装配更新。P12 无怪物实体，未改场景。复走入塔、失足回收及往返，plains_p12 26 项通过。保留原录像。",
     "M5 复核。WorldGameHost 新增装配仅用于 P06、P07，触指回接仅由 P07 调用。本房和沿途房源未改。以 60 Hz 无窗口重跑 plains_p12.gd，26 项通过。早跳触刺后生命从 5 降至 4，落回 island_retry（1074，1722），再登 B 桥，往返塔门与 P11。抽帧核对并沿用 touch02 三段原片，补登记触控依赖。仅复核运行与恢复。",
     "496e97d03 满血提示复测。WorldGameHost 从 P07 直接装入 P12（d016），启用触控并满血等待 15 帧，hide_heal_at_full 为 false，提示仍为「生命已满」。重跑 plains_p12.gd，26 项通过，运行日志与改前一致。沿用原片。",
-    "339c0da16 运行与恢复复核。本房和 P08、P11、Z01 接应房均无敌人实体，新生物记忆分支未执行。plains_p12.gd 26 项通过，日志与 M5 逐字节一致。早跳触刺扣一心后回到 island_retry（1074，1722），重登 B 桥，往返塔门，经吊篮往返 P11。抽帧核对并沿用 touch02 三段旧片，terrace 约第 6 秒可见回岛。未复审美术、首遇或真机手感。"
+    "339c0da16 运行与恢复复核。本房和 P08、P11、Z01 接应房均无敌人实体，新生物记忆分支未执行。plains_p12.gd 26 项通过，日志与 M5 逐字节一致。早跳触刺扣一心后回到 island_retry（1074，1722），重登 B 桥，往返塔门，经吊篮往返 P11。抽帧核对并沿用 touch02 三段旧片，terrace 约第 6 秒可见回岛。未复审美术、首遇或真机手感。",
+    "66a2cfe5e 运行与恢复复核。沿线无伏壳甲虫。P01 拾枪和 P11 门口折返均未开金币箱，换图不改变交互。核对 plains_p12.gd 现版 60 Hz 日志，26 项通过，与 M5.5 逐字节一致。早跳触刺扣一心，回到 island_retry（1074，1722）再登 B 桥，往返 Z01 后乘吊篮往返 P11。抽帧核对并沿用 touch02 三段旧片，terrace 约第 6 秒可见回岛。未复审美术、首遇或真机手感。"
   ],
   "source_dependencies": {
     "gameplay": [

@@ -61,10 +61,13 @@ func cast(anchor: Vector2) -> void:
 
 
 # Each packet runs at 60 Hz. Boost names the intended travel vector.
+# Pause on the lower ledge. Shoot down on the next jump to clear
+# the horn, then gather for the last jump from the vacated bank.
 const ROAD := [
 		["right",6],["jump",1,4],["boost",1,0,1,24],["jump",1,4],["boost",1,0,1,22],
 		["jump",1,14],["boost",1,-0.34,1,20],["land",1],["walk",1670],["jump",1,8],
-		["boost",1,0,1,23],["jump",1,23],["land",1],["right",2],["jump",1,11],
+		["boost",1,0,1,23],["wait",20],["jump",1,12],["boost",0,-1,1,12],
+		["land",1],["wait",18],["jump",1,11],
 		["boost",1,-0.46,1,20],["land",1],["right",3]
 ]
 const BELLS := [
@@ -138,7 +141,11 @@ func road() -> bool:
 	if not verify(await cross("P05","d005") and await stand(106),"drop back through d005"): return false
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"re-enter from below"): return false
-	if not verify(await play(ROAD) and await stand(1232),"take the low road past the beetle"): return false
+	var hp := host.active.controller.actor_resources.health.current
+	var beetle: EnemyActor = host.active.room.creatures.beetle
+	var shell_hp := beetle.health.current
+	if not verify(await play(ROAD) and await stand(1232) and host.active.controller.actor_resources.health.current == hp
+			and beetle.health.current == shell_hp, "take the low road without hurting either traveler"): return false
 	if not verify(assembly.mechanism.bell_count==0 and assembly.ferry.phase=="bound","neither bell needed"): return false
 	if not verify(await play([["walk",2335],["jump",1,14],["boost",1,-0.9,1,20],["land",1],
 			["right",1],["jump",1,14],["boost",1,-0.89,1,17],["land",1]]) and await stand(834),"climb to the east door"): return false

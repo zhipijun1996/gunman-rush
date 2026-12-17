@@ -1,5 +1,5 @@
-extends "res://tests/plains_route_driver.gd"
-## Authoring, encounter eligibility and actual v45 Continue at either end of d006.
+extends "res://tests/plains_p06.gd"
+## P06 authoring, real touch traversal and v45 Continue at either end of d006.
 const Revisions := preload("res://game/platform/persistence/world_room_save_revisions.gd")
 const BEFORE := "cda0bd02e3de80299399cb0b0b06891eb23aa3d11326cb1b5c3aba2c0a3b8150"
 var catalog := WorldContentCatalog.new()
@@ -72,7 +72,92 @@ func retry_alarm(s: OrdinaryRoomSession, actor: EnemyActor) -> void:
 	check(actor.attack_behavior.state == &"rear" and actual.load_profile().payload.story_hosts.get("P06/beetle") == "done",
 		"alarm and memory begin together after retry")
 
-func resume(id: String, settled: bool) -> void:
+# Inject the hit only. The room, actor, single HP owner and slot are live.
+func fatal(actor: EnemyActor) -> bool:
+	return actor.damageable.receive_damage({
+		"event_id":"shell_finish", "amount":actor.health.current, "source_faction":&"player",
+		"target_epoch":actor.damageable.damage_epoch, "target_actor_id":actor.motor.get_instance_id(),
+		"hit_point":actor.motor.global_position + Vector2(-20,-10)
+	})
+
+func finish(s: OrdinaryRoomSession, actor: EnemyActor, phase: StringName) -> bool:
+	if phase != &"watch":
+		# Leave the back so both leaps remain unpinned.
+		s.player.reset_at(Vector2(1670,1502))
+		for i in 150:
+			if actor.attack_behavior.state == phase: break
+			await physics_frame
+		await ticks(7)
+	if not check(actor.attack_behavior.state == phase, "finish during "+str(phase)): return false
+	var revision := s.state.revision
+	var before := s.state.value.duplicate(true)
+	# Old chest drops may have settled since Continue. Compare against
+	# the exact live positions and velocities the commit must capture.
+	var loose: Dictionary = s.state.candidate().services.drops
+	var disk := FileAccess.get_file_as_bytes(slot)
+	var hp := actor.health.current
+	var energy := s.controller.combat_energy.current
+	s.state.storage.blocked = true
+	check(not fatal(actor) and s.state.error == "write_blocked" and actor.health.current == hp
+		and s.state.value == before and s.state.revision == revision and FileAccess.get_file_as_bytes(slot) == disk,
+		"blocked lethal hit leaves a living, retryable creature")
+	s.state.storage.blocked = false
+	if not check(fatal(actor) and actor.health.terminal and not fatal(actor), "accept lethal retry exactly once"): return false
+	var expected: Dictionary = before.story_hosts.duplicate()
+	expected["shell:P06/beetle"] = "done"
+	check(s.state.revision == revision+1 and s.state.storage.load_profile().payload.story_hosts == expected,
+		"save only the shell, never invent an alarm")
+	check(s.state.value.receipts == before.receipts and s.state.value.services.gold == before.services.gold
+		and s.state.value.services.drops == loose and s.controller.combat_energy.current == energy
+		and s.enemy_snapshot().is_empty() and s.pending_defeats.is_empty(), "no kill reward or wave snapshot")
+	await ticks(110)
+	return check(actor.motor.position == Vector2(1818,1680) and actor.attack_behavior.state == &"empty",
+		"spent shell reaches the pit from "+str(phase))
+
+func pit(dead: bool) -> bool:
+	var s := host.active
+	var actor: EnemyActor = s.room.creatures.beetle
+	var hp := s.controller.actor_resources.health.current
+	if not check(actor.health.terminal == dead and actor.motor.position == Vector2(1818,1680), "restore the pit foothold"): return false
+	if not check(await play([["walk",1470],["jump",1,20],["land",1],["walk",1750],["land",0]])
+			and await stand(1662), "reach the pit by touch"): return false
+	if not check(await play([["jump",1,15],["land",0]]) and await stand(1620), "jump onto the back"): return false
+	return check(await play([["jump",-1,25],["land",-1]]) and await stand(1502)
+		and s.controller.actor_resources.health.current == hp, "jump to the west bank without damage or shots")
+
+func return_from_arena(phase: StringName) -> void:
+	host.enter_room("P07","d006")
+	await ticks(12)
+	if not check(await side("P06","d006",-1),"return through d006 after "+str(phase)): return
+	var shell: EnemyActor = host.active.room.creatures.beetle
+	check(shell.health.terminal and shell.motor.position == Vector2(1818,1680),
+		"restore a shell even when killed before the alarm")
+
+func return_trip() -> void:
+	if not check(await enter_from_south() and await pit(true),"spent shell after crossing"): return
+	var disk := FileAccess.get_file_as_bytes(slot)
+	await stop_host()
+	await start_host()
+	if not check(FileAccess.get_file_as_bytes(slot) == disk and await pit(true), "Continue on the same shell"): return
+	if not await die(): return
+	check(await enter_from_south() and await pit(true),"spent shell survives player death")
+
+func high_road() -> void:
+	if not check(await preload("res://tests/plains_start_input.gd").take_ground_gun(host) and await enter_from_south(),
+		"arrive with the initial gun"): return
+	var s := host.active
+	var hp := s.controller.actor_resources.health.current
+	var actor: EnemyActor = s.room.creatures.beetle
+	if check(await play([["walk",1470],["jump",1,20],["land",1],["walk",1660],["jump",1,20],["land",1],
+			["jump",1,20],["land",1],["walk",1920],["jump",1,20],["walk",2120],["land",0]])
+			and await stand(1320), "reach the beetle from the upper steps"):
+		await ticks(60)
+		check(actor.attack_behavior.pinned and await play([["jump",1,20],["land",1]]) and await stand(1232)
+			and s.controller.actor_resources.health.current == hp and not actor.health.terminal,
+			"no shots or damage, even after pausing on the back")
+
+func resume(id: String, phase: StringName) -> void:
+	var settled := phase == &"rest"
 	var fixture := WorldRoomDocument.read("res://tests/fixtures/v41_mill_"+id.to_lower()+".json")
 	var old: Dictionary = Revisions.migrate({"payload":fixture.payload,"revision":fixture.profile_revision},41,catalog).payload
 	if id == "P06": old.content_version = BEFORE
@@ -106,9 +191,21 @@ func resume(id: String, settled: bool) -> void:
 				"restore the correct foothold")
 			check(s.room.enemies.is_empty() and s.enemy_snapshot().is_empty() and s.content_enemy_gold.is_empty(),
 				"no combat target, enemy save or purse")
-			if not settled: await retry_alarm(s,actor)
+			check(not actor.health.terminal, "the issued alarm never means dead")
+			if settled:
+				check(await enter_from_south() and await pit(false), "legacy live foothold")
+				s = host.active
+			else:
+				if phase != &"watch": await retry_alarm(s,actor)
+				if await finish(s,actor,phase):
+					if phase == &"drop": await return_trip()
+					else: await return_from_arena(phase)
+					s = host.active
 			check(s.checkpoint() and store.load_profile().payload.content_version == s.state.value.content_version,
 				"commit only the new authenticated signature")
+	await cleanup()
+
+func cleanup() -> void:
 	await stop_host()
 	for suffix in ["", ".backup", ".tmp", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot + suffix))
@@ -117,7 +214,11 @@ func run() -> void:
 	if check(catalog.load_locked().ok and catalog.load_bindings("res://config/imported_world/bindings.json").ok, "locked catalog"):
 		authoring()
 		content(WorldRoomDocument.read(catalog.room_document("P06").path))
-		await resume("P06",false)
-		await resume("P07",true)
+		await resume("P07",&"rest")
+		for phase: StringName in [&"watch",&"hop",&"drop"]:
+			await resume("P06",phase)
+		await start_host()
+		await high_road()
+		await cleanup()
 	print("SHELL BEETLE ROOM failures=",failures," checks=",checks)
 	quit(int(failures > 0))
