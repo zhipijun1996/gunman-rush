@@ -13,11 +13,13 @@ var _shape: CollisionShape2D
 var _path: Array[Vector2] = []
 var _stride := 0.0
 var _remember: Callable
+var _descent_tick := -1
 
 func configure(owner_actor: EnemyActor, target: PlayerController, damage_policy: FrameDamagePolicy, scope: DemoLifetime, id: StringName, safe_points: Array[Vector2]) -> void:
 	super(owner_actor,target,damage_policy,scope,id,safe_points)
 	_config = actor.definition as Config
-	actor.process_physics_priority = 200 # test the player's accepted step before moving into its path
+	actor.process_physics_priority = 200 # Horizontal runs yield to the player's accepted step.
+	process_physics_priority = target.process_physics_priority - 1
 	actor.motor.remove_from_group(&"grapple_target")
 	_shell = actor.motor.get_node("Shell")
 	_shape = _shell.get_node("CollisionShape2D")
@@ -85,8 +87,16 @@ func presentation_state() -> Dictionary:
 func cancel() -> void:
 	pass
 
+# The falling ridge must already be at this tick's height when the player
+# sweeps against it. A slower player keeps falling under their own gravity.
+# Consume the actor's normal late step even if this descent ends in a dash.
+func _physics_process(delta: float) -> void:
+	if state not in [&"hop", &"drop"] or not actor.is_physics_processing(): return
+	advance(delta)
+	_descent_tick = Engine.get_physics_frames()
+
 func advance(delta: float) -> bool:
-	if _path.is_empty() or not _active(): return true
+	if _descent_tick == Engine.get_physics_frames() or _path.is_empty() or not _active(): return true
 	clock += delta
 	state_time += delta
 	pulse = maxf(0.0, pulse - 4.0 * delta)
@@ -112,6 +122,7 @@ func advance(delta: float) -> bool:
 			var start := _path[0 if hop else 2]
 			var end := _path[1 if hop else 3]
 			actor.motor.global_position = start + (end - start) * Vector2(t,t*t)
+			_shell.force_update_transform()
 			if t >= 1.0:
 				pulse = 1.0
 				if not hop: _set_one_way(true)

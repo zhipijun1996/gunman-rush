@@ -67,7 +67,24 @@ func run() -> void:
 	await ticks(10)
 	check(player.position.y < home.y - 90 and body.position.x > home.x,"controller jumps from the shell, runner released")
 	controller.router.set_jump_held(&"trial",false)
-	await ticks(120)
+	# Mid-descent, the player will clear the previous ridge on the next
+	# step, but only catch the moving ridge one step later. A false landing
+	# would grant an early jump and emit the controller's landing effects.
+	for i in 100:
+		if b.state == &"drop": break
+		await physics_frame
+	await ticks(8)
+	var landings := []
+	controller.landed.connect(func(): landings.append(player.position.y))
+	player.reset_at(body.position - Vector2(0,68.66))
+	player.normal_velocity.y = 606.67
+	await physics_frame
+	check(b.state == &"drop" and not player.grounded_contact() and landings.is_empty() and player.normal_velocity.y > 606.67,
+		"crossing the previous ridge position does not land or stop the fall")
+	await physics_frame
+	check(b.state == &"drop" and player.grounded_contact() and landings.size() == 1 and absf(body.position.y - player.position.y - 60) < 0.2,
+		"landing and the current descending ridge coincide")
+	await ticks(30)
 	check(b.state == &"rest" and body.position == home + Vector2(288,260),"two descents settle precisely")
 	check(cues.count(&"land") == 1 and cues.count(&"rest") == 1 and commits == 1,"single landing pair and memory")
 	player.reset_at(body.position - Vector2(0,64))
