@@ -47,12 +47,6 @@ func cross(id:String,axis:float,door:String)->bool:
 			t.attach(host.active)
 			return host.last_error.is_empty() and host.active.state.value.entry==door
 	t.move(0);return false
-func vault(x:float,foot:float,aim:=Vector2.ZERO,delay:=14)->bool:
-	t.move(signf(x-host.active.player.position.x));t.jump(true)
-	await ticks(delay)
-	if aim!=Vector2.ZERO:t.fire(aim)
-	var reached:=await walk(x);t.jump(false)
-	return reached and await land(foot)
 var fight:WorldRoomEncounter
 var west:WorldElementGate
 var east:WorldElementGate
@@ -111,172 +105,156 @@ func enter_vestibule()->bool:
 	east=session.room.element_runtime.nodes[arena.exit_gate]
 	return check(west.active and not east.active and not fight.battle_active() and session.room.enemies.is_empty(),"west approach is open and town end shut before crossing the trigger")
 
-func begin_fight()->bool:
-	if not check(await walk(512) and await land(576),"approach the sunken loading lane before either shutter closes"):return false
-	if not check(await vault(625,516),"ordinary jump onto the safe forecourt overlooking the wagon road"):return false
-	await mark("forecourt")
-	if not await walk(825):return check(false,"walk fully inside the courtyard")
-	await ticks(3)
-	return check(sealed() and fight.battle_active(),"entry registers a first grounded commitment and closes both physical bodies")
+const WON := "encounter_P07_clear"
+# Each row holds [physics ticks, direction, jump, horizontal shot, repeat ticks].
+# Horizontal shots are literal aim directions, independent of enemy positions.
+const APPROACH := [
+	[23, 1],
+	[38, 1, true],
+	[12, 1],
+	[8, 1, true],
+	[125, 1],
+]
+const FIRST := [
+	[135],
+	[12, -1],
+	[37],
+	[12, 1],
+	[44],
+	[20, 0, true],
+	[24],
+	[19, 0, false, -1],
+	[20, 0, false, -1],
+	[34, 1],
+	[42, 0, false, -1, 21],
+	[22, 1, true],
+	[22, 1],
+]
+const SECOND := [
+	[13],
+	[19, -1],
+	[16],
+	[42, 0, false, 1, 22],
+	[42],
+	[13, -1],
+	[16],
+	[42, 0, false, -1, 22],
+	[23],
+	[20, 1, true],
+	[15, 1],
+	[40, 0, false, 1, 20],
+	[35],
+]
+const STATION := [
+	[65, 1],
+	[21, 1, true],
+	[52, 1],
+	[37],
+]
+var seen_waves := 0
+var warnings := [0, 0]
+var compressed := false
+var enemy_load := false
+var pressed_west := false
+var pressed_east := false
+var jumping := false
+var fixed_frames := 0
+var baseline := 0
 
-func press_gate(gate:WorldElementGate,direction:float)->bool:
-	var hit:=false
-	var session:=host.active
-	t.move(direction)
-	for frame in 55:
-		await physics_frame
-		if not is_instance_valid(session) or host.active!=session:break
-		for j in session.player.get_slide_collision_count():
-			if session.player.get_slide_collision(j).get_collider()==gate.body:hit=true
-		if hit:
-			await ticks(8)
-			break
-	t.move(0)
-	return hit and is_instance_valid(session) and session==host.active
+func observe() -> void:
+	var s := host.active
+	var plate: WorldDandelionPlatform = s.room.element_runtime.nodes.middle
+	if fight.battle_active():
+		if not sealed(): gap_leaks += 1
+		if fight.arena.remaining > 0.0: warnings[fight.next_wave] += 1
+		if s.camera.get_screen_center_position().distance_to(Vector2(1150,515)) < 1 and is_equal_approx(s.camera.zoom.x,1.6):
+			fixed_frames += 1
+		for j in s.player.get_slide_collision_count():
+			var wall := s.player.get_slide_collision(j).get_collider()
+			if wall == west.body: pressed_west = true
+			if wall == east.body: pressed_east = true
+		if plate.carries_player() and plate.sink > 40: compressed = true
+		if not plate.carries_player() and s.get_node("Carrier7").loaded.middle: enemy_load = true
+	if seen_waves != fight.next_wave:
+		seen_waves = fight.next_wave
+		mark("first_wave" if seen_waves == 1 else "second_wave")
+		var ids: Array = fight.waves[seen_waves - 1]
+		check(ids.size() == seen_waves + 1 and sealed(), "live formation under both gates")
+		for id: String in ids:
+			var actor: EnemyActor = s.room.enemies[id]
+			check(actor.health.current == actor.health.capacity and actor.health.capacity == 9 and actor.motor.position.distance_to(s.player.position) >= 57, "fresh, announced spawn " + id)
+		if seen_waves == 2:
+			check(wave_gap > 0 and gap_leaks == 0, "gates held through the wave gap")
+			check(s.get_node("Flock7").arrival.is_finite(), "second plunge has a committed target")
 
-func wait_wave(number:int)->bool:
-	for i in 180:
-		if not sealed():return false
-		if fight.next_wave==number:
-			for id:String in fight.waves[number-1]:
-				if not host.active.room.enemies.has(id):return false
-				var actor: EnemyActor = host.active.room.enemies[id]
-				var expected := 14 if id == "ridge_lookout" else 9
-				if not check(actor.health.capacity == expected, "wave health "+id+" "+str(actor.health.capacity)): return false
-			return true
-		await physics_frame
-	return false
-
-func fire_on(id:String)->bool:
-	var s:=host.active
-	var actor:EnemyActor=s.room.enemies[id]
-	for i in 6:
-		if actor.health.terminal:return true
-		t.fire(s.player.position.direction_to(actor.motor.position))
-		await ticks(22)
-		if not is_instance_valid(s) or host.active != s or not is_instance_valid(actor): return false
-		print("SHOT ",id," player=",s.player.position," enemy=",actor.motor.position," HP=",actor.health.current," hero=",s.controller.actor_resources.health.current)
-	return actor.health.terminal
-
-func take_wave_one()->bool:
-	if not check(await walk(936) and await land(616),"move off the entry shoulder into the first firing lane"):return false
-	if not check(await fire_on("coach_road_grub"),"shoot the first patrol through the low west lane"):return false
-	if not check(await walk(1110) and await land(616),"walk across the former freight plinth at the same floor elevation"):return false
-	await mark("middle")
-	if not check(await walk(1162) and await land(616),"walk along the continuous yard floor to confront the east patrol"):return false
-	var scout:EnemyActor=host.active.room.enemies.east_road_grub
-	for i in 120:
-		if scout.motor.position.x<=1198:break
-		await physics_frame
-	if not check(await fire_on("east_road_grub"),"shoot the first east patrol as it returns along the center"): return false
-	return check(await walk(1147) and await land(616),"use the reinforcement warning to take the safe ground between the two arrival markers")
-
-func cross_with_shuttle()->bool:
-	var s:=host.active
-	var actor:EnemyActor=s.room.enemies.ridge_lookout
-	var reserve:EnemyActor=s.room.enemies.reserve_grub
-	var hopper:EnemyActor=s.room.enemies.yard_hopper
-	if not check(fight.waves[1].size()==3 and not hopper.health.terminal and hopper.motor.position.distance_to(s.player.position)>95,
-			"third reinforcement announces its landing away from the current player"):return false
-	print("RESERVE SPAWN reserve=",reserve.motor.position," player=",s.player.position," previous=",s.room.enemies.east_road_grub.motor.position)
-	if not check(reserve.motor.position.distance_to(s.player.position)>65 and reserve.motor.position.distance_to(s.room.enemies.east_road_grub.motor.position)>35,"reinforcement arrives clear of the player and fallen first patrol"):return false
-	if not check(await walk(1176) and await land(616),"take the near firing lane as the reinforcement approaches from the gunner's step"):return false
-	await mark("decision")
-	if not check(await vault(1335,453,Vector2(-.52,1),15),"recoil over the reinforcement to reach the lookout"):return false
-	await mark("crossfire")
-	t.fire(s.player.position.direction_to(actor.motor.position))
-	await ticks(9)
-	if not check(await walk(1221) and await land(616),"first high shot carries the player back into the shared low landing"):return false
-	print("LOW PRESSURE player=",s.player.position," reserve=",reserve.motor.position," hero=",s.controller.actor_resources.health.current)
-	if not check(reserve.motor.position.x>=1146 and reserve.motor.position.distance_to(s.player.position)<90 and not reserve.health.terminal,"the active ground reserve patrols the actual fallback landing"):return false
-	await mark("contested_landing")
-	if not check(await vault(1090,616),"jump west across the reserve on the unbroken low floor"):return false
-	if not check(await fire_on("yard_hopper"),"aim across the opened center to stop the west jumper before boarding"):return false
-	if not check(await walk(1100) and await land(616), "retreat across the open center while the lookout and reserve still cover the lane"):return false
-	var shuttle: WorldShotRail = s.room.element_runtime.nodes.weighyard_shuttle
-	t.jump(true)
-	await ticks(15)
-	t.fire(Vector2.DOWN)
-	await ticks(14)
-	var reached := await walk(1006)
-	t.jump(false)
-	if not check(reached and await land(445) and shuttle.carries_player(), "recoil vertically outside the endplate, then move across the cargo deck to board"):return false
-	await mark("board")
-	if not await ride(shuttle, 1, true): return false
-	if not check(not reserve.health.terminal and not actor.health.terminal, "shuttle crosses the low patrol below the living gunner"): return false
-	await mark("shuttle")
+func drive(steps: Array) -> bool:
+	var s := host.active
+	for step: Array in steps:
+		var axis: int = step[1] if step.size() > 1 else 0
+		var jump: bool = step.size() > 2 and step[2]
+		for age in step[0]:
+			t.move(axis)
+			if jumping != jump:
+				t.jump(jump)
+				jumping = jump
+			if step.size() > 3 and (age == 0 or (step.size() > 4 and age % step[4] == 0)):
+				t.fire(Vector2(step[3],0))
+			await physics_frame
+			if s != host.active or not s.lifetime.active:
+				return check(false,"remain in the current attempt")
+			observe()
 	return true
+
+func start_attempt() -> void:
+	seen_waves = 0
+	warnings = [0,0]
+	compressed = false
+	enemy_load = false
+	pressed_east = false
+	pressed_west = false
+	fixed_frames = 0
+	wave_gap = 0
+	gap_leaks = 0
+	jumping = false
+	baseline = host.active.services.ledger().gold
+	if not physics_frame.is_connected(clock_arena): physics_frame.connect(clock_arena)
+	host.active.policy.batch_resolved.connect(record_damage)
+
+func begin_fight() -> bool:
+	start_attempt()
+	if not await drive(APPROACH): return false
+	mark("lock")
+	return check(sealed() and fight.battle_active() and fight.next_wave == 0 and fight.arena.remaining > 0, "grounded commitment seals both gates before wave one")
+
+func take_wave_one() -> bool:
+	if not await drive(FIRST): return false
+	return check(fight.next_wave == 1 and fight.arena.remaining > 0 and sealed(), "second warning after the first formation falls")
 
 func take_wave_two() -> bool:
-	if not await cross_with_shuttle(): return false
+	if not await drive(SECOND): return false
+	return check(fight.arena.cleared and raised() and seen_waves == 2, "both gates open after five defeats")
+
+func run_route() -> bool:
+	if not await begin_fight() or not await take_wave_one() or not await take_wave_two(): return false
 	var s := host.active
-	var actor: EnemyActor = s.room.enemies.ridge_lookout
-	var shuttle: WorldShotRail = s.room.element_runtime.nodes.weighyard_shuttle
-	# The inclined delivery rail stops above the gunner. The right rim is
-	# an unobstructed firing perch; each recoil still has the deck behind it.
-	var health_before := s.controller.actor_resources.health.current
-	for shot in 5:
-		if actor.health.terminal: break
-		if not check(await walk(1274) and shuttle.carries_player(), "take the eastern half of the delivery deck above the high guard"): return false
-		t.jump(true)
-		await ticks(8)
-		t.fire(s.player.position.direction_to(actor.motor.position))
-		t.jump(false)
-		if not await land(389):return check(false,"land back on the shuttle after an aimed deck shot")
-		print("PERCH SHOT ",s.player.position," target=",actor.motor.position," hp=",actor.health.current)
-	if not check(actor.health.terminal and shuttle.carries_player(), "defeat the high lookout without landing on its bank or entering contact range"):return false
-	await mark("gunner_bank")
-	if not check(s.controller.actor_resources.health.current==health_before,"stay above contact and fan fire for the complete perched exchange"):return false
-	if not check(await walk(1198) and shuttle.carries_player(),"cross the delivery deck to shoot the return plate"):return false
-	if not await ride(shuttle, 0):return false
-	if not check(await walk(1083) and await land(616),"dismount directly onto the continuous center floor"):return false
-	if not check(await walk(1100) and await fire_on("reserve_grub"),"fire across the open yard to defeat the east reinforcement"):return false
-	if not check(await walk(1199) and await land(616) and await vault(1281,547) and await vault(1351,453), "regain the short east return road"): return false
-	return true
+	if not check(warnings.min() >= 77 and fixed_frames > 500 and gap_leaks == 0, "two full warnings and a locked camera"): return false
+	if not check(compressed and enemy_load, "both the courier and a hopper depress the middle deck"): return false
+	if not check(not s.state.has(WON) and s.services.ledger().gold == baseline, "release precedes victory and payment"): return false
+	mark("arena_open")
+	if not await drive(STATION): return false
+	var lift: WorldDandelionPlatform = s.room.element_runtime.nodes.east_lift
+	if not check(lift.carries_player() and lift.sink == lift.max_sink and fight.hint.visible and s.get_node("Slate7").east_action.visible, "the silent gesture appears on the low eastern deck"): return false
+	mark("confirm")
+	t.interact()
+	await ticks(115)
+	return check(s.state.has(WON) and s.services.ledger().gold == baseline + 35 and lift.carries_player() and lift.sink == 0, "confirm once and ride the full eastern stroke")
 
-func ride(shuttle: WorldShotRail, stop: int, steer := false) -> bool:
-	var direction := 1 if stop == 1 else -1
-	t.fire(Vector2(direction,0))
-	t.move(direction)
-	await ticks(8)
-	t.move(0)
-	for frame in 130:
-		await physics_frame
-		if shuttle.station == stop:
-			break
-		if steer:
-			var offset := host.active.player.position.x-shuttle.position.x
-			t.move(1 if offset < -18 else (-1 if offset > 18 else 0))
-	t.move(0)
-	print("SHUTTLE station=",shuttle.station," destination=",shuttle.destination," player=",host.active.player.position," carrier=",shuttle.position," hits=",shuttle.hit_packets.size())
-	return check(shuttle.station == stop and shuttle.carries_player(), "shoot endplate and ride moving cargo deck to stop %d" % stop)
-
-func play()->void:
-	if not await approach():return
-	physics_frame.connect(clock_arena)
-	host.active.policy.batch_resolved.connect(record_damage)
-	if not await begin_fight():return
-	await mark("lock")
-	if not check(await press_gate(west,-1),"actually push west against the entry gate while both exits remain sealed"):return
-	await mark("west_blocked")
-	if not check(await wait_wave(1),"bell warning followed by the first live group"):return
-	await mark("first_wave")
-	if not await take_wave_one():return
-	if not check(await wait_wave(2) and wave_gap>0 and gap_leaks==0,"both gates stay closed throughout the between-wave interval"):return
-	await mark("second_wave")
-	if not await take_wave_two():return
-	await ticks(12)
-	var s:=host.active
-	if not check(raised() and not s.state.has("encounter_P07_clear") and s.services.ledger().gold==0,"arena opens before the separate victory confirmation and payment"):return
-	await mark("arena_open")
-	if not check(await walk(1864) and await land(578),"walk through the raised east shutter toward the signal bell"):return
-	await mark("confirm");await ticks(18)
-	t.interact();await ticks(18)
-	if not check(s.state.has("encounter_P07_clear") and s.services.ledger().gold==35,"confirm the fixed 35-coin encounter purse"):return
+func play() -> void:
+	if not await approach() or not await run_route(): return
+	var s := host.active
 	t.interact();await ticks(10)
 	if not check(s.services.ledger().gold==35,"repeated interaction issues no second purse"):return
 	await mark("cleared")
-	if not check(await walk(1930) and await vault(2017,550) and await vault(2124,518),"climb the two short station benches toward P08"):return
 	if not check(await cross("P08",1,"d007") and await land(868) and await walk(135),"enter the quiet P08 station"):return
 	await mark("station");await ticks(16)
 	if not check(await cross("P07",-1,"d007") and await land(518),"return over the town seam"):return
@@ -295,7 +273,7 @@ func play()->void:
 		host.enter_room("P07","d007")
 		await ticks(8)
 	var gates:=host.active.room.element_runtime.nodes
-	if not check(gates.west_shutter.active and gates.east_shutter.active and host.active.room.enemies.is_empty(),
+	if not check(gates.west_gate.active and gates.east_gate.active and gates.east_lift.sink == 0.0 and host.active.room.enemies.is_empty(),
 			"continued save keeps both gates open and none of the five enemies respawn"):return
 func result_label() -> String:
 	return "PLAINS P07"

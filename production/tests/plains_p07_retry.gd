@@ -1,109 +1,128 @@
 extends "res://tests/plains_p07.gd"
-## Let actual enemy contact defeat the player, then use the ordinary death and entry flows.
-func wait_to_fall(session:OrdinaryRoomSession,enemy_id:String)->bool:
+## Lose the second wave against the station shutter. On retry use the other
+## firing lane, decline the win and try to leave with the stick still held.
+
+func play() -> void:
+	if not await approach() or not await begin_fight() or not await take_wave_one(): return
+	var session := host.active
+	var rest: Dictionary = session.state.value.rest.duplicate(true)
+	var cycle: int = session.state.value.cycle
+	if not await drive([[68,1]]): return
+	if not check(pressed_east and sealed() and fight.next_wave == 2, "east shutter blocks retreat during the second formation"): return
+	t.move(0)
 	for frame in 2400:
 		await physics_frame
-		if not is_instance_valid(session) or host.active!=session:return true
-		if session.controller.actor_resources.health.terminal or host.crossing:
-			t.move(0)
-			return true
-		if session.room.enemies.has(enemy_id):
-			var actor:EnemyActor=session.room.enemies[enemy_id]
-			var dx:=actor.motor.position.x-session.player.position.x
-			t.move(signf(dx) if absf(dx)>3 else 0)
-	t.move(0)
-	return false
-
-func begin_fight() -> bool:
-	if not check(await walk(178) and await land(502), "safe west bank before the cart inspection berth"):
-		return false
-	if not check(await vault(363,496) and not fight.battle_active(), "board the raised timber deck before committing"):
-		return false
-	if not check(await walk(452) and await vault(601,516), "cross from the loading deck onto the courtyard lip"):
-		return false
-	if not await walk(825):
-		return check(false, "walk inside the courtyard")
-	await ticks(3)
-	return check(sealed() and fight.battle_active(), "upper approach joins the same sealed encounter")
-
-func play()->void:
-	if not await approach():return
-	if not check(await walk(150) and await cross("P06",-1,"d006") and await land(852),"before committing the player can return to P06"):return
-	if not await enter_vestibule() or not await begin_fight():return
-	if not check(await press_gate(west,-1) and sealed(),"engaged west gate collides with the moving motor"):return
-	t.move(-1)
-	t.jump(true)
-	for frame in 76:
-		if frame==21:t.fire(Vector2.DOWN)
-		await physics_frame
-		if host.active.room.room_id!="P07" or host.active.player.position.x<west.bounds.end.x:
-			t.jump(false);t.move(0)
-			check(false,"recoil crosses the closed west shutter")
+		if not session.lifetime.active: break
+		if not sealed() and not session.controller.actor_resources.health.terminal:
+			check(false,"no release while an enemy still lives")
 			return
-	t.move(0);t.jump(false)
-	if not check(await land(516) and sealed(),"full jump and a timed downward shot cannot escape above the closed west gate"):return
-	if not check(await wait_wave(1),"the first group spawns"):return
-	if not check(await walk(824) and await vault(954,445), "first-wave shuttle at its home stop reached from the inner gate bank with a normal jump"):return
-	if not check(sealed() and fight.battle_active() and session_alive("coach_road_grub") and session_alive("east_road_grub"), "reading both approaches from the deck leaves all enemies active"):return
-	var loaded_rail:WorldShotRail=host.active.room.element_runtime.nodes.weighyard_shuttle
-	if not check(await walk(1010) and await ride(loaded_rail,1), "operate and leave the shuttle at the far station before failing"):return
-	if not check(await walk(1105) and await land(616),"drop to the unobstructed center floor and return west below the shuttle"):return
-	if not await take_wave_one() or not check(await wait_wave(2),"enter the second wave with the first two enemies already defeated"):return
-	if not check(await fire_on("reserve_grub") and await fire_on("yard_hopper"),"pick off both ground reinforcements while the high lookout keeps the arena sealed"):return
-	if not check(await walk(1168) and await vault(1346,453,Vector2(-.40,1),15) and await walk(1516) and await land(526) and await press_gate(east,1) and sealed(),"the closed eastern shutter blocks the player while the surviving high sentry is active"):return
-	if not check(await vault(1436,453),"return to the live lookout before defeat"):return
-	var session:=host.active
-	var rest:Dictionary=session.state.value.rest.duplicate(true)
-	var cycle:int=session.state.value.cycle
-	if not check(loaded_rail.station == 1, "far rail state still belongs to this uncompleted encounter"):return
-	if not check(await wait_to_fall(session,"ridge_lookout"),"live second-wave damage triggers death after the far station is reached"):return
+	if not check(session.controller.actor_resources.health.terminal and fight.arena.failed and raised(), "contact death abandons and releases the arena"): return
 	for frame in 700:
 		await physics_frame
-		if host.active!=session and not host.crossing and host.active.controller.active:break
-	if not check(host.active!=session and not host.crossing and host.active.room.room_id==rest.room and host.active.player.position.distance_to(FixedWorldProvider.point(rest.point))<3 and host.active.state.value.cycle==cycle+1,"the death transition restores control at the actual saved rest point"):return
-	if not check(not host.active.state.has("encounter_P07_clear") and host.active.services.ledger().gold==0,"dying before victory does not grant the flag or coins"):return
-	# Shorten retracing the already-cleared P01–P06 world exactly as in the main replay.
-	if not await start_at_p06():return
-	if not check(await walk(140) and await cross("P06",-1,"d006") and await land(852),"after death the new approach can back out before the trigger"):return
-	if not await enter_vestibule() or not await begin_fight() or not await wait_wave(1):return
-	for id:String in fight.waves[0]:
-		var enemy:EnemyActor=host.active.room.enemies[id]
-		if not check(not enemy.health.terminal and is_equal_approx(enemy.health.current,enemy.health.capacity),"retry creates a fresh live first-wave member "+id):return
-	var reset_rail: WorldShotRail = host.active.room.element_runtime.nodes.weighyard_shuttle
-	check(reset_rail.station == 0 and reset_rail.destination == 0 and reset_rail.position.is_equal_approx(reset_rail.origin), "death restores the cargo shuttle to the western pickup station")
-	check(not host.active.room.enemies.has("ridge_lookout") and sealed(),"retry begins at the first warning with the second formation pending")
+		if host.active != session and not host.crossing and host.active.controller.active: break
+	if not check(host.active != session and not host.crossing and host.active.room.room_id == rest.room and host.active.player.position.distance_to(FixedWorldProvider.point(rest.point)) < 3 and host.active.state.value.cycle == cycle+1,"respawn at the actual saved rest point"): return
+	if not check(not host.active.state.has(WON) and not host.active.state.value.receipts.has(WON) and host.active.services.ledger().gold == 0, "no reward or receipt on death"): return
+	if not await start_at_p06(): return
+	if not check(await walk(140) and await cross("P06",-1,"d006") and await land(852), "leave before committing on a new visit"): return
+	if not await enter_vestibule(): return
+	var items: Dictionary = host.active.room.element_runtime.nodes
+	if not check(items.middle.sink == 0 and items.west_lift.sink == 0 and items.east_lift.sink == items.east_lift.max_sink and fight.next_wave == 0, "reset all decks and both formations"): return
+	if not await begin_fight(): return
+	if not await drive([[40,-1]]): return
+	if not check(pressed_west and sealed(), "push the west shutter with a real body"): return
+	t.jump(true)
+	for frame in 76:
+		if frame == 21: t.fire(Vector2.DOWN)
+		await physics_frame
+		observe()
+		if host.active.player.position.x < west.bounds.end.x:
+			check(false,"west shutter blocks recoil escape")
+			return
+	t.move(0)
+	t.jump(false)
+	if not check(sealed() and fight.next_wave == 1 and host.active.room.enemies.size() == 2, "recoil cannot clear west gate and retry starts with wave one"): return
+	if not await clear_from_west(): return
+	await reject_and_return()
 
-	await clear_on_foot(reset_rail)
+func clear_from_west() -> bool:
+	var s := host.active
+	for frame in 1800:
+		if fight.next_wave == 1 and fight.arena.remaining > 0:
+			if frame % 20 == 0: t.interact()
+			t.move(-1)
+		else:
+			t.move(0)
+			if frame % 15 == 0: shoot_nearest()
+		await physics_frame
+		if not s.lifetime.active: return check(false, "survive the west lane")
+		observe()
+		if fight.arena.cleared: break
+	return check(fight.arena.cleared and raised() and gap_leaks == 0 and wave_gap > 0 and not s.state.has(WON) and s.services.ledger().gold == 0, "both waves fall to aimed fire from the west without early payment")
 
-func clear_on_foot(reset_rail:WorldShotRail)->void:
-	if not await take_wave_one() or not await wait_wave(2):return
-	var session_retry:=host.active
-	var low:EnemyActor=session_retry.room.enemies.reserve_grub
-	if not check(await fire_on("yard_hopper"),"face west and defeat the additional jumper after retrying from a fresh first wave"):return
-	if not check(await walk(1168) and await fire_on("reserve_grub"),"without firing either plate, face and defeat the low reinforcement on its own lane"):return
-	if not check(await walk(1204) and await vault(1284,547) and await vault(1437,453,Vector2(-.35,1),12),"with the patrol down, climb the lower step and recoil over the lookout to its far flank"):return
-	var high:EnemyActor=session_retry.room.enemies.ridge_lookout
-	for shot in 8:
-		if high.health.terminal:break
-		if session_retry.player.position.x>1461:
-			if not check(await vault(1436,453),"jump back from the east gate bank to the gunner shoulder"):return
-		if not check(await walk(1438) and await land(453),"regain an east-bank firing position outside the lookout's contact radius"):return
-		t.fire(session_retry.player.position.direction_to(high.motor.position))
-		await ticks(19)
-		if not check(is_instance_valid(session_retry) and session_retry==host.active and not session_retry.controller.actor_resources.health.terminal,"survive the mobile exchange at the gunner bank"):return
-		print("DIRECT SHOT player=",session_retry.player.position," lookout=",high.motor.position," hp=",high.health.current)
-	if not check(high.health.terminal and low.health.terminal and reset_rail.hit_packets.is_empty() and reset_rail.station==0,
-			"the initial pistol also defeats the entire second wave without touching a rail plate"):return
-	await ticks(15)
-	if not check(raised() and await walk(1864) and await land(578),"the alternate combat route opens both shutters"):return
+func shoot_nearest() -> void:
+	var s := host.active
+	var origin := s.player.position
+	var target := Vector2.INF
+	for enemy: EnemyActor in s.room.enemies.values():
+		if enemy.health.terminal: continue
+		if origin.distance_squared_to(enemy.motor.position) < origin.distance_squared_to(target):
+			target = enemy.motor.position
+	if target.is_finite(): t.fire(origin.direction_to(target))
+
+func climb_to(target: float) -> bool:
+	var p := host.active.player
+	var held := 0
+	for frame in 600:
+		if p.position.x >= target - 2: break
+		if p.is_on_wall() and p.is_on_floor() and held == 0:
+			t.jump(true)
+			held = 28
+		t.move(1)
+		await physics_frame
+		if held > 0:
+			held -= 1
+			if held == 0: t.jump(false)
+	t.jump(false)
+	t.move(0)
+	return p.position.x >= target - 2
+
+func reject_and_return() -> void:
+	var s := host.active
+	var slate := s.get_node("Slate7")
+	if not check(await climb_to(1878) and await land(622) and fight.hint.visible, "decline the victory prompt"): return
+	t.fire(Vector2.UP)
+	await ticks(30)
+	if not check(not s.state.has(WON) and s.services.ledger().gold == 0, "shooting the bell does not pay or unlock the lift"): return
+	if not check(await climb_to(2140) and await land(518), "reach the station bank without confirmation"): return
+	for mode in ["release", "during", "after"]:
+		var attempts := host.passage_attempts
+		for i in 200:
+			t.move(1)
+			await physics_frame
+			if host.crossing: break
+		if not check(host.crossing and host.passage_attempts == attempts + 1, "actual east crossing attempt " + mode): return
+		if mode != "after": t.move(-1)
+		if mode == "release": t.move(0)
+		for i in 90:
+			await physics_frame
+			if not host.crossing: break
+		if not check(host.active == s and host.last_error == "passage_requirements_unmet" and not host.crossing and slate.rejected_at >= 0 and host.notice.text.is_empty() and not s.state.has(WON), "the blocked seam rolls back with a silent lock signal"): return
+		if mode == "after":
+			t.move(1)
+			if not check(s.controller.router.axis == 0, "holding forward cannot repeat the failed crossing"): return
+			t.move(-1)
+		await ticks(4)
+		if mode == "release":
+			if not check(s.controller.router.axis == 0 and s.touch_controls.movement_finger() < 0, "lifting the finger cancels a pending reversal"): return
+		elif not check(s.controller.router.axis < 0 and s.touch_controls.movement_finger() == t.MOVE, "same finger reverses " + mode + " rollback"): return
+		if mode != "after":
+			t.move(0)
+			await ticks(4)
+	if not check(await walk(1878) and await land(622) and fight.hint.visible, "regain the low deck after denial"): return
 	t.interact()
-	await ticks(18)
-	check(session_retry.state.has("encounter_P07_clear") and session_retry.services.ledger().gold==35,
-			"the direct route earns the same single 35-coin payment")
+	await ticks(115)
+	if not check(s.state.has(WON) and s.state.value.receipts.has(WON) and s.services.ledger().gold == 35, "retry yields exactly one purse and a receipt"): return
+	check(await cross("P08",1,"d007") and await land(868), "the previously blocked seam now admits the player")
 
 func result_label() -> String:
 	return "PLAINS P07 RETRY"
-
-func session_alive(member: String) -> bool:
-	var actor: EnemyActor = host.active.room.enemies[member]
-	return not actor.health.terminal
