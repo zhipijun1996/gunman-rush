@@ -92,7 +92,37 @@ func run() -> void:
 	paused=true;host.route_map.open(true);host.route_map.close()
 	check(paused,"return to preexisting pause")
 	paused=false
+	await check_heal_panel()
 	await host.active.audio_service.shutdown()
 	host.free()
 	print("WORLD PLAY HUD failures=",failures," checks=",checks)
 	quit(1 if failures else 0)
+
+func check_heal_panel() -> void:
+	var touch := preload("res://tests/plains_touch_driver.gd").new()
+	for id in ["P06", "P07", "P08"]:
+		host.enter_room(id,"d007" if id == "P08" else "d006")
+		var visit := host.active
+		check(visit.room.room_id == id, "load " + id)
+		touch.attach(visit)
+		var pad := visit.touch_controls
+		var hp := visit.controller.actor_resources.health
+		hp.heal(ActorResourceRequest.new(&"panel-setup",hp.epoch,hp.capacity,hp.get_instance_id()))
+		await tick(15)
+		check(hp.current == hp.capacity and pad._heal_label.is_empty() == (id != "P08"), "room-scoped full health drawing " + id)
+		if id == "P08": break
+		var region := pad.healing_button
+		touch.finger(touch.USE,region.get_center(),true)
+		await tick()
+		check(not visit.controller.router.focus_heal_held() and pad.movement_finger() < 0,"disabled contact is still reserved " + id)
+		touch.lift(touch.USE)
+		hp.apply_damage(ActorResourceRequest.new(&"panel-hit",hp.epoch,1,hp.get_instance_id()))
+		visit.controller.combat_energy.grant("panel-charge",visit.controller.combat_energy.capacity())
+		await tick()
+		check(pad.healing_button == region and pad._heal_label == "按住回复　%d" % int(visit.focus_heal.settings.cost),"healing reappears in place " + id)
+		touch.finger(touch.USE,region.get_center(),true)
+		await tick(10)
+		check(visit.focus_heal.ratio() > 0, "held touch charges healing " + id)
+		await tick(90)
+		touch.lift(touch.USE)
+		check(hp.current == hp.capacity and pad._heal_label.is_empty(), "actual heal clears the full panel " + id)
