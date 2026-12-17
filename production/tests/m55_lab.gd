@@ -1,18 +1,21 @@
 extends OrdinaryRoomSession
 ## Run tests/m55_lab.tscn directly. Pass -- --basin for the return climb,
-## --front to meet the runner or --empty to try the same jump without it.
+## --front to meet the runner, --basin --recalled to test a settled animal,
+## or --empty to try the same jump without it. Every route uses the starter gun.
 const RIDGE := {
 	"start":[192,174], "foot":Vector2(432,320),
 	"path":[[108,0],[186,96],[252,96],[336,192]],
 	"solids":[[0,192,352,384],[352,320,176,256],[528,416,144,160],[672,512,288,64]],
 	"goal":[488,144,160,16]
 }
+# Leave one recoil stop clear of the touch overlay on the left.
 const BASIN := {
-	"start":[96,446], "foot":Vector2(548,192),
+	"start":[240,446], "foot":Vector2(692,192),
 	"path":[[-112,0],[-159,96],[-240,96],[-298,272]],
-	"solids":[[0,464,320,112],[320,288,128,288],[448,192,512,384]]
+	"solids":[[0,288,144,288],[144,464,320,112],[464,288,128,288],[592,192,368,384]]
 }
 
+static var _growth := {}
 var basin := false
 var front := false
 var empty := false
@@ -29,6 +32,7 @@ func _ready() -> void:
 	basin = basin or args.has("--basin")
 	front = front or args.has("--front")
 	empty = empty or args.has("--empty")
+	recalled = recalled or args.has("--recalled")
 	var layout := BASIN if basin else RIDGE
 	var doc := {
 		"schema":3, "room_id":"trial-basin" if basin else "trial-ridge",
@@ -46,9 +50,26 @@ func _ready() -> void:
 		doc.entities.goal = {"id":"goal", "definition_id":"platform.one_way",
 			"definition_version":1, "properties":{"rect":layout.goal}}
 	error = open(doc)
+	if error.is_empty(): error = _equip_sidearm()
 	if error.is_empty() and not empty:
 		error = _install_beetle(layout)
 	if not error.is_empty(): push_error(error)
+
+# The independent layouts have no room bindings. Mirror the world's rank
+# lookup so the pulse uses the live starter damage, even without open_content.
+func _equip_sidearm() -> String:
+	if _growth.is_empty():
+		var catalog := WorldContentCatalog.new()
+		var loaded := catalog.load_locked()
+		if not loaded.ok: return str(loaded.error)
+		_growth = catalog.object("growth").value
+	if not state.has("gun"):
+		var kit := state.candidate()
+		kit.flags.append("gun")
+		if not state.commit(kit,state.revision): return "trial gun unavailable"
+	var rank := WorldWeaponWorkshop.rank(state,"attack")
+	player.tuning.projectile_damage = _growth.shared_attack.levels[rank].damage
+	return ""
 
 func _install_beetle(layout: Dictionary) -> String:
 	var motor := EnemyFactory.create_for_behavior(&"shell_beetle")

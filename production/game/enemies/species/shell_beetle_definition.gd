@@ -6,14 +6,22 @@ extends EnemyDefinition
 @export var hop_seconds: float
 @export var drop_seconds: float
 @export var stride: float
+@export var tuck_seconds: float
+@export var peek_seconds: float
+@export var exposed_height: float
+@export var horn_size: Vector2
 
 func is_valid() -> bool:
 	if not super.is_valid() or behavior_id != &"shell_beetle" or faction != &"wildlife": return false
 	for box: Rect2 in [low_sight, high_sight]:
 		if not box.is_finite() or not box.has_area(): return false
-	for value: float in [hop_seconds,drop_seconds,stride,patrol_speed]:
+	for value: float in [hop_seconds,drop_seconds,stride,patrol_speed,tuck_seconds,peek_seconds,exposed_height,horn_size.x,horn_size.y]:
 		if not is_finite(value) or value <= 0: return false
-	return true
+	return peek_seconds < tuck_seconds and exposed_height < collision_size.y and horn_size.y <= exposed_height
+
+func horn_rect(facing: int) -> Rect2:
+	var x := collision_size.x * 0.5
+	return Rect2(Vector2(x if facing > 0 else -x - horn_size.x, -exposed_height), horn_size)
 
 static func valid_escape_path(path: Variant) -> bool:
 	if not path is Array or path.size() != 4: return false
