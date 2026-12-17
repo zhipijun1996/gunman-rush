@@ -6,6 +6,7 @@
 | P07-VISUAL-TRIAL | P07-A2 战后双提与无字引导的隔离试作 | AUTONOMOUS-WORK | done | [试作交接](worklines/autonomy/a2-handoff.md) |
 | PLAINS-DAWN-M5 | P06 归巢与 P07 连战接入正式世界，联测、触控、声音与手机复核 | P07-VISUAL-TRIAL | review | [双房交接](worklines/autonomy/m5-results.md) · [M5.6 甲壳与宝匣](worklines/autonomy/m56-results.md) |
 | ROOM-DEPTH-R0 | M7-R0 逐房调度、职责投递、创意删改重裁与独立质量否决 | AUTONOMOUS-WORK | done | [操作与边界](worklines/plains_r1/r0.md) |
+| PLAINS-P11-R1 | 全开放 P11 单房动态灰盒，独审与返工后等待用户体验审核 | ROOM-DEPTH-R0 | review | [单房交接](worklines/plains_r1/scope.md) |
 | PLAINS-LOOP-M7 | 西驿出发的六房连续动态灰盒与实机送审，保留 P06、P07 | PLAINS-FIELD-M69 | review | [整圈交接](worklines/plains_m7/scope.md) |
 | PLAINS-FIELD-M69 | M6.6–6.9 V45 真实轮廓与区域体验复核，匿名职责、世界交接和连续试段 | PLAINS-DAWN-M5 | review | [当前方案](worklines/plains_m69/scope.md) · [世界设计任务书](worklines/plains_m69/world-agent.md) |
 | PLAINS-ATLAS-M6 | 风铃平原区域再创作，22 房探索、进度与空间记忆的手机蓝图 | PLAINS-DAWN-M5 | review | [区域设计与审查](worklines/plains_m6/scope.md) |
