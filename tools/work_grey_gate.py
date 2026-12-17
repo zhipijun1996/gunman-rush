@@ -63,7 +63,8 @@ def record(action, name, entry, build, duties, state, passed):
     files = hashes([name])
     if action == 'user':
         decision = row['decision']
-        require(decision == 'hold' or (decision == 'approve_art' and passed), '灰盒通过后才能记录用户美术批准')
+        require(decision == 'hold' or (decision in ('approve_grey', 'approve_art') and passed),
+                '灰盒通过且无整案退回后才能记录用户批准')
         reference = string(row['reference'], '用户消息定位').strip()
         string(row['quote'], '用户原话')
         require(all(event['reference'].strip() != reference for event in entry['user']), '请引用新的用户消息')
@@ -73,13 +74,32 @@ def record(action, name, entry, build, duties, state, passed):
         if action == 'submit':
             files.update(submission(row, build))
         else:
-            require(entry.get('submit') and build['first'] and 'director' not in build['reviews'],
-                    '职责复核在灰盒交付与首遇封存后、总监裁决前完成')
+            # Older spatial records allowed a director pass before duty review.
+            # Keep that signature intact while accepting the missing independent report.
+            director = build['reviews'].get('director')
+            require(entry.get('submit') and build['first'] and (not director or director['verdict'] == 'pass'),
+                    '职责复核须在灰盒交付与首遇封存后完成，总监退回请重建')
             review(row, duties, build, entry['submit'])
             independent(state, row, entry['submit']['creators'])
         entry[action] = row
     require(not entry['files'].keys() & files.keys(), '请单独留存每份报告')
     entry['files'].update(files)
+
+
+def checked_gate(path, state, build):
+    """Read under the caller's spatial directory lock, without acquiring it twice."""
+    gate = {}
+    if path.exists():
+        gate = load(path)
+        require(gate.pop('seal') == digest(gate), '验收记录已变')
+    entry = gate.setdefault(build['fingerprint'], dict(files={}, user=[]))
+    require(hashes(entry['files']) == entry['files'], '灰盒、复核或用户材料已变')
+    for name in ('submit', 'review'):
+        if name in entry:
+            require(entry[name]['fingerprint'] == build['fingerprint'], '材料须对应当前灰盒指纹')
+    if 'review' in entry:
+        independent(state, entry['review'], entry['submit']['creators'])
+    return gate, entry
 
 
 def run(args):
@@ -96,30 +116,24 @@ def run(args):
         # without that seal still need the independent encounter lookup.
         duties = group.get('duties', {}) if 'anonymous_space' in group else room_duties(group['room'])
         require(state.get('program', {}).get('duties', {}) == duties, '职责已变或旧版缺职责，请重新冻结')
-        gate = {}
-        if path.exists():
-            gate = load(path)
-            require(gate.pop('seal') == digest(gate), '验收记录已变')
         fingerprint = build['fingerprint']
-        entry = gate.setdefault(fingerprint, dict(files={}, user=[]))
-        require(hashes(entry['files']) == entry['files'], '灰盒、复核或用户材料已变')
+        gate, entry = checked_gate(path, state, build)
         creative = spatial.verdict(build)
-        report = entry.get('review')
-        if report:
-            independent(state, report, entry['submit']['creators'])
-        passed = creative == 'pass' and (not duties or report and report['verdict'] == 'pass')
+        veto = spatial.vetoed(state)
+        passed = not veto and creative == 'pass' and (not duties or entry.get('review', {}).get('verdict') == 'pass')
         if args.action not in ('status', 'art'):
             record(args.action, args.report, entry, build, duties, state, passed)
             gate['seal'] = digest(gate)
             save(path, gate)
         duty = entry.get('review', {}).get('verdict', 'pending') if duties else 'n/a'
         decision = entry['user'][-1]['decision'] if entry['user'] else 'pending'
-        ready = creative == 'pass' and duty in ('n/a', 'pass')
-        allowed = ready and decision == 'approve_art'
+        allowed = passed and decision == 'approve_art'
+        require(args.action != 'art' or not veto, '整案退回，须重新起稿')
         require(args.action != 'art' or allowed, '禁止开正式美术，请核对当前版本、独审和用户批准')
         return dict(room=group['room'], version=build['version'], fingerprint=fingerprint, creative=creative,
                     delivery='submitted' if not duties or 'submit' in entry else 'pending',
-                    duties=duties, review=duty, user=decision, art='allowed' if allowed else 'blocked')
+                    duties=duties, review=duty, user=decision, art='allowed' if allowed else 'blocked',
+                    **({'veto': veto} if veto else {}))
 
 
 def parser():

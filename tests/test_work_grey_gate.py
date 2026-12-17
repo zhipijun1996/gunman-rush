@@ -90,9 +90,11 @@ class GreyGate(unittest.TestCase):
                 self.cmd('review', **dict(self.report, checks=bad))
         self.cmd('review', **dict(self.report, reviewer='DIRECTOR'))
         self.sp.report(self.version, 'gameplay_review')
-        self.sp.report(self.version, 'director')
+        with self.assertRaisesRegex(ValueError, '独立'):
+            self.sp.report(self.version, 'director')
         with self.assertRaises(ValueError):
             self.approve()
+        self.sp.report(self.version, 'director', reviewer='fresh')
 
     def test_rework_and_new_build(self):
         self.prepare()
@@ -101,13 +103,75 @@ class GreyGate(unittest.TestCase):
         self.cmd('review', **dict(self.report, verdict='rework'))
         with self.assertRaises(ValueError):
             self.cmd('review', **self.report)
-        self.sp.report(self.version, 'art_review', 'rework')
+        self.trace.write_text('changed')
+        with self.assertRaisesRegex(ValueError, '材料已变'):
+            self.sp.build('two')
+        self.trace.write_text('trace.csv')
         old = self.version['fingerprint']
         self.version = self.sp.build('two')
         self.assertEqual(self.cmd('status')['delivery'], 'pending')
+        with self.assertRaisesRegex(ValueError, '尚未退回'):
+            self.sp.build('three')
         with self.assertRaises(ValueError):
             self.cmd('submit', **dict(self.data, fingerprint=old))
         with self.assertRaises(ValueError):
+            self.cmd('art')
+
+    def test_legacy_director_pass_can_be_supplemented(self):
+        self.prepare()
+        sp = self.sp
+        for role in ('first', 'gameplay_review', 'art_review'):
+            sp.report(self.version, role)
+        # Simulate the previous CLI, which signed before the duty report.
+        with patch.object(fixture.spatial, 'duty_verdict', return_value='pass'):
+            sp.report(self.version, 'director')
+        before = (sp.group / 'spatial.json').read_bytes()
+        self.cmd('submit', **self.data)
+        with self.assertRaises(ValueError):
+            self.approve()
+        with self.assertRaisesRegex(ValueError, '独立'):
+            self.cmd('review', **dict(self.report, reviewer='DIRECTOR'))
+        self.cmd('review', **self.report)
+        self.assertEqual((sp.group / 'spatial.json').read_bytes(), before)
+        self.assertEqual(self.cmd('status')['art'], 'blocked')
+        self.assertEqual(self.approve()['art'], 'allowed')
+
+    def test_duty_rework_allows_new_layout_and_blocks_director(self):
+        self.prepare()
+        self.cmd('submit', **self.data)
+        for role in ('first', 'gameplay_review', 'art_review'):
+            self.sp.report(self.version, role)
+        with self.assertRaisesRegex(ValueError, '硬职责'):
+            self.sp.report(self.version, 'director')
+        self.cmd('review', **dict(self.report, verdict='rework'))
+        with self.assertRaisesRegex(ValueError, '硬职责'):
+            self.sp.report(self.version, 'director')
+        self.sp.cmd('layout', self.sp.file('new-plan'), self.sp.file('new-test'))
+        self.version = self.sp.build('two')
+        self.assertEqual(self.cmd('status')['review'], 'pending')
+
+    def test_whole_veto_survives_rebuild_and_prior_permission(self):
+        sp = self.sp
+        self.version = sp.solo(counter=True)
+        sp.report(self.version, 'first')
+        veto = sp.base.root / 'veto.json'
+        dispatch.save(veto, dict(fingerprint=self.version['fingerprint'], role='quality', reviewer='original',
+                                 basis='play', segment='折返', verdict='rework', notes=' 整案退回，路线无影响'))
+        sp.cmd('review', veto)
+        self.version = sp.build('two')
+        sp.report(self.version, 'first', reviewer='new')
+        sp.pass_duties(self.version)
+        for role in ('gameplay_review', 'art_review', 'quality', 'director'):
+            sp.report(self.version, role)
+        self.assertEqual(self.cmd('status')['veto'], str(veto))
+        for decision in ('approve_grey', 'approve_art'):
+            with self.assertRaisesRegex(ValueError, '整案退回'):
+                self.cmd('user', decision=decision, reference='message', quote='批准')
+        # Historical approvals cannot make art available either.
+        with patch.object(fixture.spatial, 'vetoed', return_value=None):
+            self.approve()
+        self.assertEqual(self.cmd('status')['art'], 'blocked')
+        with self.assertRaisesRegex(ValueError, '整案退回'):
             self.cmd('art')
 
     def test_legacy_ordinary_room(self):
@@ -129,8 +193,10 @@ class GreyGate(unittest.TestCase):
                  cast=[dict(name='上行落脚面', behavior='验证首次通行和回程跳落',
                             source=str(self.sp.file('movement.gd')))])
         self.assertEqual(self.cmd('status')['delivery'], 'submitted')
-        for role in ('first', 'art_review', 'gameplay_review', 'director'):
+        for role in ('first', 'art_review', 'gameplay_review'):
             self.sp.report(self.version, role)
+        with self.assertRaisesRegex(ValueError, '硬职责'):
+            self.sp.report(self.version, 'director')
         with self.assertRaises(ValueError):
             self.approve()
         for altered in ({}, dict(status['duties'], extra='changed')):

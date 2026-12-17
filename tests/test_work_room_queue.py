@@ -1,4 +1,5 @@
 """Exercise the room queue through the original selection, spatial and greybox commands."""
+from pathlib import Path
 import unittest
 
 import test_work_spatial as fixture
@@ -28,11 +29,12 @@ class RoomQueue(unittest.TestCase):
     def grey(self, *args):
         return gate.run(gate.parser().parse_args([str(self.sp.group), *map(str, args)]))
 
-    def prepare(self, *later):
+    def prepare(self, *later, wait=False):
         sp = self.sp
         sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
         duties = dispatch.load(sp.group / 'spatial.json')['context']['硬职责']
-        self.cmd('init', 'P06', *later, '--kind', 'place', '--brief', next(iter(duties.values())), '--count', 4)
+        self.cmd('init', 'P06', *later, '--kind', 'place', '--brief', next(iter(duties.values())), '--count', 4,
+                 *(['--wait-user'] if wait else []))
         self.assertEqual(self.cmd('bind', sp.group)['stage'], 'outline')
         sp.base.observe()
         sp.cmd('expose')
@@ -101,6 +103,39 @@ class RoomQueue(unittest.TestCase):
             self.cmd('receipt', 'P06')
         self.assertEqual(self.cmd('status')['room'], 'P07')
 
+    def test_wait_user_is_bound_to_current_room(self):
+        self.prepare('P07', wait=True)
+        self.deliver()
+        self.finish()
+        self.assertTrue(self.cmd('status')['wait_user'])
+        with self.assertRaisesRegex(ValueError, '逐房等待'):
+            self.cmd('next')
+        self.grey('user', self.file('pause', decision='hold', reference='test-1', quote='暂停'))
+        with self.assertRaisesRegex(ValueError, '逐房等待'):
+            self.cmd('next')
+        self.grey('user', self.file('approved', decision='approve_grey', reference='test-2', quote='灰盒通过'))
+        result = self.cmd('next')
+        self.assertEqual(result['room'], 'P07')
+        self.assertTrue(result['wait_user'])
+        self.assertEqual(result['submitted']['art'], 'blocked')
+
+    def test_ruling_rebuild(self):
+        self.prepare()
+        self.deliver(False)
+        cut = self.file('cut', reviewer='director', decision='rework', notes='替代无法保留原意')
+        self.assertEqual(self.cmd('ruling', cut)['stage'], 'rework')
+        original = cut.read_bytes()
+        cut.write_text('changed')
+        with self.assertRaisesRegex(ValueError, '裁决文件已变'):
+            self.sp.build('invalid', self.route, queue=self.folder)
+        cut.write_bytes(original)
+        previous = self.version['fingerprint']
+        self.version = self.sp.build('two', self.route, queue=self.folder)
+        self.assertNotEqual(previous, self.version['fingerprint'])
+        self.assertEqual(self.cmd('status')['stage'], 'delivery')
+        with self.assertRaisesRegex(ValueError, '当前版本'):
+            self.sp.build('three', self.route, queue=self.folder)
+
     def test_single_room_cuts(self):
         self.prepare()
         self.assertEqual(self.deliver(False)['stage'], 'ruling')
@@ -137,11 +172,39 @@ class RoomQueue(unittest.TestCase):
         sp.build('two', self.route)
         with self.assertRaisesRegex(ValueError, '整案退回'):
             self.cmd('next')
+        group = dispatch.load(sp.group/'group.json')
+        base = group['codes'][group['choice']]
+        author = next(Path(p) for p in sp.paths if dispatch.digest(
+            queue.spatial.selection.concept(Path(p))) == base)
         self.assertEqual(self.cmd('restart', '新构思')['room'], 'P06')
         sp.group = self.root / 'new'
         sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
         with self.assertRaisesRegex(ValueError, '重新起稿'):
             self.cmd('bind', sp.group)
+
+        other = next(Path(p) for p in sp.paths if Path(p) != author)
+        other.write_text('换掉落选稿\n---\n全新方案')
+        sp.group = self.root / 'changed'
+        sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
+        with self.assertRaisesRegex(ValueError, '被否原稿'):
+            self.cmd('bind', sp.group)
+        author.write_text(sp.base.draft.read_text())
+        sp.group = self.root / 'recycled'
+        sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
+        with self.assertRaisesRegex(ValueError, '被否原稿'):
+            self.cmd('bind', sp.group)
+        author.write_text('新构思\n---\n新体验')
+        sp.group = self.root / 'fresh'
+        sp.cmd('freeze', 'P06', *sp.paths, '--counter', '--contract', sp.contract)
+        self.assertEqual(self.cmd('bind', sp.group)['stage'], 'outline')
+        current = dispatch.load(self.folder/'queue.json')['current']
+        build = dict(first=[], reviews=dict(quality=dict(role='quality', reviewer='OUTSIDER')), fingerprint='new')
+        current['versions'] = {'new': {}}
+        with self.assertRaisesRegex(ValueError, '另派质量主审'):
+            queue.independent(current, dict(builds=[build]), build)
+        build['reviews']['quality']['reviewer'] = 'author'
+        with self.assertRaisesRegex(ValueError, '创作者'):
+            queue.independent(current, dict(builds=[build]), build)
 
     def test_rework_resets_evidence(self):
         self.prepare()
@@ -154,6 +217,10 @@ class RoomQueue(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '指纹'):
             self.cmd('delivery', self.delivery)
         self.assertEqual(self.deliver()['stage'], 'first')
+        self.sp.report(self.version, 'first', reviewer='fresh')
+        self.sp.report(self.version, 'quality', reviewer=' QUALITY ', coverage=self.coverage)
+        with self.assertRaisesRegex(ValueError, '另派质量主审'):
+            self.cmd('status')
         self.delivery.write_text('changed')
         with self.assertRaisesRegex(ValueError, '文件已变'):
             self.cmd('status')
@@ -194,6 +261,15 @@ class RoomQueue(unittest.TestCase):
         self.sp.cmd('freeze', 'P06', *self.sp.paths, '--counter', '--contract', self.sp.contract)
         with self.assertRaisesRegex(ValueError, '完全开放'):
             self.cmd('bind', self.sp.group)
+
+    def test_open_cannot_use_unsupported_fewer_candidates(self):
+        for count in (1, 2):
+            with self.assertRaisesRegex(ValueError, '原生四案'):
+                self.cmd('init', 'P11', '--kind', 'open', '--count', count)
+        plan = self.root/'plan.json'
+        dispatch.save(plan, [dict(room='P11', kind='open', count=4), dict(room='P12', kind='open', count=2)])
+        with self.assertRaisesRegex(ValueError, '原生四案'):
+            self.cmd('init', '--plan', plan)
 
     def test_open_and_experience(self):
         with self.assertRaises(ValueError):

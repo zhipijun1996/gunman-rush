@@ -215,6 +215,15 @@ def verdict(build):
     return 'pass' if reviews.keys() == required(build) else 'pending'
 
 
+def vetoed(state):
+    """A later layout, rebuild or regional fork cannot erase a whole-concept veto."""
+    for build in state['builds']:
+        report = build['reviews'].get('quality')
+        if report and report['verdict'] == 'rework' and report['notes'].strip().startswith('整案退回'):
+            return report['source']
+    return None
+
+
 def region_identity(code):
     """Only project confirmed regional material. Never infer identity from the director's draft."""
     if code != 'P':
@@ -346,6 +355,29 @@ def build_version(state, a):
                          first=[], counter=state.get('counter', False), **route))
 
 
+def duty_verdict(folder, state, build):
+    # The gate CLI also calls spatial.check. Only read the sealed entry here,
+    # while we already hold the shared directory lock.
+    from work_grey_gate import checked_gate
+    _, entry = checked_gate(local(folder + '/grey_gate.json'), state, build)
+    return entry.get('review', {}).get('verdict', 'pending')
+
+
+def check_queue_return(a, state, build):
+    """Only a sealed cut ruling for this exact build permits a queue-driven rebuild."""
+    require(a.queue.startswith('build/') and build, '须指定当前构建的房间队列')
+    queue = load(local(a.queue + '/queue.json'))
+    require(queue.pop('seal') == digest(queue), '队列记录已变')
+    current = queue['current']
+    require(current.get('folder') == a.folder and current.get('batch') == state['batch'],
+            '队列未绑定当前空间组')
+    entry = current.get('versions', {}).get(build['fingerprint'], {})
+    ruling = entry.get('ruling', {})
+    require(ruling.get('fingerprint') == build['fingerprint'] and ruling.get('decision') == 'rework',
+            '队列无当前版本的删改退回裁决')
+    require(hashes(entry['files']) == entry['files'], '创意交付或裁决文件已变')
+
+
 def advance(root, state, a):
     group, facts, rows = check(root, state)
     stage = group['round']
@@ -385,11 +417,20 @@ def advance(root, state, a):
     else:
         require(stage == 'selected', '须完成总监选稿')
         current = current_build(state)
+        duties = group.get('duties')
         if action in ('review', 'first'):
             require(current, '缺少当前布局的动态证据')
             review(state, a.report, action == 'first')
+            if duties and 'first' in current:
+                # Include the prospective signer in the independence check before saving.
+                duty = duty_verdict(a.folder, state, current)
+                if current['reviews'].get('director', {}).get('verdict') == 'pass':
+                    require(duty == 'pass', '总监通过前须完成本版硬职责独立复核并通过')
             return
-        require(not current or verdict(current) == 'rework', '本版尚未退回')
+        if getattr(a, 'queue', None) is not None:
+            check_queue_return(a, state, current)
+        elif current and verdict(current) != 'rework':
+            require(duties and duty_verdict(a.folder, state, current) == 'rework', '本版尚未退回')
         if action == 'layout':
             require(needs_layout(state) or current, '当前布局尚未验证')
             state['layouts'].append(attach(state, a.layout, a.feasibility))
@@ -467,6 +508,8 @@ def parser():
             child.add_argument('--enemy', action='store_true', help='本版首遇封存、独审初读后给玩法复核者的怪物问题')
         if name == 'build':
             child.add_argument('--route', nargs='+', metavar='节点', help='按走法指定需整程独审的起点、途经点与终点')
+        if name in ('layout', 'build'):
+            child.add_argument('--queue', help='引用当前房间队列目录中本版关键创意删改的退回裁决')
     return cli
 
 

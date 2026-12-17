@@ -28,10 +28,14 @@ def start(args):
         require(type(item['count']) is int and item['count'] in MODES.values(), '逐房指定原生创作案数')
         require(item['kind'] in KINDS, '请指定首轮类型')
         if item['kind'] == 'open':
+            require(item['count'] == MODES['studio'], '完全开放首轮仅支持原生四案')
             require(item.get('brief') is None, '完全开放首轮不预置方向')
         else:
             string(item.get('brief'), '本房体验方向或场所保真要求')
-    return dict(plan=plan, done=[], current=dict(history=[]))
+    queue = dict(plan=plan, done=[], current=dict(history=[]))
+    if args.wait_user:
+        queue['wait_user'] = True
+    return queue
 
 
 def view(queue):
@@ -39,6 +43,8 @@ def view(queue):
     if index == len(queue['plan']):
         return dict(stage='complete', completed=index)
     result = dict(queue['plan'][index], stage='draft', completed=index, remaining=len(queue['plan']) - index)
+    if queue.get('wait_user'):
+        result['wait_user'] = True
     if not result.get('brief'):
         result.pop('brief', None)
     return result
@@ -57,7 +63,11 @@ def check_direction(result, state):
         require(any(result['brief'] in text for text in values), '方向须摘自同版匿名材料的对应意图或硬职责')
 
 
-def inspect_group(folder, result):
+def concepts(group):
+    return digest(sorted(group['codes'].values()))
+
+
+def inspect_group(folder, result, history):
     require(folder.startswith('build/'), '须绑定 build/ 空间封存组')
     path = local(folder + '/spatial.json')
     state = load(path)
@@ -69,16 +79,70 @@ def inspect_group(folder, result):
     result.update(folder=folder, stage=group['round'])
     if group['round'] == 'selected':
         result['core'] = group.get('plan', {}).get('core', group['reason'])
-    return state, digest(sorted(group['codes'].values()))
+    submitted = set(group['codes'].values())
+    if 'revision' in group:
+        submitted.add(digest(group['revision']))
+    for prior in history:
+        require(not submitted.intersection(prior.get('rejected', [])), '整案退回后须重新起稿，不能复用被否原稿或改稿')
+    return state, concepts(group)
 
 
-def vetoed(state):
-    # A later layout, rebuild or regional fork cannot erase a whole-concept veto.
-    for build in state['builds']:
-        report = build['reviews'].get('quality')
-        if report and report['verdict'] == 'rework' and report['notes'].strip().startswith('整案退回'):
-            return report['source']
-    return None
+def reviewers(build):
+    return [*build.get('first', []), *build['reviews'].values(), *build.get('earlier', [])]
+
+
+def duty_records(folder):
+    path = local(folder + '/grey_gate.json')
+    if not path.exists():
+        return {}
+    data = load(path)
+    require(data.pop('seal') == digest(data), '职责记录已变')
+    return data
+
+
+def retire(current, reason):
+    # Use sealed metadata, even if an evidence file is stale. Do not discard a veto.
+    folder = current['folder']
+    state = load(local(folder + '/spatial.json'))
+    require(state.pop('seal') == digest(state) and state['batch'] == current['batch'], '请恢复绑定组的封存记录')
+    if spatial.vetoed(state):
+        path = state.get('region', {}).get('selection', folder + '/group.json')
+        group = spatial.selection.read_state(local(path))
+        require(concepts(group) == current['concepts'], '被否稿件已变')
+        current['rejected'] = [group['codes'][group['choice']]]
+        if 'revision' in group:
+            current['rejected'].append(digest(group['revision']))
+    seen = [r for b in state['builds'] for r in reviewers(b)]
+    seen.extend(entry['review'] for entry in duty_records(folder).values() if 'review' in entry)
+    current['observers'] = sorted({grey.identity(r['reviewer']) for r in seen})
+    current['quality'] = sorted({grey.identity(r['reviewer']) for r in seen if r.get('role') == 'quality'})
+    history = current.pop('history')
+    history.append(dict(current, reason=string(reason, '重新起稿依据')))
+    return dict(history=history)
+
+
+def independent(current, state, build):
+    authors = {grey.identity(name) for item in [*current['history'], current]
+               for version in item.get('versions', {}).values()
+               for name in version.get('delivery', {}).get('creators', [])}
+    seen = {name for item in current['history'] for name in item.get('observers', [])}
+    seen.update(grey.identity(r['reviewer']) for b in state['builds'][:-1] for r in reviewers(b))
+    reports = reviewers(build)
+    for fingerprint, row in duty_records(current['folder']).items():
+        if 'review' in row:
+            if fingerprint == build['fingerprint']:
+                reports.append(row['review'])
+            else:
+                seen.add(grey.identity(row['review']['reviewer']))
+    entry = current['versions'][build['fingerprint']]
+    require(not authors.intersection(grey.identity(r['reviewer']) for r in reports)
+            and not seen.intersection(map(grey.identity, entry.get('delivery', {}).get('creators', []))),
+            '创作者不可跨版代签首遇、独审或总监')
+    prior = {name for item in current['history'] for name in item.get('quality', [])}
+    prior.update(grey.identity(r['reviewer']) for b in state['builds'][:-1]
+                 for r in reviewers(b) if r.get('role') == 'quality')
+    require(not prior.intersection(grey.identity(r['reviewer']) for r in reviewers(build)
+                                   if r.get('role') == 'quality'), '改版须另派质量主审')
 
 
 def evidence(entry, args, result, build):
@@ -120,6 +184,7 @@ def review_stage(current, state, result, args):
         require(hashes(entry['files']) == entry['files'], '创意交付或裁决文件已变')
     if args.action in ('delivery', 'ruling'):
         evidence(entry, args, result, build)
+    independent(current, state, build)
     verdict = spatial.verdict(build)
     delivery = entry.get('delivery')
     ruling = entry.get('ruling')
@@ -131,11 +196,6 @@ def review_stage(current, state, result, args):
         result['stage'] = 'rework'
     else:
         reviews = build['reviews']
-        authors = {grey.identity(name) for version in current['versions'].values()
-                   for name in version.get('delivery', {}).get('creators', [])}
-        observers = [*build['first'], *reviews.values(), *build.get('earlier', [])]
-        require(not authors.intersection(grey.identity(r['reviewer']) for r in observers),
-                '创作者不可代签首遇、独审或总监')
         if ruling and 'director' in reviews:
             require(grey.identity(ruling['reviewer']) == grey.identity(reviews['director']['reviewer']),
                     '删改裁决与最终总监身份不符')
@@ -146,9 +206,7 @@ def review_stage(current, state, result, args):
         gate = grey.run(argparse.Namespace(folder=result['folder'], action='status'))
         require(gate['fingerprint'] == fingerprint, '构建已切换，请重新核对')
         if gate['duties'] and gate['delivery'] == 'submitted':
-            data = load(local(result['folder'] + '/grey_gate.json'))
-            require(data.pop('seal') == digest(data), '职责记录已变')
-            submitted = data[fingerprint]['submit']
+            submitted = duty_records(result['folder'])[fingerprint]['submit']
             require(set(map(grey.identity, submitted['creators'])) ==
                     set(map(grey.identity, delivery['creators'])), '灰盒交付作者不一致')
         if gate['review'] == 'rework':
@@ -166,9 +224,9 @@ def receipt(queue, args):
             item = load(local(record['receipt']))
             require(digest(item) == record['seal'], '已交回执已变')
             result = dict(queue['plan'][index])
-            state, concepts = inspect_group(item['folder'], result)
+            state, concepts = inspect_group(item['folder'], result, item['history'])
             require(state['batch'] == item['batch'] and concepts == item['concepts']
-                    and not vetoed(state), '已交组已变')
+                    and not spatial.vetoed(state), '已交组已变')
             review_stage(item, state, result, argparse.Namespace(action='status'))
             require(result['stage'] == 'await_user' and result['fingerprint'] == item['fingerprint'],
                     '已交版本已变，须重新核验')
@@ -185,11 +243,11 @@ def update(queue, args):
     folder = current.get('folder')
     if args.action == 'bind':
         require(args.group != args.folder, '队列与空间组须使用不同目录')
-        state, concepts = inspect_group(args.group, result)
+        state, concepts = inspect_group(args.group, result, current['history'])
         if folder:
             require(folder + '/spatial.json' in state['files'] and 'region' in state
                     and spatial.needs_layout(state) and concepts == current['concepts']
-                    and not vetoed(state), '换组须为当前组的区域二创且无整案退回')
+                    and not spatial.vetoed(state), '换组须为当前组的区域二创且无整案退回')
         else:
             require(result['stage'] == 'outline' and not state['builds'], '请从本房首轮冻结开始绑定')
             require(all(item['concepts'] != concepts for item in current['history']), '退回后须重新起稿')
@@ -199,14 +257,11 @@ def update(queue, args):
         require(args.action == 'status', '请先绑定本房冻结组')
         return result
     if args.action == 'restart':
-        # Recovery also works when a source or report has gone stale. Never reuse that batch.
-        history = current.pop('history')
-        history.append(dict(current, reason=string(args.reason, '重新起稿依据')))
-        queue['current'] = dict(history=history)
+        queue['current'] = retire(current, args.reason)
         return view(queue)
-    state, concepts = inspect_group(folder, result)
+    state, concepts = inspect_group(folder, result, current['history'])
     require(state['batch'] == current['batch'] and concepts == current['concepts'], '绑定批次已变')
-    veto = vetoed(state)
+    veto = spatial.vetoed(state)
     if veto:
         require(args.action == 'status', '整案退回，须 restart 并重新起稿')
         result.update(stage='rejected', veto=veto)
@@ -214,6 +269,8 @@ def update(queue, args):
     review_stage(current, state, result, args)
     if args.action == 'next':
         require(result['stage'] == 'await_user', '本房未完成灰盒独审及裁决')
+        if queue.get('wait_user'):
+            require(result['user'] in ('approve_grey', 'approve_art'), '逐房等待用户明确批准当前灰盒')
         require(load(local(folder + '/spatial.json'))['seal'] == digest(state), '空间记录已变')
         # Publish the immutable receipt first. A crash before saving the cursor leaves
         # only an unreferenced file, never a skipped room or a dangling receipt.
@@ -258,6 +315,7 @@ def parser():
     commands = cli.add_subparsers(dest='action', required=True)
     init = commands.add_parser('init')
     init.add_argument('rooms', nargs='*')
+    init.add_argument('--wait-user', action='store_true', help='每房等待用户批准本版灰盒后才可交接')
     init.add_argument('--plan')
     init.add_argument('--count', type=int, choices=sorted(MODES.values()))
     init.add_argument('--kind', choices=KINDS)

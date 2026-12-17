@@ -9,11 +9,13 @@ python3 tools/work_room_queue.py build/m7-r1/queue init P11 --kind open --count 
 python3 tools/work_room_queue.py build/m7-r1/queue status
 ```
 
+约定逐房等用户批准时，建队加 `--wait-user`，例如 `init --plan build/job/rooms.json --wait-user`。该开关随队列恢复。默认可按序完成各房灰盒再批量送审。
+
 多房同要求可在 init 后依次写房号。不同要求用 `init --plan build/job/rooms.json`，传有序数组。每项包含 room、kind、count，非开放另含 brief。只在建队时读计划，之后从队列恢复。案数逐房按独立委托确定，采用现有 solo、duo、studio 对应的 1、2、4 案。多房不减案，开队后不能改单房预算。沿用原合同能产生的案数，避免为凑数加入使命。案数只约束交接，不规定创作内容。
 
 | kind | 取材和核验 |
 | --- | --- |
-| open | 原生完全开放房，首轮不附使命方向、切入点或硬职责。不可设置 brief。 |
+| open | 原生完全开放房仅能生成四案，建队须填 count 为 4。首轮不附使命方向、切入点或硬职责。不可设置 brief。 |
 | experience | brief 摘自匿名材料「房间意图」中的体验方向。 |
 | place | brief 摘自「硬职责」中须保真的场所要求。 |
 
@@ -25,10 +27,10 @@ python3 tools/work_room_queue.py build/m7-r1/queue status
 
 1. `work_spatial.py` 用同合同 `freeze P11 … --contract build/m7-r1/contract.json --counter`。在初读前执行 `python3 tools/work_room_queue.py build/m7-r1/queue bind build/m7-r1/group`。未启用独立主审、房号或案数不符均拒收。
 2. 由原生流程完成初读、揭示、顾问和总监取舍。启动区域二创时，在新组布局前用相同 bind 命令绑定新目录。只接收承接当前封存组的区域组。多案关键创意取提炼记录 plan.core，单稿直选取 reason。总监写明要保留的玩家体验或场所关系。
-3. 布局、可行性和真实动态灰盒走原空间组。每版 build 传 `--route 起点 … 终点`。队列 status 返回本版 fingerprint 和 core。首遇前由作者交 `delivery 报告.json`，含 fingerprint、core 原文、creators 身份数组、preserved 布尔值、notes 中的可核验依据。可与 `work_grey_gate.py` 的 submit 共用一份交付，后者仍须 traces 和 cast。遇到关键删减或替代，作者明确填 false，停止向下交接。由总监另交 `ruling 报告.json`，含 fingerprint、reviewer、decision（accept 或 rework）、notes。裁决者不能是作者，最终裁决由同一总监负责。创意取舍不能撤销硬职责。
-4. 走 `work_spatial.py` 的 first 和 review。首遇封存后独立进行美术、玩法、质量主审，涉及硬职责的房间同时在 `work_grey_gate.py` 完成 submit、独立 review。齐备后总监最后裁决。作者不得代审，各审核人分开。质量主审复用 role 为 quality 的原生报告，判断整房体验并检查撇开亮点后的薄弱段。通过时必须如实记录实操 play 或原速 realtime、片段 segment、同路线 coverage 的 route、start_frame、end_frame、continuous_frames。亲自用真实 Godot 输入脚本走完全程须写明观察方式、日志和限制，不能据此声称人类手感。静帧、截段或工程测试不能代签整程。
-5. 主审局部退回填 verdict 为 rework，整案退回另让 notes 以「整案退回」开头并说明依据。任何原生退回都阻断通过，不能由总监覆盖。整案退回在队列显示 rejected，重建、换布局、区域二创均不能解除。用 `restart 退回依据` 保留历史，在同一房新目录重新起稿和绑定。不得把同一批稿件重排交回。选稿淘汰、删改裁决拒绝或证据损坏无法恢复时也可重启。局部返工由原空间组记录真实退回后重新封存，旧版交付和全部审核不能沿用。
-6. `status` 显示 await_user 后执行 `next`。该命令重验本房并归档指纹，切换至下一房或 complete。约定逐房等待人工时先停在当前房。完成仅表示灰盒队列已交接。用 `receipt P11` 单独核验已交房间。用户明确授权前美术仍被阻止，正式开工另验 `work_grey_gate.py 空间组 art`。任何人不得代填用户批准。
+3. 布局、可行性和真实动态灰盒走原空间组。每版 build 传 `--route 起点 … 终点`。队列 status 返回本版 fingerprint 和 core。首遇前由作者交 `delivery 报告.json`，含 fingerprint、core 原文、creators 身份数组、preserved 布尔值、notes 中的可核验依据。可与 `work_grey_gate.py` 的 submit 共用一份交付，后者仍须 traces 和 cast。遇到关键删减或替代，作者明确填 false，停止向下交接。由总监另交 `ruling 报告.json`，含 fingerprint、reviewer、decision（accept 或 rework）、notes。裁决者不能是作者，最终裁决由同一总监负责。创意取舍不能撤销硬职责。删改裁决为 rework 时，原空间组的 layout 或 build 可加 `--queue build/m7-r1/queue` 核验该版退回并重做，不得沿用旧裁决再次重建。
+4. 走 `work_spatial.py` 的 first 和 review。首遇封存后独立进行美术、玩法、质量主审，涉及硬职责的房间同时在 `work_grey_gate.py` 完成 submit、独立 review。齐备后总监最后裁决。作者不得代审，各审核人分开。每版另派未主审过该房的质量主审，跨版或重启也须保持作者与审核人分离。质量主审复用 role 为 quality 的原生报告，判断整房体验并检查撇开亮点后的薄弱段。通过时必须如实记录实操 play 或原速 realtime、片段 segment、同路线 coverage 的 route、start_frame、end_frame、continuous_frames。亲自用真实 Godot 输入脚本走完全程须写明观察方式、日志和限制，不能据此声称人类手感。静帧、截段或工程测试不能代签整程。
+5. 主审局部退回填 verdict 为 rework，整案退回另让 notes 以「整案退回」开头并说明依据。任何原生退回都阻断通过，不能由总监覆盖。整案退回在队列显示 rejected，重建、换布局、区域二创均不能解除。用 `restart 退回依据` 保留历史，在同一房新目录重新起稿和绑定。不得把同一批稿件重排交回。绑定时核对被否原稿和二创稿的正文摘要，单换落选稿不能解除否决。其余未被否决的创意仍可发展。改写文字掩盖原方案须由独审辨认。选稿淘汰、删改裁决拒绝或证据文件损坏时也可重启，须保留原封存记录。局部返工由原空间组记录真实退回后重新封存，旧版交付和全部审核不能沿用。
+6. `status` 显示 await_user 后执行 `next`。该命令重验本房并归档指纹，切换至下一房或 complete。启用 `--wait-user` 后，未收到用户对本版明确批准或最新决定为 hold 时，next 拒绝换房。用户只批准灰盒时用 `work_grey_gate.py 空间组 user 报告.json` 记录该版 fingerprint、decision 为 approve_grey、真实消息定位 reference 和原话 quote。该决定不开放美术。用户明确批准本版进入美术时才用 approve_art。完成仅表示灰盒队列已交接。用 `receipt P11` 单独核验已交房间。用户明确授权前美术仍被阻止，正式开工另验 `work_grey_gate.py 空间组 art`。任何人不得代填用户批准。
 
 状态文件由单写者加锁并原子替换。中断后运行 status 续接，禁止手改封存文件。指纹与文件摘要只能校验材料一致性，不能判断新意、体验或是否如实报告删改，这些由独立审阅者核实。
 

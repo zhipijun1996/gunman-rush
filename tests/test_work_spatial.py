@@ -4,6 +4,7 @@ import unittest
 
 import test_dispatch_selection as fixture
 import dispatch
+import work_grey_gate as grey
 import work_spatial as spatial
 
 
@@ -80,11 +81,25 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd('layout', self.file('plan'), self.file('feasibility'))
 
-    def build(self, name, route=None):
+    def build(self, name, route=None, queue=None):
         return self.cmd('build', name, self.file(name),
                         self.file(name+'.webm', b'\x1aE\xdf\xa3'+name.encode()),
                         self.file(name+'.png', b'\x89PNG\r\n\x1a\n'+name.encode()),
-                        *(['--route', *route] if route else []))
+                        *(['--route', *route] if route else []), *(['--queue', queue] if queue else []))
+
+    def pass_duties(self, version):
+        name = version['version']
+
+        def record(action, **fields):
+            path = self.base.root / f'{name}-{action}.json'
+            dispatch.save(path, dict(fingerprint=version['fingerprint'], **fields))
+            return grey.run(grey.parser().parse_args([str(self.group), action, str(path)]))
+
+        result = record('submit', creators=['author'], traces=[str(self.file(name+'.csv'))],
+                        cast=[dict(name='地形', behavior='折返', source=str(self.file(name+'.gd')))])
+        checks = {key: dict(segment='折返', notes='观察'+key, evidence=str(self.base.root / (name+'.webm')))
+                  for key in result['duties']}
+        record('review', reviewer='duty', basis='play', checks=checks, verdict='pass')
 
     def report(self, version, role, verdict='pass', reviewer=None, basis='realtime', segment='过缝后到出口',
                coverage=None):
@@ -171,6 +186,7 @@ class SpatialReview(unittest.TestCase):
             self.report(v, 'director')
         self.assertFalse(self.cmd('status')['live'])
         self.report(v, 'gameplay_review', reviewer='fresh', basis='play')
+        self.pass_duties(v)
         final = self.report(v, 'director')
         self.assertEqual(final['creative'], 'pass')
         self.assertTrue(final['live'])
@@ -196,6 +212,7 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.report(v, 'director')
         self.report(v, 'quality', reviewer='counter-fresh')
+        self.pass_duties(v)
         self.assertEqual(self.report(v, 'director')['creative'], 'pass')
 
     def test_counter_route_supplement_keeps_partial_and_requires_continuity(self):
@@ -223,6 +240,7 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.report(v, 'quality', reviewer='Quality', coverage=full)
         self.report(v, 'quality', reviewer='new', segment='底口至巢再回底口', coverage=full)
+        self.pass_duties(v)
         result = self.report(v, 'director')
         self.assertEqual(result['creative'], 'pass')
         self.assertTrue(result['live'])
@@ -345,8 +363,10 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd('region', source, direction)
         self.group = source
-        for role in ('first', 'gameplay_review', 'art_review', 'quality', 'director'):
+        for role in ('first', 'gameplay_review', 'art_review', 'quality'):
             self.report(v, role)
+        self.pass_duties(v)
+        self.report(v, 'director')
         old = (source / 'spatial.json').read_bytes()
         self.group = target
         status = self.cmd('region', source, direction)
@@ -369,8 +389,10 @@ class SpatialReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.report(w, 'first', reviewer=old_reviewer)
         self.report(w, 'first', reviewer='newcomer')
-        for role in ('gameplay_review', 'art_review', 'quality', 'director'):
-            status = self.report(w, role)
+        for role in ('gameplay_review', 'art_review', 'quality'):
+            self.report(w, role)
+        self.pass_duties(w)
+        status = self.report(w, 'director')
         self.assertEqual(status['creative'], 'pass')
         self.assertEqual((source / 'spatial.json').read_bytes(), old)
         self.group = self.base.root / 'next'
@@ -412,6 +434,7 @@ class SpatialReview(unittest.TestCase):
         self.report(second, 'art_review')
         self.assertEqual(self.cmd('status')['creative'], 'pending')
         self.assertEqual(self.report(second, 'gameplay_review')['creative'], 'pending')
+        self.pass_duties(second)
         self.assertEqual(self.report(second, 'director')['creative'], 'pass')
         for path in [self.group / 'revision.svg', self.base.root / 'one.webm', self.base.root / 'two.png']:
             prior = path.read_bytes()
