@@ -27,6 +27,7 @@ func attach(host: Node2D) -> void:
 	add_child(wind)
 	process_physics_priority = 1260 # after WorldCamera
 	room.actor.jump_ability.accepted_jump.connect(_on_jump)
+	room.ferry.gift_granted.connect(stage.offer_gift)
 	var entities: Dictionary = host.session.active_document.entities
 	_geometry = room.layout.duplicate()
 	_geometry.lips = [entities.west_lip.properties.points, entities.east_lip.properties.points]
@@ -61,6 +62,7 @@ func _present() -> void:
 		"bug":room.hazard.position, "bug_state":room.hazard.phase,
 		"L":_bell("L"), "R":_bell("R"), "bridge":room.mechanism.bridge_state,
 		"shortcut":room.mechanism.shortcut_open, "latch":room.latch_open,
+		"active":room.session.lifetime.active and room.actor.active, "flight":ferry.FLIGHT,
 		"phase":ferry.phase, "age":ferry.age, "deck":ferry.deck, "nest":ferry.nest, "saved":ferry.saved,
 		"jump":_jumped, "recoil":player.recoil_burst_remaining>0,
 		"landed":grounded and not _last_floor, "prev_v":_previous_velocity,

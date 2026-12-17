@@ -2,6 +2,7 @@ extends Node2D
 ## Local to this room. The player motor owns contact, jump and drop-through.
 signal departed
 signal reunited
+signal gift_granted(amount: int)
 
 const BOARD := 0.25
 const RISE := 3.0
@@ -24,6 +25,7 @@ var _return_from: float
 var _aboard := 0.0
 var _away := 0.0
 var _approach_ride := false
+var _retry_in := 0.0
 
 func _rect(spec: Array) -> Rect2:
 	return Rect2(spec[0], spec[1], spec[2], spec[3])
@@ -62,9 +64,6 @@ func _enter(next: String) -> void:
 			departed.emit()
 		"returning":
 			_return_from = deck.position.y
-		"joining":
-			saved = true
-			reunited.emit()
 
 func _released() -> bool:
 	var m = room.mechanism
@@ -72,6 +71,7 @@ func _released() -> bool:
 
 func reset(fresh: bool) -> void:
 	if fresh: saved = false
+	_retry_in = 0.0
 	riding = false
 	deck.position.y = _bottom
 	if not _carrier or phase not in ["bound", "ready"]: _new_carrier()
@@ -91,8 +91,23 @@ func _move(from: float, to: float, duration: float) -> void:
 	var y := lerpf(from,to,smoothstep(0.0,duration,age))
 	_carrier.position = Vector2(deck.get_center().x,y + deck.size.y*0.5)
 
+func _settle() -> void:
+	var grant: bool = room.gift_pending()
+	if not room.remember("reunion"):
+		_retry_in = 0.5
+		return
+	if not saved:
+		saved = true
+		_enter("home")
+		reunited.emit()
+	if grant: gift_granted.emit(room.GIFT_AMOUNT)
+
 func advance(dt: float) -> void:
 	age += dt
+	_retry_in = maxf(0.0, _retry_in - dt)
+	# Saves from before the gift already have both birds at home.
+	if saved and _retry_in == 0.0 and room.gift_pending() and _on_nest():
+		_settle()
 	deck.position.y = _carrier.position.y - deck.size.y*0.5
 	riding = phase != "bound" and _carrier.carries_player()
 	_aboard = _aboard + dt if riding else 0.0
@@ -113,12 +128,12 @@ func advance(dt: float) -> void:
 				_move(_bottom,_top,RISE)
 		"high":
 			if riding: _approach_ride = true
-			if not saved and _approach_ride and _on_nest() and room.remember("reunion"):
+			if not saved and _approach_ride and _on_nest():
 				_enter("joining")
 			elif _away >= 1.75:
 				_enter("returning")
 		"joining":
-			if age >= FLIGHT: _enter("home")
+			if age >= FLIGHT and _retry_in == 0.0: _settle()
 		"home":
 			if age >= 0.7 and not riding: _enter("returning")
 		"returning":

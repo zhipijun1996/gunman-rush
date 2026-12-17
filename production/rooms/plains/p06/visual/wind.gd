@@ -143,11 +143,11 @@ func advance(g: Dictionary, s: Dictionary) -> void:
 	for side in ["L","R"]: _bell(g,s,side)
 	if s.phase=="home" and not home and s.age<.1:
 		home = true
-		for i in 23:
-			var dir := Vector2.UP.rotated(rng.randf_range(-1.24,1.24))
-			var star := i%4==0
+		# Keep the space above the beak clear for the handoff.
+		for i in 8:
+			var dir := Vector2.UP.rotated(rng.randf_range(.78,1.24) * (-1 if i%2 else 1))
 			_scatter(NEST+dir*23,dir*rng.randf_range(127,273)+Vector2(10,-64),
-				rng.randf_range(1.12,1.92), CREAM if star else [PEACH,CORAL,CREAM][i%3], rng.randf_range(4.2,7.7),star)
+				rng.randf_range(.42,.74), CORAL if i%3 else PEACH, rng.randf_range(3.8,5.6))
 
 func present(s: Dictionary) -> void:
 	camera = s.center

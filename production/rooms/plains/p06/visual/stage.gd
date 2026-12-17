@@ -8,6 +8,18 @@ var flags: Array[Vector2] = []
 var s: Dictionary
 var t: float
 
+const NEST := Vector2(1186,572)
+const RELEASE := .48
+const CATCH := 1.0
+const FINISH := 1.7
+var _gift := Node2D.new()
+var _amount := 0
+var _start_tick := 0
+var _elapsed := FINISH
+var _launch: Vector2
+var _mother: Transform2D
+var _flight := 0.0
+
 func present(geom: Dictionary, state: Dictionary) -> void:
 	g = geom
 	s = state
@@ -21,6 +33,11 @@ func present(geom: Dictionary, state: Dictionary) -> void:
 				radial.set_pixel(x,y,Color(1,1,1,pow(maxf(0.,1.-a),2.45)))
 		halo = ImageTexture.create_from_image(radial)
 		_cache_ground()
+		# The coin crosses in front of the hero. Keep the nest behind them.
+		_gift.z_index = 14
+		add_child(_gift)
+		_gift.draw.connect(_draw_gift)
+	_pose_birds()
 	queue_redraw()
 
 func _cache_ground() -> void:
@@ -222,43 +239,86 @@ func feather_lift(a):
 			dot(q,2,fade(LIGHT,sin(f*PI)))
 
 
+func offer_gift(amount: int) -> void:
+	# Only the committed event starts this. Saved birds have no pending effect.
+	_amount = amount
+	_start_tick = s.tick + 1
+	_elapsed = 0.
+
+func _pose_birds() -> void:
+	_flight = clampf(s.age / s.flight,0,1) if s.phase=="joining" else (1. if s.saved else 0.)
+	var angle := sin(t*2.3)*.036 + .15*sin(PI*_flight)
+	angle -= smoothstep(.86,1.,_flight)*(.10+.04*sin(t*3.3))
+	var origin := NEST + Vector2(28,-6)
+	if _amount > 0:
+		var previous := _elapsed
+		_elapsed = (s.tick-_start_tick)/60. if s.active and s.saved else FINISH
+		if _elapsed >= FINISH or _elapsed < 0.:
+			_amount = 0
+			_elapsed = FINISH
+		else:
+			var lift := smoothstep(.14,.34,_elapsed) - smoothstep(RELEASE,.82,_elapsed)
+			var toss := smoothstep(.40,RELEASE,_elapsed) - smoothstep(RELEASE,.66,_elapsed)
+			angle += .40*lift+.13*toss
+			origin += Vector2(-5*toss,-3*lift-3*toss)
+			if previous < CATCH and _elapsed >= CATCH:
+				GameAudio.cue(self,&"coin")
+		_gift.queue_redraw()
+	_mother = Transform2D(angle,origin)
+	if _elapsed <= RELEASE:
+		_launch = _mother * Vector2(-31,-29-.52*sin(t*3.))
+
+func _draw_gift() -> void:
+	if not _amount or _elapsed < .26: return
+	var chest: Vector2 = s.hero
+	if _elapsed < CATCH:
+		var u := clampf((_elapsed-RELEASE)/(CATCH-RELEASE),0,1)
+		var at := _launch.lerp(chest,u) - Vector2(0,64*4*u*(1.-u))
+		var scale_factor := smoothstep(.26,.34,_elapsed) * lerpf(.8,1.3,smoothstep(0.,.22,u))
+		scale_factor *= 1.-.6*smoothstep(.90,1.,u)
+		PixelVfx.clip(_gift,&"coin-turn",at,u,0,Color.WHITE,Vector2.ONE*scale_factor)
+		if u > .05 and u < .64:
+			PixelVfx.glint(_gift,at+Vector2(8,-8),5.,Color("fff3c0"),sin(PI*u))
+		return
+	var age := _elapsed-CATCH
+	PixelVfx.clip(_gift,&"collect",chest,age/.24)
+	var pos := chest - Vector2(0,32+22*smoothstep(0.,.45,age))
+	var opacity := smoothstep(0.,.06,age) - smoothstep(.46,FINISH-CATCH,age)
+	var font := ThemeDB.fallback_font
+	var label := "+%d" % _amount
+	pos.x -= font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x*.5
+	_gift.draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,5,Color("442031",opacity))
+	_gift.draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffdf6a",opacity))
+
 func creatures():
-	var a=Vector2(1186,572)
-	var flying=s.phase=="joining"
-	var u=clampf(s.age/1.4,0,1) if flying else (1. if s.saved else 0.)
-	var chick=(s.deck.position+Vector2(39,0)).lerp(a+Vector2(-11,-9),u)+Vector2(0,-sin(u*PI)*105)
-	if visible_at(a,130):
-		glow(a+Vector2(0,-26),68,"ffcb82",.33)
-		sprite("props/meadow",Rect2(20,644,612,284),Rect2(a-Vector2(75,46),Vector2(150,66)),Color("cdc9e3"))
-		bird(a+Vector2(19,-6),false,false)
+	var flying=_flight<1. and s.phase=="joining"
+	var chick=(s.deck.position+Vector2(39,0)).lerp(NEST+Vector2(-14,-9),_flight)+Vector2(0,-sin(_flight*PI)*105)
+	if visible_at(NEST,130):
+		glow(NEST+Vector2(0,-26),68,"ffcb82",.33)
+		sprite("props/meadow",Rect2(20,644,612,284),Rect2(NEST-Vector2(75,46),Vector2(150,66)),Color("cdc9e3"))
+		draw_set_transform_matrix(_mother)
+		var h=sin(t*3.)*1.05
+		sprite("crest",Rect2(530,91,575,359),Rect2(-25,-53-h,88,55+h))
+		reset()
 	if visible_at(chick,70):
 		if not flying: oval(chick,12,2.5,"251438bd")
-		bird(chick,true,flying)
-	if visible_at(s.bug): beetle()
-
-func bird(a,small,fly):
-	var angle=sin(t*2.3)*.036
-	var h=sin(t*3.)*1.05
-	# Parent cranes up during approach, then tucks its head to the fledgling.
-	if not small:
-		if s.phase=="joining": angle+=.15*sin(PI*s.age/1.4)
-		elif s.saved: angle-=.10+.07*sin(t*3.3)
-		place(a.x,a.y,angle)
-		sprite("crest",Rect2(530,91,575,359),Rect2(-25,-53-h,88,55+h))
-	else:
-		if fly: angle=-.32*cos(PI*s.age/1.4)
-		place(a.x,a.y,angle)
+		var angle=sin(t*2.3)*.036
+		var h=sin(t*3.)*1.05
+		if flying: angle=-.32*cos(PI*_flight)*(1.-smoothstep(.80,1.,_flight))
+		angle -= .12*smoothstep(.90,1.,_flight)
+		place(chick.x,chick.y,angle)
 		var bounds=Rect2(-18,-30+h,34,31-h)
 		for n in [Vector2.LEFT,Vector2.RIGHT,Vector2.DOWN,Vector2.UP]:
 			sprite("crest",Rect2(1178,168,302,280),Rect2(bounds.position+n*1.1,bounds.size),Color("120e22"))
 		sprite("crest",Rect2(1178,168,302,280),bounds)
-		if fly:
+		if flying:
 			var y=sin(t*24)*14
 			for i in 3:
 				var target=Vector2(-24+4*i,-18+4*i+y)
 				slash(Vector2(-1,-13),target,4,DEEP)
 				slash(Vector2(-3,-13),target+Vector2(2,1),2.6,"7ac3b2")
-	reset()
+		reset()
+	if visible_at(s.bug): beetle()
 
 func beetle():
 	var bug=s.bug

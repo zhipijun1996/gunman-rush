@@ -1,5 +1,9 @@
 extends "res://tests/plains_route_driver.gd"
 ## Production touch routes. Fixtures supply approach rooms, W/H grants and the lethal damage request.
+const GIFT := "income:P06/reunion"
+const HOME := "P06/reunion"
+var before_rescue: Dictionary
+var gifts: Array[int] = []
 var assembly:
 	get: return host.active.get_node("Plains06")
 var player: PlayerMotor:
@@ -172,11 +176,11 @@ func rescue() -> bool:
 	if not verify(m.bell_count==2 and m.bridge_state==m.OPEN and not assembly.ferry.saved,"ringing opens the bridge without delivering the bird"): return false
 	await ticks(78)
 	if not verify(m.shortcut_open and assembly.ferry.phase=="ready","both gusts unlock the basket"): return false
-	if not verify(await play([["walk",972],["jump",0,12],["boost",0,-1,0,15],["land",0]]) and assembly.ferry.riding,"land on the basket"): return false
-	await ticks(255)
-	if not verify(assembly.ferry.phase=="high" and not assembly.ferry.saved,"riding alone is insufficient"): return false
-	if not verify(await play([["jump",1,22],["land",1],["walk",1138]]) and await stand(554) and assembly.ferry.saved,"jump to the nest to reunite"): return false
+	before_rescue = host.active.state.candidate()
+	if not await reach_nest(): return false
+	if not verify(assembly.ferry.phase=="joining" and unpaid(),"landing starts the flight without granting the gift"): return false
 	await ticks(204)
+	if not verify(assembly.ferry.saved and gifts==[5] and paid(),"the mother pays once when the chick arrives"): return false
 	if not verify(await walk(934) and await stand(1390),"the empty basket has returned"): return false
 	await drop()
 	if not verify(await stand(1638) and await walk(845),"drop through the basket and walk to the grate"): return false
@@ -188,8 +192,61 @@ func rescue() -> bool:
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"return to the well after Continue"): return false
 	return verify(assembly.ferry.saved and assembly.ferry.phase=="ready" and assembly.mechanism.shortcut_open
-		and host.active.services.ledger().gold==47 and host.active.room.physical_action("coin20_P06").opened()
+		and paid() and host.active.room.physical_action("coin20_P06").opened()
 		and host.active.room.physical_action("scatter22_P06").opened(),"persist both bells, birds and receipts")
+
+func unpaid() -> bool:
+	var value := host.active.state.value
+	return not value.story_hosts.has(HOME) and not value.receipts.has(GIFT) and value.services.gold==47 and gifts.is_empty()
+
+func paid() -> bool:
+	var value := host.active.state.value
+	return value.story_hosts.get(HOME)=="done" and value.receipts.get(GIFT,{}).get("source_hash")=="5".sha256_text() and value.services.gold==52
+
+func reach_nest(already_paid := false) -> bool:
+	gifts.clear()
+	assembly.ferry.gift_granted.connect(func(amount: int): gifts.append(amount))
+	if not verify(await play([["walk",972],["jump",0,12],["boost",0,-1,0,15],["land",0]]) and assembly.ferry.riding,"land on the basket"): return false
+	await ticks(255)
+	var unchanged: bool = paid() if already_paid else not host.active.state.value.receipts.has(GIFT) and host.active.services.ledger().gold==47
+	if not verify(assembly.ferry.phase=="high" and gifts.is_empty() and unchanged,"riding alone does not pay"): return false
+	return verify(await play([["jump",1,22],["land",1],["walk",1138]]) and await stand(554),"jump onto the nest")
+
+func reopen_fixture(legacy: bool) -> bool:
+	var state := host.active.state
+	var fixture := before_rescue.duplicate(true)
+	if legacy: fixture.story_hosts[HOME] = "done"
+	if not verify(state.commit(fixture,state.revision),"write a two-bell test slot"): return false
+	await stop_host()
+	await start_host()
+	return verify(host.active.room.room_id=="P06" and assembly.ferry.saved==legacy and await stand(1638),"restore at the south landing")
+
+func gift_recovery() -> bool:
+	if not await reopen_fixture(false) or not await reach_nest(): return false
+	if not await die(): return false
+	if not verify(unpaid(),"death during flight leaves the rescue available"): return false
+	if not await enter_from_south() or not await reach_nest(): return false
+	var state := host.active.state
+	var revision := state.revision
+	await drop()
+	state.storage.blocked = true
+	await ticks(96)
+	state.storage.blocked = false
+	if not verify(player.position.y>assembly.ferry.nest.end.y,"leave the nest during the flight"): return false
+	if not verify(state.error=="write_blocked" and state.revision==revision and unpaid() and not assembly.ferry.saved,
+		"failed write publishes neither a rescue nor money nor feedback"): return false
+	await ticks(90)
+	if not verify(paid() and gifts==[5] and state.revision==revision+1 and state.value.receipts[GIFT].revision==state.revision,
+		"one retry commits the rescue and the gift together"): return false
+	if not await reopen_fixture(true) or not await reach_nest(): return false
+	await ticks(120)
+	if not verify(assembly.ferry.saved and paid() and gifts==[5],"a previously reunited family gives the missing gift on the nest"): return false
+	await stop_host()
+	await start_host()
+	if not verify(paid() and assembly.ferry.saved and await stand(1638),"the legacy gift survives another Continue"): return false
+	if not await reach_nest(true): return false
+	await ticks(120)
+	return verify(paid() and gifts.is_empty(),"returning to a paid nest never replays the gift")
 
 func west() -> bool:
 	if not verify(await play(WEST) and await stand(922),"reach the western outcrop"): return false
@@ -203,10 +260,8 @@ func west() -> bool:
 	if not verify(await side("P06","d224",1) and await stand(750),"return through d224"): return false
 	return verify(assembly.latch_open and await walk(166),"walk away from the open forest latch")
 
-func retry_after_open() -> bool:
-	# There are no damaging spikes in the ferry room. Inject the lethal hit
-	# through the production policy and let the world own death and respawn.
-	await ticks(90)
+func die() -> bool:
+	# Inject the lethal hit through the production damage policy.
 	var s := host.active
 	var rest: Dictionary = s.state.value.rest
 	var cycle := int(s.state.value.cycle)
@@ -223,9 +278,14 @@ func retry_after_open() -> bool:
 		await physics_frame
 		if host.active!=s and not host.crossing: break
 	if not verify(not host.crossing and host.active.room.room_id==rest.room and host.active.state.value.cycle==cycle+1,"return to the last rest station"): return false
+	return true
+
+func retry_after_open() -> bool:
+	await ticks(90)
+	if not await die(): return false
 	host.enter_room("P06","d006")
 	await ticks(12)
-	if not verify(assembly.ferry.saved and assembly.mechanism.shortcut_open and assembly.hazard.phase==assembly.hazard.REST,"reunited birds, settled beetle and bridge survive death"): return false
+	if not verify(paid() and assembly.ferry.saved and assembly.mechanism.shortcut_open and assembly.hazard.phase==assembly.hazard.REST,"reunited birds, settled beetle and bridge survive death"): return false
 	if not verify(await play([["walk",2740],["jump",-1,15],["boost",-1,-1,-1,36],["walk",2000],["land",0]]) and await stand(986),"reach the open drawbridge"): return false
 	if not verify(await play([["jump",-1,12],["boost",-1,0,-1,22],["land",-1],["walk",1420]]) and await stand(1152),"recoil over the open gap to the wall route"): return false
 	return true
@@ -240,9 +300,16 @@ func route() -> void:
 	if not verify(not traversal.wall_enabled and not host.active.room.physical_action("scatter22_P06").opened(),"the shoulder cache requires W"): return
 	if not await road(): return
 	if not await tower(): return
+	if not verify(unpaid(),"the through route and both chests do not pay for a rescue"): return
+	if not verify(await walk(1190),"stand over the nest on the tower grate"): return
+	await drop()
+	if not verify(await stand(554),"drop straight to the nest without the basket"): return
+	await ticks(120)
+	if not verify(unpaid() and assembly.ferry.phase=="bound","arriving from above cannot bypass the rescue"): return
 	if not await rescue(): return
 	if not verify(await west(),"complete the forest circuit"): return
-	verify(await retry_after_open(),"retry and traverse the opened bridge")
+	if not verify(await retry_after_open(),"retry and traverse the opened bridge"): return
+	verify(await gift_recovery(),"recover interrupted and legacy rescues")
 
 func run() -> void:
 	await start_host()

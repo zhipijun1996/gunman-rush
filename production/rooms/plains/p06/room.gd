@@ -7,6 +7,8 @@ const HULLS := [
 	"west_arch", "well_pier", "east_belfry", "west_roof", "east_roof",
 	"tower", "bridge_abutment"
 ]
+const REUNION := "P06/reunion"
+const GIFT_AMOUNT := 5
 var session: OrdinaryRoomSession
 var actor: PlayerController
 var player: PlayerMotor
@@ -72,12 +74,17 @@ func _pull_latch(_at: Vector2) -> void:
 func _remembered(id: String) -> bool:
 	return session.state.value.story_hosts.get("P06/" + id) == "done"
 
+func gift_pending() -> bool:
+	return not session.state.value.receipts.has("income:" + REUNION)
+
 func remember(id: String) -> bool:
-	if _remembered(id): return true
+	if _remembered(id) and (id != "reunion" or not gift_pending()): return true
 	if not session.lifetime.active or not actor.active or actor.has_pending_damage(): return false
 	var state := session.state
 	var next := state.candidate()
 	next.story_hosts["P06/" + id] = "done"
+	if id == "reunion":
+		next = session.services.earned_candidate(next, REUNION, GIFT_AMOUNT)
 	return state.commit(next,state.revision)
 
 func _physics_process(delta: float) -> void:
