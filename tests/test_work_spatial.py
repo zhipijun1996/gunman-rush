@@ -39,6 +39,24 @@ class SpatialReview(unittest.TestCase):
         self.cmd('advise', self.file('first.md'), self.file('second.md'))
         self.base.distill()
 
+    def test_initial_reader_keeps_review_private_and_does_not_select(self):
+        from work_draft_reader import export
+        self.freeze()
+        root = Path(self.group)
+        output = self.base.root / 'reader'
+        before = {f: f.read_bytes() for f in root.rglob('*') if f.is_file()}
+        status = export(str(root), str(output))
+        self.assertEqual(status['stage'], 'outline')
+        self.assertEqual({f: f.read_bytes() for f in root.rglob('*') if f.is_file()}, before)
+        self.assertEqual({str(f.relative_to(output)) for f in output.rglob('*') if f.is_file()},
+                         {f'{part}/{code}.{suffix}' for code in status['codes']
+                          for part, suffix in [('outline', 'svg'), ('outline', 'md'), ('details', 'md')]})
+        with self.assertRaises(ValueError):
+            export(str(root), str(output))
+        self.base.observe()
+        with self.assertRaises(ValueError):
+            export(str(root), str(self.base.root / 'next'))
+
     def test_static_subset(self):
         path = Path(self.paths[0]).with_suffix('.svg')
         original = path.read_text()

@@ -1,6 +1,7 @@
 """Do not let world names or author prompts bleed into first-pass messages."""
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,22 @@ class BlindConcepts(unittest.TestCase):
         self.path = Path(temp.name)
         self.contract = dict(entry='d005', goal='d006', abilities=[], stage='早期',
                              history=['recoil', 'patrol', 'optional'])
+
+    def test_reframe_keeps_separate_private_questions_and_preserves_context(self):
+        labels = dict(zip("0123", ["", "它为什么在这里？", "哪里会改变？", "玩家想回去做什么？"]))
+        prepare_lenses(self.path, 'P06', self.contract, questions=labels)
+        for tag, text in labels.items():
+            row = json.loads(load(self.path / f'{tag}.json')['message'])
+            self.assertEqual(row.get('可选问题', ''), text)
+            self.assertEqual('可选知识' in row, tag != '0')
+            self.assertIn('压力与反制', row['目标'])
+            for other in set(labels.values()) - {text, ''}:
+                self.assertNotIn(other, str(row))
+        for invalid in ('看旧稿？', 'P11？', 'build/x？', '先做谜题', '署名：作者？', '为什么？还能怎样？'):
+            dest = self.path / 'invalid'
+            with self.assertRaises(ValueError):
+                prepare_lenses(dest, 'P06', self.contract, questions=labels | {'3': invalid})
+            self.assertFalse(dest.exists() and any(dest.iterdir()))
 
     def test_only_lens_varies(self):
         prepare(self.path, 'P06', self.contract)
@@ -75,7 +92,35 @@ class BlindConcepts(unittest.TestCase):
         self.assertIn('新机制', common[0]['目标'])
         self.assertIn('实际游玩体验和挑战优先', common[0]['目标'])
         self.assertIn('承重面水平', common[0]['落脚面'])
+        sidecar = subprocess.check_output(
+            [sys.executable, str(Path(__file__).resolve().parents[1] / 'tools/work_lenses.py'), '--motion-only'],
+            cwd=self.path, text=True)
+        self.assertEqual(json.loads(sidecar), {'可变跳': common[0].pop('可变跳')})
         self.assertEqual({k: v for k, v in common[0].items() if k not in ('目标', '落脚面')}, expected)
+        self.assertNotIn('可变跳', expected['空间与动作'])
+
+    def test_jump_note_matches_production_hold_and_gravity(self):
+        from work_lenses import motion_facts
+        config = load(Path(__file__).resolve().parents[1] / 'production/config/player_tuning.json')
+        note = motion_facts()['可变跳']
+        self.assertTrue(config['variable_jump_enabled'])
+        self.assertEqual(config['jump_release_speed'], 0)
+        for field in ('jump_hold_duration', 'jump_min_hold_duration'):
+            self.assertIn(f"{config[field]:.2f} 秒", note)
+        # No collisions or shots. JumpAbility.update_hold blends the last partial
+        # tick before PlayerMotor.step adds gravity and integrates the position.
+        hz = config['physics_hz']
+        speed = initial = config['jump_speeds'][0]
+        rise = 0
+        for tick in range(hz):
+            fraction = max(0, min(1, config['jump_hold_duration'] * hz - tick))
+            speed += (initial - speed) * fraction + config['gravity'] / hz
+            if speed >= 0:
+                break
+            rise -= speed / hz
+        self.assertAlmostEqual(rise, 150.375, delta=0.1)
+        for fact in (f'{hz} Hz', f'{tick} 个物理步', f'约 {rise:.0f} 个世界单位', '实测示例', '可达极限需另验'):
+            self.assertIn(fact, note)
 
     def test_supplements_cannot_override_visit_or_staffing(self):
         for change in (dict(lens='SECRET'), dict(goal='d014'), dict(mission=dict(primary='play'))):
