@@ -98,7 +98,7 @@
     },
     "runtime": {
       "status": "通过",
-      "input_sha256": "013f8929033a0b7d231a07f5c8e02e5b7f3f6a4d204ca738e5b2ecd5be40f72c",
+      "input_sha256": "7cc42547f72390b3aea17c4ad2009a9e7c3bfc62402235e7771cbd276f3ca49e",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P09/touch02-factory.mp4",
@@ -112,7 +112,7 @@
     },
     "recovery": {
       "status": "通过",
-      "input_sha256": "013f8929033a0b7d231a07f5c8e02e5b7f3f6a4d204ca738e5b2ecd5be40f72c",
+      "input_sha256": "7cc42547f72390b3aea17c4ad2009a9e7c3bfc62402235e7771cbd276f3ca49e",
       "artifacts": [
         {
           "path": "docs/project/worklines/room_rebuild/evidence/P09/touch02-climb.mp4",
@@ -196,7 +196,8 @@
     "中转台加宽，首次俯冲换来向。新一轮触控与普通机位补拍，脉冲反击另走 d011 访档。",
     "初始攻击下重走俯冲、失足回收、货场与回镇。按敌人存活状态补射并在升降台上抵消后坐。完整路线 43 项，拍摄路线 37 项。此轮只更新运行与回收证据，视觉复审待定。",
     "M5 复核。WorldGameHost 新增装配仅用于 P06、P07，触指回接仅由 P07 调用。本房和沿途房源未改。以 60 Hz 无窗口重跑 plains_p09.gd，43 项通过。第 810 帧确认失足落稳后再跳上出发台，随后通过三座载台，往返 G01 和 P08。抽帧核对并沿用 touch02 三段原片，补登记触控依赖。仅复核运行与恢复。",
-    "496e97d03 满血提示复测。WorldGameHost 从 P06 直接装入 P09（d011），启用触控并满血等待 15 帧，hide_heal_at_full 为 false，提示仍为「生命已满」。重跑 plains_p09.gd，43 项通过，运行日志与改前一致。沿用原片。"
+    "496e97d03 满血提示复测。WorldGameHost 从 P06 直接装入 P09（d011），启用触控并满血等待 15 帧，hide_heal_at_full 为 false，提示仍为「生命已满」。重跑 plains_p09.gd，43 项通过，运行日志与改前一致。沿用原片。",
+    "339c0da16 运行与恢复复核。本房两只俯冲怪、冲锋怪、哨兵仍用战斗装配，P18 练习靶仍不结算掉落。沿线没有伏壳甲虫，普通掉落沿用原分币和散射。plains_p09.gd 43 项通过，日志与 M5 逐字节一致。第 810 帧失足后站稳，随后搭台、往返 G01、乘第三台开镇闩并往返 P08。抽帧核对并沿用 touch02 三段旧片，失足重试以当前日志为据。未复审美术、首遇或真机手感。"
   ],
   "source_dependencies": {
     "gameplay": [
