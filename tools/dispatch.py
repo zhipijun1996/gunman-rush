@@ -77,7 +77,7 @@ def validate(plan, board):
             string(t.get(key), key)
         if 'room' in t:
             string(t['room'], 'room')
-        require(t['role'] not in ('coordinator', 'blind', 'ideation'), '保留角色请走专用入口')
+        require(t['role'] not in ('coordinator', 'blind', 'ideation', 'system_review'), '保留角色请走专用入口')
         route(t['role'], t.get('skill'))
         if 'region' in t:
             string(t['region'], 'region')
@@ -99,7 +99,8 @@ def validate(plan, board):
                 and review.get('mode') in ('blind', 'peer'), f'{name} 需要 blind 或 peer 审核')
         string(review.get('brief'), 'review.brief')
         reviewer = review.get('role', 'quality')
-        require(reviewer in ('quality', 'gameplay_review', 'art_review')
+        require(reviewer != 'system_review' or phase != 'ideation', '首轮构思不派系统整合审查')
+        require(reviewer in ('quality', 'gameplay_review', 'art_review', 'system_review')
                 and (review['mode'] == 'peer' or 'role' not in review), '非法审核角色')
         for obj, key in [(t, 'read'), (t, 'write'), (t, 'rules'), (t, 'needs'), (review, 'read')]:
             items = obj.setdefault(key, [])

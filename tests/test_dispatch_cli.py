@@ -40,9 +40,12 @@ class DispatchCliTest(unittest.TestCase):
             "review": {"mode": "peer", "brief": "核对摘要", "read": [str(self.a)]},
         }
         plan = {"goal": "完成两份文稿", "tasks": {"a": self.task, "b": followup}}
-        path = root / "plan.json"
+        self.init_plan(plan)
+
+    def init_plan(self, plan, fails=False):
+        path = self.board.with_suffix(".plan.json")
         path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-        self.cli("init", str(path))
+        self.cli("init", str(path), fails=fails)
 
     def cli(self, *args, fails=False):
         result = subprocess.run(
@@ -63,6 +66,31 @@ class DispatchCliTest(unittest.TestCase):
         for secret in (self.task["brief"], self.task["accept"], *self.task["rules"], *private):
             self.assertNotIn(secret, message)
         return review["token"]
+
+    def test_system_review_is_independent_and_bound_to_current_outputs(self):
+        self.board = self.board.with_name("system.json")
+        before = dict(self.task, role="integration",
+                      review={"mode": "peer", "role": "system_review", "brief": "制前审查"})
+        after = dict(before, role="engineer", needs=["a"], read=[str(self.a)], write=[str(self.b)],
+                     review={"mode": "peer", "role": "system_review", "brief": "接入复核"})
+        for invalid in (dict(before, role="system_review"), dict(before, role="art", phase="ideation"),
+                        dict(before, review=dict(self.task["review"], role="system_review"))):
+            self.init_plan({"goal": "非法派工", "tasks": {"a": invalid}}, fails=True)
+        self.init_plan({"goal": "系统接入", "tasks": {"a": before, "b": after}})
+        for name, path, role in [("a", self.a, "planner"), ("b", self.b, "checker")]:
+            author = "author_" + name
+            token = self.cli("start", name, author)["token"]
+            path.write_text("当版交付", encoding="utf-8")
+            self.cli("submit", name, token, "交付记录")
+            self.cli("review", name, author, fails=True)
+            if name == "b":
+                self.cli("review", name, "planner", fails=True)
+            packet = self.cli("review", name, role)
+            self.assertEqual(packet["fork_turns"], "none")
+            self.assertIn("system-integration-review/SKILL.md", packet["message"])
+            self.cli("approve", name, packet["token"], "核对当版通过")
+        self.b.write_text("改版交付", encoding="utf-8")
+        self.cli("finish", "旧版通过", fails=True)
 
     def test_blind_rework_and_dependent_delivery(self):
         first = self.cli("start", "a", "author_a")["token"]

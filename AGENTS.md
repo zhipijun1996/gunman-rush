@@ -8,6 +8,8 @@
 
 整房先核实不可丢失的[职责](docs/project/dispatch.md#先决定这段旅程的作用)。匿名保留玩家必须经历的事，旧做法仅供合流后比较。按需[选库和试作](docs/project/encounter_craft.md)。灰盒先过独审与总监裁决，特殊职责另派知情独审，按[灰盒验收](docs/project/grey_gate.md)核实授权。用户要求先审时，未获当版确认绝不启动正式美术。
 
+试作获认可后、正式制作前另派 [system_review 系统整合独审](docs/project/dispatch.md#系统整合独审)，按需查实际消费者，交专业角色接入后换人复核。首轮创意不带此项。
+
 收到修改意见按[反馈与复测](docs/project/dispatch.md#反馈与复测)分派。主 Agent 核实范围，专业作者改稿，另开独审。个案不自动变成长期约束。
 
 **按需导航**

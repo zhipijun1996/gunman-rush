@@ -16,7 +16,7 @@ class RoutingTest(unittest.TestCase):
     def test_every_skill_has_one_role_and_one_bounded_entry(self):
         names = {p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         owners = validate_roles(names)
-        self.assertEqual(len(owners), 28)
+        self.assertEqual(len(owners), 29)
         self.assertEqual(set(owners.values()), set(roles()))
         for skill, role in owners.items():
             with self.subTest(skill=skill):
@@ -40,6 +40,7 @@ class RoutingTest(unittest.TestCase):
     def test_protected_roles_and_stage_routes(self):
         for role, skill in {"ideation": "level-ideation", "blind": "godot-room-playtest-review",
                             "director": "region-creative-director", "coordinator": "orchestrator",
+                            "system_review": "system-integration-review",
                             "curator": "knowledge-curator", "art_review": "visual-director"}.items():
             self.assertEqual(route(role)["skill"], skill)
         for stage, role in {"design": "level", "implementation": "engineer",
