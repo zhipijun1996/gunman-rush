@@ -1,0 +1,35 @@
+# 风铃平原 P07-A0 · 风穿过驿闸
+
+[三个版本的实机录屏](https://plains-a07.zhipijun1996.chatgpt.site/?view=film) · [同帧实机图](https://plains-a07.zhipijun1996.chatgpt.site/?view=shots)
+
+用户已认可[动态灰盒](../arena7/README.md)，本次[许可](permission.json)与[状态](gate.json)仅覆盖三版视觉试验。全部在隔离副本运行。原版房间、平原 142 图集、P06《晨潮》和已审的 P07 灰盒均保留。
+
+## 同一场战斗
+
+[构图方向](vision.md)沿用[晨潮基准](../../docs/bible/dawn_style.md)。重新画了[三层穗坡](vista/README.md)，近景从受重平台和真实碰撞读取台面，左右分别封住画框。飞虫、跃击体沿用正式图集。仅在 P07 演示期间收起触控按钮、地名与地图，保留 HUD、预警和确认反馈。战斗预警改为铜铃、落点扣和横冲线，三版相同。[镜头记录](camera.md)说明实体边界扩展与边缘招式的适配，所有版本共用。
+
+| 版本 | 观察点 |
+| --- | --- |
+| A | 原怪物材质与动作，观察中台倒地轮廓与新预警是否混淆 |
+| B | 按身体朝向、世界位置、时间和台面变化处理冷暖明暗、金属窄边、投影和死亡退色。属于局部着色，不是通用实时全场阴影 |
+| C | 在 B 上用图集锚点追加程序绘制的叶耳、覆羽、翼片和垂落过渡，以真实动作与命中事件触发冲击、风痕和碎屑 |
+
+## 复现
+
+仓库根运行，使用已锁定 Godot、可写 build/a07、Linux X 显示器和 FFmpeg。缺少显示器时可在另一终端运行 `Xvfb :186 -screen 0 1400x850x24 -nolisten tcp` 并导出 DISPLAY=:186。装配脚本复用 V45 的测试宿主和已审主线触控输入。
+
+```bash
+set -eu
+a=experiments/a07
+bash "$a/run.sh" A sim
+for edge in west east; do A07_INPUT="$a/$edge.json" bash "$a/run.sh" A sim "$edge"; done
+for v in A B C; do
+    bash "$a/run.sh" "$v" film
+    python3 -B "$a/compare.py" --encode "$v"
+done
+python3 -B "$a/compare.py"
+```
+
+三段母片分别在 build/a07/{A,B,C}-show-film/run.mp4。每个目录 clip/ 内为 60 Hz 物理步偶数编号的原始 JPG。主片使用每秒 30 帧、1280 × 720、无声音。可另用 `A7_KEYS=338,442,686,860 bash experiments/a07/run.sh C keys` 快速出 PNG。构建产物和本地存档不进入 Git。
+
+核对 source.sha、房源、输入与全程逐步事件。沿用 arena7 的轨迹读取，仅归一化进程分配的角色投射物编号。正式实机和无绘制模拟必须一致。镜头断言仅用于本房；超出一屏的战场可以另定跟随。每条路径的实测范围分开记录。程序化触控输入不验证真人反应、设备帧率或盲操手感。
