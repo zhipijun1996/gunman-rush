@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+  --bg: #101b1e;
+  --ink: #f1f4eb;
+  --muted: #acbfc0;
+  --accent: #9de2cc;
+  --gold: #ffd093;
+  --line: #34484c;
+  --left: max(16px, env(safe-area-inset-left));
+  --right: max(16px, env(safe-area-inset-right));
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  font: 16px/1.78 system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--top);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, dialog { margin: 0; color: var(--ink); background: var(--bg) }
+header, main {
+  margin-inline: auto; max-width: 1200px; overflow-wrap: anywhere;
+  padding-inline: var(--left) var(--right);
+}
+header { padding-top: calc(6px + var(--top)); color: var(--muted); font-size: 14px }
+main { padding-bottom: calc(16px + var(--bottom)) }
+h1, h2, h3, p, figure { margin: 0 }
+h1, h2, h3 { line-height: 1.45 }
+h1 { font-size: clamp(22px, 6vw, 34px); color: var(--ink); margin-block: 8px 4px }
+nav, h2, figcaption, .bar, #preview {
+  display: flex; justify-content: space-between; align-items: center;
+}
+nav a, button, #raw {
+  font: inherit; font-size: 14px; color: var(--accent); min-width: 44px;
+  line-height: 44px; cursor: pointer; text-decoration: none; touch-action: manipulation;
+}
+button { border: none; background: none; padding: 0; border-radius: 6px }
+button[aria-pressed=true], #start { color: #122a29; background: var(--accent); font-weight: 650 }
+button:disabled { opacity: .4 }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+section { padding-block: 22px; border-bottom: 1px solid var(--line) }
+h2 { font-size: 20px; margin-bottom: 14px; gap: 6px; flex-wrap: wrap }
+span, #hint { color: var(--muted); font-size: 13px; font-weight: normal }
+.pair { display: grid; gap: 16px 24px; grid-template-columns: minmax(0,1fr) }
+figcaption, h3 { font-size: 16px; font-weight: 650; color: var(--accent); margin-bottom: 6px }
+figure + figure figcaption, strong, .pair div + div h3 { color: var(--gold) }
+figure a { display: block; cursor: zoom-in }
+img { display: block; background: #f5f4ed }
+figure img { width: 100%; aspect-ratio: 3400 / 1175; border-radius: 5px }
+#preview { margin-top: 20px; gap: 7px 16px; flex-wrap: wrap; justify-content: center }
+#start { width: 100%; padding-inline: 14px; font-size: 15px }
+p { color: #dbe5e3; max-width: 54em; white-space: pre-wrap }
+#decision > p { font-size: 17px; color: var(--ink) }
+section:not(#compare) > div { margin-top: 20px }
+main nav { margin-top: 12px }
+@media (min-width: 820px) {
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  section { padding-block: 30px }
+  #start { width: auto }
+  #preview { justify-content: start }
+}
+@media (hover: hover) {
+  a:hover, button[aria-pressed=false]:hover { color: var(--gold) }
+  figure a:hover { outline: 2px solid var(--accent); outline-offset: 3px }
+}
+:root:has(dialog[open]) { overflow: hidden }
+dialog { inset: 0; padding: 0; width: 100%; max-width: none; max-height: none; border: none }
+dialog::backdrop { background: var(--bg) }
+#reader {
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto auto;
+  padding-block: var(--top) var(--bottom);
+}
+.bar { padding: 5px var(--right) 5px var(--left) }
+.switch { display: flex; border-radius: 6px; background: #243a3c }
+.switch button { padding-inline: 14px }
+#less, #more { font-size: 20px; padding: 0 }
+#crop { padding-inline: 8px }
+#hint { text-align: center; line-height: 1.6; padding-top: 4px }
+#stage { display: grid; place-items: center; min-width: 0; background: #091113 }
+#view {
+  position: relative; overflow: hidden; cursor: grab; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+#view:active { cursor: grabbing }
+#sheet { position: absolute; pointer-events: none }
