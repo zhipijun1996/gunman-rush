@@ -152,8 +152,7 @@ def ideation(room, contract):
                   首访=dict(从口=start or '房内出生', 到口=goal, 已有额外能力=contract['abilities']),
                   此前可能经历=[HISTORY[v] for v in contract.get('history', [])],
                   可用系统=SYSTEMS, 空间与动作=hard,
-                  落脚面='默认让可站立、跑动和起跳的承重面水平，含桥和移动平台。'
-                        '不把斜坡机械地切成等距楼梯。非承重轮廓和运动轨迹可倾斜。',
+                  落脚面='默认让可站立、跑动和起跳的承重面水平。非承重轮廓和运动轨迹可倾斜。',
                   说明='坐标向右向下，边界为左、顶、宽、高。基础运动以首访已获能力为限。'
                        '地面反冲只有水平分量，空中可改变方向，落地恢复。匿名条件不能自行取消。',
                   交付='独立探索并推翻弱案。对整房空间和玩法共同负责，自绘一张无字整房 SVG，'
@@ -189,7 +188,12 @@ def ideation(room, contract):
 
 def prepare(root, room, contract):
     _, common, lenses = ideation(room, contract)
-    for i, lens in enumerate(lenses):
-        packet = dict(common, 切入点=lens) if lens else common
+    return write_packets(root, room, common, [dict(切入点=lens) if lens else {} for lens in lenses])
+
+
+def write_packets(root, room, common, supplements):
+    for i, extra in enumerate(supplements):
+        require(common.keys().isdisjoint(extra), '补充内容不能覆盖共同合同')
+        packet = common | extra
         save(root / f'{i}.json', dict(fork_turns='none', message=encode(packet)))
-    return dict(room=room, packets=len(lenses))
+    return dict(room=room, packets=len(supplements))

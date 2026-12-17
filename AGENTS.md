@@ -17,7 +17,7 @@
 **按需导航**
 
 - [任务表](docs/project/tasks.md)持有进度，`docs/project/worklines/` 保存结果和下一动作。[模块导航](docs/project/module_map.md)定位实际消费者。[协作规则](docs/project/cloud_production.md)管理跨会话分支与交付。
-- 首轮只转交 `tools/work_selection.py` 的 prepare 匿名消息。禁发房名、描述、原始 work_room 输出、题材和施工模板。选稿后按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)进入 `python3 tools/room_review/room_production.py context 房号 --stage implementation --intent "本次意图"`。只投递对应 worker.read，不加载同名账号版。
+- 首轮只转交工具生成的个人匿名消息。以游玩挑战为目标的开放四案走 [分包与体验对照](docs/project/dispatch.md#开放四案的体验对照)，其他委托走 `tools/work_selection.py` 的 prepare。禁发房名、描述、原始 work_room 输出、题材和施工模板。选稿后按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)进入 `python3 tools/room_review/room_production.py context 房号 --stage implementation --intent "本次意图"`。只投递对应 worker.read，不加载同名账号版。
 - 正式 Godot 工程为 `production/`，版本见[工具链锁](config/toolchain.json)。仓库根工程用于复玩冻结平原。世界边界、实体接缝、事件与能力以[内容通道](docs/data/world/content_channel.md)和已锁本地包为准。落脚与镜头必须实机验证。
 - 以最终交付件维护正文、Definition 和消费者。玩家运动归 PlayerMotor，伤害、掉落、存档由对应系统提交，视听只观察已接受事件。保留稳定实例 ID、带类型端口、同次状态提交和几何与外观分工。
 - 按影响运行 `python3 tools/check_ordinary_rooms.py`、`python3 tools/check_content_channel.py`、`python3 tools/check_docs.py`。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。

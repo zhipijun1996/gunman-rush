@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from dispatch import load
 from work_ideation import LENSES, anonymous_facts, prepare
+from work_lenses import prepare as prepare_lenses
 from work_room import room_facts
 
 
@@ -41,6 +42,51 @@ class BlindConcepts(unittest.TestCase):
             self.assertEqual(len(data['只读入口']), 2)
             common.append(data)
         self.assertTrue(all(msg == common[0] for msg in common))
+
+    def test_open_supplements_are_private_and_keep_the_visit(self):
+        visit = dict(entry='d012', goal='d013', abilities=[], stage='早期', history=['recoil'])
+        original = self.path / 'original'
+        prepare(original, 'P11', visit)
+        legacy = [load(original / f'{i}.json') for i in range(4)]
+        self.assertTrue(all(job == legacy[0] for job in legacy))
+        expected = json.loads(legacy[0]['message'])
+        self.assertNotIn('可用系统', expected)
+        self.assertNotIn('切入点', expected)
+        expected.pop('落脚面')
+        jobs = self.path / 'jobs'
+        self.assertEqual(prepare_lenses(jobs, 'P11', visit), dict(room='P11', packets=4))
+        self.assertEqual(sorted(p.name for p in jobs.iterdir()), [f'{i}.json' for i in range(4)])
+        common, knowledge, questions = [], set(), set()
+        for i in range(4):
+            job = load(jobs / f'{i}.json')
+            self.assertEqual(set(job), {'fork_turns', 'message'})
+            self.assertEqual(job['fork_turns'], 'none')
+            for hidden in ('P11', 'd012', 'd013', '桥', '移动平台', '等距楼梯', '其他组', '总监'):
+                self.assertNotIn(hidden, job['message'])
+            data = json.loads(job['message'])
+            if i:
+                knowledge.add(data.pop('可选知识'))
+                questions.add(data.pop('可选问题'))
+            common.append(data)
+        self.assertEqual(len(knowledge), 3)
+        self.assertEqual(len(questions), 3)
+        self.assertTrue(all(q.endswith('？') for q in questions))
+        self.assertTrue(all(msg == common[0] for msg in common))
+        self.assertIn('新机制', common[0]['目标'])
+        self.assertIn('实际游玩体验和挑战优先', common[0]['目标'])
+        self.assertIn('承重面水平', common[0]['落脚面'])
+        self.assertEqual({k: v for k, v in common[0].items() if k not in ('目标', '落脚面')}, expected)
+
+    def test_supplements_cannot_override_visit_or_staffing(self):
+        for change in (dict(lens='SECRET'), dict(goal='d014'), dict(mission=dict(primary='play'))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                prepare_lenses(self.path, 'P06', self.contract | change)
+        self.assertFalse(list(self.path.iterdir()))
+        prepare_lenses(self.path, 'P06', self.contract)
+        for i in range(4):
+            data = json.loads(load(self.path / f'{i}.json')['message'])
+            self.assertNotIn('可用系统', data)
+            self.assertNotIn('切入点', data)
 
     def test_boundary_and_direction_survive(self):
         result = anonymous_facts(room_facts('P06'))

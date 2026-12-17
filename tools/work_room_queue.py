@@ -35,6 +35,10 @@ def start(args):
     queue = dict(plan=plan, done=[], current=dict(history=[]))
     if args.wait_user:
         queue['wait_user'] = True
+    if getattr(args, 'contrast', False):
+        require(all(item['kind'] == 'open' and item['count'] == 4 for item in plan),
+                '挑战对照仅用于完全开放四案队列')
+        queue['contrast'] = True
     return queue
 
 
@@ -45,6 +49,8 @@ def view(queue):
     result = dict(queue['plan'][index], stage='draft', completed=index, remaining=len(queue['plan']) - index)
     if queue.get('wait_user'):
         result['wait_user'] = True
+    if queue.get('contrast'):
+        result['contrast'] = True
     if not result.get('brief'):
         result.pop('brief', None)
     return result
@@ -230,6 +236,9 @@ def receipt(queue, args):
             review_stage(item, state, result, argparse.Namespace(action='status'))
             require(result['stage'] == 'await_user' and result['fingerprint'] == item['fingerprint'],
                     '已交版本已变，须重新核验')
+            if queue.get('contrast'):
+                from work_contrast import verify
+                verify(item, state, result)
             return result
     raise ValueError('仅可核验已交房间')
 
@@ -269,6 +278,9 @@ def update(queue, args):
     review_stage(current, state, result, args)
     if args.action == 'next':
         require(result['stage'] == 'await_user', '本房未完成灰盒独审及裁决')
+        if queue.get('contrast'):
+            from work_contrast import verify
+            verify(current, state, result)
         if queue.get('wait_user'):
             require(result['user'] in ('approve_grey', 'approve_art'), '逐房等待用户明确批准当前灰盒')
         require(load(local(folder + '/spatial.json'))['seal'] == digest(state), '空间记录已变')
@@ -316,6 +328,7 @@ def parser():
     init = commands.add_parser('init')
     init.add_argument('rooms', nargs='*')
     init.add_argument('--wait-user', action='store_true', help='每房等待用户批准本版灰盒后才可交接')
+    init.add_argument('--contrast', action='store_true', help='完全开放四案挑战实验，交接前须核对体验承诺和同版独立实操')
     init.add_argument('--plan')
     init.add_argument('--count', type=int, choices=sorted(MODES.values()))
     init.add_argument('--kind', choices=KINDS)
