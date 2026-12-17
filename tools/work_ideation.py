@@ -8,6 +8,13 @@ from work_roles import route
 from work_room import World, entry_centers, room_facts
 
 IDENTITY = '固定世界的侧视类银河恶魔城。玩家通过移动、跳跃、反冲和逐步获得的能力探索、战斗、回访。'
+# Only reviewed, anonymous atmosphere belongs here. Confirmed local physics
+# belong in the hard contract. Never interpolate world or room descriptions.
+HABITATS = {
+    'P': ('这里是气候温和的草原，长风掠过草木，从近处的草浪一直吹向远处起伏的坡地。'
+          '人们在这里生活，与当地生物共享这片开阔地。'
+          '仅供把握空间气质，不限定布局或玩法，也不规定风的物理效果。'),
+}
 LENSES = (
     '自由构思。你决定这间房值得存在的理由和玩家会记住的经历。',
     '从探索出发。玩家如何逐步理解整间房，因发现新的联系而改变原来的判断？',
@@ -163,6 +170,9 @@ def ideation(room, contract):
                        'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
                        '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
                        '不加文字、样式表、标识、注释或外链。')
+    habitat = HABITATS.get(facts['plan'].get('region'))
+    if habitat:
+        common['区域自然'] = habitat
     if '轮廓' in hard:
         common['说明'] += ('轮廓与门段共用房内坐标，按点序闭合。轮廓限定可设计范围，内部碰撞自定。'
                          '入场中心供落脚核对，视野为常规值，战时另核。')

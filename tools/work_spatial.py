@@ -63,18 +63,23 @@ def freeze(root, a):
               for p, name in zip(paths, a.candidates)}
     require(len(set(images.values())) == len(images) == len(paths), '需要独立构思和不同图稿')
     group = selection.freeze_concepts(root, a.room, paths)
+    return seal_drawings(root, group, images, program, context, a.counter)
+
+
+def seal_drawings(root, group, images, program, context, counter):
+    room = group['room']
     for code, key in group['codes'].items():
         (root / 'outline' / f'{code}.svg').write_text(images[key], encoding='utf-8')
     if 'duties' in program:
         group['duties'] = program['duties']
-    if a.room in plains.ROOMS:
-        space = packet['空间与动作'] if a.contract else anonymous_facts(selection.room_facts(a.room))
-        group['anonymous_space'] = digest([space, plains.REVIEWED[a.room]])
-    if program['brief'] and ('duties' in program or a.room in plains.ROOMS):
+    if room in plains.ROOMS:
+        space = anonymous_facts(selection.room_facts(room))
+        group['anonymous_space'] = digest([space, plains.REVIEWED[room]])
+    if program['brief'] and ('duties' in program or room in plains.ROOMS):
         group['intent'] = program['brief']
-    group['spatial'] = digest([program, context, a.counter])
+    group['spatial'] = digest([program, context, counter])
     state = dict(batch=digest(group), files={}, layouts=[], builds=[], context=context,
-                 program=program, counter=a.counter)
+                 program=program, counter=counter)
     group['seal'] = digest(group)
     save(root / 'group.json', group)
     return state
@@ -125,6 +130,9 @@ def check(root, state):
     if 'intent' in group:
         original['intent'] = group['intent']
         require(group['intent'] == state['program']['brief'], '二创意图与封存内容不一致')
+    if len(rows) == 6:
+        require(state.get('program', {}).get('mode') == 'panel' and
+                state['program'].get('count') == 6, '六案只用于封存稿复评')
     if 'program' in state:
         require(group.get('duties') == state['program'].get('duties') == state['context'].get('硬职责'),
                 '房间硬职责与封存内容不一致')
@@ -378,6 +386,12 @@ def check_queue_return(a, state, build):
     require(hashes(entry['files']) == entry['files'], '创意交付或裁决文件已变')
 
 
+def panel_notes(notes, rows):
+    require(isinstance(notes, dict) and notes.keys() == rows.keys(), '逐案记录须与本批编号一一对应')
+    values = [string(item, '逐案记录').strip() for item in notes.values()]
+    require(len(set(values)) == len(values), '逐案记录不得重复')
+
+
 def advance(root, state, a):
     group, facts, rows = check(root, state)
     stage = group['round']
@@ -397,8 +411,24 @@ def advance(root, state, a):
         state['observation'] = digest(group['observation'])
         for name in ('composition', 'challenge'):
             state['packets'][name] = packet_digest(root, name)
+    elif action == 'independent':
+        require('origins' in state and stage == 'revealed' and 'observation' in state
+                and 'independent' not in state and 'advice' not in state, '仅限六案揭示后、收顾问意见前锁一次')
+        initial = local(a.initial).read_text(encoding='utf-8')
+        require(initial.strip() == group['observation'].strip(), '初读原文不符')
+        panel_notes(load(local(a.initial)), rows)
+        item = load(local(a.reading))
+        require(isinstance(item, dict) and set(item) == {'readings', 'base', 'reason'}
+                and (item['base'] in rows or item['base'] == 'reject'), '需要独立暂选或全退及依据')
+        panel_notes(item['readings'], rows)
+        string(item['reason'], '独立判断依据')
+        state['independent'] = attach(state, a.initial, a.reading)
     elif action == 'advise':
         require(stage == 'revealed' and 'observation' in state and 'advice' not in state, '需先分发顾问材料，且尚未提炼')
+        if 'origins' in state:
+            require('independent' in state, '先封存总监独立判断')
+            for name in (a.composition, a.challenge):
+                panel_notes(load(local(name)), rows)
         for name in (a.composition, a.challenge):
             string(local(name).read_text(encoding='utf-8'), '顾问意见')
         state['advice'] = attach(state, a.composition, a.challenge)
@@ -499,7 +529,7 @@ def parser():
     region = sub.add_parser('region', help='在新目录从已选稿或已通过的灰盒进入区域二创')
     region.add_argument('source', help='原封存组目录')
     region.add_argument('direction', help='总监本轮方向正文文件，作为待验证提议')
-    for command in ('focus role', 'select reason', 'expose', 'advise composition challenge', 'rework draft', 'layout layout feasibility',
+    for command in ('focus role', 'select reason', 'expose', 'independent initial reading', 'advise composition challenge', 'rework draft', 'layout layout feasibility',
                     'build version artifact video panorama', 'first report', 'review report', 'status'):
         name, *args = command.split()
         child = sub.add_parser(name)

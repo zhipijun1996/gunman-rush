@@ -4,13 +4,14 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from dispatch import load
+from dispatch import hashes, load, save
 from work_ideation import LENSES, anonymous_facts, prepare
-from work_lenses import prepare as prepare_lenses
+from work_lenses import prepare as prepare_lenses, run as run_lenses
 from work_room import room_facts
 
 
@@ -33,7 +34,7 @@ class BlindConcepts(unittest.TestCase):
             self.assertIn('压力与反制', row['目标'])
             for other in set(labels.values()) - {text, ''}:
                 self.assertNotIn(other, str(row))
-        for invalid in ('看旧稿？', 'P11？', 'build/x？', '先做谜题', '署名：作者？', '为什么？还能怎样？'):
+        for invalid in ('看旧稿？', 'P11？', '风铃平原？', 'build/x？', '先做谜题', '署名：作者？', '为什么？还能怎样？'):
             dest = self.path / 'invalid'
             with self.assertRaises(ValueError):
                 prepare_lenses(dest, 'P06', self.contract, questions=labels | {'3': invalid})
@@ -60,6 +61,67 @@ class BlindConcepts(unittest.TestCase):
             self.assertEqual(len(data['只读入口']), 2)
             common.append(data)
         self.assertTrue(all(msg == common[0] for msg in common))
+
+    def test_habitat_is_reviewed_soft_context_only(self):
+        facts = room_facts('P06')
+        prepare(self.path, 'P06', self.contract)
+        data = json.loads(load(self.path / '0.json')['message'])
+        habitat = data['区域自然']
+        for word in ('温和', '草原', '长风', '草木', '起伏', '人们', '生物', '仅供', '不规定'):
+            self.assertIn(word, habitat)
+        self.assertEqual(data['空间与动作'], anonymous_facts(facts))
+        self.assertNotIn(habitat, str(data.get('硬职责')))
+        facts['plan'].update(region='SECRET', description='SECRET')
+        with patch('work_ideation.room_facts', return_value=facts):
+            for method in (prepare, prepare_lenses):
+                dest = self.path / method.__module__
+                method(dest, 'P06', self.contract)
+                row = load(dest / '0.json')['message']
+                self.assertNotIn('区域自然', row)
+                self.assertNotIn('SECRET', row)
+
+    def test_two_plus_two_only_changes_two_optional_questions(self):
+        visit = dict(entry='d012', goal='d013', abilities=[], stage='早期', history=['recoil'])
+        prepare_lenses(self.path / 'default', 'P11', visit)
+        prepare_lenses(self.path / 'new', 'P11', visit, two_plus_two=True)
+        for i in range(4):
+            normal = load(self.path / 'default' / f'{i}.json')
+            current = load(self.path / 'new' / f'{i}.json')
+            if i < 2:
+                self.assertEqual(current, normal)
+            self.assertEqual(current['fork_turns'], 'none')
+            message = json.loads(current['message'])
+            expected = json.loads(normal['message'])
+            question = message.pop('可选问题', '')
+            expected.pop('可选问题', None)
+            self.assertEqual(message, expected)
+            self.assertIn('区域自然', message)
+            if i >= 2:
+                self.assertIn('可放弃', question)
+                self.assertIn('空间' if i == 2 else '介入', question)
+                self.assertTrue(question.endswith('？'))
+        with self.assertRaises(ValueError):
+            prepare_lenses(self.path, 'P06', self.contract, two_plus_two=True)
+        with self.assertRaises(ValueError):
+            prepare_lenses(self.path, 'P11', visit, questions=dict.fromkeys('0123', ''), two_plus_two=True)
+        self.assertFalse((self.path / '0.json').exists())
+
+    def test_cli_seals_four_paths_outside_jobs_and_rejects_reuse(self):
+        args = SimpleNamespace(folder='build/round/jobs', room='P11', contract='visit.json', two_plus_two=True)
+        save(self.path / args.contract, dict(entry='d012', goal='d013', abilities=[]))
+        with patch('dispatch.ROOT', self.path):
+            run_lenses(args)
+            paths = [f'{args.folder}/{i}.json' for i in range(4)]
+            manifest = self.path / (args.folder + '.manifest.json')
+            sealed = hashes(paths)
+            self.assertEqual(load(manifest), sealed)
+            self.assertIn('可放弃', load(self.path / paths[3])['message'])
+            for name in paths:
+                (self.path / name).unlink()
+            with self.assertRaises(ValueError):
+                run_lenses(args)
+            self.assertFalse(any((self.path / args.folder).iterdir()))
+            self.assertEqual(load(manifest), sealed)
 
     def test_open_supplements_are_private_and_keep_the_visit(self):
         visit = dict(entry='d012', goal='d013', abilities=[], stage='早期', history=['recoil'])

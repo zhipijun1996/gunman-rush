@@ -1,5 +1,6 @@
 """Blind review of independent whole-room proposals. Only the coordinator handles the key."""
 import argparse
+import json
 import math
 import secrets
 
@@ -118,6 +119,8 @@ def read_state(manifest):
         require(seal == digest(state), '封存记录已变')
     codes = state['codes']
     counts = CONCEPT_COUNTS if state.get('format') == 'concept' else (4,)
+    if state.get('format') == 'concept' and 'spatial' in state:
+        counts += (6,)  # Recombined sealed cohorts only. Not a staffing mode.
     require(isinstance(codes, dict) and len(codes) in counts
             and set(codes) == set(NUMBERS[:len(codes)]), '匿名编号不完整')
     return state
@@ -213,6 +216,12 @@ def advance(root, state, rows, a):
     require(stage in ('revealed', 'distilled', 'reworked'), '须先封存初读，已结束的轮次不可修改')
     drafts = reviewed(root, state, rows)
     is_concept = state.get('format') == 'concept'
+    if len(rows) == 6:
+        from work_spatial import check
+        panel = load(root / 'spatial.json')
+        require('independent' in panel and 'advice' in panel, '先封存独立判断与顾问意见')
+        check(root, panel)
+        require(a.action != 'rework', '六案二创须由空间流程封存同版图文')
     if a.action == 'distill':
         require(is_concept and stage == 'revealed', '须先揭示构思稿，且只可提炼一次')
         return distill(root, state, rows, load(local(a.plan)))
@@ -253,6 +262,10 @@ def run(a):
             facts, rows = verify(root, state)
             if a.action == 'observe':
                 require(state['round'] == 'outline', '观察已经封存')
+                if len(rows) == 6:
+                    from work_spatial import check, panel_notes
+                    check(root, load(root / 'spatial.json'))
+                    panel_notes(json.loads(a.observation), rows)
                 state.update(observation=string(a.observation, '审图记录'), round='revealed')
                 state['details'] = expose(root, facts, rows, state.get('format'))
             else:
