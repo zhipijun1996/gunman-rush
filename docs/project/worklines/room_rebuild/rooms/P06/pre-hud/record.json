@@ -1,0 +1,83 @@
+{
+  "room": "P06",
+  "scope": "返工前。首遇按匿名截图顺序记录，玩法复核通过候选和技术路线。没有连续实操或原速审看结论。",
+  "issue": "复查西闸。原恢复录像 12.7–13.0 秒，满血条盖住人物与台沿。",
+  "build": {
+    "commit": "8d2be3730317aef5d6aa1e6bcff2fd915e0c3487",
+    "production_tree": "70af8c4e736d1e5941e42d0e192e38f77cf78c05",
+    "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+  },
+  "inputs": {
+    "sketch": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+    "approval": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+    "runtime": "a5dc69a4e6c460b7a002f94df89bb8e463e1e9249aed417151ddb659ab04d0f7",
+    "recovery": "a5dc69a4e6c460b7a002f94df89bb8e463e1e9249aed417151ddb659ab04d0f7",
+    "normal_camera": "ec3a26c43c7806237ff8f2381cab0b9c227592ef2b6b89fddba61ef103ba8c80",
+    "motion": "ec3a26c43c7806237ff8f2381cab0b9c227592ef2b6b89fddba61ef103ba8c80",
+    "first_encounter": "ec3a26c43c7806237ff8f2381cab0b9c227592ef2b6b89fddba61ef103ba8c80",
+    "comparison": "eba48526ccf751c4d678799deff78f86dce3310d08014f0588d2e007fe96a321",
+    "candidate_review": "460990383de56a9da9619d6f672495f0606b1f09f816bb7bdcb24fb5d3f94403",
+    "route_review": "1f47bbc6c1b87d053ed77de92ad4993b13d2f39d6594b901bf4e9d24316113b9"
+  },
+  "records": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/first-input.json",
+      "sha256": "1526f1c29b97caa87331b4a990ceadd96f24138e293afba1934309a5495db7b5"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/first-observation.md",
+      "sha256": "f2969167a4fe865666a2b998956a2c65f84a344da6d7a82057e9a41010a8b74e"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/first-seal.json",
+      "sha256": "aaabb9710d41593f26ba847545b051a2ee364ea4d15a51f877771315104e3d2f"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/play-P06.md",
+      "sha256": "a390c3a930b21160e6ce2041140c23cf74183301c1f62ac750c9998b5b5404e9"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/compare-P06.md",
+      "sha256": "3343d72878dc2bb9f7b6ad34c67c3f2f114b5527627fdd5f52f38fc32b048a93"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/art-P06.md",
+      "sha256": "e51d2f562e06a4e4cb04ac4d3c1710f945cc5b0309541514e8da147653a52894"
+    }
+  ],
+  "footage_note": "旧版转码留在采集目录，列出当时路径和摘要。当前房间页的影片已替换，原文时码按各报告所指版本读取。",
+  "footage": [
+    {
+      "path": "build/m5/P06-before-hud/P06-live.mp4",
+      "sha256": "e4cd79eacea5af4adf299dbd2e4ce5bbc1ba5ceeba0f258c653a4a03e3dc659a"
+    },
+    {
+      "path": "build/m5/P06-before-hud/P06.mp4",
+      "sha256": "0afb1d5dd591a72d4b8ccb002c1070c1df23502567c0491f3d34d07f97801406"
+    },
+    {
+      "path": "build/m5/P06-before-hud/P06-camera.webp",
+      "sha256": "41f826e66b13cde9f4f37d31e8b523cb610e39fac50502ddb015d2cebb64efa0"
+    }
+  ],
+  "recovery": {
+    "status": "通过",
+    "artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/P06-recovery.mp4",
+        "sha256": "a7488b16d0961d3e155298a544fca5d93cb75ebd993989c7e4890591f541c97b"
+      }
+    ],
+    "input_sha256": "a5dc69a4e6c460b7a002f94df89bb8e463e1e9249aed417151ddb659ab04d0f7",
+    "next": "已持 H。西侧反冲碰闩后，落回栈板重新起跳，第二次钩中闩环并经 d224 进入 F16。同一次实走连续节选。"
+  },
+  "revision": {
+    "commit": "496e97d034df462ae9e78093bb1d98e1f244f2ab",
+    "scope": "P06、P07 挂接时仅对本房开启隐藏满血提示的绘制选项。",
+    "paths": [
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/rooms/plains/p06/room.gd",
+      "production/rooms/plains/p07/room.gd"
+    ]
+  }
+}
