@@ -8,6 +8,7 @@ uniform float sun = 0.8;
 uniform float face = 1.0;
 uniform float stillness = 0.0;
 uniform float glint = 0.0;
+uniform float fold_column = 0.0;
 varying vec4 ink;
 varying vec2 local;
 
@@ -17,16 +18,21 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 paint = texture(TEXTURE, UV);
+	// D remains only. Both death strips have four equal columns.
+	vec2 uv = UV;
+	if (fold_column > 0.) {
+		uv.x += .25 * max(0., fold_column - floor(uv.x * 4.));
+	}
+	vec4 paint = texture(TEXTURE, uv);
 	vec2 dx = vec2(TEXTURE_PIXEL_SIZE.x * face, 0.);
 	vec2 dy = vec2(0., TEXTURE_PIXEL_SIZE.y);
-	vec4 west = texture(TEXTURE, UV - dx);
-	vec4 north = texture(TEXTURE, UV - dy);
-	vec4 east = texture(TEXTURE, UV + dx);
-	vec4 south = texture(TEXTURE, UV + dy);
+	vec4 west = texture(TEXTURE, uv - dx);
+	vec4 north = texture(TEXTURE, uv - dy);
+	vec4 east = texture(TEXTURE, uv + dx);
+	vec4 south = texture(TEXTURE, uv + dy);
 	float edge = 1. - min(min(north.a, south.a), min(east.a, west.a));
 	float facing = 1. - (north.a * .6 + west.a * .4);
-	float bevel = 1. - texture(TEXTURE, UV - dx - 2. * dy).a;
+	float bevel = 1. - texture(TEXTURE, uv - dx - 2. * dy).a;
 	vec3 luma = vec3(.24,.64,.12);
 	float value = dot(paint.rgb, luma);
 	float relief = dot(paint.rgb - mix(west.rgb, north.rgb, .6), luma);

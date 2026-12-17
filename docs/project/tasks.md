@@ -3,6 +3,7 @@
 | 任务 | 目标 | 依赖 | 状态 | 入口 |
 | --- | --- | --- | --- | --- |
 | AUTONOMOUS-WORK | V45 自主派工、房间使命、连续游玩与独立复核机制 | — | done | [工作线](worklines/autonomy/scope.md) |
+| P07-VISUAL-TRIAL | 新流程隔离演练，P07-A1 怪物融合候选与战后引导复现，整房暂缓 | AUTONOMOUS-WORK | review | [任务地图](worklines/autonomy/scope.md) |
 | PLAYABLE-WORLD | 按锁定地图制作实体房间，用正式标题、玩家与镜头、HUD、输入、存档和跨房系统承载新世界，按实机覆盖交接 | CONTENT-CHANNEL-V1 | in_progress | [世界施工与样板](worklines/room_rebuild/scope.md) |
 | PLAINS-INTRO | v45 风铃平原 P01–P22 的逐房制作与实走，联测镇下首战、调律棚、钟心、屋脊支路、牧风者、壁攀回访及跨区接收 | CONTENT-CHANNEL-V1 | review | [房间与联测](worklines/room_rebuild/scope.md) |
 | MECHANISM-LIBRARIES-01 | 按基本库与预组定稿逐模式交付机关、实机验证和可复用预组 | — | review | [交接](worklines/mechanism_libraries/scope.md) |

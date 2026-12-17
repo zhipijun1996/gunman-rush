@@ -17,6 +17,7 @@ const MOTH := [
 const INK := Color("#1b1c32")
 const IVORY := Color("#fff0ba")
 const BRASS := Color("#f5ad4d")
+var refined := false
 var eye: Vector2
 var moth: bool
 var time: float
@@ -97,6 +98,14 @@ func _leaf(root: Vector2, angle: float, length: float, width: float, coral: bool
 	draw_circle(Vector2(-3.2,-1.4),1.,IVORY)
 
 func _hare() -> void:
+	if refined:
+		# The native long ears carry the entire leap. A single short,
+		# low vane slides over the green collar and leaves the hip exposed.
+		var tuck := -.19+.12*power-.17*spring+wind*.32
+		if flex >= 0.: tuck = -.08-.16*flex
+		if hurt > 0.: tuck = -.34
+		_leaf(eye+Vector2(-9,5),tuck,15.,5.8,false)
+		return
 	var ear := eye+Vector2(-10,-5)
 	var tuft := .77-.41*power+wind+.035*sin(time*7.)+.44*spring
 	var back := -.1+.39*power-.58*spring+.068*sin(time*8.2)
@@ -126,8 +135,15 @@ func _moth() -> void:
 		hinge.y -= 4.
 	sweep += spring*.65
 	train -= spring*.41
-	_leaf(hinge+Vector2(-4,3),train,37.,8.,false)
-	draw_set_transform(hinge,sweep)
+	if refined:
+		# Keep the ivory outer primaries and split tail clear. The warm
+		# near wing rides inside them and flicks shut during a dash.
+		sweep = .47+.21*beat+.18*power+wind*.35+.3*spring if flex < 0. else sweep
+		if hurt > 0.: sweep = .14-.18*sin(PI*hurt)
+		draw_set_transform(hinge,sweep,Vector2(.79,.69))
+	else:
+		_leaf(hinge+Vector2(-4,3),train,37.,8.,false)
+		draw_set_transform(hinge,sweep)
 	_shape(INK,[1,1, -4,-5, -14,-10, -27,-11, -37,-9, -45,-10, -38,-5, -30,-1, -32,1, -22,5, -10,6])
 	_shape(Color("#a04248"),[0,0, -13,-8, -37,-8, -29,-2, -19,-1, -29,0, -22,3, -12,5])
 	_shape(Color("#ed7b59"),[-4,-3, -17,-9, -39,-9, -29,-3, -20,-2, -9,1])
@@ -138,7 +154,7 @@ func _moth() -> void:
 	_shape(Color("#f5b064"),[-5,0, -16,-2, -25,-2, -12,0])
 	_shape(INK,[-16,-5, -20,-8, -25,-7, -22,-5, -18,-4])
 	_shape(IVORY,[-18,-5, -20,-7, -23,-7, -21,-5])
-	_leaf(hinge,sweep*.54-.09,21.,8.,false)
+	if not refined: _leaf(hinge,sweep*.54-.09,21.,8.,false)
 
 func _draw() -> void:
 	if drop >= 0.:

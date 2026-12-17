@@ -1,6 +1,35 @@
-# 风铃平原 P07-A0 · 风穿过驿闸
+# 风铃平原 P07 · 风穿过驿闸
 
-[三个版本的实机录屏](https://plains-a07.zhipijun1996.chatgpt.site/?view=film) · [同帧实机图](https://plains-a07.zhipijun1996.chatgpt.site/?view=shots)
+[任务地图](https://plains-a07.zhipijun1996.chatgpt.site/?view=map) · [D 实机录屏](https://plains-a07.zhipijun1996.chatgpt.site/?view=film&v=D) · [C 与 D 同帧比较](https://plains-a07.zhipijun1996.chatgpt.site/?view=shots&t=686&left=C&right=D) · [东口遮挡](https://plains-a07.zhipijun1996.chatgpt.site/east.jpg)
+
+## A1 · D 融合候选
+
+[创意总监](../../docs/project/worklines/autonomy/a1-handoff.md)建议继续试 D。保留 B 的受光和退色，缩小肩叶，倒地收翼。横冲保留前弧和双尾线，跳兽落地只留短痕。此次继续实验没有签收正式资产。A0 许可、对照和历史数据保留在下方。
+
+[本次回归](a1-results.json)中，四版相同输入的 1404 步轨迹一致。D 锁场 755 步，中心固定，画幅 800 × 450。第 1160 步确认得到 35 金，第 1375 步进入 P08。录屏为脚本触控的 Godot 实机，23.4 秒，无声音。
+
+独立首遇者按批次输入，在批次间停时看末帧，使用辅助瞄准。受伤两次，剩 3/5 生命，击败五只怪物后经过东台未确认。两次碰到东界被退回，上方提示重叠。第 1395 步停在 P07，0 金。独立美术审查只看抽帧。原速反应和手机性能仍待验证。
+
+按下方流程生成 A、B、C 后继续运行。另开终端在 live 模式就绪后执行 `python3 -B experiments/a07/step.py` 查看当前帧，传入参数 `'[{"n":30,"x":1}]'` 前进半秒，传入 `'[]'` 结束。复现本次首遇时直接将 pilot.json 数组去掉开头的自动起始一步后整段传入，等末帧后结束。新首遇请另存输入并独立评估。
+
+```bash
+set -eu
+a=experiments/a07
+bash "$a/run.sh" D sim
+bash "$a/run.sh" D film
+python3 -B "$a/compare.py" --encode D
+A07_INPUT="$a/pilot.json" bash "$a/run.sh" D sim pilot
+bash "$a/run.sh" D live review &
+pid=$!
+python3 -B "$a/step.py" "$(python3 -c 'import json,sys;print(json.dumps(json.load(open(sys.argv[1]))[1:]))' "$a/pilot.json")"
+python3 -B "$a/step.py" '[]'
+wait "$pid"
+python3 -B "$a/verify_d.py"
+```
+
+## A0 · 三版试验记录
+
+[三个版本的实机录屏](https://plains-a07.zhipijun1996.chatgpt.site/?view=film&v=B) · [同帧实机图](https://plains-a07.zhipijun1996.chatgpt.site/?view=shots)
 
 用户已认可[动态灰盒](../arena7/README.md)，本次[许可](permission.json)与[状态](gate.json)仅覆盖三版视觉试验。全部在隔离副本运行。原版房间、平原 142 图集、P06《晨潮》和已审的 P07 灰盒均保留。
 

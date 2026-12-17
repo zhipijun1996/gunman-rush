@@ -17,6 +17,7 @@ var flock: Node2D
 var site: WorldRoomEncounter
 var feet := Node2D.new()
 var rich := false
+var focused := false
 var clock := 0.0
 var epoch := -1
 var tracks := {}
@@ -33,7 +34,8 @@ func attach(s: OrdinaryRoomSession, variant: String) -> void:
 	add_child(feet)
 	feet.z_index = 11
 	feet.draw.connect(_contacts)
-	rich = variant == "C"
+	focused = variant == "D"
+	rich = variant == "C" or focused
 	if rich: s.policy.batch_resolved.connect(_damage)
 
 func present(t: float) -> void:
@@ -47,11 +49,11 @@ func present(t: float) -> void:
 	if not visible: return
 	if rich and changed:
 		for i in range(bursts.size()-1,-1,-1):
-			if t-bursts[i].start > .66: bursts.remove_at(i)
+			if t-bursts[i].start > (.22 if focused else .66): bursts.remove_at(i)
 		for role: String in flock.group:
 			if flock._alive(role): _record(flock.group[role])
 		for key: int in tracks.keys():
-			if t-tracks[key].time > .22: tracks.erase(key)
+			if t-tracks[key].time > (0. if focused else .22): tracks.erase(key)
 	queue_redraw()
 	feet.queue_redraw()
 
@@ -174,7 +176,7 @@ func _lane(m: Node) -> void:
 		draw_arc(at,30,d.angle()-span,d.angle()+span,28,INK,5,true)
 		draw_arc(at,30,d.angle()-span,d.angle()+span,28,tint,2.5,true)
 
-# C only. Sampling the resolved motion also catches blocked jumps, rushes
+# Sampling the resolved motion also catches blocked jumps, rushes
 # cancelled by the rising deck, and late changes in the height of a target.
 func _record(m: Node) -> void:
 	var key := m.get_instance_id()
@@ -183,17 +185,19 @@ func _record(m: Node) -> void:
 	var tr: Dictionary = tracks[key]
 	var p: Vector2 = m.actor.motor.position
 	if m.phase != tr.phase:
-		if m.phase == "arc":
+		if m.phase == "arc" and not focused:
 			_burst(p+Vector2.DOWN*15,"spring",-m.locked_direction)
 		elif tr.phase in ["arc","plunge"] and m.phase in ["hold","rest"]:
 			if absf(p.y-m.attack_goal.y) < 10:
 				_burst(p+Vector2.DOWN*15,"press" if m.phase == "hold" else "stamp",Vector2.UP)
-		elif tr.phase == "rush":
+		elif tr.phase == "rush" and not focused:
 			_burst(p,"brake",m.locked_direction)
-		if m.phase in AIR: tr.path.clear()
+		if focused or m.phase in AIR: tr.path.clear()
 		tr.phase = m.phase
 	tr.time = clock
-	if m.phase in AIR:
+	# D reserves the paired strokes and leading bow for an active rush.
+	# A plunge can look grounded one tick before it enters recovery.
+	if m.phase == "rush" or (not focused and m.phase in AIR):
 		tr.path.append({"p":p,"t":clock})
 	while not tr.path.is_empty() and clock-tr.path[0].t > .22:
 		tr.path.pop_front()
@@ -269,6 +273,12 @@ func _scatter(b: Dictionary) -> void:
 	var time := clock-float(b.start)
 	var p: Vector2 = b.p
 	var d: Vector2 = b.dir
+	if focused:
+		if b.kind in ["stamp","press"]:
+			_footfall(p,time,b.kind == "press")
+		else:
+			_sparks(p,d,time,b.kind == "fall")
+		return
 	var ground: bool = b.kind in ["stamp","press","spring"]
 	var force := 1.
 	match b.kind:
@@ -320,6 +330,53 @@ func _scatter(b: Dictionary) -> void:
 		if ground and q.y > p.y: continue
 		var hue: Color = [LIGHT,MOSS,PETAL,AMBER][i%4]
 		_chaff(q,j+side*time*8,(1-.48*step)*(3.7+1.3*sin(j*9)),Color(hue,1-smoothstep(.42,1.,step)))
+
+# The initial compression is broad and low. Keep the two swept tips on
+# their own tread, including a normal pounce onto the descending deck.
+func _footfall(p: Vector2, time: float, heavy: bool) -> void:
+	var u := clampf(time/(.2 if heavy else .16),0,1)
+	if u >= 1: return
+	var offset_x: float = p.x-flock.MID
+	var half_width: float = flock.carrier.center.platform_size.x*.5
+	var on_deck: bool = flock._on_deck(p.x)
+	if on_deck: p.y = flock.carrier.center_top()-1
+	var spread := 1-(1-u)*(1-u)
+	var opacity := 1-smoothstep(.18,1,u)
+	for side: float in [-1.,1.]:
+		var span := 19+spread*(29 if heavy else 20)
+		if on_deck:
+			span = minf(span,half_width-offset_x*side)
+		elif offset_x*side < 0:
+			span = minf(span,absf(offset_x)-half_width)
+		var start := 6+spread*12
+		if span <= start: continue
+		var sweep := PackedVector2Array()
+		for i in 9:
+			var v := i/8.
+			sweep.append(p+Vector2(side*lerpf(start,span,v),-1-v*v*(3+6*spread)))
+		_stroke(sweep,6-2*u,Color(INK,.68*opacity))
+		_stroke(sweep,4-2*u,Color(AMBER,opacity))
+		_stroke(sweep,1.8,Color(PEARL,opacity))
+
+# One brief star, then just a few husks carried in the hit direction.
+func _sparks(p: Vector2, d: Vector2, time: float, lethal: bool) -> void:
+	var u := clampf(time/(.10 if lethal else .083),0,1)
+	var force := 1.15 if lethal else 1.
+	if u < 1:
+		var strength := 1-smoothstep(.28,1,u)
+		for i in 5:
+			var ray := d.rotated(i*TAU/5)
+			var a := p+ray*(10+11*u)
+			var end := a+ray*(14 if i == 0 else 10)*force*(1-.48*u)
+			draw_line(a,end,Color(RED,strength),3.8-2*u,true)
+			draw_line(a,end,Color(PEARL,strength),1.9-u,true)
+	for i in (4 if lethal else 2):
+		var j := p.x*.043+i*2.39
+		var step := time/(.18+.035*sin(j))
+		if step >= 1: continue
+		var v := d.rotated(j)*77+d*92+Vector2.UP*63
+		var q := p+v*time+Vector2.DOWN*228*time*time
+		_chaff(q,j+time*8,3.4-step,Color(AMBER if i%2 else LIGHT,1-smoothstep(.3,1,step)))
 
 func _chaff(p: Vector2, angle: float, radius: float, hue: Color) -> void:
 	var shaft := Vector2.from_angle(angle)*radius

@@ -66,7 +66,7 @@ func attach(s: OrdinaryRoomSession) -> void:
 		light.shader.code = MORNING
 		body.material = light
 	var variant := OS.get_environment("A07")
-	if variant not in ["A","B","C"]: variant = "A"
+	if variant not in ["A","B","C","D"]: variant = "A"
 	for tag: String in ["vista", "deck", "beasts", "effects"]:
 		var path := "res://a07/%s.gd" % tag
 		if not ResourceLoader.exists(path): continue

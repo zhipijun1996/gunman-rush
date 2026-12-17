@@ -22,9 +22,11 @@ func _bind(actor: EnemyActor) -> Dictionary:
 	(body.material as ShaderMaterial).shader = FIELD
 	var plume: Node2D
 	var settling: Node2D
-	if cut == "C":
+	if cut in ["C","D"]:
 		plume = PLUMAGE.new()
+		plume.refined = cut == "D"
 		body.add_child(plume)
+	if cut == "C":
 		settling = PLUMAGE.new()
 		settling.hide()
 		body.remains.add_child(settling)
@@ -68,6 +70,16 @@ func _light(entry: Dictionary, t: float) -> void:
 	if fallen:
 		rest = 1.0 if remains.settled else smoothstep(.04,.68,remains.age)
 	var mat := leaf.material as ShaderMaterial
+	if cut == "D" and fallen:
+		# D1–D4 stay on the existing death row and support. Close the wings
+		# while falling, saving the flat final pose for actual ground contact.
+		var column := 0
+		if remains.age >= .06: column = 1
+		if remains.age >= .15: column = 2
+		if remains._landed and remains._contact_age >= .28: column = 3
+		if remains.settled or remains.restored: column = 3
+		mat.set_shader_parameter("fold_column",float(column))
+		rest = maxf(rest,smoothstep(.035,.37,remains.age))
 	var drift := at.x - at.y * .62 - 12.0 * sin(t * 1.41)
 	var sun := .38 + .56 * smoothstep(492.,690.,drift) * (1.0 - smoothstep(964.,1160.,drift))
 	sun += .06 * sin(drift * .046) - .26 * smoothstep(610.,680.,at.y)

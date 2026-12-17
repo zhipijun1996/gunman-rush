@@ -8,7 +8,7 @@ base="$PWD/experiments/arena7"
 project="$root/project"
 export A07=${1:-C} A7_MODE=${2:-keys}
 name=${3:-show}
-[[ $A07 =~ ^[ABC]$ && $A7_MODE =~ ^(keys|film|sim|play)$ && $name =~ ^[a-z0-9_]+$ ]]
+[[ $A07 =~ ^[ABCD]$ && $A7_MODE =~ ^(keys|film|sim|play|live)$ && $name =~ ^[a-z0-9_]+$ ]]
 mkdir -p "$root"
 exec 8>"$root/.stage"
 flock 8
@@ -40,10 +40,15 @@ export A7_OUT="$root/$A07-$name-$A7_MODE"
 mkdir -p "$A7_OUT"
 exec 9>"$A7_OUT/.lock"
 flock -n 9 || exit 2
-rm -f "$A7_OUT"/{finished,clip/[0-9]*.jpg,[0-9]*.png}
+rm -f "$A7_OUT"/{ready,next,finished,[0-9]*.jpg,clip/[0-9]*.jpg,[0-9]*.png}
 cp "$room" "$A7_OUT/room.json"
-cp "${A07_INPUT:-$base/$name.json}" "$A7_OUT/sequence.json"
-export A7_ROUTE="$A7_OUT/sequence.json" A7_DEVICE=touch A7_STOCK=0 A7_SLATE=1
+if [[ $A7_MODE == live ]]; then
+    export A7_ROUTE=""
+else
+    cp "${A07_INPUT:-$base/$name.json}" "$A7_OUT/sequence.json"
+    export A7_ROUTE="$A7_OUT/sequence.json"
+fi
+export A7_DEVICE=touch A7_STOCK=0 A7_SLATE=1
 export A7_KEYS="${A7_KEYS:-68,196,304,338,384,458,612,652,686,826,860,910,966,1160,1264}"
 export GUNMAN_DATA_HOME="$A7_OUT/user" LP_NUM_THREADS="${LP_NUM_THREADS:-3}" DISPLAY="${DISPLAY:-:186}"
 [[ $A7_MODE != film ]] || mkdir -p "$A7_OUT/clip"

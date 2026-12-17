@@ -84,12 +84,12 @@ def compare():
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--encode', choices=list('ABC'))
+    cli.add_argument('--encode', choices=list('ABCD'))
     args = cli.parse_args()
     if args.encode:
         encode.BASE = OUT
         name = args.encode + '-show'
-        parity(encode.checked(OUT/'A-show-sim'), encode.checked(OUT/(name+'-film')))
+        parity(encode.checked(OUT/('D-show-sim' if args.encode == 'D' else 'A-show-sim')), encode.checked(OUT/(name+'-film')))
         encode.export(name, compare=False)
     else:
         print(json.dumps(compare(), ensure_ascii=False, indent=2))
