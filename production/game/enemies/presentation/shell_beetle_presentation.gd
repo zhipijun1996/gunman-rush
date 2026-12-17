@@ -1,6 +1,6 @@
 extends Node2D
-## The gold ridge stays on the actual one-way surface. The two wing cases
-## telescope underneath it, so even a tucked beetle remains a reliable step.
+## Keep the gold lip at y=-42, even as the shutters close over the belly.
+## A world-space spark and a separate metallic voice survive the next footstep.
 @export var actor: EnemyActor
 
 const INK := Color("18152e")
@@ -13,6 +13,11 @@ const SCUTTLE := preload("res://rooms/plains/audio/scuttle.wav")
 const PLANK := preload("res://rooms/plains/audio/plank.wav")
 const TICK := preload("res://rooms/plains/audio/tooth.wav")
 
+const RING := preload("res://resources/enemies/shell_beetle_ring.tres")
+const CORAL := Color("fa5341")
+var _ring := AudioStreamPlayer2D.new()
+var _sparks: Array[Vector3] = []
+var _hit := 0.0
 var _voice := AudioStreamPlayer2D.new()
 var _mix: GameAudio
 var _gain: float
@@ -27,12 +32,13 @@ var _pin_time := 0.0
 
 func _ready() -> void:
 	EnemyPresentationBinding.bind_existing(actor, self, &"scene")
-	_voice.bus = &"SFX"
-	_voice.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-	_voice.max_distance = 1200.0
-	_voice.panning_strength = .83
-	_voice.top_level = true
-	add_child(_voice)
+	for player in [_voice, _ring]:
+		player.bus = &"SFX"
+		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		player.max_distance = 1200.0
+		player.panning_strength = .83
+		player.top_level = true
+		add_child(player)
 	_last_x = global_position.x
 	process_physics_priority = 201
 	_listen.call_deferred()
@@ -40,7 +46,7 @@ func _ready() -> void:
 func _listen() -> void:
 	if is_inside_tree() and actor.attack_behavior and not actor.attack_behavior.cue.is_connected(_cue):
 		actor.attack_behavior.cue.connect(_cue)
-		_fold = float(actor.attack_behavior.state == &"rest")
+		_fold = float(actor.attack_behavior.tucked_left > 0)
 		_last_x = global_position.x
 
 func _play(clip: AudioStream, gain: float, pitch: float) -> void:
@@ -57,13 +63,35 @@ func _cue(event: StringName) -> void:
 	match event:
 		&"reset":
 			_voice.stop()
+			_ring.stop()
+			_sparks.clear()
+			_hit = 0.0
 			_steps.clear()
-			_fold = float(actor.attack_behavior.state == &"rest")
+			_fold = float(actor.attack_behavior.tucked_left > 0)
 			_running = 0
 			_stride = 0
 			_last_clock = -1
 			_pin_time = 0
 			_last_x = global_position.x
+		&"block":
+			var point: Vector2 = actor.attack_behavior.block_point
+			if _sparks.size() >= 4: _sparks.pop_front()
+			_sparks.append(Vector3(point.x,point.y,0))
+			_mix = GameAudio.for_origin(self) as GameAudio
+			if _mix and _mix.volume > 0 and can_process():
+				_ring.global_position = point
+				_ring.stream = RING
+				_ring.volume_db = -3 + linear_to_db(_mix.volume)
+				_ring.pitch_scale = 1.0 + .04*(_sparks.size()-1)
+				_ring.play()
+		&"tuck", &"empty":
+			_hit = .23
+			_play(PLANK, -4, 1.43 if event == &"tuck" else .52)
+		&"peek": _play(TICK, -8, 1.42)
+		&"emerge": _play(SCUTTLE, -8, 1.24)
+		&"contact":
+			_pin_time = .21
+			_play(TICK, -7, .68)
 		&"rear": _play(SCUTTLE, -9, .77)
 		&"run": _play(SCUTTLE, -9, 1.02)
 		&"pin":
@@ -95,16 +123,25 @@ func _physics_process(delta: float) -> void:
 	var b = actor.attack_behavior
 	if not b: return
 	if not b.cue.is_connected(_cue): _listen()
-	if _voice.playing:
-		if not is_instance_valid(_mix) or _mix.volume <= 0 or not b._active():
+	var empty: bool = b.state == &"empty"
+	var active: bool = b.lifetime.active and b.controller.active and not b.controller.actor_resources.health.terminal
+	if _voice.playing or _ring.playing:
+		if not is_instance_valid(_mix) or _mix.volume <= 0 or not active:
 			_voice.stop()
+			_ring.stop()
 		else:
+			_ring.volume_db = -3 + linear_to_db(_mix.volume)
 			_voice.volume_db = _gain + linear_to_db(_mix.volume)
-	if b.clock == _last_clock: return
+	# The living actor clock stops on death. Let the last burst decay
+	# while the hollow shell coasts, then stop repainting the shell.
+	if b.clock == _last_clock:
+		if not empty or not active: return
+		if b._rolling == &"rest" and _hit <= 0 and _steps.is_empty() and _sparks.is_empty(): return
 	_last_clock = b.clock
 	scale = Vector2(-b.facing,1)
 	_pin_time = maxf(0, _pin_time - delta)
-	var moving: bool = b.state in [&"run", &"dash"] and not b.pinned
+	var phase: StringName = b._rolling if empty else b.state
+	var moving: bool = phase in [&"run", &"dash"] and not b.pinned and b.tucked_left <= 0
 	if moving:
 		_stride += absf(global_position.x - _last_x)
 		_shadow = _ground_span()
@@ -112,7 +149,11 @@ func _physics_process(delta: float) -> void:
 		_shadow = Vector2(0,21)
 	_last_x = global_position.x
 	_running = move_toward(_running, float(moving), delta * 17)
-	_fold = move_toward(_fold, float(b.pinned or b.state == &"rest"), delta * (14 if b.pinned else 8))
+	_hit = maxf(0,_hit-delta)
+	_fold = move_toward(_fold, float(b.tucked_left > 0), delta*16)
+	for i in range(_sparks.size()-1,-1,-1):
+		_sparks[i].z += delta
+		if _sparks[i].z >= .21: _sparks.remove_at(i)
 	# Dust stays behind when the body moves off the ledge.
 	for i in range(_steps.size()-1, -1, -1):
 		_steps[i].z += delta
@@ -141,7 +182,8 @@ func _draw() -> void:
 	_dust()
 	var time: float = b.clock if b else 0
 	var state: StringName = b.state if b else &"watch"
-	var air := state in [&"hop",&"drop"]
+	var phase: StringName = b._rolling if state == &"empty" else state
+	var air := phase in [&"hop",&"drop"]
 	var progress := 0.0
 	if air or state == &"rear":
 		progress = clampf(b.state_time/maxf(.001,b.duration()),0,1)
@@ -156,19 +198,21 @@ func _draw() -> void:
 		var center := Vector2(_shadow.x * scale.x,0)
 		_oval(center, _shadow.y, 2.4, Color(INK,.46))
 		_oval(center + Vector2.UP, _shadow.y*.7, 1.8, Color(INK,.65))
-	if air:
-		_wings(fall, time)
-	_legs(true, sink, lift, fall)
-	_oval(Vector2(2,-14+sink), 18,10, INK)
-	_oval(Vector2(4,-14+sink), 14,8, INDIGO)
-	for x in [4,10,15]:
-		draw_line(Vector2(x,-14+sink), Vector2(x-2,-7+sink), INK, 2)
-	_legs(false, sink, lift, fall)
-	_carapace(sink, lift, time)
-	var head := Vector2(-13-3*lift+7*_fold-1.5*_running, -14+sink-3*lift+fall)
-	var sniff: float = pow(maxf(0,sin(time*2.65)),4) if state==&"watch" else 0.0
-	head += Vector2(-sniff*2, sniff*3)
-	_face(head, time, lift, sniff, fall, dip)
+	var empty := state == &"empty"
+	var tucked: bool = b and b.tucked_left > 0
+	if air and not empty and not tucked: _wings(fall, time)
+	if empty:
+		_hollow()
+	elif tucked:
+		_shutters(smoothstep(actor.definition.peek_seconds,0,b.tucked_left), time)
+	else:
+		_legs(true, sink, lift, fall)
+		_belly(sink)
+		_legs(false, sink, lift, fall)
+		var head := Vector2(-13-1.5*lift, -14+.52*sink-1.3*lift+fall)
+		_face(head, time, lift, dip)
+	_carapace(empty, time)
+	_flashes()
 
 func _wings(spread: float, time: float) -> void:
 	# The folded hindwings flutter out from under the back edge on descent.
@@ -199,22 +243,79 @@ func _legs(far: bool, sink: float, lift: float, fall: float) -> void:
 		_oval(toe,3.5,1.85,INK)
 		if not far: _oval(toe-Vector2(.5,.3),2.35,.9,HONEY)
 
-func _carapace(sink: float, lift: float, time: float) -> void:
-	var p := Vector2(0,-27+sink*.5)
-	_oval(p,22.4,13.9+sink*.5,INK)
-	_oval(p,20.7,12.2+sink*.5,BRONZE)
-	_oval(p-Vector2(0,.85),20.6,11.7+sink*.5,HONEY)
-	_oval(p-Vector2(0,2),20.5,11.7+sink*.5,INDIGO)
-	_oval(p-Vector2(1,3),19,9.6+sink*.5,Color("186175"))
-	_oval(p-Vector2(4,4),14,7.6+sink*.45,Color("37a69b"))
-	_oval(p-Vector2(10,5),6,3.2,MINT)
-	_oval(p-Vector2(12,5.5),2.7,1.4,MILK)
+func _plate(points: PackedVector2Array, color: Color, width := 0.0) -> void:
+	draw_colored_polygon(points,color)
+	if width > 0:
+		points.append(points[0])
+		draw_polyline(points,INK,width,true)
+
+func _belly(sink: float) -> void:
+	draw_set_transform(Vector2(0,sink*.7))
+	_oval(Vector2(2,-14),20,11,INK)
 	for i in 3:
-		var spot := p+Vector2(1+i*6,-1-i*i*.9)
-		_oval(spot,3.5-i*.57,4.5-i*.7,INK)
-		_oval(spot,2.2-i*.45,3.1-i*.6,HONEY)
-		_oval(spot-Vector2(.35,.75),1.45-i*.3,1.8-i*.25,MILK)
-	# A continuous, low-contrast patina below a level, sunlit ridge.
+		var p := Vector2(15-7*i,-15)
+		_oval(p,6,9,Color("952d3e"))
+		_oval(p-Vector2(.6,1),4.7,7,CORAL)
+		draw_line(p+Vector2(-2,0),p+Vector2(0,4),HONEY,2)
+	_plate([Vector2(13,-13),Vector2(21,-21),Vector2(20,-12),Vector2(17,-8)],CORAL,1.6)
+	draw_line(Vector2(20,-18),Vector2(17,-13),MILK,1.6)
+	draw_set_transform(Vector2.ZERO)
+
+func _face(p: Vector2, time: float, lift: float, dip: float) -> void:
+	_oval(p,11,10.4,INK)
+	_oval(p-Vector2(0,1),9,8.4,Color("914039"))
+	_oval(p-Vector2(1,0),9,7,INK)
+	# A hooked horn with a pale cutting edge, anchored in the hit box.
+	_plate([Vector2(-31,-24),Vector2(-24,-18),p+Vector2(2,-3),p+Vector2(-5,4),Vector2(-29,-13)],CORAL,2)
+	draw_line(Vector2(-29,-21),p+Vector2(-2,-2),MILK,1.9,true)
+	draw_line(Vector2(-24,-14),p+Vector2(-3,2),BRONZE,2)
+	if fposmod(time+.9,3.41)<.09 or dip>.66:
+		draw_line(p+Vector2(-1,1),p+Vector2(6,-1),MILK,1.6)
+	else:
+		_oval(p+Vector2(2,0),4.4,4.7+lift,HONEY)
+		_oval(p+Vector2(1,.3),3,3.5,MILK)
+		_oval(p+Vector2(0,.5),1.45,2.5,INK)
+	draw_line(p+Vector2(-3,-1),p+Vector2(6,-6-lift),CORAL,2.8,true)
+
+func _shutters(peek: float, time: float) -> void:
+	var open := 2.0 + 7*peek + 8*(1.0-_fold)
+	_oval(Vector2(0,-16),21.5,16,INK)
+	_oval(Vector2(0,-14),19,12,INDIGO)
+	_oval(Vector2(0,-7),17,5,Color("256874"))
+	draw_line(Vector2(-12,-7),Vector2(13,-7),MINT,1.2)
+	var p := Vector2(-9,-12)
+	_oval(p,8,4.3,INK)
+	if peek > .08:
+		_oval(p,4.2,3.8*peek,HONEY)
+		_oval(p+Vector2(-1,0),1.2,2.3*peek,INK)
+	else:
+		draw_line(p-Vector2(3,0),p+Vector2(3,0),MINT,1.3)
+	var y := -12-open+.45*sin(time*11)
+	_plate([Vector2(-21,-28),Vector2(21,-28),Vector2(19,y-3),Vector2(7,y+2),Vector2(-14,y+2),Vector2(-20,y)],Color("17777d"),2)
+	draw_line(Vector2(-17,y-2),Vector2(7,y),MINT,1.7,true)
+
+func _hollow() -> void:
+	_plate([Vector2(-21,-28),Vector2(21,-28),Vector2(19,-12),Vector2(22,-2),Vector2(8,-1),Vector2(11,-9),Vector2(4,-17),Vector2(-7,-16),Vector2(-12,-10),Vector2(-9,-2),Vector2(-21,-2),Vector2(-18,-13)],Color("546378"),2.6)
+	draw_polyline([Vector2(-16,-3),Vector2(-17,-13),Vector2(-9,-21),Vector2(5,-22),Vector2(14,-14),Vector2(15,-5)],INDIGO,4)
+	draw_line(Vector2(-19,-20),Vector2(-17,-15),MILK,1.4)
+	draw_line(Vector2(14,-14),Vector2(16,-6),BRONZE,2.4)
+
+func _carapace(empty: bool, time: float) -> void:
+	_plate([Vector2(-21,-39),Vector2(19,-39),Vector2(22,-29),Vector2(19,-23),Vector2(8,-20),Vector2(-10,-21),Vector2(-22,-25)],INDIGO,2)
+	_plate([Vector2(-20,-38),Vector2(18,-38),Vector2(20,-30),Vector2(15,-26),Vector2(5,-24),Vector2(-17,-26),Vector2(-20,-29)],Color("61677a") if empty else Color("146978"))
+	if empty:
+		draw_polyline([Vector2(-3,-38),Vector2(-9,-31),Vector2(-2,-30),Vector2(-7,-21)],INK,3,true)
+		draw_line(Vector2(-6,-31),Vector2(-1,-36),MILK,1.4,true)
+	else:
+		_oval(Vector2(-5,-32),14,5.2,Color("399f93"))
+		draw_line(Vector2(-18,-32),Vector2(-8,-35),MINT,2.8,true)
+		draw_line(Vector2(-16,-32),Vector2(-12,-33),MILK,1.6,true)
+		for i in 3:
+			var p := Vector2(-3+7*i,-27-i*i*.6)
+			draw_line(p,p+Vector2(6,-7+i),INDIGO,4.2,true)
+			draw_line(p,p+Vector2(5,-6+i),HONEY,2.1,true)
+			draw_line(p+Vector2(4,-5+i),p+Vector2(5,-6+i),MILK,2,true)
+	draw_polyline([Vector2(-20,-26),Vector2(-9,-23),Vector2(9,-22),Vector2(19,-25)],BRONZE if empty else HONEY,1.4,true)
 	var a := Vector2(-19,-39.5)
 	var z := Vector2(19,-39.5)
 	draw_line(a,z,INK,6)
@@ -225,31 +326,20 @@ func _carapace(sink: float, lift: float, time: float) -> void:
 		_oval(Vector2(x,-39.5),2.7,3,INK)
 		_oval(Vector2(x,-39.7),1.6,1.9,HONEY)
 		_oval(Vector2(x-.4,-40.4),1,.95,MILK)
-	var shine := fposmod(time*.47,1)
-	var glint := Vector2(lerpf(-15,15,shine),-41)
-	draw_line(glint,glint+Vector2(0,3+lift),Color(MILK,sin(PI*shine)),1.7)
 
-func _face(p: Vector2, time: float, lift: float, sniff: float, fall: float, dip: float) -> void:
-	for i in 2:
-		var root := p + Vector2(-6+7*i,-6)
-		var bend := root + Vector2(-5,-6+sniff*8)
-		var sway := sin(time*5.3+1.8*i)*2.4 + sniff*11 - lift*5 - fall*6 + dip*3
-		var tip := bend + Vector2(-8+2*i+8*_fold+6*_running, -1-i*5+sway+_fold*4)
-		draw_polyline(PackedVector2Array([root,bend,tip]),INK,2.2)
-		draw_circle(tip,3.1,INK)
-		draw_circle(tip,2.1,HONEY)
-		draw_circle(tip-Vector2(.55,.55),1.15,MILK)
-	_oval(p,11,9.7,INK)
-	_oval(p-Vector2(.5,1),9.5,7.7,Color("355675"))
-	_oval(p-Vector2(1.5,2),8.8,6.8,Color("559aa2"))
-	_oval(p-Vector2(.85,-.2),9.8,7.5,INK)
-	var blink := dip>.58 or fposmod(time+.9,3.41)<.105
-	for i in 2:
-		var eye := p+Vector2(-6+7.7*i,-.4)
-		if blink:
-			draw_line(eye-Vector2(1.7,0),eye+Vector2(1.7,-.5),MILK,1.35)
-		else:
-			_oval(eye,2.1+i*.45,3.3+lift,MILK)
-			_oval(eye+Vector2(-.5,sniff-lift),1.1,1.8,INK)
-			draw_circle(eye-Vector2(.95,1+lift-sniff),.63,Color.WHITE)
-	_oval(p+Vector2(5,3.3),1.85,.9,Color("eb8a74"))
+func _flashes() -> void:
+	for s in _sparks:
+		var p := to_local(Vector2(s.x,s.y))
+		var t := s.z/.21
+		if t < .34: draw_circle(p,6*(1-t),MILK)
+		for i in 7:
+			var d := Vector2.from_angle(i*TAU/7-.58)
+			var tip := p+d*(5+(1-(1-t)*(1-t))*(14+i%3*7))+Vector2.DOWN*12*t*t
+			draw_line(tip,tip-d*(1-t)*10,Color(HONEY,1-t),2.8,true)
+			draw_line(tip,tip-d*(1-t)*8,Color(MILK,1-t),1.3,true)
+	if _hit > 0:
+		var t := 1-_hit/.23
+		if t<.3: _oval(Vector2(0,-14),20,11,Color(MILK,1-t*3))
+		for i in 8:
+			var p := Vector2((-1 if i%2 else 1)*(11+(16+i)*t),-10-(4+i)*sin(PI*t))
+			draw_circle(p,2.5*(1-t),CORAL if i%3 else HONEY)
