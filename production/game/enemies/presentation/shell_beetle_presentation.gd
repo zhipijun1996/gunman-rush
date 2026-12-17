@@ -15,10 +15,10 @@ const TICK := preload("res://rooms/plains/audio/tooth.wav")
 
 const RING := preload("res://resources/enemies/shell_beetle_ring.tres")
 const CORAL := Color("fa5341")
-var _ring := AudioStreamPlayer2D.new()
+@onready var _ring := AudioStreamPlayer2D.new()
 var _sparks: Array[Vector3] = []
 var _hit := 0.0
-var _voice := AudioStreamPlayer2D.new()
+@onready var _voice := AudioStreamPlayer2D.new()
 var _mix: GameAudio
 var _gain: float
 var _steps: Array[Vector4] = [] # world x/y, elapsed, impact
@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 	if not b: return
 	if not b.cue.is_connected(_cue): _listen()
 	var empty: bool = b.state == &"empty"
-	var active: bool = b.lifetime.active and b.controller.active and not b.controller.actor_resources.health.terminal
+	var active: bool = b._active() if not empty else b.lifetime.active and b.controller.active and not b.controller.actor_resources.health.terminal
 	if _voice.playing or _ring.playing:
 		if not is_instance_valid(_mix) or _mix.volume <= 0 or not active:
 			_voice.stop()
@@ -250,13 +250,14 @@ func _plate(points: PackedVector2Array, color: Color, width := 0.0) -> void:
 		draw_polyline(points,INK,width,true)
 
 func _belly(sink: float) -> void:
-	draw_set_transform(Vector2(0,sink*.7))
-	_oval(Vector2(2,-14),20,11,INK)
+	var offset := sink*.7
+	_oval(Vector2(2,-14+offset),20,11,INK)
 	for i in 3:
-		var p := Vector2(15-7*i,-15)
+		var p := Vector2(15-7*i,-15+offset)
 		_oval(p,6,9,Color("952d3e"))
 		_oval(p-Vector2(.6,1),4.7,7,CORAL)
 		draw_line(p+Vector2(-2,0),p+Vector2(0,4),HONEY,2)
+	draw_set_transform(Vector2(0,offset))
 	_plate([Vector2(13,-13),Vector2(21,-21),Vector2(20,-12),Vector2(17,-8)],CORAL,1.6)
 	draw_line(Vector2(20,-18),Vector2(17,-13),MILK,1.6)
 	draw_set_transform(Vector2.ZERO)
