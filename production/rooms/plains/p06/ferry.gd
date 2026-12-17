@@ -9,6 +9,13 @@ const RISE := 3.0
 const RECALL := 2.2
 const APPROACH := 80.0
 const FLIGHT := 1.4
+const WINDUP := 0.36
+# The mother faces the landing. Keep the full arc and rebounds on the nest,
+# even if the player has already dropped through to the road below.
+const FAN: Array[Vector2] = [
+	Vector2(-122,-190), Vector2(-80,-236), Vector2(-39,-267),
+	Vector2(4,-247), Vector2(52,-205)
+]
 
 var room
 var phase := "bound"
@@ -26,6 +33,7 @@ var _aboard := 0.0
 var _away := 0.0
 var _approach_ride := false
 var _retry_in := 0.0
+var offer_age := -1.0
 
 func _rect(spec: Array) -> Rect2:
 	return Rect2(spec[0], spec[1], spec[2], spec[3])
@@ -72,6 +80,7 @@ func _released() -> bool:
 func reset(fresh: bool) -> void:
 	if fresh: saved = false
 	_retry_in = 0.0
+	offer_age = -1.0
 	riding = false
 	deck.position.y = _bottom
 	if not _carrier or phase not in ["bound", "ready"]: _new_carrier()
@@ -91,23 +100,40 @@ func _move(from: float, to: float, duration: float) -> void:
 	var y := lerpf(from,to,smoothstep(0.0,duration,age))
 	_carrier.position = Vector2(deck.get_center().x,y + deck.size.y*0.5)
 
+func beak() -> Vector2:
+	return nest.position + Vector2(152,-49)
+
+func gift_drops() -> Array[Dictionary]:
+	var safe := Vector2(nest.get_center().x,nest.position.y-18)
+	return WorldCoinDrops.create_units(room.REUNION,FAN.size(),beak(),safe,room.session.room.room_id,FAN)
+
 func _settle() -> void:
 	var grant: bool = room.gift_pending()
 	if not room.remember("reunion"):
 		_retry_in = 0.5
 		return
+	offer_age = -1.0
 	if not saved:
 		saved = true
 		_enter("home")
 		reunited.emit()
-	if grant: gift_granted.emit(room.GIFT_AMOUNT)
+	if grant:
+		var loot: WorldCoinDrops = room.session.room.loot
+		loot.sync()
+		loot.play_scatter(beak())
+		gift_granted.emit(FAN.size())
 
 func advance(dt: float) -> void:
 	age += dt
 	_retry_in = maxf(0.0, _retry_in - dt)
-	# Saves from before the gift already have both birds at home.
-	if saved and _retry_in == 0.0 and room.gift_pending() and _on_nest():
-		_settle()
+	# Legacy rescues start the same offer on nest contact. Once the offer
+	# starts, a failed save retries even if the player walks away.
+	if offer_age < 0.0:
+		if (phase == "joining" and age >= FLIGHT) or (saved and room.gift_pending() and _on_nest()):
+			offer_age = 0.0
+	else:
+		offer_age += dt
+		if offer_age >= WINDUP and _retry_in == 0.0: _settle()
 	deck.position.y = _carrier.position.y - deck.size.y*0.5
 	riding = phase != "bound" and _carrier.carries_player()
 	_aboard = _aboard + dt if riding else 0.0
@@ -132,8 +158,6 @@ func advance(dt: float) -> void:
 				_enter("joining")
 			elif _away >= 1.75:
 				_enter("returning")
-		"joining":
-			if age >= FLIGHT and _retry_in == 0.0: _settle()
 		"home":
 			if age >= 0.7 and not riding: _enter("returning")
 		"returning":

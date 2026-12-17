@@ -42,6 +42,9 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 		if not visit is Dictionary: continue
 		var predecessors: Array = pair.get("earlier", []).duplicate()
 		predecessors.append(pair.previous)
+		# Moving a room-local actor to the roster keeps terrain and loot intact.
+		var same_geometry: Array = pair.get("same_geometry", [])
+		predecessors.append_array(same_geometry)
 		var active: bool = id == before.room and before.content_version in predecessors
 		var cached: bool = visit.get("content_version", "") in predecessors
 		# The active certificate cannot vouch for a different room-cache
@@ -71,6 +74,8 @@ static func restore_reviewed_rooms(saved: Dictionary, active_doc: Dictionary, cu
 				return {"accepted": false, "reason": "room_content_save_version_mismatch"}
 			update_reviewed_room_state(destination, doc, certificate_set)
 			destination.content_version = target
+		var prior_version: String = before.content_version if active else visit.content_version
+		if prior_version in same_geometry: continue
 		for drop: Dictionary in next.payload.get("services", {}).get("drops", {}).values():
 			if drop.room != id: continue
 			var from_grub: bool = id == "P01" and str(drop.source).begins_with("enemy:P01/well_grub:cycle:")
@@ -197,6 +202,7 @@ static func actors_on_terrain(previous: Dictionary, doc: Dictionary) -> Dictiona
 	for id: String in previous:
 		var placed: Dictionary=doc.entities.get(id,{})
 		if not str(placed.get("definition_id","")).begins_with("enemy."): continue
+		if placed.definition_id in WorldRoomEncounter.NONCOMBATANTS: continue
 		var snapshot: Dictionary=previous[id].duplicate(true)
 		snapshot.erase("corpse")
 		for key: String in ["position","home","attack_origin","attack_goal"]:

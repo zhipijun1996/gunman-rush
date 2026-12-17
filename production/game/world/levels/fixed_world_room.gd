@@ -53,6 +53,8 @@ var contract: Dictionary = {}
 var doors: Array = []
 var door_blocks: Dictionary = {}
 var enemies: Dictionary = {}
+# Noncombatant traversal actors use room-owned story state, never corpse saves.
+var creatures: Dictionary = {}
 func platform_index(id: String) -> int:
 	return entity_ids.get("platforms",[]).find(id)
 

@@ -8,7 +8,6 @@ const HULLS := [
 	"tower", "bridge_abutment"
 ]
 const REUNION := "P06/reunion"
-const GIFT_AMOUNT := 5
 var session: OrdinaryRoomSession
 var actor: PlayerController
 var player: PlayerMotor
@@ -22,7 +21,6 @@ var port := 1
 var atlas := false
 var mechanism := preload("mechanism.gd").new()
 var ferry := preload("ferry.gd").new()
-var hazard := preload("hazard.gd").new()
 var _bar: StaticBody2D
 
 func attach(s: OrdinaryRoomSession) -> void:
@@ -53,7 +51,7 @@ func attach(s: OrdinaryRoomSession) -> void:
 	latch_open = port == 4
 	_bar.collision_layer = 0 if latch_open else TraversalMechanism.SHOT_ONLY_LAYER
 	actor.traversal.hook_contact.connect(_pull_latch)
-	for child: Node in [mechanism, hazard, ferry]:
+	for child: Node in [mechanism, ferry]:
 		add_child(child)
 		child.setup(self)
 	for side: String in mechanism.bells:
@@ -61,9 +59,6 @@ func attach(s: OrdinaryRoomSession) -> void:
 	mechanism.reset()
 	ferry.saved = _remembered("reunion")
 	ferry.reset(false)
-	if _remembered("beetle"):
-		hazard.phase = hazard.REST
-		hazard.reset(false)
 	preload("visual/view.gd").new().attach(self)
 
 func _pull_latch(_at: Vector2) -> void:
@@ -83,13 +78,15 @@ func remember(id: String) -> bool:
 	var state := session.state
 	var next := state.candidate()
 	next.story_hosts["P06/" + id] = "done"
-	if id == "reunion":
-		next = session.services.earned_candidate(next, REUNION, GIFT_AMOUNT)
+	if id == "reunion" and gift_pending():
+		var units := ferry.gift_drops()
+		if units.is_empty(): return false
+		next = session.services.drop_candidate(next, REUNION, units)
+		if next.is_empty(): return false
 	return state.commit(next,state.revision)
 
 func _physics_process(delta: float) -> void:
 	if not session.lifetime.active or not actor.active: return
-	hazard.advance(delta)
 	mechanism.advance(delta)
 	ferry.advance(delta)
 	tick += 1

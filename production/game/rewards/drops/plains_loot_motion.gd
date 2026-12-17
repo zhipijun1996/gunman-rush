@@ -5,13 +5,18 @@ const PICKUP_DELAY := 0.30
 const GRAVITY := 620.0
 const COLLECT_SECONDS := 0.18
 
-static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: Vector2, now: float) -> Array[Dictionary]:
+static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: Vector2, now: float, fan: Array[Vector2] = []) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for reward: Dictionary in EnemyDropService.rewards_of(output):
 		var amount := int(reward.amount)
 		var kind := str(reward.kind)
 		var pieces: Array[int] = []
-		if kind == "coin":
+		# A directed fan assigns one launch velocity to each single coin.
+		# Reject mismatched payouts instead of silently changing their value.
+		if not fan.is_empty():
+			if kind != "coin" or amount != fan.size() or not result.is_empty(): return []
+			for _i in amount: pieces.append(1)
+		elif kind == "coin":
 			# A chest breaks its first five into individual coins for the lid fan.
 			# Enemy drops retain their original five-coin denominations and velocities.
 			var heavy_count:=amount/5
@@ -28,7 +33,9 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 			var heavy: bool = kind == "coin" and value == 5
 			var velocity := Vector2(side * (34.0 + rng.next_int(24)), -132.0 - rng.next_int(36))
 			if heavy: velocity *= Vector2(0.84,0.90)
-			if enemy_id.begins_with("chest:"):
+			if not fan.is_empty():
+				velocity = fan[index]
+			elif enemy_id.begins_with("chest:"):
 				var richness:=clampf(float(amount)/40.0,0,1)
 				var lane:=float(index)/maxi(1,pieces.size()-1)-.5 if pieces.size()>1 else 0.0
 				var crest:=48.0*(1.0-absf(lane)*2.0)+float(index%3)*17.0*richness

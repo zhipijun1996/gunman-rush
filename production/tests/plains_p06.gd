@@ -179,8 +179,9 @@ func rescue() -> bool:
 	before_rescue = host.active.state.candidate()
 	if not await reach_nest(): return false
 	if not verify(assembly.ferry.phase=="joining" and unpaid(),"landing starts the flight without granting the gift"): return false
-	await ticks(204)
-	if not verify(assembly.ferry.saved and gifts==[5] and paid(),"the mother pays once when the chick arrives"): return false
+	if not await wait_for_fan(): return false
+	await ticks(110)
+	if not verify(await sweep_gift(),"walk through the mother's remaining coins to collect all five"): return false
 	if not verify(await walk(934) and await stand(1390),"the empty basket has returned"): return false
 	await drop()
 	if not verify(await stand(1638) and await walk(845),"drop through the basket and walk to the grate"): return false
@@ -199,16 +200,44 @@ func unpaid() -> bool:
 	var value := host.active.state.value
 	return not value.story_hosts.has(HOME) and not value.receipts.has(GIFT) and value.services.gold==47 and gifts.is_empty()
 
+func loose_gift() -> Dictionary:
+	var result := {}
+	for unit: Dictionary in host.active.services.ledger().drops.values():
+		if unit.source == HOME: result[unit.id] = unit
+	return result
+
+func issued() -> bool:
+	var value := host.active.state.value
+	var coins := loose_gift()
+	if coins.size() != 5 or value.services.gold != 47: return false
+	var lanes := {}
+	for coin: Dictionary in coins.values():
+		if coin.room != "P06" or coin.amount != 1 or coin.kind != "coin": return false
+		lanes[coin.velocity[0]] = true
+	return lanes.size() == 5 and value.story_hosts.get(HOME) == "done" and value.receipts.has(GIFT)
+
+func wait_for_fan() -> bool:
+	for frame in 120:
+		if not gifts.is_empty(): break
+		await physics_frame
+	return verify(assembly.ferry.saved and gifts==[5] and issued(),"one reunion issues five single coins without crediting the wallet")
+
+func sweep_gift() -> bool:
+	if not await walk(1235) or not await walk(1060): return false
+	await ticks(14)
+	return paid() and loose_gift().is_empty()
+
 func paid() -> bool:
 	var value := host.active.state.value
 	return value.story_hosts.get(HOME)=="done" and value.receipts.get(GIFT,{}).get("source_hash")=="5".sha256_text() and value.services.gold==52
 
-func reach_nest(already_paid := false) -> bool:
+func reach_nest(already_issued := false) -> bool:
+	var wallet := int(host.active.services.ledger().gold)
 	gifts.clear()
 	assembly.ferry.gift_granted.connect(func(amount: int): gifts.append(amount))
 	if not verify(await play([["walk",972],["jump",0,12],["boost",0,-1,0,15],["land",0]]) and assembly.ferry.riding,"land on the basket"): return false
 	await ticks(255)
-	var unchanged: bool = paid() if already_paid else not host.active.state.value.receipts.has(GIFT) and host.active.services.ledger().gold==47
+	var unchanged: bool = host.active.state.value.receipts.has(GIFT)==already_issued and host.active.services.ledger().gold==wallet
 	if not verify(assembly.ferry.phase=="high" and gifts.is_empty() and unchanged,"riding alone does not pay"): return false
 	return verify(await play([["jump",1,22],["land",1],["walk",1138]]) and await stand(554),"jump onto the nest")
 
@@ -230,17 +259,18 @@ func gift_recovery() -> bool:
 	var revision := state.revision
 	await drop()
 	state.storage.blocked = true
-	await ticks(96)
+	await ticks(115)
 	state.storage.blocked = false
 	if not verify(player.position.y>assembly.ferry.nest.end.y,"leave the nest during the flight"): return false
 	if not verify(state.error=="write_blocked" and state.revision==revision and unpaid() and not assembly.ferry.saved,
 		"failed write publishes neither a rescue nor money nor feedback"): return false
 	await ticks(90)
-	if not verify(paid() and gifts==[5] and state.revision==revision+1 and state.value.receipts[GIFT].revision==state.revision,
-		"one retry commits the rescue and the gift together"): return false
+	if not verify(issued() and gifts==[5] and state.revision==revision+1 and state.value.receipts[GIFT].revision==state.revision,
+		"one retry commits the rescue and the loose coins together"): return false
 	if not await reopen_fixture(true) or not await reach_nest(): return false
-	await ticks(120)
-	if not verify(assembly.ferry.saved and paid() and gifts==[5],"a previously reunited family gives the missing gift on the nest"): return false
+	if not await wait_for_fan(): return false
+	await ticks(110)
+	if not verify(await sweep_gift(),"a previously reunited family gives the missing gift on the nest"): return false
 	await stop_host()
 	await start_host()
 	if not verify(paid() and assembly.ferry.saved and await stand(1638),"the legacy gift survives another Continue"): return false
@@ -285,7 +315,7 @@ func retry_after_open() -> bool:
 	if not await die(): return false
 	host.enter_room("P06","d006")
 	await ticks(12)
-	if not verify(paid() and assembly.ferry.saved and assembly.mechanism.shortcut_open and assembly.hazard.phase==assembly.hazard.REST,"reunited birds, settled beetle and bridge survive death"): return false
+	if not verify(paid() and assembly.ferry.saved and assembly.mechanism.shortcut_open and host.active.room.creatures.beetle.attack_behavior.state==&"rest","reunited birds, settled beetle and bridge survive death"): return false
 	if not verify(await play([["walk",2740],["jump",-1,15],["boost",-1,-1,-1,36],["walk",2000],["land",0]]) and await stand(986),"reach the open drawbridge"): return false
 	if not verify(await play([["jump",-1,12],["boost",-1,0,-1,22],["land",-1],["walk",1420]]) and await stand(1152),"recoil over the open gap to the wall route"): return false
 	return true
@@ -311,11 +341,14 @@ func route() -> void:
 	if not verify(await retry_after_open(),"retry and traverse the opened bridge"): return
 	verify(await gift_recovery(),"recover interrupted and legacy rescues")
 
+func test_label() -> String:
+	return "PLAINS P06"
+
 func run() -> void:
 	await start_host()
 	await route()
 	await stop_host()
 	for suffix in ["",".bak",".backup",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot+suffix))
-	print("PLAINS P06 failures=",failures," checks=",checks)
+	print(test_label()," failures=",failures," checks=",checks)
 	quit(1 if failures else 0)

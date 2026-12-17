@@ -129,6 +129,20 @@ const PLAINS_HEALTH := {
 
 static func spawn_enemy(room: FixedWorldRoom, placement: Dictionary,controller: PlayerController,policy: FrameDamagePolicy,lifetime: DemoLifetime,saved: Dictionary,entry_anchor: Vector2) -> EnemyActor:
 	var id := str(placement.id)
+	# Branch before HP restoration, damage and contact registration. A shell
+	# has an authored sole and a room story receipt, never a combat snapshot.
+	if placement.behavior == "shell_beetle":
+		var creature := EnemyFactory.create_for_behavior(&"shell_beetle")
+		creature.position = FixedWorldProvider.point(placement.point)
+		room.add_child(creature)
+		var beetle := creature.get_node("Actor") as EnemyActor
+		beetle.bind_encounter(controller,policy,lifetime,StringName(id),[])
+		if not beetle.attack_behavior.configure_escape(placement.escape_path):
+			creature.free()
+			push_error("Invalid shell beetle path: " + id)
+			return null
+		room.creatures[id] = beetle
+		return beetle
 	# Practice targets always return to their authored perch, including old saves
 	# that recorded a former combat flyer under the same placement identity.
 	if str(placement.behavior) == "chime_target": saved = {}

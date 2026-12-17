@@ -310,6 +310,11 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			encounter.configure(self,row_encounter,document.sites[row_encounter.id])
 			encounters.append(encounter)
 	room.install(controller, policy, lifetime, state.value.enemies, at)
+	for id: String in room.creatures:
+		var key := room.room_id + "/" + id
+		if key != "P06/beetle": key = "creature:" + key # Preserve the issued story receipt.
+		var creature: EnemyActor = room.creatures[id]
+		creature.attack_behavior.bind_memory(state.value.story_hosts.get(key) == "done", _remember_creature.bind(key))
 	room.services = services
 	room.install_mechanisms(controller, lifetime, state.value.mechanisms, _activate)
 	for encounter: WorldRoomEncounter in encounters:
@@ -432,6 +437,15 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	add_child(acquisition)
 	acquisition.install(self)
 	return ""
+
+# The first accepted alarm is durable. Interrupted escapes return as a
+# stepping stone, under the original room/instance key even in older saves.
+func _remember_creature(key: String) -> bool:
+	if not lifetime.active or not controller.active or controller.has_pending_damage(): return false
+	if state.value.story_hosts.get(key) == "done": return true
+	var next := state.candidate()
+	next.story_hosts[key] = "done"
+	return state.commit(next,state.revision)
 
 func _camera_damage_feedback(results: Array[DamageResult]) -> void:
 	if not camera.is_current(): return

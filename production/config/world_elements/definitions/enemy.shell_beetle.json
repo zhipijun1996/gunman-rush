@@ -1,0 +1,37 @@
+{
+  "id": "enemy.shell_beetle",
+  "name": "伏壳甲虫",
+  "version": 1,
+  "component": "array:enemy_placements",
+  "defaults": {
+    "point": [
+      0,
+      0
+    ],
+    "behavior": "shell_beetle",
+    "escape_path": [
+      [
+        -147,
+        0
+      ],
+      [
+        -158,
+        120
+      ],
+      [
+        -219,
+        120
+      ],
+      [
+        -282,
+        300
+      ]
+    ]
+  },
+  "position_field": "point",
+  "category": "characters",
+  "placeable": true,
+  "documentation": "docs/data/enemies/shell_beetle.md",
+  "definition_resource": "res://resources/enemies/shell_beetle.tres",
+  "library": "enemies"
+}

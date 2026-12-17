@@ -9,14 +9,8 @@ var s: Dictionary
 var t: float
 
 const NEST := Vector2(1186,572)
-const RELEASE := .48
-const CATCH := 1.0
-const FINISH := 1.7
-var _gift := Node2D.new()
-var _amount := 0
-var _start_tick := 0
-var _elapsed := FINISH
-var _launch: Vector2
+var _release_tick := -60
+var _wing := 0.0
 var _mother: Transform2D
 var _flight := 0.0
 
@@ -33,10 +27,6 @@ func present(geom: Dictionary, state: Dictionary) -> void:
 				radial.set_pixel(x,y,Color(1,1,1,pow(maxf(0.,1.-a),2.45)))
 		halo = ImageTexture.create_from_image(radial)
 		_cache_ground()
-		# The coin crosses in front of the hero. Keep the nest behind them.
-		_gift.z_index = 14
-		add_child(_gift)
-		_gift.draw.connect(_draw_gift)
 	_pose_birds()
 	queue_redraw()
 
@@ -239,56 +229,48 @@ func feather_lift(a):
 			dot(q,2,fade(LIGHT,sin(f*PI)))
 
 
-func offer_gift(amount: int) -> void:
-	# Only the committed event starts this. Saved birds have no pending effect.
-	_amount = amount
-	_start_tick = s.tick + 1
-	_elapsed = 0.
+func offer_gift(_amount: int) -> void:
+	_release_tick = s.tick + 1
 
 func _pose_birds() -> void:
 	_flight = clampf(s.age / s.flight,0,1) if s.phase=="joining" else (1. if s.saved else 0.)
 	var angle := sin(t*2.3)*.036 + .15*sin(PI*_flight)
 	angle -= smoothstep(.86,1.,_flight)*(.10+.04*sin(t*3.3))
 	var origin := NEST + Vector2(28,-6)
-	if _amount > 0:
-		var previous := _elapsed
-		_elapsed = (s.tick-_start_tick)/60. if s.active and s.saved else FINISH
-		if _elapsed >= FINISH or _elapsed < 0.:
-			_amount = 0
-			_elapsed = FINISH
-		else:
-			var lift := smoothstep(.14,.34,_elapsed) - smoothstep(RELEASE,.82,_elapsed)
-			var toss := smoothstep(.40,RELEASE,_elapsed) - smoothstep(RELEASE,.66,_elapsed)
-			angle += .40*lift+.13*toss
-			origin += Vector2(-5*toss,-3*lift-3*toss)
-			if previous < CATCH and _elapsed >= CATCH:
-				GameAudio.cue(self,&"coin")
-		_gift.queue_redraw()
+	# Crouch, throw the head up and beat the near wing. On write failure
+	# hold the anticipation pose until the real drops are issued.
+	var windup: float = s.windup
+	var elapsed := (float(s.tick)-_release_tick)/60.
+	var crouch := sin(PI*windup)
+	var toss := smoothstep(.55,1.,windup)
+	_wing = smoothstep(.16,.94,windup)
+	if elapsed >= 0. and elapsed < .62:
+		toss = 1.-smoothstep(.04,.46,elapsed)
+		_wing = 1.-smoothstep(.0,.19,elapsed) + .44*sin(PI*smoothstep(.19,.62,elapsed))
+	angle = lerpf(angle-.18*crouch,.35,toss)
+	origin.y += 3.*crouch
+	var tip := Vector2(-24,-27-.52*sin(t*3.))
+	origin = origin.lerp(s.beak-tip.rotated(angle),toss)
 	_mother = Transform2D(angle,origin)
-	if _elapsed <= RELEASE:
-		_launch = _mother * Vector2(-31,-29-.52*sin(t*3.))
 
-func _draw_gift() -> void:
-	if not _amount or _elapsed < .26: return
-	var chest: Vector2 = s.hero
-	if _elapsed < CATCH:
-		var u := clampf((_elapsed-RELEASE)/(CATCH-RELEASE),0,1)
-		var at := _launch.lerp(chest,u) - Vector2(0,64*4*u*(1.-u))
-		var scale_factor := smoothstep(.26,.34,_elapsed) * lerpf(.8,1.3,smoothstep(0.,.22,u))
-		scale_factor *= 1.-.6*smoothstep(.90,1.,u)
-		PixelVfx.clip(_gift,&"coin-turn",at,u,0,Color.WHITE,Vector2.ONE*scale_factor)
-		if u > .05 and u < .64:
-			PixelVfx.glint(_gift,at+Vector2(8,-8),5.,Color("fff3c0"),sin(PI*u))
-		return
-	var age := _elapsed-CATCH
-	PixelVfx.clip(_gift,&"collect",chest,age/.24)
-	var pos := chest - Vector2(0,32+22*smoothstep(0.,.45,age))
-	var opacity := smoothstep(0.,.06,age) - smoothstep(.46,FINISH-CATCH,age)
-	var font := ThemeDB.fallback_font
-	var label := "+%d" % _amount
-	pos.x -= font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x*.5
-	_gift.draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,5,Color("442031",opacity))
-	_gift.draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffdf6a",opacity))
+# Hinge the existing blue primary feathers at the shoulder.
+const FEATHERS := [
+	Vector2(678,306), Vector2(693,283), Vector2(743,270), Vector2(776,272),
+	Vector2(852,303), Vector2(898,314), Vector2(873,329), Vector2(884,351),
+	Vector2(856,360), Vector2(874,369), Vector2(828,377), Vector2(786,373),
+	Vector2(779,377), Vector2(727,371), Vector2(693,348)
+]
+func _beat_wing() -> void:
+	if _wing <= 0.: return
+	var shoulder := Vector2(2,-20)
+	var uv := PackedVector2Array()
+	var points := PackedVector2Array()
+	var texture: Texture2D = ART.crest
+	for point: Vector2 in FEATHERS:
+		uv.append(point/texture.get_size())
+		var feather := (point-Vector2(706,308))*.153
+		points.append(shoulder+feather.rotated(-1.48*_wing)*(1.+.33*_wing))
+	draw_colored_polygon(points,Color.WHITE,uv,texture)
 
 func creatures():
 	var flying=_flight<1. and s.phase=="joining"
@@ -299,6 +281,7 @@ func creatures():
 		draw_set_transform_matrix(_mother)
 		var h=sin(t*3.)*1.05
 		sprite("crest",Rect2(530,91,575,359),Rect2(-25,-53-h,88,55+h))
+		_beat_wing()
 		reset()
 	if visible_at(chick,70):
 		if not flying: oval(chick,12,2.5,"251438bd")
@@ -318,32 +301,3 @@ func creatures():
 				slash(Vector2(-1,-13),target,4,DEEP)
 				slash(Vector2(-3,-13),target+Vector2(2,1),2.6,"7ac3b2")
 		reset()
-	if visible_at(s.bug): beetle()
-
-func beetle():
-	var bug=s.bug
-	place(bug.x,bug.y)
-	var alert=s.bug_state==1
-	var moving=s.bug_state>=2
-	if alert: glow(Vector2(0,-19),54,"ff281d",.85)
-	for i in range(-2,3):
-		var q=Vector2(i*7,-8)
-		var step=sin(t*27+i*3) if moving else 0
-		line([q,q+Vector2(i*2,-1),q+Vector2(i*1.8+step*3,7-3*max(0,step))],DEEP,4)
-	oval(Vector2(0,-19),22,16,DEEP)
-	oval(Vector2(0,-26),22,15,DEEP)
-	oval(Vector2(0,-27),20,13,"a83e42")
-	oval(Vector2(-2,-30),17,9,"ffaa34" if s.bug_state==0 else "ff591d")
-	for x in [-11,1,12]:
-		dot(Vector2(x,-26),3,DEEP)
-		dot(Vector2(x,-26),1,ROSE)
-	l(Vector2(-22,-21),Vector2(22,-21),DEEP,5)
-	l(Vector2(-22,-22),Vector2(22,-22),GOLD,2)
-	for x in [-13,-6]:
-		oval(Vector2(x,-15),2,3,"ff7047" if alert else EDGE)
-	# Same narrow golden tread as other valid landings.
-	l(Vector2(-16,-39),Vector2(16,-39),DEEP,6)
-	l(Vector2(-15,-40),Vector2(15,-40),GOLD,3)
-	l(Vector2(-13,-41),Vector2(13,-41),LIGHT,1.5)
-	for x in [-13,13]: dot(Vector2(x,-38),1.15,EDGE)
-	reset()

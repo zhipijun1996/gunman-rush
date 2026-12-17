@@ -8,11 +8,9 @@ const DUET := preload("duet.wav")
 const PLANK := preload("plank.wav")
 const BOLT := preload("bolt.wav")
 const TOOTH := preload("tooth.wav")
-const SCUTTLE := preload("scuttle.wav")
 const WING := preload("wing.wav")
 const Winch := preload("../p07/east_winch.gd")
 const Ferry := preload("../p06/ferry.gd")
-const Beetle := preload("../p06/hazard.gd")
 
 class Voice extends AudioStreamPlayer2D:
 	var level: float
@@ -44,9 +42,6 @@ var _session: OrdinaryRoomSession
 
 var _crossing: Node
 var _ferry: Ferry
-var _bug: Beetle
-var _phase: int
-var _step_x: float
 var _called := false
 var _gust_side := ""
 var _lift_phase := ""
@@ -70,9 +65,6 @@ func attach(s: OrdinaryRoomSession) -> void:
 	_crossing = s.get_node_or_null("Plains06")
 	if _crossing:
 		_ferry = _crossing.ferry
-		_bug = _crossing.hazard
-		_phase = _bug.phase
-		_step_x = _bug.position.x
 		_lift_phase = _ferry.phase
 		_crossing.mechanism.bell_struck.connect(_strike)
 		_crossing.mechanism.dock_raised.connect(_dock)
@@ -158,18 +150,6 @@ func _valley() -> void:
 		_air.stop()
 		_impact.cue(PLANK, deck, -9, 1.12 if _ferry.phase == "high" else .76)
 	_lift_phase = _ferry.phase
-
-	if _phase != _bug.phase:
-		_phase = _bug.phase
-		if _phase == _bug.REAR:
-			_detail.cue(SCUTTLE, _bug.position, -6, .76)
-		elif _phase in [_bug.DASH, _bug.REST]:
-			_impact.cue(PLANK, _bug.position, -8, .84 if _phase == _bug.DASH else .62)
-	if _bug.pinned and _detail.stream == SCUTTLE:
-		_detail.stop()
-	elif _phase in [_bug.RUN, _bug.DASH] and _step_x - _bug.position.x >= 40:
-		_step_x = _bug.position.x
-		_detail.cue(SCUTTLE, _bug.position, -8, 1.02 if _phase == _bug.RUN else 1.22)
 
 func _blocked(room_id: String, edge: String, ok: bool, host: WorldGameHost) -> void:
 	if ok or room_id != "P07" or edge != "d007" or host.active != _session: return
