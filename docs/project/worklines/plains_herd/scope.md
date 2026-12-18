@@ -2,13 +2,13 @@
 
 [金币复测](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd-g3/#film) · [整房全景](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd-g3/#map) · [g2 复测](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd-g2/) · [g1 录像](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd/) · [二创与裁决](../plains_repick/scope.md)
 
-本次接续总监 06 二创。用户只授权动态灰盒，正式美术待当版人工审核。旧总监会话不可用，接任者承接同版裁决、区域方向和动作实测。制作在独立 Godot 房间运行，使用正式角色、枪、反冲、受伤、表现与音效。两个边界对应固定世界接口，实走到离房判定为止。未切换到相邻房间，不写正式存档。钱包与领取凭据只在本次进程内记忆。角兽和鸟为灰盒试作，尚未登记正式物种。
+用户已确认 g3 金币灰盒并授权[单房正式美术](art.md)。接任总监承接 06 二创、区域方向和动作实测。制作在独立 Godot 房间运行，使用正式角色、枪、反冲、受伤、表现与音效。两个边界对应固定世界接口，实走到离房判定为止。未切换到相邻房间，不写正式存档。钱包与领取凭据只在本次进程内记忆。角兽和鸟为灰盒试作，尚未登记正式物种。
 
 ## g3 同行送币
 
 本版采用[房间奖励规范](../../rewards.md)。此前版本的金晶已经移除。中段角兽携带一枚面值 5 的金币。金币的价值与外观使用正式掉落和渲染共用的面额常量。保持原有路线、实际承载累计半秒和飞行一秒的规则。普通同行路线第 424 步放飞，第 484 步到架，第 514 步实际接触后余额从 0 变为 5。到架、飞过和只敲铃均不记收入。
 
-隔离的 WorldServices 账本保留稳定来源 `p11:herd`，经正式候选交易取走掉落并记入余额。不写正式存档。原路线、绕取、29 与 30 步对照、补乘、重试和死亡重进均按 `coin_claimed`、`gold` 与 `coin` 事件检查。返程录制用 `claimed=1` 建立已经领取的账本。接入正式世界前需核对锁包经济、稳定来源、存档回读与重复结算。历史版审核不替代本版审批，正式美术暂停。
+隔离的 WorldServices 账本保留稳定来源 `p11:herd`，经正式候选交易取走掉落并记入余额。不写正式存档。原路线、绕取、29 与 30 步对照、补乘、重试和死亡重进均按 `coin_claimed`、`gold` 与 `coin` 事件检查。返程录制用 `claimed=1` 建立已经领取的账本。接入正式世界前需核对锁包经济、稳定来源、存档回读与重复结算。当版整程、首遇、独审、总监裁决和用户许可见 [g3 交接凭据](g3.zip)。
 
 ## g1 人工反馈与后续美术关注点
 
@@ -49,7 +49,9 @@ g1 的五条通行用例全部通过时，仍有四条输入能绕过同行取�
 
 最初人物跑速与兽速叠加，持续按左刚登背就会冲出。总监采用前翼同速。满速向左至前翼后不再叠加平台速度，仍可主动跳离、反冲或掉头走出尾部。低幅度模拟摇杆未覆盖。上路优势能否让已领晶的玩家多次主动回来，仍待真人体验。
 
-## 复跑
+## g3 历史复跑
+
+以下操作在 g3 对应提交 `6040de93c` 下进行。现行美术版录制与核验见 [art.md](art.md)。
 
 在当前提交的仓库根目录，准备锁定的 Godot 和已导入的 production 资源。Linux 需有 /dev/shm。默认使用云端锁定路径，其他环境通过 GODOT 指向同版可执行文件。
 
@@ -73,16 +75,16 @@ python3 tools/p11_delivery/verify.py /dev/shm/herd/release3/dist/herd-g3
 
 ## g1 交接与恢复
 
-本次 g1 的画面、玩法、独立质量主审与接任总监均通过灰盒阶段。首遇者从右口自行排按键，最初把青色翼面认成了血条，试跳站上去后想试第二头。首遇只到第一道坎。主审另排输入，东口经晾架至西口共 836 个连续物理步，并试走上下路、掉队与回程。录像抽帧、引擎按键复演与玩家实时手感分开记录，尚无真人试玩结论。当前 user=hold，art=blocked。
+本次 g1 的画面、玩法、独立质量主审与接任总监均通过灰盒阶段。首遇者从右口自行排按键，最初把青色翼面认成了血条，试跳站上去后想试第二头。首遇只到第一道坎。主审另排输入，东口经晾架至西口共 836 个连续物理步，并试走上下路、掉队与回程。录像抽帧、引擎按键复演与玩家实时手感分开记录，尚无真人试玩结论。g1 当时为 user=hold，art=blocked。
 
-[本批凭据](receipt.zip)保存制作依据、采集构建快照、时间线、按键试验、初读和独审。手机视频与全景单独保管。指纹为 `63650c78068602b68999072c6df99d4016a97e9f3aa3f2110f3cb77df4843bfc`。在相同提交、无对应 build 目录的干净副本恢复，SITE 指向本次手机站点源版本 `61044970188fe7cc37f5019183cec6eea6e8ebd6` 的检出根目录。也可登录原账号，在手机页取[同行原片](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd-g3/together.mp4)与[全景原图](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd/panorama.png)两份原文件放在同一位置。审查指纹绑定的是这段主程录像，三段合片另有独立摘要。
+[本批凭据](receipt.zip)保存制作依据、采集构建快照、时间线、按键试验、初读和独审。手机视频与全景单独保管。指纹为 `63650c78068602b68999072c6df99d4016a97e9f3aa3f2110f3cb77df4843bfc`。在相同提交、无对应 build 目录的干净副本恢复，SITE 指向本次手机站点源版本 `61044970188fe7cc37f5019183cec6eea6e8ebd6` 的检出根目录。也可登录原账号，在手机页取[同行原片](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd/together.mp4)与[全景原图](https://plains-fieldbook.zhipijun1996.chatgpt.site/herd/panorama.png)两份原文件放在同一位置。审查指纹绑定的是这段主程录像，三段合片另有独立摘要。
 
 ```sh
 for folder in p11-panel p11-repick study-quill p11-herd; do test ! -e "build/$folder" || exit 1; done
 unzip -n docs/project/worklines/plains_panel/review.zip
 unzip -n docs/project/worklines/plains_repick/review.zip
 unzip -n docs/project/worklines/plains_herd/receipt.zip
-cp "$SITE/dist/herd-g3/together.mp4" "$SITE/dist/herd/panorama.png" build/p11-herd/g1/
+cp "$SITE/dist/herd/together.mp4" "$SITE/dist/herd/panorama.png" build/p11-herd/g1/
 python3 tools/work_spatial.py build/p11-herd/group status
 python3 tools/work_grey_gate.py build/p11-herd/group status
 ```

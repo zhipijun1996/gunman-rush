@@ -1,172 +1,152 @@
-# Static greybox. Keep the landscape in a cached CanvasItem.
-extends Node2D
+extends "res://rooms/plains/p06/visual/paint.gd"
 
 const LAND = preload("res://level.gd")
-const INK := Color("#192f3e")
-const WOOD := Color("#735238")
-const MILLS := [Vector2(659, 290), Vector2(2443, 394)]
-const SCALE := [1.0, 0.65]
+const Wind = preload("res://rooms/plains/p06/visual/wind.gd")
+const Bank = preload("res://ground_bank.gd")
 
-func _poly(points: Array, color: Color) -> void:
-	var p := PackedVector2Array()
-	for i in range(0, points.size(), 2):
-		p.append(Vector2(points[i], points[i + 1]))
-	draw_colored_polygon(p, color)
+var w
+var sky_length := PackedFloat32Array([0.])
+var pressure := 0.0
+var at_edge := 0.0
+var burst_start := -60
+var burst_edge := 0.0
+var touching := false
+var all_room := false
+var stems: Array[Vector3] = []
+var tufts: Array[Vector3] = []
 
-func _bar(x: float, y: float, width: float, height: float, color: Color) -> void:
-	draw_rect(Rect2(x, y, width, height), color)
+func setup(world) -> void:
+	w = world
+	for i in range(1,LAND.SKY.size()):
+		sky_length.append(sky_length[-1]+LAND.SKY[i-1].distance_to(LAND.SKY[i]))
+	all_room = str(w.args.get("pan","0")) == "1"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Cache the rock, brushwork and joinery once in their own world.
+	var still := SubViewport.new()
+	still.size = Vector2i(3400,1176)
+	still.world_2d = World2D.new()
+	still.transparent_bg = true
+	still.disable_3d = true
+	still.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(still)
+	var bank := Bank.new()
+	bank.texture_filter = texture_filter
+	still.add_child(bank)
+	var blend := CanvasItemMaterial.new()
+	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	var canvas := Sprite2D.new()
+	canvas.material = blend
+	canvas.texture = still.get_texture()
+	canvas.centered = false
+	canvas.show_behind_parent = true
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(canvas)
+	rng.seed = 95412
+	for f in LAND.FLOORS:
+		var x: float = f.x+6
+		while x < f.y-3:
+			var height: float = r(4,11)*(1.+.27*sin(x*.053))
+			stems.append(Vector3(x,f.z,height))
+			x += r(4,11)
+		for i in range(int(f.x)+25,int(f.y)-9,94):
+			var base := minf(i+r(-20,60),f.y-9)
+			tufts.append(Vector3(base,f.z,r(13,27)))
+	for a in [Vector3(770,518,32),Vector3(192,518,39),Vector3(1591,842,36),
+			Vector3(1949,568,39),Vector3(2489,568,33),Vector3(2580,568,28),
+			Vector3(2729,768,41),Vector3(3096,768,37),Vector3(3175,768,25)]:
+		tufts.append(a)
 
-func _hill(ridge: Array, color: Color) -> void:
-	# Smooth every ridge, including its endpoints on the room boundary.
-	var p := PackedVector2Array()
-	for j in range(0, ridge.size() - 2, 2):
-		var x: float = ridge[j]
-		var y: float = ridge[j + 1]
-		for i in 14:
-			var t := i / 14.0
-			p.append(Vector2(lerpf(x, ridge[j+2], t), lerpf(y, ridge[j+3], t*t*(3-2*t))))
-	p.append(Vector2(3400, ridge[-1]))
-	p.append(Vector2(3400, 860))
-	p.append(Vector2(0, 860))
-	draw_colored_polygon(p, color)
-
-func _hamlet(x: float, y: float, s: float) -> void:
-	draw_set_transform(Vector2(x, y), 0, Vector2.ONE * s)
-	for p in [Vector2(-43, 4), Vector2(13, -2), Vector2(45, 4)]:
-		var a: float = p.x
-		var b: float = p.y
-		_bar(a-20,b-18,40,30,Color("#f2d797"))
-		_poly([a-27,b-16,a-10,b-30,a+16,b-30,a+25,b-16,a,b-16,a-10,b-24,a-18,b-16], Color("#bba474"))
-		_bar(a+6,b-10,6,19,Color("#d5b47d"))
-	draw_set_transform(Vector2.ZERO)
-
-func _sky() -> void:
-	_bar(0,0,3400,860,Color("#ffedc1"))
-	_poly([0,0,3400,0,3400,594,3125,594,2872,460,2670,416,2224,406,1750,340,1360,237,969,230,580,312,0,368],Color("#f7dba0"))
-	draw_circle(Vector2(994,219),113,Color("#fffbdc"))
-	for c in [Vector3(524,233,1.3),Vector3(988,157,.72),Vector3(1378,94,.68),Vector3(1868,277,1.1),Vector3(2632,337,.87),Vector3(179,345,1.0),Vector3(2878,560,.6)]:
-		draw_set_transform(Vector2(c.x,c.y), 0, Vector2.ONE*c.z)
-		_poly([0,0,61,-5,110,-13,142,-25,160,-27,177,-21,194,-11,270,-6,180,-2,102,0],Color("#fff9d9"))
-	draw_set_transform(Vector2.ZERO)
-	_hill([0,408,842,301,1709,411,2150,375,2790,457,3228,622,3400,609],Color("#e6cb8b"))
-	_hamlet(537,369,0.69)
-	_hamlet(749,357,0.93)
-	_hamlet(2328,451,1.08)
-	_hamlet(2538,445,.68)
-	_hamlet(2774,533,.84)
-	# Distant clock on the approach from the east.
-	draw_set_transform(Vector2(3000,629),0,Vector2.ONE*.84)
-	_bar(-20,-100,40,103,Color("#c7af7e"))
-	_bar(-20,-100,13,103,Color("#d3bb81"))
-	_poly([-30,-96,0,-154,30,-96],Color("#b7a47a"))
-	draw_circle(Vector2(0,-74),13,Color("#fae3a7"))
-	draw_line(Vector2(0,-83),Vector2(0,-74),Color("#b7a47a"),2)
-	draw_line(Vector2(0,-74),Vector2(7,-69),Color("#b7a47a"),2)
-	for i in MILLS.size():
-		draw_set_transform(MILLS[i],0,Vector2.ONE*SCALE[i])
-		_poly([-16,86,-9,-4,0,-19,10,-4,18,86],Color("#b9ab78"))
-		_poly([-16,86,-9,-4,0,-19,-2,86],Color("#c3b882"))
-	draw_set_transform(Vector2.ZERO)
-	_hill([0,420,746,341,1452,486,2528,431,3058,622,3400,615],Color("#cfca90"))
-	_hill([0,483,374,437,970,523,1738,483,2280,519,2824,622,3400,688],Color("#b0c59d"))
-	_hill([0,720,730,622,1273,584,1810,638,2237,559,3400,738],Color("#92b4a0"))
-	_hill([0,790,776,734,1480,674,1946,717,2320,765,3400,798],Color("#7fa59a"))
-	_hill([0,842,1017,723,1618,812,1940,743,3400,830],Color("#afbc89"))
-	var cap := PackedVector2Array([Vector2(0,-12)])
-	for point in LAND.SKY:
-		cap.append(point)
-	cap.append(Vector2(3400,-12))
-	draw_colored_polygon(cap,Color("#0f192a"))
-
-func _rail(a: int,b: int,y: int) -> void:
-	var shade := Color("#a2986c")
-	for dy in [20,35]:
-		_bar(a,y-dy,b-a,5,shade)
-	for x in range(a,b+1,64):
-		_bar(x-3,y-48,7,48,shade)
-		_bar(x-3,y-48,2,46,Color("#cfb172"))
-
-func _floor(f: Vector3, rng: RandomNumberGenerator) -> void:
-	var x := f.x
-	var y := f.z
-	var width := f.y - x
-	_bar(x,y,width,1175-y,INK)
-	# Single solid silhouette. Broken facets below the rim never extend past the lip.
-	var p := PackedVector2Array([Vector2(x,y),Vector2(f.y,y),Vector2(f.y,y+85)])
-	var edge := f.y
-	while edge > x:
-		edge = maxf(x,edge-rng.randf_range(70,163))
-		p.append(Vector2(edge,y+rng.randf_range(61,142)))
-	draw_colored_polygon(p,Color("#2c434e"))
-	_bar(x,y,width,24,Color("#99783c"))
-	_bar(x,y,width,17,INK)
-	_bar(x+3,y+3,width-6,7,Color("#ffdc6c"))
-	_bar(x+3,y+3,width-6,2,Color("#ffef99"))
-	edge = x+12
-	while edge + 32 < f.y:
-		var d := rng.randf_range(3,20)
-		var h := rng.randf_range(9,30)
-		_poly([edge,y+23,edge+h*.5,y+23+d,edge+h,y+23],Color("#99783c"))
-		edge += h + rng.randf_range(1,32)
-	edge = x+20
-	while edge + 95 < f.y:
-		var b := y + rng.randf_range(50,155)
-		_poly([edge,b,edge+59,b-15,edge+96,b-9],Color("#40545a"))
-		edge += rng.randf_range(179,376)
-	# Rooted straw. Longer blades animate on the upper layer.
-	edge = x+9
-	while edge < f.y-3:
-		var h := rng.randf_range(3,11)
-		_poly([edge-5,y,edge-7-h*.54,y-h,edge+2,y],Color("#ba9149"))
-		edge += rng.randf_range(3,9)
-
-func _board(b: Vector3) -> void:
-	var x := b.x
-	var y := b.z
-	var width := b.y-x
-	if x > 1600:
-		draw_line(Vector2(x+12,y+14),Vector2(1927,y+68),WOOD,8)
-		draw_line(Vector2(1927,y+68),Vector2(1927,y+10),WOOD,6)
-		_bar(x+13,y+14,width-26,6,WOOD)
-	_bar(x,y,width,16,INK)
-	_bar(x+2,y+2,width-4,9,Color("#42dab1"))
-	_bar(x+2,y+2,width-4,2,Color("#bfffdc"))
-	for px in [x+11,b.y-16]:
-		_bar(px-2,y,9,16,INK)
-		_bar(px,y,5,16,Color("#ffface"))
-
-func _rack() -> void:
-	var wood := Color("#865f3d")
-	var rope := Color("#987246")
-	draw_line(Vector2(1342,360),Vector2(1354,246),wood,8)
-	draw_line(Vector2(1532,360),Vector2(1520,172),wood,8)
-	draw_line(Vector2(1327,360),Vector2(1351,304),wood,6)
-	draw_line(Vector2(1546,360),Vector2(1523,270),wood,6)
-	_poly([1355,249,1520,210,1522,250,1462,276,1396,286,1350,283],Color("#f9d899"))
-	for line in [[1354,246,1520,208],[1355,256,1414,256,1477,242,1520,218],[1351,285,1414,287,1467,275,1524,250],[1350,295,1418,299,1472,286,1524,266]]:
-		for j in range(0,line.size()-2,2):
-			draw_line(Vector2(line[j],line[j+1]),Vector2(line[j+2],line[j+3]),rope,3)
-	_bar(1377,376,130,10,INK)
-	_bar(1384,386,116,5,Color("#883233"))
-	# Five teeth occupy the full red hazard interval.
-	for i in 5:
-		var x := 1386 + i * 22
-		_poly([x,391,x+23,391,x+18,431,x+12,455,x+8,455,x+3,434],Color("#79282a"))
-		_poly([x+3,392,x+20,392,x+16,429,x+10,451,x+6,431],Color("#e64529"))
-		_poly([x+4,393,x+9,393,x+9,433],Color("#ffb341"))
+func _process(_delta: float) -> void:
+	if w: _roof_clearance(w.player.position-Vector2(0,18))
+	queue_redraw()
 
 func _draw() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	_sky()
-	_rail(2685,3325,768)
-	_rail(1998,2446,568)
-	_rail(1384,1832,842)
-	_rail(90,346,518)
-	for f in LAND.FLOORS:
-		_floor(f,rng)
-	_bar(0,900,750,275,Color("#0f192a"))
-	_bar(2400,950,1000,225,Color("#0f192a"))
-	_rack()
-	for b in LAND.BOARDS:
-		_board(b)
+	if not w: return
+	var view := Rect2(w.camera-Vector2(495,302),Vector2(990,604))
+	var time: float = w.tick/60.
+	_sky_wind(time)
+	var hero: Vector2 = w.player.position+Vector2.DOWN*18
+	for a in tufts:
+		var root := Vector2(a.x,a.y+1)
+		if not all_room and not view.has_point(root): continue
+		var gust := Wind.field(root.x,root.y,time)
+		var step := smoothstep(10.,63.,hero.distance_to(root-Vector2(13,0)))
+		var h := a.z*(.42+.58*step)
+		var size := Vector2(h*1.74,h*(1.16-.27*gust))
+		var basis := Transform2D(Vector2.RIGHT,Vector2(.54*(gust-.33),1),root)
+		draw_set_transform_matrix(basis)
+		sprite("props/meadow",Rect2(648,545,584,372),Rect2(-size*Vector2(.77,.94),size))
+	reset()
+	for a in stems:
+		var root := Vector2(a.x,a.y+.3)
+		if not all_room and not view.has_point(root): continue
+		var gust := Wind.field(a.x,a.y,time)
+		var h := a.z*(.32+.68*smoothstep(8.,34.,hero.distance_to(root)))
+		var tip := root+Vector2(-.19-gust*1.04,-1.17+gust*.54)*h
+		var knee := root.lerp(tip,.47)+Vector2(h*.22,0)
+		var reed := Color("236069").lerp(Color("72a384"),gust)
+		p([root+Vector2.LEFT,knee+Vector2.LEFT,tip,knee+Vector2.RIGHT,root+Vector2.RIGHT],reed)
+		if h > 6.9:
+			var end := tip+Vector2(-.69, .4*gust-.24)*h
+			slash(tip,end,1.42,Color("f28b88").lerp(Color("fff3bd"),gust*gust),-.6)
+			l(tip,end,"ffefc997",.65)
+
+# Both ends of the 24 px head edge count. A steep or vertical face can
+# be closer to a temple than the ceiling directly above the player.
+func _roof_clearance(head: Vector2) -> void:
+	var gap := 28.
+	var half := Vector2(12,0)
+	for i in range(1,LAND.SKY.size()):
+		var a: Vector2 = LAND.SKY[i-1]
+		var b: Vector2 = LAND.SKY[i]
+		if head.x < a.x-40 or head.x > b.x+40 or head.y > maxf(a.y,b.y)+28:
+			continue
+		var nearest := Geometry2D.get_closest_points_between_segments(head-half,head+half,a,b)
+		var distance := nearest[0].distance_to(nearest[1])
+		if distance >= gap: continue
+		gap = distance
+		var q := nearest[1]
+		# Parallel overlaps have many solutions. Center the ripple on the head.
+		if a.y == b.y: q.x = clampf(head.x,a.x,b.x)
+		at_edge = sky_length[i-1]+a.distance_to(q)
+	pressure = 1.-smoothstep(0.,28.,gap)
+	if gap < .5 and not touching:
+		burst_start = w.tick
+		burst_edge = at_edge
+		touching = true
+	elif gap > 4.:
+		touching = false
+
+# Follow the polyline by arc length. Never project through a corner or
+# grow a stroke past a room entrance.
+func _sky_point(s: float) -> Vector2:
+	var i := clampi(sky_length.bsearch(s),1,sky_length.size()-1)
+	var u := inverse_lerp(sky_length[i-1],sky_length[i],s)
+	return LAND.SKY[i-1].lerp(LAND.SKY[i],clampf(u,0.,1.))
+
+func _thread(center: float, span: float, bow: float, offset: float, tint: Color, width: float) -> void:
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	for i in 25:
+		var u := i/12.-1.
+		var s := center+u*span
+		if s < 0 or s > sky_length[-1]: continue
+		var normal := (_sky_point(s+5)-_sky_point(s-5)).normalized().orthogonal()
+		var weight := 1.-u*u
+		points.append(_sky_point(s)+normal*(offset+weight*bow))
+		colors.append(Color(tint,tint.a*weight))
+	if points.size()>1: draw_polyline_colors(points,colors,width,true)
+
+func _sky_wind(time: float) -> void:
+	if pressure > 0:
+		var pulse := sin(6.*time)
+		var drift := (1.-pressure)*8.
+		_thread(at_edge-5,64,4.+pulse,-1.+drift,Color("416272",pressure*.82),2.5)
+		_thread(at_edge+8,54,2.-pulse,-3.-drift,Color("7babaf",pressure*.88),1.8)
+		_thread(at_edge,50,3.,-2.,Color("fffce0",pressure*pressure),1.7)
+	var age: float = (w.tick-burst_start)/(60.*.22)
+	if age < 0. or age >= 1.: return
+	for side in [-1,1]:
+		var center: float = burst_edge+side*(13.+74.*(1.-(1.-age)*(1.-age)))
+		_thread(center,24,2.+6.*age,1.,Color("345364",.84*(1.-age)),3.2)
+		_thread(center,21,2.+6.*age,1.5,Color("f2fffa",1.-age),1.8)

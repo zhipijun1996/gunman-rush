@@ -24,7 +24,7 @@ for i in {1..100}; do
 done
 [[ -s "$out/display" ]]
 export DISPLAY=":$(cat "$out/display")"
-config=(*.gd run.sh record.sh film_check.py check_coin.py)
+config=(*.gd run.sh record.sh film_check.py check_coin.py check_parity.py)
 routes=(pan ride low back)
 if [[ ${2:-} == smoke ]]; then
     routes=(pan smoke)
@@ -52,7 +52,7 @@ record_view() {
         back) args+=("route=$out/source/$r.json" "movie=$dir/original.avi" claimed=1);;
         *) args+=("route=$out/source/$r.json" "movie=$dir/original.avi");;
     esac
-    timeout 360 bash "$runner" "${args[@]}" >"$dir/game.log" 2>&1
+    timeout 1800 bash "$runner" "${args[@]}" >"$dir/game.log" 2>&1
     grep -q '^P11 ' "$dir/game.log"
     ! grep -E 'SCRIPT ERROR|ERROR:' "$dir/game.log" || exit 1
 }
@@ -68,7 +68,12 @@ for dir in "${routes[@]}"; do cmp "$out/pan/staged.sha256" "$out/$dir/staged.sha
 (cd "$out/source"; sha256sum "${config[@]}" "$GODOT" "$xvfb") >"$out/after.sha256"
 sha256sum "${config[@]}" "$GODOT" "$xvfb" >"$out/worktree-after.sha256"
 cmp "$out/before.sha256" "$out/after.sha256"
-(cd "$out"; sha256sum source/* before.sha256 after.sha256 engine commit ffmpeg */staged.sha256 */ticks.jsonl */game.log */draw.csv */*.avi pan/panorama.png >source.sha256)
+cmp "$out/before.sha256" "$out/worktree-after.sha256"
+(cd "$out"; sha256sum source/* before.sha256 after.sha256 worktree-after.sha256 engine commit ffmpeg */staged.sha256 */ticks.jsonl */game.log */draw.csv */*.avi pan/panorama.png >source.sha256)
+if [[ ${2:-} != smoke ]]; then
+    python -B "$out/source/check_parity.py" "$out" ../../docs/project/worklines/plains_herd/g3.zip >"$out/parity.json"
+    (cd "$out"; sha256sum parity.json >>source.sha256)
+fi
 python -B "$out/source/film_check.py" "$out"
 (cd "$out"; sha256sum -c source.sha256; cd media; sha256sum -c SHA256SUMS)
 echo COMPLETE

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11282f">
+  <meta name="referrer" content="no-referrer">
+  <title>与角兽同行 · 风铃平原 P11</title>
+  <link rel="stylesheet" href="$css">
+  <script defer src="$js"></script>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <p class="place"><b>P11</b> 风铃平原</p>
+      <nav aria-label="本页"><a href="#film">实机</a><a href="#map">全景</a><a href="#frames">分镜</a></nav>
+    </div>
+    <div class="title">
+      <h1>与角兽同行</h1>
+      <i aria-hidden="true"></i>
+    </div>
+    <p>$stage · 同版独立按键回放</p>
+  </header>
+  <main>
+    <section id="film" aria-label="原速实机回放">
+      <span id="transform"></span>
+      <video id="player" aria-label="全程" src="$film" poster="$poster" width="800" height="450" controls playsinline preload="none">
+        <a href="$film">打开全程回放</a>
+      </video>
+      <div class="takes" aria-label="选择回放" role="group">
+$takes
+      </div>
+      <div class="row info">
+        <div id="rates" role="group" aria-label="播放速度" hidden>
+          <button data-rate="1" aria-pressed="true">原速</button>
+          <button data-rate="0.5" aria-pressed="false">0.5×</button>
+          <button data-rate="0.25" aria-pressed="false">0.25×</button>
+        </div>
+        <a id="jump" href="$together#t=1.9">▶ 角兽变身</a>
+      </div>
+      <div class="row info">
+        <span>Godot 跟镜实录 · 60 帧/秒</span>
+        <div class="files">
+          <button id="full" hidden>全屏</button>
+          <a id="raw" href="$film" target="_blank" rel="noopener">打开 MP4 ↗</a>
+        </div>
+      </div>
+      <div class="picks" aria-label="精选分镜" role="group">$picks</div>
+    </section>
+
+    <section id="map">
+      <div class="row section-title">
+        <h2>平原全景</h2>
+        <a href="$panorama" target="_blank" rel="noopener">原图 ↗</a>
+      </div>
+      <a class="zoom" id="open" href="$panorama" aria-label="放大平原全景">
+        <img src="$panorama" alt="风铃平原 P11 全景" width="3400" height="1175">
+      </a>
+      <p class="hint">3400 × 1175 · 点开横滑，双指缩放</p>
+    </section>
+
+    <section id="frames">
+      <div class="row section-title">
+        <h2>跟镜分镜</h2>
+        <a id="source" href="$first" target="_blank" rel="noopener">原帧 ↗</a>
+      </div>
+      <div id="routes" role="group" aria-label="分镜路线"></div>
+      <a class="zoom" id="still" href="$first" aria-label="放大当前分镜">
+        <img id="picture" src="$first" alt="同行" width="800" height="450">
+      </a>
+      <div class="row caption" aria-live="polite">
+        <strong id="caption"></strong>
+        <span id="position"></span>
+      </div>
+      <div class="scrub" hidden>
+        <button id="prev" aria-label="上一幅">‹</button>
+        <input type="range" id="dial" min="0" step="1" value="0" aria-label="拨动分镜">
+        <button id="next" aria-label="下一幅">›</button>
+      </div>
+      <div id="reels">
+$reels
+      </div>
+      <p class="hint">800 × 450 · 分段原片选帧 · 点图放大</p>
+    </section>
+    <footer class="row">
+      <p>脚本输入回放 · $version</p>
+      <a href="#film">回到实机 ↑</a>
+    </footer>
+  </main>
+
+  <dialog aria-label="查看原图">
+    <div class="reader">
+      <div class="row">
+        <a id="direct" href="$panorama" target="_blank" rel="noopener">原图 ↗</a>
+        <span id="reader-label">平原全景</span>
+        <button id="close" autofocus>关闭</button>
+      </div>
+      <div id="stage">
+        <img id="sheet" alt="" draggable="false">
+      </div>
+      <div class="controls">
+        <button id="earlier" aria-label="上一幅" hidden>‹</button>
+        <button id="less" aria-label="缩小">−</button>
+        <button id="fit">整图</button>
+        <button id="actual">原大</button>
+        <button id="more" aria-label="放大">＋</button>
+        <button id="later" aria-label="下一幅" hidden>›</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

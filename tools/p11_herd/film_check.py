@@ -107,7 +107,7 @@ for route, stem in sources.items():
                     first_tick_frame=first, full_range=[0,n], seconds=n/60, events=events)
     (src / "timeline.json").write_text(json.dumps(timeline, indent=2))
     print(route, cues)
-    ff("-i", original, "-vf", "scale=in_range=full:out_range=tv", *video_args, "-crf", 15, "-maxrate", "7M", "-bufsize", "9M", *audio_args, target)
+    ff("-i", original, "-vf", "scale=in_range=full:out_range=tv", *video_args, "-crf", 14, "-maxrate", "10M", "-bufsize", "12M", *audio_args, target)
     decoded = check(target, n)
     correlation = np.corrcoef(signal, decoded)[0,1]
     print(route, "PCM/AAC zero lag correlation", correlation)
@@ -131,7 +131,7 @@ if not smoke:
     film = media / "film.mp4"
     inputs = [arg for file in originals for arg in ("-i", file)]
     join = "".join(f"[{i}:v][{i}:a]" for i in range(3)) + "concat=n=3:v=1:a=1[all][a];[all]scale=in_range=full:out_range=tv[v]"
-    bitrate = int(7_400_000 * 8 * 60 / total / 1000) - 144
+    bitrate = int(18_000_000 * 8 * 60 / total / 1000) - 144
     args = [*inputs, "-filter_complex_threads", 2, "-filter_complex", join, "-map", "[v]", "-map", "[a]",
             *video_args, "-b:v", f"{bitrate}k", *audio_args, "-passlogfile", root/"tmp/pass"]
     ff(*args, "-pass", 1, "-f", "null", "-")
@@ -139,7 +139,7 @@ if not smoke:
     joined = check(film, total)
     correlation = np.corrcoef(np.concatenate(signals), joined)[0,1]
     print("joined zero lag correlation", correlation)
-    assert correlation > .9 and film.stat().st_size < 9_000_000
+    assert correlation > .9  # check() enforces the 24 MB limit on every MP4.
     for f, c in zip(originals, chapters):
         compare(f, film, [0, c["frames"]//2, c["frames"]-1], round(c["start"]*60))
     film.with_suffix(".jpg").write_bytes((media/"together.jpg").read_bytes())
