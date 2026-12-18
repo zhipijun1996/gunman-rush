@@ -13,7 +13,7 @@ def report(data, geo, rows, room=None):
     cards = region.index(data['rooms'])
     notes = region.index(rows)
     region.require(notes.keys() <= cards.keys() and (room is None or room in cards), '区域外记录')
-    scope = {room} if room else cards.keys()
+    scope = {room} if room else set(cards)
     pairs = [(e['a'], e['b']) for e in geo['doors']
              if scope.intersection((e['a'], e['b'])) and e['a'] in cards and e['b'] in cards]
     adjacent = set().union(*pairs)

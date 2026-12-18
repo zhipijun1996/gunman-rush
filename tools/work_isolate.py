@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from dispatch import ROOT, encode, local, require
+from dispatch import ROOT, encode, hashes, local, require
 from work_roles import route
 
 
@@ -43,7 +43,20 @@ def materials(job):
     source = local(job)
     stem = source.parent.relative_to(ROOT).as_posix()
     # Read only the issuer's index and the selected job, never its siblings.
-    issued = document(read(local(stem + '.manifest.json')))
+    issuer = stem + '.manifest.json'
+    index = read(local(issuer))
+    issued = document(index)
+    required, optional = REQUIRED, OPTIONAL
+    sources = {}
+    if 'inputs' in issued:
+        inputs = issued.pop('inputs')
+        require(isinstance(inputs, dict) and len(inputs) in (2, 3)
+                and hashes(inputs) == inputs, '独立输入摘要不符')
+        required = (REQUIRED - {'游戏能力'}) | {'区域自然'}
+        optional = (OPTIONAL - {'房间意图'}) | {'游戏能力'}
+        if len(inputs) == 3:
+            required.add('共同事实')
+        sources = {issuer: digest(index), **inputs}
     raw = read(source)
     require(set(issued) == {f'{stem}/{i}.json' for i in range(4)} and issued[job] == digest(raw),
             '派发路径或原包摘要不符')
@@ -51,10 +64,10 @@ def materials(job):
     require(set(packet) == {'fork_turns', 'message'} and packet['fork_turns'] == 'none'
             and isinstance(packet['message'], str), '仅接受无历史的新会话盲包')
     message = json.loads(packet['message'])
-    require(isinstance(message, dict) and REQUIRED <= message.keys() <= REQUIRED | OPTIONAL
+    require(isinstance(message, dict) and required <= message.keys() <= required | optional
             and encode(message) == packet['message'], '盲包材料字段异常')
 
-    return deliver('ideation', message, {job: digest(raw)})
+    return deliver('ideation', message, {job: digest(raw), **sources})
 
 
 def deliver(role, message, sources):

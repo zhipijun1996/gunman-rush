@@ -114,6 +114,9 @@ class Region(unittest.TestCase):
     def test_private_ledger(self):
         from tools.m8.pulse import report
         notes = reg.read(reg.DATA/'ledger.json')
+        whole = report(self.data,self.geo,notes)
+        self.assertEqual(22,len(whole["rooms"]))
+        self.assertEqual(len(self.data["direction"]["routes"]),len(whole["routes"]))
         current = report(self.data,self.geo,notes,'P11')
         self.assertEqual({'P10','P11','P12'},set(current['rooms']))
         self.assertIn('observed',current['rooms']['P11'])

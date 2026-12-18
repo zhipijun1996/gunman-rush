@@ -1,6 +1,7 @@
 """Prepare four private first-pass messages with the same anonymous visit contract."""
 import argparse
 import re
+import unicodedata
 
 from work_synthesis import anonymous, screen_room_text
 
@@ -60,7 +61,61 @@ def revised_questions(questions):
         yield part
 
 
-def prepare(root, room, contract, questions=None, *, two_plus_two=False):
+# Individual observations, drawn from the same controls and geometry as above.
+OBSERVATIONS = {
+    'free': '',
+    'space': '视野以世界单位计。角色中心到落脚面之间还有半个碰撞体的高度。',
+    'action': '瞄准方向与反冲方向相反。开火有冷却，空中可开火的次数和冷却时间分别计算。',
+    'world': '环境的状态可在房内改变。永久变动和跨房保留需要单独核实。',
+}
+
+
+def screened_text(value, limit):
+    require(isinstance(value, str) and 0 < len(value) <= limit and value == value.strip()
+            and value.isprintable() and any(c.isalpha() for c in value), '请使用简短的单行匿名文本')
+    normalized = unicodedata.normalize('NFKC', value)
+    anonymous(normalized)
+    require(not re.search(r'(?i)[/\\]|[a-z]\d+|旧案|旧稿|上轮|总监|其他组|此前方案|'
+                          r'区域提案|作者|分组|派工|切入点|free|space|action|world|focus|lanes?|variety',
+                          normalized), '请移除来源、分组和身份信息')
+    return value
+
+
+def varied_packets(room, common, plan, facts):
+    require(isinstance(plan, dict) and set(plan) == {'climate', 'lanes'}
+            and isinstance(plan['lanes'], list) and len(plan['lanes']) == 4,
+            '需给出匿名气候和四份独立输入')
+    common['区域自然'] = screened_text(plan['climate'], 240)
+    shared = [common['区域自然']]
+    if facts is not None:
+        require(isinstance(facts, dict) and set(facts) == {'共同事实'}, '公共材料仅接受共同事实')
+        common['共同事实'] = screened_text(facts['共同事实'], 600)
+        shared.append(common['共同事实'])
+    require(not any(re.search(r'[？?]', line) for line in shared), '共同材料只收事实陈述')
+    questions = {}
+    for i, lane in enumerate(plan['lanes']):
+        require(isinstance(lane, dict) and set(lane) == {'focus', 'question'}
+                and isinstance(lane['focus'], str) and lane['focus'] in OBSERVATIONS,
+                '每份输入只接受已知 focus 和可留空的 question')
+        label = lane['question']
+        if label != '':
+            screened_text(label, 120)
+            require(not re.search(r'[。！？!?；;]', label[:-1]), '只给一句开放问题')
+        questions[str(i)] = label
+
+    parts = list(revised_questions(questions))
+    screen_room_text(room, *shared, *questions.values())
+    for lane, part in zip(plan['lanes'], parts, strict=True):
+        fact = OBSERVATIONS[lane['focus']]
+        if fact:
+            part['游戏能力'] = fact
+    common['说明'] += '瞄准射击可伤敌，开火产生反冲。反冲期间仍可能受伤。可用的奖励有收集要素和金币。'
+    common['目标'] = ('自由构思一整间房。跟着玩家在普通视野中从入口连续玩到出口，'
+                    '让人有理由主动探索，也有值得亲手尝试的挑战。')
+    return parts
+
+
+def prepare(root, room, contract, questions=None, *, two_plus_two=False, variety=None, facts=None):
     program, common, _ = ideation(room, contract)
     require(program['count'] == len(SUPPLEMENTS), '当前合同需要四案才可使用此入口')
     if two_plus_two:
@@ -68,6 +123,12 @@ def prepare(root, room, contract, questions=None, *, two_plus_two=False):
         require(questions is None, '两常规两探索与重写问题单独使用')
     common.pop('可用系统', None)
     common.update(motion_facts())
+    require(facts is None or variety is not None, '--facts 仅与 --variety 配用')
+    if variety is not None:
+        require(program.get('open') and not program['brief'], '独立输入仅用于开放四案')
+        require(not two_plus_two and questions is None, '独立输入与旧问题模式互斥')
+        parts = varied_packets(room, common, variety, facts)
+        return write_packets(root, room, common, parts)
     common['游戏能力'] = GAMEPLAY
     common['目标'] = ('实际游玩体验和挑战优先。创作一整段让人想亲自玩的旅程。跟着普通玩家从进房走到出口，'
                     '让沿途的行动、压力与反制形成有变化的节奏。空间、玩法和关系由你创造。'
@@ -88,9 +149,30 @@ def run(args):
         root.mkdir(parents=True, exist_ok=True)
         require(not any(root.iterdir()), '每轮选择使用独立空目录')
         questions = load(local(args.questions)) if getattr(args, 'questions', None) else None
+        variety = getattr(args, 'variety', None)
+        facts = getattr(args, 'facts', None)
+        require(facts is None or variety is not None, '--facts 仅与 --variety 配用')
+        inputs = {}
+        plan = public = None
+        if variety is not None:
+            paths = [args.contract, variety]
+            if facts is not None:
+                require(local(facts) == local(args.contract).with_name('public.json'),
+                        '共同事实须为合同同级 public.json')
+                paths.append(facts)
+            inputs = hashes(paths)
+            plan = load(local(variety))
+            require(isinstance(plan, dict), '独立输入须为 JSON 对象')
+            if facts is not None:
+                public = load(local(facts))
+                require(isinstance(public, dict), '共同事实须为 JSON 对象')
         result = prepare(root, args.room, load(local(args.contract)), questions,
-                         two_plus_two=getattr(args, 'two_plus_two', False))
-        save(manifest, hashes([f'{args.folder}/{i}.json' for i in range(result['packets'])]))
+                         two_plus_two=getattr(args, 'two_plus_two', False), variety=plan, facts=public)
+        issued = hashes([f'{args.folder}/{i}.json' for i in range(result['packets'])])
+        if inputs:
+            require(hashes(inputs) == inputs, '投递期间输入有变动')
+            issued['inputs'] = inputs
+        save(manifest, issued)
         return result
 
 
@@ -100,9 +182,13 @@ if __name__ == '__main__':
     mode.add_argument('--questions', help='重新起稿时由总监提供的匿名开放问题 JSON')
     mode.add_argument('--two-plus-two', action='store_true', help='开放四案采用两常规、两大胆探索的可选启发')
     mode.add_argument('--motion-only', action='store_true', help='仅输出匿名动作事实，随挑战顾问派发消息附送')
+    mode.add_argument('--variety', help='开放四案的匿名气候与各自可选的知识和问题 JSON')
+    parser.add_argument('--facts', help='配合 --variety 指定合同同级的 public.json')
     for name in ('folder', 'room', 'contract'):
         parser.add_argument(name, nargs='?')
     args = parser.parse_args()
+    if args.facts is not None and args.variety is None:
+        parser.error('--facts 仅与 --variety 配用')
     if args.motion_only and args.folder is not None:
         parser.error('--motion-only 单独使用')
     if not args.motion_only and args.contract is None:
