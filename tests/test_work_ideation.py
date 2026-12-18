@@ -178,7 +178,7 @@ class BlindConcepts(unittest.TestCase):
             material = job['message'] + ''.join((base / file).read_text() for file in brief['只读入口'])
             for phrase in ('失误后', '失手', '重试', '重来', 'P11', '风铃平原', '反复受罚'):
                 self.assertNotIn(phrase, material)
-            for phrase in ('普通玩家', '最省事', '视野', '受伤', '射击', '危险', '可拾取'):
+            for phrase in ('普通玩家', '最省力的合法走法', '反制又怎样改变', '亮点以外', '视野', '受伤', '射击', '危险', '可拾取'):
                 self.assertIn(phrase, material)
 
     def test_jump_note_matches_production_hold_and_gravity(self):

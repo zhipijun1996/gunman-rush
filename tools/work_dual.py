@@ -1,35 +1,46 @@
-"""Seal two advisory readings of the same four anonymous drafts. Never select a draft."""
+"""Seal two advisory readings of two or four anonymous drafts. Never select a draft."""
 import argparse
 import json
 import re
 
 from dispatch import digest, encode, hashes, load, local, require, single_writer, string
 from work_isolate import deliver, digest as digest_bytes, materials, read, serialize
+from work_mission import plan
 from work_roles import route
 import work_spatial as spatial
 
 
 ROLES = {'room': 'director', 'region': 'region_director'}
+PAIR_CODES = {'01', '02'}
 CODES = {'01', '02', '03', '04'}
 
 
 def assign(room, region, authors):
+    require(isinstance(authors, (list, tuple)) and len(authors) in (2, 4), '须登记两位或四位独立作者')
     people = [room, region, *authors]
-    require(len(people) == 6 and len(set(people)) == 6
-            and all(re.fullmatch(r'[a-z0-9_]+', p) for p in people),
-            '须登记四位独立作者和两位不同总监')
-    return dict(room=room, region=region, authors=authors)
+    require(all(isinstance(p, str) and re.fullmatch(r'[a-z0-9_]+', p) for p in people)
+            and len(set(people)) == len(people), '作者和两位总监须各自独立')
+    return dict(room=room, region=region, authors=list(authors))
 
 
-def check_readings(notes):
-    require(isinstance(notes, dict) and set(notes) == CODES, '须逐案评议')
-    require(len({string(v, '逐案评议').strip() for v in notes.values()}) == 4, '逐案评议不能重复')
+def codes_for(actors):
+    return PAIR_CODES if len(actors['authors']) == 2 else CODES
 
 
-def check_report(report):
-    require(isinstance(report, dict) and set(report) == {'readings','preference','reason','risk'},
-            '请交逐案意见、倾向、依据与待验风险')
-    check_readings(report['readings'])
+def check_readings(notes, codes=CODES):
+    require(isinstance(notes, dict) and set(notes) == codes, '须逐案评议')
+    require(len({string(v, '逐案评议').strip() for v in notes.values()}) == len(codes), '逐案评议不能重复')
+
+
+def check_report(report, codes=CODES):
+    fields = {'readings', 'preference', 'reason', 'risk'}
+    if codes == PAIR_CODES:
+        fields.add('verdicts')
+    require(isinstance(report, dict) and set(report) == fields,
+            '请交逐案意见、倾向、依据与待验风险，两案另交逐案质量判断 verdicts')
+    check_readings(report['readings'], codes)
+    if codes == PAIR_CODES:
+        check_readings(report['verdicts'], codes)
     for key in ('preference','reason','risk'):
         string(report[key], key)
 
@@ -51,13 +62,25 @@ def sources(base):
 
 
 def snapshot(base, actors):
+    codes = codes_for(actors)
     packet = spatial.run(spatial.parser().parse_args([base+'/group','focus','director']))
     group = load(local(base+'/group/group.json'))
-    require(group['round'] == 'revealed' and set(packet['候选']) == CODES, '仅供已初读的四案')
+    state = load(local(base+'/group/spatial.json'))
+    require(group['round'] == 'revealed' and set(packet['候选']) == codes, '须先初读揭示，候选数须与作者数一致')
     first = load(local(base+'/first.json'))
-    check_readings(first)
+    check_readings(first, codes)
     require(json.loads(group['observation']) == first, '须使用同版初读记录')
-    common, source = sources(base)
+    if codes == PAIR_CODES:
+        import work_pair
+        program = state['program']
+        require(program['mode'] == 'duo' and program['primary'] == 'play' and program.get('open') is True
+                and program == plan(load(local(base+'/contract.json')), room=group['room']),
+                '两案须使用同版开放玩法合同')
+        common, source = work_pair.verify(base)
+        require(state['context']['此前可能经历'] == common['此前可能经历'], '投递与封存不符 此前可能经历')
+        packet['游戏能力'] = common['游戏能力']
+    else:
+        common, source = sources(base)
     for key in ('首访','空间与动作','硬职责','条件说明','进程','房间意图'):
         require(packet.get(key) == common.get(key), f'投递与封存不符 {key}')
     for key in ('区域自然','共同事实','可变跳','游戏身份','落脚面','说明','目标'):
@@ -68,10 +91,11 @@ def snapshot(base, actors):
         task = dict(packet, 只读入口=route(role)['read'])
         task['问题'] = ('独立判断整间房的游玩、空间、挑战及其反例。' if side=='room' else
                       '独立判断各案在区域旅程里的作用、呼应和重复风险。')
+        if codes == PAIR_CODES:
+            task['问题'] += '先逐案独立判断质量并说明理由（verdicts），再给出倾向，可全退。'
         files, _ = deliver(role, task, {})
         outputs[side] = files
-    batch = load(local(base+'/group/spatial.json'))['batch']
-    return dict(batch=batch, actors=actors, first=digest(first), source=source,
+    return dict(batch=state['batch'], actors=actors, first=digest(first), source=source,
                 packets={side:{name: digest_bytes(data) for name,data in files.items()}
                          for side, files in outputs.items()}), outputs
 
@@ -120,7 +144,7 @@ def run(base, command, *, actors=None, side=None, actor=None):
             expected = meta['actors'][key]
             signing = command == 'seal' and side == key
             report = load(note)
-            check_report(report)
+            check_report(report, codes_for(meta['actors']))
             reports.add(digest(report))
             seal = dict(stage=state['signature'], side=key, actor=expected, sha256=digest_bytes(read(note)))
             if signing:
@@ -140,7 +164,7 @@ if __name__ == '__main__':
     prep = sub.add_parser('prepare')
     prep.add_argument('room')
     prep.add_argument('region')
-    prep.add_argument('authors', nargs=4)
+    prep.add_argument('authors', nargs='+', help='两位或四位独立作者')
     seal = sub.add_parser('seal')
     seal.add_argument('side', choices=ROLES)
     seal.add_argument('actor')

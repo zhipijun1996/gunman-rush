@@ -19,6 +19,11 @@ def start(args):
     else:
         require(args.rooms, '须指定房号或 --plan')
         plan = [dict(room=name, kind=args.kind, count=args.count, brief=args.brief) for name in args.rooms]
+    pair = getattr(args, 'pair', False)
+    if pair:
+        require(args.wait_user and not args.plan and len(plan) == 1 and args.kind == 'open'
+                and args.count == 2 and not getattr(args, 'contrast', False),
+                '双案对照限单个开放房，须 --count 2 --wait-user')
     names = set()
     for item in plan:
         require(isinstance(item, dict) and item.keys() <= {'room', 'kind', 'brief', 'count'}, '请逐房指定首轮')
@@ -28,11 +33,13 @@ def start(args):
         require(type(item['count']) is int and item['count'] in MODES.values(), '逐房指定原生创作案数')
         require(item['kind'] in KINDS, '请指定首轮类型')
         if item['kind'] == 'open':
-            require(item['count'] == MODES['studio'], '完全开放首轮仅支持原生四案')
+            require(pair or item['count'] == MODES['studio'], '完全开放首轮仅支持原生四案')
             require(item.get('brief') is None, '完全开放首轮不预置方向')
         else:
             string(item.get('brief'), '本房体验方向或场所保真要求')
     queue = dict(plan=plan, done=[], current=dict(history=[]))
+    if pair:
+        queue['pair'] = True
     if args.wait_user:
         queue['wait_user'] = True
     if getattr(args, 'contrast', False):
@@ -47,6 +54,8 @@ def view(queue):
     if index == len(queue['plan']):
         return dict(stage='complete', completed=index)
     result = dict(queue['plan'][index], stage='draft', completed=index, remaining=len(queue['plan']) - index)
+    if queue.get('pair'):
+        result['pair'] = True
     if queue.get('wait_user'):
         result['wait_user'] = True
     if queue.get('contrast'):
@@ -60,6 +69,9 @@ def check_direction(result, state):
     # work_ideation.ideation and work_spatial.freeze project these same fields.
     context = state['context']
     require('首访' in context, '请按首轮 prepare 的同一合同 freeze --contract')
+    if result.get('pair'):
+        require(state['program']['primary'] == 'play' and state['program']['mode'] == 'duo',
+                '双案对照须由玩法双人合同封存')
     if result['kind'] == 'open':
         require(state['program'].get('open') and not context.get('房间意图') and not context.get('硬职责'),
                 '完全开放首轮不能附加方向、切入点或硬职责')
@@ -329,6 +341,7 @@ def parser():
     init.add_argument('rooms', nargs='*')
     init.add_argument('--wait-user', action='store_true', help='每房等待用户批准本版灰盒后才可交接')
     init.add_argument('--contrast', action='store_true', help='完全开放四案挑战实验，交接前须核对体验承诺和同版独立实操')
+    init.add_argument('--pair', action='store_true', help='开放玩法双案独立评议')
     init.add_argument('--plan')
     init.add_argument('--count', type=int, choices=sorted(MODES.values()))
     init.add_argument('--kind', choices=KINDS)

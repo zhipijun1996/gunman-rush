@@ -111,6 +111,20 @@ class Region(unittest.TestCase):
         self.data['inventory'][0]['advice'] += ' changed'
         self.assertIn('P08',reg.changes(before,self.data,self.geo)['direct'])
 
+    def test_journey_preserves_returns_and_missing_evidence(self):
+        from tools.m8.pulse import journey
+        notes = reg.read(reg.DATA/'ledger.json')
+        def view():
+            return journey(self.data, self.geo, notes, 'P05')
+        data = view()
+        self.assertTrue(any(r['before'][-3:] == ['P04','P17','P04'] for r in data['passages']))
+        self.assertIn('F01', data['external'])
+        self.assertIn('P05', data['unverified'])
+        self.assertNotIn('P06', data['unverified'])
+        reg.index(notes)['P06']['sha256'] = 'stale'
+        self.assertIn('P06', view()['unverified'])
+        self.assertNotIn('observed', view()['evidence']['P06'])
+
     def test_private_ledger(self):
         from tools.m8.pulse import report
         notes = reg.read(reg.DATA/'ledger.json')

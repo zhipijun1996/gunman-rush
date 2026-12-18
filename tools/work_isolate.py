@@ -48,7 +48,16 @@ def materials(job):
     issued = document(index)
     required, optional = REQUIRED, OPTIONAL
     sources = {}
-    if 'inputs' in issued:
+    count = 4
+    if 'pair' in issued:
+        require(issued.pop('pair') == 1, '未知双案版本')
+        inputs = issued.pop('inputs', None)
+        require(isinstance(inputs, dict) and inputs and hashes(inputs) == inputs, '双案依据有变')
+        count = 2
+        required = REQUIRED | {'区域自然', '共同事实'}
+        optional = {'成熟事实', '条件说明'}
+        sources = {issuer: digest(index), **inputs}
+    elif 'inputs' in issued:
         inputs = issued.pop('inputs')
         require(isinstance(inputs, dict) and len(inputs) in (2, 3)
                 and hashes(inputs) == inputs, '独立输入摘要不符')
@@ -58,7 +67,7 @@ def materials(job):
             required.add('共同事实')
         sources = {issuer: digest(index), **inputs}
     raw = read(source)
-    require(set(issued) == {f'{stem}/{i}.json' for i in range(4)} and issued[job] == digest(raw),
+    require(set(issued) == {f'{stem}/{i}.json' for i in range(count)} and job in issued and issued[job] == digest(raw),
             '派发路径或原包摘要不符')
     packet = document(raw)
     require(set(packet) == {'fork_turns', 'message'} and packet['fork_turns'] == 'none'

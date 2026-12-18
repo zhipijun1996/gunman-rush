@@ -9,6 +9,7 @@
 | PLAINS-M8 | M8.4R 风铃平原 22 房短职责、旅程与匿名实投复核，等用户审核 | ROOM-DEPTH-R0 | review | [区域手册](worklines/plains_m8/scope.md) |
 | PLAINS-M8-P05 | M8.4R 后 P05 匿名四案、二创及入口动作反证实验，等用户看稿 | PLAINS-M8 | review | [实验材料](worklines/plains_m8/p05-35d886ee.md) |
 | PLAINS-M8-S | M8.4S · P05 新四案与两位总监独立评议，等用户审核 | PLAINS-M8 | review | [实验材料](worklines/plains_m8/p05-m84s.md) |
+| PLAINS-M85 | M8.5.0～M8.5.4 · P05 两案及两位总监独立评议，等用户审核 | PLAINS-M8 | review | [双案记录](worklines/plains_m8/p05-m85.md) |
 | PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
 | PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |
