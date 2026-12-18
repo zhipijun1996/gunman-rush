@@ -41,6 +41,11 @@ def numeric(value):
 
 
 def anonymous_facts(facts):
+    # Keep geometry and old packet fingerprints independent of newer clarifications.
+    return _projection(facts)[0]
+
+
+def _projection(facts):
     plan, scale = facts['plan'], facts['scale']
     zones, states = {}, {}
     world = World() if facts['room'] in plains.ROOMS else None
@@ -110,7 +115,7 @@ def anonymous_facts(facts):
                                   永久=e['permanent'] is True) for e in plan['local_events']]
     if world:
         result.update({k: numeric(v) for k, v in plains.space(world, facts['room']).items()})
-    return result
+    return result, plains.conditions(facts['room'], states) if world else {}
 
 
 def validate_visit(hard, start, goal, abilities):
@@ -150,7 +155,7 @@ def ideation(room, contract):
     spawn = room == 'P01' and contract['entry'] == 'start'
     require((spawn or contract['entry'] in ports) and contract['goal'] in ports, '首访接口不属于本房')
     require(not spawn or not contract['abilities'], '房内开局尚无额外能力')
-    hard = anonymous_facts(facts)
+    hard, meanings = _projection(facts)
     start = None if spawn else ports.index(contract['entry'])+1
     goal = ports.index(contract['goal'])+1
     validate_visit(hard, start, goal, contract['abilities'])
@@ -170,6 +175,8 @@ def ideation(room, contract):
                        'g rect circle ellipse line path polygon polyline，fill/stroke 用 #RGB、#RRGGBB 或 none，'
                        '可用 stroke-width、stroke-linecap、stroke-linejoin、stroke-dasharray、opacity。'
                        '不加文字、样式表、标识、注释或外链。')
+    if meanings:
+        common['条件说明'] = meanings
     habitat = HABITATS.get(facts['plan'].get('region'))
     if habitat:
         common['区域自然'] = habitat

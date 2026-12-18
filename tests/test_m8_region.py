@@ -17,7 +17,7 @@ class Region(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.geo = reg.world()
-        cls.original = reg.dataset()
+        cls.original = reg.dataset(inventory=True)
 
     def setUp(self):
         self.data = deepcopy(self.original)
@@ -38,7 +38,7 @@ class Region(unittest.TestCase):
         self.assertEqual(22, len(self.packet('region_director')['rooms']))
         self.assertNotIn('rooms', self.packet('global_director'))
         self.assertEqual({'P10','P12'}, set(self.packet('region_director','P11')['neighbors']))
-        self.assertEqual('P11', self.packet('region_review','P11')['room'])
+        self.assertEqual('P11', self.packet('region_review','P11','merge')['room'])
 
     def test_fieldbook_routes_really_cover_the_region(self):
         stops = [r['path'] for r in self.data['direction']['routes']]
@@ -50,7 +50,10 @@ class Region(unittest.TestCase):
     def test_no_early_reveal(self):
         for r in reg.roles():
             self.assertEqual({}, self.packet(r, 'P06', 'ideation'))
-            self.assertEqual({}, self.packet(r, 'P11', 'blind'))
+            for phase in ('first', 'selection', 'blind'):
+                self.assertEqual({}, self.packet(r, 'P11', phase))
+        self.assertEqual({}, self.packet('region_review','P11'))
+        self.assertNotIn('inventory',reg.dataset())
         for r in reg.ISOLATED:
             self.assertEqual({}, self.packet(r,'P11'))
         qs = list(revised_questions(reg.read(reg.HERE/'questions.json')))
@@ -84,10 +87,20 @@ class Region(unittest.TestCase):
                 with self.assertRaises((KeyError,ValueError)):
                     reg.validate(data,self.geo)
 
+    def test_short_open_card(self):
+        for mutation in (dict(play='idea'), dict(look='example'), dict(seeds=[]),
+                         dict(purpose='先这样。再这样'), dict(purpose='一\n二')):
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                data=deepcopy(self.data)
+                data['rooms'][0].update(mutation)
+                reg.validate(data,self.geo)
+        self.assertEqual(3,len(reg.dataset()))
+        self.assertEqual(reg.validate(self.data,self.geo),reg.validate(reg.dataset(),self.geo))
+
     def test_recheck_neighbors_and_old_consumers(self):
         before = deepcopy(self.data)
         room = reg.index(self.data['rooms'])['P11']
-        room['look'] += ' changed'
+        room['purpose'] += ' changed'
         delta = reg.changes(before,self.data,self.geo)
         self.assertEqual(['P11'], delta['direct'])
         self.assertEqual(['P10','P12'], delta['neighbors'])
@@ -97,6 +110,19 @@ class Region(unittest.TestCase):
         reg.index(before['rooms'])['P08']['seeds']=[k]
         self.data['inventory'][0]['advice'] += ' changed'
         self.assertIn('P08',reg.changes(before,self.data,self.geo)['direct'])
+
+    def test_private_ledger(self):
+        from tools.m8.pulse import report
+        notes = reg.read(reg.DATA/'ledger.json')
+        current = report(self.data,self.geo,notes,'P11')
+        self.assertEqual({'P10','P11','P12'},set(current['rooms']))
+        self.assertIn('observed',current['rooms']['P11'])
+        self.assertNotIn('observed',current['rooms']['P10'])
+        self.assertNotIn('observed',self.packet('region_director','P11'))
+        reg.index(notes)['P11']['sha256']='stale'
+        old = report(self.data,self.geo,notes,'P11')
+        self.assertEqual({'proposed','recheck'},set(old['rooms']['P11']))
+        self.assertNotIn('ledger',reg.dataset())
 
     def test_synthetic_release_is_direction_only(self):
         # No approval file is created. Scoped packets are tested only in memory.
@@ -111,12 +137,21 @@ class Region(unittest.TestCase):
             self.assertFalse(self.packet('director','P06')['construction'])
             self.assertEqual({}, self.packet('art_review','P06'))
             with self.assertRaises(ValueError):
-                self.packet('director')
-            self.assertNotIn('look', self.packet('engineer','P06')['proposal'])
-            self.assertNotIn('rooms', self.packet('director','P06'))
+                self.packet('director',phase='merge')
+            self.assertNotIn('look', self.packet('engineer','P06','merge')['proposal'])
+            self.assertNotIn('proposal', self.packet('director','P06'))
+            director = self.packet('director','P06','merge')
+            self.assertNotIn('rooms', director)
+            self.assertIn('play',director)
+            self.assertIn('art',director)
+            self.assertNotIn('play', self.packet('art','P06','production'))
+            self.assertNotIn('art', self.packet('engineer','P06','maintenance'))
+            self.assertEqual({'type'},set(self.packet('level',next(
+                r['id'] for r in self.data['rooms'] if not r['purpose']),'merge')['proposal']))
+            self.assertNotIn('docs/',json.dumps(director))
             for role in reg.roles():
                 self.packet(role,'P11')
-            self.data['rooms'][0]['look'] += ' changed'
+            self.data['rooms'][0]['purpose'] += ' changed'
             with self.assertRaises(ValueError):
                 reg.validate(self.data,self.geo)
 

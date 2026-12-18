@@ -92,6 +92,37 @@ class Plains(unittest.TestCase):
                     self.assertIn('唯一', msg['硬职责']['解除封锁'])
                     self.assertNotIn('去路', str(msg['硬职责']))
 
+    def test_anonymous_conditions_follow_the_ports_and_local_events(self):
+        sp = fixture.SpatialReview()
+        self.addCleanup(sp.doCleanups)
+        sp.setUp()
+        visit = dict(entry='d007', goal='d016', abilities=[])
+        dispatch.save(sp.contract, visit)
+        _, packet, _ = ideation('P08', visit)
+        hard = packet['空间与动作']
+        west, east, north, south = hard['接口']
+        meanings = packet['条件说明']
+        self.assertIn('对侧进度', meanings[west['条件'][0]])
+        self.assertIn('主动开通', meanings[east['解锁']])
+        talk, = north['条件']
+        proof, = set(south['条件']) - {talk}
+        self.assertIn('主动交谈', meanings[talk])
+        self.assertIn('调查凭据', meanings[proof])
+        reading, = [e['结果'] for e in hard['状态变化'] if e['结果'] != talk]
+        self.assertIn('主动阅读', meanings[reading])
+        self.assertIn('不解锁', meanings[reading])
+        self.assertEqual(set(meanings), {talk, proof, reading, west['条件'][0], east['解锁']})
+        self.assertNotRegex(str(meanings), 'town_arrival|heart_inspected|read_sign|P0|米拉|铃铺|路牌')
+        sp.cmd('freeze', 'P08', *sp.paths, '--contract', sp.contract)
+        first = sp.cmd('focus', 'director')
+        self.assertFalse({'条件说明', '硬职责', '房间意图'} & first.keys())
+        self.assertNotIn('到口', first['首访'])
+        self.assertEqual(first['空间与动作'], hard)
+        sp.base.observe()
+        self.assertEqual(sp.cmd('focus', 'director')['条件说明'], meanings)
+        sp.cmd('expose')
+        self.assertEqual(dispatch.load(sp.group / 'challenge/facts.json')['条件说明'], meanings)
+
     def test_anonymous_duties_survive_optional_direction(self):
         for i, required in {
             8: ('常回', '生活小镇', '温馨', '人情味', '归属感', '下层', '下院', '交谈并带回调查凭据',

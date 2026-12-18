@@ -29,25 +29,23 @@ button:disabled {cursor:default;opacity:.4}
 :focus-visible {outline:3px solid #b5472e;outline-offset:3px}
 i {display:inline-block;font:italic 22px Georgia,serif;color:var(--rust);margin-right:13px}
 .cover {
-  isolation:isolate;position:relative;height:clamp(260px,32vw,460px);
-  background:linear-gradient(155deg,#185763,#ffd691 43%,#db8d84 67%,#284454);color:#fff7da
+  isolation:isolate;position:relative;height:clamp(216px,31vw,390px);overflow:hidden;
+  background:#123648;color:#fff8dc
 }
-.cover img,.cover::before {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.cover img {object-fit:cover;object-position:60% 35%}
+.cover svg,.cover::before {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .cover::before {
   content:"";z-index:-1;
-  background:linear-gradient(#0c333bb5,transparent 23%,transparent 49%,#0a2634b0 85%,#071f2de6)
+  background:linear-gradient(#05253480,transparent 26%,transparent 52%,#0b293850 80%,#082331c4)
 }
 .mast,.cover h1 {max-width:1120px;margin:auto;width:calc(100% - 2 * var(--gutter))}
 .mast {display:flex;justify-content:space-between;align-items:center;padding-top:16px;font-size:14px}
 .mast b {letter-spacing:.08em;text-shadow:0 1px 4px #133035}
 .mast span {background:#12333ccc;padding:3px 12px;border:1px solid #ffefd073;border-radius:30px}
 .cover h1 {
-  position:absolute;left:0;right:0;bottom:30px;font-size:clamp(40px,6.5vw,80px);
+  position:absolute;left:0;right:0;bottom:16px;font-size:clamp(40px,6.5vw,80px);
   letter-spacing:.13em;text-shadow:0 2px 12px #142737
 }
-.credit {position:absolute;bottom:8px;right:var(--gutter);color:#f6e8ce;font-size:14px;font-weight:400}
-.intro {max-width:800px;margin:auto;padding:24px var(--gutter);text-align:center}
+.intro {max-width:800px;margin:auto;padding:20px var(--gutter);text-align:center}
 .intro h2 {font-size:clamp(22px,3.3vw,34px);color:#8d402b}
 .intro p {margin-top:8px}
 nav {
@@ -80,7 +78,7 @@ select {
   min-width:0;width:100%;height:44px;border-radius:9px;background:#fffdf6;padding:0 8px;
   border:1px solid #9aafa6;color:var(--ink)
 }
-.tools button {min-width:40px;min-height:44px;border-radius:8px;background:#ede1c51c}
+.tools button {min-width:44px;min-height:44px;border-radius:8px;background:#ede1c51c}
 #plus,#minus {font-size:21px}
 #viewport {
   aspect-ratio:1;overflow:auto;scrollbar-width:thin;
@@ -106,7 +104,7 @@ svg .gated {stroke:#ff6c3a}
 .keys em {color:#ff6c3a}
 .swatches,.links,.back {display:flex;gap:7px;flex-wrap:wrap}
 .swatches button,.links a,.links span,.back a,.on-map {
-  display:inline-flex;align-items:center;min-height:42px;padding:6px 11px;
+  display:inline-flex;align-items:center;min-height:44px;padding:6px 11px;
   border:1px solid #c8d6ca;border-radius:9px;background:#fffdf7;font-size:14px
 }
 .swatches button[data-key^=type]::before,.links a[style]::before {
@@ -118,7 +116,7 @@ svg .gated {stroke:#ff6c3a}
 .index-head select {flex:1}
 .index {display:grid;grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:6px}
 .index a,.number {
-  background:var(--tone);color:#122f37;font:bold 15px/42px ui-monospace,monospace;
+  background:var(--tone);color:#122f37;font:bold 15px/44px ui-monospace,monospace;
   text-align:center;border-radius:8px;box-shadow:inset 0 0 0 1px #2038401f
 }
 .index a[aria-current] {box-shadow:inset 0 0 0 2px #193c40}
@@ -130,14 +128,25 @@ svg .gated {stroke:#ff6c3a}
 .room-head h3 {font-size:clamp(18px,2.4vw,23px)}
 .number {padding:0 10px}
 .locate {margin-left:auto;font-size:14px;line-height:44px;white-space:nowrap}
-.tag {color:var(--rust);font-size:14px;font-weight:700;display:block;margin-top:16px}
-.purpose {font-weight:500;margin-top:5px}
+.purpose {font:600 19px/1.7 var(--serif);margin:16px 0 20px}
+.blank {font-weight:400;letter-spacing:.24em;color:var(--muted)}
+.room details {border-top:1px solid var(--line)}
+.room summary {color:var(--teal)}
+.room details>small {margin:4px 0}
+.room details>p {padding:0}
+.room details>.condition {padding:12px 14px}
+
 aside {background:#ebf2e7;padding:13px 14px;margin-top:18px;border-radius:9px}
 aside b {color:var(--teal);font-size:14px}
 aside p {margin-top:5px}
-dt,h4 {font-weight:700;color:var(--rust);margin:21px 0 4px}
+h4 {font-weight:700;color:var(--rust);margin:21px 0 4px}
 .doors {list-style:none;padding:0;margin:8px 0}
-.doors li {display:flex;gap:14px;border-bottom:1px solid var(--line);padding:11px 0}
+.doors li {
+  display:grid;grid-template-columns:32px 50px 1fr;gap:10px;align-items:center;
+  border-top:1px solid var(--line);min-height:48px;padding:5px 0
+}
+.doors a {display:block;line-height:44px}
+.doors small {margin:0}
 .doors b {font-size:14px;white-space:nowrap}
 .back {justify-content:space-between;margin-top:26px}
 .identity {font:600 18px/1.9 var(--serif);margin-top:18px}
@@ -153,7 +162,14 @@ dt,h4 {font-weight:700;color:var(--rust);margin:21px 0 4px}
 }
 .condition {background:#f4ebdb;border-left:3px solid #ca8056;padding:12px 16px;margin-top:15px}
 .sub {margin:36px 0 8px;color:var(--rust)}
-.state {font-size:14px;white-space:nowrap;background:#e2eddf;color:var(--teal);padding:3px 8px;border-radius:5px}
+#jump {margin-top:18px;font-size:16px}
+#style .essay {margin:16px 0;padding-top:12px}
+#style .essay h4 {margin-top:0;color:var(--ink);font-size:18px}
+#style .essay p {margin:4px 0 12px}
+#style .sub {font-size:24px}
+.reselect {display:inline-block;padding:0 16px;line-height:44px;font-size:14px}
+#checks {border-top:1px solid var(--line)}
+
 footer {text-align:center;padding:32px var(--gutter) 56px;background:#e8ece2}
 footer small {margin-top:12px;font-size:12px}
 @media(max-width:382px) {
@@ -185,7 +201,7 @@ svg .crossed line {stroke-width:145}
 svg .crossed .port {stroke:#fcffca}
 svg .crossed .gated {stroke:#ff804b}
 #itinerary {padding:0 0 13px;border-bottom:1px solid var(--line);margin-bottom:14px}
-#itinerary a {font-size:14px;min-height:42px;display:flex;align-items:center}
+#itinerary a {font-size:14px;min-height:44px;display:flex;align-items:center}
 #read-stop {color:var(--rust)}
 .trail {counter-reset:leg;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .trail>* {
@@ -195,7 +211,6 @@ svg .crossed .gated {stroke:#ff804b}
 .trail span {color:#56645e;font-size:14px}
 .trail>*::before {content:counter(leg);font:italic 14px Georgia,serif}
 .trail button[aria-current] {box-shadow:inset 0 0 0 2px #143137}
-.room-head+small {margin-top:12px}
 @media(min-width:900px) {
   #map:has(#itinerary:not([hidden])) {position:static}
 }

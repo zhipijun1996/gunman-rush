@@ -33,6 +33,14 @@ class KnowledgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             kb.select('blind', 'past')
 
+    def test_first_look_never_opens_the_archive(self):
+        with patch.object(kb, 'collect', side_effect=AssertionError('sealed')):
+            for phase in ('first', 'selection', 'blind'):
+                for role in roles():
+                    self.assertEqual(kb.select(role, phase, 'P'), [])
+                with self.assertRaises(ValueError):
+                    kb.check_routes(dict(category='lesson', routes={'director':[phase]}), roles())
+
     def test_resume_and_scope(self):
         a = kb.select('director', 'resume', 'P')
         self.assertTrue(any(row['category'] == 'experience' for row in a))

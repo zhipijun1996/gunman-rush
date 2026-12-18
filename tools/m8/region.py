@@ -13,16 +13,12 @@ from tools.m69.source import load as world, V45
 from tools.work_roles import roles
 
 DATA = HERE / "data"
-FILES = ("record", "direction", "rooms", "inventory")
+FILES = ("record", "direction", "rooms")
 ISOLATED = {"blind", "ideation", "quality", "gameplay_review", "art_review", "system_review"}
-VIEWS = {
-    "art": ("purpose", "look", "open"), "environment": ("look", "return", "open"),
-    "animation": ("look", "play"), "audio": ("purpose", "look", "return"),
-    "story": ("purpose", "return", "open"), "world": ("purpose", "return"),
-    "composition": ("purpose", "look", "return"), "challenge": ("play", "return", "open"),
-    "player": ("play",), "engineer": ("play", "open"), "level": ("purpose", "play", "return", "open"),
-    "enemy": ("play", "look", "open"), "encounter": ("play", "return", "open")
-}
+PLANNING = {"region_director", "curator"}
+ART = {"art", "environment", "composition", "animation", "enemy", "director"}
+PLAY = {"director", "level", "enemy", "encounter", "player", "engineer", "challenge"}
+EARLY = {"ideation", "blind", "first", "selection"}
 
 
 def require(ok, why):
@@ -62,36 +58,47 @@ def digest(payload):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def validate(data, geo):
-    record, direction, rooms, stock = (data[k] for k in FILES)
-    require(record['region'] == 'P' and record['bundle'] == V45, '请复核锁包')
-    fields(record, 'version style')
-    trace(record['style'])
-    cards = index(rooms)
-    port_ids = {r['id'] for r in geo['external']}
-    require(cards.keys() == index(geo['rooms']).keys() == duties().keys(), '房卡与实形未对齐')
-    assets = index(stock)
-    for card in rooms:
-        fields(card, 'type purpose play look return open')
-        require(isinstance(card['seeds'], list) and set(card['seeds']) <= assets.keys(),
-                f"{card['id']} 有未知候选")
+def validate_inventory(stock, cards):
+    index(stock)
     for row in stock:
         fields(row, 'name fact advice source')
         trace(row['source'])
         require(row['group'] in ('生物','机关','环境','美术') and
                 row['status'] in ('在用','库内','试作','基准'), '盘点分组或状态错误')
         require(isinstance(row['rooms'], list) and set(row['rooms']) <= cards.keys(), row['id'])
+
+
+def validate(data, geo):
+    record, direction, rooms = (data[k] for k in FILES)
+    require(record['region'] == 'P' and record['bundle'] == V45, '请复核锁包')
+    fields(record, 'version style')
+    trace(record['style'])
+    cards = index(rooms)
+    if 'inventory' in data:
+        validate_inventory(data['inventory'], cards)
+    port_ids = {r['id'] for r in geo['external']}
+    require(cards.keys() == index(geo['rooms']).keys() == duties().keys(), '房卡与实形未对齐')
+    for card in rooms:
+        require(set(card) == {'id','type','purpose'}, '逐房只保留编号、房型与职责')
+        fields(card,'type')
+        purpose = card['purpose']
+        require(isinstance(purpose,str) and purpose == purpose.strip()
+                and not any(c in purpose.rstrip('。！？') for c in '。！？；\n\r')
+                and len(card['type'].splitlines()) == 1, f"{card['id']} 职责只写一句或留空")
+    require(set(direction) == {'title','lead','identity','art','play','routes','questions'},
+            '逐房做法留给单房创作')
     for entry in record['continuity']:
+        require(set(entry) == {'basis','hold','test','source','rooms'}, '交接只列现存承诺与待核问题')
         fields(entry, 'basis hold test source')
         trace(entry['source'])
         require(entry['rooms'] and set(entry['rooms']) <= cards.keys(), '交接范围无效')
     fields(direction, 'title lead identity')
-    for section in ('sections', 'arcs', 'questions', 'routes'):
+    for section in ('art', 'play', 'questions', 'routes'):
         require(isinstance(direction[section], list) and direction[section], section)
         for row in direction[section]:
             fields(row, 'title body')
-            if section in ('sections', 'arcs'):
-                require(isinstance(row['rooms'],list) and set(row['rooms']) <= cards.keys(), section)
+            expected = {'title','body'} | ({'condition','path'} if section=='routes' else set())
+            require(set(row) == expected, f"区域{section}不附加房间方案")
     edges = {frozenset((e['a'], e['b'])): e for e in geo['doors']}
     for route in direction['routes']:
         fields(route, 'condition')
@@ -102,7 +109,7 @@ def validate(data, geo):
         for pair in zip(stops, stops[1:]):
             require(frozenset(pair) in edges, f"不存在的接缝 {pair}")
     # A changed brief or locked fact invalidates approval, not a cosmetic page edit.
-    sha = digest({**data, 'record':dict(record, decision=None), 'duties': {i:r['hard'] for i,r in duties().items()},
+    sha = digest({'direction':direction, 'rooms':rooms, 'record':dict(record, decision=None), 'duties': {i:r['hard'] for i,r in duties().items()},
                   'references': {s:hashlib.sha256((ROOT/s).read_bytes()).hexdigest()
                                  for s in [record['style'], *(r['source'] for r in record['continuity'])]}})
     decision = record['decision']
@@ -121,51 +128,52 @@ def summary(data, sig):
     accepted = data['record']['decision'] is not None
     return dict(region='P', version=data['record']['version'], sha256=sig,
                 state='已确认区域方向' if accepted else '待用户审阅',
-                next='复核后续授权' if accepted else '停在 M8.4，等用户决定',
+                next='复核后续授权' if accepted else '停在 M8.4R，等用户决定',
                 construction=False)
 
 
 def packet(data, geo, role, room=None, phase='resume'):
-    require(phase in ('ideation','blind','resume','merge','review','production'), '未知阶段')
+    require(phase in EARLY | {'resume','merge','review','production','maintenance'}, '未知阶段')
     require(role in roles(), '未知角色')
-    # This stream never supplies an anonymous author, a first look or independent play review.
-    if role in ISOLATED or phase in ('ideation', 'blind'):
+    # First reads use their own sealed interface, never the planner's data.
+    if role in ISOLATED or phase in EARLY or (role == 'region_review' and phase != 'merge'):
         return {}
     cards = index(data['rooms'])
     if room:
         require(room in cards, '超出本区域')
     out = summary(data, validate(data, geo))
-    director = data['direction']
-    record = data['record']
+    direction, record = data['direction'], data['record']
     if role == 'coordinator':
         return out
     if role == 'global_director':
-        return dict(out, identity=director['identity'], decisions=director['questions'], style=record['style'])
-    planning = role in ('region_director', 'region_review', 'curator')
-    if not planning and not record['decision']:
+        if role == 'region_review':
+            return dict(out, **direction, rooms=data['rooms'],
+                        continuity=[{k:v for k,v in e.items() if k!='source'} for e in record['continuity']])
+        return dict(out, identity=direction['identity'], decisions=direction['questions'])
+    planning = role in PLANNING or role == 'region_review'
+    if not planning and (not record['decision'] or phase not in ('merge','production','maintenance')):
         return out
     if not room:
         require(planning, '须指定单房，禁止跨房灌入')
-        return dict(out, identity=director['identity'], style=record['style'],
-                    continuity=record['continuity'], issues=director['questions'],
-                    rooms=[{key:r[key] for key in ('id','type','purpose')} for r in cards.values()],
-                    routes=[{'title':s['title'],'path':s['path']} for s in director['routes']])
-    r = cards[room]
-    near = {e['a'] if room==e['b'] else e['b'] for e in geo['doors'] if room in (e['a'],e['b'])}
-    out.update(room=room, hard=duties()[room]['hard'],
-               hold=[a for a in record['continuity'] if room in a['rooms']],
-               identity=director['lead'], style=record['style'])
-    if role in ('director','world','region_director','region_review','curator','integration','level'):
-        out['ports'] = [{k:v for k,v in e.items() if k not in ('p','unlock_flag')} for e in geo['doors']
+        if role == 'region_review':
+            return dict(out, **direction, rooms=data['rooms'],
+                        continuity=[{k:v for k,v in e.items() if k!='source'} for e in record['continuity']])
+        return dict(out, identity=direction['identity'],
+                    rooms=[{k:r[k] for k in ('id','type','purpose')} for r in cards.values()],
+                    routes=[{'title':s['title'],'path':s['path']} for s in direction['routes']])
+    # Do not forward reference paths, old scenes, roster suggestions or hypotheses.
+    out.update(room=room, hard=duties()[room]['hard'], identity=direction['identity'],
+               hold=[a['hold'] for a in record['continuity'] if room in a['rooms']],
+               proposal={k:cards[room][k] for k in ('type','purpose') if cards[room][k]})
+    if planning or role in ('director','world','integration','level'):
+        near = {e['a'] if room==e['b'] else e['b'] for e in geo['doors'] if room in (e['a'],e['b'])}
+        out['ports'] = [{k:e[k] for k in ('id','a','b','gate','side_a','side_b')} for e in geo['doors']
                         if room in (e['a'], e['b'])]
-        out['neighbors'] = {n:cards[n]['purpose'] for n in sorted(near & cards.keys())}
-    keys = VIEWS.get(role, ('purpose','play','look','return','open'))
-    out['proposal'] = {k:r[k] for k in ('type', *keys)}
-    out['arcs'] = [a for a in director['arcs'] if room in a['rooms']]
-    allowed = {'enemy':{'生物'}, 'engineer':{'机关'}, 'audio':{'环境'},
-               'environment':{'美术','环境'}, 'player':set(), 'story':set(), 'world':set()}
-    out['options'] = [a for a in data['inventory'] if a['id'] in r['seeds']
-                      and (role not in allowed or a['group'] in allowed[role])]
+        out['neighbors'] = {n:cards[n]['type'] for n in sorted(near & cards.keys())}
+    if role in ART or planning:
+        out['art'] = direction['art']
+    if role in PLAY or planning:
+        out['play'] = direction['play']
     return out
 
 
@@ -173,22 +181,24 @@ def changes(old, new, geo):
     """Route only affected consumers. Handle references removed by an edit as well."""
     dirty = set()
     for key in ('rooms','inventory'):
+        if key not in old or key not in new:
+            continue
         before, after = index(old[key]), index(new[key])
         edited = {i for i in before.keys()|after.keys() if before.get(i)!=after.get(i)}
         if key=='rooms':
             dirty |= edited
         else:
             for d in (old,new):
-                dirty.update(r['id'] for r in d['rooms'] if edited.intersection(r['seeds']))
+                dirty.update(r['id'] for r in d['rooms'] if edited.intersection(r.get('seeds',[])))
                 for asset in d[key]:
                     if asset['id'] in edited:
                         dirty.update(asset['rooms'])
     if any(old['record'][k] != new['record'][k] for k in ('style', 'bundle')):
         dirty.update(index(new['rooms']))
-    for k in ('lead','identity'):
-        if old['direction'][k] != new['direction'][k]:
+    for k in ('lead','identity','art','play'):
+        if old['direction'].get(k) != new['direction'].get(k):
             dirty.update(index(new['rooms']))
-    for key in ('arcs','sections','routes','continuity'):
+    for key in ('routes','continuity'):
         where = 'record' if key=='continuity' else 'direction'
         a,b = old[where][key],new[where][key]
         for x in a+b:
@@ -201,8 +211,9 @@ def changes(old, new, geo):
                 region_review=old != new)
 
 
-def dataset(directory=DATA):
-    return {k:read(directory / (k+'.json')) for k in FILES}
+def dataset(directory=DATA, inventory=False):
+    files = (*FILES, 'inventory') if inventory else FILES
+    return {k:read(directory / (k+'.json')) for k in files}
 
 
 def main():
@@ -213,11 +224,14 @@ def main():
     p = sub.add_parser('packet')
     p.add_argument('role',choices=roles())
     p.add_argument('--room')
-    p.add_argument('--phase',choices=('resume','merge','ideation','blind'), default='resume')
+    p.add_argument('--phase',choices=('resume','merge','ideation','blind','first','selection','production','maintenance'), default='resume')
     sub.add_parser('impact').add_argument('old',type=Path,help='上一版四份 JSON 所在目录')
     args = parser.parse_args()
     try:
-        data, geo = dataset(), world()
+        if args.command == 'packet' and (args.phase in EARLY or args.role in ISOLATED):
+            print('{}')
+            return
+        data, geo = dataset(inventory=args.command in ('impact','check')), world()
         sig = validate(data, geo)
         result = summary(data, sig)
         if args.command == 'check':
@@ -226,7 +240,7 @@ def main():
         elif args.command == 'packet':
             result = packet(data,geo,args.role,args.room,args.phase)
         elif args.command == 'impact':
-            result = changes(dataset(args.old),data,geo)
+            result = changes(dataset(args.old,inventory=True),data,geo)
         print(json.dumps(result,ensure_ascii=False,indent=2))
     except (KeyError,TypeError,ValueError,OSError) as exc:
         parser.error(str(exc))

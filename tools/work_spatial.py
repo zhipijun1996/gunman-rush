@@ -8,8 +8,9 @@ from dispatch import ROOT, digest, encode, hashes, load, local, require, save, s
 from m69 import brief as plains
 from work_ideation import anonymous_facts, ideation
 import work_selection as selection
-from work_mission import program as staffing, for_role
-from work_synthesis import concept, markdown, rework
+from work_mission import program as staffing, for_role, plains_intent
+from work_roles import route
+from work_synthesis import concept, markdown, rework, screen_room_text
 
 NS = 'http://www.w3.org/2000/svg'
 NUMBER = r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)'
@@ -49,7 +50,7 @@ def freeze(root, a):
     require(not any(root.iterdir()), '每轮选择使用独立空目录')
     if a.contract:
         program, packet, _ = ideation(a.room, load(local(a.contract)))
-        context = {k: packet[k] for k in ('首访', '进程', '此前可能经历')}
+        context = {k: packet[k] for k in ('首访', '进程', '此前可能经历', '条件说明') if k in packet}
     else:
         # Historic callers could freeze four drawings without visit facts.
         program, context = staffing({}, room=a.room), {}
@@ -392,12 +393,50 @@ def panel_notes(notes, rows):
     require(len(set(values)) == len(values), '逐案记录不得重复')
 
 
+def director_packet(root, state, group, facts, rows):
+    """Only the checked anonymous batch goes to the director, never its parent folder."""
+    stage = group['round']
+    require(stage in ('outline', 'revealed', 'distilled', 'reworked') and 'region' not in state,
+            '只能初选本轮未定稿的匿名候选')
+    context = state['context']
+    packet = {}
+    if stage == 'outline':
+        if '首访' in context:
+            packet['首访'] = {k: context['首访'][k] for k in ('从口', '已有额外能力')}
+    else:
+        packet = {k: context[k] for k in ('首访', '进程', '硬职责', '房间意图', '条件说明') if k in context}
+    if stage != 'outline' and group['room'] in plains.ROOMS:
+        # Old sealed contexts may still contain adjacency hints. Keep the seal intact.
+        _, soft, opened = plains.card(group['room'])
+        brief = plains_intent(state['program'], soft, opened)
+        packet.pop('房间意图', None)
+        if brief:
+            packet['房间意图'] = brief
+    packet.update(只读入口=route('director')['read'], 空间与动作=anonymous_facts(facts),
+                  问题=('只看空间关系和图，逐案记录初读。' if stage == 'outline' else
+                      '逐案判断玩家会做什么、感受到什么，哪些推断还需验证？'))
+    candidates = {}
+    for code, row in rows.items():
+        image = (root / 'outline' / f'{code}.svg').read_text(encoding='utf-8')
+        candidate = dict(outline=row['outline'], svg=image)
+        if stage != 'outline':
+            candidate['details'] = row['details']
+        candidates[code] = candidate
+    if stage == 'reworked':
+        packet['对照原稿'] = group['plan']['base']
+        candidates['revision'] = dict(group['revision'], svg=(root / 'revision.svg').read_text(encoding='utf-8'))
+    # Older seals still verify. Recheck free text at the point of delivery.
+    screen_room_text(group['room'], *(v for item in candidates.values() for k, v in item.items() if k != 'svg'))
+    packet['候选'] = candidates
+    return packet
+
+
 def advance(root, state, a):
     group, facts, rows = check(root, state)
     stage = group['round']
     action = a.action
     if action in ('status', 'focus'):
-        return
+        return group, facts, rows
     if action == 'select':
         require('observation' not in state and state.get('program', {}).get('count') == 1,
                 '直选限单稿初读后，已派顾问则走提炼')
@@ -480,9 +519,12 @@ def run(a):
             state = regional_round(root, a)
         else:
             state = load(manifest)
-            advance(root, state, a)
+            checked = advance(root, state, a)
         if a.action == 'focus':
             require('review' in state.get('program', {}), '旧批次无使命包')
+            if a.role == 'director' and 'decision' not in state:
+                require(not getattr(a, 'enemy', False), '怪物独审只派玩法复核者')
+                return director_packet(root, state, *checked)
             if a.role == 'enemy':
                 require('decision' in state, '选稿后才派物种试作')
             packet = for_role(state['program'], a.role, region=state.get('region'))

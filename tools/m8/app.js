@@ -44,7 +44,7 @@ function selectRoom(id, stop) {
   selected = id;
   const entry = byId("read-stop");
   entry.href = "#" + id;
-  entry.textContent = "读房卡 · " + index.get(id).getAttribute("aria-label");
+  entry.textContent = "看定位 · " + index.get(id).getAttribute("aria-label");
   const first = stop || steps.find(s => s.dataset.stop === id && !s.closest("[data-route]").hidden);
   for (const s of steps) {
     if (s === first) s.setAttribute("aria-current", "step");
@@ -102,15 +102,23 @@ for (const step of steps) {
   };
 }
 
+const jump = byId("jump");
+jump.onchange = () => {
+  if (jump.value) location.hash = "#" + jump.value;
+  jump.value = "";
+};
+
 function followHash() {
   const id = location.hash.slice(1);
   const target = byId(id);
   if (!target) return;
-  if (rooms.includes(id)) {
-    if (!visible.includes(id)) filter("all");
-    selectRoom(id);
-    target.focus({preventScroll: true});
-  } else if (target.matches("details")) {
+  const rid = id.startsWith("facts-") ? id.slice(6) : id;
+  if (rooms.includes(rid)) {
+    if (!visible.includes(rid)) filter("all");
+    selectRoom(rid);
+    byId(rid).focus({preventScroll: true});
+  }
+  if (target.matches("details")) {
     target.open = true;
   } else if (id === "map") {
     centerRoom();

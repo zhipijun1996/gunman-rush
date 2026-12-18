@@ -1,14 +1,14 @@
 # Gunman Rush 开发入口
 
-**有任务包的子 Agent 到此分流**。只读包中指定的一个 flow、一个仓库 Skill、事实、按需输入和自己的写集。盲审只看脱敏玩家材料与首遇说明。禁加载历史、未获派的同轮作品或其他专业全文。缺信息只报具体缺口与用途。未经派工不改旁支文件、不提交、不再委派。
+**有任务包的子 Agent 到此分流**。只读包中一个 flow、一个仓库 Skill、指定输入和自己的写集。盲审只看脱敏玩家材料与首遇说明。禁加载历史、未获派的同轮作品或其他专业全文。缺信息只报具体缺口与用途。未经派工不改旁支文件、不提交、不再委派。
 
 **主 Agent 只调度**。收到“开始工作”“继续工作”或跨阶段目标，先运行 `python3 tools/dispatch.py --lean status` 和 `python3 tools/work_roles.py coordinator`。按[自主协作](docs/project/dispatch.md)主动拆分、派发、跟踪证据与返工，接续到已授权的下一里程碑。独立 Agent 用 `fork_turns="none"`，只发专属消息。不选稿、不代签。单项咨询直接答复。
 
-**区域创作**先按[总监分工](docs/project/dispatch.md#总监分工与区域独审)派工。跨区或全局分歧才派 global_director。同区延续 region_director，维护区域、逐房类型定位与跨房一致性。director 负责单房，region_review 另开独审。生物、机关按需派原专业。地图源为 clock-world-explorer，按锁包轮廓、开口与进度核实。风铃平原先查 [M8](docs/project/worklines/plains_m8/scope.md) 和 `python3 tools/m8/region.py status`。M8.0–8.4 待用户审，不启动单房制作。区域方向、重大变更和最终里程碑由用户确认。
+**区域创作**先按[总监分工](docs/project/dispatch.md#总监分工与区域独审)派工。跨区或全局分歧才派 global_director。同区延续 region_director，维护宏观旅程、房型与可留空的短职责。region_review 另开独审。生物、机关按需派原专业。地图源为 clock-world-explorer，按锁包轮廓、开口与进度核实。风铃平原先查 [M8](docs/project/worklines/plains_m8/scope.md) 和 `python3 tools/m8/region.py status`。M8.4R 待用户审，停在区域提案。区域方向、重大变更和最终里程碑由用户确认。
 
-**整房**按[单房队列](docs/project/room_queue.md)逐房同深度顺排。按[匿名流程](docs/project/dispatch.md#整房与美术)核实硬职责。自由房不预设，体验房保感受，关键房保场所与叙事。复杂或开放原创独立出 2–4 案。首轮只发工具生成的个人匿名包，可给匿名自然气质，禁发房名、描述、原始 work_room 输出、题材和模板。盲测与复评按[材料隔离](docs/project/panel.md)。用户亲审初稿时交匿名原稿，总监初读前暂停。
+**整房**按[单房队列](docs/project/room_queue.md)逐房同深度顺排。按[匿名流程](docs/project/dispatch.md#整房与美术)核实硬职责。自由房不预设，体验房保感受，关键房保场所与叙事。复杂或开放原创独立出 2–4 案。首稿与初选 director 分人新开，只收专用匿名包，禁发区域稿、旧例、房名或原始 work_room 输出。盲测与复评按[材料隔离](docs/project/panel.md)。用户亲审初稿时交匿名原稿，总监初读前暂停。
 
-匿名初读、顾问独评、单房总监提炼、原作者二创后对照，可全退。胜出后[区域合流](docs/project/dispatch.md#区域合流与二创)，按需[选库试作](docs/project/encounter_craft.md)，一位主创统合。实装降级重裁。试作认可后、正式制作前另派 [system_review](docs/project/dispatch.md#系统整合独审)，接入后换人复核。灰盒过无提示首遇、专业独审、独立原速整程主审、总监裁决，特殊职责另派知情独审。不得越过否决。按[灰盒验收](docs/project/grey_gate.md)核当版许可。通关不能代签创作验收，正式资产另需批准。用户要求先审时，确认前绝不启动正式美术。
+初读、顾问独评、总监提炼、原作者二创后对照，可全退。胜出后才[区域合流](docs/project/dispatch.md#区域合流与二创)，按需[选库试作](docs/project/encounter_craft.md)，一位主创统合。实装降级重裁。试作认可后、正式制作前另派 [system_review](docs/project/dispatch.md#系统整合独审)，接入后换人复核。灰盒过无提示首遇、专业独审、独立原速整程主审、总监裁决，特殊职责另派知情独审。不得越过否决。按[灰盒验收](docs/project/grey_gate.md)核当版许可。通关不能代签创作验收，正式资产另需批准。用户要求先审时，确认前绝不启动正式美术。
 
 录屏和送审按[分工](docs/project/dispatch.md#采集与人工送审)派两名独立 integration。主调度只收短回执与退回项，不读原片、不代述结论。用户验收，交付人归档。反馈派原作者修订、新人独审，个案不推广。
 

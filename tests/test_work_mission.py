@@ -9,6 +9,7 @@ import unittest
 import test_dispatch_selection as fixture
 import dispatch
 from work_ideation import prepare
+from m69 import brief as plains
 from work_mission import for_role, plan
 from work_roles import route
 import work_selection as selection
@@ -68,13 +69,45 @@ class MissionTest(unittest.TestCase):
                                'release', 'mission', 'count', 'deepen', 'review', 'challenge', 'composition'):
                     self.assertNotIn(hidden, packet['message'])
                 data = json.loads(packet['message'])
-                self.assertEqual(data['房间意图'], result['brief'])
+                local = plan(contract, room='P06')
+                self.assertEqual(data['房间意图'], local['brief'])
+                self.assertEqual(local['merge_brief'], result['brief'])
+                self.assertNotRegex(packet['message'], '进入前节奏|离开后节奏|高压|回落')
                 self.assertIn('可质疑', data['说明'])
                 lenses.add(data.pop('切入点'))
                 if first is None:
                     first = data
                 self.assertEqual(data, first)
             self.assertEqual(len(lenses), size)
+
+    def test_plains_preserve_reviewed_intent_and_defer_neighbor_pacing(self):
+        from test_work_spatial import SpatialReview
+        mission = dict(primary='explore', before='peak', after='release', mode='duo')
+        legacy = plan(dict(VISIT, mission=mission))
+        self.assertEqual(plan(dict(VISIT, mission=mission), room='F16')['brief'], legacy['brief'])
+        for room, entry, goal in [('P11', 'd013', 'd012'), ('P09', 'd011', 'd008')]:
+            sp = SpatialReview()
+            self.addCleanup(sp.doCleanups)
+            sp.setUp()
+            contract = dict(entry=entry, goal=goal, abilities=[], mission=mission)
+            dispatch.save(sp.contract, contract)
+            jobs = sp.base.root / 'jobs'
+            self.assertEqual(prepare(jobs, room, contract)['packets'], 2)
+            sp.cmd('freeze', room, *sp.paths[:2], '--contract', sp.contract)
+            self.assertNotIn('房间意图', sp.cmd('focus', 'director'))
+            sp.base.observe()
+            projection = sp.cmd('focus', 'director')
+            packets = [json.loads(dispatch.load(job)['message']) for job in jobs.glob('*.json')]
+            for packet in [*packets, projection]:
+                self.assertNotRegex(str(packet), '进入前节奏|离开后节奏|高压|回落|让分支各有发现')
+                if room == 'P11':
+                    self.assertFalse({'切入点', '可用系统', '房间意图'} & packet.keys())
+                else:
+                    self.assertEqual(packet['房间意图'], plains.card(room)[1])
+            result = plan(contract, room=room)
+            self.assertNotIn(legacy['brief'], str(for_role(result, 'director')))
+            merged = for_role(result, 'level', region=dict(identity={}, proposal='核对已选稿'))
+            self.assertIn(legacy['brief'], merged.values())
 
     def test_cli_and_role_isolation(self):
         path = self.root / 'contract.json'

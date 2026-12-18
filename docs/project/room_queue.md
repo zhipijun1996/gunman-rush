@@ -2,6 +2,8 @@
 
 调度者在仓库根目录运行。单房、多房使用同一套选稿、空间封存和灰盒工具。队列只记录次序、当前房绑定和版本交接，不能生成审核意见、代签或批准美术。只把当前步骤需要的材料交给对应角色。队列目录与空间封存组分开，保留整个工作目录以便恢复。
 
+下文为已授权单房任务的用法。风铃平原按 [M8 恢复入口](worklines/plains_m8/scope.md) 核对实际授权。区域房型与短职责不决定 kind、brief 或案数。
+
 ## 建队和恢复
 
 ```sh
@@ -15,7 +17,7 @@ python3 tools/work_room_queue.py build/m7-r1/queue status
 
 | kind | 取材和核验 |
 | --- | --- |
-| open | 原生完全开放房仅能生成四案，建队须填 count 为 4。只固定共同事实，附加知识与开放问题只供联想。不可设置 brief。 |
+| open | 原生完全开放房仅能生成四案，建队须填 count 为 4。只固定共同事实，开放问题可省略。不可设置 brief。 |
 | experience | brief 摘自匿名材料「房间意图」中的体验方向。 |
 | place | brief 摘自「硬职责」中须保真的场所要求。 |
 
@@ -26,7 +28,7 @@ python3 tools/work_room_queue.py build/m7-r1/queue status
 以下命令沿用上面的 P11 目录。示例路径指向本轮各角色实际交付的文件。
 
 1. `work_spatial.py` 用同合同 `freeze P11 … --contract build/m7-r1/contract.json --counter`。在初读前执行 `python3 tools/work_room_queue.py build/m7-r1/queue bind build/m7-r1/group`。未启用独立主审、房号或案数不符均拒收。
-2. 由原生流程完成初读、揭示、顾问和总监取舍。启动区域二创时，在新组布局前用相同 bind 命令绑定新目录。只接收承接当前封存组的区域组。多案关键创意取提炼记录 plan.core，单稿直选取 reason。总监写明要保留的玩家体验或场所关系。
+2. 按[匿名流程](dispatch.md#整房与美术)独立新开初选总监，只发 work_isolate.py 用 `--director` 生成并核验的当步匿名材料。先锁定空间初读，再按案数与流程揭示首访目标、进程、条件含义、职责、意图与玩法，处理顾问意见与二创取舍。胜出后才对照短职责和邻接节奏。启动区域二创时，在新组布局前用相同 bind 命令绑定新目录。只接收承接当前封存组的区域组。多案关键创意取提炼记录 plan.core，单稿直选取 reason。总监写明要保留的玩家体验或场所关系。
 3. 布局、可行性和真实动态灰盒走原空间组。每版 build 传 `--route 起点 … 终点`。队列 status 返回本版 fingerprint 和 core。首遇前由作者交 `delivery 报告.json`，含 fingerprint、core 原文、creators 身份数组、preserved 布尔值、notes 中的可核验依据。可与 `work_grey_gate.py` 的 submit 共用一份交付，后者仍须 traces 和 cast。遇到关键删减或替代，作者明确填 false，停止向下交接。由总监另交 `ruling 报告.json`，含 fingerprint、reviewer、decision（accept 或 rework）、notes。裁决者不能是作者，最终裁决由同一总监负责。创意取舍不能撤销硬职责。删改裁决为 rework 时，原空间组的 layout 或 build 可加 `--queue build/m7-r1/queue` 核验该版退回并重做，不得沿用旧裁决再次重建。
 4. 走 `work_spatial.py` 的 first 和 review。首遇封存后独立进行美术、玩法、质量主审，涉及硬职责的房间同时在 `work_grey_gate.py` 完成 submit、独立 review。齐备后总监最后裁决。作者不得代审，各审核人分开。每版另派未主审过该房的质量主审，跨版或重启也须保持作者与审核人分离。质量主审复用 role 为 quality 的原生报告，判断整房体验并检查撇开亮点后的薄弱段。通过时必须如实记录实操 play 或原速 realtime、片段 segment、同路线 coverage 的 route、start_frame、end_frame、continuous_frames。亲自用真实 Godot 输入脚本走完全程须写明观察方式、日志和限制，不能据此声称人类手感。静帧、截段或工程测试不能代签整程。
 5. 主审局部退回填 verdict 为 rework，整案退回另让 notes 以「整案退回」开头并说明依据。任何原生退回都阻断通过，不能由总监覆盖。整案退回在队列显示 rejected，重建、换布局、区域二创均不能解除。用 `restart 退回依据` 保留历史，在同一房新目录重新起稿和绑定。不得把同一批稿件重排交回。绑定时核对被否原稿和二创稿的正文摘要，单换落选稿不能解除否决。其余未被否决的创意仍可发展。改写文字掩盖原方案须由独审辨认。选稿淘汰、删改裁决拒绝或证据文件损坏时也可重启，须保留原封存记录。局部返工由原空间组记录真实退回后重新封存，旧版交付和全部审核不能沿用。

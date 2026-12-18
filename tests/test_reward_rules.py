@@ -1,4 +1,5 @@
 """Keep anonymous authors on the same reward limits without sending implementation notes."""
+import json
 from pathlib import Path
 import re
 import sys
@@ -25,8 +26,41 @@ class RewardRules(unittest.TestCase):
             self.assertNotIn(order, text)
             self.assertNotIn("rewards.md", text)
 
+    def test_director_receives_policy_at_merge_only(self):
+        import dispatch
+        import work_isolate
+        from test_work_spatial import SpatialReview
+
+        room = SpatialReview()
+        self.addCleanup(room.doCleanups)
+        room.setUp()
+        dispatch.save(room.contract, dict(dispatch.load(room.contract), mission=dict(primary="connector")))
+        room.cmd("freeze", "P06", room.paths[0], "--contract", room.contract, "--counter")
+        for stage in ("outline", "revealed"):
+            with self.subTest(stage=stage):
+                folder = room.group.parent / stage
+                for action in ("prepare", "verify"):
+                    work_isolate.run(action, str(room.group), str(folder), director=True)
+                for name in ("brief.json", "flow.md", "SKILL.md"):
+                    self.assertNotIn("rewards.md", (folder / name).read_text())
+            if stage == "outline":
+                room.base.observe()
+
+        task = dict(room.base.task(), role="director", phase="merge", rewards=True,
+                    review=dict(mode="peer", brief="复核领取"))
+        dispatch.validate(dict(goal="核实奖励", tasks=dict(merge=task)), room.base.root / "board.json")
+        with self.assertRaises(ValueError):
+            dispatch.inputs(task)
+        room.cmd("select", "保留经过的节奏，试走转角可见性")
+        info = dispatch.inputs(task)
+        message = json.loads(dispatch.packet(task, info).split("\n", 1)[1])
+        self.assertEqual(message["角色"], "director")
+        self.assertIn("唯一入选稿", message)
+        self.assertEqual([ROOT / path for path in message["按需读取"]], [RULES])
+        self.assertIn(dispatch.REWARD_RULES, info["files"])
+
     def test_author_and_review_links_resolve_to_one_policy(self):
-        roles = ("level", "director", "encounter", "world", "engineer",
+        roles = ("level", "encounter", "world", "engineer",
                  "gameplay_review", "quality", "system_review")
         sources = [ROOT / route(role)["flow"] for role in roles]
         sources.append(ROOT / "docs/bible/room_authoring.md")

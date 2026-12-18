@@ -9,7 +9,7 @@ from m69 import brief as plains
 from work_duty import room_duties
 from work_ideation import anonymous_facts, prepare
 from work_room import room_facts
-from work_synthesis import concept, distill, rework, versions
+from work_synthesis import concept, distill, rework, screen_room_text, versions
 
 TEXT = ('title', 'idea', 'visit', 'revisit', 'risk')
 GEOMETRY = dict(ground=4, ledges=3, lifts=5, route=2, **{'return': 2}, shots=2)
@@ -85,6 +85,7 @@ def freeze(root, room, candidates):
 def freeze_concepts(root, room, candidates):
     require(len(candidates) in CONCEPT_COUNTS, '需要 1、2、4 或 12 份匿名构思稿')
     items = [concept(p) for p in candidates]
+    screen_room_text(room, *(text for item in items for text in item.values()))
     require(len({item['outline'].strip() for item in items}) == len(items),
             '存在完全相同的空间草图，独立补稿后再封存')
     return archive(root, room, items, 'concept')
@@ -262,10 +263,11 @@ def run(a):
             facts, rows = verify(root, state)
             if a.action == 'observe':
                 require(state['round'] == 'outline', '观察已经封存')
-                if len(rows) == 6:
+                if 'spatial' in state:
                     from work_spatial import check, panel_notes
                     check(root, load(root / 'spatial.json'))
-                    panel_notes(json.loads(a.observation), rows)
+                    if len(rows) == 6:
+                        panel_notes(json.loads(a.observation), rows)
                 state.update(observation=string(a.observation, '审图记录'), round='revealed')
                 state['details'] = expose(root, facts, rows, state.get('format'))
             else:

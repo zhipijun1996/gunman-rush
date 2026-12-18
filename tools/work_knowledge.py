@@ -8,7 +8,8 @@ from quality import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'docs/project/knowledge/index.json'
-PHASES = ('ideation', 'merge', 'production', 'review', 'resume')
+SEALED = ('blind', 'first', 'selection')
+PHASES = ('ideation', 'merge', 'production', 'review', 'resume', *SEALED)
 WINDOW = {'experience': 4, 'visual': 2, 'lesson': 2}
 # Blind observers get nothing, even after a reveal.
 AUDIENCE = {
@@ -50,7 +51,7 @@ def check_routes(row, role_ids):
     for role, phases in routes.items():
         require(role in role_ids and role in LESSON_RECIPIENTS, f'routes 不允许角色 {role}')
         require(isinstance(phases, list) and phases
-                and all(phase in PHASES and phase != 'ideation' for phase in phases)
+                and all(phase in PHASES and phase not in ('ideation', *SEALED) for phase in phases)
                 and len(set(phases)) == len(phases), f'routes 角色 {role} 的阶段无效或重复')
 
 
@@ -126,7 +127,7 @@ def select(role, phase, region=None):
     """Return current summaries only. A reference never implies permission to read a file."""
     from work_roles import roles
     require(role in roles() and phase in PHASES, '未知角色或阶段')
-    if role in ('blind', 'coordinator'):
+    if role in ('blind', 'coordinator') or phase in SEALED:
         return []
     current, _ = collect()
     allowed = {'identity', 'engineering'} if phase == 'ideation' or role == 'ideation' else set(AUDIENCE)

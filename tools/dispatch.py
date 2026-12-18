@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import tempfile
 
 from work_roles import route
@@ -20,6 +21,7 @@ PACKETS = 'build/dispatch-packets'
 SCOPES = {'global_director': ('global',), 'region_director': ('region',), 'director': ('room',),
           'art': ('global', 'region', 'room'),
           'level': ('room',), 'environment': ('room',)}
+ENGINEERING = {'engineer', 'integration', 'world'}
 MEDIA = {'.png', '.jpg', '.webp', '.mp4', '.webm', '.ogg', '.wav', '.txt'}
 
 
@@ -64,6 +66,19 @@ def hashes(files):
     return result
 
 
+def room_check(t):
+    # Generic room jobs cannot double as first drafts, a vote, or a back door to prior work.
+    return ('room' in t and 'selection' not in t and t['role'] not in ENGINEERING
+            and t.get('phase') != 'ideation')
+
+
+def first_view(t):
+    return ('room' in t or t.get('phase') == 'ideation' or t.get('m8')
+            or (t['review']['mode'] == 'blind' and ('region' in t or
+                any(Path(name).suffix.lower() != '.txt' for name in t.get('write', ()))))
+            or t['review'].get('role') == 'region_review')
+
+
 def validate(plan, board):
     require(isinstance(plan, dict) and set(plan) == {'goal', 'tasks'}, '需要 goal 和 tasks')
     string(plan['goal'], 'goal')
@@ -94,7 +109,10 @@ def validate(plan, board):
         if 'region' in t:
             string(t['region'], 'region')
         phase = t.get('phase', 'production')
-        require(phase in ('ideation', 'merge', 'production', 'resume', 'review'), '未知阶段')
+        require(phase in ('ideation', 'merge', 'production', 'resume', 'review', 'maintenance'), '未知阶段')
+        if phase == 'maintenance':
+            require(t['role'] in ENGINEERING and 'room' in t and 'selection' not in t,
+                    '维护需由工程或世界角色绑定在用房源')
         require(isinstance(t.get('m8', False), bool), 'm8 需要布尔值')
         if t.get('m8'):
             require(phase not in ('ideation', 'review') and not interview, '首稿、独审或访谈不加载区域方案')
@@ -187,7 +205,7 @@ def split(data, name, fragment, board):
 
 
 def context(role, phase, region, skill=None):
-    knowledge = select(role, phase, region)
+    knowledge = select(role, 'production' if phase == 'maintenance' else phase, region)
     if region == 'P':
         # Keep explicit archival queries available, never push former solutions into a new brief.
         knowledge = [row for row in knowledge if row.get('category') not in ('experience', 'visual')]
@@ -211,7 +229,36 @@ def check_materials(files):
             raise ValueError(f'选稿组内材料不能直接读取，请通过 selection 绑定 {parent}/group.json')
 
 
+def check_access(t):
+    files = t['read'] + t['review'].get('read', []) + t.get('write', [])
+    require(not any(Path(name).name == 'candidates-84.zip' for name in files),
+            '旧候选档不可直接投递')
+    if t.get('phase') == 'maintenance':
+        from room_review.production_sources import World, rel
+        world = World()
+        binding = world.bindings['rooms'].get(t.get('room'), {})
+        require(t['role'] in ENGINEERING and binding.get('status') == 'authored',
+                '维护需工程或世界角色与有效房源')
+        document = rel(world.document_path(t['room']))
+        require(document in t['read'] + t['write'], '维护需声明已绑定本房的实际文档')
+        files = [name for name in files if name != document]
+    if room_check(t):
+        require(not t['read'] and not t.get('rewards') and
+                (not t.get('needs') or t['role'] in ('region_director', 'global_director')),
+                '选定前不接受自带材料、依赖产物或奖励表，请使用匿名入口')
+    if t['role'] in ENGINEERING and 'room' not in t:
+        return
+    if 'selection' not in t:
+        for name in files:
+            require(not name.startswith(('tools/m8/data/', 'tools/m69/data/', 'docs/project/knowledge/',
+                                         'docs/project/worklines/plains_m8/', 'docs/project/worklines/plains_m69/',
+                                         'docs/project/worklines/room_rebuild/rooms/', 'production/rooms/world/',
+                                         'production/config/imported_world/')),
+                    '区域资料与旧房源不可直接投递，请走角色投影、选稿或在用房源维护')
+
+
 def inputs(t):
+    check_access(t)
     check_materials(t['read'] + t['review'].get('read', []) + t.get('write', []))
     info = {'task': t, 'files': hashes(t['read'])}
     region = t.get('region')
@@ -237,16 +284,26 @@ def inputs(t):
         info.update(winner=path.relative_to(ROOT).as_posix(), decision=signature)
     r = t['review']
     reviewer = 'blind' if r['mode'] == 'blind' else r.get('role', 'quality')
-    info['worker'] = context(t['role'], t.get('phase', 'production'), region, t.get('skill'))
+    phase = t.get('phase', 'production')
+    info['worker'] = context(t['role'], 'selection' if room_check(t) else phase, region, t.get('skill'))
     info['reviewer'] = context(reviewer, 'review', region)
+    if first_view(t):
+        # Expire receipts from before isolation, even if the underlying room did not change.
+        info['isolation'] = 'M8.4R'
     if t.get('m8'):
         require(region == 'P', 'M8 限风铃平原')
         from m8 import region as plains
         try:
-            # Only the worker receives the projection. Its version and approval state
-            # participate in the same freshness check as all other declared inputs.
-            info['m8'] = plains.packet(plains.dataset(), plains.world(), t['role'],
-                                       t.get('room'), t.get('phase', 'production'))
+            # Hash both views, but only release a peer comparison after the initial report.
+            data, world = plains.dataset(), plains.world()
+            released = 'winner' in info or phase == 'maintenance'
+            info['m8'] = plains.packet(data, world, t['role'], t.get('room'),
+                                       phase if released else 'resume')
+            if reviewer == 'region_review':
+                if not t.get('room'):
+                    from m8.facts import facts
+                    info['regional_baseline'] = '\n'.join(facts())
+                info['comparison'] = plains.packet(data, world, reviewer, t.get('room'), 'merge')
         except (KeyError, TypeError, IndexError) as exc:
             raise ValueError('M8 资料失效，请复核区域来源') from exc
     return info
@@ -256,20 +313,30 @@ def digest(obj):
     return hashlib.sha256(encode(obj).encode()).hexdigest()
 
 
-def packet(t, info, review=False, issues=()):
+def packet(t, info, review=False, issues=(), *, media=(), reveal=False):
     # Construct by inclusion. Never pass the board, author report or history.
     if review:
         r = t['review']
         guide = instructions(info['reviewer'])
+        if first_view(t) and not reveal:
+            guide.pop('已确认摘要')
+            if 'regional_baseline' in info:
+                return ('只按锁包条件独立推演，记录最需要复核的来向、状态与理由。禁止查找提案或历史。\n'
+                        + encode({**guide, '锁包事实': info['regional_baseline']}))
+            return ('独立初读。只看所列脱敏材料，按看到的顺序记录第一反应和依据。'
+                    '无可观察材料时标明缺口，不推断、不代签。禁止查找原件或历史。\n'
+                    + encode({**guide, '可见材料': list(media)}))
         if r['mode'] == 'blind':
             return ('独立首次观察。只看以下玩家材料，不查源码、工作线、攻略或任务记录。'
                     '记录看到什么、会如何行动、在哪犹豫以及可定位的依据。说明观察局限。\n'
                     + encode({**guide, '问题': r['brief'], '可见材料': r['read']}))
+        if reveal and info.get('comparison'):
+            guide['区域对照'] = info['comparison']
         return ('独立审核，只读列出的文件。实际核验产物，报告位置、现象、影响和复测方法，'
                 '区分已验证、判断和未验证。\n' +
                 encode({**guide, '问题': r['brief'], '验收': t['accept'], '约束': t['rules'],
                         '交付物': t['write'], '参考': r['read'],
-                        '复测': [i['retest'] for i in issues], '房间事实': info.get('facts')}))
+                        '复测': [i['retest'] for i in issues]}))
     if t.get('phase') == 'ideation':
         from work_ideation import IDENTITY, anonymous_facts
         entry = info['worker']['route']
@@ -305,7 +372,21 @@ def packet(t, info, review=False, issues=()):
         if info.get('duties'):
             data['硬职责'] = info['duties']
     if 'facts' in info:
-        data['房间事实'] = info['facts']
+        if 'winner' in info or t.get('phase') == 'maintenance':
+            data['房间事实'] = info['facts']
+        elif 'scale' in info['facts']:
+            from work_ideation import anonymous_facts
+            data['硬条件'] = anonymous_facts(info['facts'])
+            if t['role'] in ENGINEERING or t['role'] == 'level':
+                data['接口编号'] = [door['id'] for door in info['facts']['plan']['doors']
+                                  if re.fullmatch(r'd[0-9]+', door['id'])]
+    if room_check(t):
+        keys = ('只读入口', '建议上下文预算', '角色', '职责范围', '区域交接', '硬条件', '接口编号')
+        data = {k: data[k] for k in keys if k in data}
+        data['任务'] = '仅核对必要硬条件，缺口交调度。首稿与初选走专用匿名入口。只回复，不读写其他文件。'
+        if issues and t['review']['mode'] == 'blind':
+            data['待修复'] = issues
+        return encode(data)
     if issues:
         data['待修复'] = issues
     return ('只执行本子任务。已有写集文件可读。缺必要信息请列出缺口及用途。'
@@ -321,7 +402,14 @@ def session_key(t, info):
     region = info.get('facts', {}).get('plan', {}).get('region', t.get('region'))
     target = {'global': '*', 'region': region, 'room': t.get('room')}[scope]
     if target and (scope == 'global' or target != '*'):
-        return [t['role'], scope, target]
+        # A matching role and scope alone cannot erase knowledge acquired on a previous job.
+        if 'decision' in info:
+            access = ['selected', info['decision']]
+        elif t['role'] in ('region_director', 'global_director'):
+            access = 'planning'
+        else:
+            access = 'check' if room_check(t) else 'regular'
+        return [t['role'], scope, target, digest([access, info.get('m8')])]
 
 
 def prior_author(data, key, view):
@@ -350,12 +438,30 @@ def snapshot(t):
     return hashes(t['write'] + t['review']['read'])
 
 
+def first_media(t, frozen):
+    # Never reveal a source basename, authorship, sidecar, or text report during first look.
+    # The capture team still verifies the image/audio itself before submitting.
+    paths = {}
+    for name in t['write']:
+        ext = Path(name).suffix.lower()
+        if not name.startswith('build/') or ext not in MEDIA or ext == '.txt':
+            continue
+        dest = local(f'{PACKETS}/{secrets.token_hex(16)}{ext}')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with local(name).open('rb') as source, dest.open('xb') as output:
+            shutil.copyfileobj(source, output)
+        paths[dest.relative_to(ROOT).as_posix()] = frozen[name]
+    require(hashes(paths) == paths, '初读副本与封存版本不符')
+    return paths
+
+
 def fresh(t, rec):
     if rec['state'] in ('blocked', 'rework', 'ready'):
         return True
     try:
         return (rec['input'] == digest(inputs(t))
-                and ('frozen' not in rec or snapshot(t) == rec['frozen']))
+                and ('frozen' not in rec or snapshot(t) == rec['frozen'])
+                and ('media' not in rec or hashes(rec['media']) == rec['media']))
     except (OSError, ValueError):
         return False
 
@@ -442,9 +548,10 @@ def update(data, args, ancestors):
             if any(local(p).exists() for p in t['write']):
                 require(step == 'rework' or rec, '美术首轮须用空白路径')
                 replace_art_paths(data, name, actor)
+        if art_round or (review and first_view(t)):
             # Keep the requested name private, including when it identifies a room.
             data['agents'].append(actor)
-            actor = 'art_' + secrets.token_hex(8)
+            actor = ('art_' if art_round else 'observer_') + secrets.token_hex(8)
             require(actor not in data['agents'], '匿名派工名冲突，请重试')
         info = inputs(t)
         key = None if review else session_key(t, info)
@@ -462,7 +569,9 @@ def update(data, args, ancestors):
             rec.pop('session', None)
         if not resume:
             data['agents'].append(actor)
-        body = packet(t, info, review, rec.get('issues', []))
+        if review and first_view(t):
+            rec['media'] = {} if 'regional_baseline' in info else first_media(t, rec['frozen'])
+        body = packet(t, info, review, rec.get('issues', []), media=rec.get('media', ()))
         report = '' if art_round else '回复限300字，列状态、位置、证据、风险、下一步。'
         job = dict(target=actor) if resume else dict(task_name=actor, fork_turns='none')
         return dict(**job, token=rec['token'],
@@ -470,6 +579,16 @@ def update(data, args, ancestors):
     require(step == ('working' if cmd == 'submit' else 'reviewing')
             and rec.get('token') == args.token, f'{name} 状态为 {step}，拒绝过期或错误的回执')
     event = dict(task=name, actor=rec['actor'], action=cmd, input=rec['input'])
+    if cmd == 'reveal':
+        require(first_view(t) and t['review']['mode'] == 'peer' and 'first' not in rec,
+                '只允许独立同行封存初读后取一次对照，盲审不能揭示')
+        first = string(args.evidence, '初读证据')
+        require(len(first) <= 300, '初读回执过长')
+        rec['first'] = first
+        data['events'].append(dict(event, output=rec['output'], evidence=first))
+        body = packet(t, inputs(t), True, rec.get('issues', []), reveal=True)
+        return dict(target=rec['actor'], token=rec['token'],
+                    message=f"仅供初读后的同版复核。原样附回执 {rec['token']}。{body}")
     if cmd == 'submit':
         if 'session' in rec:
             event['session'] = rec['session']
@@ -487,8 +606,16 @@ def update(data, args, ancestors):
         rec['state'] = 'rework'
         del rec['frozen']
     else:
+        if first_view(t):
+            if t['review']['mode'] == 'blind':
+                require(rec.get('media'), '盲审无可见媒体，不得批准，请退回补采')
+            else:
+                require('first' in rec, '请先用 reveal 封存初读并核对当版判据')
         rec['state'] = 'approved'
         rec.pop('issues', None)
+    if cmd in ('reject', 'approve'):
+        rec.pop('media', None)
+        rec.pop('first', None)
     if cmd != 'reject':
         event['evidence'] = string(args.evidence, '证据')
     require(len(event.get('evidence', '')) <= 300 and
@@ -584,7 +711,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     for cmd, fields in {
         'init': 'plan', 'status': '', 'split': 'id fragment', 'start': 'id actor', 'submit': 'id token evidence',
-        'review': 'id actor', 'approve': 'id token evidence', 'reject': 'id token finding impact retest',
+        'review': 'id actor', 'reveal': 'id token evidence', 'approve': 'id token evidence', 'reject': 'id token finding impact retest',
         'reset': 'id reason', 'block': 'id reason', 'finish': 'evidence'
     }.items():
         sub = commands.add_parser(cmd)

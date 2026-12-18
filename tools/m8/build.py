@@ -1,8 +1,7 @@
-"""Render the M8.4 proposal as a static fieldbook for the private review site."""
+"""Render the M8.4R proposal as a static fieldbook for the private review site."""
 from collections import Counter
 from hashlib import sha256
 from html import escape as esc
-import json
 from pathlib import Path
 from string import Template
 import sys
@@ -11,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from tools.m69.source import load, locked_data
 from tools.m8 import region
+from tools.m8.facts import duties
 
 PALETTE = (
     "#f4d082", "#82d3cb", "#f69a88", "#9bbff1", "#c7df8a", "#dea7db",
@@ -18,11 +18,6 @@ PALETTE = (
     "#ffaec3", "#61bdcc", "#f3ec77", "#d5bbed", "#c7f2cf", "#faa885",
     "#a6d9eb", "#c1ba86", "#daebec", "#e4c0b5",
 )
-GROUPS = ("生物", "机关", "环境", "美术")
-
-
-def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def text(value):
@@ -46,19 +41,14 @@ def movements():
         rid = room["id"]
         if room["region"] != "P":
             continue
-        zones = {z["id"]: z["name"] for z in room["zones"]}
         for z in room["zone_links"]:
             if not z["requires"] and not z.get("reverse_requires"):
                 continue
-            a, b = zones[z["from"]], zones[z["to"]]
             exits = [door["b"] if rid == door["a"] else door["a"] for door in tables["doors"]
                      if door.get("zone_by_room", {}).get(rid) == z["to"]]
-            label = f'（通往{"、".join(exits)}）' if exits else ""
-            note = f'从{a}到{b}{label}{requires(z["requires"])}，反向{requires(z.get("reverse_requires", []))}。'
+            dest = f'通往 {"、".join(exits)} 的出口' if exits else "高处"
+            note = f'房内抵达{dest}{requires(z["requires"])}，反向{requires(z.get("reverse_requires", []))}。'
             notes.setdefault(rid, []).append(note)
-        for reward in tables["rewards"]:
-            if reward["room"] == rid and reward.get("delivery_mode") == "collection" and set(reward["requires"]) & abilities.keys():
-                notes.setdefault(rid, []).append(f'取{reward["display_name"]}{requires(reward["requires"])}。')
     return notes
 
 
@@ -68,7 +58,7 @@ def svg_map(rooms, doors):
     for rid, r in rooms.items():
         points = " ".join(f"{x},{y}" for x, y in r["outline"])
         x, y = r["anchor"]
-        title = esc(f'{rid} {r["name"]} · {r["type"]}')
+        title = esc(f'{rid} · {r["type"]}')
         parts.append(f'<a href="#{rid}" class="shape" aria-label="{title}" {badge(r)}>'
                      f'<title>{title}</title><polygon points="{points}"/>'
                      f'<text x="{x}" y="{y}" dy=".35em">{rid[1:]}</text></a>')
@@ -84,113 +74,99 @@ def svg_map(rooms, doors):
     return "".join(parts) + "</svg>"
 
 
-def room_links(ids, rooms, names, route=False):
+def room_links(ids, rooms):
     def link(rid):
-        label = f"{rid} {esc(names[rid])}"
         if rid not in rooms:
-            return f'<span>{label} · 区外</span>'
-        return f'<a href="#{rid}" {badge(rooms[rid])}>{label}</a>'
-    return '<div class="links' + (' path' if route else '') + '">' + "".join(map(link, ids)) + '</div>'
+            return f'<span>{rid} · 区外</span>'
+        return f'<a href="#{rid}" {badge(rooms[rid])}>{rid}</a>'
+    return '<div class="links path">' + "".join(map(link, ids)) + '</div>'
 
 
-def adjacent(rid, rooms, doors, names):
+def gate_label(door):
+    if door["one_way_from"]:
+        return f'{door["one_way_from"]} 侧首开，之后双向'
+    labels = {
+        "W": "壁攀", "H": "钩索", "town_arrival": "P08 与米拉交谈",
+        "heart_inspected": "Z01 调查主轴", "intro_active_skill": "P18 领取新招式",
+        "encounter_P07_clear": "P07 两波连战后确认胜利",
+        "encounter_P21_clear": "P21 战胜首领并确认",
+        "discover_p02_low_slope": "靠近才发现入口，无实体锁",
+        "discover_p04_old_road_niche": "靠近才发现入口，无实体锁",
+    }
+    return " 且 ".join(labels[key] for key in door["requires"]) or "门无附加条件"
+
+
+def adjacent(rid, rooms, doors):
     parts = []
     for d in doors:
         if rid not in (d["a"], d["b"]):
             continue
         origin, dest = ("a", "b") if d["a"] == rid else ("b", "a")
         other = d[dest]
-        label = f"{other} {esc(names[other])}"
-        target = f'<a href="#{other}">{label}</a>' if other in rooms else label + " · 区外"
-        gate = esc(d["gate"] or "门无附加条件").replace("W 爬墙", "壁攀").replace("H 钩索", "钩索")
-        parts.append(f'<li><b>{d["side_"+origin]}口</b><div>{target}<small>{gate}</small></div></li>')
+        target = f'<a href="#{other}">{other}</a>' if other in rooms else other + " · 区外"
+        parts.append(f'<li><b>{d["side_"+origin]}口</b>{target}<small>{esc(gate_label(d))}</small></li>')
     return "".join(parts)
 
 
-def card(r, rooms, names, doors, assets, routes):
+def card(r, rooms, doors, routes):
     rid = r["id"]
     hard = list(r["hard"])
     hold = r.get("continuity")
-    basis = "已定 · 需要保留"
     if hold:
-        basis = esc(hold["basis"])
-        if rid != "P07":  # Two-wave battle already covered in the brief.
-            hard.append(hold["hold"])
-    kept = "".join(f"<p>{text(v)}</p>" for v in hard) or "<p>保留房形、开口和既有进度，具体体验可另提。</p>"
-    seeds = "".join(f'<a href="#asset-{esc(sid)}">{esc(assets[sid]["name"])} · {assets[sid]["status"]}</a>'
-                    for sid in r["seeds"])
+        if rid == "P07":  # Keep only the brief's additions to the two-wave commitment.
+            hard = ["开战前能退，用基础动作能打完连战。"]
+        hard.append(hold["hold"])
+    landmark = {"P08": "小镇", "P12": "钟心塔"}.get(rid)
+    basis = esc(hold["basis"]) if hold else "既定职责"
+    if landmark:
+        basis = f"{landmark} · {basis}"
+    kept = "".join(f"<p>{text(v)}</p>" for v in hard)
     trips = "".join(f'<a href="#route-{k}">{esc(v["title"])}</a>'
                     for k, v in enumerate(routes, 1) if rid in v["path"])
-    notes = "".join(f"<dt>{label}</dt><dd>{text(r[key])}</dd>" for label, key in (
-        ("玩法提案", "play"), ("画面提案", "look"), ("来路与回访", "return"), ("留给作者", "open")))
+    purpose = text(r["purpose"]) if r["purpose"] else '<span class="blank">留白</span>'
     return f"""
     <article id="{rid}" class="room" {badge(r)} tabindex="-1">
       <div class="room-head"><a class="number" href="#{rid}">{rid}</a>
-        <h3>{esc(r["name"])}</h3><a class="locate" href="#map">看地图</a>
+        <h3>{esc(r["type"])}</h3><a class="locate" href="#map">看地图</a>
       </div>
-      <small>原名仅供定位 · 外接框 {r["w"]:g} × {r["h"]:.8g} 像素</small>
-      <small>约横 {r["w"]/800:.1f} 屏、纵 {r["h"]/450:.1f} 屏（按 800 × 450 估算），仅示量级，镜头另定。</small>
-      <span class="tag">{esc(r["type"])} · 提案</span>
-      <p class="purpose">{text(r["purpose"])}</p>
-      <aside><b>{basis}</b>{kept}</aside>
-      <dl>{notes}</dl>
-      {'<p class="condition">' + text(hold["test"]) + '</p>' if rid == "P11" else ''}
-      {'<h4>房内到达条件</h4><p>' + text("".join(r["moves"])) + '</p>' if r["moves"] else ''}
-      <h4>相邻房间与门条件</h4>
-      <p class="hint">门能开，仍要看从房内能否抵达、是否需要互动。</p>
-      <ul class="doors">{adjacent(rid, rooms, doors, names)}</ul>
-      {'<h4>可借用的资产</h4><div class="links">' + seeds + '</div>' if seeds else ''}
+      <p class="purpose">{purpose}</p>
+      <details id="facts-{rid}">
+        <summary>已定条件与相邻房间</summary>
+        <small>外接框 {r["w"]:g} × {r["h"]:.8g} 像素</small>
+        <small>按 800 × 450 估算，横向约 {r["w"]/800:.1f} 屏，纵向约 {r["h"]/450:.1f} 屏。仅示大小。</small>
+        {'<aside><b>' + basis + '</b>' + kept + '</aside>' if kept else ''}
+        {'<p class="condition">' + text("".join(r["moves"])) + '</p>' if r["moves"] else ''}
+        <h4>相邻开口</h4>
+        <p class="hint">门能开，仍要看从房内能否抵达、是否需要互动。</p>
+        <ul class="doors">{adjacent(rid, rooms, doors)}</ul>
+      </details>
       {'<h4>经过这里的旅程</h4><div class="links">' + trips + '</div>' if trips else ''}
-      <div class="back"><a href="#rooms">选房</a><a href="#map">回地图</a></div>
+      <div class="back"><a href="#rooms">选房</a><a href="#journey">看全部旅程</a></div>
     </article>"""
 
 
-def inventory(items, link):
-    groups, entries = [], []
-    for k, group in enumerate(GROUPS, 1):
-        rows = [row for row in items if row["group"] == group]
-        if not rows:
-            continue
-        groups.append(f'<a href="#group-{k}">{group} · {len(rows)}</a>')
-        entries.append(f'<h3 id="group-{k}" class="sub">{group}</h3>')
-        for row in rows:
-            entries.append(f"""
-              <details id="asset-{esc(row['id'])}">
-                <summary><span class="state">{esc(row['status'])}</span>{esc(row['name'])}</summary>
-                <p>{text(row['fact'])}</p>
-                {link(row['rooms']) if row['rooms'] else ''}
-                <p><b>建议　</b>{text(row['advice'])}</p>
-                <small>来源　{esc(row['source'])}</small>
-              </details>""")
-    return "".join(groups), "".join(entries)
-
-
-def render(world, brief, proposals, plan, items, continuity, signature="模拟"):
-    rooms = {r["id"]: r.copy() for r in world["rooms"]}
-    names = {r["id"]: r["name"] for r in world["rooms"] + world["external"]}
-    assets = {r["id"]: r for r in items}
-    if any([r["id"] for r in rows] != list(rooms) for rows in (brief, proposals)):
+def render(world, proposals, plan, continuity, signature="模拟"):
+    rooms = {r["id"]: {key: r[key] for key in ("id", "w", "h", "outline", "anchor")} for r in world["rooms"]}
+    if [r["id"] for r in proposals] != list(rooms):
         raise ValueError("Expected P01–P22 in order")
     types = Counter(r["type"] for r in proposals)
     colors = {kind: PALETTE[k % len(PALETTE)] for k, kind in enumerate(types)}
-    moves = movements()
-    for r, b in zip(proposals, brief):
-        rooms[r["id"]].update(r, color=colors[r["type"]], hard=b["hard"], moves=moves.get(r["id"], []))
-
+    moves, brief = movements(), duties()
+    for r in proposals:
+        rid = r["id"]
+        rooms[rid].update(type=r["type"], purpose=r["purpose"], color=colors[r["type"]],
+                          hard=brief[rid]["hard"], moves=moves.get(rid, []))
     for item in continuity:
         for rid in item["rooms"]:
             rooms[rid]["continuity"] = item
 
-    def links(ids, route=False):
-        return room_links(ids, rooms, names, route)
-
     def essays(rows):
-        return "".join(f'<article class="essay"><h3>{esc(v["title"])}</h3>'
-                       f'<p>{text(v["body"])}</p>{links(v["rooms"])}</article>' for v in rows)
+        return "".join(f'<article class="essay"><h4>{esc(v["title"])}</h4>'
+                       f'<p>{text(v["body"])}</p></article>' for v in rows)
 
     questions = "".join(f'<details><summary><i>{k:02}</i>{esc(v["title"])}</summary>'
                         f'<p>{text(v["body"])}</p></details>' for k, v in enumerate(plan["questions"], 1))
-    routes = []
+    routes, jumps = [], []
     itineraries = []
     doors = {frozenset([e["a"], e["b"]]): e["id"] for e in world["doors"]}
     all_ids = " ".join(rooms)
@@ -199,6 +175,7 @@ def render(world, brief, proposals, plan, items, continuity, signature="模拟")
     for k, v in enumerate(plan["routes"], 1):
         stops = list(dict.fromkeys(rid for rid in v["path"] if rid in rooms))
         key = f"route-{k}"
+        jumps.append(f'<option value="{key}">{k:02} · {esc(v["title"])}</option>')
         edges = " ".join(doors[frozenset(pair)] for pair in zip(v["path"], v["path"][1:]))
         steps = "".join(f'<button data-stop="{rid}" {badge(rooms[rid])}>{rid}</button>' if rid in rooms
                         else f'<span>{rid}</span>' for rid in v["path"])
@@ -208,10 +185,10 @@ def render(world, brief, proposals, plan, items, continuity, signature="模拟")
         routes.append(f"""
         <article class="essay" id="{key}">
           <small>旅程 {k:02}</small><h3>{esc(v['title'])}</h3>
-          {links(v['path'], True)}
+          {room_links(v['path'], rooms)}
           <p class="condition">{text(v['condition'])}</p>
           <p>{text(v['body'])}</p>
-          <a class="on-map" data-trip="{key}" href="#map">在图上看这段旅程</a>
+          <a class="on-map" data-trip="{key}" href="#map">在图上看这段旅程</a><a class="reselect" href="#journey">换一段</a>
         </article>""")
         options.append(f'<option value="{key}" data-ids="{" ".join(stops)}">{k:02} · {esc(v["title"])}</option>')
     options.append('</optgroup><optgroup label="按提案类型">')
@@ -221,16 +198,15 @@ def render(world, brief, proposals, plan, items, continuity, signature="模拟")
         options.append(f'<option value="type-{k}" data-ids="{ids}">{label}</option>')
         swatches.append(f'<button data-key="type-{k}" style="--tone:{color}" aria-pressed="false">{label}</button>')
     options.append('</optgroup>')
-    index = "".join(f'<a href="#{rid}" {badge(r)} aria-label="{rid} {esc(r["name"])}">{rid}</a>'
+    index = "".join(f'<a href="#{rid}" {badge(r)} aria-label="{rid} {esc(r["type"])}">{rid}</a>'
                     for rid, r in rooms.items())
-    cards = "".join(card(r, rooms, names, world["doors"], assets, plan["routes"]) for r in rooms.values())
-    groups, entries = inventory(items, links)
+    cards = "".join(card(r, rooms, world["doors"], plan["routes"]) for r in rooms.values())
     page = Template((HERE / "index.html").read_text(encoding="utf-8")).substitute(
         title=text(plan["title"]), lead=text(plan["lead"]), identity=text(plan["identity"]),
         questions=questions, options="".join(options), swatches="".join(swatches), index=index,
         itineraries="".join(itineraries), signature=signature[:12],
-        svg=svg_map(rooms, world["doors"]), cards=cards, sections=essays(plan["sections"]),
-        arcs=essays(plan["arcs"]), routes="".join(routes), groups=groups, inventory=entries,
+        svg=svg_map(rooms, world["doors"]), cards=cards, art=essays(plan["art"]),
+        play=essays(plan["play"]), routes="".join(routes), jumps="".join(jumps),
         style=(HERE / "style.css").read_text(encoding="utf-8"),
         script=(HERE / "app.js").read_text(encoding="utf-8"), edition="__EDITION__")
     page = "\n".join(line.rstrip(" \t") for line in page.split("\n"))
@@ -240,8 +216,9 @@ def render(world, brief, proposals, plan, items, continuity, signature="模拟")
 def build(out):
     data, world = region.dataset(), load()
     signature = region.validate(data, world)
-    html = render(world, read(HERE.parent / "m69/data/rooms.json"),
-                  data["rooms"], data["direction"], data["inventory"], data["record"]["continuity"], signature)
+    if data["record"]["version"] != "M8.4R":
+        raise ValueError("Expected the M8.4R dataset")
+    html = render(world, data["rooms"], data["direction"], data["record"]["continuity"], signature)
     out.mkdir(parents=True, exist_ok=True)
     target = out / "index.html"
     target.write_text(html, encoding="utf-8")

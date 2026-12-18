@@ -2,7 +2,7 @@
 import argparse
 import re
 
-from work_synthesis import anonymous
+from work_synthesis import anonymous, screen_room_text
 
 from dispatch import encode, hashes, load, local, require, save, single_writer
 from work_ideation import ideation, write_packets
@@ -75,6 +75,7 @@ def prepare(root, room, contract, questions=None, *, two_plus_two=False):
     supplements = TWO_PLUS_TWO if two_plus_two else SUPPLEMENTS
     if questions is not None:
         supplements = tuple(revised_questions(questions))
+        screen_room_text(room, *questions.values())
     return write_packets(root, room, common, supplements)
 
 

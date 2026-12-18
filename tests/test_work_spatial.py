@@ -57,6 +57,60 @@ class SpatialReview(unittest.TestCase):
         with self.assertRaises(ValueError):
             export(str(root), str(self.base.root / 'next'))
 
+    def test_director_sees_only_the_checked_round_and_revealed_layers(self):
+        from work_ideation import ideation
+        visit = dict(dispatch.load(self.contract), history=['recoil'], stage='早期')
+        dispatch.save(self.contract, visit)
+        self.freeze()
+        _, author, _ = ideation('P06', visit)
+        packet = self.cmd('focus', 'director')
+        self.assertEqual(set(packet), {'首访', '空间与动作', '只读入口', '问题', '候选'})
+        self.assertEqual(packet['首访'], {k: author['首访'][k] for k in ('从口', '已有额外能力')})
+        self.assertEqual(packet['空间与动作'], author['空间与动作'])
+        self.assertEqual(packet['只读入口'], spatial.route('director')['read'])
+        material = str(packet) + ''.join((dispatch.ROOT / p).read_text() for p in packet['只读入口'])
+        for secret in ('P06', 'd005', '风铃平原', '坡腰回升', 'group.json', 'work_mission.py',
+                       'room_queue.md', '此前可能经历', '沿用邻房', 'build/', 'windchime_plains', 'FIRST_VIEW'):
+            self.assertNotIn(secret, material)
+        self.assertEqual(set(packet['候选']), {'01', '02', '03', '04'})
+        for code, row in packet['候选'].items():
+            self.assertEqual(row, {key: (self.group / 'outline' / f'{code}.{ext}').read_text()
+                                   for key, ext in [('outline', 'md'), ('svg', 'svg')]})
+        self.base.observe()
+        revealed = self.cmd('focus', 'director')
+        self.assertNotIn('FIRST_VIEW', str(revealed))
+        for key in ('首访', '进程', '硬职责', '空间与动作'):
+            self.assertEqual(revealed[key], author[key])
+        for code, row in revealed['候选'].items():
+            details = (self.group / 'details' / f'{code}.md').read_text()
+            self.assertEqual(row, dict(packet['候选'][code], details=details))
+
+    def test_director_and_reveal_reject_changed_drawings(self):
+        self.freeze()
+        (self.group / 'outline' / '01.svg').write_text('<svg/>')
+        with self.assertRaises(ValueError):
+            self.cmd('focus', 'director')
+        with self.assertRaises(ValueError):
+            self.base.observe()
+        self.assertFalse((self.group / 'details').exists())
+
+    def test_reject_room_identifiers_and_quoted_source_before_exposure(self):
+        from work_room import World
+        path = Path(self.paths[0])
+        original = path.read_text()
+        world = World()
+        for text in ('P０６', 'd005', world.rooms['P07']['name'], world.rooms['P06']['details'][0]):
+            path.write_text(original + text)
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.freeze()
+            self.assertFalse((self.group / 'outline').exists())
+        path.write_text(original + '玩家自己转动风车，两侧草丛渐次倒伏。')
+        self.freeze()
+        self.base.observe()
+        with self.assertRaises(ValueError):
+            self.base.distill(brief='沿用坡腰回升的做法？')
+        self.assertFalse((self.group / 'author.md').exists())
+
     def test_static_subset(self):
         path = Path(self.paths[0]).with_suffix('.svg')
         original = path.read_text()
@@ -326,6 +380,10 @@ class SpatialReview(unittest.TestCase):
         self.cmd('advise', self.file('a'), self.file('b'))
         self.base.distill(**self.base.synthesis(2))
         self.cmd('rework', self.base.draft)
+        comparison = self.cmd('focus', 'director')
+        self.assertEqual(comparison['对照原稿'], '02')
+        self.assertEqual(comparison['候选']['revision']['svg'], (self.group / 'revision.svg').read_text())
+        self.assertNotIn('findings', str(comparison))
         self.base.decide('original')
         self.assertIn('outline/02.svg', dispatch.inputs(self.base.task())['drawing'])
         # Editing the original staffing plan cannot steer a sealed review.

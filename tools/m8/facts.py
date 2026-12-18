@@ -9,7 +9,7 @@ from tools.m69.source import load, locked_data
 
 
 def duties():
-    return {r['id']: r for r in json.loads((ROOT / "tools/m69/data/rooms.json").read_text())}
+    return {r['id']: {'hard':r['hard']} for r in json.loads((ROOT / "tools/m69/data/rooms.json").read_text())}
 
 
 def facts():

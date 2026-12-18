@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import dispatch
+import work_spatial
 
 
 def task(output, **overrides):
@@ -23,6 +24,7 @@ class DispatchTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
         self.enterContext(patch.object(dispatch, 'ROOT', self.root))
+        self.enterContext(patch.object(work_spatial, 'ROOT', self.root))
         self.board = self.root / 'board.json'
         self.plan = {'goal': 'private goal', 'tasks': {
             'source': task('source.txt'),
@@ -92,6 +94,21 @@ class DispatchTests(unittest.TestCase):
             updated = self.act('start', actor='new')['message']
             self.assertNotIn('旧版房型', updated)
             self.assertIn('新版房型', updated)
+
+    def test_real_regional_reviewer_gets_only_baseline_until_reveal(self):
+        self.plan['tasks']['source'] = task('source.txt', role='region_director',region='P',m8=True,
+                                             review=dict(role='region_review',mode='peer',brief='核路线'))
+        self.init()
+        initial = self.submit()
+        self.assertIn('锁包事实',initial['message'])
+        self.assertIn('P09 侧首开',initial['message'])
+        for private in ('当初够不到','直行或折回相伴','核路线','source.txt','区域对照','private author verdict'):
+            self.assertNotIn(private,initial['message'])
+        revealed = self.act('reveal',token=initial['token'],evidence='核对逆向开通条件')
+        self.assertIn('区域对照',revealed['message'])
+        self.assertIn('condition',revealed['message'])
+        self.assertIn('核路线',revealed['message'])
+        self.assertNotIn('plains_herd/art.md',revealed['message'])
 
     def test_m8_room_waits_for_current_approval_and_rejects_spoilers(self):
         from m8 import region as plains
@@ -227,8 +244,13 @@ class DispatchTests(unittest.TestCase):
                 (self.root / art).write_bytes(b'draft')
                 self.act('submit', 'secret_task', token=job['token'], evidence='saved')
                 peer = self.act('review', 'secret_task', actor='reader')
+                self.assertNotIn('secret', peer['message'])
+                reveal = self.act('reveal', 'secret_task', token=peer['token'], evidence='first impression')
+                self.assertEqual(reveal['target'], peer['task_name'])
                 for visible in (art, 'secret acceptance', 'secret rule', 'secret review'):
-                    self.assertIn(visible, peer['message'])
+                    self.assertIn(visible, reveal['message'])
+                with self.assertRaises(ValueError):
+                    self.act('reveal', 'secret_task', token=peer['token'], evidence='replacement')
 
     def test_art_ideation_fingerprints_only_visible_scale_without_room(self):
         scale = dict(viewport=[900, 600], view_world=[600, 400], collision=[20, 30],
@@ -315,6 +337,43 @@ class DispatchTests(unittest.TestCase):
                 dispatch.save(self.root / manifest, broken)
                 self.assertEqual(self.act('status')['states']['source'], 'stale')
                 self.assertEqual(self.act('reset', reason='broken')['states']['source'], 'ready')
+
+    def test_room_cannot_claim_release_by_phase_or_dependency(self):
+        archive = 'build/renamed.txt'
+        (self.root / 'build').mkdir()
+        (self.root / archive).write_text('private draft')
+        for phase in ('production', 'resume', 'merge', 'review'):
+            with self.subTest(phase=phase):
+                self.board.unlink(missing_ok=True)
+                self.plan['tasks'] = {
+                    'source': task('source.txt'),
+                    'copy': task('new.txt', room='P11', role='director', phase=phase, read=[archive]),
+                    'alias': task('alias.txt', room='P11', role='level', phase=phase,
+                                  needs=['source'], read=['source.txt']),
+                    'reward': task('hint.txt', room='P11', role='art', phase=phase, rewards=True)}
+                (self.root / 'source.txt').unlink(missing_ok=True)
+                self.init()
+                peer = self.submit()
+                self.act('approve', token=peer['token'], evidence='ok')
+                for name in ('copy', 'alias', 'reward'):
+                    with self.assertRaisesRegex(ValueError, '匿名入口'):
+                        self.act('start', name, actor='reader')
+        for path in ('docs/project/worklines/plains_m8/candidates-84.zip', 'tools/m8/data/rooms.json',
+                     'tools/m8/data/inventory.json', 'production/rooms/world/P11.json'):
+            with self.assertRaisesRegex(ValueError, '不可直接投递'):
+                dispatch.inputs(task('old.txt', read=[path]))
+
+    def test_same_role_does_not_resume_after_exposure(self):
+        self.enterContext(patch('work_room.room_facts', return_value=dict(plan={'region': 'P'})))
+        self.plan['tasks'] = {'source': task('source.txt', role='art'),
+                              'later': task('later.txt', role='art', room='P11')}
+        self.init()
+        first = self.act('start', actor='artist')
+        (self.root / 'source.txt').write_text('prior material')
+        self.act('submit', token=first['token'], evidence='worked on prior case')
+        with self.assertRaisesRegex(ValueError, '新开'):
+            self.act('start', 'later', actor='artist', resume=True)
+        self.assertEqual(self.act('start', 'later', actor='fresh')['fork_turns'], 'none')
 
     def test_room_scope_and_peer_isolation(self):
         self.plan['tasks']['source']['room'] = 'P06'

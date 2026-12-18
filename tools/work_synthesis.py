@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from dispatch import require, string
+from work_room import World
 
 
 def anonymous(part):
@@ -16,6 +17,33 @@ def anonymous(part):
                           r'[/\\][a-z][a-z0-9_.-]+[/\\]|\.(?:md|json|txt|png|svg|pdf|docx?)(?![a-z0-9_])|'
                           r'fork_turns|agent_id|task_name|findings|调度信息', part),
             '请去掉候选编号、文件路径与调度信息')
+
+
+def screen_room_text(room, *parts):
+    """Reject explicit identities and copied source prose, never a theme or mechanic."""
+    world = World()
+    area = world.rooms[room]['region']
+    nearby = {d['b'] if d['a'] == room else d['a'] for d in world.data['doors']
+              if room in (d['a'], d['b'])}
+    labels = {r['name'] for r in world.data['regions'] if r['id'] == area}
+    for key, row in world.rooms.items():
+        if row['region'] != area and key not in nearby:
+            continue
+        labels.add(row['name'])
+        # Match substantive, complete phrases from the same lock as the geometry.
+        prose = [*row['details'], row['role'], *row['experience'].values()]
+        prose.extend(row['authoring'].get(k) for k in
+                     ('play_intent', 'reference_play', 'revisit_intent', 'spatial_relationship'))
+        for value in prose:
+            if isinstance(value, str):
+                labels.update(line for line in re.split(r'[。；！？\n]', value) if len(line) >= 10)
+    material = '\n'.join(content(unicodedata.normalize('NFKC', p)) for p in parts)
+    require(not any(content(label) in material for label in labels),
+            '请去掉地名、房名及原描述，独立表述本房体验')
+    ids = set(world.rooms) | {door['id'] for door in world.data['doors']}
+    require(not any(content(key) in material for key in ids) and
+            not re.search(r'旧稿|上轮方案|上轮提案|邻房方案|邻房解法|原房描述|区域方案|调度记录', material),
+            '匿名材料不得带房号、接口代号或其他方案来源')
 
 
 def concept(path):
@@ -74,6 +102,7 @@ def distill(root, state, rows, plan):
     plan['brief'] = brief
     require(any(c.isalnum() for c in brief), '请用文字说明设计问题')
     anonymous(brief)
+    screen_room_text(state['room'], brief)
     require(not re.search(r'(?m)(?<!\d)0[1-9](?!\d)|\b1[0-2]\b|^\s*---\s*$', brief),
             '匿名问题请去掉编号和分隔线')
     private = [*findings.values(), *(v for k, row in rows.items() if k != base for v in row.values())]
@@ -85,6 +114,7 @@ def distill(root, state, rows, plan):
 
 def rework(root, state, rows, draft):
     row = concept(draft)
+    screen_room_text(state['room'], *row.values())
     prior = {content(part) for old in rows.values() for part in old.values()}
     changed = {content(part) for part in row.values()}
     # A diagram made of punctuation may normalize to empty. Only count substantive edits.

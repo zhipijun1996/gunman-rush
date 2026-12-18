@@ -96,6 +96,18 @@ def plan(contract, *, room=None):
     return program(contract.get('mission', {}), room=room)
 
 
+def intent(primary, secondary):
+    brief = MISSIONS[primary]['intent'] + '。' if primary else ''
+    if secondary:
+        brief += '可兼顾' + '、'.join(MISSIONS[key]['intent'] for key in secondary) + '。'
+    return brief
+
+
+def plains_intent(result, soft, opened):
+    """Preserve staffing without turning private pacing into a creative prompt."""
+    return '' if opened else soft or intent(result['primary'], result['secondary'])
+
+
 def program(mission, *, room=None):
     """Staffing and review defaults also apply to older workflows without a visit contract."""
     require(isinstance(mission, dict) and mission.keys() <= {'primary', 'secondary', 'before', 'after', 'mode'},
@@ -109,9 +121,7 @@ def program(mission, *, room=None):
     mode = mission.get('mode', recommended)
     require(isinstance(mode, str) and mode in MODES, 'mode 只接受 solo、duo、studio')
     aims = [MISSIONS[k] for k in [primary, *secondary]] if primary else []
-    brief = aims[0]['intent'] + '。' if aims else ''
-    if secondary:
-        brief += '可兼顾' + '、'.join(a['intent'] for a in aims[1:]) + '。'
+    brief = intent(primary, secondary)
     for key, label in [('before', '进入前'), ('after', '离开后')]:
         if key in mission:
             pace = mission[key]
@@ -128,7 +138,9 @@ def program(mission, *, room=None):
         if room in plains.ROOMS:
             clauses, soft, result['open'] = plains.card(room)
             duties.update(clauses)
-            result['brief'] = brief or soft
+            result['brief'] = plains_intent(result, soft, result['open'])
+            if brief and brief != result['brief']:
+                result['merge_brief'] = brief
         if duties:
             result['duties'] = duties
     return result
@@ -143,6 +155,8 @@ def for_role(result, role, *, region=None):
         packet['硬职责'] = result['duties']
     if region:
         identity = dict(region['identity'])
+        if result.get('merge_brief') and (role in QUESTIONS or role == 'director'):
+            packet['原委托（合流时核对）'] = result['merge_brief']
         # Retain the signed historic region record. Only project its current scope.
         if identity.get('来源') == 'docs/data/creative_direction/windchime_plains.json':
             identity['方向'] = identity['方向'].replace('和共用像素画风', '')

@@ -6,7 +6,7 @@
 | P07-VISUAL-TRIAL | P07-A2 战后双提与无字引导的隔离试作 | AUTONOMOUS-WORK | done | [试作交接](worklines/autonomy/a2-handoff.md) |
 | PLAINS-DAWN-M5 | P06 归巢与 P07 连战接入正式世界，联测、触控、声音与手机复核 | P07-VISUAL-TRIAL | review | [双房交接](worklines/autonomy/m5-results.md) · [M5.6 甲壳与宝匣](worklines/autonomy/m56-results.md) |
 | ROOM-DEPTH-R0 | M7-R0 逐房调度、职责投递、创意删改重裁与独立质量否决 | AUTONOMOUS-WORK | done | [操作与边界](worklines/plains_r1/r0.md) |
-| PLAINS-M8 | M8.0–8.4 区域角色、知识分发、现况与 22 房区域创作方案，等用户审核 | ROOM-DEPTH-R0 | review | [区域手册](worklines/plains_m8/scope.md) |
+| PLAINS-M8 | M8.4R 风铃平原 22 房短职责、旅程与匿名实投复核，等用户审核 | ROOM-DEPTH-R0 | review | [区域手册](worklines/plains_m8/scope.md) |
 | PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
 | PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |

@@ -81,11 +81,12 @@ class Duties(unittest.TestCase):
 
         dispatch.save(sp.contract, VISIT)
         sp.cmd('freeze', 'P07', *sp.paths[:2], '--contract', sp.contract)
-        self.assertEqual(sp.cmd('focus', 'director')['硬职责'], duties)
+        self.assertNotIn('硬职责', sp.cmd('focus', 'director'))
         with patch('work_selection.room_duties', return_value={}):
             with self.assertRaisesRegex(ValueError, '硬职责已变'):
                 sp.cmd('status')
         sp.base.observe()
+        self.assertEqual(sp.cmd('focus', 'director')['硬职责'], duties)
         sp.cmd('expose')
         for role in ('composition', 'challenge'):
             public = dispatch.load(sp.group / role / 'facts.json')

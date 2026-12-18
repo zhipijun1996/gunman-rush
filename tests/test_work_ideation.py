@@ -34,7 +34,7 @@ class BlindConcepts(unittest.TestCase):
             self.assertIn('压力与反制', row['目标'])
             for other in set(labels.values()) - {text, ''}:
                 self.assertNotIn(other, str(row))
-        for invalid in ('看旧稿？', 'P11？', '风铃平原？', 'build/x？', '先做谜题', '署名：作者？', '为什么？还能怎样？'):
+        for invalid in ('看旧稿？', 'P11？', '风铃平原？', '坡腰回升？', '从驿路交战段来？', 'build/x？', '先做谜题', '署名：作者？', '为什么？还能怎样？'):
             dest = self.path / 'invalid'
             with self.assertRaises(ValueError):
                 prepare_lenses(dest, 'P06', self.contract, questions=labels | {'3': invalid})

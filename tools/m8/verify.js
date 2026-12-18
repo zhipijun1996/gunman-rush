@@ -13,7 +13,7 @@ const node = (dataset = {}, attrs = {}) => ({
   setAttribute(key, value) { attrs[key] = value; },
   getAttribute: key => attrs[key],
   removeAttribute(key) { delete attrs[key]; },
-  matches: selector => selector === 'details' && attrs.id.startsWith('asset-'),
+  matches: selector => selector === 'details' && (attrs.id.startsWith('facts-') || attrs.id === 'checks'),
   scrollIntoView() {}, focus() {},
 });
 const link = id => ({...node({}, {href: '#' + id, 'aria-label': id}), hash: '#' + id});
@@ -92,8 +92,15 @@ byId('minus').onclick();
 byId('fit').onclick();
 assert.equal(svg.style.width, '100%');
 assert(byId('minus').disabled);
-const asset = [...controls.keys()].find(id => id.startsWith('asset-'));
-go(asset);
-assert(byId(asset).open);
+go("facts-P11");
+expectRoom("P11");
+assert(byId("facts-P11").open);
+go("checks");
+assert(byId("checks").open);
+const jump = byId("jump");
+jump.value = routes.at(-1).dataset.route;
+jump.onchange();
+assert.equal(location.hash, "#" + routes.at(-1).dataset.route);
+assert.equal(jump.value, "");
 console.log('Node · room selection, type filters, ' + routes.length + ' routes, ' + steps.length +
-            ' internal stops, zoom/reset and asset deep link OK');
+            ' internal stops, zoom/reset, jump menu and fact links OK');

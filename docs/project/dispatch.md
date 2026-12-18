@@ -2,7 +2,7 @@
 
 ## 收到“开始工作”
 
-主 Agent 负责拆分、派发、核对回执与跟踪依赖。采集、送审和验收归档交子 Agent。总监按下文分工。独立观察者记录第一反应，专业审核者给出通过范围或可复现的问题。用户确认区域方向、重大变更和最终里程碑。普通选稿与打磨按用户实际授予的房间范围执行，不补造授权。未覆盖的工作先做可逆试验。
+主 Agent 负责拆分、派发、核对回执与跟踪依赖。采集、送审和验收归档交子 Agent。总监按下文分工。独立观察者记录第一反应，专业审核者给出通过范围或可复现的问题。用户确认区域方向、重大变更和最终里程碑。普通选稿与打磨按用户实际授予的房间范围执行，不补造授权。未获授权不越过暂停点。
 
 1. 运行 `python3 tools/dispatch.py --lean status`。按用户点名的目标、对应的未结工作线、[任务表](tasks.md)中依赖已满足的进行中或就绪项目依次匹配。同级取表中首项。多队列用 `-b` 明确指定。无队列就由调度者从目标生成计划，不让用户自己拆。无已授权目标时只报具体决策缺口。
 2. 先写本轮要证明的一个结论，再反推最小可验证交付件。凡需换专业、需先验证假设、会争写同一文件、无法一次独审或超出角色预算，继续拆分。探索结论未知就只排到下一次取舍，后续再加。同房内或非整房任务能并行且写集互斥就一起开，满员分批。共享文件留给一个整合者。正式内容与试验分离。
@@ -11,9 +11,9 @@
 ## 上下文与人选
 
 - 执行 `python3 tools/work_roles.py 角色 --skill 技能名`。省略技能名取该角色首项。[角色表](roles.json)为唯一映射，每包一个 flow 和一个仓库 Skill。预算是整个任务相关上下文的目标区间，工具对入口按 UTF-8 字节数除三粗估。超量先去历史与重复资料，再拆任务，保留硬约束。缺资料只请求“缺什么，影响什么”，补入批准的最小事实后重发。
-- 新任务用 `spawn_agent` 的 task_name、message 和 `fork_turns="none"`。不复制完整对话、队列、其他人的自评、原始日志。回执号放在消息里，不另传给工具。每份首稿、两位顾问、首遇和各项独审均分别新开，二创续用原作者。区域总监在同区用 followup_task 延续，转区、不可用、上下文过长时仅交接区域承诺、近期体验、未兑现线索、待决取舍与用户授权。各级总监均不兼任独审。
+- 新任务用 `spawn_agent` 的 task_name、message 和 `fork_turns="none"`。不复制完整对话、队列、其他人的自评、原始日志。回执号放在消息里，不另传给工具。每份首稿、初选单房总监、两位顾问、首遇和各项独审均分别新开，二创续用原作者。区域总监在同区用 followup_task 延续，转区、不可用、上下文过长时仅交接区域承诺、近期体验、未兑现线索、待决取舍与用户授权。各级总监均不兼任独审。
 - 默认沿用当前模型与推理设置。用户指定差异化配置时先查本次可用模型和深度，只有独立新会话才设置相应字段。不可用时说明实际采用值。记录真实配置，不宣称同模型多份草图代表多个模型。工具或权限缺失时继续可做项，不把主 Agent 自评签成独立审查。
-- [知识索引](knowledge/README.md)按角色、阶段和区域返回摘要。首轮投放游戏身份、必要事实与匿名意图，游玩挑战的自由四案可分发下述短知识，合流时才给相关专业明确认可的参考及其适用范围。盲审不拿知识。索引只用于找依据。经验先候选再复核，不把一次成功变成每间房的配方。共享工作区的阅读隔离依赖消息与角色遵守，非文件系统沙箱。发现误读、提前揭示或作者信息泄露，废弃该轮受污染的独审并换人。
+- [知识索引](knowledge/README.md)按角色、阶段和区域返回摘要。首稿和选前评议只走专用匿名入口，不另加索引或旧知识。合流后才给相关专业明确认可的参考及其适用范围。盲审不拿知识。索引只用于找依据。经验先候选再复核，不把一次成功变成每间房的配方。共享工作区的阅读隔离依赖消息与角色遵守，非文件系统沙箱。发现误读、提前揭示或作者信息泄露，停用受污染的稿件或判断，从最早受影响步骤换人重开。
 
 ## 总监分工与区域独审
 
@@ -22,17 +22,31 @@
 | 角色 | 何时交给谁 |
 | --- | --- |
 | global_director 全局创意总监 | 仅在跨区冲突或全局方向需要取舍时，给相关区域短交接与影响范围。局部能解决就不加这一环。 |
-| region_director 区域总监 | 按本区延续，维护区域方向、逐房类型定位与跨房一致性。交当房所需的依据、承诺和可变边界。合流和实走后复查受影响邻接，更新交接。 |
-| director 单房总监 | 本房匿名选稿、二创取舍、合流、实装重裁与当版终审。兼容原技能名 region-creative-director。涉及区域承诺的改变回交区域总监。 |
+| region_director 区域总监 | 按本区延续，维护宏观旅程、游玩和美术语言。逐房只记房型与一个词或短句的职责，职责可以留空。胜出后交当房依据与可变边界。 |
+| director 单房总监 | 初选独立新开。先凭匿名候选判断玩法与体验，负责二创取舍。胜出后再合流、实装重裁与当版终审。涉及区域承诺的改变回交区域总监。 |
 | region_review 区域独审 | 复核当版区域方案和跨房改动。每轮独立新开，先从事实推演再看方案。退回后复测，不兼任创作、裁决或单房审核。 |
 
-生物按需交 enemy，机关行为与接入交 engineer，同场组合交 encounter。允许省略或提出新方案。区域定位不规定房型比例、元素数量或解法。区域原创需要比较时，先按同版事实分别委托独立作者，自由成案后匿名交区域总监取舍，区域独审另开。独审不替代首遇、质量主审与用户批准。队列中区域独审用 `review.mode=peer` 与 `review.role=region_review`，把当版依据列入 `review.read`，通过 `review` 单独派发。队列 approve 只记录该次独审。
+生物按需交 enemy，机关行为与接入交 engineer，同场组合交 encounter。允许省略或提出新方案。区域定位不规定房型比例、元素数量或解法。区域原创需要比较时，先按同版事实分别委托独立作者，自由成案后匿名交区域总监取舍，区域独审另开。独审不替代首遇、质量主审与用户批准。队列中区域独审用 `review.mode=peer` 与 `review.role=region_review`，用 `review` 单独派初读。允许投递的当版对照依据列入 `review.read`，初读封存后才揭示。队列 approve 只记录该次独审。
 
-风铃平原按 [M8 工作线](worklines/plains_m8/scope.md) 恢复。先运行 `python3 tools/m8/region.py status`，按职责取 `python3 tools/m8/region.py packet ROLE`，单房示例为 `python3 tools/m8/region.py packet director --room P11`，待审时只返回状态。只交当人入口，区域包和定位表不发给匿名作者或首遇者。单房总监等候选胜出才取本房区域包。M8.0–8.4 均待用户审，取包与检查不构成授权。用户确认前不以此启动房间生产或改动正式世界。
+风铃平原按 [M8 工作线](worklines/plains_m8/scope.md) 恢复。运行 `python3 tools/m8/region.py status`，调度只取状态。**M8.4R 停在区域提案，待用户审阅。** 取包与检查不构成授权，未启动单房或正式世界改动。旧版 candidates-84.zip 仅供明确指派的历史追溯，按需提取，禁止常规投递。旧包、旧提示和缓存回执不续用。
 
-在 dispatch 的单个任务内显式填 `"role":"region_director","region":"P","m8":true` 可接续本区方案。单房合流时才用 `"role":"director","room":"P11","m8":true` 或改派该房的实际专业。其余任务省略 m8。绑定后仅执行者收到其角色可见的区域交接，版本与授权状态计入队列指纹。过期先按 reset 重派。平原派工不自动带入历史房间经历和视觉案例，确需对照时只给用户认可的相关范围。
+区域总监用 `python3 tools/m8/region.py packet region_director`，按需加 `--room 房号`。单房胜出并获相应授权后，合流才用 `python3 tools/m8/region.py packet director --room 房号 --phase merge`。首稿、初选、首遇不取区域包。区域独审先独立推演，后按同版对照。绑定 M8 的整区独审初读只收锁包事实，封存后再看同版旅程、短职责、区域语言与现有承诺。
 
-区域新创作者不设 m8，不续用看过方案的会话。只给独立委托与共同事实，匿名回收。区域独审的初读包不带区域交接，问题与约束保持中性，先按事实独立记录，再给同版方案对照。匿名首稿和首遇始终走各自的专门入口。
+队列中本区规划显式填 `"role":"region_director","region":"P","m8":true`。单房合流按角色绑定 room、有效 selection、`"phase":"merge","m8":true`。其余任务省略 m8。只交指定角色可见的材料，核对版本和授权，过期按 reset 重派。通用派工不承担单房首稿与初选，不能靠改阶段、续接旧会话、手填读集或任务正文补入区域材料。维护在用房源时，只有 engineer、world 或 integration 可用 `"phase":"maintenance"`，须绑定房号并在读写集中声明当前正式房源。
+
+区域新创作者不设 m8，不续用看过方案的会话。只给独立委托与共同事实，匿名回收。区域独审的初读包不带区域交接，问题与约束保持中性，先按事实独立记录，再给同版方案对照。单房匿名首稿和首遇始终走各自的专门入口。
+
+### 队列独审的初读与揭示
+
+带 room、m8、匿名美术或 region_review 的任务，`review` 只交本职入口与同版脱敏媒体。事先把可独立观察的材料列入任务在 `build/` 下的交付，人工核实内容也已脱敏。区域独审可给中性事实图，隐藏方案与评价。缺材料记录缺口，不推断通过。
+
+```bash
+python3 tools/dispatch.py --lean -b "$board" review "$task" "$actor"
+# 仅上述分步独审的 peer，取得独立初读后揭示一次
+python3 tools/dispatch.py --lean -b "$board" reveal "$task" "$review_token" "$first_receipt"
+```
+
+初读回执不超过 300 字。将 reveal 返回的 target、message 用 followup_task 交同一人对照，最终仍用原回执 approve 或 reject。blind 不揭示。整房匿名初选及灰盒独审仍走各自的专用流程。
 
 ## 按改动范围派工
 
@@ -68,11 +82,12 @@ python3 tools/dispatch.py --lean -b "$board" start "$task" "$actor"
 1. world 从 [锁定内容包](../data/world/content_channel.md) 读真实轮廓、门两侧、房内分区、能力、事件与接收房，核版本与绑定。世界设计师维护跨区空间和进度，游戏团队验证实际相机、接近面、危险、首开及来回走法。轮廓是施工范围，不能据此认定房间地形和路线已通过。室外一般走边界，室内入口另行处理。
 2. 区域总监沿主路、偏航、回访和低血回程审一段体验。把发现、重复、失败代价和未知分开。先看同一开口两侧和本房可行解。需要移动共边、交换空间或改身份时，交回[世界设计任务书](worklines/plains_m69/world-agent.md)中的变化对照，带相邻接缝、旧档影响和不改图的备选。重大方向由用户决定。上游同意的改动从正式内容通道重新导入与复核，禁止在游戏或送审图私改世界源。用户授权后再进入正式施工。
 3. world 与区域总监核对来源，只保留有依据的约束。完全自由房 open 只给必要事实和硬职责，不填使命、感受、题材或解法。体验职责房 experience 保留玩家应有的感受，玩法与表现由作者自定。世界关键房 place 还要保住已确认的叙事作用和空间身份，说明玩家应能认出或经历什么，旧布局可换。按房判断，不设配额。三者都遵守门槛与系统责任，程序只用稳定 ID。
-4. [风铃平原交接](worklines/plains_m8/scope.md)的区域稿、附表和旧版地图都不直接投给首轮作者。按下文分发硬条件相同的个人匿名包。必要感受和场所关系用中性语言保真，不照搬原文。空意图不代填类型、机关或例题。选稿后恢复相邻体验与区域身份，逐项核对原始承诺。独审需另查首轮是否泄露旧稿，规划与实机关卡分开签收。
+4. 首稿保留原有匿名硬事实和必要意图，可附匿名自然气质。初选总监另取分阶段匿名包。禁发原始 room_facts、合同、房名、规划表、旧知识、案例、历史提示或预选解法。空意图不按房型补题。核验实际派发的正文、流程、技能、文件名和可见附件。胜出后才恢复区域身份和相邻体验，逐项核对原始承诺。
+5. 美术基准描述尺度、光色、边缘、层次及移动中的辨识关系，不预选具体事物。合流、实走、退回或用户反馈后，区域总监按来源和版本更新实际体验、未决问题与邻接影响，复查受影响路线。已验证内容与方向假设分开记。改动区域承诺时另派独审，重大变化交用户，规划与实机关卡分开签收。
 
 ### 先决定这段旅程的作用
 
-区域总监和 world 先分清三件事。**硬职责**是用户、世界行动与正式系统要求玩家经历或能完成的事。**软意图**是可以被更好方案替代的体验假设。**历史实现**只作为比较材料。例如封闭连战要在同一处经历换波，旧敌群的配比、坐标和镜头倍率由新稿重选。准备时对照锁包、正式房间 sites、战区、镜头、玩家能力和本轮用户决定，核对匿名硬职责的覆盖范围。自动提取只识别已支持的结构，空结果不证明无要求。来源冲突时按当前明确授权处理，缺少投影就先补中性表述与测试。选稿、二创和退修都需保住职责；全部偏题可全部退回。
+区域总监和 world 先分清三件事。**硬职责**是用户、世界行动与正式系统要求玩家经历或能完成的事。**软意图**是可以被更好方案替代的体验假设。**历史实现**只作为比较材料。准备时对照锁包、正式房间 sites、战区、镜头、玩家能力和本轮用户决定，核对匿名硬职责的覆盖范围。自动提取只识别已支持的结构，空结果不证明无要求。来源冲突时按当前明确授权处理，缺少投影就先补中性表述与测试。选稿、二创和退修都需保住职责。全部偏题可全部退回。
 
 沿实际邻接与能力状态安排区域节奏。world 核对可达的来向和去向，区域总监在区域交接里用几句话记下玩家刚做了什么、此处值得经历什么、下一段如何接续。相邻房重复同一动作或连续施压时，判断重复是否有发展。支线逆行、回访与主线节奏不同时，标明本次取哪条路径，其余留给实走。没有可靠信息就不填，不按房间面积推断类型。下表仅供已有使命时参考。
 
@@ -85,36 +100,41 @@ python3 tools/dispatch.py --lean -b "$board" start "$task" "$actor"
 | feature 特色 | 特色如何改变玩家的体验，离开亮点后怎样 | studio |
 | service 功能叙事 | 停留、理解、使用和再次离开是否自然 | solo |
 
-`mission.primary` 表达首要使命，可用 `secondary` 列出兼顾项。`before`、`after` 可记录相邻节奏，代号为 calm 舒缓、build 渐紧、peak 高压、release 回落。总监可用 `mode` 覆盖建议，solo 单稿、duo 双稿、studio 四稿。复杂或开放原创先取 2–4 案（duo 或 studio），包括无使命的自由构思。简单且方向已定才考虑 solo。按分歧和风险决定，不因排队房数减案。保留自由构思，作者可说明何时应改变意图或舍弃次要目标。用户拍板的区域方向、重大变更与正式验收另行确认。
+`mission.primary` 表达首要使命，可用 `secondary` 列出兼顾项。`before`、`after` 可记录相邻节奏，代号为 calm 舒缓、build 渐紧、peak 高压、release 回落。有明确依据时可用 `mode` 覆盖建议，solo 单稿、duo 双稿、studio 四稿。复杂或开放原创先取 2–4 案（duo 或 studio），包括无使命的自由构思。简单且方向已定才考虑 solo。按分歧和风险决定，不因排队房数减案。保留自由构思，作者可说明何时应改变意图或舍弃次要目标。用户拍板的区域方向、重大变更与正式验收另行确认。
 
-以下以兼顾游玩的探索房演示。旧合同不写 mission 仍可四案起稿。plan 输出只供调度和总监使用，deepen 是可选深化分工。首轮只分发 prepare 为各人生成的消息，包含匿名硬条件和由代号投影的短意图。禁发房名、描述、题材、区域名、机关名、原布局、自由简报、案例和派工人数。
+平原起稿保留原有首访硬条件和匿名职责投影，不据区域房型新增 mission。自由房意图留空。其他房先保留核实过的必要意图。旧 mission 的 before、after 不进入首稿或初选，邻接节奏留到合流。没有 mission 仍可四案起稿。plan 供内部核对分工，deepen 是可选深化分工。不得用 plan、`--role director` 或通用房间包替代初选。以下为四案调度顺序，room 和 contract 取核验过的本房编号和合同路径，派工示例不随包投递。
 
 ```bash
-mkdir -p build/r1
-printf '%s\n' '{"entry":"d005","goal":"d006","abilities":[],"history":["recoil","patrol","optional"],"stage":"早期","mission":{"primary":"explore","secondary":["play"],"before":"calm","after":"build"}}' >build/r1/contract.json
-python3 tools/work_mission.py plan build/r1/contract.json
-python3 tools/work_selection.py build/r1/jobs prepare P06 build/r1/contract.json
-# 分发四份消息，分别收齐同名 .md 和 .svg
+python3 tools/work_mission.py plan "$contract" --room "$room"
+python3 tools/work_selection.py build/r1/jobs prepare "$room" "$contract"
+# 分发四份个人消息，分别收齐同名 .md 和 .svg
 group=build/r1/group
-python3 tools/work_spatial.py "$group" freeze P06 build/r1/a.md build/r1/b.md build/r1/c.md build/r1/d.md --contract build/r1/contract.json --counter
-# 先只给总监 outline/ 下的匿名图文。以下初读仅演示格式
-python3 tools/work_selection.py "$group" observe '01 先登高，能否折返？02 会绕进侧室，出口通哪？03 想靠窗看对岸，岔口还能看见吗？04 先走下层，上层能回来吗？'
+python3 tools/work_spatial.py "$group" freeze "$room" build/r1/a.md build/r1/b.md build/r1/c.md build/r1/d.md --contract "$contract" --counter
+# 先绑定单房队列。用户亲审初版时停在此处，走下文导出。
+folder=build/r1/desk-a
+python3 tools/work_isolate.py prepare "$group" "$folder" --director
+python3 tools/work_isolate.py verify "$group" "$folder" --director
+python3 tools/work_selection.py "$group" observe "$first_reading"
 python3 tools/work_spatial.py "$group" expose
-# 独立收回两位顾问意见后
+# 多案独立收回两位顾问意见后再交同一总监
 python3 tools/work_spatial.py "$group" advise build/r1/space.md build/r1/play.md
+folder=build/r1/desk-b
+python3 tools/work_isolate.py prepare "$group" "$folder" --director
+python3 tools/work_isolate.py verify "$group" "$folder" --director
 ```
 
-- entry、goal 是真实接口 ID，abilities 只列首访已持有的 W/H/D/Q。可选 stage 为早期、中期、后期，history 可从 recoil、timing、patrol、optional、shortcut、return 中选已确认的接触经历。不推定玩家一定学会。派工前检查首访出入口和区间方向、所需能力及本房可得能力。匿名剧情条件是否满足仍由总监核对。室内门的 entry_reference_world 只作参考，不能当成已验证出生点。新的动作和系统联动需单列假设。无法表达的硬条件由调度另派工程补匿名投影与测试，不能把原档塞给作者。
+- entry、goal 是真实接口 ID，开局房内出生用 entry=start，abilities 只列首访已持有的 W/H/D/Q。可选 stage 为早期、中期、后期，history 可从 recoil、timing、patrol、optional、shortcut、return 中选已确认的接触经历。不推定玩家一定学会。派工前检查首访出入口和区间方向、所需能力及本房可得能力。剧情条件由 world 据源核实，单房总监只核匿名投影。室内门的 entry_reference_world 只作参考，不能当成已验证出生点。新的动作和系统联动需单列假设。无法表达的硬条件由调度另派工程补匿名投影与测试，不能把原档塞给作者。
 - 依投递工具返回的 packets 数量逐一派 ideation 作者，同版同硬条件，各自独立构思整房空间与玩法。不预分题材、路线或招式，也不让后手参考先交稿。用无语义任务名和路径，只给对应个人消息和中立交付位置。每版亲绘同名无字、无署名 SVG，格式见匿名包。UTF-8 Markdown 首段只写空间关系，独占一行的 `---` 后写玩家行动、后果、回访与待证问题。不填标题、坐标清单或机关专用字段。另行委托的 art 匿名美术试验不代替空间顾问。
-- 用 work_spatial.py 在 build/ 下的新目录封存对应数量的图文。新整房冻结加 `--counter`，为独立质量主审保留反向审核，和选稿人数无关。`--contract` 复用 prepare 的同版条件，原文件不外传。调度核对匿名性、同版关系，私存作者映射。先只给总监 outline/ 下按编号的 md 与 svg，逐案记录第一眼的去向、关系与疑问。observe 封存前不看玩法。历史 work_selection.py 的 freeze、freeze_concepts 不单独用于新整房。
-- 单稿也要 observe。揭示后若值得直接验证，按总监原文执行 `python3 tools/work_spatial.py "$group" select '取舍理由与待验证的问题'`，跳至胜出稿合流。也可退回或升级到下述顾问与二创流程。多案不得直选。
-- expose 后分别派两名独立顾问，各自只读其角色入口和同名目录中的匿名事实与本轮各稿。composition 只看空间段与剪影，按正常视域辨认开口、留白和遮挡，不加载旧画风、精细资产或题材。challenge 看完整匿名图文，推演玩家行动、取舍、局面变化和回程，不塞局部挑战。彼此隔离，不发总监初读。各按编号交独立意见到目录外。advise 绑定两份意见后，才将玩法与两路意见交同一总监。
+- 用 work_spatial.py 在 build/ 下的新目录封存对应数量的图文。新整房冻结加 `--counter`，为独立质量主审保留反向审核，和选稿人数无关。`--contract` 复用 prepare 的同版条件，原文件不外传。调度核对匿名性、同版关系，私存作者映射。初选总监须与区域总监、事实准备者、作者和顾问分人，用 `fork_turns="none"` 独立新开。初读只给匿名空间图文、共同空间与动作事实、来向和已有能力。逐案记录第一眼的去向、关系与疑问。不要补发作者包。历史 work_selection.py 的 freeze、freeze_concepts 不单独用于新整房。
+- `work_isolate.py --director` 从当步 `focus director` 生成独立副本。每步在 group 同级新建不同的无语义目录。prepare 后 verify，只交 brief.json、flow.md 和 SKILL.md，封存组和外置清单留在调度侧。收回该步意见、推进状态前再次 verify。初读、揭示、二创对照用同一总监，但每步换新目录。
+- 单稿也要 observe。封存初读后按上法重新取包，才向同一人揭示首访目标、进程、适用的条件含义、硬职责、必要意图和各案玩法。单稿可直接重取，多案按下文等顾问交定，六案复评另按专用顺序。单稿若值得直接验证，按总监原文执行 `python3 tools/work_spatial.py "$group" select '取舍理由与待验证的问题'`，跳至胜出稿合流。也可退回或升级到下述顾问与二创流程。多案不得直选。
+- expose 后分别派两名独立顾问，各自只读其角色入口和同名目录中的匿名事实与本轮各稿。composition 只看空间段与剪影，按正常视域辨认开口、留白和遮挡，不加载旧画风、精细资产或题材。challenge 看完整匿名图文，推演玩家行动、取舍、局面变化和回程，不塞局部挑战。彼此隔离，不发总监初读。各按编号交独立意见到目录外。advise 绑定两份意见后，先给同一总监当步隔离包中的候选玩法，再交脱敏顾问意见。
 - 收齐该步所有参与者的最终交付回执后再封存。封存后若依赖文件发生变更，即使只改了一个字，也要保留原证据，从最早受影响的步骤重开复审，逐项重新验证依赖该版本的后续审核结论，禁止改写哈希绕过校验。
 - 本节路径均相对仓库。保留同案各版原件，使用新路径交新稿。示例、来源和评法不发给作者。调度只核材料、记录原文与重派，不替专业角色改稿、代画或裁决。
 
 ### 开放四案的体验对照
 
-用户要求自由创作且实际游玩、挑战优先时，开放四案按此路径启动。场所、叙事、教学或其他使命继续按各自目标派发。切换方法时保留相同的能力、出入口和用户已定要求。主调度从用户和世界事实中提取目标，留给作者创造实现方法。
+用户要求自由创作且实际游玩、挑战优先时，开放四案按此路径启动。场所、叙事、教学或其他使命继续按各自目标派发。切换方法时保留相同的能力、出入口和用户已定要求。由 world 核实世界事实，主调度只传已授权目标。
 
 ```bash
 python3 tools/work_room_queue.py build/job/queue init P11 --kind open --count 4 --contrast
@@ -123,7 +143,7 @@ python3 tools/work_lenses.py build/job/jobs P11 build/job/contract.json
 
 以上替代普通建队和 prepare。四包共享首访合同和游玩目标。先按[材料隔离与总监复评](panel.md)核对独立目录。匿名区域自然气质可随首稿交付，禁用历史描述代填。每位作者都收到同一份精简能力说明，涵盖玩家、战斗、生物、环境和探索。默认一位自由起稿，另外三位各有一个可抛开的提问，分别从沿途局面、空间关系或系统互动切入。只改变切入点，不预设题材、威胁类型、分路或要素数量。具体联动和新规则另标待验。主调度保存投递摘要，独立作者只收到自己的消息。总监、顾问及首遇者均与分包来源隔离。四包同样重视整房游玩。
 
-每人独立创作整段首访，沿真实视野试走最省事的走法，重想薄弱段落后再交完整稿。让沿途的行动、压力与反制彼此影响。图文的提交顺序只供匿名初读。在用户授权总监参与的实验中，也可以显式替换默认问题（JSON 键 0 到 3 各一个字符串，允许留空）。核实问题只传达玩家处境，不含解法、旧案或来源后，在 work_lenses.py 命令后加 `--questions build/job/questions.json`。全退时保留原记录，原生 restart 后换作者、换目录和问题。再给玩法顾问附送 `python3 tools/work_lenses.py --motion-only` 输出，和作者核对同一版实测动作，避免用初速与重力低估长按跳。
+每人独立创作整段首访，沿真实视野试走最省事的走法，重想薄弱段落后再交完整稿。让沿途的行动、压力与反制彼此影响。图文的提交顺序只供匿名初读。在用户授权总监参与的实验中，也可以显式替换默认问题（JSON 键 0 到 3 各一个字符串，允许留空）。只使用当轮新拟且已核实的匿名问题，不引导解法，不取历史题库。核对后在 work_lenses.py 命令后加 `--questions build/job/questions.json`。全退时保留原记录，原生 restart 后换作者、换目录和问题。再给玩法顾问附送 `python3 tools/work_lenses.py --motion-only` 输出，和作者核对同一版实测动作，避免用初速与重力低估长按跳。
 
 沿原流程 freeze、bind、初读和评议。总监在提炼前先看玩家主动接近的理由、最轻松的做法和错过后的局面。若只换了造型或动作，允许整轮退回，下一轮让作者从新的问题出发。若只有一案兑现目标，可选它继续。优秀局部留在合适的地方。对照的对象是玩家经历，创作手段由团队决定。
 
@@ -139,28 +159,17 @@ python3 tools/work_lenses.py build/job/jobs P11 build/job/contract.json
 
 ### 总监提炼与二次创作
 
-多案或已派顾问的单稿走本节。总监定下值得守住的体验，逐案提炼玩家行为、后果和取舍。只试与主体验相容的机会，可以不混搭。下例让 03 的玩家在岔口也能像 01 那样看清局面，舍弃 04 的锁路做法，以免玩家看懂后也无法改道。调度按总监原文记录。
+多案或已派顾问的单稿走本节。总监定下值得守住的体验，逐案提炼玩家行为、后果和取舍。只试与主体验相容的机会，可以不混搭。调度按总监原文保存 distill.json，含 base（原案编号）、core（玩家体验承诺）、findings（以编号为键的逐案取舍）和 brief（脱敏问题）。
 
 ```bash
 group=build/r1/group
-cat >build/r1/distill.json <<'JSON'
-{
-  "base": "03",
-  "core": "玩家读懂对岸平台的节奏，自己判断走上桥还是下道。",
-  "findings": {
-    "01": "玩家在坡顶看清两路再下跳，判断有据，但一次看尽了终点。",
-    "02": "玩家绕入侧室试踩，凭远处回响确认捷径，直走则错过反馈。",
-    "03": "玩家隔窗预判平台到达时机，能抢上桥，走到岔口却可能忘了节奏。",
-    "04": "玩家落下后退路封闭，下跳前会更慎重，却无法根据新发现改道。"
-  },
-  "brief": "怎样让错过第一次观察的玩家到分路时仍能自己判断平台节奏，又保住提前看懂就能抢上桥的好处？"
-}
-JSON
 python3 tools/work_selection.py "$group" distill build/r1/distill.json
 # 仅将 author.md 正文交原作者，收回 build/r1/new.md 和 build/r1/new.svg
 python3 tools/work_spatial.py "$group" rework build/r1/new.md
-# 假设原作者在岔口增加一处窄窗，总监对照后决定采用
-python3 tools/work_selection.py "$group" decide revision '同入口同能力直跑，原案漏看后只能猜，新稿可从窄窗再判断，早看仍能抢上桥。代价是分路处可能停步。灰盒测直跑能否读清、回程会否误停。'
+folder=build/r1/desk-c
+python3 tools/work_isolate.py prepare "$group" "$folder" --director
+python3 tools/work_isolate.py verify "$group" "$folder" --director
+python3 tools/work_selection.py "$group" decide "$version" "$reason"
 ```
 
 - 调度在 distill 前核对 brief，若暴露来源、署名、路径、他案内容或指定解法，交总监重写后再封存，调度不改稿。用 followup_task 只将 author.md 正文中的原案与脱敏问题发回原作者。原作者不可用时，另开独立 ideation 作者，仅补同案匿名事实、原图与 author.md 正文。作者独立二创，可试后放弃借用。rework 保留原案，生成 revision.md 与 revision.svg，连同原编号图文交总监。
@@ -168,7 +177,7 @@ python3 tools/work_selection.py "$group" decide revision '同入口同能力直�
 
 ### 胜出稿合流
 
-按选定版本用 room 和 selection 绑定 group.json。调度包自动附入选正文、对应 SVG 与匿名意图。只读点名的文件。由作者承接 level，按需给该专业认可参考，旧图与评语不随包广播。一位整房主创统合全部子区域、往返与最终几何。按风险另派 challenge、composition、encounter，各自在同版条件下先独立深化，再对齐交界处的视野、动作和状态。简单段可由主创直接处理。
+按选定版本用 room 和 selection 绑定 group.json。调度包自动附入选正文、对应 SVG 与匿名意图。涉及奖励时，单房总监的合流任务设 `"role":"director","phase":"merge","rewards":true`，核对按需读集已含[房间奖励](rewards.md)，且规则文件已纳入任务指纹。核实奖励来源、资格、到账与重访状态。独审在初读后才取规则对照。只读点名的文件。由作者承接 level，按需给该专业认可参考，旧图与评语不随包广播。合流后美术按需对照[已选画风](../bible/dawn_style.md)，制作再查[区域索引](../data/creative_direction/bibles/registry.json)。玩法深化按需取[设计卡](templates/design.md)。一位整房主创统合全部子区域、往返与最终几何。按风险另派 challenge、composition、encounter，各自在同版条件下先独立深化，再对齐交界处的视野、动作和状态。简单段可由主创直接处理。
 
 - 先从总监的主次使命和相邻路段出发。主设计师沿最快合法走法、主动绕行和回访串起整房。大型探索可分开推敲内部空间，只给各作者相邻入口、玩家带来的信息和状态、去向及可改边界。各尽头的收获可以是视野、线索、近路或新理解。合并后从一段实际末态进入下一段，检查互相看见、影响和重新辨认的关系。
 - challenge 从起点到终点推演连续游玩，玩家为何观察、改变走位、行动或喘息。encounter 按需核对已有敌人、危险面与环境行为。地形与动态行为共同设计。可以调整空间、收短路段、移除无用威胁或保留安静。特殊机制只深入了一处时，另外看每条路余下的部分。无需为房间类型发明新机关。
@@ -180,7 +189,7 @@ python3 tools/work_selection.py "$group" decide revision '同入口同能力直�
 
 **镜头与玩法一起试。** 先确定角色尺度下必须同时看见什么，再选择现有跟随、分区、过渡带或固定竞技框。封场取景随战斗切换，试吊在边缘、顶点变向、贴闸、波间换位、战后回望及复入。比较镜头切换前后能否瞄准、辨别下一处威胁与落脚点。看不清先改遮挡、出怪位或战区，别只缩小角色。普通房按风险取舍。
 
-区域房在胜出稿确定后，首次布局前恢复区域信息。已通过的实验也可从原封存组接续。首轮匿名包、顾问与首遇不读这部分。先恢复玩家在这一带经历过的事和已确认的方向。只给创作者与本房有关的事实。旧房名、旧方案、完整设定集和案例无需带回。
+区域房在胜出稿确定后，首次布局前才让单房总监对照房型、可空的短职责与邻接节奏。已通过的实验也可从原封存组接续。首轮匿名包、顾问与首遇不读这部分。先恢复玩家在这一带经历过的事和已确认的方向。只给创作者与本房有关的事实。旧房名、旧方案、完整设定集和案例无需带回。
 
 单房总监对照区域总监交接给一段自由提议，明确想守住的体验和仍不确定的判断。主设计师可以改剪影、路线或因果，也可提出更好的解释。下列问题用于寻找最值得试验的地方，不按项计分，不要求每间房配机关、宝箱或区域标志。
 
@@ -355,7 +364,7 @@ python3 tools/work_feedback.py style --authorized --lasting
 
 ### 延续与换人
 
-同一队列中，任务可设 `scope`。全局用 `global_director/global`，区域用 `region_director/region`（给 region 或 room），单房用 `director/room`（给 room）。旧 `director/global`、`director/region` 与仅给 region 的 director 队列按对应新角色派发。只给 room 时默认单房。旧 design-grill 访谈保留技能，可查状态、回收和重派，不沿用为总监会话。入口变动后旧回执按失效流程重派。美术总监用 `art/global`（默认），区域美术用 `art/region`，房间美术可用 `art/room`。level、environment 按 room 延续。斜线前为 role，后为 scope。美术匿名试稿照旧用 phase=ideation，无 scope。首稿、顾问、首遇和每次独审分别新开。
+同一队列中，任务可设 `scope`。全局用 `global_director/global`，区域用 `region_director/region`（给 region 或 room），单房用 `director/room`（给 room）。旧 `director/global`、`director/region` 与仅给 region 的 director 队列按对应新角色派发。只给 room 时默认单房。旧 design-grill 访谈保留技能，可查状态、回收和重派，不沿用为总监会话。入口变动后旧回执按失效流程重派。美术总监用 `art/global`（默认），区域美术用 `art/region`，房间美术可用 `art/room`。level、environment 按 room 延续。斜线前为 role，后为 scope。美术匿名试稿照旧用 phase=ideation，无 scope。首稿、初选总监、顾问、首遇和每次独审分别新开。
 
 ```bash
 python3 tools/dispatch.py -b "$board" start layout original_author --resume

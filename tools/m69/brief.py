@@ -61,6 +61,26 @@ def card(room):
     return duties, soft, kind == '开放'
 
 
+def conditions(room, states):
+    """Reviewed lock-45 meanings, keyed by the same anonymous ordinals as the ports."""
+    external = '需先完成对侧进度。从该口进入时已满足，无需在本房另设解锁。'
+    victory = '本房战斗结束并主动确认胜利。'
+    discovery = '发现通路的记录，不是实体锁。'
+    known = {
+        'encounter_P07_clear': victory if room == 'P07' else external,
+        'encounter_P21_clear': victory if room == 'P21' else external,
+        'town_east_wicket_open': '已从初开侧主动开通，此后双向通行。',
+        'forest_slope_return_open': '已从对侧开通，此后双向通行。',
+        'discover_p02_low_slope': discovery,
+        'discover_p04_old_road_niche': discovery,
+        'intro_active_skill': '主动领到新招式。' if room == 'P18' else external,
+        'town_arrival': '主动交谈取得出发线索。' if room == 'P08' else '已取得出发线索。',
+        'heart_inspected': '已带回调查凭据。' if room == 'P08' else '已取得调查凭据。',
+        'read_sign_p08': '主动阅读指路信息后留存记录，可再次阅读。不解锁通路、地图或设施。',
+    }
+    return {label: known[key] for key, label in states.items() if key in known}
+
+
 def space(world, room):
     """Numeric additions to anonymous_facts. Keep historical room_facts hashes intact."""
     if world.lock['content_version'] != 'world-room-model-45':

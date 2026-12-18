@@ -9,7 +9,9 @@ python3 tools/work_knowledge.py check
 python3 tools/work_knowledge.py select region_director resume --region P
 python3 tools/work_knowledge.py select ideation ideation --region P
 python3 tools/work_knowledge.py select environment merge --region P
-python3 tools/work_knowledge.py select blind review --region P
+python3 tools/work_knowledge.py select director selection --region P
+python3 tools/work_knowledge.py select region_review first --region P
+python3 tools/work_knowledge.py select blind blind --region P
 ```
 
 | 分类 | 来源和范围 |
@@ -21,7 +23,9 @@ python3 tools/work_knowledge.py select blind review --region P
 | experience | 原房间记录的体验摘要或区域总监签下的交接。记录已用体验、未兑现线索、下次关键取舍和还需验证的判断 |
 | lesson | 限定条件的经验，须有专业负责人确认及可追溯的证据 |
 
-阶段为 `ideation`、`merge`、`production`、`review`、`resume`。首轮构思和创意角色最多获得身份及工程事实。盲审和主调度的返回始终为空。区域用锁包区号，如 P，缺省只含全局条目。区域总监换会话时读取本区获派的当前交接和授权。手动查询可查旧记录。平原队列按[总监分工](../dispatch.md#总监分工与区域独审)单独绑定 M8，不自动附旧房经历和视觉案例。默认只展开最近四项经历、两项视觉范围及两项经验，更早的内容按具体疑问单独调取。
+常规查询阶段为 `ideation`、`merge`、`production`、`review`、`resume`。另有 `selection`、`first`、`blind` 三个隔离阶段，所有角色都返回空列表。查询 ideation 阶段或角色最多获得身份及工程事实。盲审和主调度的返回始终为空。区域用锁包区号，如 P，缺省只含全局条目。区域总监换会话时读取本区获派的当前交接和授权。手动查旧记录须有明确的追溯任务。平原队列按[总监分工](../dispatch.md#总监分工与区域独审)单独绑定 M8，不自动附旧房经历和视觉案例。默认只展开最近四项经历、两项视觉范围及两项经验，更早的内容按具体疑问单独调取。
+
+单房首稿和初选总监只接收[匿名流程](../dispatch.md#整房与美术)中各自的专用包。索引查询不用于补发先验，禁附原始房档、旧知识、旧问题和案例。即使已认可的实景也只能在合流后按范围对照画法。M8.4R 的宏观提案、逐房定位与动态观察分开维护，按[工作线](../worklines/plains_m8/scope.md)恢复。旧候选档不进索引，不作默认交接。
 
 ## 按专业投放经验
 
