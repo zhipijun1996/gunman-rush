@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101f20">
+  <meta name="referrer" content="no-referrer">
+  <title>与角兽同行 · 风铃平原 P11</title>
+  <link rel="stylesheet" href="$css">
+  <script defer src="$js"></script>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <p class="place"><b>P11</b> 风铃平原</p>
+      <nav aria-label="本页"><a href="#film">回放</a><a href="#map">全景</a></nav>
+    </div>
+    <div class="title">
+      <h1>与角兽同行</h1>
+      <span>动态灰盒</span>
+      <svg viewBox="0 0 124 56" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 46C45 46 56 53 122 42M32 44Q40 23 55 19M60 47Q64 19 93 9M72 47Q77 33 100 29M90 44Q95 22 113 16"/>
+          <path d="M55 46Q50 29 37 27M22 34H6M30 26H14M57 11H35M67 20H56"/>
+        </g>
+        <path fill="currentColor" d="M48 22Q51 13 64 15Q59 24 48 22M83 14Q87 4 103 4Q96 14 83 14M105 21Q109 12 122 12Q114 22 105 21M90 32Q94 24 109 26Q102 33 90 32"/>
+      </svg>
+    </div>
+    <p>实机输入回放 · 尚未制作正式美术</p>
+  </header>
+  <main>
+    <section id="film" aria-label="原速实机回放">
+      <video id="player" aria-label="完整回放" src="$film" poster="$poster" width="$width" height="$height" controls playsinline preload="none">
+        <a href="$film">打开完整回放</a>
+      </video>
+      <div class="takes" aria-label="选择回放" role="group">
+$links
+      </div>
+      <div class="row info">
+        <span id="timing" aria-live="polite">完整回放 · 原速</span>
+        <div class="files">
+          <a id="still" href="$poster" target="_blank" rel="noopener">海报</a>
+          <a id="raw" href="$film" target="_blank" rel="noopener">MP4 原片</a>
+        </div>
+      </div>
+    </section>
+    <section id="map">
+      <div class="row">
+        <h2>关卡全景</h2>
+        <a href="$map" target="_blank" rel="noopener">PNG 原图</a>
+      </div>
+      <a id="open" href="$map" aria-label="放大查看关卡全景">
+        <img src="$map" alt="风铃平原 P11 灰盒全景" width="$map_width" height="$map_height">
+      </a>
+      <p id="help" hidden>轻点放大 · 双指缩放 · 可横屏查看</p>
+    </section>
+  </main>
+  <dialog aria-label="关卡全景">
+    <div class="reader">
+      <div class="row">
+        <a href="$map" target="_blank" rel="noopener">PNG 原图</a>
+        <span>双指缩放 · 拖动</span>
+        <button id="close" autofocus>关闭</button>
+      </div>
+      <div id="stage">
+        <img src="$map" id="sheet" alt="风铃平原 P11 灰盒全景" draggable="false">
+      </div>
+      <div class="controls">
+        <button id="less" aria-label="缩小">−</button>
+        <button id="fit">整图</button>
+        <button id="fill">铺满</button>
+        <button id="more" aria-label="放大">＋</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
