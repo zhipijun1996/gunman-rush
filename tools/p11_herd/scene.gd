@@ -18,6 +18,9 @@ var loaded := false
 var signal_age := 9.0
 var sweep_age := 9.0
 var crystal_age := 9.0
+var trail: Array[Vector2] = []
+var loose_hay := Vector2.ZERO
+var release_time := -1.0
 var approaching := 0.0
 var wake := Vector2(-2000,-2000)
 
@@ -50,11 +53,19 @@ func after() -> void:
 			"load":
 				load_age = 0
 				loaded = true
-			"unload": sweep_age = 0
+			"unload":
+				loose_hay = Vector2(ev.x,ev.y)
+				release_time = t
+			"arrive": sweep_age = 0
+			"restock": loaded = false
 			"crystal": crystal_age = 0
 	approaching = 0
 	wake = Vector2(-2000,-2000)
 	if w.beasts and w.beasts.herd.size() > 1:
+		if w.beasts.cargo == "wind":
+			trail.push_front(w.beasts.cargo_p)
+		if trail.size() > 10 or (w.beasts.cargo != "wind" and not trail.is_empty()):
+			trail.pop_back()
 		var carrier = w.beasts.herd[1]
 		if carrier.state == "deliver" and not loaded:
 			approaching = clampf((2360-carrier.p.x)/160,0,1)
@@ -120,14 +131,23 @@ func _flag(top: Vector2, base: float, size: float) -> void:
 	_poly([-11,5,-21,5,-31,23+a*.7,-21,23+a*.5],Color("#fffad0"))
 	draw_set_transform(Vector2.ZERO)
 
-func _bale(x: float,y: float,angle := 0.0) -> void:
+func _bale(x: float,y: float,angle := 0.0,opacity := 1.0) -> void:
 	draw_set_transform(Vector2(x,y-13),angle)
-	_poly([-29,13,-28,-2,-18,-13,18,-13,28,-3,30,13],WOOD)
-	_poly([-26,10,-25,-1,-17,-11,17,-11,25,-2,27,10],GOLD)
-	_poly([-26,10,-25,-1,-15,-9,-12,4,26,3,27,10],STRAW)
+	_poly([-29,13,-28,-2,-18,-13,18,-13,28,-3,30,13],Color(WOOD,opacity))
+	_poly([-26,10,-25,-1,-17,-11,17,-11,25,-2,27,10],Color(GOLD,opacity))
+	_poly([-26,10,-25,-1,-15,-9,-12,4,26,3,27,10],Color(STRAW,opacity))
 	for a in [-10,11]:
-		draw_line(Vector2(a,-12),Vector2(a,11),WOOD,3)
+		draw_line(Vector2(a,-12),Vector2(a,11),Color(WOOD,opacity),3)
 	draw_set_transform(Vector2.ZERO)
+
+# Keep the same faceted silhouette in the thrown bale, on the animal and on the rack.
+static func draw_crystal(canvas: Node2D, p: Vector2, size := 1.0, opacity := 1.0) -> void:
+	canvas.draw_set_transform(p,0,Vector2.ONE*size)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-24),Vector2(18,-2),Vector2(0,24),Vector2(-18,-2)]),Color(WOOD,opacity))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-18),Vector2(13,-2),Vector2(0,18),Vector2(-13,-2)]),Color("#ffb321",opacity))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-18),Vector2(4,-3),Vector2(0,18),Vector2(-13,-2)]),Color("#ffec60",opacity))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-16),Vector2(-3,-2),Vector2(-12,-2)]),Color(Color.WHITE,opacity))
+	canvas.draw_set_transform(Vector2.ZERO)
 
 func _worker(origin: Vector2, action: float, fork: bool) -> void:
 	var bob := sin(t*3.2)*1.2 + (4 if fork else -4)*action
@@ -177,7 +197,11 @@ func _barn() -> void:
 			draw_arc(Vector2(2183,507),r,-2.68,-.45,14,LIGHT,2,true)
 			draw_arc(Vector2(2183,507),r+6,-2.4,-.72,14,LIGHT,2,true)
 		if not loaded:
-			_bale(2289-161*approaching,542-74*approaching-74*sin(approaching*PI),-approaching*TAU)
+			var x := 2289-161*approaching
+			var y := 542-74*approaching-74*sin(approaching*PI)
+			_bale(x,y,-approaching*TAU,w.beasts.herd[1].returning)
+			if approaching > .1 and w.beasts.cargo == "barn":
+				draw_crystal(self,Vector2(x,y-15),.6*smoothstep(.1,.5,approaching))
 
 
 func _rack() -> void:
@@ -188,13 +212,12 @@ func _rack() -> void:
 	_poly([-10,34,-4,0,5,0,11,34,0,29],Color("#d69942"))
 	draw_line(Vector2(-7,7),Vector2(7,7),WOOD,3)
 	draw_set_transform(Vector2.ZERO)
-	if not w.crystal:
-		draw_set_transform(LAND.CRYSTAL+Vector2(0,sin(t*4)*2))
-		_poly([0,-24,18,-2,0,24,-18,-2],WOOD)
-		_poly([0,-18,13,-2,0,18,-13,-2],Color("#ffb321"))
-		_poly([0,-18,4,-3,0,18,-13,-2],Color("#ffec60"))
-		_poly([0,-16,-3,-2,-12,-2],Color.WHITE)
-		draw_set_transform(Vector2.ZERO)
+	draw_set_transform(LAND.CRYSTAL)
+	_poly([-23,7,-15,7,0,21,15,7,23,7,13,23,16,29,-16,29,-13,23],WOOD)
+	_poly([-18,11,0,24,18,11,10,25,-10,25],GOLD)
+	draw_set_transform(Vector2.ZERO)
+	if w.beasts.cargo == "rack":
+		draw_crystal(self,LAND.CRYSTAL+Vector2(0,sin(t*4)*2))
 	elif crystal_age < .45:
 		for i in 8:
 			var n := Vector2.RIGHT.rotated(i*PI/4)
@@ -211,6 +234,20 @@ func _rack() -> void:
 		var y := 446-3*(i%6)-sin(age*5)*(7+2*(i%4))+age*age*24
 		_poly([x,y,x+8,y-4,x+13,y-3,x+4,y+1],GOLD if i%2 else LIGHT)
 
+func _wind_cargo() -> void:
+	var age := t-release_time
+	if age < .45:
+		for i in 10:
+			var x := loose_hay.x+(i*19)%48-28-age*(280+i*28)
+			var y := loose_hay.y+(i*7)%20-9-sin(age*6)*(16+i*5)
+			var c := GOLD if i%2 else STRAW
+			_poly([x,y,x+9,y-5,x+17,y-4,x+5,y+1],Color(c,1-smoothstep(.12,.45,age)))
+	for i in range(1,trail.size()):
+		var fade := (trail.size()-i)*.08
+		draw_line(trail[i-1],trail[i],Color(LIGHT,fade),3+fade*11,true)
+	if w.beasts.cargo == "wind":
+		draw_crystal(self,w.beasts.cargo_p,.75+.25*smoothstep(0,10,trail.size()))
+
 func _draw() -> void:
 	if not w:
 		return
@@ -221,3 +258,4 @@ func _draw() -> void:
 	_barn()
 	if bounds.intersects(Rect2(1170,160,402,350)):
 		_rack()
+	_wind_cargo()

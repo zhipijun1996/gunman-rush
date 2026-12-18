@@ -5,6 +5,9 @@ extends Node2D
 const Art = preload("res://herd_draw.gd")
 const BACK := 100.0
 const RUN := 260.0
+const RIDE_STEPS := 30
+const WIND_STEPS := 60
+const BALE := Vector2(-72,-116)
 const SPOTS := [
 	[3100, 768, 2706],
 	[2460, 568, 1990],
@@ -18,10 +21,17 @@ var birds := []
 var fx := []
 var normal_layers: int
 var art := Art.new()
+var cargo := "barn"
+var cargo_p := Vector2(2289,526)
+var ride_steps := 0
+var _release_p: Vector2
+var _release_tick: int
 
 
 func setup(world):
 	w = world
+	if w.crystal:
+		cargo = "claimed"
 	normal_layers = w.player.platform_floor_layers
 	z_index = 2
 	w.player.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
@@ -46,7 +56,7 @@ func setup(world):
 			"i":i, "p":p, "d":d, "home":p.x, "end":float(spot[2]),
 			"state":"graze", "age":0.0, "body":body, "deck":deck, "target":a,
 			"hay":0.0, "open":0.0, "stride":i*1.3, "on":false, "land":0.0,
-			"flock":false, "ring":1.0, "hit":false,
+			"flock":false, "ring":1.0, "hit":false, "returning":1.0,
 		}
 		herd.append(b)
 		if i == 0:
@@ -152,7 +162,12 @@ func _step(b, dt: float):
 	var prev: float = b.p.x
 	match b.state:
 		"graze":
-			_spook(b)
+			if b.returning < 1.0:
+				b.returning = minf(1.0,b.returning+dt/0.4)
+				if b.returning == 1.0:
+					b.target.collision_layer = 2
+			else:
+				_spook(b)
 		"paw":
 			if b.age >= 0.43:
 				_state(b,"ready")
@@ -182,7 +197,9 @@ func _step(b, dt: float):
 			b.p.x = move_toward(prev,b.end,dt*405)
 			if b.i == 1 and b.p.x <= 2200 and b.hay == 0:
 				b.hay = 1.0
-				_event(b,"load",Vector2(-72,-110))
+				if cargo == "barn":
+					cargo = "bale"
+				_event(b,"load",BALE)
 			if b.p.x == b.end and b.open == 1:
 				_state(b,"dock")
 				_event(b,"dock")
@@ -192,9 +209,6 @@ func _step(b, dt: float):
 				_event(b,"mount")
 		"glide":
 			b.p.x = move_toward(prev,850.0,dt*RUN)
-			if b.p.x <= 1536 and b.hay > 0:
-				b.hay = 0.0
-				_event(b,"unload",Vector2(-72,-110))
 			if b.p.x == 850:
 				b.deck.disabled = true
 				_state(b,"sink")
@@ -203,12 +217,57 @@ func _step(b, dt: float):
 			b.open = 1.0 - smoothstep(0.0,0.45,b.age)
 			if b.age > 0.55:
 				_state(b,"gone")
+		"gone":
+			if cargo == "bale" and absf(w.player.position.x-b.end) > 160:
+				_restock(b)
 	var dist := absf(b.p.x-prev)
 	b.stride += dist/22.0
 	b.target.position = b.p
 	b.body.position = b.p - Vector2(0,BACK-2)
 	if dist > 1 and b.state in ["charge","deliver"] and fmod(b.stride,PI) < dist/22.0:
 		_spray(b.p + Vector2(-42*b.d,-4),"dust",Vector2(-110*b.d,-33))
+
+
+func _restock(b):
+	# Clear the failed load only when the old wings have folded and the
+	# player has left the boarding edge. Return visibly if the barn is in view.
+	b.p.x = b.home
+	b.hay = 0.0
+	b.flock = false
+	b.returning = 0.0 if w.camera.x + 400 >= 2250 else 1.0
+	b.target.collision_layer = 2 if b.returning == 1.0 else 0
+	ride_steps = 0
+	cargo = "barn"
+	cargo_p = Vector2(2289,526)
+	_state(b,"graze")
+	_event(b,"restock")
+
+
+func _cargo_before():
+	if cargo == "bale":
+		cargo_p = herd[1].p + BALE
+	elif cargo == "wind":
+		var u := clampf(float(w.tick-_release_tick)/WIND_STEPS,0.0,1.0)
+		cargo_p = _release_p.lerp(w.level.CRYSTAL,u) - Vector2(0,94*sin(PI*u))
+		if u >= 1.0:
+			cargo = "rack"
+			cargo_p = w.level.CRYSTAL
+			w.event("arrive",cargo_p,{"i":1})
+
+
+func _ride(b):
+	# Board/dock is stationary. Count actual supported glide ticks, including
+	# re-landings, independent of input direction and platform velocity sync.
+	if not b.on or b.state != "glide" or b.age == 0 or not b.hay:
+		return
+	ride_steps += 1
+	if ride_steps == RIDE_STEPS:
+		b.hay = 0.0
+		_event(b,"unload",BALE)
+		if cargo == "bale":
+			cargo = "wind"
+			_release_p = cargo_p
+			_release_tick = w.tick
 
 
 func _spill(r, b):
@@ -272,6 +331,7 @@ func before():
 			fx.remove_at(j)
 	for b in herd:
 		_step(b,dt)
+	_cargo_before()
 	for bird in birds:
 		_fly(bird,dt)
 	# At the leading wing the animal and the rider both travel at run
@@ -304,6 +364,9 @@ func after():
 		if b.state == "charge" and not b.hit and _touches(tip,Vector2(16,22)):
 			b.hit = w.hurt("horn", tip)
 		traces.append([b.p.x,b.p.y,b.state])
+	_ride(herd[1])
+	w.log_extra.cargo = cargo
+	w.log_extra.ride_steps = ride_steps
 	for r in birds:
 		var active: bool = r.state in ["hover","dive","peck"] or (r.state == "perch" and herd[r.i].state == "charge")
 		if active and _touches(r.p,Vector2(16,11)):

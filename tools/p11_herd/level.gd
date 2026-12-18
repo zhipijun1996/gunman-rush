@@ -57,10 +57,14 @@ func solid(vertices: PackedVector2Array):
 	body.add_child(hit)
 	add_child(body)
 
+func _player_box() -> Rect2:
+	return Rect2(world.player.position-Vector2(12,18),Vector2(24,36))
+
+func touching_crystal() -> bool:
+	return _player_box().grow(16).has_point(CRYSTAL)
+
 func after():
-	var center: Vector2 = world.player.position
-	var box = Rect2(center-Vector2(12,18),Vector2(24,36))
-	if not world.crystal and box.grow(16).has_point(CRYSTAL):
+	if world.beasts.cargo == "rack":
 		world.collect(CRYSTAL)
-	if box.intersects(COMB):
+	if _player_box().intersects(COMB):
 		world.hurt("comb",Vector2(COMB.get_center().x,COMB.end.y))

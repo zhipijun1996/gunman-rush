@@ -1,5 +1,6 @@
 extends RefCounted
 
+const SCENE = preload("res://scene.gd")
 # The line across the wings stays locked to the collision surface.
 # Legs, neck and shoulder straps absorb the impact underneath it.
 const INK := Color("172a3e")
@@ -96,7 +97,7 @@ func _beast(b):
 	var squash := sin(b.land/.28*PI)*5
 	var tension := smoothstep(0,.27,b.age) if b.state=="ready" else 0.0
 	var bob: float = idle*2 + step*sin(phase*2.0)*3 + squash + tension*5
-	alpha = (0.36 if loop else 1.0)*(1.0-vanish)
+	alpha = (0.36 if loop else 1.0)*(1.0-vanish)*b.returning
 	_at(p,dir)
 	if not flight:
 		_poly(Color("16223760"),[-120,1,-40,-6,112,0,22,5])
@@ -170,6 +171,9 @@ func _beast(b):
 		_poly(BRONZE,[44,-110,84,-110,94,-127,103,-117,103,-103,44,-103])
 		_line(63,-129,63,-101,Color("765139"))
 		_line(85,-129,85,-101,Color("765139"))
+		if a.cargo == "bale":
+			var size := lerpf(.6,.75,a.ride_steps/30.0)
+			SCENE.draw_crystal(a,a.cargo_p+p-b.p,size,alpha)
 	alpha = 1
 
 
@@ -181,6 +185,8 @@ func _bird(r,b):
 		look = -0.54*r.d
 	if r.state == "perch" and b.state == "circle":
 		alpha = 0.35
+	if r.state == "perch":
+		alpha *= b.returning
 	_at(r.p,r.d,1,look)
 	var flap := -9.0 if fold else -11.0+sin(t*23+r.i)*17
 	_poly(RED,[-13,-5,6,-11,13,-7,21,1,10,6,3,12,-13,6,-30,10,-22,0,-29,-10],3,DARK)

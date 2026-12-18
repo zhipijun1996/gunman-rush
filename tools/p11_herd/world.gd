@@ -81,7 +81,7 @@ func setup(entry, claimed, options, route, replay):
 	_height = player.position.y
 	camera = Vector2(3000 if port == 2 else 400,_height-46)
 	_follow()
-	for key in ["level","scene","beasts","film"]:
+	for key in ["level","beasts","scene","film"]:
 		var path := "res://%s.gd" % key
 		if not FileAccess.file_exists(path): continue
 		var script = load(path)
@@ -187,8 +187,10 @@ func _resolved(results):
 			event("death",player.position)
 
 func collect(at: Vector2):
-	if crystal or not ctrl.active: return
+	if crystal or not ctrl.active or beasts.cargo != "rack": return
+	if at != level.CRYSTAL or not level.touching_crystal(): return
 	crystal = true
+	beasts.cargo = "claimed"
 	player.get_node("PlayerFeedback").reward_received(at)
 	GameAudio.cue(player,&"coin")
 	event("crystal",at)

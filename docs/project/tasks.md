@@ -6,7 +6,7 @@
 | P07-VISUAL-TRIAL | P07-A2 战后双提与无字引导的隔离试作 | AUTONOMOUS-WORK | done | [试作交接](worklines/autonomy/a2-handoff.md) |
 | PLAINS-DAWN-M5 | P06 归巢与 P07 连战接入正式世界，联测、触控、声音与手机复核 | P07-VISUAL-TRIAL | review | [双房交接](worklines/autonomy/m5-results.md) · [M5.6 甲壳与宝匣](worklines/autonomy/m56-results.md) |
 | ROOM-DEPTH-R0 | M7-R0 逐房调度、职责投递、创意删改重裁与独立质量否决 | AUTONOMOUS-WORK | done | [操作与边界](worklines/plains_r1/r0.md) |
-| PLAINS-P11-HERD | P11 与角兽同行动态灰盒，三路实机送审，正式美术暂停 | PLAINS-P11-REPICK | review | [灰盒交接](worklines/plains_herd/scope.md) |
+| PLAINS-P11-HERD | P11 与角兽同行 g2 送晶专项复测，正式美术暂停 | PLAINS-P11-REPICK | review | [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
 | PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |
 | PLAINS-P11-R4 | P11 第四轮两份新作与两份原样对照，只交用户亲审 | ROOM-DEPTH-R0 | review | [手机编号与批次](worklines/plains_r4/scope.md) |

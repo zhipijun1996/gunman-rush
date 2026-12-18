@@ -70,8 +70,19 @@ func test():
 	print("LEFT ENTRY EXIT PASS ",run_id)
 	tap(KEY_2)
 	for i in 4: await physics_frame
-	world.collect(Vector2(1433,331))
-	world.collect(Vector2(1433,331))
+	var start_pos: Vector2 = world.player.position
+	world.player.position = world.level.CRYSTAL
+	world.collect(world.level.CRYSTAL)
+	assert(not world.crystal and world.events.is_empty())
+	world.beasts.cargo = "rack"
+	world.player.position = start_pos
+	world.collect(world.level.CRYSTAL)
+	assert(not world.crystal and world.events.is_empty())
+	world.player.position = world.level.CRYSTAL
+	world.collect(world.level.CRYSTAL)
+	world.collect(world.level.CRYSTAL)
+	world.player.position = start_pos
+	assert(world.crystal and world.beasts.cargo == "claimed")
 	assert(world.events.size() == 1)
 	for i in 5:
 		assert(world.hurt("test",world.player.position+Vector2.RIGHT))
