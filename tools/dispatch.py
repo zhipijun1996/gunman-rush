@@ -17,7 +17,8 @@ WORK = 'docs/project/worklines'
 REWARD_RULES = 'docs/project/rewards.md'
 PACKETS = 'build/dispatch-packets'
 # Only production authors and directors can continue. The first scope is the default.
-SCOPES = {'director': ('region', 'global'), 'art': ('global', 'region', 'room'),
+SCOPES = {'global_director': ('global',), 'region_director': ('region',), 'director': ('room',),
+          'art': ('global', 'region', 'room'),
           'level': ('room',), 'environment': ('room',)}
 MEDIA = {'.png', '.jpg', '.webp', '.mp4', '.webm', '.ogg', '.wav', '.txt'}
 
@@ -73,21 +74,39 @@ def validate(plan, board):
         require(re.fullmatch(r'[a-z][a-z0-9_-]{0,47}', name), f'非法任务名 {name}')
         require(isinstance(t, dict) and set(t) <= {
             'role', 'brief', 'accept', 'rules', 'free', 'needs', 'room', 'read', 'write', 'review',
-            'region', 'phase', 'skill', 'selection', 'scope', 'rewards'
+            'region', 'phase', 'skill', 'selection', 'scope', 'rewards', 'm8'
         }, f'{name} 任务字段错误')
         for key in ('role', 'brief', 'accept', 'free'):
             string(t.get(key), key)
         if 'room' in t:
             string(t['room'], 'room')
-        require(t['role'] not in ('coordinator', 'blind', 'ideation', 'system_review'), '保留角色请走专用入口')
+        # Normalize legacy director scopes before routing, hashing and checking resumptions.
+        interview = t['role'] == 'director' and t.get('skill') == 'design-grill'
+        if t['role'] == 'director' and not interview:
+            scope = t.get('scope', 'region' if 'region' in t and 'room' not in t else 'room')
+            if scope in ('region', 'global'):
+                t['role'] = scope + '_director'
+                if t.get('skill') == 'region-creative-director':
+                    del t['skill']
+        require(t['role'] not in ('coordinator', 'blind', 'ideation', 'system_review', 'region_review'),
+                '保留角色请走专用入口')
         route(t['role'], t.get('skill'))
         if 'region' in t:
             string(t['region'], 'region')
         phase = t.get('phase', 'production')
         require(phase in ('ideation', 'merge', 'production', 'resume', 'review'), '未知阶段')
+        require(isinstance(t.get('m8', False), bool), 'm8 需要布尔值')
+        if t.get('m8'):
+            require(phase not in ('ideation', 'review') and not interview, '首稿、独审或访谈不加载区域方案')
+            require(t.get('region', 'P') == 'P' and ('room' in t or t.get('region') == 'P'
+                    and t['role'] in ('global_director', 'region_director', 'curator')),
+                    'M8 须指定平原区域或单房')
+        if t['role'] == 'region_director':
+            require('room' in t or t.get('region') not in (None, '*'), '区域总监需指定本区或房间')
         if 'scope' in t:
             scope = t['scope']
-            require(phase not in ('review', 'ideation') and scope in SCOPES.get(t['role'], ()),
+            allowed = ('room', 'region', 'global') if interview else SCOPES.get(t['role'], ())
+            require(phase not in ('review', 'ideation') and scope in allowed,
                     '此阶段或角色不能沿用该范围')
             require(scope == 'global' or 'room' in t or scope == 'region' and 'region' in t,
                     '缺少延续所需的房间或区域')
@@ -102,7 +121,8 @@ def validate(plan, board):
         string(review.get('brief'), 'review.brief')
         reviewer = review.get('role', 'quality')
         require(reviewer != 'system_review' or phase != 'ideation', '首轮构思不派系统整合审查')
-        require(reviewer in ('quality', 'gameplay_review', 'art_review', 'system_review')
+        require(reviewer != 'region_review' or phase != 'ideation', '首轮构思不派区域独审')
+        require(reviewer in ('quality', 'gameplay_review', 'art_review', 'system_review', 'region_review')
                 and (review['mode'] == 'peer' or 'role' not in review), '非法审核角色')
         for obj, key in [(t, 'read'), (t, 'write'), (t, 'rules'), (t, 'needs'), (review, 'read')]:
             items = obj.setdefault(key, [])
@@ -167,7 +187,11 @@ def split(data, name, fragment, board):
 
 
 def context(role, phase, region, skill=None):
-    return {'route': route(role, skill), 'knowledge': select(role, phase, region)}
+    knowledge = select(role, phase, region)
+    if region == 'P':
+        # Keep explicit archival queries available, never push former solutions into a new brief.
+        knowledge = [row for row in knowledge if row.get('category') not in ('experience', 'visual')]
+    return {'route': route(role, skill), 'knowledge': knowledge}
 
 
 def instructions(ctx):
@@ -215,6 +239,16 @@ def inputs(t):
     reviewer = 'blind' if r['mode'] == 'blind' else r.get('role', 'quality')
     info['worker'] = context(t['role'], t.get('phase', 'production'), region, t.get('skill'))
     info['reviewer'] = context(reviewer, 'review', region)
+    if t.get('m8'):
+        require(region == 'P', 'M8 限风铃平原')
+        from m8 import region as plains
+        try:
+            # Only the worker receives the projection. Its version and approval state
+            # participate in the same freshness check as all other declared inputs.
+            info['m8'] = plains.packet(plains.dataset(), plains.world(), t['role'],
+                                       t.get('room'), t.get('phase', 'production'))
+        except (KeyError, TypeError, IndexError) as exc:
+            raise ValueError('M8 资料失效，请复核区域来源') from exc
     return info
 
 
@@ -260,6 +294,8 @@ def packet(t, info, review=False, issues=()):
         data['职责范围'] = {'global': '全局', 'region': '区域', 'room': '房间'}[key[1]]
         if key[1] != 'global':
             data['职责范围'] += ' ' + key[2]
+    if info.get('m8'):
+        data['区域交接'] = info['m8']
     if 'winner' in info:
         data['唯一入选稿'] = info['winner']
         if 'drawing' in info:
@@ -278,7 +314,8 @@ def packet(t, info, review=False, issues=()):
 
 def session_key(t, info):
     scopes = SCOPES.get(t['role'])
-    if not scopes or t.get('phase') in ('review', 'ideation'):
+    # Legacy interviews can be reset or reissued, never resumed as a director.
+    if not scopes or t.get('phase') in ('review', 'ideation') or t.get('skill') == 'design-grill':
         return None
     scope = t.get('scope', scopes[0])
     region = info.get('facts', {}).get('plan', {}).get('region', t.get('region'))

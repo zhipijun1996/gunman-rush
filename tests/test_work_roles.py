@@ -16,7 +16,7 @@ class RoutingTest(unittest.TestCase):
     def test_every_skill_has_one_role_and_one_bounded_entry(self):
         names = {p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         owners = validate_roles(names)
-        self.assertEqual(len(owners), 29)
+        self.assertEqual(len(owners), 32)
         self.assertEqual(set(owners.values()), set(roles()))
         for skill, role in owners.items():
             with self.subTest(skill=skill):
@@ -39,6 +39,8 @@ class RoutingTest(unittest.TestCase):
 
     def test_protected_roles_and_stage_routes(self):
         for role, skill in {"ideation": "level-ideation", "blind": "godot-room-playtest-review",
+                            "global_director": "global-creative-director",
+                            "region_director": "regional-director", "region_review": "region-reviewer",
                             "director": "region-creative-director", "coordinator": "orchestrator",
                             "system_review": "system-integration-review",
                             "curator": "knowledge-curator", "art_review": "visual-director"}.items():
@@ -50,6 +52,8 @@ class RoutingTest(unittest.TestCase):
 
     def test_reject_unowned_duplicate_and_cross_role_requests(self):
         for role, skill in [("blind", "gameplay-reviewer"), ("ideation", "godot-room-art"),
+                            ("director", "regional-director"), ("region_director", "region-reviewer"),
+                            ("region_review", "global-creative-director"), ("global_director", "regional-director"),
                             ("../ideation", None), ("coordinator", "../orchestrator")]:
             with self.assertRaises(ValueError):
                 route(role, skill)

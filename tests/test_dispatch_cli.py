@@ -92,6 +92,48 @@ class DispatchCliTest(unittest.TestCase):
         self.b.write_text("改版交付", encoding="utf-8")
         self.cli("finish", "旧版通过", fails=True)
 
+    def test_region_review_is_fresh_and_peer_only(self):
+        self.board = self.board.with_name("region.json")
+        plan = dict(self.task, role="region_director", region="P",
+                    review={"mode": "peer", "role": "region_review", "brief": "独立查连续体验"})
+        for invalid in (dict(plan, role="region_review"), dict(plan, role="art", phase="ideation"),
+                        dict(plan, review=dict(self.task["review"], role="region_review")),
+                        dict(plan, scope="global"), dict(plan, region="*")):
+            self.init_plan({"goal": "非法派工", "tasks": {"a": invalid}}, fails=True)
+        self.init_plan({"goal": "区域检查", "tasks": {"a": plan}})
+        job = self.cli("start", "a", "regional")
+        self.assertIn("regional-director/SKILL.md", job["message"])
+        self.a.write_text("区域候选", encoding="utf-8")
+        self.cli("submit", "a", job["token"], "区域判断")
+        self.cli("review", "a", "regional", fails=True)
+        review = self.cli("review", "a", "outsider")
+        self.assertEqual(review["fork_turns"], "none")
+        self.assertIn("region-reviewer/SKILL.md", review["message"])
+        self.assertNotIn("区域判断", review["message"])
+        self.a.write_text("另一版", encoding="utf-8")
+        self.cli("approve", "a", review["token"], "覆核", fails=True)
+
+    def test_m8_board_matches_role_projections_and_isolates_review(self):
+        self.board = self.board.with_name('m8.json')
+        peer = dict(mode='peer', role='region_review', brief='独立推演')
+        planning = dict(self.task, role='region_director', region='P', m8=True, review=peer)
+        local = dict(self.task, role='director', room='P11', m8=True, write=[str(self.b)], review=peer)
+        self.init_plan({'goal': '派发测试', 'tasks': {'a': planning, 'b': local}})
+        for name, args in [('a', ['region_director']), ('b', ['director', '--room', 'P11'])]:
+            expected = json.loads(subprocess.check_output(
+                [sys.executable, 'tools/m8/region.py', 'packet', *args], encoding='utf-8', timeout=15))
+            job = self.cli('start', name, 'author_' + name)
+            message = job['message']
+            self.assertEqual(json.loads(message[message.index('{'):])['区域交接'], expected)
+            self.assertFalse(expected['construction'])
+            self.assertNotIn('画风未定', message)
+            if name == 'a':
+                self.a.write_text('仅测试', encoding='utf-8')
+                self.cli('submit', name, job['token'], '测试')
+                review = self.cli('review', name, 'independent')['message']
+                self.assertNotIn('区域交接', review)
+                self.assertNotIn(expected['identity'], review)
+
     def test_blind_rework_and_dependent_delivery(self):
         first = self.cli("start", "a", "author_a")["token"]
         self.a.write_text("初稿初稿", encoding="utf-8")

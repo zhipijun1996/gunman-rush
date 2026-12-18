@@ -6,7 +6,7 @@
 
 ```bash
 python3 tools/work_knowledge.py check
-python3 tools/work_knowledge.py select director resume --region P
+python3 tools/work_knowledge.py select region_director resume --region P
 python3 tools/work_knowledge.py select ideation ideation --region P
 python3 tools/work_knowledge.py select environment merge --region P
 python3 tools/work_knowledge.py select blind review --region P
@@ -21,7 +21,7 @@ python3 tools/work_knowledge.py select blind review --region P
 | experience | 原房间记录的体验摘要或区域总监签下的交接。记录已用体验、未兑现线索、下次关键取舍和还需验证的判断 |
 | lesson | 限定条件的经验，须有专业负责人确认及可追溯的证据 |
 
-阶段为 `ideation`、`merge`、`production`、`review`、`resume`。首轮构思和创意角色最多获得身份及工程事实。盲审和主调度的返回始终为空。区域用锁包区号，如 P，缺省只含全局条目。区域总监换会话时读取本区 resume 摘要和获派的当前授权。默认只展开最近四项经历、两项视觉范围及两项经验，更早的内容按具体疑问单独调取。
+阶段为 `ideation`、`merge`、`production`、`review`、`resume`。首轮构思和创意角色最多获得身份及工程事实。盲审和主调度的返回始终为空。区域用锁包区号，如 P，缺省只含全局条目。区域总监换会话时读取本区获派的当前交接和授权。手动查询可查旧记录。平原队列按[总监分工](../dispatch.md#总监分工与区域独审)单独绑定 M8，不自动附旧房经历和视觉案例。默认只展开最近四项经历、两项视觉范围及两项经验，更早的内容按具体疑问单独调取。
 
 ## 按专业投放经验
 
@@ -33,5 +33,5 @@ python3 tools/work_knowledge.py select blind review --region P
 
 1. 知识管理角色按[维护流程](../flows/curator.md)在同一 PR 中提出 `candidate`，引用仓库内真实材料。用 `sha256sum 文件路径` 计算 source 的 SHA-256。每个 id 唯一，topic 标明讨论对象，适用区域重叠的现行同类条目不能重复主题或摘要。单条不超过 200 字。
 2. 已核实的工程与游戏身份取 `by=canonical`，已有房间记录摘要取 `by=record`，逐字绑定已接受的设计目标和阶段。用户认可只能来自实际用户记录，`by=user` 只适用于本房认可的原范围。专业判断、通过测试、总监选稿均无权代签。索引校验不能验证人的身份，合并前由负责人核对原始证据。
-3. 新的区域决策用 `by=director`。经验由相关专业负责人确认，在来源文档的证据段单列一行 `确认 条目ID 角色ID 摘要原文`。复核来源版本与适用范围后转为 `current`，把最新条目排在末尾。变更总监时优先维护一个区域交接主题，复用该行并替换过期内容。
+3. 新的区域决策用 `by=region_director`，旧版已签交接保留 `by=director` 及原始证据。经验由相关专业负责人确认，在来源文档的证据段单列一行 `确认 条目ID 角色ID 摘要原文`。复核来源版本与适用范围后转为 `current`，把最新条目排在末尾。变更总监时优先维护一个区域交接主题，复用该行并替换过期内容。
 4. 被替代或仅历史有效的资料转为 `retired`。候选和历史均不分发。内容哈希不符时查询会排除该条，check 会报告失败。先复核具体变化再更新摘要和指纹，禁止自动刷新。用相关角色与盲审查询分别验证，最后检查索引和单元测试。

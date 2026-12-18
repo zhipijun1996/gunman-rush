@@ -53,6 +53,69 @@ class DispatchTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.init()
 
+    def test_unbound_plains_jobs_do_not_receive_archived_solutions(self):
+        from m8 import region as plains
+        with patch.object(plains, 'dataset', side_effect=AssertionError('unbound')):
+            for role in ('region_director', 'director', 'level', 'story', 'world', 'encounter', 'art'):
+                t = task('source.txt', role=role, region='P', read=[], rules=[])
+                info = dispatch.inputs(t)
+                text = dispatch.packet(t, info)
+                self.assertNotIn('区域交接', text)
+                self.assertIn('失序之钟', text)
+                for old in ('晾草架', '三座斜行', '画风未定', '跨区货闸'):
+                    self.assertNotIn(old, text)
+
+    def test_opt_in_region_summary_is_versioned_and_never_sent_to_peer(self):
+        from m8 import region as plains
+        self.plan['tasks']['source'] = task('source.txt', role='region_director', region='P', m8=True,
+                                             review=dict(role='region_review', mode='peer', brief='核路线'))
+        self.init()
+        data = dict(rooms=[dict(id='P11', type='旧版房型', purpose='目的')],
+                    record=dict(version='v1', decision=None, style='base', continuity=[]),
+                    direction=dict(identity='区域提议', questions=['待定取舍'], routes=[]))
+        with patch.object(plains, 'dataset', return_value=data), patch.object(plains, 'world', return_value={}), \
+                patch.object(plains, 'validate', return_value='version_1') as validate:
+            job = self.act('start', actor='planner')
+            self.assertIn('旧版房型', job['message'])
+            self.assertIn('待用户审阅', job['message'])
+            (self.root / 'source.txt').write_text('v1')
+            self.act('submit', token=job['token'], evidence='evidence')
+            review = self.act('review', actor='reviewer')
+            for secret in ('区域交接', '待定取舍', '旧版房型', '区域提议'):
+                self.assertNotIn(secret, review['message'])
+            validate.return_value = 'version_2'
+            self.assertEqual(self.act('status')['states']['source'], 'stale')
+            with self.assertRaises(ValueError):
+                self.act('approve', token=review['token'], evidence='outdated')
+            self.act('reset', reason='new version')
+            data['rooms'][0]['type'] = '新版房型'
+            updated = self.act('start', actor='new')['message']
+            self.assertNotIn('旧版房型', updated)
+            self.assertIn('新版房型', updated)
+
+    def test_m8_room_waits_for_current_approval_and_rejects_spoilers(self):
+        from m8 import region as plains
+        data = dict(rooms=[dict(id='P11')], record=dict(version='v1', decision=None),
+                    direction=dict(lead='提议正文'))
+        with patch.object(plains, 'dataset', return_value=data), patch.object(plains, 'world', return_value={}), \
+                patch.object(plains, 'validate', return_value='version_1') as validate, \
+                patch('work_room.room_facts', return_value={'plan': {'region': 'P'}}):
+            for role in ('director', 'enemy', 'engineer'):
+                t = task('source.txt', role=role, room='P11', m8=True, read=[], rules=[])
+                info = dispatch.inputs(t)
+                body = dispatch.packet(t, info)
+                self.assertIn('待用户审阅', body)
+                self.assertNotIn('提议正文', body)
+                self.assertFalse(info['m8']['construction'])
+            validate.side_effect = ValueError('版本失效')
+            with self.assertRaisesRegex(ValueError, '版本失效'):
+                dispatch.inputs(t)
+        for extra in (dict(role='art', phase='ideation', room='P11'), dict(role='region_director', region='R'),
+                      dict(role='region_director', region='P', phase='review'), dict(role='director', region='F')):
+            self.plan['tasks']['source'] = task('build/a.txt', m8=True, **extra)
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.init()
+
     def test_documented_capture_delivery_handoff(self):
         # Run the actual example with temporary byte fixtures, no game or network.
         doc = Path(__file__).resolve().parents[1] / 'docs/project/dispatch.md'

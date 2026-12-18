@@ -51,6 +51,10 @@ class FeedbackTests(unittest.TestCase):
             self.assertIn('限本次', result['memory'])
         self.assertEqual(work_feedback.plan('play')['owner'], dict(role='level', scope='room'))
         self.assertEqual(work_feedback.plan('region_art')['owner'], dict(role='art', scope='region'))
+        self.assertEqual(work_feedback.plan('game')['owner'], dict(role='global_director', scope='global'))
+        self.assertEqual(work_feedback.plan('region')['owner'], dict(role='region_director', scope='region'))
+        self.assertEqual(work_feedback.plan('region')['fresh'], ['blind', 'gameplay_review', 'region_review'])
+        self.assertEqual(work_feedback.plan('mixed')['owner'], dict(role='director', scope='room'))
         style = work_feedback.plan('style', lasting=True)
         self.assertEqual(style['owner'], dict(role='art', scope='global'))
         self.assertIn('候选', style['memory'])
@@ -172,11 +176,22 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(set(flow['states']), {'a', 'b', 'c', 'd', 'z'})
         self.assertEqual(self.board.read_bytes(), before)
 
+    def test_m8_impact_only_selects_bound_tasks_and_their_descendants(self):
+        self.init(a=task('a', 'region_director', region='P', m8=True),
+                  b=task('b', needs=['a']), c=task('c', 'region_director', region='P'))
+        impact = work_feedback.impact(self.board.name, changed=['tools/m8/data/record.json'])
+        self.assertEqual(impact['roots'], ['a'])
+        self.assertEqual(set(impact['states']), {'a', 'b'})
+        self.assertFalse(impact['unmatched'])
+
     def test_continuity_scopes_and_conflicts(self):
         for role, scope, room_b, allowed in (
                 ('level', 'room', 'P01', True), ('level', 'room', 'P02', False),
                 ('environment', 'room', 'R01', False), ('director', 'region', 'P02', True),
                 ('director', 'region', 'R01', False), ('director', 'global', 'R01', True),
+                ('region_director', 'region', 'P02', True), ('region_director', 'region', 'R01', False),
+                ('director', 'room', 'P01', True), ('director', 'room', 'P02', False),
+                ('global_director', 'global', 'R01', True),
                 ('art', 'global', 'R01', True), ('art', 'region', 'R01', False)):
             with self.subTest(role=role, scope=scope, room=room_b):
                 self.init(**{n: task(n, role, room=room, scope=scope)
@@ -189,6 +204,31 @@ class FeedbackTests(unittest.TestCase):
                 self.assertEqual(self.act('start', 'b', actor='author', resume=True)['target'], 'author')
                 with self.assertRaises(ValueError):
                     self.act('start', 'c', actor='author', resume=True)
+
+    def test_legacy_interviews_still_load_and_reset_without_resuming(self):
+        for scope in ('global', 'region'):
+            self.init(**{n: task(n, 'director', scope=scope, region='P', skill='design-grill')
+                         for n in ('a', 'b')})
+            self.assertIn('design-grill/SKILL.md', self.submit(text=scope)['message'])
+            self.assertEqual(self.act('status')['states']['a'], 'submitted')
+            with self.assertRaises(ValueError):
+                self.act('start', 'b', actor='author', resume=True)
+            self.act('reset', reason='new brief')
+            self.assertEqual(self.act('status')['states']['a'], 'ready')
+
+    def test_directors_default_to_distinct_scopes(self):
+        self.init(a=task('a', 'director', room='P01'), b=task('b', 'director', room='P02'),
+                  c=task('c', 'region_director', room='P01'), d=task('d', 'global_director'),
+                  legacy=task('legacy', 'director', region='P', skill='region-creative-director'))
+        first = self.submit()
+        self.assertIn('房间 P01', first['message'])
+        self.assertIn('region-creative-director/SKILL.md', first['message'])
+        for name in ('b', 'c', 'd'):
+            with self.assertRaises(ValueError):
+                self.act('start', name, actor='author', resume=True)
+        self.assertIn('regional-director/SKILL.md', self.submit('planner', 'c')['message'])
+        self.assertEqual(self.act('start', 'legacy', actor='planner', resume=True)['target'], 'planner')
+        self.assertIn('global-creative-director/SKILL.md', self.submit('lead', 'd')['message'])
 
     def test_fresh_observers_and_new_token_for_original_author(self):
         a = task('build/a', room='P01')
@@ -254,8 +294,8 @@ class FeedbackTests(unittest.TestCase):
                 self.init(a=task('a', role, scope='global'))
 
     def test_stale_prerequisite_expires_the_old_session(self):
-        self.init(a=task('a', 'world'), b=task('b', 'director', room='P01', needs=['a']),
-                  c=task('c', 'director', room='P02'))
+        self.init(a=task('a', 'world'), b=task('b', 'region_director', room='P01', needs=['a']),
+                  c=task('c', 'region_director', room='P02'))
         self.submit()
         review = self.act('review', actor='peer')
         self.act('approve', token=review['token'], evidence='verified')

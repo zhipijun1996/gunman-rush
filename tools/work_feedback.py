@@ -23,11 +23,11 @@ ROUTES = {
                '同镜头对照修改前后，检查角色、落点和危险轮廓。'),
     'region_art': ('art', 'composition', 'art_review', '受影响区域的视觉方向与试稿',
                    '跨房对照同尺度实机，区分局部取景与区域共性。'),
-    'region': ('director', 'world', 'gameplay_review', '区域方向与相邻衔接',
+    'region': ('region_director', 'world', 'region_review', '区域方向与相邻衔接',
                '按真实邻接和能力状态复走受影响来向及去向。'),
-    'style': ('art', 'director', 'art_review', '全局画风的小样与直接消费者',
+    'style': ('art', 'global_director', 'art_review', '全局画风的小样与直接消费者',
               '跨区域对照代表性画面，检查新方向的适用范围和例外。'),
-    'game': ('director', 'level', 'gameplay_review', '全局体验方向及受影响玩法',
+    'game': ('global_director', 'level', 'gameplay_review', '全局体验方向及受影响玩法',
              '用多个区域的真实走法验证改变的收益与代价。'),
     'bug': ('engineer', 'integration', 'quality', '最小复现与直接消费者',
             '固定输入、构建和端点，重放原故障并复查邻接路径。'),
@@ -41,12 +41,14 @@ ROUTES = {
 def plan(issue, lasting=False, authorized=False):
     owner, consult, review, start, retest = ROUTES[issue]
     scope = {'style': 'global', 'game': 'global', 'region_art': 'region',
-             'region': 'region', 'mixed': 'region', 'layout': 'room',
+             'region': 'region', 'mixed': 'room', 'layout': 'room',
              'play': 'room', 'visual': 'room', 'reward': 'room'}.get(issue)
     worker = {'role': owner}
     if scope:
         worker['scope'] = scope
     checks = [review] if issue in ('bug', 'evidence', 'mixed') else ['blind', review]
+    if issue == 'region':
+        checks.insert(1, 'gameplay_review')
     dispatch.require({owner, *checks, *([consult] if consult else [])} <= roles().keys(), '角色表缺少负责人或复核者')
     return dict(owner=worker, consult=consult, fresh=checks, rework=start, retest=retest,
                 confirm='已确认该范围' if authorized else
@@ -71,6 +73,9 @@ def impact(board, name=None, changed=()):
             paths = set(t['read'] + t['write'] + review['read'])
             paths.update(route(t['role'], t.get('skill'))['read'])
             paths.update(route(reviewer)['read'])
+            if t.get('m8'):
+                from m8.region import FILES
+                paths.update(f'tools/m8/data/{key}.json' for key in FILES)
             if paths.intersection(changed):
                 roots.add(n)
                 unmatched -= paths

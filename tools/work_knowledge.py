@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'docs/project/knowledge/index.json'
 PHASES = ('ideation', 'merge', 'production', 'review', 'resume')
 WINDOW = {'experience': 4, 'visual': 2, 'lesson': 2}
-# Director continuity is regional. Blind observers get nothing, even after a reveal.
+# Blind observers get nothing, even after a reveal.
 AUDIENCE = {
     'identity': '*',
     'engineering': {'ideation', 'level', 'challenge', 'encounter', 'player', 'enemy', 'engineer',
                     'integration', 'animation', 'gameplay_review', 'composition', 'environment'},
-    'world': {'world', 'director', 'integration', 'engineer', 'story'},
+    'world': {'world', 'region_director', 'director', 'integration', 'engineer', 'story'},
     'visual': {'director', 'art', 'art_review', 'composition', 'environment', 'animation'},
-    'experience': {'director', 'world', 'level', 'story', 'encounter'},
+    'experience': {'region_director', 'director', 'world', 'level', 'story', 'encounter'},
     'lesson': {'director', 'quality', 'gameplay_review', 'art_review', 'engineer', 'integration'},
 }
 LESSON_RECIPIENTS = AUDIENCE['lesson'] | {'art', 'environment', 'animation'}
@@ -77,7 +77,9 @@ def check_source(row, role_ids):
                     '用户认可范围或来源不符')
     else:
         if category == 'experience':
-            require(row['region'] != '*' and owner == 'director', '区域交接需总监维护且限区')
+            # Historical regional handoffs retain their signed director attribution.
+            require(row['region'] != '*' and owner in ('region_director', 'director'),
+                    '区域交接需总监维护且限区')
         require(owner in role_ids and owner not in ('coordinator', 'curator', 'blind'),
                 '需由专业负责人确认')
         marker = f"确认 {row['id']} {owner} {row['summary']}"

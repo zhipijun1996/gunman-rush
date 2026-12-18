@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>风铃平原 · $title｜失序之钟 M8.4</title>
+<style>$style</style>
+</head>
+<body id="top">
+<header>
+  <div class="cover">
+    <img src="../herd-dawn/panorama.png" alt="粉金穗浪里的风车、吊台和同行的兽">
+    <div class="mast">
+      <b>失序之钟　/　区域设计</b><span>M8.4　待审</span>
+    </div>
+    <h1>风铃平原</h1>
+    <a class="credit" href="../herd-dawn/panorama.png">P11 待议候选图，沿用 P06《晨潮》画风</a>
+  </div>
+  <div class="intro">
+    <h2>$title</h2>
+    <p>$lead</p>
+  </div>
+</header>
+<nav aria-label="章节">
+  <a href="#decisions">待定</a><a href="#map">地图</a><a href="#rooms">房间</a>
+  <a href="#journey">旅程</a><a href="#ecology">生态</a><a href="#assets">资产</a>
+</nav>
+<main>
+  <section id="decisions" class="paper">
+    <h2><i>01</i>待你决定</h2>
+    <p class="hint">区域提案，尚未定稿。先看取舍，也可以<a href="#map">从整图进房</a>，或<a href="#journey">沿旅程阅读</a>。</p>
+    $questions
+  </section>
+  <div class="atlas">
+    <section id="map">
+      <h2><i>02</i>平原全图</h2>
+      <p class="hint">V45 · 22 房，30 道门。点房号读提案，放大后可滑动查看。</p>
+      <div class="sheet">
+        <div class="tools">
+          <label><select aria-label="地图按类型或旅程筛选" data-filter>$options</select></label>
+          <button id="minus" aria-label="缩小地图" disabled>−</button>
+          <button id="fit" aria-label="恢复全图" disabled>全图</button>
+          <button id="plus" aria-label="放大地图">＋</button>
+        </div>
+        <div id="viewport" tabindex="0" aria-label="可缩放地图">
+          $svg
+        </div>
+        <div class="keys">数字为 P 房号　<span>━</span> 开口　<em>━</em> 附条件　字母为区外</div>
+      </div>
+      <div id="itinerary" hidden>
+        $itineraries
+        <a id="read-stop" href="#P01"></a>
+      </div>
+      <div class="swatches" role="group" aria-label="地图按提案类型筛选">$swatches</div>
+    </section>
+    <section id="rooms">
+      <h2><i>03</i>逐房手记</h2>
+      <div class="index-head">
+        <select aria-label="房间按类型或旅程筛选" data-filter>$options</select>
+        <span id="count" aria-live="polite">22 间</span>
+      </div>
+      <div class="index">$index</div>
+      <div id="reader">$cards</div>
+    </section>
+  </div>
+  <section id="journey" class="paper">
+    <h2><i>04</i>走一趟平原</h2>
+    <p class="identity">$identity</p>
+    $sections
+    <h3 class="sub">沿途看什么</h3>
+    <p class="hint">房号依次排列，点进房间查相邻开口。旅程中的动作与遭遇供讨论，仍需实走验证。</p>
+    $routes
+  </section>
+  <section id="ecology" class="paper">
+    <h2><i>05</i>沿途重逢</h2>
+    $arcs
+  </section>
+  <section id="assets" class="paper">
+    <h2><i>06</i>可用资产</h2>
+    <p class="hint">来源和状态按本次盘点记录。房卡中的借用建议留给作者取舍。</p>
+    <div class="links">$groups</div>
+    $inventory
+  </section>
+</main>
+<footer><a href="#top">回到封面</a><small>失序之钟 · 风铃平原　M8.4　/　V45<br>提案 $signature　·　页面 $edition</small></footer>
+<script>$script</script>
+</body>
+</html>

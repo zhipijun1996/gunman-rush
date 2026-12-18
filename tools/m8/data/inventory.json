@@ -1,0 +1,936 @@
+[
+  {
+    "id": "patrol",
+    "group": "生物",
+    "name": "巡逻虫",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P13",
+      "P19"
+    ],
+    "fact": "沿地面来回爬，到台沿转身，碰上会受伤。",
+    "advice": "留一小段空地，让人看准折返再从背后过去。",
+    "source": "docs/data/enemies/plains.md"
+  },
+  {
+    "id": "charger",
+    "group": "生物",
+    "name": "冲锋怪",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P04",
+      "P05",
+      "P09",
+      "P13",
+      "P19"
+    ],
+    "fact": "蓄势后直冲，锁定方向后不会中途掉头。",
+    "advice": "让扑空时的刹步足够明显，方便追上去补枪。",
+    "source": "docs/data/enemies/plains_charger.md"
+  },
+  {
+    "id": "sentry",
+    "group": "生物",
+    "name": "单发哨兵",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P09"
+    ],
+    "fact": "守在固定位置，瞄好后沿一条线开火。",
+    "advice": "留出能探头看清枪口、再退回去的掩体。",
+    "source": "docs/data/enemies/plains.md"
+  },
+  {
+    "id": "diver",
+    "group": "生物",
+    "name": "俯冲体",
+    "status": "在用",
+    "rooms": [
+      "P07",
+      "P09"
+    ],
+    "fact": "P09的飞兽冲向刚锁定的位置再回巢。P07的同类会压低身子横冲。",
+    "advice": "横冲前让飞兽和中台同时入眼，能看出往哪边躲。",
+    "source": "production/rooms/plains/p07/flock.gd"
+  },
+  {
+    "id": "hopper",
+    "group": "生物",
+    "name": "跃击兽",
+    "status": "在用",
+    "rooms": [
+      "P07"
+    ],
+    "fact": "按弧线扑向落点，也会压低中台给飞兽让路。第二波多一只从近处扑来。",
+    "advice": "留住起跳前的弧线，落点别让别的兽挡住。",
+    "source": "production/rooms/plains/p07/flock.gd"
+  },
+  {
+    "id": "beetle",
+    "group": "生物",
+    "name": "伏壳甲虫",
+    "status": "在用",
+    "rooms": [
+      "P06"
+    ],
+    "fact": "受惊后退到坑底。壳能挡弹、托人，打中腹部会缩脚，死后空壳还能踩。",
+    "advice": "保住借活背跳走和趁缩脚穿过两种走法。",
+    "source": "docs/data/enemies/shell_beetle.md"
+  },
+  {
+    "id": "nest",
+    "group": "生物",
+    "name": "归巢白鸟",
+    "status": "在用",
+    "rooms": [
+      "P06"
+    ],
+    "fact": "小鸟随吊篮升起，飞回巢里与母鸟碰喙。母鸟撒出五枚金币，拾到才入账。",
+    "advice": "让上升途中仍看得见小鸟，保留不送鸟也能走的低路。",
+    "source": "production/rooms/plains/p06/ferry.gd"
+  },
+  {
+    "id": "people",
+    "group": "生物",
+    "name": "镇上居民",
+    "status": "在用",
+    "rooms": [
+      "P08"
+    ],
+    "fact": "米拉、诺拉、莱昂和艾达各有买卖，杜兰能交谈。能见到谁要看旅程进度。",
+    "advice": "把交谈和买东西的入口分清，别让人以为得先付钱。",
+    "source": "production/game/content/world_content_sites.gd"
+  },
+  {
+    "id": "bud",
+    "group": "生物",
+    "name": "浮铃芽",
+    "status": "在用",
+    "rooms": [
+      "P18"
+    ],
+    "fact": "悬在空中，碰到不会受伤。可用来练习空中命中续枪，打散后还会聚回来。",
+    "advice": "让靶和出路同时入眼，想直接走的人也能辨路。",
+    "source": "docs/data/enemies/plains.md"
+  },
+  {
+    "id": "bellstrider",
+    "group": "生物",
+    "name": "鸣铃巡航机",
+    "status": "在用",
+    "rooms": [
+      "P21"
+    ],
+    "fact": "会滚冲、敲出地波、抛铃。上端主铃一直能打，躲过攻击后更好瞄准。",
+    "advice": "区分半途刹车和真正停稳，别让抛铃盖住头顶弱点。",
+    "source": "production/game/bosses/bellstrider/bellstrider_encounter.gd"
+  },
+  {
+    "id": "windkeeper",
+    "group": "生物",
+    "name": "牧风者",
+    "status": "在用",
+    "rooms": [
+      "P22"
+    ],
+    "fact": "可自行决定是否挑战。它会追身扑击，末段地面冒刺，胜后可另取逐风鞋簧。",
+    "advice": "在地刺冒出前让人看见能跳上的台面，退路也要认得出。",
+    "source": "production/game/bosses/windkeeper/windkeeper_pressure_encounter.gd"
+  },
+  {
+    "id": "fan",
+    "group": "生物",
+    "name": "飞羽铃哨与行枝铃哨",
+    "status": "库内",
+    "rooms": [],
+    "fact": "一种悬空，一种沿地巡行。瞄准后都打出三枚扇形弹。",
+    "advice": "若再用，先让人从翅膀和脚步分清谁会换位。",
+    "source": "docs/data/enemies/plains.md"
+  },
+  {
+    "id": "root_bell",
+    "group": "生物",
+    "name": "根铃",
+    "status": "库内",
+    "rooms": [],
+    "fact": "盯住同层地面的一处落点，再震出短促脉冲。预警时伤到它就能打断。",
+    "advice": "让地面标记停在原处，换位后能看清自己已经躲开。",
+    "source": "production/game/enemies/behaviors/root_bell_behavior.gd"
+  },
+  {
+    "id": "herd",
+    "group": "生物",
+    "name": "角兽",
+    "status": "试作",
+    "rooms": [
+      "P11"
+    ],
+    "fact": "已获确认的单房灰盒里，打中躯体会响铃，角兽收角展背，能驮人过沟。",
+    "advice": "加重刨地预警，收角前别让人误以为已经能踩。",
+    "source": "tools/p11_herd/beasts.gd"
+  },
+  {
+    "id": "birds",
+    "group": "生物",
+    "name": "红鸟",
+    "status": "试作",
+    "rooms": [
+      "P11"
+    ],
+    "fact": "单房里，角兽身边的红鸟会惊起扑人，提前打中能把它赶走。",
+    "advice": "让尖喙和扑来的方向清楚，远看也好与归巢白鸟分开。",
+    "source": "tools/p11_herd/beasts.gd"
+  },
+  {
+    "id": "cart",
+    "group": "机关",
+    "name": "量水渡架",
+    "status": "在用",
+    "rooms": [
+      "P02"
+    ],
+    "fact": "站上车面向上握柄，左右驾驶，松杆停车，可在渠中途下井。",
+    "advice": "停车时让井沿露出车底，给人决定下不下去的时间。",
+    "source": "production/rooms/world/P02.json"
+  },
+  {
+    "id": "dock",
+    "group": "机关",
+    "name": "召回吊台",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P08",
+      "P10",
+      "P12",
+      "P13"
+    ],
+    "fact": "能从岸边把台子叫回来，再搭它跨过断层或升降。",
+    "advice": "让两岸都看得出召回位置，错过一趟也知道怎么办。",
+    "source": "production/game/world/components/world_moving_platform.gd"
+  },
+  {
+    "id": "shuttle",
+    "group": "机关",
+    "name": "往复载台",
+    "status": "在用",
+    "rooms": [
+      "P09",
+      "P18",
+      "P20"
+    ],
+    "fact": "台子沿固定路线往返。旧田具窝的升降台要先踩板启动。",
+    "advice": "让台面停靠时能看见下一跳，减少原地空等。",
+    "source": "production/game/world/components/world_moving_platform.gd"
+  },
+  {
+    "id": "rail",
+    "group": "机关",
+    "name": "铜轨车",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P09"
+    ],
+    "fact": "射击车端可把车送往下一站，射来的方向会改变走向。",
+    "advice": "保留端头的受击动作，让人看清是往哪一站走。",
+    "source": "production/game/world/components/world_shot_rail.gd"
+  },
+  {
+    "id": "spring",
+    "group": "机关",
+    "name": "果园弹板",
+    "status": "在用",
+    "rooms": [
+      "P05"
+    ],
+    "fact": "踩中就往斜上方弹，可借力登高。",
+    "advice": "弹起前先露出枝头，方便判断会落在哪边。",
+    "source": "production/rooms/world/P05.json"
+  },
+  {
+    "id": "branch",
+    "group": "机关",
+    "name": "修枝棚金芽",
+    "status": "在用",
+    "rooms": [
+      "P05"
+    ],
+    "fact": "打中后从根部向一侧展枝，停射后逐渐缩回。",
+    "advice": "让最后一段能踩的枝尖清楚可见。",
+    "source": "production/rooms/world/P05.json"
+  },
+  {
+    "id": "lure",
+    "group": "机关",
+    "name": "引声铃",
+    "status": "在用",
+    "rooms": [
+      "P05"
+    ],
+    "fact": "开枪敲响，附近还没交战的地面巡敌能循声靠近。",
+    "advice": "让第一步转向和铃响对得上，方便趁空过去。",
+    "source": "production/game/enemies/enemy_actor.gd"
+  },
+  {
+    "id": "bells",
+    "group": "机关",
+    "name": "双铃渡",
+    "status": "在用",
+    "rooms": [
+      "P06"
+    ],
+    "fact": "近处对准左右两铃开枪，回风各抬一块踏板。双铃到位后可回井乘篮，近路也会伸出。",
+    "advice": "保留可跟着跑的风痕，第一只铃响后还能看出缺哪一边。",
+    "source": "production/rooms/plains/p06/mechanism.gd"
+  },
+  {
+    "id": "hook",
+    "group": "机关",
+    "name": "钩环与门闩",
+    "status": "在用",
+    "rooms": [
+      "P06",
+      "P10"
+    ],
+    "fact": "P06西口的环拉开门闩，不能悬挂。P10连排钩点可以挂住。",
+    "advice": "给门闩画清牵动的杆件，别把它看成下一处吊点。",
+    "source": "production/rooms/plains/p06/room.gd"
+  },
+  {
+    "id": "sink",
+    "group": "机关",
+    "name": "承重沉台",
+    "status": "在用",
+    "rooms": [
+      "P07"
+    ],
+    "fact": "中台受人或跃击兽压住会沉下，腾空后升回。沉得够低就能从横冲下方通过。",
+    "advice": "把台沿与飞兽冲线留在同一画面，能判断还差多少高度。",
+    "source": "production/rooms/plains/p07/carrier.gd"
+  },
+  {
+    "id": "arena",
+    "group": "机关",
+    "name": "封场闸",
+    "status": "在用",
+    "rooms": [
+      "P07",
+      "P21",
+      "P22"
+    ],
+    "fact": "战斗开始时闸门合拢。驿路要连过两波，另两处分别面对巡航机和牧风者。",
+    "advice": "给收闸留足预警，确认胜利与主动领奖也要能分清。",
+    "source": "production/game/content/world_encounter_arena.gd"
+  },
+  {
+    "id": "winch",
+    "group": "机关",
+    "name": "一轴双提",
+    "status": "在用",
+    "rooms": [
+      "P07"
+    ],
+    "fact": "清完两波后，站在东侧低台向上确认，绞索同时提台、抬闸。射铃不能放行。",
+    "advice": "保留碰锁后沿绳返回低台的光，手势只在能操作时出现。",
+    "source": "production/rooms/plains/p07/ensemble.gd"
+  },
+  {
+    "id": "wicket",
+    "group": "机关",
+    "name": "单侧开闩",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P08",
+      "P09"
+    ],
+    "fact": "镇东小门从P09一侧首开，起点林门从林侧首开。打开后都可往返。",
+    "advice": "在没有把手的一侧露出闩头，提醒人从对面来开。",
+    "source": "production/rooms/world/world_shortcut_gate.gd"
+  },
+  {
+    "id": "flip",
+    "group": "机关",
+    "name": "风铃翻桥",
+    "status": "在用",
+    "rooms": [
+      "P12"
+    ],
+    "fact": "击铃后两块桥板一同翻转，再击可换回。",
+    "advice": "让岸上能先看一遍翻动方向，别藏住回程的射位。",
+    "source": "production/rooms/world/P12.json"
+  },
+  {
+    "id": "plate",
+    "group": "机关",
+    "name": "田具踏板",
+    "status": "在用",
+    "rooms": [
+      "P20"
+    ],
+    "fact": "踩下后带动升降台，离开踏板后还继续传力十秒。",
+    "advice": "让踏板回弹时能看见台子还在走。",
+    "source": "production/rooms/world/P20.json"
+  },
+  {
+    "id": "chest",
+    "group": "机关",
+    "name": "金币宝箱",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P03",
+      "P05",
+      "P06",
+      "P11",
+      "P16",
+      "P17"
+    ],
+    "fact": "开箱后金币散落，拾到才入账。双铃渡两箱分别为35币、12币。风铃上路的正式房有一只五币箱。",
+    "advice": "留住开盖、散落和拾到的先后，能回头找没捡完的币。",
+    "source": "production/game/world/components/world_coin_chest.gd"
+  },
+  {
+    "id": "bell_kit",
+    "group": "机关",
+    "name": "铃门、铃台与铃栈道",
+    "status": "库内",
+    "rooms": [],
+    "fact": "击铃可开门、启动车台，或让几处短时落点连成栈道。",
+    "advice": "同处只突出一个受铃控制的目标，先看清再起跳。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "drive",
+    "group": "机关",
+    "name": "配重台与风车",
+    "status": "库内",
+    "rooms": [],
+    "fact": "双台能一升一降，风车转轴能带着多个落点一起转。",
+    "advice": "露出共用的绳或轴，让人能猜中下一块台面去哪儿。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "passage",
+    "group": "机关",
+    "name": "换路与永久开路",
+    "status": "库内",
+    "rooms": [],
+    "fact": "机关可在两条通路间切换，也能一次放下横梁或开闸。",
+    "advice": "一次开通的路要留下停稳的形状，返程不用再找开关。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "rope",
+    "group": "机关",
+    "name": "移动钩与牵引块",
+    "status": "库内",
+    "rooms": [],
+    "fact": "钩端能跟着机关移动，牵引重物还能改变原来的通路。",
+    "advice": "拉动前露出行程尽头，方便选松钩时机。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "portal",
+    "group": "机关",
+    "name": "成对移位门",
+    "status": "库内",
+    "rooms": [],
+    "fact": "一对入口能在同一房间内把人送到另一处。",
+    "advice": "保留能同时望见两端的角度，出口旁留站位。",
+    "source": "production/config/world_elements/definitions/traversal.portal_pair.json"
+  },
+  {
+    "id": "freight",
+    "group": "机关",
+    "name": "推箱与落锤",
+    "status": "库内",
+    "rooms": [],
+    "fact": "推箱可改变遮挡或压住踏板。重物落下后也能占住一段路。",
+    "advice": "让重物预定停下的位置先露出来。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "traps",
+    "group": "机关",
+    "name": "压机、齿轮与发射器",
+    "status": "库内",
+    "rooms": [],
+    "fact": "压机有停歇，齿轮沿轨迹走，发射器按节拍封住一条射线。",
+    "advice": "留一处能站着看完一轮的地方。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "delivery",
+    "group": "机关",
+    "name": "角兽送币",
+    "status": "试作",
+    "rooms": [
+      "P11"
+    ],
+    "fact": "单房灰盒中，实际被中段角兽驮满半秒，一枚五币金币才飞向晾架。碰到才收下。",
+    "advice": "保留要同行才能取币的条件，接入时与上路原有五币只算一份。",
+    "source": "docs/project/worklines/plains_herd/scope.md"
+  },
+  {
+    "id": "gun",
+    "group": "环境",
+    "name": "醒来拾枪",
+    "status": "在用",
+    "rooms": [
+      "P01"
+    ],
+    "fact": "醒来后亲手拾起手枪，就能向脚下射击，借反冲登上晾草架。",
+    "advice": "让枪与第一处能借力够到的踏沿都看得清。",
+    "source": "production/rooms/world/p01_waking.gd"
+  },
+  {
+    "id": "sign",
+    "group": "环境",
+    "name": "路牌",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P02",
+      "P03",
+      "P05"
+    ],
+    "fact": "可停下读反冲、驾车、铜轨换站与修枝棚的提示。",
+    "advice": "把牌留在试之前能停脚、失误后也能回来的地方。",
+    "source": "production/game/world/elements/world_room_assembly.gd"
+  },
+  {
+    "id": "landing",
+    "group": "环境",
+    "name": "落台报铃",
+    "status": "在用",
+    "rooms": [
+      "P02"
+    ],
+    "fact": "从西岸借反冲落稳，悬铃会响。初次跌进沟底还有重试提示。",
+    "advice": "让铃在双脚落稳后才响，保留沟底回岸的路。",
+    "source": "production/rooms/world/terrace_lesson.gd"
+  },
+  {
+    "id": "ground",
+    "group": "环境",
+    "name": "坡地与岩肩",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P22"
+    ],
+    "fact": "实地有连续的斜坡、台肩和内凹，脚下的轮廓决定能在哪里站稳。",
+    "advice": "把能站的短平边与会滑下的陡面分清。",
+    "source": "production/game/world/elements/world_room_assembly.gd"
+  },
+  {
+    "id": "decks",
+    "group": "环境",
+    "name": "木板、横梁与石台",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P22"
+    ],
+    "fact": "木板可从下往上穿，实体台能挡住去路。镇上还有逐级抬高的台阶。",
+    "advice": "用不同厚度和端面区分能穿过的板与实心石台。",
+    "source": "production/game/world/elements/world_room_assembly.gd"
+  },
+  {
+    "id": "wind",
+    "group": "环境",
+    "name": "谷风",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P11",
+      "P22"
+    ],
+    "fact": "沟谷里两股风向上托，上路有向左的横风，牧风者场内还有斜上风。",
+    "advice": "让飘屑先带出风向，离开风口后也看得见落脚边。",
+    "source": "production/game/world/components/world_environment_zone.gd"
+  },
+  {
+    "id": "cover",
+    "group": "环境",
+    "name": "前景藏路",
+    "status": "在用",
+    "rooms": [
+      "P02",
+      "P04"
+    ],
+    "fact": "靠近时前景退淡，田埂下和旧路内弯都露出可走的支路。",
+    "advice": "走近前就留一截草下的踏沿，方便主动发现。",
+    "source": "production/game/world/elements/perception/foreground_cover.gd"
+  },
+  {
+    "id": "spikes",
+    "group": "环境",
+    "name": "地刺与伸缩刺",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P05",
+      "P10",
+      "P12",
+      "P19"
+    ],
+    "fact": "沟谷的刺会定时收放，另几处固定尖刺会伤到落下的人。",
+    "advice": "固定刺和会缩回的刺要能从底座看出区别。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "anchor",
+    "group": "环境",
+    "name": "失足回落点",
+    "status": "在用",
+    "rooms": [
+      "P05",
+      "P12",
+      "P19"
+    ],
+    "fact": "走过安全位置后，遇到地形失误能回到附近稳定落点重试。",
+    "advice": "让重新落脚时能看见刚才失误的位置。",
+    "source": "production/rooms/world/world_game_host.gd"
+  },
+  {
+    "id": "rest",
+    "group": "环境",
+    "name": "歇脚处",
+    "status": "在用",
+    "rooms": [
+      "P08",
+      "P22"
+    ],
+    "fact": "小镇和牧风者入口可休息补给，能在挑战前停下整备。",
+    "advice": "把休息和发起挑战分开，让人能安全离开。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "station",
+    "group": "环境",
+    "name": "小镇钟站",
+    "status": "在用",
+    "rooms": [
+      "P08"
+    ],
+    "fact": "到站后主动激活，才可借钟站往返已开地点。",
+    "advice": "别让激活钟站与在旁边休息看成一次操作。",
+    "source": "production/game/content/world_content_sites.gd"
+  },
+  {
+    "id": "town",
+    "group": "环境",
+    "name": "铃铺与委托",
+    "status": "在用",
+    "rooms": [
+      "P08"
+    ],
+    "fact": "找米拉交谈接下委托，才通往观景台。只看货不会推进这件事。",
+    "advice": "看完货还能回到说话的位置，别让交谈入口被价牌挡住。",
+    "source": "production/game/content/world_content_sites.gd"
+  },
+  {
+    "id": "tower",
+    "group": "环境",
+    "name": "塔底入口",
+    "status": "在用",
+    "rooms": [
+      "P12"
+    ],
+    "fact": "在观景台主动进塔，可以原路回来。仅仅进门还没完成调查。",
+    "advice": "让回程一眼看出哪边通镇、哪边通上路。",
+    "source": "production/rooms/world/world_door_interaction.gd"
+  },
+  {
+    "id": "gears",
+    "group": "环境",
+    "name": "失步齿轮",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P04",
+      "P20"
+    ],
+    "fact": "旧路、沟谷和田具窝各有一枚，可主动领取，沟谷那枚要学会壁攀再来。",
+    "advice": "远处能瞥见齿轮，近处能看清回岸的踏板。",
+    "source": "production/rooms/world/world_room_dressing.gd"
+  },
+  {
+    "id": "finds",
+    "group": "环境",
+    "name": "扩容、碎片与装备",
+    "status": "在用",
+    "rooms": [
+      "P10",
+      "P12",
+      "P16",
+      "P17",
+      "P22"
+    ],
+    "fact": "风车高台有容量扣，低坡有生命碎片。支龛、观景台高处与牧风者战后各有装备。",
+    "advice": "留住领完转身的落脚处，战后错过的装备还能回来取。",
+    "source": "docs/project/worklines/plains_m69/08-room.md"
+  },
+  {
+    "id": "pulse",
+    "group": "环境",
+    "name": "调律台",
+    "status": "在用",
+    "rooms": [
+      "P18"
+    ],
+    "fact": "在调律台主动领取共鸣脉冲就能继续走，旁边的浮铃芽可供练习。",
+    "advice": "领取后让人自己选练习或离开。",
+    "source": "production/game/content/world_content_sites.gd"
+  },
+  {
+    "id": "slide",
+    "group": "环境",
+    "name": "传送带与特殊表面",
+    "status": "库内",
+    "rooms": [],
+    "fact": "接触后会改变移速、刹停距离或起跳条件。",
+    "advice": "接缝前露出一截移动纹理，让人有机会提前收步。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "fragile",
+    "group": "环境",
+    "name": "碎台、薄壁与爆桶",
+    "status": "库内",
+    "rooms": [],
+    "fact": "踏台能暂时坍塌，薄壁可打碎，爆桶挨枪后会延迟炸开。",
+    "advice": "用裂缝与引信分出先后，爆开前留出退路。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "shot",
+    "group": "环境",
+    "name": "反射面与弹道屏障",
+    "status": "库内",
+    "rooms": [],
+    "fact": "有的表面折返子弹，有的栅格挡人却透弹，区域还能拦截或减慢飞弹。",
+    "advice": "保留一处看得见弹道前后变化的试射角度。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "light",
+    "group": "环境",
+    "name": "照明、感光与视线遮挡",
+    "status": "库内",
+    "rooms": [],
+    "fact": "局部光能照亮暗处，持续照射能触发感光开关。遮挡物能隔断敌人视线。",
+    "advice": "让亮起来的开关有动作，以免和普通灯混淆。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "water",
+    "group": "环境",
+    "name": "水位与气泡",
+    "status": "库内",
+    "rooms": [],
+    "fact": "水位变化能带动浮台，上升气泡能短暂托人。",
+    "advice": "让水面与岸边同框，方便选离开气泡的时机。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "shelter",
+    "group": "环境",
+    "name": "危险气体与庇护处",
+    "status": "库内",
+    "rooms": [],
+    "fact": "在气体里久留有危险，走进对应的庇护范围能避开影响。",
+    "advice": "用气流在哪儿断开来标清安全边界。",
+    "source": "docs/project/worklines/room_rebuild/object_intent.tsv"
+  },
+  {
+    "id": "vortex",
+    "group": "环境",
+    "name": "旋风",
+    "status": "库内",
+    "rooms": [],
+    "fact": "围绕中心改变气流方向，从不同位置离开会飞往不同方向。",
+    "advice": "让人能从外圈看完飘屑转向，再决定何时进入。",
+    "source": "production/game/world/components/world_environment_zone.gd"
+  },
+  {
+    "id": "dawn",
+    "group": "美术",
+    "name": "《晨潮》画风",
+    "status": "基准",
+    "rooms": [
+      "P06"
+    ],
+    "fact": "全游戏以双铃渡的《晨潮》为画风基准。远景边缘柔和，近处结构清楚，平原的暖光落在青靛暗部上。",
+    "advice": "用主角的面具和靴底比对亮暗交界，最清楚的边留给脚下和危险。",
+    "source": "docs/bible/dawn_style.md"
+  },
+  {
+    "id": "meadow",
+    "group": "美术",
+    "name": "双铃渡的花海",
+    "status": "在用",
+    "rooms": [
+      "P06"
+    ],
+    "fact": "谷底望去像海面，随吊篮升高才看出是花穗。角色经过时，脚边的草也会动。",
+    "advice": "保留升高才看懂的瞬间，最亮处别吞掉白鸟。",
+    "source": "production/rooms/plains/p06/visual/view.gd"
+  },
+  {
+    "id": "fight_art",
+    "group": "美术",
+    "name": "驿路的风车与兽影",
+    "status": "在用",
+    "rooms": [
+      "P07"
+    ],
+    "fact": "远坡和风车分层移动，战场里能看见跳兽的预告弧与落脚处。",
+    "advice": "让远处转动的叶片避开弧线，贴边时也看得见下一扑。",
+    "source": "production/rooms/plains/p07/ensemble.gd"
+  },
+  {
+    "id": "return_light",
+    "group": "美术",
+    "name": "绞索回光",
+    "status": "在用",
+    "rooms": [
+      "P07"
+    ],
+    "fact": "战后回光沿索经过铃，落到低台。站到有效位置才出现上划手势。",
+    "advice": "让回光落在脚下，避免把途中的铃看成靶子。",
+    "source": "production/rooms/plains/p07/east_winch.gd"
+  },
+  {
+    "id": "chest_art",
+    "group": "美术",
+    "name": "三档宝匣",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P03",
+      "P05",
+      "P06",
+      "P11",
+      "P16",
+      "P17"
+    ],
+    "fact": "宝箱分大中小三档，各有七帧开盖动作。双铃渡两只都是中箱，大箱在低坡。",
+    "advice": "保留箱口撒币与空箱姿态，回头看就知道开过没有。",
+    "source": "production/game/presentation/effects/art/coin_chest_sprite.gd"
+  },
+  {
+    "id": "panorama",
+    "group": "美术",
+    "name": "区域远景",
+    "status": "在用",
+    "rooms": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P22"
+    ],
+    "fact": "起点到林缘共用灌渠长景，镇上、低地、钟楼天际与地下另有背景。共用远景的相邻房过门会接续视野。",
+    "advice": "保留跨门能认回的地标，远景屋檐别比脚边踏板更抢眼。",
+    "source": "production/rooms/world/world_backdrop.gd"
+  },
+  {
+    "id": "indoors",
+    "group": "美术",
+    "name": "西驿与铃铺",
+    "status": "在用",
+    "rooms": [
+      "P08"
+    ],
+    "fact": "西驿休息室和米拉铃铺都有独立室内画面，进门后能看见长椅或店主。",
+    "advice": "让室外门脸与屋内陈设互相呼应，出门时认得回路。",
+    "source": "production/rooms/world/P08.json"
+  },
+  {
+    "id": "hints",
+    "group": "美术",
+    "name": "风口与棚绳",
+    "status": "在用",
+    "rooms": [
+      "P03",
+      "P05"
+    ],
+    "fact": "沟谷风口有风向提示，修枝棚的绳件随枝条伸缩改变姿态。",
+    "advice": "让绳子跟着枝头停下，免得误以为还会继续伸。",
+    "source": "production/rooms/world/plains_mill_hints.gd"
+  },
+  {
+    "id": "herd_art",
+    "group": "美术",
+    "name": "与角兽同行",
+    "status": "试作",
+    "rooms": [
+      "P11"
+    ],
+    "fact": "单房美术待审。草浪、旗与草束依次受风，角兽展翼后金边标出能踩的背，尖红轮廓标出危险。",
+    "advice": "在浅色风车前复看触顶风纹，收翼时还要看得出脚下何时失去支撑。",
+    "source": "docs/project/worklines/plains_herd/art.md"
+  }
+]

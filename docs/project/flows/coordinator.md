@@ -2,6 +2,8 @@
 
 优先用 [精简调度](../dispatch.md#按改动范围派工)和短回执。区分新房、局部修改、共享系统变更和交付，按影响派工。涉及奖励的制作与复核任务标 `rewards: true`，首遇材料保持隔离。
 
+按[总监分工](../dispatch.md#总监分工与区域独审)派工。跨区或全局问题才派 global_director，同区延续 region_director，单房用 director，区域独审另派 region_review。风铃平原先核 `python3 tools/m8/region.py status`，按需用 `python3 tools/m8/region.py packet ROLE`，单房加 `--room P11` 等实际房号。M8.0–8.4 待用户审。
+
 恢复目标和依赖。按[单房队列](../room_queue.md)一次只做一房，多房同深度顺排，房内按写集并行。只管派发、身份、时序、证据版本与阻塞，不代画、不选稿、不签独审。
 
 按[整房流程](../dispatch.md#整房与美术)核对来向、能力和职责。自由房不预设，体验房保感受，关键房保叙事和空间身份。复杂或开放原创先独立出 2–4 案。运行 `work_mission.py plan`，开放四案强调游玩挑战时用 work_lenses.py 与队列 --contrast，其余用 prepare。跨房盲测按[独立材料与同房复评](../panel.md)另开准备员。开放四案先核对每位作者的三个文件，再只交各自独立目录。私存映射，按原作者同版图文封存。新整房用 `--counter` 和 `--route`。

@@ -117,6 +117,24 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual([r['id'] for r in selected if r['category'] == 'experience'],
                          [f'P.step{i}' for i in range(2, count)])
 
+    def test_region_director_handoff_stays_local_and_out_of_independent_review(self):
+        root = self.fixture()
+        document = root / 'docs' / 'handoff.md'
+        document.write_text('确认 P.next region_director 复核捷径回程\n', encoding='utf-8')
+        row = dict(id='P.next', category='experience', by='region_director',
+                   topic='next', summary='复核捷径回程', region='P', status='current',
+                   source='docs/handoff.md', sha256=hashlib.sha256(document.read_bytes()).hexdigest())
+        self.rows.append(row)
+        self.save()
+        self.assertEqual(kb.collect()[1], [])
+        for role in ('director', 'region_director', 'global_director', 'region_review', 'ideation'):
+            for region in ('P', 'F'):
+                visible = {r['id'] for r in kb.select(role, 'resume', region)}
+                self.assertEqual('P.next' in visible, region == 'P' and role in ('director', 'region_director'))
+        row['region'] = '*'
+        self.save()
+        self.assertTrue(kb.collect()[1])
+
     def test_conflict(self):
         self.fixture()
         for changes in ({}, {'id': 'second', 'summary': '与已有主题冲突'}):
