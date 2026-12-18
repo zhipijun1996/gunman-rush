@@ -28,7 +28,7 @@ for p; do
     movie=*) render=1; p="movie=$(realpath -m "${p#*=}")"
              options+=(--write-movie "${p#*=}" --disable-vsync --display-driver x11);;
     log=*) p="log=$(realpath -m "${p#*=}")";;
-    archive=*) (cd "$tmp"; sha256sum *.gd game/player/{player.tscn,player_motor.gd,player_controller.gd,actions/*.gd} config/{player_tuning.json,imported_world/current.lock.json} game/combat/{damage/frame_damage_policy.gd,weapons/*.gd} resources/weapons/pulse_gun.tres; find -L game -name player_projectile.gd -exec sha256sum {} +) > "${p#*=}";;
+    archive=*) (cd "$tmp"; sha256sum *.gd game/player/{player.tscn,player_motor.gd,player_controller.gd,actions/*.gd} config/{player_tuning.json,imported_world/current.lock.json} game/rewards/drops/{enemy_drop_service,world_coin_drops,plains_loot_motion}.gd game/progression/world/world_services.gd game/presentation/{world/art/plains_stage_visual,effects/pixel_vfx}.gd shaders/plains_loot_02.gdshader assets/vfx/gunman-coin-turn/gunman-coin-turn.{png,tres} game/combat/{damage/frame_damage_policy.gd,weapons/*.gd} resources/weapons/pulse_gun.tres; find -L game -name player_projectile.gd -exec sha256sum {} +) > "${p#*=}";;
   esac
   args+=("$p")
 done

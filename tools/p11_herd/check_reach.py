@@ -1,12 +1,13 @@
-"""Replay four former shortcuts to the crystal. Reaching the rack is legal."""
+"""Replay four former shortcuts to the coin. Reaching the rack is legal."""
 import json
 from pathlib import Path
+from check_coin import check_coin
 import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 
-# Old build awarded the crystal at ticks 542, 462, 435 and 462 respectively.
+# Old build awarded the pickup at ticks 542, 462, 435 and 462 respectively.
 # Keep the real entrance inputs, then jump, fire and wait at the old pickup.
 # The left approach includes a ride on the valley animal, never the hay carrier.
 CASES = {
@@ -36,12 +37,14 @@ def replay(name, directory):
     route = directory / f'{name}.json'
     log = directory / f'{name}.jsonl'
     route.write_text(json.dumps(tape))
-    result = subprocess.run(['bash', HERE / 'run.sh', f'route={route}', f'log={log}', 'crystal=0'],
+    result = subprocess.run(['bash', HERE / 'run.sh', f'route={route}', f'log={log}', 'claimed=0'],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
     if result.returncode or 'ERROR:' in result.stdout:
         raise RuntimeError(result.stdout[-1400:])
     rows = [json.loads(line) for line in log.read_text().splitlines()]
     events = [event for row in rows for event in row['events']]
+
+    check_coin(rows)
 
     def require(ok, reason):
         if not ok:
@@ -68,9 +71,9 @@ def replay(name, directory):
         require(ticks('board', 2), 'missed valley animal')
     require(all(row['floor'] and abs(row['feet'] - 360) < 1 and abs(row['x'] - 1433) < 8
                 for row in rows[-90:]), 'did not wait at pickup')
-    require(not ticks('crystal') and not any(row['crystal'] for row in rows),
-            f'collected without riding at {ticks("crystal")}')
-    print(name, 'rack reached, no crystal')
+    require(not ticks('coin') and not any(row['coin_claimed'] for row in rows),
+            f'collected without riding at {ticks("coin")}')
+    print(name, 'rack reached, no coin')
 
 
 def main():

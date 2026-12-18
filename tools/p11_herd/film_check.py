@@ -3,6 +3,7 @@ import csv
 import json
 import os
 from pathlib import Path
+from check_coin import check_coin
 import shlex
 import subprocess
 import sys
@@ -86,6 +87,8 @@ for route, stem in sources.items():
     tape = json.loads(Path("source", route + ".json").read_text())
     log = [json.loads(line) for line in (src / "ticks.jsonl").read_text().splitlines()]
     assert len(log) == tape["ticks"] and all(t["tick"] == i for i,t in enumerate(log))
+    if check_coin(log, paid=route == "back") != (route in ("ride", "back")):
+        raise ValueError(f"{route}: unexpected final balance")
     if not smoke:
         assert log[-1]["exit"] == 3-tape["port"] and log[-1]["hp"] > 0
     draws = list(csv.reader((src / "draw.csv").read_text().splitlines()))[1:]

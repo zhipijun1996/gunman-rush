@@ -24,7 +24,7 @@ for i in {1..100}; do
 done
 [[ -s "$out/display" ]]
 export DISPLAY=":$(cat "$out/display")"
-config=(*.gd run.sh record.sh film_check.py)
+config=(*.gd run.sh record.sh film_check.py check_coin.py)
 routes=(pan ride low back)
 if [[ ${2:-} == smoke ]]; then
     routes=(pan smoke)
@@ -49,7 +49,7 @@ record_view() {
     args=("archive=$dir/staged.sha256" "log=$dir/ticks.jsonl" "draws=$dir/draw.csv")
     case "$r" in
         pan) args+=(port=2 pan=1 ticks=8 "still=$dir/panorama.png");;
-        back) args+=("route=$out/source/$r.json" "movie=$dir/original.avi" crystal=1);;
+        back) args+=("route=$out/source/$r.json" "movie=$dir/original.avi" claimed=1);;
         *) args+=("route=$out/source/$r.json" "movie=$dir/original.avi");;
     esac
     timeout 360 bash "$runner" "${args[@]}" >"$dir/game.log" 2>&1

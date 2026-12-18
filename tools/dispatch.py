@@ -14,6 +14,8 @@ from work_knowledge import select
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = 'docs/project/worklines'
+REWARD_RULES = 'docs/project/rewards.md'
+PACKETS = 'build/dispatch-packets'
 # Only production authors and directors can continue. The first scope is the default.
 SCOPES = {'director': ('region', 'global'), 'art': ('global', 'region', 'room'),
           'level': ('room',), 'environment': ('room',)}
@@ -71,7 +73,7 @@ def validate(plan, board):
         require(re.fullmatch(r'[a-z][a-z0-9_-]{0,47}', name), f'非法任务名 {name}')
         require(isinstance(t, dict) and set(t) <= {
             'role', 'brief', 'accept', 'rules', 'free', 'needs', 'room', 'read', 'write', 'review',
-            'region', 'phase', 'skill', 'selection', 'scope'
+            'region', 'phase', 'skill', 'selection', 'scope', 'rewards'
         }, f'{name} 任务字段错误')
         for key in ('role', 'brief', 'accept', 'free'):
             string(t.get(key), key)
@@ -109,7 +111,15 @@ def validate(plan, board):
                 string(value, key)
                 if key in ('read', 'write'):
                     require(local(value) != board, '不能分发或修改调度文件')
+                    require(not value.startswith(PACKETS + '/'), '派工缓存不能作为任务输入或产物')
             require(len(set(items)) == len(items), f'{name} 重复的 {key}')
+        require(isinstance(t.get('rewards', False), bool), 'rewards 需要布尔值')
+        if t.get('rewards'):
+            require(phase != 'ideation', '匿名首轮只发创作入口里的奖励边界')
+            # A declared input participates in the normal hash and stale checks.
+            for reader in ([t, review] if review['mode'] == 'peer' else [t]):
+                if REWARD_RULES not in reader['read']:
+                    reader['read'].append(REWARD_RULES)
         require(t['write'] and not set(t['write']).intersection(t['read']), f'{name} 需独立写集')
         if phase == 'ideation':
             require(all(p.startswith('build/') for p in t['write']), '首轮只能交临时草稿')
@@ -490,6 +500,26 @@ def run(args):
         return transaction(board, args)
 
 
+def lean(result):
+    """Reduce coordinator traffic only. The worker reads the original, filtered packet."""
+    if 'states' in result:
+        from collections import Counter
+        view = {k: v for k, v in result.items() if k != 'states'}
+        view['counts'] = dict(Counter(result['states'].values()))
+        return view
+    body = result.get('message', '')
+    if len(body) < 900:
+        return result
+    directory = local(f'{PACKETS}/packet.txt').parent
+    directory.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=directory, mode='w', encoding='utf-8',
+                                     suffix='.txt', delete=False) as f:
+        f.write(body)
+    path = Path(f.name).relative_to(ROOT).as_posix()
+    return dict(result, chars=len(body), packet=path,
+                message=f'根目录 {ROOT}。仅先读取 {path} 的完整派工消息，按其中的权限、范围与回执执行。不要枚举同目录。')
+
+
 def transaction(board, args):
     if args.command == 'init':
         require(not board.exists(), '已有任务，先 status')
@@ -497,20 +527,22 @@ def transaction(board, args):
     else:
         data = load(board)
     ancestors = validate(data['plan'], board)
-    if args.command == 'status':
-        return status(data, ancestors)
-    if args.command == 'init':
+    if args.command in ('status', 'init'):
         result = status(data, ancestors)
     elif args.command == 'split':
         result = split(data, args.id, load(Path(args.fragment)), board)
     else:
         result = update(data, args, ancestors)
-    save(board, data)
+    if getattr(args, 'lean', False):
+        result = lean(result)
+    if args.command != 'status':
+        save(board, data)
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lean', action='store_true', help='只汇总状态计数，长派工正文直送隔离文件')
     parser.add_argument('-b', '--board', help='仓库相对路径，默认查找工作线内唯一 dispatch.json')
     commands = parser.add_subparsers(dest='command', required=True)
     for cmd, fields in {

@@ -30,7 +30,7 @@ var _release_tick: int
 
 func setup(world):
 	w = world
-	if w.crystal:
+	if w.wallet.claimed:
 		cargo = "claimed"
 	normal_layers = w.player.platform_floor_layers
 	z_index = 2
@@ -248,10 +248,10 @@ func _cargo_before():
 		cargo_p = herd[1].p + BALE
 	elif cargo == "wind":
 		var u := clampf(float(w.tick-_release_tick)/WIND_STEPS,0.0,1.0)
-		cargo_p = _release_p.lerp(w.level.CRYSTAL,u) - Vector2(0,94*sin(PI*u))
+		cargo_p = _release_p.lerp(w.level.RACK,u) - Vector2(0,94*sin(PI*u))
 		if u >= 1.0:
 			cargo = "rack"
-			cargo_p = w.level.CRYSTAL
+			cargo_p = w.level.RACK
 			w.event("arrive",cargo_p,{"i":1})
 
 

@@ -7,6 +7,7 @@ var world
 var log_file: FileAccess
 var ticks := -1
 var run_id := 0
+var wallet := preload("res://wallet.gd").new()
 
 func _initialize():
 	Engine.physics_ticks_per_second = 60
@@ -29,16 +30,24 @@ func _initialize():
 			quit(1)
 			return
 	root.title = "P11"
-	start.call_deferred(int(args.get("port",route.get("port",2))),int(args.get("crystal","0")) == 1)
+	if not wallet.prepare(preload("res://level.gd").RACK):
+		push_error("P11 requires exactly one five-value coin")
+		quit(1)
+		return
+	# Return tapes start after the outbound pickup, including its real receipt.
+	if args.get("claimed","0") == "1" and not wallet.collect():
+		quit(1)
+		return
+	start.call_deferred(int(args.get("port",route.get("port",2))))
 
-func start(port: int, crystal: bool):
+func start(port: int):
 	if world:
 		world.free()
 	run_id += 1
 	world = World.new()
 	root.add_child(world)
 	current_scene = world
-	world.setup(port, crystal, args, route, ticks >= 0)
+	world.setup(port, wallet, args, route, ticks >= 0)
 
 func complete_tick():
 	if log_file:
@@ -65,4 +74,4 @@ func _drain_audio():
 	quit()
 
 func retry(port: int):
-	start.call_deferred(port,world.crystal)
+	start.call_deferred(port)

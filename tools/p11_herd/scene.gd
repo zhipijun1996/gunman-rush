@@ -17,7 +17,8 @@ var load_age := 9.0
 var loaded := false
 var signal_age := 9.0
 var sweep_age := 9.0
-var crystal_age := 9.0
+var pickups: Array[Dictionary] = []
+var visual: PlainsStageVisual
 var trail: Array[Vector2] = []
 var loose_hay := Vector2.ZERO
 var release_time := -1.0
@@ -30,6 +31,14 @@ func setup(world) -> void:
 	var backdrop := MEADOW.new()
 	backdrop.z_index = -1
 	add_child(backdrop)
+	if not w.wallet.claimed:
+		pickups.append(PlainsLootMotion.restore(w.wallet.unit,0))
+		visual = PlainsStageVisual.new()
+		visual.configure(self)
+		visual.z_as_relative = false
+		visual.z_index = 4
+		visual.hide()
+		add_child(visual)
 	whole = str(w.args.get("pan","0")) == "1"
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 43
@@ -44,7 +53,6 @@ func after() -> void:
 	signal_age += 1.0/60
 	load_age += 1.0/60
 	sweep_age += 1.0/60
-	crystal_age += 1.0/60
 	for ev in w.events:
 		match ev.kind:
 			"flock", "bell":
@@ -58,7 +66,6 @@ func after() -> void:
 				release_time = t
 			"arrive": sweep_age = 0
 			"restock": loaded = false
-			"crystal": crystal_age = 0
 	approaching = 0
 	wake = Vector2(-2000,-2000)
 	if w.beasts and w.beasts.herd.size() > 1:
@@ -72,7 +79,34 @@ func after() -> void:
 		for animal in w.beasts.herd:
 			if animal.state in ["charge","deliver"] and absf(animal.p.x-w.camera.x) < 560:
 				wake = animal.p
+	if visual: _sync_coin()
 	queue_redraw()
+
+func global_player_position() -> Vector2:
+	return w.player.global_position
+
+func _barn_bale() -> Vector2:
+	return Vector2(2289-161*approaching,542-74*approaching-74*sin(approaching*PI))
+
+# The carrier owns the path until the coin rests on the rack. The formal
+# visual owns the spin, scale, shader and final collection animation.
+func _sync_coin() -> void:
+	var coin := pickups[0]
+	var carrier = w.beasts.herd[1]
+	coin.position = w.beasts.cargo_p
+	coin.loot_settled = w.beasts.cargo != "wind"
+	coin.claimed = w.wallet.claimed
+	visual.visible = true
+	visual.modulate = Color.WHITE
+	match w.beasts.cargo:
+		"barn":
+			coin.position = _barn_bale()-Vector2(0,15)
+			visual.visible = approaching > .1
+		"bale":
+			var fade := smoothstep(0,.54,carrier.age) if carrier.state == "sink" else 0.0
+			coin.position += Vector2(-78,60)*fade
+			visual.modulate.a = 1.0-fade
+			visual.visible = carrier.state != "gone"
 
 func _poly(points: Array, color: Color) -> void:
 	var p := PackedVector2Array()
@@ -140,15 +174,6 @@ func _bale(x: float,y: float,angle := 0.0,opacity := 1.0) -> void:
 		draw_line(Vector2(a,-12),Vector2(a,11),Color(WOOD,opacity),3)
 	draw_set_transform(Vector2.ZERO)
 
-# Keep the same faceted silhouette in the thrown bale, on the animal and on the rack.
-static func draw_crystal(canvas: Node2D, p: Vector2, size := 1.0, opacity := 1.0) -> void:
-	canvas.draw_set_transform(p,0,Vector2.ONE*size)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-24),Vector2(18,-2),Vector2(0,24),Vector2(-18,-2)]),Color(WOOD,opacity))
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-18),Vector2(13,-2),Vector2(0,18),Vector2(-13,-2)]),Color("#ffb321",opacity))
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-18),Vector2(4,-3),Vector2(0,18),Vector2(-13,-2)]),Color("#ffec60",opacity))
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-16),Vector2(-3,-2),Vector2(-12,-2)]),Color(Color.WHITE,opacity))
-	canvas.draw_set_transform(Vector2.ZERO)
-
 func _worker(origin: Vector2, action: float, fork: bool) -> void:
 	var bob := sin(t*3.2)*1.2 + (4 if fork else -4)*action
 	var lean := (6 if fork else -4)*action
@@ -197,11 +222,8 @@ func _barn() -> void:
 			draw_arc(Vector2(2183,507),r,-2.68,-.45,14,LIGHT,2,true)
 			draw_arc(Vector2(2183,507),r+6,-2.4,-.72,14,LIGHT,2,true)
 		if not loaded:
-			var x := 2289-161*approaching
-			var y := 542-74*approaching-74*sin(approaching*PI)
-			_bale(x,y,-approaching*TAU,w.beasts.herd[1].returning)
-			if approaching > .1 and w.beasts.cargo == "barn":
-				draw_crystal(self,Vector2(x,y-15),.6*smoothstep(.1,.5,approaching))
+			var bale := _barn_bale()
+			_bale(bale.x,bale.y,-approaching*TAU,w.beasts.herd[1].returning)
 
 
 func _rack() -> void:
@@ -212,17 +234,10 @@ func _rack() -> void:
 	_poly([-10,34,-4,0,5,0,11,34,0,29],Color("#d69942"))
 	draw_line(Vector2(-7,7),Vector2(7,7),WOOD,3)
 	draw_set_transform(Vector2.ZERO)
-	draw_set_transform(LAND.CRYSTAL)
+	draw_set_transform(LAND.RACK)
 	_poly([-23,7,-15,7,0,21,15,7,23,7,13,23,16,29,-16,29,-13,23],WOOD)
 	_poly([-18,11,0,24,18,11,10,25,-10,25],GOLD)
 	draw_set_transform(Vector2.ZERO)
-	if w.beasts.cargo == "rack":
-		draw_crystal(self,LAND.CRYSTAL+Vector2(0,sin(t*4)*2))
-	elif crystal_age < .45:
-		for i in 8:
-			var n := Vector2.RIGHT.rotated(i*PI/4)
-			var p := LAND.CRYSTAL+n*(16+crystal_age*60)
-			draw_line(p,p+n*(11-20*crystal_age),LIGHT,3)
 	# Grain drifts from the teeth even before the first unloading.
 	for i in 21:
 		var age := sweep_age-i*.009
@@ -245,8 +260,6 @@ func _wind_cargo() -> void:
 	for i in range(1,trail.size()):
 		var fade := (trail.size()-i)*.08
 		draw_line(trail[i-1],trail[i],Color(LIGHT,fade),3+fade*11,true)
-	if w.beasts.cargo == "wind":
-		draw_crystal(self,w.beasts.cargo_p,.75+.25*smoothstep(0,10,trail.size()))
 
 func _draw() -> void:
 	if not w:

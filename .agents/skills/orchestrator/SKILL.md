@@ -7,9 +7,11 @@ description: 主 Agent 恢复目标、拆分依赖、派发独立任务、追踪
 
 ## 适用任务
 
-“开始工作”“继续工作”及需要多人协作的目标。先运行 `python3 tools/dispatch.py status`，只读对应父议题、授权、工作线摘要、活跃状态和阻塞。按 `docs/project/dispatch.md` 恢复，多个工作线按目标匹配。
+“开始工作”“继续工作”及需要多人协作的目标。先运行 `python3 tools/dispatch.py --lean status`，只读对应父议题、授权、工作线摘要、活跃状态和阻塞。按 `docs/project/dispatch.md` 恢复，多个工作线按目标匹配。
 
 ## 操作
+
+用 `dispatch.py --lean` 传递已有的完整派工正文，长包只转发工具返回的短消息。按[改动范围](../../../docs/project/dispatch.md#按改动范围派工)复测，先核对声明依赖和实际消费者。奖励走 `work_feedback.py reward` 与 `rewards: true`。独审结论、版本和许可逐项核验。
 
 1. 按能独立验证的成果拆分任务。标明角色、前置、只读输入、可写文件、硬约束、可自主选择的部分和完成证据。依赖中间结论的部分等结果再拆。整房按[单房队列](../../../docs/project/room_queue.md)一次只做一房，多房同深度顺排。房内写集互斥且无依赖才并行。
 2. 按[角色表](../../../docs/project/roles.json)选择职责，运行 `python3 tools/work_roles.py ROLE --skill SKILL`。核当前工具与授权，创建新 Agent 指定 `fork_turns="none"`。跨房盲测时另开无历史的材料准备员，只交本房硬合同和正式规则。按[材料隔离](../../../docs/project/panel.md)核对独立材料目录与外置清单。只发对应任务包及该角色的一份流程和一个技能入口，按预算控制可选材料。不要传整份工作线、历史或其他角色的指令。首轮作者、两位顾问、首遇和独审分别新开，二创回到原作者。区域总监在同区尽量复用，失效时交接已决事项。工具不可用时标明未执行的角色，不能用自评签独审。

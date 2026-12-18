@@ -71,19 +71,31 @@ func test():
 	tap(KEY_2)
 	for i in 4: await physics_frame
 	var start_pos: Vector2 = world.player.position
-	world.player.position = world.level.CRYSTAL
-	world.collect(world.level.CRYSTAL)
-	assert(not world.crystal and world.events.is_empty())
+	var rack: Vector2 = world.level.RACK
+	assert(wallet.gold == 0 and not wallet.claimed and wallet.ledger().drops.size() == 1)
+	assert(wallet.unit.amount == 5 and wallet.unit.kind == "coin")
+	# An independent pre-existing balance must not count as this pickup.
+	wallet.state.value = wallet.earned_candidate(wallet.state.candidate(),"fixture",7)
+	wallet.state.revision += 1
+	world.player.position = rack
+	world.collect()
+	assert(not wallet.claimed and wallet.gold == 7 and world.events.is_empty())
 	world.beasts.cargo = "rack"
+	world.beasts.cargo_p = rack
+	# A near miss horizontally or at the corner of the body is not contact.
+	for offset in [Vector2(25,0), Vector2(23,29)]:
+		world.player.position = rack + offset
+		world.collect()
+		assert(not wallet.claimed and wallet.gold == 7 and world.events.is_empty())
+	world.player.position = rack
+	world.collect()
+	world.collect()
 	world.player.position = start_pos
-	world.collect(world.level.CRYSTAL)
-	assert(not world.crystal and world.events.is_empty())
-	world.player.position = world.level.CRYSTAL
-	world.collect(world.level.CRYSTAL)
-	world.collect(world.level.CRYSTAL)
-	world.player.position = start_pos
-	assert(world.crystal and world.beasts.cargo == "claimed")
-	assert(world.events.size() == 1)
+	assert(wallet.claimed and wallet.gold == 12 and world.beasts.cargo == "claimed")
+	assert(wallet.ledger().drops.is_empty() and not wallet.collect())
+	assert(world.events.size() == 1 and world.events[0].kind == "coin")
+	assert(world.events[0].data.amount == 5 and world.events[0].data.gold == 12)
+	var revision := wallet.state.revision
 	for i in 5:
 		assert(world.hurt("test",world.player.position+Vector2.RIGHT))
 		await physics_frame
@@ -93,9 +105,16 @@ func test():
 	assert(not world.ctrl.active and world.hp == 0)
 	tap(KEY_ENTER)
 	for i in 4: await physics_frame
-	assert(world.port == 2 and world.hp == 5 and world.crystal)
-	world.collect(Vector2(1433,331))
-	assert(world.events.size() == 0)
+	assert(world.port == 2 and world.hp == 5)
+	for entry in [KEY_1,KEY_2,KEY_R]:
+		assert(wallet.gold == 12 and wallet.claimed and world.beasts.cargo == "claimed")
+		assert(world.scene.pickups.is_empty())
+		world.player.position = rack
+		world.collect()
+		assert(world.events.is_empty() and wallet.state.revision == revision)
+		tap(entry)
+		for i in 4: await physics_frame
+	assert(wallet.gold == 12 and wallet.state.revision == revision)
 	print("IFRAMES DEATH REENTRY SINGLE CLAIM PASS ",run_id)
 	quit()
 GDSCRIPT
@@ -106,4 +125,4 @@ sed -e 's#^here=.*#here=$PWD#' -e '/^HOME=/i cp "$suite/controls.gd" "$tmp/"' \
     run.sh > "$suite/run.sh"
 timeout 120 bash "$suite/run.sh" "log=$suite/ticks.jsonl" 2>&1 | tee "$suite/output"
 ! grep -q 'ERROR:' "$suite/output" || exit 1
-grep -q 'IFRAMES DEATH REENTRY SINGLE CLAIM PASS 7' "$suite/output"
+grep -q 'IFRAMES DEATH REENTRY SINGLE CLAIM PASS 10' "$suite/output"

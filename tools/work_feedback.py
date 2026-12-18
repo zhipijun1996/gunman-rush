@@ -2,11 +2,13 @@
 import argparse
 
 import dispatch
-from work_roles import roles
+from work_roles import roles, route
 
 
 # Owner, optional second opinion, independent retest, earliest affected work and observation.
 ROUTES = {
+    'reward': ('level', 'engineer', 'gameplay_review', '收益类别、取得条件与账本',
+               '核对已有来源、面额和领取条件，实测应得、绕取、未捡、重进与重复领取。'),
     'layout': ('level', 'composition', 'gameplay_review', '通路、轮廓与碰撞',
                '同来向重走，记录首次选路、误判位置与折返能否恢复。'),
     'play': ('level', 'challenge', 'gameplay_review', '路线与行动后果',
@@ -40,7 +42,7 @@ def plan(issue, lasting=False, authorized=False):
     owner, consult, review, start, retest = ROUTES[issue]
     scope = {'style': 'global', 'game': 'global', 'region_art': 'region',
              'region': 'region', 'mixed': 'region', 'layout': 'room',
-             'play': 'room', 'visual': 'room'}.get(issue)
+             'play': 'room', 'visual': 'room', 'reward': 'room'}.get(issue)
     worker = {'role': owner}
     if scope:
         worker['scope'] = scope
@@ -54,17 +56,32 @@ def plan(issue, lasting=False, authorized=False):
                        if lasting else '限本次，不推广到其他任务')
 
 
-def impact(board, name):
+def impact(board, name=None, changed=()):
     """Project the existing reset boundary, never copy the board or the user's wording."""
     path = dispatch.local(board)
     data = dispatch.load(path)
     deps = dispatch.validate(data['plan'], path)
-    dispatch.require(name in deps, '队列没有该任务')
-    affected = [n for n in deps if n == name or name in deps[n]]
+    dispatch.require(name in deps if name else changed, '队列没有该任务')
+    roots = {name} if name else set()
+    unmatched = set(changed)
+    if changed:
+        for n, t in data['plan']['tasks'].items():
+            review = t['review']
+            reviewer = 'blind' if review['mode'] == 'blind' else review.get('role', 'quality')
+            paths = set(t['read'] + t['write'] + review['read'])
+            paths.update(route(t['role'], t.get('skill'))['read'])
+            paths.update(route(reviewer)['read'])
+            if paths.intersection(changed):
+                roots.add(n)
+                unmatched -= paths
+    affected = [n for n in deps if n in roots or deps[n] & roots]
     view = dispatch.status(data, deps)
-    return dict(states={n: view['states'][n] for n in affected},
+    return dict(roots=[n for n in deps if n in roots and not deps[n] & roots],
+                unmatched=sorted(unmatched),
+                states={n: view['states'][n] for n in affected},
                 stop=[n for n in affected if n in view['active']],
-                next='先停受影响的在途工作。独审退回走 reject，已结或过期走 reset，仅重验受影响链。')
+                next='先追查未匹配的消费者，再确定范围。' if unmatched else
+                     '按声明依赖预览。核对隐式消费者，停受影响在途工作，退回走 reject，已结或过期走 reset。')
 
 
 def main():
@@ -74,12 +91,15 @@ def main():
     parser.add_argument('--authorized', action='store_true', help='用户已明确授权本次具体范围')
     parser.add_argument('-b', '--board', help='指定 dispatch.json，预览返工范围')
     parser.add_argument('--task', help='最早受影响任务')
+    parser.add_argument('--changed', action='append', default=[], help='变更的仓库相对文件，可重复')
     args = parser.parse_args()
     try:
-        dispatch.require(bool(args.board) == bool(args.task), '-b 与 --task 配对使用')
+        dispatch.require(bool(args.board) == bool(args.task or args.changed), '-b 需配 --task 或 --changed')
         result = plan(args.issue, args.lasting, args.authorized)
+        if args.issue == 'reward':
+            result['dispatch'] = {'rewards': True}
         if args.board:
-            result['impact'] = impact(args.board, args.task)
+            result['impact'] = impact(args.board, args.task, args.changed)
         print(dispatch.encode(result))
     except (ValueError, KeyError, OSError, TypeError) as exc:
         parser.error(str(exc))

@@ -12,7 +12,8 @@ var tick := -1
 var delta := 1.0 / 60.0
 var port: int
 var exit_port := 0
-var crystal: bool
+const Wallet = preload("res://wallet.gd")
+var wallet: Wallet
 var hp: int:
 	get: return int(ctrl.actor_resources.health.current)
 var args: Dictionary
@@ -36,9 +37,9 @@ var _pan := false
 func _ready():
 	process_physics_priority = -500
 
-func setup(entry, claimed, options, route, replay):
+func setup(entry, session, options, route, replay):
 	port = entry
-	crystal = claimed
+	wallet = session
 	args = options
 	_replay = replay
 	_pan = args.get("pan","0") == "1"
@@ -186,14 +187,14 @@ func _resolved(results):
 		if result.lethal:
 			event("death",player.position)
 
-func collect(at: Vector2):
-	if crystal or not ctrl.active or beasts.cargo != "rack": return
-	if at != level.CRYSTAL or not level.touching_crystal(): return
-	crystal = true
+func collect():
+	if wallet.claimed or not ctrl.active or hp <= 0 or beasts.cargo != "rack": return
+	if not level.touching_coin() or not wallet.collect(): return
+	var at: Vector2 = level.RACK
 	beasts.cargo = "claimed"
 	player.get_node("PlayerFeedback").reward_received(at)
 	GameAudio.cue(player,&"coin")
-	event("crystal",at)
+	event("coin",at,{"id":wallet.unit.id,"amount":wallet.unit.amount,"gold":wallet.gold})
 
 func event(kind: String, at: Vector2, data: Dictionary = {}):
 	events.append({"tick":tick,"kind":kind,"x":at.x,"y":at.y,"data":data})
@@ -204,7 +205,7 @@ func snapshot():
 	var v := player.get_real_velocity()
 	return {"tick":tick,"x":p.x,"y":p.y,"feet":p.y+18,"vx":v.x,"vy":v.y,
 		"floor":player.is_on_floor(),"cx":camera.x,"cy":camera.y,"hp":hp,
-		"crystal":crystal,"exit":exit_port,"events":events,"extra":log_extra,
+		"coin_claimed":wallet.claimed,"gold":wallet.gold,"exit":exit_port,"events":events,"extra":log_extra,
 		"axis":ctrl.router.axis,"shots":ctrl.action_resources.shot_charges,
 		"jumps":ctrl.jump_ability.used_jumps,"burst":player.recoil_burst_remaining}
 

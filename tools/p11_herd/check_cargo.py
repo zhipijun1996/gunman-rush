@@ -1,6 +1,7 @@
 """Run the carrier's timing, interrupted ride and same-room retry via controller inputs."""
 import json
 from pathlib import Path
+from check_coin import check_coin
 import subprocess
 import tempfile
 
@@ -18,6 +19,8 @@ def replay(directory, case, prefix, tail, ticks):
         raise RuntimeError(run.stdout[-1400:])
     rows = [json.loads(line) for line in log.read_text().splitlines()]
 
+    check_coin(rows)
+
     def require(ok, message):
         if not ok:
             raise ValueError(f'{case}: {message}')
@@ -33,18 +36,18 @@ def replay(directory, case, prefix, tail, ticks):
     if case in ('29', '30'):
         require(extra[-1]['ride_steps'] == int(case), 'incorrect number of supported ticks')
         require(all(row['floor'] and abs(row['feet'] - 360) < 1 and abs(row['x'] - 1433) < 3
-                    for row in rows[-60:]), 'did not wait at crystal')
+                    for row in rows[-60:]), 'did not wait at coin')
         if case == '29':
-            require(not at('unload') and not at('arrive') and not at('crystal')
-                    and not any(row['crystal'] for row in rows), 'early release or claim')
+            require(not at('unload') and not at('arrive') and not at('coin')
+                    and not any(row['coin_claimed'] for row in rows), 'early release or claim')
         else:
-            require(at('unload') == [424] and at('arrive') == [484] and at('crystal') == [490],
+            require(at('unload') == [424] and at('arrive') == [484] and at('coin') == [491],
                     'missed release, arrival or pickup')
     elif case == 'pause':
         require(at('board')[:2] == [393, 449] and extra[406]['ride_steps'] == 12
                 and all(not rows[i]['floor'] and extra[i]['ride_steps'] == 12 for i in range(407, 449))
                 and extra[449]['ride_steps'] == 13, 'airborne progress did not pause and resume')
-        require(at('unload') == [466] and at('arrive') == [526] and not at('crystal')
+        require(at('unload') == [466] and at('arrive') == [526] and not at('coin')
                 and all(row['cargo'] == 'rack' for row in extra[526:])
                 and extra[-1]['herd'][1][2] == 'gone', 'unclaimed cargo left the rack')
     else:
@@ -53,8 +56,8 @@ def replay(directory, case, prefix, tail, ticks):
                 and extra[761]['ride_steps'] == 0 and extra[761]['cargo'] == 'barn',
                 'reset before leaving the edge or retained failed progress')
         require(at('mount') == [394, 861] and at('unload') == [891] and at('arrive') == [951]
-                and at('crystal') == [991] and rows[-1]['crystal'], 'retry failed')
-    print(case, 'release', at('unload'), 'arrival', at('arrive'), 'claim', at('crystal'))
+                and at('coin') == [992] and rows[-1]['coin_claimed'], 'retry failed')
+    print(case, 'release', at('unload'), 'arrival', at('arrive'), 'claim', at('coin'))
 
 
 def main():

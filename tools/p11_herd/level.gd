@@ -7,7 +7,7 @@ const FLOORS = [
 const BOARDS = [
 	Vector3(1320,1550,360), Vector3(1700,1880,647), Vector3(1775,1930,740)
 ]
-const CRYSTAL = Vector2(1433,331)
+const RACK = Vector2(1433,331)
 const COMB = Rect2(1386,391,112,64)
 const SKY = [
 	Vector2(0,300), Vector2(375,300), Vector2(416.308,263.672),
@@ -60,11 +60,13 @@ func solid(vertices: PackedVector2Array):
 func _player_box() -> Rect2:
 	return Rect2(world.player.position-Vector2(12,18),Vector2(24,36))
 
-func touching_crystal() -> bool:
-	return _player_box().grow(16).has_point(CRYSTAL)
+func touching_coin() -> bool:
+	var body := _player_box()
+	var nearest := RACK.clamp(body.position,body.end)
+	return nearest.distance_to(RACK) <= PlainsLootMotion.radius(world.wallet.unit)
 
 func after():
 	if world.beasts.cargo == "rack":
-		world.collect(CRYSTAL)
+		world.collect()
 	if _player_box().intersects(COMB):
 		world.hurt("comb",Vector2(COMB.get_center().x,COMB.end.y))

@@ -1,6 +1,5 @@
 extends RefCounted
 
-const SCENE = preload("res://scene.gd")
 # The line across the wings stays locked to the collision surface.
 # Legs, neck and shoulder straps absorb the impact underneath it.
 const INK := Color("172a3e")
@@ -171,9 +170,6 @@ func _beast(b):
 		_poly(BRONZE,[44,-110,84,-110,94,-127,103,-117,103,-103,44,-103])
 		_line(63,-129,63,-101,Color("765139"))
 		_line(85,-129,85,-101,Color("765139"))
-		if a.cargo == "bale":
-			var size := lerpf(.6,.75,a.ride_steps/30.0)
-			SCENE.draw_crystal(a,a.cargo_p+p-b.p,size,alpha)
 	alpha = 1
 
 

@@ -1,5 +1,5 @@
 extends Node2D
-# A narrow brass buckle with five enamel hearts and one cut crystal.
+# A narrow brass buckle with five enamel hearts and the current wallet balance.
 const INK := Color("172e3a")
 const BRASS := Color("dfaa59")
 const GOLD := Color("ffec60")
@@ -9,14 +9,14 @@ var pulse := -100
 
 func _process(_dt):
 	for e in room.events:
-		if e.kind in ["crystal","hurt"]: pulse = room.tick
+		if e.kind in ["coin","hurt"]: pulse = room.tick
 	queue_redraw()
 
 func _draw():
 	var shine := clampf(1 - (room.tick-pulse)/18.0,0,1)
-	draw_rect(Rect2(15,15,96,23),INK)
-	draw_rect(Rect2(16,16,94,21),BRASS)
-	draw_rect(Rect2(17,17,92,19),INK)
+	draw_rect(Rect2(15,15,132,23),INK)
+	draw_rect(Rect2(16,16,130,21),BRASS)
+	draw_rect(Rect2(17,17,128,19),INK)
 	for i in 5:
 		var base := Vector2(19+16*i,20)
 		var full: bool = room.hp > i
@@ -31,9 +31,7 @@ func _draw():
 	draw_circle(face,15,INK)
 	draw_circle(face,13,BRASS)
 	draw_circle(face,11,INK)
-	draw_set_transform(face,0,Vector2.ONE*(1+.25*shine))
-	draw_colored_polygon(PackedVector2Array([Vector2(0,-9),Vector2(7,0),Vector2(0,9),Vector2(-7,0)]),
-		Color("ffb321") if room.crystal else Color("627073"))
-	if room.crystal:
-		draw_colored_polygon(PackedVector2Array([Vector2(0,-9),Vector2(2,0),Vector2(0,9),Vector2(-7,0)]),GOLD)
-		draw_rect(Rect2(-3,-4,3,3),Color.WHITE)
+	var frames: SpriteFrames = PixelVfx.CLIPS[&"coin-turn"]
+	draw_texture(frames.get_frame_texture(&"default",0),face-Vector2(12,12))
+	draw_string(ThemeDB.fallback_font,Vector2(126,32),str(room.wallet.gold),
+		HORIZONTAL_ALIGNMENT_CENTER,18,16,GOLD.lerp(Color.WHITE,shine))

@@ -1,6 +1,7 @@
 """Validate the actual isolated room. Tape inputs never set actor positions or outcomes."""
 import json
 from pathlib import Path
+from check_coin import check_coin
 import subprocess
 import tempfile
 
@@ -15,6 +16,7 @@ def check(route, trace):
 
     tape = json.loads((HERE / f'{route}.json').read_text())
     require(len(trace) == tape['ticks'] and all(row['tick'] == i for i, row in enumerate(trace)), 'missing ticks')
+    check_coin(trace, paid=route == "back")
     events = [e for row in trace for e in row['events']]
     def at(kind, index=None):
         return [e['tick'] for e in events if e['kind'] == kind and
@@ -29,16 +31,16 @@ def check(route, trace):
         require(not any(a*b < 0 and b*c < 0 and min(abs(a),abs(b),abs(c)) > .35
                         for a,b,c in zip(speeds,speeds[1:],speeds[2:])), 'rapid camera reversals')
     if route in ('ride', 'match', 'fast'):
-        require(len(at('unload',1)) == len(at('crystal')) == 1, 'unload or crystal count')
+        require(len(at('unload',1)) == len(at('coin')) == 1, 'unload or coin count')
         require(at('mount',1) and at('board',1) and
-                at('mount',1)[0] < at('unload',1)[0] <= at('crystal')[0] < at('board',1)[-1],
+                at('mount',1)[0] < at('unload',1)[0] < at('arrive',1)[0] <= at('coin')[0] < at('board',1)[-1],
                 'carrier and player did not meet again')
     elif route == 'back':
-        require(all(row['crystal'] for row in trace) and not at('crystal'), 'claimed crystal respawned')
+        require(all(row['coin_claimed'] for row in trace) and not at('coin'), 'claimed coin respawned')
         require(at('bell',2) and at('board',2) and at('bell',2)[0] < at('board',2)[0], 'return carrier missed')
     else:
-        require(not at('crystal') and at('charge',2) and max(row['feet'] for row in trace) > 838, 'valley encounter missed')
-    print(route, 'exit', at('exit')[0], 'boarding', at('board'), 'crystal', at('crystal'))
+        require(not at('coin') and at('charge',2) and max(row['feet'] for row in trace) > 838, 'valley encounter missed')
+    print(route, 'exit', at('exit')[0], 'boarding', at('board'), 'coin', at('coin'))
 
 
 def main():
@@ -48,7 +50,7 @@ def main():
         for route in ROUTES:
             log = Path(tmp)/f'{route}.jsonl'
             run = subprocess.run(['bash', HERE/'run.sh', f'route={HERE / (route+".json")}',
-                                  f'log={log}', f'crystal={int(route == "back")}'],
+                                  f'log={log}', f'claimed={int(route == "back")}'],
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
             if run.returncode or 'ERROR:' in run.stdout:
                 raise RuntimeError(run.stdout[-1400:])

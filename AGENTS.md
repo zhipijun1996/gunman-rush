@@ -2,7 +2,7 @@
 
 **有任务包的子 Agent 到此分流**。只读包中指定的一个 flow、一个仓库 Skill、事实、按需输入和自己的写集。盲审只看脱敏玩家材料与首遇说明。禁止自动加载历史、未获派的同轮作品或其他专业全文。缺信息只报具体缺口与用途。未经派工不改旁支文件、不提交、不再委派。
 
-**主 Agent 只调度**。收到“开始工作”“继续工作”或跨阶段目标，先运行 `python3 tools/dispatch.py status` 和 `python3 tools/work_roles.py coordinator`。按[自主协作](docs/project/dispatch.md)主动拆任务、调度 Subagent、跟踪证据和返工，接续到已授权的下一里程碑。创建独立 Agent 显式指定 `fork_turns="none"`，逐个转交专属消息。模型与推理深度尊重当前环境和明确授权。主 Agent 不选稿、不代签验收。同区尽量沿用同一创意总监。按[单房队列](docs/project/room_queue.md)一次只做一房，多房同深度顺序推进。按[匿名流程](docs/project/dispatch.md#整房与美术)区分完全自由、体验职责和世界关键房。复杂或开放原创先独立出 2–4 案，匿名初读、顾问独评、总监提炼、原作者二创后对照，可全退。用户要亲审初稿时，[直接交匿名原稿](docs/project/dispatch.md#用户直接看初版)，在总监初读前暂停。胜出后[区域合流](docs/project/dispatch.md#区域合流与二创)，按风险独立深化，一位主创统合。实装降级重裁。原速整程另开独立质量主审，可否决体验，总监不得越过。通关不能代签创作验收，正式资产另需批准。区域方向、重大变更、最终里程碑由用户确认。单项咨询直接答复。
+**主 Agent 只调度**。收到“开始工作”“继续工作”或跨阶段目标，先运行 `python3 tools/dispatch.py --lean status` 和 `python3 tools/work_roles.py coordinator`。按[自主协作](docs/project/dispatch.md)主动拆任务、调度 Subagent、跟踪证据和返工，接续到已授权的下一里程碑。创建独立 Agent 显式指定 `fork_turns="none"`，逐个转交专属消息。模型与推理深度尊重当前环境和明确授权。主 Agent 不选稿、不代签验收。同区尽量沿用同一创意总监。按[单房队列](docs/project/room_queue.md)一次只做一房，多房同深度顺序推进。按[匿名流程](docs/project/dispatch.md#整房与美术)区分完全自由、体验职责和世界关键房。复杂或开放原创先独立出 2–4 案，匿名初读、顾问独评、总监提炼、原作者二创后对照，可全退。用户要亲审初稿时，[直接交匿名原稿](docs/project/dispatch.md#用户直接看初版)，在总监初读前暂停。胜出后[区域合流](docs/project/dispatch.md#区域合流与二创)，按风险独立深化，一位主创统合。实装降级重裁。原速整程另开独立质量主审，可否决体验，总监不得越过。通关不能代签创作验收，正式资产另需批准。区域方向、重大变更、最终里程碑由用户确认。单项咨询直接答复。
 
 录屏与送审按[分工](docs/project/dispatch.md#采集与人工送审)分派两个独立 integration 子 Agent。主调度只收短回执和退回项，不读原片、不代述结论。验收由用户决定，交付人归档。
 
@@ -13,6 +13,8 @@
 收到修改意见按[反馈与复测](docs/project/dispatch.md#反馈与复测)分派。主 Agent 核实范围，专业作者改稿，另开独审。个案不自动变成长期约束。
 
 区域创作先走[世界与游戏分工](docs/project/dispatch.md#世界交接与区域创作)。地图源为 clock-world-explorer，游戏以当前锁包的房间轮廓、真实开口与进度为准。先审连续体验，局部问题先在房内解决。工作名、历史描述与地图提案仅供核对，开放房允许不预设玩法。风铃平原当前入口为 [V45 实形审核](docs/project/worklines/plains_m69/scope.md)。
+
+**奖励与按需派工**。按[房间奖励](docs/project/rewards.md)复用已有收集要素或金币，攻击后回复共鸣能量的物件尚未实装。相关制作任务标 `rewards: true`。默认用[精简调度](docs/project/dispatch.md#按改动范围派工)直送长包、按依赖复测。保留独立创作、独审否决与当版人工许可。
 
 **按需导航**
 

@@ -1,6 +1,8 @@
 class_name PlainsLootMotion
 extends RefCounted
 ## Stage-owned cosmetic ballistics. Only the App may commit a pickup receipt.
+const NORMAL_COIN := 1
+const HIGH_COIN := 5
 const PICKUP_DELAY := 0.30
 const GRAVITY := 620.0
 const COLLECT_SECONDS := 0.18
@@ -15,14 +17,14 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 		# Reject mismatched payouts instead of silently changing their value.
 		if not fan.is_empty():
 			if kind != "coin" or amount != fan.size() or not result.is_empty(): return []
-			for _i in amount: pieces.append(1)
+			for _i in amount: pieces.append(NORMAL_COIN)
 		elif kind == "coin":
 			# A chest breaks its first five into individual coins for the lid fan.
 			# Enemy drops retain their original five-coin denominations and velocities.
-			var heavy_count:=amount/5
+			var heavy_count:=amount/HIGH_COIN
 			if enemy_id.begins_with("chest:"): heavy_count=maxi(0,heavy_count-1)
-			for _i: int in heavy_count: pieces.append(5)
-			for _i: int in amount-heavy_count*5: pieces.append(1)
+			for _i: int in heavy_count: pieces.append(HIGH_COIN)
+			for _i: int in amount-heavy_count*HIGH_COIN: pieces.append(NORMAL_COIN)
 		else: pieces.append(amount)
 		for value: int in pieces:
 			var index := result.size()
@@ -30,7 +32,7 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 			# A dedicated presentation stream never advances reward/map streams.
 			var rng := RunRandomStream.new(enemy_id,"loot_presentation",identity,"plains-loot-motion-v2")
 			var side := -1.0 if index % 2 == 0 else 1.0
-			var heavy: bool = kind == "coin" and value == 5
+			var heavy: bool = kind == "coin" and value == HIGH_COIN
 			var velocity := Vector2(side * (34.0 + rng.next_int(24)), -132.0 - rng.next_int(36))
 			if heavy: velocity *= Vector2(0.84,0.90)
 			if not fan.is_empty():
@@ -46,7 +48,7 @@ static func units(output: Dictionary, enemy_id: String, origin: Vector2, safe: V
 	return result
 
 static func radius(pickup: Dictionary) -> float:
-	return 12.0 if pickup.kind == "coin" and int(pickup.amount) == 5 else 8.0 if pickup.kind == "coin" else 9.5 if pickup.kind == "heart" else 10.5
+	return 12.0 if pickup.kind == "coin" and int(pickup.amount) == HIGH_COIN else 8.0 if pickup.kind == "coin" else 9.5 if pickup.kind == "heart" else 10.5
 
 static func advance(pickup: Dictionary, delta: float, stage: Node2D) -> void:
 	if delta <= 0.0 or pickup.claimed or not pickup.get("loot_motion",false): return
@@ -88,7 +90,7 @@ static func advance(pickup: Dictionary, delta: float, stage: Node2D) -> void:
 	if not hit.is_empty() and (hit.normal as Vector2).dot(Vector2.UP) > 0.65:
 		next.y = stage.to_local(hit.position).y-r
 		pickup.loot_bounces = int(pickup.loot_bounces)+1
-		var heavy: bool = pickup.kind == "coin" and int(pickup.amount) == 5
+		var heavy: bool = pickup.kind == "coin" and int(pickup.amount) == HIGH_COIN
 		if int(pickup.loot_bounces) >= (2 if heavy else 3) or velocity.y < 38.0:
 			velocity = Vector2.ZERO
 			pickup.loot_settled = true

@@ -16,7 +16,7 @@ import work_feedback
 
 def task(name, role='level', **extra):
     return dict(role=role, brief='private case', accept='internal check', free='choose',
-                review=dict(mode='peer', brief='check'), write=[f'{name}.txt'], **extra)
+                review=dict(mode='peer', brief='check'), write=[f'{name}.txt']) | extra
 
 
 class FeedbackTests(unittest.TestCase):
@@ -106,6 +106,71 @@ class FeedbackTests(unittest.TestCase):
             self.assertNotIn(secret, dispatch.encode(preview))
         self.act('reset', reason='reported')
         self.assertEqual(list(preview['states']), dispatch.load(self.board)['events'][-1]['affected'])
+
+    def test_reward_packet_is_versioned_and_not_given_to_blind_observers(self):
+        rules = self.root / dispatch.REWARD_RULES
+        rules.parent.mkdir(parents=True)
+        rules.write_text('v1')
+        self.init(a=task('a', rewards=True), b=task(
+            'b', rewards=True, write=['build/b.txt'],
+            review=dict(mode='blind', read=['build/b.txt'], brief='what happened?')))
+        self.assertIn(dispatch.REWARD_RULES, self.submit()['message'])
+        self.assertIn(dispatch.REWARD_RULES, self.act('review', actor='peer')['message'])
+        job = self.act('start', 'b', actor='capture')
+        (self.root / 'build').mkdir()
+        (self.root / 'build/b.txt').write_text('player material')
+        self.act('submit', 'b', token=job['token'], evidence='private evidence')
+        observer = self.act('review', 'b', actor='player')
+        self.assertNotIn(dispatch.REWARD_RULES, observer['message'])
+        self.assertNotIn('private evidence', observer['message'])
+        rules.write_text('v2')
+        self.assertEqual(self.act('status')['states'], {'a': 'stale', 'b': 'stale'})
+
+    def test_lean_blind_packet_preserves_isolation_and_cannot_be_distributed(self):
+        (self.root / 'build').mkdir()
+        path = 'build/one.txt'
+        self.init(a=task('a', write=[path], review=dict(
+            mode='blind', read=[path], brief='player prompt ' * 100)))
+        job = self.act('start', actor='author')
+        (self.root / path).write_text('frame')
+        self.act('submit', token=job['token'], evidence='secret report')
+        review = self.act('review', actor='observer', lean=True)
+        body = (self.root / review['packet']).read_text()
+        self.assertIn(path, body)
+        for secret in ('private case', 'internal check', 'secret report', job['token']):
+            self.assertNotIn(secret, body)
+        with self.assertRaisesRegex(ValueError, '派工缓存'):
+            self.init(b=task('b', read=[review['packet']]))
+
+    def test_lean_packets_keep_original_instructions_and_short_status_keeps_actions(self):
+        self.init(a=task('a', brief='design ' * 400), b=task('b', needs=['a']))
+        job = self.act('start', actor='writer', lean=True)
+        self.assertEqual(job['fork_turns'], 'none')
+        self.assertNotIn('design', job['message'])
+        body = (self.root / job['packet']).read_text()
+        self.assertIn('design ' * 400, body)
+        self.assertIn(job['token'], body)
+        self.assertEqual(job['chars'], len(body))
+        self.assertLess(len(job['message']), len(body) // 4)
+        full, summary = self.act('status'), self.act('status', lean=True)
+        self.assertNotIn('states', summary)
+        self.assertEqual(summary['counts'], dict(working=1, waiting=1))
+        for key in ('active', 'next', 'blocked', 'integrated'):
+            self.assertEqual(summary[key], full[key])
+
+    def test_changed_files_cover_readers_and_descendants_without_touching_siblings(self):
+        self.init(a=task('a'), b=task('b', needs=['a'], read=['a.txt']),
+                  c=task('c', review=dict(mode='peer', brief='check', read=['rules.md'])),
+                  d=task('d', needs=['c']), z=task('z'))
+        before = self.board.read_bytes()
+        preview = work_feedback.impact(self.board.name, changed=['a.txt', 'rules.md', 'unknown.gd'])
+        self.assertEqual(set(preview['roots']), {'a', 'c'})
+        self.assertEqual(set(preview['states']), {'a', 'b', 'c', 'd'})
+        self.assertEqual(preview['unmatched'], ['unknown.gd'])
+        flow = work_feedback.impact(self.board.name, changed=['docs/project/flows/quality.md'])
+        self.assertFalse(flow['unmatched'])
+        self.assertEqual(set(flow['states']), {'a', 'b', 'c', 'd', 'z'})
+        self.assertEqual(self.board.read_bytes(), before)
 
     def test_continuity_scopes_and_conflicts(self):
         for role, scope, room_b, allowed in (
