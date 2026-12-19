@@ -46,6 +46,7 @@ class PhaseAcceptance(unittest.TestCase):
             # Both slopes of this low mound are exposed to the player.
             exposed = inspect([[410, 490], [450, 470], [490, 490], [490, 510], [410, 510]])
             self.assertEqual(exposed["status"], "失败")
+            self.assertIn("slopes", exposed, exposed.get("action"))
             self.assertEqual(len(exposed["slopes"]), 2)
             # The same mound inside the solid bank has no exposed walking surface.
             buried = inspect([[410, 790], [450, 770], [490, 790], [490, 810], [410, 810]])

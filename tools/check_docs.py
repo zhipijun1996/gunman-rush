@@ -37,6 +37,7 @@ ACTIVE_DOCUMENTS = (
     "docs/project/current_state.md", "docs/project/tasks.md",
     "docs/project/architecture.md", "docs/project/module_map.md",
     "docs/project/project_management.md", "docs/project/development.md",
+    "docs/project/dispatch.md", "docs/project/worklines/autonomy/scope.md",
     "docs/bible/room_authoring.md", "docs/bible/terrain_materials.md",
     "docs/data/world_objects.md", "docs/project/worklines/room_rebuild/scope.md",
     "docs/data/README.md", "docs/data/items.md", "docs/project/item_authoring.md",

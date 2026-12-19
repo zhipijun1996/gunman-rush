@@ -1,0 +1,64 @@
+{
+  "avi_run": {
+    "commit": "339c0da1651cb9b875eb957bf168b9133ac7a573",
+    "sha256": {
+      "before.sha256": "93f7b598430a6b1405d00ea0b36a3010352a4df1a8cae43e75852ab8bb647ba2",
+      "identity.json": "5ab005d7232b32f3483fc2ad8ce88530ba03a16404b456fab1cc9d2efcbc7df5",
+      "route.json": "7e06e7f9a6f8f0f457fef07b34edb79e16d2d2ba955255063823136b5a1f09f6",
+      "trace.csv": "c32b464cc25d03c69d586252a0d43c87ce3f8f6782aa9321279346fa4426f833",
+      "log": "b504efba0b840183a9b2c4f183a9e4519c6d61fdfb81851bd7edef228c97b80c"
+    }
+  },
+  "headless": {
+    "commit": "61896db088ddaf3f75e39e93ebae8587a5f81a2c",
+    "sha256": {
+      "before.sha256": "34b3fcb8777df3360a18372f8270c4c69731d17056b23ef83991a9d2dedd6c87",
+      "identity.json": "5ab005d7232b32f3483fc2ad8ce88530ba03a16404b456fab1cc9d2efcbc7df5",
+      "route.json": "7e06e7f9a6f8f0f457fef07b34edb79e16d2d2ba955255063823136b5a1f09f6",
+      "trace.csv": "d99ecea18624e89811154d9f67ee57a5ceaa5ff74c42999537bf9a74173b7fcc",
+      "log": "6d0c075a1475f27f6f0b39f39d21f3c50a141e1988fbebb48bc8b0520e94a9da"
+    }
+  },
+  "changed_inputs": [
+    "production/game/enemies/behaviors/shell_beetle_behavior.gd",
+    "production/tests/shell_beetle.gd"
+  ],
+  "ticks": 2136,
+  "columns_checked": [
+    "tick",
+    "room",
+    "x",
+    "y",
+    "hp",
+    "gold",
+    "cx",
+    "cy",
+    "zoom",
+    "axis",
+    "frame"
+  ],
+  "differences": {},
+  "events_identical": true,
+  "events": [
+    "EVENT tick=0 frame=130 nest=bound beetle=watch loose=0",
+    "EVENT tick=272 frame=266 nest=bound beetle=rear loose=0",
+    "EVENT tick=316 frame=288 nest=bound beetle=run loose=0",
+    "EVENT tick=356 frame=308 nest=bound beetle=hop loose=0",
+    "EVENT tick=374 frame=317 nest=bound beetle=dash loose=0",
+    "EVENT tick=388 frame=324 nest=bound beetle=drop loose=0",
+    "EVENT tick=411 frame=335 nest=bound beetle=rest loose=0",
+    "EVENT tick=1390 frame=825 nest=ready beetle=rest loose=0",
+    "EVENT tick=1526 frame=893 nest=rising beetle=rest loose=0",
+    "EVENT tick=1707 frame=983 nest=high beetle=rest loose=0",
+    "EVENT tick=1797 frame=1028 nest=joining beetle=rest loose=0",
+    "EVENT tick=1903 frame=1081 nest=home beetle=rest loose=5",
+    "EVENT tick=1934 frame=1097 nest=home beetle=rest loose=4",
+    "EVENT tick=1944 frame=1102 nest=home beetle=rest loose=3",
+    "EVENT tick=1945 frame=1102 nest=returning beetle=rest loose=3",
+    "EVENT tick=1951 frame=1105 nest=returning beetle=rest loose=2",
+    "EVENT tick=2032 frame=1146 nest=returning beetle=rest loose=1",
+    "EVENT tick=2043 frame=1151 nest=returning beetle=rest loose=0",
+    "EVENT tick=2078 frame=1169 nest=ready beetle=rest loose=0"
+  ],
+  "complete_match_except_wall_time": true
+}

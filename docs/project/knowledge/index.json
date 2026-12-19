@@ -1,0 +1,188 @@
+[
+  {
+    "id": "game.identity",
+    "category": "identity",
+    "region": "*",
+    "topic": "identity",
+    "status": "current",
+    "by": "canonical",
+    "summary": "《失序之钟》是固定世界类银河恶魔城。跳跃、反冲与已获能力服务于探索、战斗与回访。",
+    "source": "docs/bible/game_design.md",
+    "sha256": "34642d1481cffa9c887c9e9cc004921af9a0c0ea5fa6530365bc192e6a566f7f"
+  },
+  {
+    "id": "player.motion",
+    "category": "engineering",
+    "region": "*",
+    "topic": "motion",
+    "status": "current",
+    "by": "canonical",
+    "summary": "角色运动参数取正式工程调校，按当前已获能力验证。",
+    "source": "production/config/player_tuning.json",
+    "sha256": "30f3654ae68e114ebbabf8b1912faa2b8513af4c6c9fcb1884a1be4a324640f0"
+  },
+  {
+    "id": "world.camera",
+    "category": "engineering",
+    "region": "*",
+    "topic": "camera",
+    "status": "current",
+    "by": "canonical",
+    "summary": "正常机位核验使用正式相机的缩放、视野前移与跟随参数。",
+    "source": "production/config/world_camera.json",
+    "sha256": "e0aa25785ffb449c821ab4472455d63d7ca4f71e53d765a9a3e9259255a60e47"
+  },
+  {
+    "id": "world.connectivity",
+    "category": "world",
+    "region": "*",
+    "topic": "connectivity",
+    "status": "current",
+    "by": "canonical",
+    "summary": "现行世界内容取版本锁所指不可变包，通行资格需按来向复核。",
+    "source": "production/config/imported_world/current.lock.json",
+    "sha256": "848873b1bca960e025b4332a34c69b9afde64a74f1948440503f4e016e1f3c25"
+  },
+  {
+    "id": "world.binding",
+    "category": "world",
+    "region": "*",
+    "topic": "binding",
+    "status": "current",
+    "by": "canonical",
+    "summary": "须区分已装配房间、跨区接收段和仅存在规划的地点。",
+    "source": "production/config/imported_world/bindings.json",
+    "sha256": "6616d85537a59a007ee0289f6aefc9ad0e029eed7c360655c17c82928f36f1d2"
+  },
+  {
+    "id": "plains.p14-gate",
+    "category": "visual",
+    "region": "P",
+    "topic": "gate",
+    "status": "current",
+    "by": "user",
+    "summary": "认可跨区货闸设计方向，含远处货桥、嵌岩侧门与飞轮兑现。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P14.json",
+    "sha256": "3285d8e54b77a7bc59757de64c1d5ee62c35b23584cbec8adf00dab4cb5293e6",
+    "approval_index": 1
+  },
+  {
+    "id": "plains.opening",
+    "category": "experience",
+    "region": "P",
+    "topic": "opening",
+    "status": "current",
+    "by": "record",
+    "summary": "P01 从醒来到拾枪，理解向下射击可将身体向上推，可自选晾草架练习或走普通东路。 已接受阶段 design。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P01.json",
+    "sha256": "91d448bb27a064cc056e6bf3b457fe2c9e392322d72e07e7ca6c033b6c7f97d0"
+  },
+  {
+    "id": "plains.yard",
+    "category": "experience",
+    "region": "P",
+    "topic": "yard",
+    "status": "current",
+    "by": "record",
+    "summary": "P09 从 P18 在真实来向上依次搭三座斜行载台，分岔去开西侧回镇闩或从东侧进工厂。 已接受阶段 design、implementation。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P09.json",
+    "sha256": "3e34b997b0c4fbd121601758f6e360502ad248ddd1a2538663436154d30a5594"
+  },
+  {
+    "id": "plains.review",
+    "category": "lesson",
+    "region": "P",
+    "topic": "review",
+    "status": "candidate",
+    "by": "curator",
+    "summary": "设计方向与实现验收应分别留证，能否推广到其他区待审。",
+    "source": "docs/project/worklines/room_rebuild/rooms/P14.json",
+    "sha256": "3285d8e54b77a7bc59757de64c1d5ee62c35b23584cbec8adf00dab4cb5293e6"
+  },
+  {
+    "id": "lesson.optional-purpose",
+    "category": "lesson",
+    "region": "*",
+    "topic": "optional-purpose",
+    "status": "current",
+    "by": "director",
+    "summary": "评议可选绕路时，先试最省事的合法走法，再看参与者出发前在意什么、途中如何判断下一步、亲自行动留下什么变化。分别记录说出的意愿和实际选择，允许玩家另有目的。",
+    "source": "docs/project/worklines/autonomy/bells-case.md",
+    "sha256": "590d4a74db6088dab7b75146c9523bd3d314515c1d76b0cfa18a237db65f7216"
+  },
+  {
+    "id": "plains.bells-handoff",
+    "category": "experience",
+    "region": "P",
+    "topic": "bells-handoff",
+    "status": "retired",
+    "by": "director",
+    "summary": "仅限风铃平原 P06。用户认可 0af9bb364 归巢动态灰盒。A1 保持直行、双铃换岸、主动搭乘与落巢，四份美术独立探索。正式画风未定，待核无提示折返及连续全程。",
+    "source": "docs/project/worklines/autonomy/bells-case.md",
+    "sha256": "590d4a74db6088dab7b75146c9523bd3d314515c1d76b0cfa18a237db65f7216"
+  },
+  {
+    "id": "dawn_readability",
+    "category": "lesson",
+    "region": "P",
+    "topic": "dawn-readability",
+    "status": "current",
+    "by": "art_review",
+    "summary": "复查移动中的机关反馈时，沿跟随镜头查看触发前后的相邻帧，核对动作、目标响应和遮挡的先后。抽帧能定位线索，玩家能否看懂触发原因，还需让新玩家按正常速度无提示试玩。",
+    "source": "docs/project/knowledge/dawn.md",
+    "sha256": "1bb31cfe949d3977ff0d4227902e230878c11a57fe61404711a15c5465c235f3",
+    "routes": {
+      "director": [
+        "resume"
+      ],
+      "environment": [
+        "production"
+      ],
+      "animation": [
+        "production"
+      ],
+      "art": [
+        "production"
+      ],
+      "art_review": [
+        "review"
+      ],
+      "gameplay_review": [
+        "review"
+      ]
+    }
+  },
+  {
+    "id": "dawn_evidence",
+    "category": "lesson",
+    "region": "P",
+    "topic": "dawn-evidence",
+    "status": "current",
+    "by": "quality",
+    "summary": "比较视觉效果时，用同版实机沿同一路线逐项开关效果，核对同一时刻的角色、相机和机关状态。影片同步只验证导出。性能另记运行环境、计时范围和未测项，手机表现需在目标机实测。",
+    "source": "docs/project/knowledge/dawn.md",
+    "sha256": "1bb31cfe949d3977ff0d4227902e230878c11a57fe61404711a15c5465c235f3",
+    "routes": {
+      "engineer": [
+        "production"
+      ],
+      "integration": [
+        "production"
+      ],
+      "quality": [
+        "review"
+      ]
+    }
+  },
+  {
+    "id": "plains.dawn-handoff",
+    "category": "experience",
+    "region": "P",
+    "topic": "dawn-handoff",
+    "status": "current",
+    "by": "director",
+    "summary": "风铃平原 P06 保留直通、双铃归巢实拾五金。活虫仅背安全，击腹缩壳暂时无害，死壳可踩。三档晨潮箱已默认。P07 双波换位，战后低台无字上划，射铃不开闸。待核弱点发现、自主折返、独立原速整程与真机触控。",
+    "source": "docs/project/worklines/autonomy/m56-handoff.md",
+    "sha256": "7f31327244585575156a0b022ad326286ad62be388a71ce9aed242f2892322b8"
+  }
+]

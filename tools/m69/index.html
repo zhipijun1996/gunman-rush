@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112937">
+<title>风铃平原 · M6.9 设计方案</title>
+<style><!--@CSS--></style>
+</head>
+<body>
+<main>
+  <section id="sheet" aria-label="风铃平原地图">
+    <header>
+      <svg class="mark" aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M8 21H28Q24 17 24 13C24 4 12 4 12 13Q12 17 8 21ZM18 6V2M18 21V28M15 29L18 26L21 29L18 33Z"/>
+        <path d="M1 12H8M5 16H10M26 9H32M28 13H35"/>
+      </svg>
+      <h1>风铃平原</h1><span>M6.9 · 方案待审</span>
+      <button data-action="index" aria-label="搜索房间索引"><svg class="search" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>索引</button>
+    </header>
+    <div id="atlas" aria-label="点房间看详情，点门看通行条件，双指缩放"><!--@SVG--></div>
+    <div class="bar">
+      <button data-action="minus" aria-label="缩小">−</button>
+      <output id="zoom" aria-label="地图比例"></output>
+      <button data-action="plus" aria-label="放大">＋</button>
+      <button data-action="fit">全图</button>
+      <button id="locate" data-action="locate" hidden>定位</button>
+      <button id="expand" data-action="expand" aria-pressed="false">大图</button>
+    </div>
+    <div id="legend">点房间或门查看 · 双指缩放 · 轮廓仅示规划边界</div>
+  </section>
+  <article id="book">
+    <nav aria-label="设计方案">
+      <button data-page="plan">总览</button>
+      <button data-page="room">房间</button>
+      <button data-page="trip">路线</button>
+      <button data-page="pilot">首批</button>
+      <button data-page="task">任务书</button>
+    </nav>
+    <section id="panel" aria-live="polite"></section>
+    <noscript>请在浏览器中开启 JavaScript 阅读方案。</noscript>
+  </article>
+</main>
+<dialog id="catalog" aria-label="房间索引">
+  <form method="dialog"><strong>房间索引</strong><button>关闭</button></form>
+  <input id="query" type="search" placeholder="输入编号或房名" aria-label="输入编号或房名">
+  <div id="results"></div>
+</dialog>
+<script id="payload" type="application/json"><!--@DATA--></script>
+<script><!--@JS--></script>
+</body>
+</html>

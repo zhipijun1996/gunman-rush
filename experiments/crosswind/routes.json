@@ -1,0 +1,58 @@
+{
+  "probe": [
+    ["wait",60]
+  ],
+  "show": [
+    ["wait",81],["walk",188],["jump",1,20],["land",1],["walk",420],
+    ["jump",1,18],["land",1],["walk",690],["wait",132],["walk",790],
+    ["land",0],["wait",52],["fire",0.5,-1,0,42],["walk",949],["jump",1,18],
+    ["land",1],["walk",1146],["jump",1,20],["land",1],["walk",1404],
+    ["wait",48],["jump",1,18,7],["land",1],["walk",1530],["wait",29],
+    ["boost",-1,0,0,49],["fire",1,0,0,36],["jump",1,18],["land",1],["walk",1524],
+    ["wait",23],["jump",1,16],["boost",1,-0.4,1,18],["land",1],["jump",1,16],
+    ["land",1],["walk",2100],["wait",82],["interact",72],["right",90]
+  ],
+  "miss": [
+    ["wait",36],["walk",520],["jump",1,18],["land",1],["walk",791],
+    ["wait",124],["right",30],["left",24],["fire",1,0,0,28],["walk",964],
+    ["jump",1,16],["land",1],["walk",1330],["jump",1,16],["land",1],
+    ["walk",1520],["wait",30],["boost",1,0,0,54],["fire",-1,0,0,28],["walk",1825],
+    ["jump",1,18],["land",1],["jump",1,17],["land",1],["right",108],
+    ["interact",20],["walk",2100],["interact",30],["right",90]
+  ],
+  "return": [
+    "show",["port",2],["wait",18],["walk",1922],["jump",-1,17],
+    ["land",-1],["walk",1654],["jump",-1,14],["boost",-1,0,-1,15],["land",-1],
+    ["walk",901],["land",0],["walk",870],["jump",0,12],["boost",0,-1,0,19],
+    ["land",0],["wait",24],["jump",-1,21],["land",-1],["walk",584],
+    ["jump",-1,18],["land",-1],["left",170],["port",1],["wait",18],
+    ["walk",520],["jump",1,18],["land",1],["walk",791],["walk",949],
+    ["jump",1,18],["land",1],["walk",1146],["jump",1,20],["land",1],
+    ["walk",1404],["jump",1,16,7],["boost",1,0,1,16],["land",1],["walk",1760],
+    ["jump",1,18],["land",1],["right",105]
+  ],
+  "low": [
+    "miss",["port",2],["wait",18],["walk",1830],["land",0],
+    ["walk",1720],["jump",-1,19],["land",-1],["walk",1230],["jump",-1,18],
+    ["land",-1],["walk",413],["jump",-1,17],["land",-1],["walk",241],
+    ["jump",-1,17],["land",-1],["left",70]
+  ],
+  "retry": [
+    ["wait",36],["walk",520],["jump",1,18],["land",1],["walk",791],
+    ["wait",124],["right",30],["retry"],"show"
+  ],
+  "skip": [
+    ["wait",81],["walk",188],["jump",1,20],["land",1],["walk",420],
+    ["jump",1,18],["land",1],["walk",690],["wait",132],["walk",790],
+    ["land",0],["wait",52],["fire",0.5,-1,0,42],["walk",949],["jump",1,18],
+    ["land",1],["walk",1146],["jump",1,20],["land",1],["walk",1404],
+    ["jump",1,16,7],["boost",1,0,1,16],["land",1],["walk",1760],["jump",1,18],
+    ["land",1],["right",60],["interact",36]
+  ],
+  "recover": [
+    "skip",["walk",1715],["land",0],["jump",-1,19],["land",-1],
+    ["walk",1510],["wait",47],["boost",1,0,0,54],["fire",-1,0,0,28],
+    ["walk",1825],["jump",1,18],["land",1],["jump",1,17],["land",1],
+    ["walk",2100],["wait",60],["interact",38],["right",90]
+  ]
+}

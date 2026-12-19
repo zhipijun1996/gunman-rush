@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>风铃平原 · 失序之钟</title>
+<meta name="theme-color" content="#10202b">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e29;color:#f9f3df;font:1rem/1.6 system-ui,sans-serif}
+main{max-width:1072px;margin:auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;height:3.8rem;color:#ebcd99;letter-spacing:.17em;font-weight:600}
+small{font-size:.875rem;letter-spacing:.04em;color:#b6c9ce;font-weight:400}
+a{color:inherit;text-underline-offset:5px}nav{display:flex;gap:20px}nav a{text-decoration:none;font-size:1.125rem;font-weight:600;padding:10px 0 11px;border-bottom:3px solid transparent;color:#b6c9ce}
+[aria-current]{border-bottom-color:#ffd695;color:#ffe3ab}
+nav a small{margin-right:6px}h1{font:600 clamp(2rem,6vw,3rem)/1.16 ui-serif,"Songti SC",serif;margin:.35rem 0 1rem;letter-spacing:.1em}
+h2{font-size:1.2rem;font-weight:500;margin:0}video,img{width:100%;display:block;border-radius:5px}video{background:#09131b;aspect-ratio:16/9;max-height:76svh}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0}
+.bar a{font-size:.9rem;color:#c3d3d6}
+.action{display:block;text-align:center;padding:.8rem 0;background:#ffda9f;color:#173042;font-weight:700;border-radius:5px;text-decoration:none}
+p{color:#b7ccd2;margin:.7rem 0 1rem;font-size:.938rem}
+section{padding-top:13px;margin-top:18px;border-top:1px solid #324550}
+.frames{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}figure{margin:0}figcaption{font-size:.9rem;color:#cbd9d9;margin:6px 0}
+details{margin-top:1.25rem;padding:1rem 0;border-top:1px solid #334652}summary{cursor:pointer}
+@media(min-width:830px){.heading{display:flex;justify-content:space-between;align-items:end}.heading nav{margin-bottom:1rem}.action{width:17rem}.entry{display:flex;align-items:center;gap:1.5rem}.entry p{margin:0;flex:1}.bar{padding:18px 0}}
+@media(max-width:829px){nav{justify-content:space-around;margin-bottom:.8rem}nav a{font-size:1rem;flex:1;text-align:center}h1{margin-bottom:.4rem}.hero{margin:0 min(0px,calc(env(safe-area-inset-right) - 16px)) 0 min(0px,calc(env(safe-area-inset-left) - 16px))}.hero video{border-radius:0}}
+</style>
+<main>
+<header>失序之钟<small>M5.4　双房试玩</small></header>
+<div class="heading">
+<h1>风铃平原</h1>
+<nav aria-label="切换房间">
+<a id="P06" href="?room=P06"><small>P06</small>晨潮</a>
+<a id="P07" href="?room=P07"><small>P07</small>双波连战</a>
+</nav>
+</div>
+<div class="hero"><video id="film" controls playsinline preload="none" aria-label="有声实机录像"></video></div>
+<div class="bar"><h2>有声实机录像</h2><a id="direct">单独播放</a></div>
+<div class="entry"><a id="start" class="action">横屏试玩</a>
+<p>建议横屏游玩，设备支持时可选全屏。首次加载约 153 MB，建议用 Wi-Fi。每次打开从所选房间开始，使用独立临时存档。</p></div>
+<section id="map">
+<div class="bar"><h2>整房全景</h2><a id="large">打开原图</a></div>
+<a id="atlas"><img id="panorama" alt="完整房间，隐藏操作界面"></a>
+</section>
+<section><div class="bar"><h2>跟随镜头</h2><small>轻触查看大图</small></div>
+<div class="frames" id="frames"></div></section>
+<details><summary>操作与版本说明</summary>
+<p>手机横屏，左手移动，右手跳跃、瞄准与射击。电脑可用 A / D 移动，空格跳跃，鼠标射击，W 互动。请用新版 Safari 或 Chrome 通过 HTTPS 打开。试玩需要浏览器支持 WebGL 2 和 gzip 流式解压。</p>
+<p>两间房已接入正式世界，可从 P06 进入 P07。这个入口跳过取枪前的路程，保留原有复活逻辑。要直接重试选定房间，刷新试玩页即可。</p>
+<p>录像来自桌面 Godot 正式场景，以触控输入回放，保留游戏原声与操作界面。录制按游戏时间每秒输出 30 帧，手机运行流畅度以实际试玩为准。全景隐藏界面，采用独立全房视角。</p>
+</details>
+</main>
+<script>
+const q=new URLSearchParams(location.search), r=q.get('room')==='P07'?'P07':'P06', $=id=>document.getElementById(id);
+$(r).setAttribute('aria-current','page');
+$('film').poster=r+'-2.webp';
+$('film').src=$('direct').href=r+'.mp4';
+$('start').href='play/?room='+r;
+$('start').textContent='试玩 '+$(r).lastChild.textContent;
+$('panorama').src=$('atlas').href=$('large').href=r+'.webp';
+$('panorama').style.aspectRatio=r==='P06'?'2950/1700':'2300/1025';
+const times=r==='P06'?['00:01','00:09','00:20','00:28.6']:['00:01','00:06','00:13','00:21'];
+times.forEach((t,i)=>{$('frames').insertAdjacentHTML('beforeend','<figure><a href="'+r+'-'+i+'.webp"><img loading="lazy" style="aspect-ratio:16/9" src="'+r+'-'+i+'.webp" alt="录像 '+t+' 的实机画面"></a><figcaption>'+t+'</figcaption></figure>')});
+if(q.get('view')==='map') requestAnimationFrame(()=>$('map').scrollIntoView());
+</script>
+</html>

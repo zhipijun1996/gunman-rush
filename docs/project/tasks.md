@@ -2,6 +2,27 @@
 
 | 任务 | 目标 | 依赖 | 状态 | 入口 |
 | --- | --- | --- | --- | --- |
+| AUTONOMOUS-WORK | V45 自主派工、房间使命、连续游玩与独立复核机制 | — | done | [工作线](worklines/autonomy/scope.md) |
+| P07-VISUAL-TRIAL | P07-A2 战后双提与无字引导的隔离试作 | AUTONOMOUS-WORK | done | [试作交接](worklines/autonomy/a2-handoff.md) |
+| PLAINS-DAWN-M5 | P06 归巢与 P07 连战接入正式世界，联测、触控、声音与手机复核 | P07-VISUAL-TRIAL | review | [双房交接](worklines/autonomy/m5-results.md) · [M5.6 甲壳与宝匣](worklines/autonomy/m56-results.md) |
+| ROOM-DEPTH-R0 | M7-R0 逐房调度、职责投递、创意删改重裁与独立质量否决 | AUTONOMOUS-WORK | done | [操作与边界](worklines/plains_r1/r0.md) |
+| PLAINS-M8 | M8.4R 风铃平原 22 房短职责、旅程与匿名实投复核，等用户审核 | ROOM-DEPTH-R0 | review | [区域手册](worklines/plains_m8/scope.md) |
+| PLAINS-M8-P05 | M8.4R 后 P05 匿名四案、二创及入口动作反证实验，等用户看稿 | PLAINS-M8 | review | [实验材料](worklines/plains_m8/p05-35d886ee.md) |
+| PLAINS-M8-S | M8.4S · P05 新四案与两位总监独立评议，等用户审核 | PLAINS-M8 | review | [实验材料](worklines/plains_m8/p05-m84s.md) |
+| PLAINS-M85 | M8.5.0～M8.5.4 · P05 两案及两位总监独立评议，等用户审核 | PLAINS-M8 | review | [双案记录](worklines/plains_m8/p05-m85.md) |
+| PLAINS-M86 | M8.6 · P05 基础玩法单稿、动态演示和双评，等用户审核 | PLAINS-M8 | review | [实验记录](worklines/plains_m8/p05-m86.md) |
+| PLAINS-M87 | M8.7 · P05 01 灰盒用户通过，区域美术后置 | PLAINS-M8 | done | [三案记录](worklines/plains_m8/p05-m87.md) |
+| PLAINS-M88 | M8.8 · P19 三案分工试作和双评，等用户审核 | PLAINS-M8 | review | [本轮记录](worklines/plains_m8/p19-m88.md) |
+| PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
+| PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
+| PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |
+| PLAINS-P11-R4 | P11 第四轮两份新作与两份原样对照，只交用户亲审 | ROOM-DEPTH-R0 | review | [手机编号与批次](worklines/plains_r4/scope.md) |
+| PLAINS-P11-R3 | P11 第三轮已收整批反馈，保留原稿供第四轮对照 | ROOM-DEPTH-R0 | review | [亲审交接](worklines/plains_r3/scope.md) |
+| PLAINS-P11-R2 | P11 第二批已亲审，用户反馈沿途压力、特色覆盖与分路价值不足，转 R3 独立起稿 | ROOM-DEPTH-R0 | review | [原稿交接](worklines/plains_r2/scope.md) |
+| PLAINS-P11-R1 | 全开放 P11 单房动态灰盒，用户反馈两路缺少压力和区别，转 R2 重试 | ROOM-DEPTH-R0 | review | [单房交接](worklines/plains_r1/scope.md) |
+| PLAINS-LOOP-M7 | 西驿出发的六房连续动态灰盒与实机送审，保留 P06、P07 | PLAINS-FIELD-M69 | review | [整圈交接](worklines/plains_m7/scope.md) |
+| PLAINS-FIELD-M69 | M6.6–6.9 V45 真实轮廓与区域体验复核，匿名职责、世界交接和连续试段 | PLAINS-DAWN-M5 | review | [当前方案](worklines/plains_m69/scope.md) · [世界设计任务书](worklines/plains_m69/world-agent.md) |
+| PLAINS-ATLAS-M6 | 风铃平原区域再创作，22 房探索、进度与空间记忆的手机蓝图 | PLAINS-DAWN-M5 | review | [区域设计与审查](worklines/plains_m6/scope.md) |
 | PLAYABLE-WORLD | 按锁定地图制作实体房间，用正式标题、玩家与镜头、HUD、输入、存档和跨房系统承载新世界，按实机覆盖交接 | CONTENT-CHANNEL-V1 | in_progress | [世界施工与样板](worklines/room_rebuild/scope.md) |
 | PLAINS-INTRO | v45 风铃平原 P01–P22 的逐房制作与实走，联测镇下首战、调律棚、钟心、屋脊支路、牧风者、壁攀回访及跨区接收 | CONTENT-CHANNEL-V1 | review | [房间与联测](worklines/room_rebuild/scope.md) |
 | MECHANISM-LIBRARIES-01 | 按基本库与预组定稿逐模式交付机关、实机验证和可复用预组 | — | review | [交接](worklines/mechanism_libraries/scope.md) |

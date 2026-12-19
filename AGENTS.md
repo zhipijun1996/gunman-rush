@@ -1,16 +1,19 @@
 # Gunman Rush 开发入口
 
-重做游戏的工程根目录是 `production/`。这里使用[工具链锁](config/toolchain.json)指定的 Godot 4.7.2 gunman_sd1，所有 `res://` 路径都相对这个目录。按 F5 运行 [标题场景](production/game/application/world_shell.tscn)，选择「新游戏」从 P01 开始。仓库顶层的 Godot 工程用于复玩冻结平原。两个工程有各自的资源扫描范围和用户数据目录。
+**子 Agent** 仅读任务包内的流程、技能、指定输入和自己的写集。盲审只看脱敏玩家材料与首遇说明。禁加载历史、未获派的同轮作品或其他专业全文。缺信息只报具体缺口与用途。未经派工不改旁支文件、不提交、不再委派。
 
-1. 读[当前状态](docs/project/current_state.md)、[任务表](docs/project/tasks.md)对应行及其 `docs/project/worklines/` 交接。
-2. 逐房从 `python3 tools/room_review/room_production.py context 房号 --stage design --intent "本次意图"` 进入。按[统一制作方法](docs/bible/room_authoring.md#接续与阶段验收)加载返回的仓库内 skill，具体版本以打印的路径和哈希为准。同名账号安装版不用于本项目阶段路由。首遇试玩由制作方另启任务，只给玩家可知信息及[独立审核 skill](.agents/skills/godot-room-playtest-review/SKILL.md)。
-3. 按[模块导航](docs/project/module_map.md)修改真正消费内容的代码和资源。玩家运动归 PlayerMotor，伤害、掉落和存档由对应系统提交，特效只观察已接受事件。
-4. 在仓库根目录运行 `python3 tools/check_ordinary_rooms.py`。它也检查逐房交付门槛和对象覆盖。用 `python3 tools/room_review/room_production.py check 房号 --stage 阶段` 检查待接受的单房阶段，整房交付用 `--stage delivery`。冻结试玩的检查单独运行 `python3 tools/ci.py`。文档链接运行 `python3 tools/check_docs.py`。
+**主 Agent 只调度**。“开始工作”“继续工作”或跨阶段目标先运行 `python3 tools/dispatch.py --lean status` 和 `python3 tools/work_roles.py coordinator`。按[自主协作](docs/project/dispatch.md)拆分、派发、跟踪证据与返工，接续到授权里程碑。独立 Agent 用 `fork_turns="none"`，只发专属消息。不选稿、不代签。单项咨询直接答复。
 
-世界设计输入来自[内容通道](docs/data/world/content_channel.md)。v45 的横纵比例均为 500 世界单位／地图单位。改版时重新读取 construction_scale，并按原角色、相机和机关的实际尺度重排路线。以房间 construction 的 bounds_world、opening_world 锁定实体边界与接缝，落脚和镜头按实机设计。在[游戏版本锁](production/config/imported_world/current.lock.json)对应的内容包内取房号、区块、来向、能力条件和事件。按[运行绑定](production/config/imported_world/bindings.json)定位实机关卡。历史门侧接收段和测试夹具仅覆盖各自的验证路径。用 `python3 tools/content_channel/sync.py --check` 检查网页更新，再显式导入版本；游戏读取已锁定的本地包。房间 schema 3 持有实际地形、怪物组合、数量和位置，网页敌群只作规划预算。修改接入、绑定或掉落消费者后运行 `python3 tools/check_content_channel.py`。
+**区域创作**按[总监分工](docs/project/dispatch.md#总监分工与区域独审)。跨区或全局分歧才派 global_director。同区延续 region_director，职责可空。region_review 另开独审。核实 clock-world-explorer 锁包轮廓、开口与进度。风铃平原先查 [M8](docs/project/worklines/plains_m8/scope.md) 和 `python3 tools/m8/region.py status`。M8.4R 待审。[M8.4S 四案](docs/project/variety.md)、[M8.5 双案](docs/project/pair.md)、[M8.6 单稿](docs/project/study.md)、[M8.7 三案](docs/project/trio.md)、[M8.8 构思与工程分离](docs/project/concepts.md)各限当轮授权。后续新房沿用先独立构思、封稿后再分派工程的分工，按需选择方案数量。用户已通过 P05 的 01 灰盒，全区灰盒通过后统一美术。区域方向、重大变更和最终里程碑由用户确认。
 
-## 设计与交付
+**整房**按[单房队列](docs/project/room_queue.md)逐房同深度顺排。按[匿名流程](docs/project/dispatch.md#整房与美术)核职责与案数。自由房不预设，体验房保感受，关键房保场所与叙事。首稿与初选 director 分人新开，只收专用匿名包，禁发区域稿、旧例、房名或原始 work_room 输出。盲测与复评按[材料隔离](docs/project/panel.md)。仅亲审停在初读前。双评独立推荐送审即停。
 
-以最终交付件维护正文、Definition 与消费者。同一数字只在实际配置里定义；行为说明写触发、可见结果、反制、恢复和状态归属。修改机关时同步其独立定义、行为合同、对象页和适用验证。任务进度由任务表持有，工作线保存结果与下一步。
+常规选稿初读后单稿可直选，多案经顾问独评、总监提炼、原作者二创后对照，可全退。胜出后才[区域合流](docs/project/dispatch.md#区域合流与二创)，按需[选库试作](docs/project/encounter_craft.md)，一位主创统合。实装降级重裁。试作认可后、正式制作前另派 [system_review](docs/project/dispatch.md#系统整合独审)，接入后换人复核。灰盒过无提示首遇、专业独审、独立原速整程主审、总监裁决，特殊职责另派知情独审。不得越过否决。按[灰盒验收](docs/project/grey_gate.md)核当版许可。通关不能代签创作验收，正式资产另需批准。先审时须等用户确认。
 
-保留实际控制器验证、几何与外观分工、稳定实例 ID、带类型端口、同次状态提交和事件驱动视听。旧世界输入、逐房指标、工作台评分、实验场景与旧排期随平原归档。历史材料只在复现冻结版时加载。跨会话分支和发布操作见[协作规则](docs/project/cloud_production.md)。
+录屏和送审按[分工](docs/project/dispatch.md#采集与人工送审)派两名独立 integration。主调度只收短回执与退回项，不读原片、不代述。用户验收，交付人归档。反馈派原作者修订、新人独审，个案不推广。
+
+**按需导航**
+
+- [任务表](docs/project/tasks.md)持有进度，`docs/project/worklines/` 记录结果与下一步。按[协作规则](docs/project/cloud_production.md)交付。以最终交付件维护正文、Definition 和[消费者](docs/project/module_map.md)。
+- 正式工程为 `production/`，根工程复玩冻结平原。[内容通道](docs/data/world/content_channel.md)核世界与系统边界，落脚与镜头须实机验证。PlayerMotor 管运动，各系统提交伤害、掉落、存档，视听只观察已接受事件。保留稳定实例 ID、带类型端口、同次状态提交、几何与外观分工。
+- [房间奖励](docs/project/rewards.md)复用收集要素或金币，攻击回复共鸣物件尚未实装。相关任务标 `rewards: true`。按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)投递 worker.read，不加载同名账号版。按影响运行 tools/ 下的 check_ordinary_rooms.py、check_content_channel.py、check_docs.py。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。

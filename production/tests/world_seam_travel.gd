@@ -164,6 +164,8 @@ func travel(edge: String, destination: String) -> bool:
 		await ticks(5)
 		if edge=="d002":
 			await cross_with_held_aim()
+		elif source == "P06" and edge == "d005":
+			await preload("m5_host_grate.gd").descend(host)
 		elif normal.y != 0:
 			var towards_shaft := signf(center.x-session.player.position.x)
 			if normal.y < 0:

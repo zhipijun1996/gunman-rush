@@ -199,6 +199,26 @@ def main(argv=None):
     fixture = {"room_id": encounter["room"], "sites": {encounter["id"]: site},
                "entities": {"target": {"definition_id": "enemy.chime_target"}, "opponent": test_opponent}}
     check_room_content_links(fixture, bundle, registry)
+    fixture["entities"]["beetle"] = {"definition_id": "enemy.shell_beetle"}
+    check_room_content_links(fixture, bundle, registry)
+    site["waves"][0].append("beetle")
+    try:
+        check_room_content_links(fixture, bundle, registry)
+    except ContractError as error:
+        require(str(error) == "encounter_enemy_required:beetle", str(error))
+    else:
+        raise AssertionError("a noncombatant was counted toward wave clearance")
+    site["waves"][0].pop()
+    profile = next(iter(profiles.values()))
+    fixture["content_bindings"] = {"enemy_instances": {
+        "beetle": {"species_id": profile["species_id"], "drop_profile_id": profile["id"]}}}
+    try:
+        check_room_content_links(fixture, bundle, registry)
+    except ContractError as error:
+        require(str(error) == "noncombatant_drop_not_allowed:beetle", str(error))
+    else:
+        raise AssertionError("a shell beetle accepted a combat drop")
+    fixture.pop("content_bindings")
     site["victory_only"].clear()
     try:
         check_room_content_links(fixture, bundle, registry)

@@ -1,0 +1,100 @@
+"""Separate creative plans from lab implementation. Neither step selects or approves a room."""
+import argparse
+import json
+import random
+import secrets
+from dispatch import hashes, local, require, single_writer, load
+from work_isolate import digest, serialize, read
+from work_study import packet
+from work_lenses import screened_text
+from work_synthesis import screen_room_text
+from work_screen import write_new
+
+SEATS = ('a', 'b', 'c')
+CATEGORIES = ('巡逻与感知、近身与远射、受击中断与诱导', '触发、承重、传信、局部通路变化',
+              '时序危险、地面特性、环境力与弹道影响', '可移动支撑、可推动物件与爆炸连锁')
+FLOW = """# 独立整房构思
+只看本包。作品由你主创，另有工程师负责落地。
+从不同来向走一遍，按玩家身量想象当下看见什么、想试什么，局势怎样让人改变行动。
+想想直走最省事的办法。亮点以外的空间会失去什么？留白也可以有价值。
+交一个无署名的整房方案，用自己习惯的空间草图或轮廓加位置说明，写清关键动作和结果。
+给工程师保留调整尺寸的余地。若新增规则，单独写一句客观的触发与结果。
+"""
+CRAFT = """# 空间与玩法
+由你决定构思方法。保持给定边界、接缝、首访能力与落脚面条件。
+按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
+让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
+"""
+def projections(base, room, seed):
+    files, sources = packet(base, room)
+    common = json.loads(files['brief.json'])
+    for key in ('交付', '目标', '成熟事实', '只读入口'):
+        del common[key]
+    common['空间与动作'].pop('能力代号', None)
+    common['目标'] = '构思一整房，打磨实际视野下的探索、空间利用和连续挑战。'
+    common['玩家补充'] = '基础枪在空中命中并造成伤害可续一枪，仍受冷却与容量限制。'
+    focus = read(local(base + '/focus.txt'))
+    if focus.strip():
+        common['体验'] = screened_text(focus.decode().strip(), 80)
+        screen_room_text(room, common['体验'])
+    sources.update(hashes([base + '/intent.md']))
+    sources[base + '/focus.txt'] = digest(focus)
+    for key in ('flow.md', 'SKILL.md'):
+        sources.pop(next(s for s, v in sources.items() if v == digest(files[key])))
+    rng = random.Random(seed)
+    for seat in SEATS:
+        groups = list(CATEGORIES)
+        rng.shuffle(groups)
+        item = dict(common, 可用行为范围=groups, 权限=('主动探索原创体验，可以提出新交互，也可用现有规则创造。'
+                         if seat == 'c' else '使用已有生物、机关和角色能力，自由组合。'))
+        yield seat, {'brief.json':serialize(item), 'flow.md':FLOW.encode(), 'craft.md':CRAFT.encode()}, sources
+
+
+def run(base, room, action):
+    require(base.startswith('build/'), '需要独立工作目录')
+    lock = local(base + '/issue.json')
+    with single_writer(lock):
+        desk = lock.parent / 'packets'
+        if action == 'prepare':
+            require(not desk.exists() and not lock.exists(), '不可复用派工目录')
+            seed = secrets.token_hex(12)
+        else:
+            seed = load(lock)['seed']
+        data = dict(room=room, fork_turns='none', seed=seed, packets={})
+        for name, files, sources in projections(base, room, seed):
+            folder = desk / name
+            if action == 'prepare':
+                folder.mkdir(mode=0o700, parents=True)
+                for key, raw in files.items():
+                    (folder / key).write_bytes(raw)
+            require(not folder.is_symlink() and set(f.name for f in folder.iterdir()) == set(files)
+                    and all(read(folder / k) == v for k, v in files.items()), '派工件改变')
+            data['packets'][name] = {k: digest(v) for k, v in files.items()}
+            data['sources'] = sources
+        require({f.name for f in desk.iterdir()} == set(SEATS), '出现额外投递')
+        if action == 'prepare':
+            write_new(lock, data)
+        require(load(lock) == data, '派工来源已变')
+        if action in ('freeze','handoff'):
+            drafts = {}
+            for k in SEATS:
+                raw = read(lock.parent / 'drafts' / (k + '.md'))
+                require(raw.strip(), '三份整房构思未齐')
+                drafts[k] = digest(raw)
+            batch = dict(issue=digest(read(lock)), drafts=drafts)
+            sealed = lock.parent / 'drafts.seal.json'
+            if action == 'freeze':
+                write_new(sealed, batch)
+            require(read(sealed) == serialize(batch), '重开一批，不得覆盖已封存原稿')
+            return batch
+        return data
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('base')
+    cli.add_argument('room')
+    cli.add_argument('action', choices=['prepare','verify','freeze','handoff'])
+    args = cli.parse_args()
+    run(args.base, args.room, args.action)
+    print('OK', args.action)

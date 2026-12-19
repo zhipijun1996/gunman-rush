@@ -56,9 +56,9 @@ func _sync_pickups() -> void:
 				var values:Array[int]=[]
 				# The pre-existing visual-only preview contract omits a value.
 				# Its single icon cannot grant money; real App pickups own amounts.
-				var visual_amount:=int(pickup.get("amount",1))
-				for _i:int in visual_amount/5:values.append(5)
-				for _i:int in visual_amount%5:values.append(1)
+				var visual_amount:=int(pickup.get("amount",PlainsLootMotion.NORMAL_COIN))
+				for _i:int in visual_amount/PlainsLootMotion.HIGH_COIN:values.append(PlainsLootMotion.HIGH_COIN)
+				for _i:int in visual_amount%PlainsLootMotion.HIGH_COIN:values.append(PlainsLootMotion.NORMAL_COIN)
 				for part_index:int in maxi(0,values.size()-1):
 					var extra:=Sprite2D.new()
 					extra.texture=sprite.texture
@@ -129,16 +129,16 @@ func _process(delta: float) -> void:
 			var at:=sprite.position
 			for part_index:int in cluster.sprites.size():
 				var part:Sprite2D=cluster.sprites[part_index]
-				var value:int=cluster.denominations[part_index]
+				var heavy:bool=cluster.denominations[part_index]==PlainsLootMotion.HIGH_COIN
 				part.visible=sprite.visible
 				part.position=at+Vector2((part_index-(cluster.sprites.size()-1)*.5)*9,0)
 				part.rotation=0
 				part.modulate=sprite.modulate
 				var frames:SpriteFrames=PixelVfx.CLIPS[&"coin-turn"]
-				var spin:=fposmod(_time*(1.2 if value==5 else 1.65)+index*.27+part_index*.2,1)
+				var spin:=fposmod(_time*(1.2 if heavy else 1.65)+index*.27+part_index*.2,1)
 				part.texture=frames.get_frame_texture(&"default",mini(frames.get_frame_count(&"default")-1,floori(spin*frames.get_frame_count(&"default"))))
 				part.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-				part.scale=Vector2.ONE*(1.3 if value==5 else 1.0)
+				part.scale=Vector2.ONE*(1.3 if heavy else 1.0)
 
 func _texture(kind: StringName) -> Texture2D:
 	return UnderworldActors.icon_texture(kind)

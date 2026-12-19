@@ -1,5 +1,5 @@
 extends "res://tests/world_terrain_return.gd"
-## Exercise every approach to the plains' spike rooms before a local refuge
+## Exercise the entry fallback in the plains before a local refuge
 ## has been touched. Use the shipped damage policy, pause and checkpoint.
 func run() -> void:
 	for id: String in ["P03","P05","P06","P10","P12","P19"]:
@@ -21,9 +21,17 @@ func run() -> void:
 					if row.definition_id.begins_with("hazard."):
 						danger = FixedWorldProvider.rect(row.properties.bounds).get_center()
 						break
-				s.player.reset_at(danger)
+				if id=="P06":
+					# The beetle is a stepping stone now. Check the real shell
+					# collision first, then inject only the return request.
+					check(danger==Vector2.ZERO,label+" no residual spike strip")
+					s.player.reset_at(Vector2(2100,1318))
+					await ticks(12)
+					check(s.player.is_on_floor() and absf(s.player.position.y-1320)<1 and s.controller.actor_resources.health.current==hp,label+" safe beetle perch")
+				else:
+					s.player.reset_at(danger)
 				s.recovery.selected = {}
-				if id=="P03":
+				if id in ["P03","P06"]:
 					# The retracting grate cycles independently of arrival.
 					check(hit_again(label),label+" accept damage")
 				else:

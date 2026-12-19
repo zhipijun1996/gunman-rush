@@ -3,6 +3,7 @@ extends Node2D
 ## The authored formation supplies combatants and the victory site. The locked
 ## encounter supplies the eligibility, permanent flag and one-time purse.
 
+const NONCOMBATANTS := ["enemy.chime_target", "enemy.shell_beetle"]
 const Arena = preload("res://game/content/world_encounter_arena.gd")
 
 var boss: WorldNativeBoss
@@ -46,7 +47,7 @@ static func check_sites(document: Dictionary, catalog: WorldContentCatalog) -> S
 			for member: Variant in group:
 				if not member is String or assigned.has(member): return "encounter_member_invalid:" + key
 				var entity: Dictionary = document.entities.get(member,{})
-				if not str(entity.get("definition_id","")).begins_with("enemy.") or entity.definition_id == "enemy.chime_target": return "encounter_enemy_required:" + str(member)
+				if not str(entity.get("definition_id","")).begins_with("enemy.") or entity.definition_id in NONCOMBATANTS: return "encounter_enemy_required:" + str(member)
 				assigned[member] = key
 		var exclusive: Variant = site.get("victory_only",[])
 		if not exclusive is Array: return "encounter_purse_invalid:" + key

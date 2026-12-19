@@ -103,9 +103,20 @@ func banks_match_across_d005() -> bool:
 	for id: String in ["west_lip","east_lip"]:
 		var top: Array=upper.entities[id].properties.points
 		var bottom: Array=lower.entities["upper_"+id].properties.points
-		if top.size()!=bottom.size(): return false
-		for i in top.size():
-			if FixedWorldProvider.point(bottom[i])+offset!=FixedWorldProvider.point(top[i]): return false
+		# P06's freight road now runs level behind the seam. Compare every
+		# shared lip vertex, excluding the old post above the mouth in P05.
+		var seam: Array = []
+		for point: Array in bottom:
+			var at := FixedWorldProvider.point(point) + offset
+			if id=="east_lip" and at.x>1100 and at.y<=1656: continue
+			seam.append(at)
+		for point: Array in top:
+			var at := FixedWorldProvider.point(point)
+			if id=="east_lip" and at.x>1100 and at.y<=1656: continue
+			if seam.is_empty() or seam.pop_front()!=at: return false
+		if not seam.is_empty(): return false
+	var grate := FixedWorldProvider.rect(upper.entities.landing_grate.properties.rect)
+	if grate!=Rect2(768,1656,150,12) or upper.entities.landing_grate.definition_id!="platform.timber": return false
 	var bearer:=FixedWorldProvider.rect(lower.entities.landing_bearer.properties.rect)
 	bearer.position+=offset
 	return bearer==FixedWorldProvider.rect(upper.entities.landing_bearer.properties.rect)
@@ -343,7 +354,11 @@ func route() -> void:
 	if not await walk(898): return
 	touch.jump(true)
 	if not verify(await cross("P06","d005") and await stand(1638),"cross up onto the receiving board"): return
-	if not verify(await walk(885) and await cross("P05","d005") and await stand(106),"drop back to the launch foot"): return
+	if not verify(await walk(845) and await stand(1638),"stand on the grate above the d005 opening"): return
+	touch.finger(touch.MOVE,touch.controls.left_center,true)
+	touch.drag(touch.MOVE,touch.controls.left_center+Vector2.DOWN*touch.controls.radius)
+	touch.jump(true)
+	if not verify(await cross("P05","d005") and await stand(106),"drop through the grate back to the launch foot"): return
 	if not verify(await walk(984) and await stand(602),"when returning from P06 the retracted root leaves a drop to the orchard shelter"): return
 	if not await orchard_pocket():return
 	gold+=int(host.active.content_enemy_gold.orchard_watchman)+4

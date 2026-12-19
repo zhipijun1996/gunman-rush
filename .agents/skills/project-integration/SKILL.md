@@ -1,23 +1,20 @@
 ---
 name: project-integration
-description: 项目归整、依赖清理、分支整合、构建与Web交付。
+description: 管理跨模块接口、依赖、隔离构建、验证与获授权的发布。
 ---
 
-# project-integration
+# 工程与交付集成
 
 ## 适用任务
 
-项目归整、依赖清理、分支整合、构建与Web交付。
+从派发的工作线、基线、写集、授权及受影响消费者开始。核 Git 状态，保护其他工作。按需查[模块导航](../../../docs/project/module_map.md)和[协作规则](../../../docs/project/cloud_production.md)。
 
 ## 操作
 
-1. 核 Git 工作区、基线、依赖、写集与授权；通过模块导航检查实际引用、动态加载、UID、导出和许可，再移动或删除。
-2. 先整理受影响的设计与数据正文，再同步实现和配置；按 [协作规则](../../../docs/project/cloud_production.md) 更新当前交接，清理临时稿并保留必要证据。接口/schema改动核生产者、直接消费者、版本与单写者，按协作规则集成；系统职责和状态主人只在 [架构](../../../docs/project/architecture.md) 维护。
-3. 按[项目验证入口](../../../docs/project/harness.md)运行对应工程的 CI 与相关专项，核精确提交、接口与结果，交付可审阅差异；合并和发布按本次授权。
-4. 试玩优先复用同源已验 Web 包，通过现有 prepared 工作流发布并核公开 build-info、PCK 身份和实际入口；独立预览使用独立目标。
+1. 变更接口时核版本、单写者、生产者及直接消费者。移动或清理前查动态加载、UID、导出路径和许可。系统职责和状态归属按[架构](../../../docs/project/architecture.md)维护。
+2. 按范围运行 `python3 tools/check_docs.py`、`python3 tools/check_ordinary_rooms.py`、`python3 tools/check_content_channel.py` 和[专项检查](../../../docs/project/harness.md)。重做工程核工具链和 rebuild，冻结根工程用 `tools/ci.py`。首遇用[独立目录与封存流程](../godot-room-playtest-review/review.md)，不把答案传给试玩者。
+3. 试玩优先复用同源已验 Web 包，通过现有 prepared 工作流核公开 build-info、PCK 和实际入口。独立预览隔离目标，合并与发布分别按授权。
 
 ## 验证与交付
 
-重做工程按仓库 AGENTS.md 运行 rebuild 与对应专项；冻结根工程使用 `tools/ci.py`。试玩或发布时核对导出工程与提交。交付可审阅差异、删除依据、验证／未验范围与恢复命令；合并、发布各按当前授权执行。
-
-模板：[现有设计卡](../../../docs/project/templates/cloud_workline.md)。验收方法见 [开发质量](../../../docs/project/development.md)，实现与检查入口见 [模块导航](../../../docs/project/module_map.md)。
+需要交接时可用[工作线模板](../../../docs/project/templates/cloud_workline.md)。交差异、来源提交与未提交改动、实际命令和退出码、未覆盖项、删除依据及恢复命令。证据对应同一构建，失效结果退回复验。

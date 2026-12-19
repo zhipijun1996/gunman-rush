@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96">
+<defs>
+ <linearGradient id="brass" x1="0" y1="0" x2=".25" y2="1">
+  <stop stop-color="#fff5c5"/><stop offset=".35" stop-color="#eca658"/><stop offset=".73" stop-color="#9b4641"/><stop offset="1" stop-color="#502844"/>
+ </linearGradient>
+ <radialGradient id="coal" cx=".35" cy=".22" r=".75">
+  <stop stop-color="#4a8190"/><stop offset=".4" stop-color="#24425a"/><stop offset=".87" stop-color="#18152e"/><stop offset="1" stop-color="#53314a"/>
+ </radialGradient>
+ <radialGradient id="rust" cx=".34" cy=".22" r=".84">
+  <stop stop-color="#ffb26a"/><stop offset=".39" stop-color="#dc5538"/><stop offset=".7" stop-color="#8b2534"/><stop offset=".95" stop-color="#50213c"/><stop offset="1" stop-color="#bc4943"/>
+ </radialGradient>
+ <radialGradient id="sea" cx=".45" cy=".23" r=".7">
+  <stop stop-color="#82e5ce"/><stop offset=".43" stop-color="#31848a"/><stop offset=".82" stop-color="#1a3853"/><stop offset="1" stop-color="#442749"/>
+ </radialGradient>
+ <radialGradient id="core" cx=".36" cy=".3" r=".72">
+  <stop stop-color="#fffadc"/><stop offset=".5" stop-color="#ffdd76"/><stop offset=".8" stop-color="#fc8a4b"/><stop offset="1" stop-color="#b62f49"/>
+ </radialGradient>
+ <linearGradient id="lace" x1="0" y1="0" x2=".4" y2="1">
+  <stop stop-color="#fff7d2"/><stop offset=".54" stop-color="#ffd496"/><stop offset=".98" stop-color="#da6657"/>
+ </linearGradient>
+</defs>
+<!-- Side runner, thorax with two neck rings and cheek. -->
+<g transform="translate(24,24)" stroke-linejoin="round">
+ <path d="M-19,4 Q-19,-9 -9,-11 L1,-11 Q10,-13 15,-7 Q19,-1 15,7 L12,7 15,10 8,10 C0,17 -13,13 -19,4Z" stroke="#120e20" stroke-width="1.65" fill="url(#coal)"/>
+ <path d="M-15,7 Q-9,9 -5,5 L-8,11 M-6,11 L-2,5 1,12 M2,12 L3,9 7,11" fill="#7c4762"/>
+ <path d="M-6,3 L-4,-1 Q1,9 5,10 L3,11 Q-4,10 -6,3 M-1,-10 Q7,-15 14,-8 Q7,-9 6,-5Z" fill="url(#brass)" stroke="#241326" stroke-width=".75"/>
+ <path d="M3,-10 Q7,-14 13,-8 Q8,-11 3,-10" fill="#ffde8f"/>
+ <path d="M4,5 L12,4 15,5 12,6 15,9 10,7 7,10Z" fill="#824044"/>
+ <path d="M12,6 L15,9 10,7" fill="#f4ad5e"/>
+ <path d="M2,4 Q0,-4 5,-6 L14,-6 Q18,-5 14,3 L8,7Z" fill="#110c1b"/>
+</g>
+<!-- Side runner, elytron. -->
+<g transform="translate(72,24)" stroke-linejoin="round">
+ <path d="M-22,7 C-19,3 -20,-9 -9,-14 Q0,-18 7,-10 Q2,-7 1,1 Q-6,11 -22,7Z" stroke="#170e25" stroke-width="1.7" fill="url(#rust)"/>
+ <path d="M-19,2 Q-18,-11 -5,-14 Q-15,-10 -19,2 M-14,-4 Q-11,-11 -4,-11 Q-8,-10 -10,-7 L-8,-7Z" fill="#ffe694"/>
+ <path d="M-21,6 Q-9,5 -5,-4 Q-4,-10 4,-12 L7,-10 Q2,-7 1,1 Q-8,11 -21,6Z" fill="url(#brass)" stroke="#3d192b" stroke-width=".73"/>
+ <path d="M-18,6 C-6,5 -5,-1 -2,-6 L-3,-1 -7,4 -11,6Z" fill="#fff8b9"/>
+ <path d="M-16,1 Q-12,-4 -6,-5 L-11,-2 -9,-2 Q-12,1 -16,1 M-5,-8 L-3,-9 -3,-7Z" fill="#571532"/>
+ <path d="M-15,-.7 Q-13,-6 -8,-7 Q-13,-5 -15,-.7" fill="#feaa58"/>
+ <path d="M-4,0 L-1,-4 -1,0 -4,3Z" fill="#4b202f"/>
+</g>
+<!-- Dropper seen from its back: mandible plates, so both eyes look down. -->
+<g transform="translate(120,24)" stroke-linejoin="round">
+ <path d="M-20,0 Q-20,-10 -3,-13 Q6,-16 14,-10 L12,-8 Q19,-2 15,6 L13,8 15,10 C4,16 -18,15 -20,0Z" stroke="#120e20" stroke-width="1.7" fill="url(#coal)"/>
+ <path d="M-1,-12 Q8,-15 14,-10 L12,-8 16,-6 8,-6 6,-3 3,-7 6,-10Z M1,10 Q7,12 15,10 L12,7 15,6 9,6 4,7Z" fill="url(#rust)" stroke="#271326"/>
+ <path d="M-1,-11 Q6,-15 13,-10 L9,-11 5,-9Z M9,8 L13,8 14,10Z" fill="#ffd182"/>
+ <path d="M2,3 Q2,12 14,7 L12,2 7,0 13,-4 15,-7 Q7,-12 3,-6 L-2,-1Z" fill="#110c1b"/>
+</g>
+<!-- Dropper, left elytron. -->
+<g transform="translate(168,24)" stroke-linejoin="round">
+ <path d="M-21,-5 Q-17,-17 -4,-15 Q2,-15 8,-9 L1,0 -17,1 -21,0 -18,-2Z" fill="url(#sea)" stroke="#130f25" stroke-width="1.65"/>
+ <path d="M-19,-7 Q-13,-16 -2,-14 L-8,-13 -6,-12 Q-12,-13 -19,-7" fill="#ffedb9"/>
+ <path d="M-16,-6 L-8,-11 -2,-10 -8,-8 -6,-8 Q-10,-6 -16,-6" fill="#143247"/>
+ <path d="M-19,-2 Q-8,-8 -3,-6 L-8,-4 -5,-4 -12,-1Z" fill="#39828b"/>
+ <path d="M-3,-14 Q5,-15 8,-9 L0,0 -7,0 1,-9Z" fill="url(#brass)" stroke="#31172e" stroke-width=".8"/>
+ <path d="M-2,-12 L0,-13 4,-10 2,-9Z M-5,-2 L0,-7 -2,-3Z" fill="#fff6c0"/>
+ <path d="M3,-8 L6,-9 4,-6 1,-5Z" fill="#652336"/>
+</g>
+<!-- Hind wing extends left of joint at origin. -->
+<g transform="translate(48,72)">
+ <path d="M-1,0 C-7,-5 -24,-10 -29,-6 Q-36,2 -23,5 Q-12,7 -1,0Z" fill="url(#lace)" stroke="#361d36" stroke-width="1.1"/>
+ <path d="M-30,-2 Q-28,6 -20,5 Q-17,0 -20,-7 Q-25,-9 -29,-6Z" fill="#eb7558"/>
+ <path d="M-29,-3 Q-19,-4 -2,0 L-16,-1 -28,3 -18,-1 M-8,1 L-21,4 -12,1Z M-21,-2 L-25,-7 -19,-2Z" fill="#813845"/>
+ <path d="M-29,-5 Q-26,-10 -8,-3 Q-21,-6 -29,-5 M-29,0 L-19,-2 -25,0 M-19,1 L-8,0 -16,2" fill="#fffae4"/>
+</g>
+<!-- Soft inner sac -->
+<g transform="translate(72,72)">
+ <path d="M-16,0 Q-15,-11 -8,-11 Q-6,-15 1,-14 Q8,-14 11,-9 Q17,-5 15,3 Q14,10 8,11 Q2,16 -5,13 Q-14,12 -16,0Z" fill="url(#core)" stroke="#301028" stroke-width="1.6"/>
+ <path d="M-8,-11 Q-3,-16 3,-13 Q-7,-12 -10,-2 L-10,-7 Q-13,-5 -14,-1 Q-14,-9 -8,-11" fill="#fffade"/>
+ <circle r="10" fill="#b91e37" stroke="#841c32" stroke-width=".8"/>
+ <circle r="7.25" fill="#ffeda3"/>
+ <circle r="4.7" fill="#dc2338" stroke="#b92332" stroke-width=".5"/>
+ <path d="M-3,-1 Q-2,-4 1,-3Z M-9,-3 Q-8,-8 -2,-9 Q-6,-8 -9,-3" fill="#ff9568"/>
+ <path d="M-13,3 Q-11,9 -7,9 L-9,6 -3,11 Q-10,11 -13,3 M12,4 Q11,8 8,9Z" fill="#ae3342"/>
+</g>
+<!-- Inverted shed shell, left and right halves still joined by a hinge. -->
+<g transform="translate(144,60)" stroke-linejoin="round">
+ <path d="M-26,2 L26,2 Q21,10 14,11 L11,9 1,13 -3,10 -8,12 Q-22,11 -26,2Z" stroke="#18132a" stroke-width="1.5" fill="url(#coal)"/>
+ <path d="M-24,3 L-7,3 -14,5 -8,10 Q-19,11 -24,3 M24,4 L9,3 16,6 15,10Z" fill="url(#rust)"/>
+ <path d="M-14,5 L-9,9 -4,7 -10,8Z M11,5 L15,8 19,6 15,10Z" fill="#feb86b"/>
+ <path d="M-26,.5 L26,.5 25,4 -25,4Z" fill="url(#brass)" stroke="#161326" stroke-width="1.2"/>
+ <path d="M-26,.75 H26" stroke="#fff5bb" stroke-width="1.45"/>
+ <path d="M-6,4 L0,12 6,4Z" fill="url(#brass)" stroke="#251528" stroke-width="1"/>
+ <path d="M-3,5 L0,9 3,5Z" fill="#465575"/>
+</g>
+</svg>

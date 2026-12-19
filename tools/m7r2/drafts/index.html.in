@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101819">
+<meta name="referrer" content="no-referrer">
+<title>风铃平原 · P11 ｜ $title</title>
+<link rel="icon" href="data:,">
+<style>
+$css
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15M9 5H4v15h15v-5"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M5 4h14v16H5zm4 5h6m-6 5h4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></symbol>
+</svg>
+<main>
+  <header>
+    <div class="title">
+      <svg viewBox="0 0 32 42" aria-hidden="true" class="bell">
+        <path d="M16 2v5M5 20Q6 7 16 7t11 13zm11 0v8m0 0 10 3-4 9-7-7z"/>
+        <circle cx="16" cy="22" r="2" fill="currentColor"/>
+        <path d="M2 26h9M1 30h5"/>
+      </svg>
+      <h1>风铃平原 <b>P11</b></h1>
+      <span>$badge</span>
+    </div>
+    <p>$intro</p>
+  </header>
+  <nav aria-label="四份整房原稿">
+$cards
+  </nav>
+  <footer>点图查看原稿与说明 · 看完请回对话反馈</footer>
+</main>
+<dialog aria-label="单张原稿">
+  <div id="reader">
+    <div class="bar">
+      <button id="home" autofocus><svg><use href="#grid"/></svg>总览</button>
+      <div class="step">
+        <button id="prev" aria-label="上一张"><svg class="reverse"><use href="#chevron"/></svg></button>
+        <output id="number"></output>
+        <button id="next" aria-label="下一张"><svg><use href="#chevron"/></svg></button>
+      </div>
+      <button id="full"><svg><use href="#expand"/></svg>全屏</button>
+    </div>
+    <div id="view"><img id="sheet" draggable="false" alt=""></div>
+    <div class="tools">
+      <div class="zoom">
+        <button id="less" aria-label="缩小">−</button>
+        <button id="fit" aria-label="复位" title="复位">100%</button>
+        <button id="more" aria-label="放大">＋</button>
+      </div>
+      <a id="raw" target="_blank" rel="noopener">原图<svg><use href="#external"/></svg></a>
+      <button id="read" aria-expanded="false" aria-controls="notes"><svg><use href="#text"/></svg><span>看说明</span></button>
+    </div>
+    <div id="notes" tabindex="0" hidden>
+$notes
+    </div>
+    <button id="exit" hidden>退出全屏</button>
+  </div>
+</dialog>
+<script>
+$js
+</script>
+</body>
+</html>

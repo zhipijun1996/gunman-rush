@@ -182,6 +182,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	if crossing: _lock_session(true)
 	follow_camera.force_update_scroll()
 	panorama = preload("res://rooms/world/world_backdrop.gd").mount(active,doc,passage_sky,sky_offset).panorama
+	_install_plains(active)
 	var room_name := str(catalog.lookup("rooms",id).row.name)
 	if not active.interior_id.is_empty(): room_name += " · " + str(canonical_doc.buildings[active.interior_id].name)
 	if doc.get("reception",false): room_name += " · 接收段"
@@ -192,6 +193,27 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	game_hud.bind_session(active,str(region.row.name)+" · "+room_name)
 	room_title.hide()
 	room_changed.emit(id)
+
+# Only decorate a committed session. Landing probes, abandoned transitions and
+# neighboring rooms must never own a second set of carriers or audio observers.
+func _install_plains(s: OrdinaryRoomSession) -> void:
+	var assembly: Node
+	match s.room.room_id:
+		"P06":
+			assembly = load("res://rooms/plains/p06/room.gd").new()
+			assembly.name = "Plains06"
+		"P07":
+			if s.encounters.is_empty() or not s.room.element_runtime.nodes.has("west_lift"): return
+			assembly = load("res://rooms/plains/p07/room.gd").new()
+			assembly.name = "Plains07"
+		_:
+			return
+	s.add_child(assembly)
+	assembly.attach(s)
+	var sound: Node = load("res://rooms/plains/audio/sound.gd").new()
+	sound.name = "PlainsSound"
+	s.add_child(sound)
+	sound.attach(s)
 
 func _process(delta: float) -> void:
 	title_remaining = maxf(0.0,title_remaining-delta)

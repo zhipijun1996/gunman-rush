@@ -6,6 +6,7 @@ extends RefCounted
 # remains in its Manifest; only the finite resolver selects retained bytes.
 const CHARGER_V2_REVISION := "1afd5e34d497e3850d794b028fd5fe5407d3722fcd451d862f4c14a67ca98fc0"
 const BEHAVIORS := {
+	&"shell_beetle": {"family":&"base", "script":"res://game/enemies/behaviors/shell_beetle_behavior.gd", "definition":"res://resources/enemies/shell_beetle.tres", "scene":"res://game/enemies/species/scenes/shell_beetle.tscn"},
 	&"frost_echo_doll": {"family":&"depth_boss", "script":"res://game/bosses/crypt_and_frost/frost_echo_doll.gd", "definition":"res://resources/enemies/frost_echo_doll.tres", "scene":"res://game/bosses/crypt_and_frost/frost_echo_doll.tscn"},
 	&"mirror_bell_warden": {"family":&"depth_boss", "script":"res://game/bosses/crypt_and_frost/mirror_bell_warden.gd", "definition":"res://resources/enemies/mirror_bell_warden.tres", "scene":"res://game/bosses/crypt_and_frost/mirror_bell_warden.tscn"},
 	&"royal_bell_bearer": {"family":&"depth_boss", "script":"res://game/bosses/crypt_and_frost/royal_bell_bearer.gd", "definition":"res://resources/enemies/royal_bell_bearer.tres", "scene":"res://game/bosses/crypt_and_frost/royal_bell_bearer.tscn"},

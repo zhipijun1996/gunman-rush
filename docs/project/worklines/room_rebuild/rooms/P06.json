@@ -1,0 +1,728 @@
+{
+  "room": "P06",
+  "stage": "implementation",
+  "accepted_stages": [],
+  "approval": [
+    {
+      "scope": "用户说“我觉得这个灰盒达到了我的预期”，限 A0 归巢动态灰盒 0af9bb364。",
+      "source": "用户审阅原灰盒的对话，范围见 docs/project/worklines/autonomy/dawn-handoff.md"
+    },
+    {
+      "scope": "用户已选《晨潮》A2 返工版为画风基准，并授权本房正式接入。正式接缝、回访和这一构建的最终体验另验。",
+      "source": "docs/project/worklines/autonomy/m5-production.md"
+    },
+    {
+      "scope": "按计划完成 M5.1 至 M5.4，授权制作和复核。正式整房尚待用户验收。",
+      "source": "本轮用户指令「按照你的计划，完成m5.1到m5.4」"
+    }
+  ],
+  "design": {
+    "scope": "沿用双铃渡归巢布局。正式世界保留 d005 承梁、d014 井口内缘、两只金币箱及其资格。",
+    "goal": "从井下赶路可以直走。愿意回头的人能把低处的幼鸟送上高巢。",
+    "obstacle": "井口两端仍拴着绳。东岸翻桥后会露出缺口，西口铁闩要用钩索拉开。",
+    "clue_feedback": "铃舌受击后风痕沿岸回到井口。每一端松绳时一块渡板升起，帆篮解开后还要有人站稳才上行。",
+    "decision": "可从低廊越过甲虫直接去驿院，也可从任一岸先登高击铃，再决定是否回井登篮。",
+    "payoff": "双铃接通高架。到顶跳上巢台后幼鸟飞去团聚，回访能再乘空篮。路上宝箱与塔顶报酬按正式条件独立领取。",
+    "recovery": "错过巢台，篮子降回井口。西闩前反冲落在短肩上，退回下层栈板能重新起跳。东桥翻开后可以反冲跨过。",
+    "actions": [
+      "跳跃与反冲越过低廊",
+      "在铃架内侧朝铃舌射击",
+      "回到井下登篮",
+      "到顶向右跳上巢台",
+      "下穿帆篮，从承梁左侧下穿回坡道"
+    ],
+    "composition": "沿海面般的花穗逐步抬高视野。保留井底牵绳、两岸风痕、高巢与幼鸟的轮廓，承梁左侧和塔顶两块门楣之间留出清楚缺口。"
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.timber",
+    "platform.solid",
+    "traversal.hook",
+    "interaction.coin_chest",
+    "enemy.shell_beetle"
+  ],
+  "conditions": [
+    "P05 经 d005 到 P06，初始枪足够从低廊进入 P07 的 d006。主路箱 coin20_P06 为 35 币。",
+    "从主路登塔用 W，d014 自身为普通门。上口逆向进入时未持 W 不能开 scatter22_P06 的 12 币箱。西接 F16 的 d224 要求 H。",
+    "双铃、甲虫去向和团聚写入正式档位。离房只保留已提交结果，渡板和桥在回访时就位。铁闩按来向复位。",
+    "登巢后幼鸟起飞。相聚后妈妈抬头，团聚与五枚散币一起写档，每枚拾取后才加 1 金。未捡的留在巢台。旧档已团聚但未领过的回巢补发，已直接收款的不再发。两只宝箱独立结算。",
+    "伏壳甲虫受惊后分两次跃下。金边壳顶可踩停平跑，接触活体的头角、侧身或腹部会受伤。硬壳挡弹，射中露身处会缩壳 1.2 秒，重叠时延迟伸脚。击杀后保留可踩的空壳，无金币掉落，不计清场。",
+    "旧档仅有 P06/beetle 时回访恢复低处活体。击杀另记 shell:P06/beetle，写入成功后回访恢复低处空壳。"
+  ],
+  "notes": [
+    "房源为 world-room-model-45。相对原灰盒，底口下穿区收在 x768 至 918，塔顶通行区收在 x1139 至 1286。保留原门线和出生点。采用统一 WorldCamera 跟随。",
+    "沿用原构图与两张草图。旧轮廓未画出甲虫撤退路径、危险部位或散币。M5.5 的无伤甲虫观察见 P06/pre-m56/record.json。",
+    "三档公共金币宝箱正式使用晨潮图集，取消环境变量切换。奖励和拾取独立结算。",
+    "归巢片拍自 339c0da16，见 P06/pre-contact-fix/review.json。该版甲虫下降时误判一拍落地，接触复核退回。61896db08 调整甲虫下降时的碰撞更新顺序。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/rooms/plains/p06/ferry.gd",
+      "production/rooms/plains/p06/mechanism.gd",
+      "production/rooms/plains/p06/room.gd",
+      "production/config/player_tuning.json",
+      "production/rooms/world/world_passage.gd",
+      "production/game/application/world_shell.gd",
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/game/player/player_controller.gd",
+      "production/game/player/actions/traversal_ability.gd",
+      "production/game/player/actions/jump_ability.gd",
+      "production/game/combat/weapons/shoot_ability.gd",
+      "production/game/world/components/world_carrier_surface.gd",
+      "production/game/world/components/world_coin_chest.gd",
+      "production/game/rewards/drops/world_coin_drops.gd",
+      "production/game/world/levels/world_room_space.gd",
+      "production/game/world/state/fixed_world_state.gd",
+      "production/game/platform/persistence/playable_world_save.gd",
+      "production/game/platform/persistence/world_room_save_revisions.gd",
+      "production/tests/plains_touch_driver.gd",
+      "production/tests/plains_p06.gd",
+      "production/tests/m5/entry.gd",
+      "production/tests/m5/take.gd",
+      "tools/m5/rescue.json",
+      "production/config/issued_world_layouts.json",
+      "production/config/world_elements/index.json",
+      "production/config/world_elements/behaviors/array_enemy_placements.json",
+      "production/game/content/world_content_room_bridge.gd",
+      "production/game/content/world_room_encounter.gd",
+      "production/game/enemies/enemy_behavior_registry.gd",
+      "production/game/world/levels/fixed_world_room.gd",
+      "production/game/world/levels/world_room_validation.gd",
+      "production/game/rewards/drops/plains_loot_motion.gd",
+      "production/tests/shell_beetle_room.gd",
+      "production/tests/m5_host_route.gd",
+      "production/tests/plains_route_driver.gd",
+      "production/config/world_elements/definitions/enemy.shell_beetle.json",
+      "production/resources/enemies/shell_beetle.tres",
+      "production/game/enemies/behaviors/shell_beetle_behavior.gd",
+      "production/game/enemies/species/scenes/shell_beetle.tscn",
+      "production/game/enemies/species/shell_beetle_definition.gd",
+      "production/game/enemies/species/shell_beetle_damageable.gd",
+      "production/tests/shell_beetle.gd",
+      "production/tests/plains_p06_coins.gd",
+      "tools/m56/capture.gd",
+      "tools/m56/beetle.json",
+      "production/game/enemies/species/shell_beetle_actor.gd"
+    ],
+    "visual": [
+      "production/rooms/plains/audio/bell.wav",
+      "production/rooms/plains/audio/bell.wav.import",
+      "production/rooms/plains/audio/bolt.wav",
+      "production/rooms/plains/audio/bolt.wav.import",
+      "production/rooms/plains/audio/chick.wav",
+      "production/rooms/plains/audio/chick.wav.import",
+      "production/rooms/plains/audio/duet.wav",
+      "production/rooms/plains/audio/duet.wav.import",
+      "production/rooms/plains/audio/gust.wav",
+      "production/rooms/plains/audio/gust.wav.import",
+      "production/rooms/plains/audio/plank.wav",
+      "production/rooms/plains/audio/plank.wav.import",
+      "production/rooms/plains/audio/scuttle.wav",
+      "production/rooms/plains/audio/scuttle.wav.import",
+      "production/rooms/plains/audio/sound.gd",
+      "production/rooms/plains/audio/tooth.wav",
+      "production/rooms/plains/audio/tooth.wav.import",
+      "production/rooms/plains/audio/wing.wav",
+      "production/rooms/plains/audio/wing.wav.import",
+      "production/rooms/plains/dawn/basalt.png",
+      "production/rooms/plains/dawn/basalt.png.import",
+      "production/rooms/plains/dawn/crest.png",
+      "production/rooms/plains/dawn/crest.png.import",
+      "production/rooms/plains/dawn/meadows.png",
+      "production/rooms/plains/dawn/meadows.png.import",
+      "production/rooms/plains/dawn/props/meadow.png",
+      "production/rooms/plains/dawn/props/meadow.png.import",
+      "production/rooms/plains/dawn/props/mill.png",
+      "production/rooms/plains/dawn/props/mill.png.import",
+      "production/rooms/plains/p06/visual/bank0.png",
+      "production/rooms/plains/p06/visual/bank0.png.import",
+      "production/rooms/plains/p06/visual/bank1.png",
+      "production/rooms/plains/p06/visual/bank1.png.import",
+      "production/rooms/plains/p06/visual/bank2.png",
+      "production/rooms/plains/p06/visual/bank2.png.import",
+      "production/rooms/plains/p06/visual/bank3.png",
+      "production/rooms/plains/p06/visual/bank3.png.import",
+      "production/rooms/plains/p06/visual/bank4.png",
+      "production/rooms/plains/p06/visual/bank4.png.import",
+      "production/rooms/plains/p06/visual/ground.gd",
+      "production/rooms/plains/p06/visual/light.gd",
+      "production/rooms/plains/p06/visual/paint.gd",
+      "production/rooms/plains/p06/visual/stage.gd",
+      "production/rooms/plains/p06/visual/view.gd",
+      "production/rooms/plains/p06/visual/vista.gd",
+      "production/rooms/plains/p06/visual/wind.gd",
+      "production/config/world_camera.json",
+      "production/game/presentation/actors/art/player_presentation_runtime.gd",
+      "production/game/presentation/effects/art/coin_chest_sprite.gd",
+      "production/game/presentation/audio/game_audio.gd",
+      "production/game/presentation/actors/presentation/enemy_presentation_binding.gd",
+      "production/game/enemies/presentation/shell_beetle_presentation.gd",
+      "production/game/presentation/ui/demo_ui_01/game_hud.gd",
+      "production/assets/objects/chests/coin_chest_dawn.png",
+      "production/assets/objects/chests/coin_chest_dawn.png.import",
+      "production/resources/enemies/shell_beetle_ring.tres"
+    ]
+  },
+  "trial": {
+    "state": "bound",
+    "room_document": "production/rooms/world/P06.json",
+    "room_document_sha256": "b419df9f080228ce06b683a5120220f30438ebdce13a907b9699061d21b8fd29",
+    "probe_artifacts": [],
+    "scope": "正式房源。旧轨迹不含新实体与逐枚拾取，未作当版整程证据。"
+  },
+  "next": "另审候选与 d005 至 d006 完整路线，补录中断恢复。实操核对首次命中后能否主动压低枪线、等到露腹再射击、试踩活壳及近箱提示遮挡。整房待用户验收。",
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "role": "annotated",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-sketch.svg",
+          "sha256": "3e36f4b9de40de399061e1f934fcf07be6e77296f358a972401cc6344e8ab860"
+        },
+        {
+          "role": "silhouette",
+          "path": "docs/project/worklines/room_rebuild/rooms/P06-outline.svg",
+          "sha256": "a72e7e240541a0f520dd3728e551c8fdd767b64e0cbb7c10cfde7f1ce7defe12"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "沿用原构图与两份草图，核对摘要一致。旧独立首读见 P06/pre-m55/record.json。"
+    },
+    "approval": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/approval.json",
+          "sha256": "ad8538e40b674ef65a12ba378a1829d5526d0cbc462614251d70dce8ac16525d"
+        }
+      ],
+      "input_sha256": "758bb639bdade72d731f2b2a2fe3c4c9cde9b09d0d568c3617f3bfba8f686ee3",
+      "next": "限原灰盒、A2 画风和接入授权。本轮表现与整房未获用户终验。"
+    },
+    "runtime": {
+      "status": "通过",
+      "input_sha256": "33e4eff4ef92eec3abaaa602082b1e62e8b6d6facb65705dc3b5799d84617608",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.mp4",
+          "sha256": "5fbfb88ac2601dfb539020486379d8b848a14e342316d5e75dea8335bb43fa25"
+        }
+      ],
+      "segment": "甲虫",
+      "next": "仅记录格挡、缩壳、探头、击杀与踏空壳上岸的正式房间片段。未验整程。"
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "重试、写入受阻与空壳回访有脚本复测。需同版中断恢复录像。"
+    },
+    "normal_camera": {
+      "status": "通过",
+      "input_sha256": "c434a18d62bbfc72c302c92c3d08c20dafa68b32cf4b5d2f9fd39e2184ffc44d",
+      "basis": "frames",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.jpg",
+          "sha256": "53c1a0723308d7c06ddd2806d4f4fb19988afd8c4ba008257ce6524e9d9934c0"
+        }
+      ],
+      "review": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/art-review.md",
+        "sha256": "28886c25f02c0d0332f104ff3f54d7a3f335b723515c33420e898384f09f7b65"
+      },
+      "independent_notes": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/art-independent.md",
+        "sha256": "e0fef2a64479cbcc3f7e7da3df245dddef79c455b96e26e17b98879ec062f038"
+      },
+      "local_stills": [
+        {
+          "path": "build/m56/art/series-1.png",
+          "sha256": "be1adf9a2588b2c5732d875d8e52f333e5e9b8d456a590e0567f1032e5203897"
+        },
+        {
+          "path": "build/m56/art/series-2.png",
+          "sha256": "bb5dcae9ede4713f227412364666dc1bd973261af75ccd4dde4dd0d0ddc91528"
+        },
+        {
+          "path": "build/m56/art/series-3.png",
+          "sha256": "9266bf7b89a55befa20d184587a78454a07fe61e1e1eb4e7d5b832442cb2b23a"
+        },
+        {
+          "path": "build/m56/art/series-4.png",
+          "sha256": "874fd678e12c979a4ee30630aa639f3d1327a95ed4912a2105d075e494070d0d"
+        },
+        {
+          "path": "build/m56/art/series-5.png",
+          "sha256": "59ba1fdc9dc366ce32d3e7ab1d45524a284ccb2738986432b6356bd56fbb8d09"
+        },
+        {
+          "path": "build/m56/art/impact-1.png",
+          "sha256": "6cbcd58ecb5891578fcf048683cbb029b1fcc4485d49c4ac5f41f5a55e9fef7b"
+        },
+        {
+          "path": "build/m56/art/impact-2.png",
+          "sha256": "d23751ab371e291b1bd723f451b5bb82acc4fda8b58ef708dd0bef5d4c75a43d"
+        },
+        {
+          "path": "build/m56/art/size-1.png",
+          "sha256": "560a28030ad9d1c9a9b6e4f50b764e9f8588cc572392e523dcecd6f3601a9e2f"
+        },
+        {
+          "path": "build/m56/art/size-2.png",
+          "sha256": "51e7a6a81327d78969c68bb27e572e19edb7923f375b0b0b95464cdc2712d753"
+        },
+        {
+          "path": "build/m56/art/view-6.png",
+          "sha256": "25a351ac67724daaced7ebf4034aa338cdb3bdfd51b2e3497b1f90fbf30c6066"
+        }
+      ],
+      "chest_samples": [
+        {
+          "path": "build/m56/chests/dawn.png",
+          "sha256": "1727dd1332a85f01e7a1620a7d86bd312ff7c8d01476c3640d76b0a9076520c4"
+        },
+        {
+          "path": "build/m56/chests/chest-new/closed.png",
+          "sha256": "7b3d073edeab561cb9aaad56004134e52e1a41d6c9ae5635b441ea82955e10b9"
+        },
+        {
+          "path": "build/m56/chests/chest-new/opened.png",
+          "sha256": "5426d0a702cfc35c0a6b5d3d97ea7eda3e5b5cae31335ff734326c9de048fba2"
+        }
+      ],
+      "next": "仅甲虫 0–10 秒跟随镜头。每六帧取一张，另查第 108–179 帧和尾帧。未见阻断战斗或落脚的遮挡。左下移动字样部分盖住远处箱锁。三档箱另看样张，未验开箱原速。"
+    },
+    "motion": {
+      "status": "未验",
+      "next": "两份独审仅据抽帧。录像含格挡、缩壳、探头、空壳与上岸。连续原速与实际操作未验。",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.mp4",
+          "sha256": "5fbfb88ac2601dfb539020486379d8b848a14e342316d5e75dea8335bb43fa25"
+        }
+      ],
+      "basis": "frames"
+    },
+    "first_encounter": {
+      "status": "通过",
+      "input_sha256": "c434a18d62bbfc72c302c92c3d08c20dafa68b32cf4b5d2f9fd39e2184ffc44d",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/first-observation.md",
+          "sha256": "363fb5c2fe37520587a75d16e8ee28035d0329f520b1c12b70f831ada3956e97"
+        }
+      ],
+      "packet": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/first-input.json",
+        "sha256": "12a9aa49bb3cb12159fd087c6ac0a15a435f6b05052742ba983f590837ca8901"
+      },
+      "seal": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/first-seal.json",
+        "sha256": "fd49d295369d0fd57ee9d4f8384eb3a20e3ba4e53c2caed1b69a3942ae00741a"
+      },
+      "basis": "frames",
+      "next": "仅封存对 15 张匿名顺序静帧的独立首读。看出缩壳和空壳垫脚，没判明弹开、弱点、所需枪数和活体能否站立。未输入操作、连续观看或听声。"
+    },
+    "comparison": {
+      "status": "通过",
+      "input_sha256": "6964ca049fd22be8d7865be597a758a48e1140f9758fff4d7ebced78b0c87d5d",
+      "basis": "frames",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/autonomy/m56-handoff.md",
+          "sha256": "7f31327244585575156a0b022ad326286ad62be388a71ce9aed242f2892322b8"
+        }
+      ],
+      "seal_receipt": "docs/project/worklines/room_rebuild/rooms/P06/m56/first-seal.json",
+      "next": "仅限总监对照 66a2cfe5e 甲虫片、15 张封存首遇静帧与坑底脚本。保留防御型甲虫和三档晨潮箱图。首遇看出缩壳、露眼与空壳可踩，仍不确定弱点与活背承重。无提示实操、连续原速、真机和整房终验未完成。"
+    }
+  },
+  "route_review": {
+    "status": "未验",
+    "input_sha256": "bc63826cff76cd41e4d6ba94cd92945be6e562ff33dd72893787a134e8cb92cc",
+    "next": "普通房间存档装配已改。待登记本版整程实走和独立观察。"
+  },
+  "candidate_review": {
+    "status": "未验",
+    "input_sha256": "3f20fffdada8a088a0902af92453cb1dcc1bb0793aa5cd9c6083db1bef37bb61",
+    "next": "需独立审看甲虫入房后的候选构图与关键动作。"
+  },
+  "history": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-hud/record.json",
+      "sha256": "a217cff2aa0c7eb641ff5a986f5c290f8abb584128d373d1f616b8ec6564b328",
+      "reason": "复查西闸。原恢复录像 12.7–13.0 秒，满血条盖住人物与台沿。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-gift/record.json",
+      "sha256": "93433262073ab7e679fbbe3cd7577d088a08cec7ab9471777af59ce63cc8f1d5",
+      "commit": "4c08b142dd099416dc27d7d93c1e08a8c97ea35e",
+      "reason": "赠金前 M5 完整登记。原录像、技术路线、首遇、独审及封存收据只反映当时的团聚判定，送鸟全程 0 金。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-m55/record.json",
+      "sha256": "6d9e83aecb7c651821a335e6f10a782707a3e3a991287e94fc31258e7e81dcae",
+      "commit": "653c4c6677cb0049283c2193124ab45825b31e88",
+      "reason": "M5.1 团聚后直接入账 5 金的局部录像、首遇、独审及封存收据。旧甲虫由房内脚本驱动。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-contact-fix/record.json",
+      "sha256": "21fcf27a45adce5ced5a3b2c76221ea9a5b4174df53e34aaa577f48f8b6ee363",
+      "commit": "339c0da1651cb9b875eb957bf168b9133ac7a573",
+      "reason": "甲虫第二段下降触发一拍空踩，接触复核退回。初审原件、封存与更正见同目录 review.json。",
+      "review": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-contact-fix/review.json",
+        "sha256": "d2013ba29ae0524c4d2b5bb9ed26912d990478de5bf7a0fdc8e39b84b6754fc2"
+      }
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/pre-m56/record.json",
+      "sha256": "a5b059226d086353b2bde718e114083234141029719a2dd315c4a7b0c5ad5a70",
+      "commit": "3620b06f7fc5115df3aa207eb4f895b8a5c2b897",
+      "reason": "61896db08 甲虫片、接触复测、首遇封存与对照。旧版甲虫接触不伤人，也不能击杀。"
+    }
+  ],
+  "technical_verification": {
+    "build": {
+      "commit": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "production_tree": "d04d92757abe5313edd54c0cba754d6efc1839cf",
+      "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    },
+    "input_sha256": "33e4eff4ef92eec3abaaa602082b1e62e8b6d6facb65705dc3b5799d84617608",
+    "visual_input_sha256": "c434a18d62bbfc72c302c92c3d08c20dafa68b32cf4b5d2f9fd39e2184ffc44d",
+    "local_tests": [
+      {
+        "path": "build/m56/parallel/m55_lab_test/test.log",
+        "sha256": "479712797aa32edeec9786854b92f22246b48c378c5346450447afdb05df9088",
+        "result": "SHELL LAB failures=0 checks=86 complete=true",
+        "scope": "隔离实验场。实枪格挡、缩壳、贴身等待和穿行。"
+      },
+      {
+        "path": "build/m56/parallel/shell_beetle/test.log",
+        "sha256": "f86bc40d89c0b447fe4490de5dc7acb8dcefb6023247bf10b4124d10dc7b2044",
+        "result": "SHELL BEETLE failures=0 checks=47",
+        "scope": "物种专项。镜像、下降接触、中途击杀和恢复。"
+      },
+      {
+        "path": "build/m56/parallel/shell_beetle_room/test.log",
+        "sha256": "b0061eb0cf18858e9ac59eea10cd6ebaf6da1a76d8a3616f682f07f7c3b8008d",
+        "result": "SHELL BEETLE ROOM failures=0 checks=113",
+        "scope": "复测旧存档的活体和空壳、记忆写入受阻、d006 回访与续档。含注入致命伤的测试，不据此认定实枪反馈。"
+      },
+      {
+        "path": "build/m56/parallel/plains_p06/test.log",
+        "sha256": "176c77e86e85f27e5176dedaeffa0052277e67ddfdcf9672f1555cbceb1ac5ac",
+        "result": "PLAINS P06 failures=0 checks=87",
+        "scope": "重放低路反冲越角，人虫均未掉血。沿用双箱、团聚与散币收取检查。"
+      },
+      {
+        "path": "build/m56/parallel/plains_p06_coins/test.log",
+        "sha256": "395f0d21e93a96d4d0806f39cc558ab4666fd68884954540a3ad9f1fc2f4b4bd",
+        "result": "PLAINS P06 COINS failures=0 checks=78",
+        "scope": "团聚后部分拾取、回访、死亡与旧档补发。"
+      },
+      {
+        "path": "build/m56/parallel/world_coin_chests/test.log",
+        "sha256": "ce3b6ccb38622630a9683eee776a818c167854151c0c5ccc7fbb091bed67ba45",
+        "result": "WORLD COIN CHESTS failures=0 checks=78",
+        "scope": "公共宝箱三档外观与开箱结算。"
+      },
+      {
+        "path": "build/m56/parallel/m5_host_route/test.log",
+        "sha256": "58d7ddb13d25adb4768737a57847951dcbcc2b5574dec35856be39d10cba89df",
+        "result": "M5 HOST ROUTE failures=0",
+        "scope": "跨房宿主脚本覆盖 P05 至 P08，P07 清场后回访和续档。"
+      }
+    ],
+    "scope": "正式运行源码为 66a2cfe5e。其后两份测试脚本有变，记录下方摘要。宿主回放和隔离实验可使用预设档、注入伤害或强制写入失败，未作设备或真人验收。",
+    "test_source_commit": "3b90f3d5fc0159710957aac6140c332a56daaa39",
+    "test_changes": [
+      {
+        "path": "production/tests/plains_p06.gd",
+        "sha256": "c3bb0a1e33402610dd8c878aab6a651ec80ea83a8b7774eda6fd8a9fcce5b329"
+      },
+      {
+        "path": "production/tests/shell_beetle_room.gd",
+        "sha256": "8fc1d846608010f1ba0d9b79e8483cf5eaa5a38f2b27b720d4c00f0682cb6c48"
+      }
+    ],
+    "host": {
+      "report": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/host.md",
+        "sha256": "0d4930612f58fe06de6ba87e708ed3f6511687f3cde15b856f268fd763eb3ec7"
+      },
+      "scope": "低路、高路与回访专项记录。时机仅限报告所列采样。含外部候选与旧测试失败原因，正式重跑见 local_tests。"
+    },
+    "gameplay_review": {
+      "report": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/gameplay-review.md",
+        "sha256": "267bf69ed6f4ba957a200e09639e64fa8cb05358b1a1ef02c9d26a4ac7993b25"
+      },
+      "independent_notes": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/gameplay-independent.md",
+        "sha256": "f48845d1c362b156b1975996c227e6af24273c6ad3ce81141af930d142af9195"
+      },
+      "basis": "frames",
+      "script": {
+        "path": "tools/m56/compare.gd",
+        "sha256": "cfe2a106b4d5d720543be6efd76d1769d0aabb7454ad6edd1db63b7863ffaead"
+      },
+      "log": {
+        "path": "build/m56/gameplay/combined.log",
+        "sha256": "0fac75b150a1530bd32b84b0af8ef3992ba9e3ac49c5043db930a0f6db3e8074"
+      },
+      "timing": {
+        "path": "build/m56/host/route_timing.log",
+        "sha256": "b8287bdc5614a1340f18de36339dc2e83052e88f7f36b6a67e10c3195e891969"
+      },
+      "result": "P06 PIT COMPARISON failures=0 checks=89",
+      "scope": "独审接受正式房间脚本所示的可选路线和失手恢复。低射缩壳后可横穿，等得过晚会受伤，仍可折返借活背上岸。空壳保留落脚点。影片未演示趁缩壳穿行。首遇能否独立学会打低、原速、手感均未验。"
+    }
+  },
+  "capture": {
+    "scope": "M56-CAP-2 仅 P06 甲虫段。Linux Xvfb 下的正式 Godot 宿主，脚本触控与默认跟随镜头。连续 10 秒、300 帧，玩家满血。未含人物受伤、重试、换房或完整进出。",
+    "review_build": {
+      "commit": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "production_tree": "d04d92757abe5313edd54c0cba754d6efc1839cf",
+      "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    },
+    "report": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/capture.md",
+      "sha256": "df3a4beb1d77ff7a0c42a81d9d600f0471bc1c61438699b3cbbe6835a5d58cba"
+    },
+    "inventory": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/archive.sha256",
+      "sha256": "732443fd241d9367dcc769c3eeddc2a646350f2a26be34e38295f324c53689e2"
+    },
+    "beetle": {
+      "clip": {
+        "path": "build/m56/media/beetle.mp4",
+        "sha256": "39033ad46d8222474a3a168a7709b7eb1d3fa1fa2ed800ce81423299737c2998"
+      },
+      "raw_sha256": "8223bd1c5930a144e5f715d1798339d484e9d59e84e57f9a87bcfeffb4d3e8f1",
+      "manifest": {
+        "path": "build/m56/capture/take2/beetle/render/review.json",
+        "sha256": "3d7255d103eb7f3dd002edc9c9ec69846978a200ab363a450633f4f2e34f71b8"
+      },
+      "trace": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.csv",
+        "sha256": "216476a3ea4d49d347d8facc8abf4260e00185819fe352e79d97ee14034a5d8d"
+      },
+      "head_before": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "head_after": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "source_check": {
+        "commit": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+        "scope": "production,tools/m5/rescue.json",
+        "files": "3636",
+        "sha256": "257d764eac2a2016dacc06197f79a688d8958a78118ed55eab096344c066c510",
+        "capture": "before.sha256",
+        "exact_match": "True"
+      },
+      "stills": [
+        {
+          "path": "build/m56/anon/01.jpg",
+          "sha256": "53c1a0723308d7c06ddd2806d4f4fb19988afd8c4ba008257ce6524e9d9934c0",
+          "frame": 0
+        },
+        {
+          "path": "build/m56/anon/02.jpg",
+          "sha256": "2fa11b9cfe58ec769330b0feb9fb08002620af62170f6261d1f8a90f5bad1202",
+          "frame": 32
+        },
+        {
+          "path": "build/m56/anon/03.jpg",
+          "sha256": "f098771f0815e00ef0ac8b044c356f5ccae52460fa3a8c024f0ce4e2588db9a2",
+          "frame": 85
+        },
+        {
+          "path": "build/m56/anon/04.jpg",
+          "sha256": "d4e55e9cce04a4fcc538f31b6866bc4aaa9e84672d55c527e8a963648dcffc61",
+          "frame": 100
+        },
+        {
+          "path": "build/m56/anon/05.jpg",
+          "sha256": "3af86b4bb073a3936886b2ea860f32429f03e6bfb1fb5af6d3200fb35d55618d",
+          "frame": 109
+        },
+        {
+          "path": "build/m56/anon/06.jpg",
+          "sha256": "0e39be79ddfa5540ab3ffdcd165b8f019a0b40f202d1e94af7eed47557b90e37",
+          "frame": 121
+        },
+        {
+          "path": "build/m56/anon/07.jpg",
+          "sha256": "75b25013a7a3b4612590c76e9159abc5f37dd685caac308fc64b90889e381145",
+          "frame": 126
+        },
+        {
+          "path": "build/m56/anon/08.jpg",
+          "sha256": "7a715c2540546cf46941381b4fa3f64b7e3a89880228873ff1629bd2dd49f740",
+          "frame": 133
+        },
+        {
+          "path": "build/m56/anon/09.jpg",
+          "sha256": "c368cec508c8504e83677ce22755258dc445d0324b892c5f5473937db1da662c",
+          "frame": 153
+        },
+        {
+          "path": "build/m56/anon/10.jpg",
+          "sha256": "f43a36d5075bf43cf52efbbd4b0ccffc92a16cec2ad8c861c873b7458024e12b",
+          "frame": 166
+        },
+        {
+          "path": "build/m56/anon/11.jpg",
+          "sha256": "25c1f7fd401c65ee5ca97f49ad95cba0314e6510b227406178b432be665d8605",
+          "frame": 171
+        },
+        {
+          "path": "build/m56/anon/12.jpg",
+          "sha256": "cd796410c7eee9078f624847768257c7f4a290f7b38f837df6e97f63f1812d03",
+          "frame": 181
+        },
+        {
+          "path": "build/m56/anon/13.jpg",
+          "sha256": "b173c0de8992dfb521d88bdb44679dc3820cefde51dc71007287695931e178c1",
+          "frame": 206
+        },
+        {
+          "path": "build/m56/anon/14.jpg",
+          "sha256": "bbf7d8af431f22fd10f1c20f16242f64ec5cee846b609658de048545dc50024b",
+          "frame": 225
+        },
+        {
+          "path": "build/m56/anon/15.jpg",
+          "sha256": "8c76dd8c1778ea0f466dc7505a30b59c80226026e279ee5011bbc1069546b8ea",
+          "frame": 234
+        }
+      ],
+      "ticks": [
+        98,
+        698
+      ],
+      "frames": 300,
+      "currency": [
+        [
+          0,
+          0
+        ]
+      ],
+      "poster_artifact": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.jpg",
+        "sha256": "53c1a0723308d7c06ddd2806d4f4fb19988afd8c4ba008257ce6524e9d9934c0"
+      },
+      "archive": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/beetle.mp4",
+        "sha256": "5fbfb88ac2601dfb539020486379d8b848a14e342316d5e75dea8335bb43fa25"
+      },
+      "archive_note": "归档为 1280 × 720、30 fps 有损压缩副本。已核对逐帧时间戳、画面相似度及 AAC 音轨。帧号从零计。",
+      "archive_comparison": {
+        "adts_sha256": "1e7618c09dcad716873ec7c2d3b434f17359e4a86cda1560b80a6497f9004c38",
+        "mean_ssim": 0.9693702033333333,
+        "min_ssim": 0.955424
+      },
+      "site_source": "https://dawn-shell.zhipijun1996.chatgpt.site/media/beetle.mp4",
+      "poster": 0,
+      "raw_start": 179,
+      "raw_end_exclusive": 479,
+      "events": [
+        {
+          "frame": 24,
+          "cue": "rear",
+          "tick": 148
+        },
+        {
+          "frame": 46,
+          "cue": "run",
+          "tick": 192
+        },
+        {
+          "frame": 51,
+          "cue": "step",
+          "tick": 201
+        },
+        {
+          "frame": 55,
+          "cue": "step",
+          "tick": 210
+        },
+        {
+          "frame": 60,
+          "cue": "step",
+          "tick": 219
+        },
+        {
+          "frame": 63,
+          "cue": "hop",
+          "tick": 225
+        },
+        {
+          "frame": 72,
+          "cue": "land",
+          "tick": 243
+        },
+        {
+          "frame": 73,
+          "cue": "step",
+          "tick": 246
+        },
+        {
+          "frame": 78,
+          "cue": "step",
+          "tick": 255
+        },
+        {
+          "frame": 79,
+          "cue": "drop",
+          "tick": 257
+        },
+        {
+          "frame": 90,
+          "cue": "rest",
+          "tick": 280
+        },
+        {
+          "frame": 109,
+          "cue": "block",
+          "tick": 318
+        },
+        {
+          "frame": 121,
+          "cue": "tuck",
+          "tick": 342
+        },
+        {
+          "frame": 133,
+          "cue": "block",
+          "tick": 366
+        },
+        {
+          "frame": 149,
+          "cue": "peek",
+          "tick": 397
+        },
+        {
+          "frame": 157,
+          "cue": "emerge",
+          "tick": 413
+        },
+        {
+          "frame": 171,
+          "cue": "empty",
+          "tick": 442
+        }
+      ]
+    },
+    "overview": {
+      "original": {
+        "path": "build/m56/capture/take2/atlas/atlas.png",
+        "sha256": "2fabd73778b79d7d8dd6cda96a8071c1268899bfef9f1be5d7f822e91163cdc0"
+      },
+      "archive": {
+        "path": "docs/project/worklines/room_rebuild/rooms/P06/m56/atlas.webp",
+        "sha256": "dcd07797d6f7fbc002b5e7665bcb6f9dfe0357d8518b466abda3758a91a951c1"
+      },
+      "rgba_sha256": "d87d52dedc67e2d95bde69192b83683dab29a3bcbea0b9e69da7c1da056ab614",
+      "scope": "2950 × 1700，独立开局的全景镜头。无损 WebP 解码后的 RGBA 与原图逐像素一致，未作正常跟随镜头证据。"
+    }
+  }
+}

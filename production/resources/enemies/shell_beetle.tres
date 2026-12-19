@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+[ext_resource type="Script" path="res://game/enemies/species/shell_beetle_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/definitions/health_definition.gd" id="2"]
+[sub_resource type="Resource" id="Health"]
+script = ExtResource("2")
+resource_id = &"shell_beetle_health"
+max_health = 9.0
+initial_current = 9.0
+[resource]
+script = ExtResource("1")
+stable_id = &"shell_beetle"
+behavior_id = &"shell_beetle"
+faction = &"wildlife"
+health_definition = SubResource("Health")
+collision_size = Vector2(44, 42)
+initial_direction = -1
+patrol_speed = 268.0
+telegraph_duration = 0.72
+low_sight = Rect2(-330, -15, 555, 335)
+high_sight = Rect2(-244, -70, 469, 55)
+hop_seconds = 0.3
+drop_seconds = 0.38
+stride = 40.0
+tuck_seconds = 1.2
+peek_seconds = 0.28
+exposed_height = 24.0
+horn_size = Vector2(9,12)

@@ -1,0 +1,192 @@
+:root {
+  --ink: #153e40;
+  --sub: #526d69;
+  --teal: #116266;
+  --paper: #fffdf6;
+  --line: #d7ddd0;
+  --gold: #91622d;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  font: 16px/1.7 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f6f2e6;
+  -webkit-text-size-adjust: 100%;
+}
+body, main, .sheets, .folio, #m6-atlas, #m6-stage { margin: 0; min-width: 0 }
+body { min-height: 100svh; background: radial-gradient(ellipse at 0 0, #fdfbf2 5%, transparent 65%), linear-gradient(145deg, #f6f2e6 32%, #e2ece3) }
+main { max-width: 1880px; margin: auto; padding: 0 clamp(10px, 3vw, 42px) max(24px,env(safe-area-inset-bottom)); box-sizing: border-box }
+button, input, select, .actions a, #m6-download {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  box-sizing: border-box;
+}
+button, .actions a, #m6-download, summary, select { min-height: 46px; cursor: pointer; touch-action: manipulation }
+button, .actions a, #m6-download, .crumb, .links, .headline { display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1.45 }
+button, .actions a, #m6-download { padding-inline: 12px; font-weight: 550; text-decoration: none }
+button:disabled { opacity: .35; cursor: default }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, #m6-stage:focus-visible {
+  outline: 3px solid #d39331; outline-offset: -3px;
+}
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
+h1, h2, h3, .here { font: 700 24px/1.38 var(--serif); text-wrap: pretty }
+h3 { scroll-margin-top: 74px; font-size: 19px; margin: 24px 0 8px }
+p { white-space: pre-line; color: #304e4d; margin: 12px 0 18px; text-align: justify; line-height: 1.88 }
+small, .code, .eyebrow, .identity div, .crumb, #m6-scale { font: 500 14px/1.55 system-ui, sans-serif; color: var(--sub) }
+small { display: block; margin-top: 3px }
+.ico { width: 20px; height: 20px; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.9; fill: none; flex: none }
+.rev { transform: rotate(180deg) }
+.mast, .actions, #m6-tools, #m6-tabs, #m6-catalog form { display: flex; align-items: center }
+.mast { gap: 7px; min-height: 80px }
+.seal { width: 36px; color: var(--teal); flex: none }
+.identity div { font-family: var(--serif); letter-spacing: .04em; font-weight: 600 }
+h1 { letter-spacing: .13em }
+.actions { margin-left: auto; gap: 5px; font-size: 15px }
+.actions > * { padding-inline: 10px; gap: 5px }
+#m6-search, .soft { background: #e3eee5; color: #155456; box-shadow: inset 0 0 0 1px #164a461b }
+.solid { background: var(--teal); color: white }
+.sheets { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px }
+.folio, #m6-atlas, #m6-catalog {
+  background: var(--paper);
+  border-radius: 16px;
+  border: 1px solid #234b401f;
+  box-shadow: 0 2px 2px #38554f08, 0 12px 28px -20px #18353147;
+}
+#m6-atlas { display: flex; flex-direction: column; overflow: hidden }
+#m6-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--map-ratio,1);
+  min-height: 248px;
+  max-height: min(48svh,660px);
+  background: radial-gradient(ellipse, #274456, #142a38 82%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#m6-stage:active { cursor: grabbing }
+#m6-stage > svg { display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none; max-width: none }
+#m6-stage [id^=room-] { cursor: pointer }
+#m6-stage .m6-dim { opacity: .32 !important }
+#m6-stage .m6-live { opacity: 1 !important; filter: drop-shadow(0 0 3px #ffec93) }
+#m6-stage .m6-next { filter: drop-shadow(0 0 5px white) drop-shadow(0 0 3px #007583) }
+#m6-stage .m6-now { opacity: 1 !important; filter: drop-shadow(0 0 3px #fff7af) drop-shadow(0 0 6px #e57611) }
+#m6-tools { flex: none; min-height: 50px; padding: 0 6px; gap: 2px; border-top: 1px solid var(--line) }
+#m6-tools button { min-width: 46px; padding-inline: 8px; font-size: 15px; gap: 5px }
+#m6-download { margin-left: auto; padding-inline: 8px; font-size: 15px; gap: 5px }
+#m6-scale { font-variant-numeric: tabular-nums; text-align: center; min-width: 48px }
+body.wide, body:has(dialog[open]) { overflow: hidden }
+.wide #m6-atlas { position: fixed; inset: 0; border: 0; border-radius: 0; z-index: 4; padding-bottom: env(safe-area-inset-bottom) }
+.wide #m6-stage { flex: 1 1 0%; min-height: 0; max-height: none; aspect-ratio: auto }
+#m6-tabs {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+  border-bottom: 1px solid var(--line);
+  padding-inline: 6px;
+}
+#m6-tabs button { flex: auto; padding-inline: 4px; border-radius: 0; min-height: 50px; color: var(--sub) }
+#m6-tabs [aria-pressed=true] { color: var(--teal); font-weight: 700; box-shadow: inset 0 -3px var(--teal) }
+#m6-tabs [data-op=top] { flex: none; width: 46px; color: var(--teal) }
+#m6-pages { padding: clamp(17px,4.8vw,28px); overflow-wrap: anywhere }
+.eyebrow { color: var(--gold); margin: 0 0 8px; letter-spacing: .04em; font-weight: 600 }
+.links { flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin-top: 16px }
+.crumb { margin: -10px -8px 12px; justify-content: space-between }
+.crumb button { padding: 0 8px }
+.crumb i, .palette i { height: 12px; width: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002 }
+.palette { display: flex; gap: 5px; margin: 24px 0 10px }
+.palette i { border-radius: 3px; width: 26px; height: 16px }
+.headline { justify-content: flex-start; gap: 13px }
+.code { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 650; letter-spacing: .03em; flex: none }
+.entry { border-block: 1px solid var(--line) }
+.entry + .entry { border-top: none }
+.entry summary { line-height: 50px; font-weight: 650; color: var(--teal) }
+.entry[open] summary { margin-bottom: 6px }
+.line { width: 100%; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 2px; text-align: left; gap: 12px; min-height: 52px }
+.line span:nth-child(2) { flex: 1 }
+.line .ico { color: var(--sub); width: 17px }
+.line[aria-current] { background: #e8efe4; border-radius: 6px; padding-inline: 8px; border-color: transparent }
+.select { display: block; position: relative }
+.select::after {
+  content: ""; position: absolute; right: 18px; top: calc(50% - 7px);
+  width: 9px; height: 9px; border: solid var(--teal); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+.select select { display: block; width: 100%; font-weight: 600; appearance: none; padding: 9px 36px 9px 14px; background: #eff2e9; text-overflow: ellipsis }
+.position { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; gap: 6px; margin: 14px 0 }
+.here { flex-direction: column; gap: 2px; padding: 0 2px; font-size: 21px }
+.track { height: 4px; border-radius: 5px; background: var(--line) }
+.track div { height: 100%; background: var(--teal); border-radius: inherit }
+.leg { margin-top: 14px; color: var(--teal) }
+.leg p { margin-top: 3px; color: var(--sub); line-height: 1.65 }
+#m6-catalog { color: inherit; box-sizing: border-box; width: min(92vw,500px); height: min(78svh,760px); padding: 14px 20px; overflow: hidden }
+#m6-catalog[open] { display: flex; flex-direction: column }
+#m6-catalog::backdrop { background: #0a313467; backdrop-filter: blur(4px) }
+#m6-catalog form { justify-content: space-between; margin: 0 -9px 12px 0 }
+#m6-filter { padding: 8px 12px; border: 1px solid #a2b7ad; color: var(--ink); width: 100%; min-height: 46px }
+#m6-results { overflow-y: auto; overscroll-behavior: contain }
+@media (hover:hover) {
+  button:enabled:hover, .actions a:hover, summary:hover { background-color: #e9efdf; color: var(--ink) }
+  button.solid:enabled:hover { background-color: #0e4a4d; color: white }
+  #m6-stage [id^=room-]:hover { opacity: 1 !important; filter: drop-shadow(0 0 5px #ffd76b) }
+}
+@media (max-width: 365px) {
+  .seal { width: 26px }
+  .mast, .actions { gap: 3px }
+  .actions > * { padding-inline: 6px }
+  .actions .ico { width: 17px }
+  #m6-tools { padding: 0 2px; gap: 0 }
+  #m6-tools button, #m6-download { padding-inline: 5px; font-size: 14px; gap: 3px }
+  #m6-scale { min-width: 42px }
+}
+@media (min-width: 600px) {
+  .mast { min-height: 94px; gap: 13px }
+  .seal { width: 43px }
+  h1 { font-size: 29px }
+  .actions { gap: 14px; font-size: 16px }
+  .actions > * { padding-inline: 16px }
+  #m6-tools { padding-inline: 15px; gap: 8px; min-height: 56px }
+  #m6-tools button { font-size: 16px }
+}
+@media (min-width: 920px) and (min-height: 540px) {
+  main { height: 100dvh; display: flex; flex-direction: column; padding-bottom: clamp(14px,3vh,36px) }
+  .sheets { grid-template-columns: minmax(0,1fr) clamp(354px,31vw,514px); gap: clamp(14px,1.6vw,28px); min-height: 0; flex: 1; grid-template-rows: minmax(0,1fr) }
+  .folio { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #91afa3 transparent }
+  #m6-tabs [data-op=top] { display: none }
+  #m6-tabs button { min-height: 58px }
+  #m6-stage { flex: 1 1 0%; min-height: 0; max-height: none; aspect-ratio: auto }
+  #m6-pages { padding: clamp(20px,2vw,32px) }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .mast { min-height: 70px }
+  #m6-stage { min-height: 180px; max-height: 58svh }
+  .wide #m6-stage { max-height: none }
+}
+
+#m6-image[hidden] { display: none }
+#m6-stage .m6-now .cavity { stroke: #ffe796 !important; stroke-width: 5px !important }
+#m6-stage .m6-next .cavity { stroke: #acfffa !important; stroke-width: 4px !important }
+#m6-stage .m6-live .traverse { stroke: #ffdfa3 !important; opacity: 1 !important }
+#m6-stage .m6-live.m6-now .traverse { stroke: #ffb44e !important; stroke-width: 6px !important }
+@media (max-width: 430px) {
+  #m6-tools button, #m6-download { padding-inline: 5px }
+  #m6-tools button[data-op=fit] .ico, #m6-tools button[data-op=expand] .ico { display:none }
+}
+@media (max-width: 350px) {
+  #m6-download .ico { display:none }
+  .actions { font-size: 14px }
+}
+/* A short action caption should fit below the step controls on a narrow screen. */
+#m6-stage [id^="edge-"].m6-live:not(.m6-now) { opacity: .72 !important; filter: none }
+.station { color: var(--ink); line-height: 1.7; margin: 12px 0 }
+.station + .leg { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 0 }
+@media (max-width: 600px) {
+  #m6-pages:has(.position) { padding-block: 12px }
+  .position { margin: 9px 0 }
+}

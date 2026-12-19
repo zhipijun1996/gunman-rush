@@ -125,7 +125,7 @@ if any(row["definition_id"] == "interaction.coin_chest" for row in document["ent
         "game/rewards/drops/plains_loot_motion.gd",
         "game/presentation/effects/art/coin_chest_sprite.gd",
         "game/presentation/world/art/plains_stage_visual.gd",
-        "assets/objects/chests/coin_chest_motion.png",
+        "assets/objects/chests/coin_chest_dawn.png",
         "assets/vfx/gunman-chest-rays/gunman-chest-rays.tres",
     )))
 if sys.argv[1] in ("P17", "P20"):

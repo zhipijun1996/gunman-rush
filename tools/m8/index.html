@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>风铃平原 · $title｜失序之钟 M8.4R</title>
+<style>$style</style>
+</head>
+<body id="top">
+<header>
+  <div class="cover">
+    <svg aria-hidden="true" viewBox="0 0 1280 416" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="air" x1="0" y1="0" x2=".84" y2=".84">
+          <stop stop-color="#0a354a"/><stop offset=".46" stop-color="#377f83"/>
+          <stop offset=".77" stop-color="#79b1ad"/><stop offset="1" stop-color="#edb193"/>
+        </linearGradient>
+        <radialGradient id="glow" cx=".64" cy=".58" r=".52">
+          <stop stop-color="#fff5be"/><stop offset=".25" stop-color="#ffdaaa" stop-opacity=".87"/>
+          <stop offset="1" stop-color="#eca29b" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="rose" x1="0" y1=".8" x2=".91" y2=".4">
+          <stop stop-color="#35576b"/><stop offset=".54" stop-color="#dd9098"/>
+          <stop offset=".81" stop-color="#ffd1b0"/><stop offset="1" stop-color="#e7a48a"/>
+        </linearGradient>
+        <linearGradient id="deep" x1=".26" y1="1" x2=".9" y2=".3">
+          <stop stop-color="#092534"/><stop offset=".64" stop-color="#245668"/><stop offset="1" stop-color="#598a92"/>
+        </linearGradient>
+        <path id="drift" d="M-25 146C454 318 635 22 1315 131"/>
+        <path id="veil" d="M-24 210C422 480 876 1 1306 229"/>
+      </defs>
+      <path fill="url(#air)" d="M0 0H1280V416H0Z"/>
+      <path fill="url(#glow)" d="M0 0H1280V416H0Z"/>
+      <g fill="none" stroke="#ffe7bd">
+        <use href="#drift" opacity=".42"/>
+        <use href="#drift" y="-14" opacity=".26"/>
+        <use href="#drift" y="23" opacity=".6" stroke-width=".7"/>
+        <use href="#drift" y="36" opacity=".8" stroke-dasharray="29 22 2 17 54 84"/>
+        <path d="M880 0C820 202 395 7 44 136" opacity=".54"/>
+        <path d="M0 77C551 26 692 337 1231 44" stroke-width="2" opacity=".58"/>
+      </g>
+      <path fill="url(#rose)" opacity=".72" d="M0 244C330 501 779 77 1280 168V416H0Z"/>
+      <path fill="#ad6579" opacity=".35" d="M0 168C490 172 513 465 1280 130V416H0Z"/>
+      <path fill="url(#deep)" opacity=".82" d="M0 121C410 107 642 477 1280 206V416H0Z"/>
+      <path fill="url(#deep)" d="M0 277C425 123 705 470 1280 288V416H0Z"/>
+      <g fill="none" stroke="#ffe9b6">
+        <use href="#veil" opacity=".66" stroke-width="1.5"/>
+        <use href="#veil" y="7" opacity=".65" stroke-dasharray="2 8"/>
+        <use href="#veil" y="24" opacity=".35"/>
+        <path d="M368 287Q689 333 1014 161" stroke-width="2.4" opacity=".57"/>
+        <path d="M585 311Q750 293 972 193" stroke-dasharray="3 10 22 26" opacity=".9"/>
+      </g>
+    </svg>
+    <div class="mast"><b>失序之钟　/　区域设计</b><span>M8.4R　待审</span></div>
+    <h1>风铃平原</h1>
+  </div>
+  <div class="intro">
+    <h2>$title</h2>
+    <p>$lead</p>
+  </div>
+</header>
+<nav aria-label="章节">
+  <a href="#decisions">待定</a><a href="#style">基调</a><a href="#map">地图</a>
+  <a href="#rooms">房间</a><a href="#journey">旅程</a>
+</nav>
+<main>
+  <section id="decisions" class="paper">
+    <h2><i>01</i>待你决定</h2>
+    <p class="hint">这次看平原的整体方向。点开问题看取舍，也可以<a href="#map">看整图</a>或<a href="#journey">沿路走一遍</a>。</p>
+    $questions
+  </section>
+  <section id="style" class="paper">
+    <h2><i>02</i>画面与玩法</h2>
+    <p class="identity">$identity</p>
+    <h3 class="sub">画面</h3>
+    $art
+    <h3 class="sub" id="play">玩法</h3>
+    $play
+  </section>
+  <div class="atlas">
+    <section id="map">
+      <h2><i>03</i>平原全图</h2>
+      <p class="hint">V45 · 22 房，30 道门。点房号看定位，放大后可滑动查看。</p>
+      <div class="sheet">
+        <div class="tools">
+          <label><select aria-label="地图按类型或旅程筛选" data-filter>$options</select></label>
+          <button id="minus" aria-label="缩小地图" disabled>−</button>
+          <button id="fit" aria-label="恢复全图" disabled>全图</button>
+          <button id="plus" aria-label="放大地图">＋</button>
+        </div>
+        <div id="viewport" tabindex="0" aria-label="可缩放地图">
+          $svg
+        </div>
+        <div class="keys">数字为 P 房号　<span>━</span> 开口　<em>━</em> 附条件　字母为区外</div>
+      </div>
+      <div id="itinerary" hidden>
+        $itineraries
+        <a id="read-stop" href="#P01"></a>
+      </div>
+      <div class="swatches" role="group" aria-label="地图按类型筛选">$swatches</div>
+    </section>
+    <section id="rooms">
+      <h2><i>04</i>逐房定位</h2>
+      <p class="hint">颜色对应建议类型。留白的房间暂不指定体验，已定条件可按需展开。</p>
+      <div class="index-head">
+        <select aria-label="房间按类型或旅程筛选" data-filter>$options</select>
+        <span id="count" aria-live="polite">22 间</span>
+      </div>
+      <div class="index">$index</div>
+      <div id="reader">$cards</div>
+    </section>
+  </div>
+  <section id="journey" class="paper">
+    <h2><i>05</i>沿途的节奏</h2>
+    <p class="hint">数字标出经过顺序。点房号查位置，也可在图上看整段。</p>
+    <select id="jump" aria-label="跳到一段旅程"><option value="">选择旅程</option>$jumps</select>
+    $routes
+  </section>
+  <details id="checks" class="paper">
+    <summary>这次审看涵盖什么？</summary>
+    <p>请看各段旅程的起伏、房间分工和整体基调。地图按 V45 的轮廓与开口绘制。门能开，仍要看从房内能否抵达、是否需要互动。具体走法与画面留到单房设计时再看。</p>
+  </details>
+</main>
+<footer><a href="#top">回到封面</a><small>失序之钟 · 风铃平原　M8.4R　/　V45<br>提案 $signature　·　页面 $edition</small></footer>
+<script>$script</script>
+</body>
+</html>

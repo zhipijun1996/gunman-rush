@@ -12,6 +12,8 @@ var map_button := Rect2()
 var map_drawn_by_hud := false
 var pause_button := Rect2()
 var healing_button := Rect2()
+# Presentation only. The healing contact always retains its original region.
+var hide_heal_at_full := false
 var _heal_label := ""
 var session: OrdinaryRoomSession
 var router: InputRouter
@@ -147,6 +149,9 @@ func healing_label() -> String:
 func _process(_delta: float) -> void:
 	if enabled and is_instance_valid(session):
 		var healing:=healing_label()
+		if hide_heal_at_full:
+			var hp := session.controller.actor_resources.health
+			if hp.current >= hp.capacity: healing = ""
 		if healing!=_heal_label:
 			_heal_label=healing
 			queue_redraw()
@@ -176,6 +181,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		if handle_touch(event):
 			get_viewport().set_input_as_handled()
+
+## A failed passage can return the same uninterrupted drag after the router
+## relinquishes its contacts. Never replace a new capture or synthesize a press.
+func movement_finger() -> int:
+	var index: Variant = _captures.find_key(&"left")
+	return -1 if index == null else int(index)
+
+func can_resume_movement(index: int) -> bool:
+	return index >= 0 and enabled and session.lifetime.active and not get_tree().paused \
+		and router.has_application_focus and router.current_device == &"touch" \
+		and not _captures.has(index) and movement_finger() < 0
+
+func resume_movement_drag(event: InputEventScreenDrag, origin: Vector2) -> bool:
+	if not session.controller.active or not can_resume_movement(event.index): return false
+	left_center = origin
+	_captures[event.index] = &"left"
+	return handle_touch(event)
 
 func handle_touch(event: InputEvent) -> bool:
 	if not enabled or not router.has_application_focus or not session.lifetime.active or not session.controller.active:
