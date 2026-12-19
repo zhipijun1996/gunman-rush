@@ -25,13 +25,38 @@ CRAFT = """# 空间与玩法
 按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
 让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
 """
+def opening(base, room):
+    """Project the first visit with both obligations intact. The open solo study stays separate."""
+    from work_ideation import ideation
+    from work_lenses import motion_facts, GAMEPLAY
+    paths = [base + '/' + f for f in ('contract.json', 'public.json', 'climate.txt')]
+    contract = load(local(paths[0]))
+    private, common, _ = ideation(room, contract)
+    require(room == 'P01' and contract['entry'] == 'start' and contract['goal'] == 'd001'
+            and not contract.get('history') and not contract['abilities']
+            and len(private.get('duties', {})) == 2, '开场须保持新档、接缝和教学职责')
+    for key in ('只读入口', '可用系统', '交付', '房间意图'):
+        common.pop(key, None)
+    facts = screened_text(load(local(paths[1]))['共同事实'], 300)
+    climate = screened_text(local(paths[2]).read_text().strip(), 120)
+    screen_room_text(room, facts, climate)
+    common.update(motion_facts(), 游戏能力=GAMEPLAY, 区域自然=climate, 共同事实=facts,
+                  目标='让第一次玩的人在真实镜头里自己发现操作和结果。重视起手到离场的完整空间构图。')
+    return common, hashes(paths)
+
+
 def projections(base, room, seed):
-    files, sources = packet(base, room)
-    common = json.loads(files['brief.json'])
-    for key in ('交付', '目标', '成熟事实', '只读入口'):
-        del common[key]
+    if room == 'P01':
+        common, sources = opening(base, room)
+    else:
+        files, sources = packet(base, room)
+        common = json.loads(files['brief.json'])
+        for key in ('交付', '目标', '成熟事实', '只读入口'):
+            del common[key]
+        for key in ('flow.md', 'SKILL.md'):
+            sources.pop(next(s for s, v in sources.items() if v == digest(files[key])))
     common['空间与动作'].pop('能力代号', None)
-    common['目标'] = '构思一整房，打磨实际视野下的探索、空间利用和连续挑战。'
+    common.setdefault('目标', '构思一整房，打磨实际视野下的探索、空间利用和连续挑战。')
     common['玩家补充'] = '基础枪在空中命中并造成伤害可续一枪，仍受冷却与容量限制。'
     focus = read(local(base + '/focus.txt'))
     if focus.strip():
@@ -39,8 +64,6 @@ def projections(base, room, seed):
         screen_room_text(room, common['体验'])
     sources.update(hashes([base + '/intent.md']))
     sources[base + '/focus.txt'] = digest(focus)
-    for key in ('flow.md', 'SKILL.md'):
-        sources.pop(next(s for s, v in sources.items() if v == digest(files[key])))
     rng = random.Random(seed)
     for seat in SEATS:
         groups = list(CATEGORIES)

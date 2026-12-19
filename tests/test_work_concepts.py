@@ -52,3 +52,28 @@ class Concepts(unittest.TestCase):
         (self.root / 'drafts/b.md').write_text('覆盖')
         with self.assertRaises(ValueError):
             run(self.base,'P19','handoff')
+
+    def test_opening_keeps_first_gun_and_both_ports(self):
+        save(self.root / 'contract.json', dict(entry='start', goal='d001', abilities=[],
+                                               mission=dict(primary='play', mode='solo')))
+        save(self.root / 'public.json', {'共同事实': '醒来无枪，主动取得。'})
+        run(self.base, 'P01', 'prepare')
+        run(self.base, 'P01', 'verify')
+        for seat in SEATS:
+            brief = load(self.root / 'packets' / seat / 'brief.json')
+            self.assertEqual(len(brief['硬职责']), 2)
+            self.assertIn('主动拿枪', brief['硬职责']['职责1'])
+            self.assertIn('安全', brief['硬职责']['职责2'])
+            self.assertEqual(brief['首访']['从口'], '房内出生')
+            self.assertEqual(brief['首访']['已有额外能力'], [])
+            self.assertEqual(brief['空间与动作']['接口'][1]['初开侧'], '对侧')
+            self.assertNotIn('房间意图', brief)
+            self.assertNotIn('只读入口', brief)
+            self.assertNotIn('保密的区域判断', str(brief))
+            self.assertNotIn('P01', str(brief))
+
+    def test_opening_rejects_return_as_first_visit(self):
+        save(self.root / 'contract.json', dict(entry='d223', goal='d001', abilities=[],
+                                               mission=dict(primary='play', mode='solo')))
+        with self.assertRaises(ValueError):
+            run(self.base, 'P01', 'prepare')

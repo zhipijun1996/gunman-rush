@@ -19,6 +19,11 @@ class JourneyReview(unittest.TestCase):
 
     def test_review_is_not_a_build_permission(self):
         self.assertFalse(status(self.data)['construction'])
+        self.assertEqual(status(self.data)['region_approved'], 'M9.1')
+        self.assertEqual(room_packet(self.data, 'P01')['status'], '灰盒待审')
+        revised = copy.deepcopy(self.data)
+        revised['plan']['lead'] += '实验改动'
+        self.assertRaises(ValueError, status, revised)
         self.assertEqual(len(validate(self.w, self.p)), 22)
         for rid, case in [('P05','01'), ('P19','02')]:
             receipt = room_packet(self.data, rid)

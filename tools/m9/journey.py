@@ -1,4 +1,4 @@
-"""Read-only M9.1 regional review. Outputs for scheduling, never first-draft prompts."""
+"""M9 regional review and targeted production handoff. Outputs for scheduling, never first-draft prompts."""
 import argparse
 from hashlib import sha256
 import json
@@ -13,7 +13,8 @@ from tools.m69.source import load
 from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
-HOLD = '等用户审核 M9.1，未授权制作新房或统一美术'
+REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
+HOLD = 'M9.1 规划用户通过，M9.2 只送审 P01 三案灰盒，等待用户选择，暂停后续制作'
 
 
 def approvals():
@@ -103,7 +104,10 @@ def atlas():
 
 def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
-    return dict(version='M9.1', state=HOLD, construction=False, sha256=sha256(raw).hexdigest(),
+    key = sha256(raw).hexdigest()
+    require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
+    return dict(version='M9.2', region_approved='M9.1', current='P01', state=HOLD,
+                construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
 
@@ -123,8 +127,10 @@ def room_packet(data, rid):
         for i, cur in enumerate(r['path']):
             if cur == rid:
                 journeys.append('→'.join(r['path'][max(0, i-1):i+2]))
+    pending = rid == 'P01'
     return dict(version=status(data)['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
-                state=HOLD, room=rid, status=rooms[rid]['status'], detail=rooms[rid]['detail'],
+                state=HOLD, room=rid, status='灰盒待审' if pending else rooms[rid]['status'],
+                detail='待用户看三案，无自动选定。' if pending else rooms[rid]['detail'],
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
                 seams=edges, examples=list(dict.fromkeys(journeys)))
 
