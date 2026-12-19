@@ -1,0 +1,154 @@
+"""Read-only M9.1 regional review. Outputs for scheduling, never first-draft prompts."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.m69.source import load
+from tools.m8.region import read, require
+
+ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
+HOLD = '等用户审核 M9.1，未授权制作新房或统一美术'
+
+
+def approvals():
+    decisions = read(HERE / 'decisions.json')
+    for room, item in decisions.items():
+        path = ARCHIVES / item['archive']
+        require(path.resolve().parent == ARCHIVES and path.name.startswith(room.lower() + '-'),
+                '审批来源房间不匹配')
+        require(sha256(path.read_bytes()).hexdigest() == item['sha256'], '原审版本已变，请复核 ' + room)
+        require(item['case'] in item['quote'] and '通过' in item['quote'], '缺少原审批证据')
+    return decisions
+
+
+def decorate(world, accepted):
+    retained = {item['id']: item for item in read(ROOT / 'tools/m8/data/ledger.json')}
+    for row in world['rooms']:
+        room = row['id']
+        row['binding'] = row['status']
+        if room in accepted:
+            state = '灰盒通过'
+            note = '方案 ' + accepted[room]['case'] + ' 已获认可，保留设计，复核正式接缝与资源。'
+        elif room in retained:
+            info = retained[room]
+            require(sha256((ROOT / info['source']).read_bytes()).hexdigest() == info['sha256'],
+                    '既有证据已变，请复核 ' + room)
+            state = '灰盒复核' if room == 'P11' else '保留复核'
+            note = info['stage'] + '。' + info['pending']
+        else:
+            state, note = '待设计', '按本轮规划重新核对，尚未开始本轮制作。'
+        row.update(status=state, detail=note)
+    for door in world['doors']:
+        door['note'] = {
+            'd007': '清完两波并主动确认，回程免战。',
+            'd014': '从 P06 主路上攀需壁攀，从 P10 下返免。门口无额外锁。',
+            'd017': '从 P03 主路去东侧需壁攀，从 P13 下返免。门口无额外锁。',
+            'd246': '可进塔底。调查主轴是另一个动作。',
+            'd330': '支路通向隐藏奖励房，入口没有锁。',
+            'd331': '无锁，可原路折返。',
+            'd400': '既要在镇里交谈，也要在塔底调查主轴。',
+            'd401': '战胜巡航机后主动确认。',
+            'd595': 'P10 内上攀和通往 P22 的门都要钩索。'
+        }.get(door['id'], door['gate'] or '接缝无额外条件。')
+
+
+def validate(world, plan):
+    ids = {r['id'] for r in world['rooms']}
+    order = []
+    def strings(row, *keys):
+        for k in keys:
+            require(isinstance(row[k], str) and row[k].strip(), '缺少 ' + k)
+    strings(plan, 'lead')
+    for stage in plan['stages']:
+        strings(stage, 'title', 'why', 'check')
+        require(stage['rooms'], '空阶段')
+        for r in stage['rooms']:
+            strings(r, 'id', 'focus')
+            require(isinstance(r['duty'], str), '职责可以留空')
+            order.append(r['id'])
+    require(set(order) == ids and len(order) == len(ids), '全区每间房只排一次，回访放在旅程里')
+    for p in plan['principles']:
+        strings(p, 'title', 'text')
+    edges = {frozenset((e['a'], e['b'])): e for e in world['doors']}
+    require(len(edges) == len(world['doors']), '存在平行接缝，需按门编号消歧')
+    seen = set()
+    for r in plan['routes']:
+        strings(r, 'title', 'when', 'play', 'watch')
+        path = r['path']
+        require(isinstance(path, list) and len(path) >= 2, '路线缺少起终点')
+        for a, b in zip(path, path[1:]):
+            pair = frozenset((a, b))
+            require(pair in edges, f'无相邻接缝 {a} → {b}')
+            seen.add((a, b))
+    lost = [f"{e['id']} {a}→{b}" for e in world['doors']
+            for a, b in ((e['a'], e['b']), (e['b'], e['a'])) if (a, b) not in seen]
+    require(not lost, '本次规划漏接缝 ' + ' '.join(lost))
+    return order
+
+
+def atlas():
+    world = load()
+    decisions = approvals()
+    decorate(world, decisions)
+    plan = read(HERE / 'plan.json')
+    validate(world, plan)
+    return dict(world=world, plan=plan)
+
+
+def status(data):
+    raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
+    return dict(version='M9.1', state=HOLD, construction=False, sha256=sha256(raw).hexdigest(),
+                rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
+                stages=len(data['plan']['stages']))
+
+
+def room_packet(data, rid):
+    world, plan = data['world'], data['plan']
+    rooms = {r['id']:r for r in world['rooms']}
+    require(rid in rooms, '不在风铃平原')
+    stage, card = next((s, r) for s in plan['stages'] for r in s['rooms'] if r['id'] == rid)
+    edges = []
+    for d in world['doors']:
+        if rid in (d['a'], d['b']):
+            other = d['a'] if rid == d['b'] else d['b']
+            edges.append([other, d['note']])
+    journeys = []
+    for r in plan['routes']:
+        for i, cur in enumerate(r['path']):
+            if cur == rid:
+                journeys.append('→'.join(r['path'][max(0, i-1):i+2]))
+    return dict(version=status(data)['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
+                state=HOLD, room=rid, status=rooms[rid]['status'], detail=rooms[rid]['detail'],
+                stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
+                seams=edges, examples=list(dict.fromkeys(journeys)))
+
+
+def build(data, dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    for file in ['index.html', 'style.css', 'app.js']:
+        shutil.copyfile(HERE / file, dest / file)
+    raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    (dest / 'data.js').write_text('window.ATLAS=' + raw + ';\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cmds = cli.add_subparsers(dest='cmd', required=True)
+    cmds.add_parser('status')
+    cmds.add_parser('room').add_argument('id')
+    cmds.add_parser('build').add_argument('dest', type=Path)
+    args = cli.parse_args()
+    try:
+        data = atlas()
+        if args.cmd == 'build':
+            build(data, args.dest)
+        print(json.dumps(room_packet(data, args.id) if args.cmd == 'room' else status(data),
+                         ensure_ascii=False, indent=2))
+    except (KeyError, ValueError, OSError, TypeError) as err:
+        cli.error(str(err))

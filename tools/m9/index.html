@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#143f41">
+  <title>风铃平原 · M9.1 区域地图与规划</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <div>
+        <p>M9.1　区域规划　<span>待审核</span></p>
+        <h1>风铃平原</h1>
+      </div>
+      <svg viewBox="0 0 480 138" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#34807a"/><stop offset="1" stop-color="#d8cb90"/>
+          </linearGradient>
+          <linearGradient id="mist">
+            <stop stop-color="#143f41"/><stop offset=".7" stop-color="#143f41" stop-opacity="0"/>
+          </linearGradient>
+          <g id="sail">
+            <path d="M-1 0V-51h2V0" fill="#183f41"/>
+            <path d="M1-51h12L6-16H1" fill="#ffe6a7"/>
+            <path d="M1-42h10M1-33h8M1-24h6" stroke="#af8359" stroke-width=".8"/>
+          </g>
+          <g id="mill">
+            <path d="M-18 50l7-52h22l7 52" fill="#f6dc9a"/>
+            <path d="M0 50V-2h11l7 52" fill="#995e3e"/>
+            <path d="M-15 2L-2-13 15 2M-8 45V31h6v14m-4-25v-7h4v7" fill="#173d3f"/>
+            <g transform="rotate(27)">
+              <use href="#sail"/><use href="#sail" transform="rotate(90)"/>
+              <use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/>
+            </g>
+            <circle r="4" fill="#e39a50"/>
+          </g>
+          <path id="reed" d="M0 0q-2-11 4-24Q-1-12 3-1L9-12 5 0M4-18Q14-24 10-33 1-24 4-18"/>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H480V138H0z"/>
+        <circle cx="284" cy="67" r="47" fill="#ffdf94"/>
+        <g fill="#ffefbd" opacity=".62">
+          <path d="M115 45h92q21-10 40-3l46 3-59 2zM234 73q59-8 111 0zM359 32q27-3 48-1l22 2-93 2z"/>
+        </g>
+        <path d="M0 97Q81 49 167 77T359 80Q403 57 480 60V138H0" fill="#467775"/>
+        <use href="#mill" transform="translate(209 75) scale(.41)"/>
+        <path d="M0 109Q137 73 250 96T480 71V138H0" fill="#275759"/>
+        <use href="#mill" transform="translate(334 59) scale(1.12)"/>
+        <path d="M0 84Q86 93 141 101T273 100Q345 88 480 106V138H0" fill="#d5aa61"/>
+        <path d="M140 138Q230 91 348 101Q246 102 219 138" fill="#ffe39b"/>
+        <path d="M0 88Q146 91 202 126Q332 138 480 91V138H0" fill="#174343"/>
+        <g fill="#174343">
+          <use href="#reed" x="390" y="123"/><use href="#reed" x="410" y="116"/>
+          <use href="#reed" x="438" y="111"/><use href="#reed" x="447" y="105"/>
+        </g>
+        <path d="M234 31q7 0 11 6 2-8 8-10M216 47q5 0 8 4 2-6 7-7" fill="none" stroke="#244c4c" stroke-width="1.8"/>
+        <path fill="url(#mist)" d="M0 0H480V138H0z"/>
+      </svg>
+    </div>
+  </header>
+  <nav aria-label="地图视图">
+    <div>
+      <button data-mode="room">房间总览</button>
+      <button data-mode="route">玩家旅程</button>
+      <button data-mode="stage">制作顺序</button>
+      <button data-mode="seam">区外接缝</button>
+    </div>
+  </nav>
+  <noscript>请启用 JavaScript 以查看交互地图。</noscript>
+  <main id="map">
+    <div class="spread">
+      <section class="plate" aria-label="交互地图">
+        <div class="bar">
+          <select id="picker" aria-label="地图范围"></select>
+          <button id="minus" aria-label="缩小">−</button>
+          <button id="fit" aria-label="还原全图">全图</button>
+          <button id="plus" aria-label="放大">＋</button>
+        </div>
+        <div id="viewport">
+          <svg id="atlas" viewBox="13450 8900 13100 13000" role="group" aria-label="V45 风铃平原房间轮廓和共边开口">
+            <g class="scale" transform="translate(14125 20900)" aria-hidden="true">
+              <path d="M0-100V0H2000V-100M1000 0V-100" fill="none" stroke="currentColor" stroke-width="40"/>
+              <text x="1000" y="300">2 000 px</text>
+            </g>
+            <text class="engraving" x="23200" y="10100" aria-hidden="true">风 铃 平 原</text>
+            <text class="engraving" x="23200" y="10700" aria-hidden="true">V45　 /　22 间</text>
+            <g id="land"></g>
+            <g id="openings"></g>
+            <g id="cursor" pointer-events="none"></g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i class="current"></i>当前</span>
+          <span id="key"></span>
+          <span><i class="gate"></i>有门条件</span>
+          <span><i class="port"></i>无门条件</span>
+        </div>
+        <div id="walk" hidden>
+          <div class="stride">
+            <button id="prev"></button>
+            <div id="now" aria-live="polite"></div>
+            <button id="next"></button>
+          </div>
+          <div id="trail"></div>
+        </div>
+        <a id="selection" href="#room" aria-live="polite"></a>
+      </section>
+      <div class="reader">
+        <section id="brief"></section>
+        <section id="room"></section>
+      </div>
+    </div>
+    <section id="plan"></section>
+    <section id="journeys"></section>
+    <section id="order"></section>
+    <section id="seams"></section>
+    <footer>风铃平原　/　M9.1 待审核　·　地图依据 V45 锁包<br>旅程与排期为提案，实际体验待验证。<a href="#map">回到地图 ↑</a></footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
