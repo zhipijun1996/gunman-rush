@@ -11,7 +11,8 @@
 | PLAINS-M8-S | M8.4S · P05 新四案与两位总监独立评议，等用户审核 | PLAINS-M8 | review | [实验材料](worklines/plains_m8/p05-m84s.md) |
 | PLAINS-M85 | M8.5.0～M8.5.4 · P05 两案及两位总监独立评议，等用户审核 | PLAINS-M8 | review | [双案记录](worklines/plains_m8/p05-m85.md) |
 | PLAINS-M86 | M8.6 · P05 基础玩法单稿、动态演示和双评，等用户审核 | PLAINS-M8 | review | [实验记录](worklines/plains_m8/p05-m86.md) |
-| PLAINS-M87 | M8.7 · P05 三案独立创作与两轮评议，等用户审核 | PLAINS-M8 | review | [三案记录](worklines/plains_m8/p05-m87.md) |
+| PLAINS-M87 | M8.7 · P05 01 灰盒用户通过，区域美术后置 | PLAINS-M8 | done | [三案记录](worklines/plains_m8/p05-m87.md) |
+| PLAINS-M88 | M8.8 · P19 三案分工试作和双评，等用户审核 | PLAINS-M8 | review | [本轮记录](worklines/plains_m8/p19-m88.md) |
 | PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
 | PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |

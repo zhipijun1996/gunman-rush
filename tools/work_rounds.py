@@ -66,7 +66,13 @@ def reading(root, phase, side, actor, stage, signing=False):
     if not signing:
         require(read(target) == serialize(seal), '意见或回执已变')
     note = parse(raw)
-    require(set(note) == {*IDS, 'pick', 'why'} and note['pick'] in (*IDS, 'none'),
+    if 'probe' in note:
+        probes = note['probe']
+        require(phase == 'still' and isinstance(probes, dict) and probes.keys() <= set(IDS),
+                '只在静评提交按编号整理的实走疑问')
+        for value in probes.values():
+            string(value, '实走疑问')
+    require(set(note) - {'probe'} == {*IDS, 'pick', 'why'} and note['pick'] in (*IDS, 'none'),
             '须交三案意见、pick（01、02、03 或 none）及 why')
     for key in (*IDS, 'why'):
         string(note[key], key).encode('utf-8')
@@ -77,7 +83,7 @@ def reading(root, phase, side, actor, stage, signing=False):
 
 def run(base, command, *, room=None, region=None, phase=None, side=None, actor=None, folder=None):
     require(base.startswith('build/'), '仅用 build 下的独立工作目录')
-    require(command in ('prepare', 'motion', 'seal', 'verify'), '未知操作')
+    require(command in ('prepare', 'probes', 'motion', 'seal', 'verify'), '未知操作')
     registration = local(base + '/rounds.json')
     root = registration.parent
     transition = root / 'motion.json'
@@ -101,7 +107,7 @@ def run(base, command, *, room=None, region=None, phase=None, side=None, actor=N
         require(isinstance(nonce, str) and re.fullmatch('[0-9a-f]{32}', nonce), '批次编号异常')
         if command == 'seal':
             require(phase in ROUNDS and side in SIDES and actors[side] == actor, '轮次或评议者与登记不符')
-        still = command == 'prepare' or command == 'seal' and phase == 'still'
+        still = command in ('prepare', 'probes') or command == 'seal' and phase == 'still'
         if still:
             require(not transition.exists() and not transition.is_symlink(), '静图轮已结束')
             fresh(root, 'motion')
@@ -129,6 +135,11 @@ def run(base, command, *, room=None, region=None, phase=None, side=None, actor=N
             for who in SIDES:
                 notes[who], hashes[who] = reading(root, key, who, actors[who], stage)
             if key == 'still':
+                if command == 'probes':
+                    # Strip choices, rationales and identities. Do not expose reactions
+                    # to the other reader, even once both static reviews are ready.
+                    return {i: sorted({n['probe'][i] for n in notes.values()
+                                       if i in n.get('probe', {})}) for i in IDS}
                 link = dict(batch=batch, still=hashes, folder=str(folder), media=files)
                 if command == 'motion':
                     fresh(root, 'motion')
@@ -153,6 +164,7 @@ if __name__ == '__main__':
     seal.add_argument('phase', choices=ROUNDS)
     seal.add_argument('side', choices=SIDES)
     seal.add_argument('actor')
+    sub.add_parser('probes')
     for command in ('motion', 'verify'):
         sub.add_parser(command).add_argument('folder')
     try:

@@ -64,6 +64,21 @@ class RoundsTest(unittest.TestCase):
             self.seal('motion', side)
         return self.verify()
 
+    def test_shooting_questions_only(self):
+        self.prepare()
+        for side in rounds.SIDES:
+            with self.assertRaises((OSError, ValueError)):
+                rounds.run(self.base, 'probes')
+            review = dict.fromkeys(rounds.IDS, '私密意见')
+            review.update(pick='03', why='不能透露', probe={'01':'试直走'})
+            (self.root / f'{side}-still.json').write_text(json.dumps(review))
+            self.sign('still', side)
+        self.assertEqual(rounds.run(self.base, 'probes'), {'01':['试直走'],'02':[],'03':[]})
+        self.add_motion()
+        self.motion()
+        with self.assertRaises(ValueError):
+            rounds.run(self.base, 'probes')
+
     def test_independent_seals_then_disclosure(self):
         batch = self.prepare()['batch']
         with self.assertRaises(ValueError):
