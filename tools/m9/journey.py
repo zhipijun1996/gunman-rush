@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from zipfile import ZipFile
 import shutil
 import sys
 
@@ -14,7 +15,7 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'M9.1 规划用户通过，M9.2R 只送审 P01 二创灰盒，等用户审核，暂停后续制作'
+HOLD = 'P01 04 灰盒用户通过，M9.3 只送审 P02 三案，等用户审核，暂停后续制作'
 
 
 def approvals():
@@ -102,11 +103,25 @@ def atlas():
     return dict(world=world, plan=plan)
 
 
+def reviewed_opening():
+    """Track the later decision without changing the already approved regional atlas."""
+    item = read(HERE / 'opening.json')
+    archive = ROOT / 'docs/project/worklines/plains_m9/p01-m92r.zip'
+    require(sha256(archive.read_bytes()).hexdigest() == item['sha256'], 'P01 送审包已变')
+    with ZipFile(archive) as evidence:
+        comparison = json.loads(evidence.read('decision/comparison.json'))
+    require(item['quote'] == '通过审核。进入p02灰盒'
+            and item['case'] == comparison['comparison']['revision'] == '04',
+            'P01 决定与前一轮送审版本不匹配')
+    return item['case']
+
+
 def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
     key = sha256(raw).hexdigest()
     require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
-    return dict(version='M9.2R', region_approved='M9.1', current='P01', state=HOLD,
+    return dict(version='M9.3', region_approved='M9.1', current='P02', state=HOLD,
+                opening=reviewed_opening(),
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
@@ -127,10 +142,14 @@ def room_packet(data, rid):
         for i, cur in enumerate(r['path']):
             if cur == rid:
                 journeys.append('→'.join(r['path'][max(0, i-1):i+2]))
-    pending = rid == 'P01'
-    return dict(version=status(data)['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
-                state=HOLD, room=rid, status='灰盒待审' if pending else rooms[rid]['status'],
-                detail='04 统合 03 开门与 02 下射，含 d223 单向首开复核。未批准接入。' if pending else rooms[rid]['detail'],
+    current = status(data)
+    state, detail = rooms[rid]['status'], rooms[rid]['detail']
+    if rid == 'P01':
+        state, detail = '灰盒通过', '方案 ' + current['opening'] + ' 已获认可。d223 从 F08 首开。正式跨房仍待验。'
+    elif rid == current['current']:
+        state, detail = '灰盒待审', '首访从左持枪入场。核 d009 靠近揭示、d330 无锁及四口往返。'
+    return dict(version=current['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
+                state=HOLD, room=rid, status=state, detail=detail,
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
                 seams=edges, examples=list(dict.fromkeys(journeys)))
 

@@ -6,7 +6,7 @@
 
 ## 匿名构思
 
-world 核锁包、来向、能力与开口。准备员在仓库根目录另开批次，如 `d=build/trial88`，`room` 取核实的房号。按[三案输入](trio.md#起稿)备齐 contract.json、public.json、climate.txt、intent.md 与 focus.txt。只用能保住真实硬条件的合同。内部记录选房与旅程依据，公开事实和气质不夹带旧案、评价或推荐解法。
+world 核锁包、来向、能力与开口。准备员在仓库根目录另开批次，如 `d=build/trial88`，`room` 取核实的房号。按[三案输入](trio.md#起稿)备齐 contract.json、public.json、climate.txt、intent.md 与 focus.txt。只用能保住真实硬条件的合同。P01、P02 走首访教学投影，均保留两项硬职责。P02 有枪、无额外能力，首访从 d001 到 d002，保留两个双向下口。内部记录选房与旅程依据，公开事实和气质不夹带旧案、评价或推荐解法。
 
 ```sh
 python3 tools/work_concepts.py "$d" "$room" prepare

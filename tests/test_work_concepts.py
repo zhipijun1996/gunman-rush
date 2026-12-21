@@ -77,3 +77,29 @@ class Concepts(unittest.TestCase):
                                                mission=dict(primary='play', mode='solo')))
         with self.assertRaises(ValueError):
             run(self.base, 'P01', 'prepare')
+
+    def test_second_room_keeps_both_duties_and_all_four_ports(self):
+        save(self.root / 'contract.json', dict(entry='d001', goal='d002', abilities=[],
+                                               mission=dict(primary='play', mode='solo')))
+        run(self.base, 'P02', 'prepare')
+        run(self.base, 'P02', 'verify')
+        for seat in SEATS:
+            brief = load(self.root / 'packets' / seat / 'brief.json')
+            self.assertEqual(len(brief['硬职责']), 2)
+            self.assertIn('落稳', brief['硬职责']['职责1'])
+            self.assertIn('支路', brief['硬职责']['职责2'])
+            self.assertEqual(brief['首访'], {'从口': 1, '到口': 2, '已有额外能力': []})
+            ports = brief['空间与动作']['接口']
+            self.assertEqual(len(ports), 4)
+            self.assertIn('双向无实体锁', ports[2]['发现'])
+            self.assertEqual(ports[3]['条件'], [])
+            self.assertNotIn('房间意图', brief)
+            self.assertNotIn('只读入口', brief)
+            for private in ('P02', 'P19', 'd009', '保密的区域判断'):
+                self.assertNotIn(private, str(brief))
+
+    def test_second_room_rejects_reverse_entry(self):
+        save(self.root / 'contract.json', dict(entry='d002', goal='d001', abilities=[],
+                                               mission=dict(primary='play', mode='solo')))
+        with self.assertRaises(ValueError):
+            run(self.base, 'P02', 'prepare')

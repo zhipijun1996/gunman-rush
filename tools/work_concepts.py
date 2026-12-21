@@ -25,6 +25,9 @@ CRAFT = """# 空间与玩法
 按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
 让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
 """
+FIRST_VISITS = {'P01': ('start', 'd001'), 'P02': ('d001', 'd002')}
+
+
 def opening(base, room):
     """Project the first visit with both obligations intact. The open solo study stays separate."""
     from work_ideation import ideation
@@ -32,21 +35,23 @@ def opening(base, room):
     paths = [base + '/' + f for f in ('contract.json', 'public.json', 'climate.txt')]
     contract = load(local(paths[0]))
     private, common, _ = ideation(room, contract)
-    require(room == 'P01' and contract['entry'] == 'start' and contract['goal'] == 'd001'
+    require((contract['entry'], contract['goal']) == FIRST_VISITS[room]
             and not contract.get('history') and not contract['abilities']
-            and len(private.get('duties', {})) == 2, '开场须保持新档、接缝和教学职责')
+            and len(private.get('duties', {})) == len(common.get('硬职责', {})) == 2,
+            '保持首访能力、接缝和两项教学职责')
     for key in ('只读入口', '可用系统', '交付', '房间意图'):
         common.pop(key, None)
     facts = screened_text(load(local(paths[1]))['共同事实'], 300)
     climate = screened_text(local(paths[2]).read_text().strip(), 120)
     screen_room_text(room, facts, climate)
-    common.update(motion_facts(), 游戏能力=GAMEPLAY, 区域自然=climate, 共同事实=facts,
-                  目标='让第一次玩的人在真实镜头里自己发现操作和结果。重视起手到离场的完整空间构图。')
+    common.update(motion_facts(), 游戏能力=GAMEPLAY, 区域自然=climate, 共同事实=facts)
+    if room == 'P01':
+        common['目标'] = '让第一次玩的人在真实镜头里自己发现操作和结果。重视起手到离场的完整空间构图。'
     return common, hashes(paths)
 
 
 def projections(base, room, seed):
-    if room == 'P01':
+    if room in FIRST_VISITS:
         common, sources = opening(base, room)
     else:
         files, sources = packet(base, room)

@@ -3,9 +3,10 @@ import copy
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.m9.journey import atlas, room_packet, status, validate
+from tools.m9.journey import HERE, atlas, read, room_packet, status, validate
 from tools.m9.reach import early, reachable
 from tools.m69.source import locked_data
 
@@ -17,17 +18,26 @@ class JourneyReview(unittest.TestCase):
         cls.w = cls.data['world']
         cls.p = cls.data['plan']
 
+    def test_opening_approval_matches_reviewed_revision(self):
+        evidence = read(HERE / 'opening.json')
+        self.assertEqual(status(self.data)['current'], 'P02')
+        self.assertEqual(status(self.data)['opening'], '04')
+        for field, invalid in [('case', '02'), ('quote', '继续'), ('sha256', '0' * 64)]:
+            with self.subTest(field=field), patch('tools.m9.journey.read',
+                                                return_value={**evidence, field: invalid}):
+                self.assertRaises(ValueError, status, self.data)
+
     def test_review_is_not_a_build_permission(self):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
-        self.assertEqual(room_packet(self.data, 'P01')['status'], '灰盒待审')
-        self.assertEqual(status(self.data)['version'], 'M9.2R')
+        self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒待审')
+        self.assertEqual(status(self.data)['version'], 'M9.3')
         self.assertIn('d223', room_packet(self.data, 'P01')['detail'])
         revised = copy.deepcopy(self.data)
         revised['plan']['lead'] += '实验改动'
         self.assertRaises(ValueError, status, revised)
         self.assertEqual(len(validate(self.w, self.p)), 22)
-        for rid, case in [('P05','01'), ('P19','02')]:
+        for rid, case in [('P01','04'), ('P05','01'), ('P19','02')]:
             receipt = room_packet(self.data, rid)
             self.assertEqual(receipt['status'], '灰盒通过')
             self.assertIn('方案 ' + case, receipt['detail'])
