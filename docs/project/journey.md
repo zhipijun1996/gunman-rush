@@ -1,6 +1,6 @@
 # 按玩家旅程安排单房开发
 
-仅供调度与区域总监。风铃平原先核 [M9 工作线](worklines/plains_m9/scope.md) 的当前授权。M8.4R 保留为历史提案。M9.0 只整理依据与流程，M9.1 规划已通过。[P01 二创 04](worklines/plains_m9/reprise.md) 已通过灰盒审核。当前授权只到 [M9.3 第二房送审](worklines/plains_m9/p02.md)，不进下一房。
+仅供调度与区域总监。风铃平原先核 [M9 工作线](worklines/plains_m9/scope.md) 的当前授权。M8.4R 保留为历史提案。M9.0 只整理依据与流程，M9.1 规划已通过。[P01 二创 04](worklines/plains_m9/reprise.md) 已通过灰盒审核。[M9.3 第二房](worklines/plains_m9/p02.md)的隐藏体验退回。当前授权只到 [M9.3R 发现体验复审](worklines/plains_m9/recess.md)，不进下一房。
 
 ```sh
 python3 tools/m9/journey.py status

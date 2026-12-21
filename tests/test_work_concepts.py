@@ -5,7 +5,8 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from dispatch import ROOT, load, save
-from work_concepts import run, SEATS
+from work_concepts import run, projections, SEATS
+from work_isolate import digest
 
 
 class Concepts(unittest.TestCase):
@@ -78,10 +79,15 @@ class Concepts(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(self.base, 'P01', 'prepare')
 
-    def test_second_room_keeps_both_duties_and_all_four_ports(self):
+    def second_room(self):
         save(self.root / 'contract.json', dict(entry='d001', goal='d002', abilities=[],
                                                mission=dict(primary='play', mode='solo')))
-        run(self.base, 'P02', 'prepare')
+        (self.root / 'focus.txt').write_text('自己察觉还有藏起来的去处。')
+
+    def test_second_room_keeps_both_duties_and_all_four_ports(self):
+        self.second_room()
+        issued = run(self.base, 'P02', 'prepare')
+        self.assertEqual(issued['discovery'], 2)
         run(self.base, 'P02', 'verify')
         for seat in SEATS:
             brief = load(self.root / 'packets' / seat / 'brief.json')
@@ -92,11 +98,48 @@ class Concepts(unittest.TestCase):
             ports = brief['空间与动作']['接口']
             self.assertEqual(len(ports), 4)
             self.assertIn('双向无实体锁', ports[2]['发现'])
+            self.assertIn('通行判定前记录', ports[2]['发现'])
+            condition = brief['条件说明'][ports[2]['条件'][0]]
+            self.assertIn('地图永久记住', condition)
+            self.assertIn('现场只短暂可见', condition)
+            self.assertEqual(brief['体验'], '自己察觉还有藏起来的去处。')
+            self.assertNotIn('草叶', str(brief))
+            self.assertNotIn('发现', ports[3])
             self.assertEqual(ports[3]['条件'], [])
             self.assertNotIn('房间意图', brief)
             self.assertNotIn('只读入口', brief)
             for private in ('P02', 'P19', 'd009', '保密的区域判断'):
                 self.assertNotIn(private, str(brief))
+
+    def test_new_discovery_packet_rejects_omission_and_contradiction(self):
+        self.second_room()
+        save(self.root / 'public.json', {'共同事实': '接近时草叶永久揭示。'})
+        with self.assertRaisesRegex(ValueError, '永久揭示'):
+            run(self.base, 'P02', 'prepare')
+        save(self.root / 'public.json', {'共同事实': '首访有枪。'})
+        (self.root / 'focus.txt').write_text('')
+        with self.assertRaisesRegex(ValueError, '指定体验'):
+            run(self.base, 'P02', 'prepare')
+
+    def test_legacy_discovery_receipt_verifies_without_rewriting(self):
+        self.second_room()
+        save(self.root / 'public.json', {'共同事实': '接近时草叶永久揭示。'})
+        (self.root / 'focus.txt').write_text('')
+        issue = dict(room='P02', fork_turns='none', seed='old', packets={})
+        for seat, files, sources in projections(self.base, 'P02', 'old', legacy=True):
+            folder = self.root / 'packets' / seat
+            folder.mkdir(parents=True)
+            for key, raw in files.items():
+                (folder / key).write_bytes(raw)
+            issue['packets'][seat] = {k: digest(v) for k, v in files.items()}
+            issue['sources'] = sources
+        save(self.root / 'issue.json', issue)
+        self.assertEqual(run(self.base, 'P02', 'verify'), issue)
+        target = self.root / 'packets/a/brief.json'
+        self.assertIn('草叶永久揭示', target.read_text())
+        target.write_text(target.read_text().replace('永久', '暂时'))
+        with self.assertRaises(ValueError):
+            run(self.base, 'P02', 'verify')
 
     def test_second_room_rejects_reverse_entry(self):
         save(self.root / 'contract.json', dict(entry='d002', goal='d001', abilities=[],
