@@ -14,7 +14,7 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'M9.1 规划用户通过，M9.2 只送审 P01 三案灰盒，等待用户选择，暂停后续制作'
+HOLD = 'M9.1 规划用户通过，M9.2R 只送审 P01 二创灰盒，等用户审核，暂停后续制作'
 
 
 def approvals():
@@ -106,7 +106,7 @@ def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
     key = sha256(raw).hexdigest()
     require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
-    return dict(version='M9.2', region_approved='M9.1', current='P01', state=HOLD,
+    return dict(version='M9.2R', region_approved='M9.1', current='P01', state=HOLD,
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
@@ -130,7 +130,7 @@ def room_packet(data, rid):
     pending = rid == 'P01'
     return dict(version=status(data)['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
                 state=HOLD, room=rid, status='灰盒待审' if pending else rooms[rid]['status'],
-                detail='待用户看三案，无自动选定。' if pending else rooms[rid]['detail'],
+                detail='04 统合 03 开门与 02 下射，含 d223 单向首开复核。未批准接入。' if pending else rooms[rid]['detail'],
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
                 seams=edges, examples=list(dict.fromkeys(journeys)))
 

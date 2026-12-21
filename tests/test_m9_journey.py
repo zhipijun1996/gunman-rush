@@ -21,6 +21,8 @@ class JourneyReview(unittest.TestCase):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P01')['status'], '灰盒待审')
+        self.assertEqual(status(self.data)['version'], 'M9.2R')
+        self.assertIn('d223', room_packet(self.data, 'P01')['detail'])
         revised = copy.deepcopy(self.data)
         revised['plan']['lead'] += '实验改动'
         self.assertRaises(ValueError, status, revised)

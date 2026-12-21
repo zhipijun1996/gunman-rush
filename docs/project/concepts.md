@@ -52,3 +52,28 @@ python3 tools/work_rounds.py "$d" verify "$media"
 对照空间是否趋同，沿真实走法看何处真的改变了判断、动作或后果。合理重复可保留。未测直说，观看演示、抽帧或脚本模拟不能证明盲玩。工具核顺序和摘要，实际隔离、版本、播放与覆盖另核。交付人按编号并列画面、两人两轮原话、分歧和未测项，先审即停。推荐不选稿、不换房、不签收。[正式系统整合独审](dispatch.md#系统整合独审)、首遇、专业独审、整程主审和[灰盒许可](grey_gate.md)另办。
 
 [本轮运行记录](worklines/plains_m8/p19-m88.md) · [单房队列](room_queue.md)
+
+## 双评后的统合与对照
+
+**用户先审，到送审即停。** 只有用户授权继续，才把同编号的四份封存原话交回两位总监。保留原评里的分歧，别改票，也不追加盲评或顾问轮。原人不可用时明确交接同一职责与授权边界，不冒用原签名。
+
+- 单房总监在 `decision/room.md` 写一次取舍。沿具体走法看各稿哪里值得亲历、哪里会失效，其他稿的长处能否补上，借用会损失什么。可以直选、交一人二创，或全退。不借也说清理由。给主创的是想守住的经历和要解决的问题，解法由主创定。
+- 区域总监在 `decision/region.md` 核对前后旅程、硬职责和未兑现的学习机会。冲突先解决，越权交用户。值得另试的落选点子可在 `decision/seed.md` 留出处和适用情境，区域侧按需取用，不投后续首稿。
+- 直选和全退到此结束本次统合。二创由原作者或明确交接的一位继任主创交 `design/plan.md`，按需试借、改写或舍弃，工程另派。既有原稿原样留存。主创只收本案必要材料、委托和边界，盲测与专审各自隔离。
+
+用原 `work_rounds.py verify` 导出的 `lab/final.json` 与原 `build/批次/` 一起归档，从独立交付记录取 ZIP 的 SHA-256。下例用 Bash，`R` 是新目录，`zip`、`sha` 指向旧归档和可信摘要，`d` 是包内原派工目录。代号、来源、用户授权和实测条件按实替换。
+
+```bash
+synth=(python3 tools/work_synthesis.py "$R" "$zip" "$sha" --base "$d")
+# 两位总监的交接定稿后，二创可只留一个来源。继任时把 --author 换为 --successor
+"${synth[@]}" handoff rework --authorization "$grant" --sources 02 03 --author maker
+# 或用 handoff direct --authorization "$grant" --sources 02
+# 或用 handoff reject --authorization "$grant"
+# 仅二创在新版复核齐备后对照。无补片时省略 --extra
+"${synth[@]}" compare 04 --conditions "$conditions" --first fern --gameplay lake --extra west.mp4
+"${synth[@]}" verify
+```
+
+**改版重新取证。** 在 `final/` 存来源原案与新版各自的编号 PNG 和原速 MP4。原片缺失就按原实现同条件重录，标明重录、版本和差异。按相同来向、能力、进度与视野，比较普通走法、最快绕过、主动争取、失手恢复与适用回访。新开无提示首遇，再由独立玩法专审复核，分别交 `qa/first.md`、`qa/gameplay.md`，注明当版、观察方式与反证。两位总监据此在 `decision/room-final.md` 和 `decision/region-final.md` 说明实际增益、损失、旅程影响和未测项，可留原案、选新版、退修或全退。未验证不通过，不能越过独审否决。[灰盒验收](grey_gate.md)与用户许可另办。
+
+工具从旧包核派工、静动登记、四份原话及封签和原汇总，**不重验历史媒体**。新目录的 `decision/handoff.json`、`decision/comparison.json` 只索引交接和当次证据。另存命令返回的摘要，复核时与 `verify` 输出比对。人员、授权、同条件、实际播放和结论由人核实。核对成功不签收，改版另开目录。
