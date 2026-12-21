@@ -25,7 +25,7 @@ CRAFT = """# 空间与玩法
 按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
 让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
 """
-FIRST_VISITS = {'P01': ('start', 'd001'), 'P02': ('d001', 'd002')}
+FIRST_VISITS = {'P01': ('start', 'd001'), 'P02': ('d001', 'd002'), 'P03': ('d002', 'd003')}
 
 
 def discovery(common, facts):
@@ -51,8 +51,8 @@ def opening(base, room, *, legacy=False):
     private, common, _ = ideation(room, contract)
     require((contract['entry'], contract['goal']) == FIRST_VISITS[room]
             and not contract.get('history') and not contract['abilities']
-            and len(private.get('duties', {})) == len(common.get('硬职责', {})) == 2,
-            '保持首访能力、接缝和两项教学职责')
+            and len(private.get('duties', {})) == len(common.get('硬职责', {})) == (1 if room == 'P03' else 2),
+            '保持首访能力、接缝和完整的首访职责')
     for key in ('只读入口', '可用系统', '交付', '房间意图'):
         common.pop(key, None)
     facts = screened_text(load(local(paths[1]))['共同事实'], 300)
@@ -61,6 +61,11 @@ def opening(base, room, *, legacy=False):
     common.update(motion_facts(), 游戏能力=GAMEPLAY, 区域自然=climate, 共同事实=facts)
     if room == 'P01':
         common['目标'] = '让第一次玩的人在真实镜头里自己发现操作和结果。重视起手到离场的完整空间构图。'
+    elif room == 'P03':
+        space = common['空间与动作']
+        require(space['区间通行'] == [{'从': '区1', '到': '区2', '需要': ['W'], '反向需要': []}]
+                and len(space['接口']) == 3, '复核主区与回访区的方向条件')
+        space['区间通行'][0]['需要'] = ['爬墙']
     elif room == 'P02' and not legacy:
         discovery(common, facts)
     return common, hashes(paths)
@@ -80,7 +85,7 @@ def projections(base, room, seed, *, legacy=False):
     common.setdefault('目标', '构思一整房，打磨实际视野下的探索、空间利用和连续挑战。')
     common['玩家补充'] = '基础枪在空中命中并造成伤害可续一枪，仍受冷却与容量限制。'
     focus = read(local(base + '/focus.txt'))
-    if room == 'P02' and not legacy:
+    if room in ('P02', 'P03') and not legacy:
         require(focus.strip(), '本房有指定体验，请区域总监核对后给出一句匿名体验')
     if focus.strip():
         common['体验'] = screened_text(focus.decode().strip(), 80)

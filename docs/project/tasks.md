@@ -18,6 +18,7 @@
 | PLAINS-M92 | M9.2 · P01 原三案与双评已交付，用户委托二创 | PLAINS-M91 | done | [首房送审](worklines/plains_m9/p01.md) |
 | PLAINS-M92R | M9.2R · P01 开场二创 04 灰盒已通过 | PLAINS-M92 | done | [二创对照](worklines/plains_m9/reprise.md) |
 | PLAINS-M93 | M9.3 · P02 首批评议结束，隐藏体验退回 | PLAINS-M92R | done | [第二房送审](worklines/plains_m9/p02.md) |
+| PLAINS-M94 | M9.4 · P03 登高与回访灰盒待审，P02 另待选 | PLAINS-M93 | review | [第三房送审](worklines/plains_m9/ascent.md) |
 | PLAINS-M93R | M9.3R · 保留 02 主路，P02 隐藏空间待审 | PLAINS-M93 | review | [发现体验](worklines/plains_m9/recess.md) |
 | PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |

@@ -20,7 +20,7 @@ class JourneyReview(unittest.TestCase):
 
     def test_opening_approval_matches_reviewed_revision(self):
         evidence = read(HERE / 'opening.json')
-        self.assertEqual(status(self.data)['current'], 'P02')
+        self.assertEqual(status(self.data)['current'], 'P03')
         self.assertEqual(status(self.data)['opening'], '04')
         for field, invalid in [('case', '02'), ('quote', '继续'), ('sha256', '0' * 64)]:
             with self.subTest(field=field), patch('tools.m9.journey.read',
@@ -31,7 +31,9 @@ class JourneyReview(unittest.TestCase):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒待审')
-        self.assertEqual(status(self.data)['version'], 'M9.3R')
+        self.assertEqual(status(self.data)['version'], 'M9.4')
+        self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒待审')
+        self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
         self.assertIn('重新遮蔽', room_packet(self.data, 'P02')['detail'])
         self.assertIn('d223', room_packet(self.data, 'P01')['detail'])
         revised = copy.deepcopy(self.data)

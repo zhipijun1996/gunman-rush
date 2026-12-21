@@ -41,6 +41,27 @@ class Concepts(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(self.base,'P19','verify')
 
+    def test_ascent_first_visit_and_one_way_ability(self):
+        save(self.root / 'contract.json', dict(entry='d002', goal='d003', abilities=[],
+                                               mission=dict(primary='play', mode='solo')))
+        (self.root / 'focus.txt').write_text('初次登高，回头能认出走过的地方。')
+        run(self.base, 'P03', 'prepare')
+        for seat in SEATS:
+            source = self.root / 'packets' / seat / 'brief.json'
+            data = load(source)
+            self.assertEqual(data['首访'], {'从口': 1, '到口': 2, '已有额外能力': []})
+            self.assertIn('收藏', data['硬职责']['职责1'])
+            space = data['空间与动作']
+            self.assertEqual(len(space['轮廓']), 28)
+            self.assertEqual(len(space['接口']), 3)
+            self.assertTrue(all(not x['条件'] for x in space['接口']))
+            self.assertEqual(space['区间通行'], [
+                {'从': '区1', '到': '区2', '需要': ['爬墙'], '反向需要': []}])
+            self.assertNotIn('房间意图', data)
+            for name in ('P03','P13','d017','保密的区域判断'):
+                self.assertNotIn(name, source.read_text())
+        self.assertTrue(run(self.base, 'P03', 'verify'))
+
     def test_handoff(self):
         run(self.base,'P19','prepare')
         for s in SEATS:
