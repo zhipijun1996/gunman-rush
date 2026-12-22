@@ -15,7 +15,7 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'P01 04 灰盒通过，P02 仍待选，用户授权下一房 M9.4 P03 灰盒送审，暂停后续制作'
+HOLD = 'P01 04 灰盒通过，M9.5 P02 与 P03 灰盒待审，暂停后续制作'
 
 
 def approvals():
@@ -120,7 +120,7 @@ def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
     key = sha256(raw).hexdigest()
     require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
-    return dict(version='M9.4', region_approved='M9.1', current='P03', state=HOLD,
+    return dict(version='M9.5.5', region_approved='M9.1', current='P03', state=HOLD,
                 opening=reviewed_opening(),
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
@@ -147,9 +147,9 @@ def room_packet(data, rid):
     if rid == 'P01':
         state, detail = '灰盒通过', '方案 ' + current['opening'] + ' 已获认可。d223 从 F08 首开。正式跨房仍待验。'
     elif rid == 'P02':
-        state, detail = '灰盒待审', '沿用前轮 02 主线，不等于整房获批。d009 先起疑再亲自发现，去留可选。地图记住，退回重新遮蔽。d330 无锁，另验东支往返。'
+        state, detail = '灰盒待审', '直行也能接触横向落点调整与对敌。d009 先起疑再亲自发现，去留可选。地图记住，退回重新遮蔽。d330 无锁，另验东支往返。'
     elif rid == current['current']:
-        state, detail = '灰盒待审', '基础动作往返两个左口。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。未获准正式接入。'
+        state, detail = '灰盒待审', '带着威胁登高，基础动作往返两个左口，核实门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。未获准正式接入。'
     return dict(version=current['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
                 state=HOLD, room=rid, status=state, detail=detail,
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
