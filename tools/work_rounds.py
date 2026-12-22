@@ -1,7 +1,7 @@
-"""Seal two independent readings of three anonymous candidates. Advisory only.
+"""Seal two independent readings of one or three anonymous candidates. Advisory only.
 
-Give each director just the three PNGs first. After both still receipts, add the
-three MP4s and rules.json and run motion before handing out the new material.
+Give each director just the PNGs first. After both still receipts, add the
+MP4s and rules.json and run motion before handing out the new material.
 Keep the original registrations and receipts. They check order and revisions,
 not access, identity, playback or the substance of a director's judgment.
 """
@@ -23,11 +23,13 @@ STILLS = {i + '.png' for i in IDS}
 EXTRA = {i + '.mp4' for i in IDS} | {'rules.json'}
 
 
-def media(folder, motion):
+def media(folder, motion, ids=IDS):
     directory = Path(folder)
     require(directory.is_absolute() and directory.resolve() == directory and directory.is_dir(),
             '需要媒体所在的绝对目录')
-    names = STILLS | EXTRA if motion else STILLS
+    names = {i + '.png' for i in ids}
+    if motion:
+        names |= {i + '.mp4' for i in ids} | {'rules.json'}
     require({p.name for p in directory.iterdir()} == names, '本轮媒体目录有多余或缺失的文件')
     files = {}
     for name in sorted(names):
@@ -35,7 +37,7 @@ def media(folder, motion):
         if name == 'rules.json':
             raw = read(path)
             rules = parse(raw)
-            require(len(rules) <= 1 and rules.keys() <= set(IDS), '至多一案可注明新规则')
+            require(len(rules) <= 1 and rules.keys() <= set(ids), '至多一案可注明新规则')
             for fact in rules.values():
                 require(len(string(fact, '新规则').splitlines()) == 1, '新规则须为单行事实')
             files[name] = digest_bytes(raw)
@@ -54,7 +56,7 @@ def fresh(root, phase):
             require(not path.exists() and not path.is_symlink(), f'不能提前提交或复用 {phase} 意见')
 
 
-def reading(root, phase, side, actor, stage, signing=False):
+def reading(root, phase, side, actor, stage, signing=False, ids=IDS):
     name = f'{side}-{phase}.json'
     target = receipt(root, name)
     if signing:
@@ -68,13 +70,13 @@ def reading(root, phase, side, actor, stage, signing=False):
     note = parse(raw)
     if 'probe' in note:
         probes = note['probe']
-        require(phase == 'still' and isinstance(probes, dict) and probes.keys() <= set(IDS),
+        require(phase == 'still' and isinstance(probes, dict) and probes.keys() <= set(ids),
                 '只在静评提交按编号整理的实走疑问')
         for value in probes.values():
             string(value, '实走疑问')
-    require(set(note) - {'probe'} == {*IDS, 'pick', 'why'} and note['pick'] in (*IDS, 'none'),
-            '须交三案意见、pick（01、02、03 或 none）及 why')
-    for key in (*IDS, 'why'):
+    require(set(note) - {'probe'} == {*ids, 'pick', 'why'} and note['pick'] in (*ids, 'none'),
+            '须按本批编号交意见、pick（编号或 none）及 why')
+    for key in (*ids, 'why'):
         string(note[key], key).encode('utf-8')
     if signing:
         write_new(target, seal)
@@ -92,6 +94,11 @@ def run(base, command, *, room=None, region=None, phase=None, side=None, actor=N
         assignment = parse(issue)
         require(assignment, '需要非空派工对象')
         json.dumps(assignment, allow_nan=False)
+        ids = IDS
+        if assignment.get('mode') == 'single':
+            require(all(re.fullmatch('[0-9a-f]{64}', assignment.get(k, ''))
+                        for k in ('draft','build')), '单案须关联封稿和实装摘要')
+            ids = ('01',)
         if command == 'prepare':
             require(not registration.exists(), '须另开独立批次')
             fresh(root, 'still')
@@ -114,14 +121,14 @@ def run(base, command, *, room=None, region=None, phase=None, side=None, actor=N
             folder = first_folder
         elif command == 'seal':
             folder = parse(read(transition))['folder']
-        files = media(folder, not still)
+        files = media(folder, not still, ids)
         meta = dict(base=base, nonce=nonce, actors=actors, issue=digest_bytes(issue),
-                    folder=first_folder, images={name: files[name] for name in STILLS})
+                    folder=first_folder, images={i+'.png': files[i+'.png'] for i in ids})
         batch = digest(meta)
         record = dict(meta=meta, batch=batch)
         if command == 'prepare':
             write_new(registration, record)
-        require(read(registration) == serialize(record), '登记、派工或三张静图已变')
+        require(read(registration) == serialize(record), '登记、派工或静图已变')
         result = dict(batch=batch, selected=False, approved=False)
         if command == 'prepare':
             return result
@@ -129,17 +136,17 @@ def run(base, command, *, room=None, region=None, phase=None, side=None, actor=N
         stage = batch
         for key in ROUNDS:
             if command == 'seal' and phase == key:
-                _, sha = reading(root, key, side, actor, stage, True)
+                _, sha = reading(root, key, side, actor, stage, True, ids)
                 return dict(result, phase=key, sealed={side: sha})
             notes, hashes = {}, {}
             for who in SIDES:
-                notes[who], hashes[who] = reading(root, key, who, actors[who], stage)
+                notes[who], hashes[who] = reading(root, key, who, actors[who], stage, ids=ids)
             if key == 'still':
                 if command == 'probes':
                     # Strip choices, rationales and identities. Do not expose reactions
                     # to the other reader, even once both static reviews are ready.
                     return {i: sorted({n['probe'][i] for n in notes.values()
-                                       if i in n.get('probe', {})}) for i in IDS}
+                                       if i in n.get('probe', {})}) for i in ids}
                 link = dict(batch=batch, still=hashes, folder=str(folder), media=files)
                 if command == 'motion':
                     fresh(root, 'motion')

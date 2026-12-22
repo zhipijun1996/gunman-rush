@@ -64,6 +64,27 @@ class RoundsTest(unittest.TestCase):
             self.seal('motion', side)
         return self.verify()
 
+    def test_single_still_then_motion(self):
+        self.issue.write_text(json.dumps(dict(mode='single', draft='3'*64, build='4'*64)))
+        with self.assertRaises(ValueError):
+            self.prepare()
+        for k in ('02','03'):
+            (self.folder / (k+'.png')).unlink()
+        self.prepare()
+        for phase in rounds.ROUNDS:
+            if phase=='motion':
+                (self.folder/'01.mp4').write_text('real input')
+                (self.folder/'rules.json').write_text('{}')
+                self.motion()
+            for side in rounds.SIDES:
+                p = self.root / (side+'-'+phase+'.json')
+                p.write_text(json.dumps({'01':'疑问','pick':'03','why':'不存在'}))
+                with self.assertRaises(ValueError):
+                    self.sign(phase,side)
+                p.write_text(json.dumps({'01':'原话','pick':'none','why':'退回'}))
+                self.sign(phase,side)
+        self.assertFalse(self.verify()['approved'])
+
     def test_shooting_questions_only(self):
         self.prepare()
         for side in rounds.SIDES:

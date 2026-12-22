@@ -105,6 +105,26 @@ class Concepts(unittest.TestCase):
                                                mission=dict(primary='play', mode='solo')))
         (self.root / 'focus.txt').write_text('自己察觉还有藏起来的去处。')
 
+    def test_single_commission_gates_handoff(self):
+        from work_focus import run as focus
+        self.second_room()
+        focus(self.base, 'P02', 'prepare')
+        bag = self.root / 'packet'
+        self.assertEqual({p.name for p in bag.iterdir()}, {'brief.json','flow.md','craft.md'})
+        self.assertEqual(len(load(bag / 'brief.json')['硬职责']), 2)
+        draft = self.root / 'draft.md'
+        draft.write_text('完整构思')
+        with self.assertRaises(FileNotFoundError):
+            focus(self.base, 'P02', 'handoff')
+        focus(self.base, 'P02', 'freeze')
+        self.assertEqual(focus(self.base, 'P02', 'handoff'), [str(draft)])
+        draft.write_text('封存后更换')
+        with self.assertRaises(ValueError):
+            focus(self.base, 'P02', 'handoff')
+        (bag / 'old.txt').write_text('多余参考')
+        with self.assertRaises(ValueError):
+            focus(self.base, 'P02', 'handoff')
+
     def test_second_room_keeps_both_duties_and_all_four_ports(self):
         self.second_room()
         issued = run(self.base, 'P02', 'prepare')
