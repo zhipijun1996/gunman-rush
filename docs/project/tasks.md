@@ -20,11 +20,12 @@
 | PLAINS-M93 | M9.3 · P02 首批评议结束，隐藏体验退回 | PLAINS-M92R | done | [第二房送审](worklines/plains_m9/p02.md) |
 | PLAINS-M94 | M9.4 · P03 首轮登高与回访退回 | PLAINS-M93 | done | [第三房送审](worklines/plains_m9/ascent.md) |
 | PLAINS-M93R | M9.3R · P02 局部修订退回，整房重做 | PLAINS-M93 | done | [发现体验](worklines/plains_m9/recess.md) |
+| PLAINS-M120 | M12.0 · P02 双下口与战斗教学、P03 登高挑战、开场连续体验待用户审核 | PLAINS-M11S | review | [开场灰盒](worklines/plains_m12/scope.md) |
 | PLAINS-M11S | M11.3S · 五项已列跨区域备选，暂停机制创作 | PLAINS-M11R | done | [手机选择](worklines/plains_m11/third/scope.md) |
 | PLAINS-M11R | M11.3R · 用户选择已登记，新增惊跳蚱蜢，歇脚长腿鸟备选 | PLAINS-M11 | done | [手机选择](worklines/plains_m11/second/scope.md) |
 | PLAINS-M11 | M11.0–11.3 · 选择流程已交付，首批候选整批退回 | PLAINS-M91 | done | [创意选择](worklines/plains_m11/scope.md) |
 | PLAINS-M10 | M10.0–10.6 · 区域创作、生态与特色实机验证 | PLAINS-M91 | review | [区域送审](worklines/plains_m10/scope.md) |
-| PLAINS-M95 | M9.5 · 开场连续教学、对敌和出口复核 | PLAINS-M94 | review | [三房交接](worklines/plains_m9/lessons.md) |
+| PLAINS-M95 | M9.5 · 开场灰盒留作对照，续修见 M12.0 | PLAINS-M94 | review | [三房交接](worklines/plains_m9/lessons.md) |
 | PLAINS-P11-HERD | P11 同行灰盒获认可。物种、伤害与去向保留问题，暂缓接入 | PLAINS-P11-REPICK | review | [美术审看](worklines/plains_herd/art.md) · [灰盒交接](worklines/plains_herd/scope.md) |
 | PLAINS-P11-REPICK | P11 区域重选、二创图文及独立动作预验，已接续灰盒 | ROOM-DEPTH-R0 | done | [重选交接](worklines/plains_repick/scope.md) |
 | PLAINS-P11-PANEL | P11 两轮六案匿名复评、二创与对照裁决，待用户审阅 | ROOM-DEPTH-R0 | review | [复评交接](worklines/plains_panel/scope.md) |
