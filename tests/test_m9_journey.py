@@ -20,12 +20,20 @@ class JourneyReview(unittest.TestCase):
 
     def test_opening_approval_matches_reviewed_revision(self):
         evidence = read(HERE / 'opening.json')
-        self.assertEqual(status(self.data)['current'], 'P03')
         self.assertEqual(status(self.data)['opening'], '04')
         for field, invalid in [('case', '02'), ('quote', '继续'), ('sha256', '0' * 64)]:
             with self.subTest(field=field), patch('tools.m9.journey.read',
                                                 return_value={**evidence, field: invalid}):
                 self.assertRaises(ValueError, status, self.data)
+
+    def test_m12_approval_is_limited_to_reviewed_p03_greybox(self):
+        current = status(self.data)
+        self.assertEqual(current['current'], 'P02')
+        self.assertIn('三房连续体验待用户审核', current['state'])
+        self.assertIn('西下 d009 仅减弱画面提示', room_packet(self.data, 'P02')['detail'])
+        self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒通过')
+        with patch('tools.m9.journey.M12_REVIEWED', '0' * 64):
+            self.assertRaises(ValueError, room_packet, self.data, 'P03')
 
     def test_review_is_not_a_build_permission(self):
         self.assertFalse(status(self.data)['construction'])
@@ -33,11 +41,8 @@ class JourneyReview(unittest.TestCase):
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒待审')
         self.assertEqual(status(self.data)['version'], 'M12.0')
         self.assertEqual(status(self.data)['next_review'], 'P02')
-        self.assertIn('待用户审核', status(self.data)['state'])
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
-        self.assertIn('西下 d009', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
-        self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒待审')
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
         self.assertIn('横向落点', room_packet(self.data, 'P02')['detail'])
         self.assertIn('门下', room_packet(self.data, 'P03')['detail'])

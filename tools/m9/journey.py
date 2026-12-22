@@ -15,7 +15,8 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'P01 04 灰盒通过，M12.0 P02、P03 灰盒和连续体验待用户审核，送审即停。未授权正式接入、P04、机制扩充或美术。'
+M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277'
+HOLD = 'P01 04 和 M12.0 P03 灰盒通过。P02 仅减弱西下 d009 的画面提示，P02 与三房连续体验待用户审核，送审即停。未授权正式接入、P04、机制扩充或美术。'
 
 
 def approvals():
@@ -120,7 +121,9 @@ def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
     key = sha256(raw).hexdigest()
     require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
-    return dict(version='M12.0', region_approved='M9.1', current='P03', next_review='P02', state=HOLD,
+    archive = ROOT / 'docs/project/worklines/plains_m12/opening.zip'
+    require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
+    return dict(version='M12.0', region_approved='M9.1', current='P02', next_review='P02', state=HOLD,
                 opening=reviewed_opening(),
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
@@ -147,9 +150,9 @@ def room_packet(data, rid):
     if rid == 'P01':
         state, detail = '灰盒通过', '方案 ' + current['opening'] + ' 已获认可。d223 从 F08 首开。正式跨房仍待验。'
     elif rid == 'P02':
-        state, detail = '灰盒待审', '先跳再左射调整横向落点，迎击红鸟要留退路。右下 d330 无锁，区分主动跟随漏粮下探和失足回桥。西下 d009 近身揭开，退回重新遮蔽，地图记住。'
-    elif rid == current['current']:
-        state, detail = '灰盒待审', '下段可等扑过，上段可左偏落点或右跳避让，失手落稳再试。基础动作往返两个左口，门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。未获准正式接入。'
+        state, detail = '灰盒待审', '先跳再左射调整横向落点，迎击红鸟要留退路。右下 d330 无锁，区分主动跟随漏粮下探和失足回桥。西下 d009 仅减弱画面提示，近身揭开，退回重新遮蔽，地图记住。'
+    elif rid == 'P03':
+        state, detail = '灰盒通过', 'M12.0 仅通过灰盒。下段可等扑过，上段可左偏落点或右跳避让，失手落稳再试。基础动作往返两个左口，门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。未获准正式接入。'
     return dict(version=current['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
                 state=HOLD, room=rid, status=state, detail=detail,
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},

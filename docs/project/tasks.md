@@ -20,7 +20,7 @@
 | PLAINS-M93 | M9.3 · P02 首批评议结束，隐藏体验退回 | PLAINS-M92R | done | [第二房送审](worklines/plains_m9/p02.md) |
 | PLAINS-M94 | M9.4 · P03 首轮登高与回访退回 | PLAINS-M93 | done | [第三房送审](worklines/plains_m9/ascent.md) |
 | PLAINS-M93R | M9.3R · P02 局部修订退回，整房重做 | PLAINS-M93 | done | [发现体验](worklines/plains_m9/recess.md) |
-| PLAINS-M120 | M12.0 · P02 双下口与战斗教学、P03 登高挑战、开场连续体验待用户审核 | PLAINS-M11S | review | [开场灰盒](worklines/plains_m12/scope.md) |
+| PLAINS-M120 | M12.0 · P03 灰盒用户通过，P02 仅减弱西下 d009 的画面提示，P02 与三房连续体验待用户审核 | PLAINS-M11S | review | [开场灰盒](worklines/plains_m12/scope.md) |
 | PLAINS-M11S | M11.3S · 五项已列跨区域备选，暂停机制创作 | PLAINS-M11R | done | [手机选择](worklines/plains_m11/third/scope.md) |
 | PLAINS-M11R | M11.3R · 用户选择已登记，新增惊跳蚱蜢，歇脚长腿鸟备选 | PLAINS-M11 | done | [手机选择](worklines/plains_m11/second/scope.md) |
 | PLAINS-M11 | M11.0–11.3 · 选择流程已交付，首批候选整批退回 | PLAINS-M91 | done | [创意选择](worklines/plains_m11/scope.md) |
