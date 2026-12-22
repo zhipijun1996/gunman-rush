@@ -24,6 +24,23 @@ class Concepts(unittest.TestCase):
         (self.root / 'intent.md').write_text('保密的区域判断')
         (self.root / 'drafts').mkdir()
 
+    def test_opt_in_regional_projection(self):
+        import json
+        from unittest.mock import patch
+        from m10.region import current
+        score, key, decision = current()
+        rule = score['rules'][0]
+        save(self.root / 'regional.json', [rule['id']])
+        if not decision['approved']:
+            with self.assertRaises(ValueError):
+                list(projections(self.base, 'P19', 10))
+        fixture = dict(approved=True, sha256=key, source='test', quote='test', verified=[rule['id']])
+        with patch('m10.region.current', return_value=(score, key, fixture)):
+            for seat, files, hashes in projections(self.base, 'P19', 10):
+                self.assertEqual(json.loads(files['brief.json'])['区域规则'], [rule['law']])
+                self.assertNotIn(rule['depth'], files['brief.json'].decode())
+                self.assertIn('tools/m10/decision.json', hashes)
+
     def test_concept_only(self):
         self.assertEqual(run(self.base,'P19','prepare'),run(self.base,'P19','verify'))
         baseline = []

@@ -90,6 +90,15 @@ def projections(base, room, seed, *, legacy=False):
     if focus.strip():
         common['体验'] = screened_text(focus.decode().strip(), 80)
         screen_room_text(room, common['体验'])
+    request = base + '/regional.json'
+    if local(request).exists():
+        from m10.region import current, handoff
+        spec = json.loads(read(local(request)))
+        require(isinstance(spec, list) and all(isinstance(k, str) for k in spec), '只填选取的区域规则键')
+        laws = handoff(*current(), room, spec)
+        common['区域规则'] = [screened_text(law, 150) for law in laws]
+        screen_room_text(room, *laws)
+        sources.update(hashes([request, 'tools/m10/score.json', 'tools/m10/decision.json']))
     sources.update(hashes([base + '/intent.md']))
     sources[base + '/focus.txt'] = digest(focus)
     rng = random.Random(seed)

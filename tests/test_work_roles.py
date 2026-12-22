@@ -16,7 +16,8 @@ class RoutingTest(unittest.TestCase):
     def test_every_skill_has_one_role_and_one_bounded_entry(self):
         names = {p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         owners = validate_roles(names)
-        self.assertEqual(len(owners), 32)
+        self.assertEqual(len(owners), 33)
+        self.assertEqual(owners["region-ideation"], "region_ideation")
         self.assertEqual(set(owners.values()), set(roles()))
         for skill, role in owners.items():
             with self.subTest(skill=skill):
