@@ -50,3 +50,5 @@ python3 tools/work_knowledge.py select blind blind --region P
 - 新房内部 `expectation.json` 记录 room、quote、source、mode 与可选 ideas 键数组。mode 为 experience 时 focus.txt 只写匿名体验，明确自由授权用 free 并留空。已有关键职责仍需给出，不能用自由授权覆盖。无关的创意不查。按[单稿或三案](../concepts.md)派工，基础组合作者只用已有能力，开放作者可额外收到少量相关创意的规则与阶段，实际采用由作者决定。若某项是用户硬性指定，另核工程就绪与所有作者同等所需事实，再选合适的派工方式。
 
 风铃平原首批 P-M11-1 已整体退回，原始清单与[否决依据](../worklines/plains_m11/decision.json)封存，重选须另获用户明确变更。P-M11-2 只送五项。编号不跨批继承。同号有歧义时核对批次或名称。仅把选中的单句基础反应 hook 送给房间作者。卡片中的两种用法只供选稿时判断深度，避免后续作者被固定场景牵引。
+
+P-M11-2 的[选择单原件](../worklines/plains_m11/second/decision.json)按当批目录冻结。P-M11-3 开始时，上一批确认的机制以稳定键转入 kept，备选仅存 reserve，不移植旧数字编号。用[现行决定](../worklines/plains_m11/third/direction.md)替代改过的行为。惊跳蚱蜢用 hopper 同时表达区域机制与怪物身份。正式行为、形象和战斗数据另验。新旧批号、知识条目和实装编号不要混用。

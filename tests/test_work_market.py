@@ -111,7 +111,8 @@ class Market(unittest.TestCase):
                                                       'freeze', 'rapidSwitch', 'autoOnce')))
         self.assertTrue(all(x['frames'] == 2 * len(self.catalog['ideas']) for x in proof['cases']))
         self.assertEqual(proof['digest'], seal['digest'])
-        self.assertTrue(all(x['seen'] == len(self.catalog['ideas']) for x in proof['cases']))
+        self.assertTrue(all(x['seen'] == len(self.catalog['ideas']) and x['retained']
+                            for x in proof['cases']))
         self.assertTrue(any(x['width'] <= 390 for x in proof['cases']))
 
     def test_mobile_build(self):
@@ -155,3 +156,34 @@ class Market(unittest.TestCase):
             self.assertNotIn('private-text', page)
             self.assertNotIn('风铃平原', page)
             self.assertEqual(page.count('data:image/svg+xml;base64,'), 2)
+
+    def test_previous_round_and_current_rules(self):
+        from work_market import ARCHIVE
+        previous = read(ARCHIVE + '/second/catalog.json')
+        decision = read(ARCHIVE + '/second/decision.json')
+        self.assertEqual(previous['edition'], decision['edition'])
+        original = decision['choices'][0]
+        self.assertEqual(fingerprint(previous), original['fingerprint'])
+        votes = parse(original['ballot'], previous)
+        self.assertEqual(votes['05']['mood'], '喜欢')
+        self.assertEqual(votes['02']['mood'], '有潜力')
+        with self.assertRaises(ValueError):
+            parse(original['ballot'], self.catalog)
+        self.assertEqual(self.book['edition'], 'P-M11-3')
+        from work_market import ROOT
+        rules = read((ROOT / CATALOG).parent / 'retained.json')
+        self.assertEqual(rules, [{k: item[k] for k in ('name','rule','kind') if k in item}
+                                 for item in self.book['kept']])
+        info = report(self.book, self.catalog)
+        self.assertEqual(set(info['kept']), {'reed', 'porter', 'parasol', 'wind', 'hopper'})
+        self.assertEqual([r['key'] for r in info['reserve']], ['stilt'])
+        for key in ('stilt', '05', '02'):
+            with self.assertRaises(ValueError):
+                room_refs('P19', dict(self.req, ideas=[key]), self.book, self.catalog)
+        refs = room_refs('P19', dict(self.req, ideas=['wind', 'hopper']), self.book, self.catalog)
+        self.assertEqual([r['类别'] for r in refs], ['环境机制', '区域独有怪物'])
+        self.assertIn('起跳', refs[1]['设想'])
+        self.assertIn('地面受击', refs[1]['设想'])
+        self.assertNotIn('落地', refs[1]['设想'])
+        self.assertTrue(all(r['阶段'] == '已选创意' for r in refs))
+        self.assertNotIn('reserve', report(self.book, self.catalog, 'P19'))

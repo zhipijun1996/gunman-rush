@@ -8,7 +8,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = 'docs/project/knowledge/plains.json'
 ARCHIVE = 'docs/project/worklines/plains_m11'
-CATALOG = ARCHIVE + '/second/catalog.json'
+CATALOG = ARCHIVE + '/third/catalog.json'
 MOODS = ('喜欢', '有潜力', '不考虑', '未选')
 STAGES = ('已选创意', '已深化', '独立场验证', '正式入库', '已应用')
 
@@ -26,7 +26,7 @@ def index(catalog):
     ensure(re.fullmatch(r'P-M[0-9]+-[0-9]+', catalog['edition']), '平原批次无效')
     rows = catalog['ideas']
     ensure(isinstance(rows, list) and rows, '空白选择单')
-    if catalog['edition'] == 'P-M11-2':
+    if catalog['edition'] in ('P-M11-2', 'P-M11-3'):
         ensure(len(rows) == 5, '本轮只交五项')
         ensure(len({x['hook'] for x in rows}) == len(rows), '重复规则')
     ensure([x['id'] for x in rows] == [f'{i+1:02}' for i in range(len(rows))], '编号重复或缺失')
@@ -83,6 +83,9 @@ def library(book, catalog):
         ensure(path.is_relative_to(ROOT) and path.is_file() and all(item[k].strip()
                for k in ('source','quote','rule','name','limit')), '缺少范围或来源')
         facts[key] = item
+    reserve = book.get('reserve', [])
+    keys = [item['key'] for item in reserve]
+    ensure(len(keys) == len(set(keys)) and not set(keys).intersection(facts), '储备项与保留项冲突')
     for key, record in chosen.items():
         if key != '整体' and record['mood'] == '喜欢':
             row = bank[key]
@@ -101,17 +104,25 @@ def room_refs(room, request, book, catalog):
            and len(keys) == len(set(keys)), '参考键须为不重复的数组')
     facts, _ = library(book, catalog)
     ensure(set(keys) <= facts.keys(), '只能检索已保留或明确选中的创意')
-    return [dict(阶段=facts[k]['stage'], 设想=facts[k]['rule']) for k in keys]
+    refs = []
+    for key in keys:
+        fact = facts[key]
+        ref = dict(阶段=fact['stage'], 设想=fact['rule'])
+        if fact.get('kind'):
+            ref['类别'] = fact['kind']
+        refs.append(ref)
+    return refs
 
 
 def report(book, catalog, room=None):
     facts, chosen = library(book, catalog)
     out = dict(edition=book['edition'], proposals=len(catalog['ideas']), fingerprint=fingerprint(catalog),
-               replies=len(book['choices']), kept=facts, preferences=chosen,
+               replies=len(book['choices']), kept=facts, preferences=chosen, reserve=book.get('reserve', []),
                scope='调度和区域总监内部，不可作为首创或选稿输入。选中不授权实施。')
     if room:
         ensure(re.fullmatch('P(0[1-9]|1[0-9]|2[0-2])', room), '未知平原房号')
         out.pop('preferences')
+        out.pop('reserve')
         out['kept'] = {key: dict(name=item['name'], stage=item['stage']) for key, item in facts.items()}
         out['room'] = book['rooms'].get(room, {'stage':'核实用户期待或明确的自由授权'})
     return out

@@ -1,12 +1,12 @@
 {
   "region": "P",
-  "edition": "P-M11-2",
-  "choices": [
+  "edition": "P-M11-3",
+  "choices": [],
+  "reserve": [
     {
-      "source": "风铃平原 P-M11-2 手机选择单，用户本人回传",
-      "quote": "风铃平原 P-M11-2\n01 不考虑 一枪剪草\n02 有潜力 歇脚长腿鸟\n03 不考虑 刺球藤\n04 不考虑 贪草团\n05 喜欢 惊跳蚱蜢",
-      "fingerprint": "56e49f6eeeda85952c19dda7b09e80f263220ac97b2d9070aa8e47a128f43c9f",
-      "ballot": "风铃平原 P-M11-2\n01 不考虑 一枪剪草\n02 有潜力 歇脚长腿鸟\n03 不考虑 刺球藤\n04 不考虑 贪草团\n05 喜欢 惊跳蚱蜢"
+      "key": "stilt", "name": "歇脚长腿鸟",
+      "source": "docs/project/worklines/plains_m11/second/decision.json",
+      "limit": "P-M11-2 的 02 获评“有潜力”，仅作储备，未授权制作。"
     }
   ],
   "kept": [
@@ -33,6 +33,22 @@
       "rule": "带绒伞时下落变慢、会随风漂。开枪可将伞转给打中的小兽。",
       "limit": "逆风上坡缺动力解释，回收和反冲旁路未验证，不可作为现成能力。",
       "evidence": "docs/project/worklines/plains_m10/contrast/reply.txt"
+    },
+    {
+      "key": "wind", "name": "气流与风源", "kind": "环境机制", "stage": "已选创意",
+      "quote": "气流和风源也纳入。",
+      "source": "P-M11-3 征集时的用户补充及此前对风源的举例",
+      "rule": "气流可以一直存在，也可以通过开启风源产生。",
+      "limit": "气流如何影响场内对象、风源如何开启均待验证。",
+      "evidence": "docs/project/worklines/plains_m11/third/direction.md"
+    },
+    {
+      "key": "hopper", "name": "惊跳蚱蜢", "kind": "区域独有怪物", "stage": "已选创意",
+      "quote": "然后蚂蚱改成识别玩家跳他就会跳。且在地上被攻击时可以弹开无敌。作为一种怪物了，不过区域独有怪物也是机制的一部分",
+      "source": "P-M11-2 的 05 获评“喜欢”，用户在 P-M11-3 征集时改定反应",
+      "rule": "惊跳蚱蜢只在识别到玩家起跳时跟跳。它在地面受击时会自己弹开，免疫该次攻击。",
+      "limit": "兼作区域机制。无敌是否延续及持续多久、空中能否受伤、子弹是否反弹均待验证。",
+      "evidence": "docs/project/worklines/plains_m11/third/direction.md"
     }
   ],
   "rooms": {

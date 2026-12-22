@@ -15,3 +15,9 @@ python3 tools/idea_shelf/build.py docs/project/worklines/plains_m11/catalog.json
 ```sh
 python3 tools/idea_shelf/build.py docs/project/worklines/plains_m11/second/catalog.json "$ART" "$OUT" --region 风铃平原 --kept 铃禾、兜粉虫、蒲公英借伞 --count 三 --paired
 ```
+
+本期 P-M11-3 复建命令如下，先核实用户的最新决定。两版的 05 编号只在各自批次内有效。
+
+```sh
+python3 tools/idea_shelf/build.py docs/project/worklines/plains_m11/third/catalog.json "$ART" "$OUT" --region 风铃平原 --kept 铃禾、兜粉虫、蒲公英借伞、气流与风源、惊跳蚱蜢 --count 五 --paired --rules docs/project/worklines/plains_m11/third/retained.json
+```
