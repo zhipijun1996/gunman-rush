@@ -1,7 +1,7 @@
 extends Node2D
 var bounds: Rect2
 var backing_posts: bool
-var roof := PackedVector2Array()
+var contours: Array[PackedVector2Array]
 var solids: Array[Rect2] = []
 var wood: Array[Rect2] = []
 var bridges: Array[Rect2] = []
@@ -18,8 +18,7 @@ func rect(v:Array) -> Rect2:
 func setup(data:Dictionary):
 	bounds = FixedWorldProvider.rect(data.bounds)
 	backing_posts = data.view == "meadow"
-	for point: Array in data.vault:
-		roof.append(FixedWorldProvider.point(point))
+	contours = preload("../terrain.gd").contours(data)
 	var items:Array=data.get("solids",[])
 	var timber_ids:Array[int]=[]
 	for value in data.get("timber",[]): timber_ids.append(int(value))
@@ -111,8 +110,7 @@ func bridge(r: Rect2):
 		strip(q+Vector2(2,2),1,7,"725539")
 		strip(q+Vector2(1,8),3,4,"956139")
 
-func vault():
-	var shape:=roof
+func vault(shape: PackedVector2Array):
 	draw_colored_polygon(shape,Color("24323f"))
 	for i in shape.size()-3:
 		var a:=shape[i]
@@ -153,7 +151,7 @@ func _draw():
 					3: strip(Vector2(r.position.x,run.x),3,length,"44595b")
 	for r in bridges:
 		bridge(r)
-	vault()
+	for shape in contours: vault(shape)
 
 func top(p:Vector2,w:float,h:float,timber:bool):
 	if timber:

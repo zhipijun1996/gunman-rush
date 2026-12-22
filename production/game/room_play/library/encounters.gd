@@ -2,6 +2,7 @@ extends Node
 ## Compact room rows select registered behavior and skin separately. Variant
 ## motors are built by EnemyFactory and bind their attack exactly once.
 const Shell = preload("res://game/enemies/species/shell_beetle_definition.gd")
+const Patrol = preload("patrol_dive.gd")
 const Dive = preload("fixed_dive.gd")
 const Sentry = preload("interruptible_sentry.gd")
 const Bell = preload("bell.gd")
@@ -47,6 +48,19 @@ static func error(row: Dictionary, bounds: Rect2) -> String:
 	if not row.has("variant"):
 		if row.has("params") or row.get("skin","native") != "native": return "variant required"
 		return ""
+	if row.variant == "patrol_dive":
+		if base != "diver" or row.get("skin","native") != "native": return "patrol requires native diver"
+		if not row.get("params") is Dictionary: return "missing patrol parameters"
+		var p: Dictionary = row.params
+		var mobile := p.has("patrol_center")
+		if mobile and (not vector(p.patrol_center) or not bounds.has_point(FixedWorldProvider.point(p.patrol_center))):
+			return "invalid patrol center"
+		if not number(p.get("direction")) or absf(p.direction) != 1 or p.size() != (5 if mobile else 2): return "invalid patrol parameters"
+		for key in (["zone","corridor","proximity"] if mobile else ["zone"]):
+			if not vector(p.get(key),4): return "missing sensor " + key
+			var box := FixedWorldProvider.rect(p[key])
+			if not box.has_area() or (key != "proximity" and not bounds.encloses(box)): return "invalid sensor " + key
+		return ""
 	if not VARIANTS.has(row.variant): return "unknown attack variant"
 	var spec: Dictionary = VARIANTS[row.variant]
 	if spec.base != base or row.get("skin","native") not in spec.skins: return "mismatched enemy, attack or skin"
@@ -84,6 +98,10 @@ func _ordinary(session: OrdinaryRoomSession, row: Dictionary, base: StringName) 
 	var room := session.room
 	var actor := room.spawn_enemy(placement, session.controller, session.policy, session.lifetime, {}, session.player.position)
 	if not actor: return "failed to spawn " + row.uid
+	if row.get("variant") == "patrol_dive":
+		var patrol := Patrol.new()
+		room.add_child(patrol)
+		patrol.setup(session.player, actor, row.params)
 	if base == &"shell_beetle":
 		var memory: Dictionary = session.state.value.story_hosts
 		var key := "creature:%s/%s" % [room.room_id,row.uid]
@@ -101,7 +119,7 @@ func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2) -> String
 		if selection != "" and row.uid != selection: continue
 		matched = true
 		var base: StringName = row.id.trim_prefix("plains_")
-		if not row.has("variant"):
+		if row.get("variant","") in ["","patrol_dive"]:
 			var issue := _ordinary(session,row,base)
 			if issue: return issue
 			continue

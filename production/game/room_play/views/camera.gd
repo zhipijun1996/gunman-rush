@@ -8,6 +8,7 @@ var bounds: Rect2
 var west: bool
 var tall: bool
 var coin := Vector2.ZERO
+var coin_amount := 0
 var gear := Vector2.ZERO
 var gear_taken := -1
 var arrived := -1
@@ -37,7 +38,9 @@ func setup(data: Dictionary, player: PlayerMotor, options: Dictionary) -> void:
 	offset = options.offset
 	step = maxi(1,int(options.get("step",2)))
 	take = int(options.get("map",-1))
-	if get_parent().get_meta("coins") == 0 and data.has("coins"): coin = FixedWorldProvider.point(data.coins)
+	if get_parent().get_meta("coins") == 0 and data.has("coins"):
+		coin = FixedWorldProvider.point(data.coins)
+		coin_amount = data.coin_amount
 	if get_parent().get_meta("gear") == 0 and data.has("gear"): gear = FixedWorldProvider.point(data.gear)
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	if take < 0:
@@ -117,7 +120,7 @@ func _draw():
 	if arrived<0:
 		draw_circle(coin+Vector2(0,-14),32,Color(1,0.78,0.22,0.10))
 		var i=0
-		for n in [3,2]:
+		for n in ([3,2,1] if coin_amount == 6 else [3,2]):
 			for j in range(n):
 				var c=coin+Vector2((j-(n-1)*0.5)*15,-9-(3-n)*14)
 				c.y+=1.1*sin(tick*0.09+i)

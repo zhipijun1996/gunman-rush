@@ -26,19 +26,28 @@ func build_surface(data: Dictionary) -> void:
 			platforms.append(rect)
 			body.add_child(collider)
 			add_child(body)
-	var roof := StaticBody2D.new()
-	roof.collision_layer = 1
-	roof.collision_mask = 0
-	var polygon := CollisionPolygon2D.new()
-	var points := PackedVector2Array()
-	for point: Array in data.vault:
-		points.append(FixedWorldProvider.point(point))
-	polygon.polygon = points
-	roof.add_child(polygon)
-	add_child(roof)
+	for points in contours(data):
+		var wall := StaticBody2D.new()
+		wall.collision_layer = 1
+		wall.collision_mask = 0
+		var polygon := CollisionPolygon2D.new()
+		polygon.polygon = points
+		wall.add_child(polygon)
+		add_child(wall)
+
+# A top passage can separate the shell into disconnected pieces.
+static func contours(data: Dictionary) -> Array[PackedVector2Array]:
+	var shapes: Array[PackedVector2Array] = []
+	for outline: Array in data.get("walls", [data.get("vault",[])]):
+		if outline.is_empty(): continue
+		var points := PackedVector2Array()
+		for point: Array in outline:
+			points.append(FixedWorldProvider.point(point))
+		shapes.append(points)
+	return shapes
 
 # Sides: id, seam x, outward sign, registered top & bottom, physical sill.
-# Wells: id, center x, seam y, half-width. Require clearance for the whole body.
+# Wells: id, center x, seam y, half-width, optional outward sign (default down).
 static func crossing(data: Dictionary, before: Vector2, after: Vector2, radius: Vector2) -> String:
 	for p: Array in data.sides:
 		if (before.x-p[1])*p[2] >= 0 or (after.x-p[1])*p[2] < 0:
@@ -47,7 +56,8 @@ static func crossing(data: Dictionary, before: Vector2, after: Vector2, radius: 
 		if y >= p[3]+radius.y-0.001 and y <= minf(p[4],p[5])-radius.y+0.001:
 			return p[0]
 	for p: Array in data.wells:
-		if before.y < p[2] and after.y >= p[2]:
+		var outward := int(p[4]) if p.size() > 4 else 1
+		if (before.y-p[2])*outward < 0 and (after.y-p[2])*outward >= 0:
 			var x := remap(p[2], before.y, after.y, before.x, after.x)
 			if absf(x-p[1]) <= p[3]-radius.x:
 				return p[0]

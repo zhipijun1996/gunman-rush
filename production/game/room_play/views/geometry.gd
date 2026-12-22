@@ -2,19 +2,18 @@ extends Node2D
 ## Simple alternate backdrop for inspecting the actual collision surfaces.
 ## Actor, pickup and attack cues remain in their live presentation slots.
 var room: FixedWorldRoom
-var roof := PackedVector2Array()
+var contours: Array[PackedVector2Array]
 var bounds: Rect2
 
 func setup(data: Dictionary, _options: Dictionary) -> void:
 	z_index = -100
 	room = get_parent()
 	bounds = FixedWorldProvider.rect(data.bounds)
-	for point: Array in data.vault:
-		roof.append(FixedWorldProvider.point(point))
+	contours = preload("../terrain.gd").contours(data)
 
 func _draw() -> void:
 	draw_rect(bounds.grow(640),Color("91b9bd"))
-	draw_colored_polygon(roof,Color("203540"))
+	for shape in contours: draw_colored_polygon(shape,Color("203540"))
 	for i in room.platforms.size():
 		var rect := room.platforms[i]
 		if i in room.one_way_indices:

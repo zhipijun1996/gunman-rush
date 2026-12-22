@@ -2,39 +2,31 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import shlex
+import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools import work_roles
-from tools.room_play import replay
+from tools.room_play import catalog, replay
+from tools.room_play.catalog import BRANCHES, HOST, NATIVE, PLAINS, ROOMS, STAGE, VIEWS, WORLD, documents
 
-ROOMS = Path("production/rooms/play")
-HOST = Path("production/game/room_play")
 LIB = HOST / "library"
-VIEWS = HOST / "views"
 BELL = {LIB / "bell.gd", LIB / "bell_art.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
 ROLES = ("engineer", "enemy", "integration", "system_review")
-
-
-def documents():
-    rooms = {}
-    for path in sorted((ROOT / ROOMS).glob("*.json")):
-        room = json.loads(path.read_bytes())
-        if room["id"] != path.stem:
-            raise ValueError(f"room ID mismatch: {path}")
-        rooms[room["id"]] = room
-    if not rooms:
-        raise ValueError("no playable rooms")
-    return rooms
 
 
 def enemy_parts(room):
     for row in room.get("enemies", []):
         if row.get("variant") == "fixed_dive":
             yield LIB / "fixed_dive.gd"
+        if row.get("variant") == "patrol_dive":
+            yield LIB / "patrol_dive.gd"
         if row.get("variant") == "interruptible":
             yield LIB / "interruptible_sentry.gd"
         if row.get("skin") == "finch":
@@ -43,19 +35,31 @@ def enemy_parts(room):
             yield from BELL
 
 
-def components(room):
+def components(room, details, art):
     """Optional slots only. Common code (including shared validation) falls back to all."""
-    paths = set(enemy_parts(room))
-    paths.add(ROOMS / (room["id"] + ".json"))
+    if "room_id" in room:
+        return {catalog.source(room), catalog.assembly(room["room_id"])}
+    paths = {catalog.source(room), *enemy_parts(room)}
+    if room["id"] in art:
+        paths.add(VIEWS / art[room["id"]])
+    if "latch" in room:
+        paths.add(LIB / "latch_step.gd")
+    for row in room.get("devices", []):
+        params = row.get("params", {})
+        if (row["id"] == "zone.environment" and params.get("mode", "wind") == "wind"
+                and params.get("wind_pattern", "directional") == "directional"
+                and params.get("wind_direction", [0, -1]) == [0, -1]):
+            paths.add(VIEWS / "updraft.gd")
     if "gun" in room:
         paths.add(LIB / "sidearm_pickup.gd")
     if "shortcut" in room:
         paths.add(LIB / "forest_shortcut.gd")
     if room["view"] == "canal":
         # The guide chick uses the shared brush even without an adult sentry.
-        paths.update(BELL, [WATERSIDE])
-    if room["view"] == "terraces":
-        paths.add(VIEWS / "plumes.gd")
+        paths.update(BELL)
+    detail = details.get(room["view"])
+    if detail:
+        paths.add(VIEWS / detail)
     if any(row.get("skin") == "straw" for row in room.get("devices", [])):
         paths.add(LIB / "straw_screen.gd")
     return paths
@@ -63,21 +67,60 @@ def components(room):
 
 def checked(path):
     file = ROOT / path
-    source = any(path.is_relative_to(base) for base in (ROOMS, "production/game", "production/config/world_elements"))
+    source = any(path.is_relative_to(base) for base in ("production/rooms", "production/game",
+                                                      "production/config/world_elements", "production/config/imported_world"))
     if (not source or file.resolve() != file or
-            path.suffix not in {".json", ".gd", ".tscn", ".tres"} or not file.is_file()):
+            path.suffix not in {".json", ".gd", ".gdshader", ".tscn", ".tres"} or not file.is_file()):
         raise ValueError(f"expected a local production source: {path}")
     return path
 
 
-def packet(role, changed, rooms, cases, extra=(), expand=False):
+def checks(affected, opening, out):
+    result = [["python3", "tools/room_play/catalog.py", "--smoke", *sorted(affected)]]
+    tests = []
+    if opening:
+        result.append(shlex.split(opening))
+        tests.append("room_play_host")
+    if opening or affected & BRANCHES:
+        tests.extend(["room_play_library", "room_play_art"])
+    if affected & BRANCHES:
+        result.append(["python3", "tools/room_play/branch_replay.py", str(out)])
+    if affected & (BRANCHES | {"P02"}):
+        tests.append("room_play_branches")
+    if affected & NATIVE.keys():
+        tests.append("room_play_stage")
+        for key in sorted(affected & NATIVE.keys()):
+            tests.extend(NATIVE[key])
+    for name in tests:
+        result.append(["godot", "--headless", "--path", "production", "--fixed-fps", "60",
+                       "--script", f"res://tests/{name}.gd"])
+    return result
+
+
+def run(plan):
+    if plan["missing_replay"]:
+        raise ValueError(f"no registered regression for {plan['missing_replay']}")
+    for cmd in plan["checks"]:
+        print(shlex.join(cmd), flush=True)
+        with tempfile.TemporaryDirectory() as home:
+            result = subprocess.run(cmd, cwd=ROOT, env={**os.environ, "HOME": home},
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900)
+        print(result.stdout, end="", flush=True)
+        if result.returncode or "ERROR:" in result.stdout:
+            raise RuntimeError(f"check failed: {shlex.join(cmd)}")
+
+
+def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_play/branches"):
     if role not in ROLES or not changed:
         raise ValueError("specify a technical role and changed files after selection")
     files = set(map(checked, changed))
-    slots = {key: components(room) for key, room in rooms.items()}
+    details = catalog.constant(VIEWS / "setup.gd", "DETAILS")
+    art = catalog.constant(VIEWS / "setup.gd", "ART")
+    slots = {key: components(room, details, art) for key, room in rooms.items()}
     impact, shared = {}, []
     for path in sorted(files):
-        users = [key for key in rooms if path in slots[key]]
+        users = [key for key, room in rooms.items() if path in slots[key] or
+                 ("room_id" in room and path.is_relative_to(catalog.assembly(key).parent))]
         if not users:
             shared.append(str(path))
         impact[str(path)] = users or list(rooms)
@@ -89,8 +132,17 @@ def packet(role, changed, rooms, cases, extra=(), expand=False):
     files.update(map(checked, extra))
     reuse = {}
     for key in sorted(affected):
-        document = ROOMS / (key + ".json")
+        document = catalog.source(rooms[key])
         files.add(document)
+        if "room_id" in rooms[key]:
+            assembly = catalog.assembly(key)
+            files.update([assembly, STAGE / "host.gd"])
+            if role == "system_review":
+                files.update([WORLD / "world_game_host.gd", WORLD.parent / "ordinary_room_session.gd"])
+            reuse[key] = [str(assembly), str(STAGE / "geometry.gd")]
+            continue
+        if key in art:
+            files.add(VIEWS / art[key])
         choices = slots[key] - {document}
         if rooms[key].get("devices"):
             choices.add(LIB / "devices.gd")
@@ -111,6 +163,8 @@ def packet(role, changed, rooms, cases, extra=(), expand=False):
         fingerprint.update(name.encode() + b"\0" + sha256((ROOT / name).read_bytes()).digest())
 
     # Use every receipt for each consumer, including failures and controls.
+    if cases is None:
+        cases = replay.references() if affected.intersection(replay.ROOMS.values()) else {}
     selected, covered = [], set()
     for name, case in cases.items():
         touched = {case.args[0]} if name != "chain" else {row["room"] for row in case.rows}
@@ -120,10 +174,11 @@ def packet(role, changed, rooms, cases, extra=(), expand=False):
                 covered.update(touched)
     if selected and len(selected) == len(cases):
         selected = ["all"]
-    command = "python3 tools/room_play/replay.py --server --confirm -q " + " ".join(selected)
+    command = "python3 tools/room_play/replay.py --server --confirm -q " + " ".join(selected) if selected else None
+    covered.update(BRANCHES, NATIVE)
     return dict(role=role, skill=route["skill"], read=read, sha256=fingerprint.hexdigest(),
                 impact=impact, shared_or_unknown=shared, rooms=sorted(affected), reuse=reuse,
-                replay=command if selected else None,
+                replay=command, checks=checks(affected, command, out),
                 missing_replay=sorted(affected - covered))
 
 
@@ -137,6 +192,9 @@ def measure(plan):
     inputs = set(plan["read"])
     full = inputs | {str(p.relative_to(ROOT)) for p in (ROOT / HOST).rglob("*.gd")}
     full.update(str(p.relative_to(ROOT)) for p in (ROOT / ROOMS).glob("*.json"))
+    for key in NATIVE:
+        full.add(str(WORLD / (key + ".json")))
+        full.update(str(p.relative_to(ROOT)) for p in (ROOT / PLAINS / key.lower()).rglob("*.gd"))
     return dict(selected=count(inputs), full=count(full))
 
 
@@ -146,12 +204,17 @@ def main():
     cli.add_argument("--changed", action="append", type=Path, required=True)
     cli.add_argument("--include", action="append", type=Path, default=[], help="additional read-only source")
     cli.add_argument("--all", action="store_true", help="expand room and replay coverage")
-    cli.add_argument("--measure", action="store_true", help="print input sizes instead of the handoff")
+    cli.add_argument("--branch-out", default="build/room_play/branches", help="new or empty replay directory")
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--run", action="store_true", help="execute selected checks with temporary HOME")
+    group.add_argument("--measure", action="store_true", help="print input sizes instead of the handoff")
     args = cli.parse_args()
     try:
-        plan = packet(args.role, args.changed, documents(), replay.references(), args.include, args.all)
+        plan = packet(args.role, args.changed, documents(), None, args.include, args.all, args.branch_out)
+        if args.run:
+            return run(plan)
         print(json.dumps(measure(plan) if args.measure else plan, ensure_ascii=False))
-    except (KeyError, OSError, ValueError) as error:
+    except (KeyError, IndexError, TypeError, OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         cli.error(str(error))
 
 

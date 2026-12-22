@@ -20,6 +20,7 @@
 | PLAINS-M93 | M9.3 · P02 首批评议结束，隐藏体验退回 | PLAINS-M92R | done | [第二房送审](worklines/plains_m9/p02.md) |
 | PLAINS-M94 | M9.4 · P03 首轮登高与回访退回 | PLAINS-M93 | done | [第三房送审](worklines/plains_m9/ascent.md) |
 | PLAINS-M93R | M9.3R · P02 局部修订退回，整房重做 | PLAINS-M93 | done | [发现体验](worklines/plains_m9/recess.md) |
+| PLAINS-M126-128 | M12.6–M12.8 · P05、P19 迁移与 P06、P07 原地切景，待用户审核 | PLAINS-M121-125, PLAINS-M87, PLAINS-M88 | review | [接续](worklines/plains_m12/production.md) · [派工](worklines/plains_m12/routing.md) |
 | PLAINS-M121-125 | M12.1–M12.5 · 三房迁移、组件复用与增量派工，迁移及连续体验待用户审核 | PLAINS-M120 | review | [迁移](worklines/plains_m12/migration.md) · [派工](worklines/plains_m12/routing.md) |
 | PLAINS-M120 | M12.0 · P01、P02 西下修订与 P03 灰盒均获用户通过 | PLAINS-M11S | done | [开场灰盒](worklines/plains_m12/scope.md) |
 | PLAINS-M11S | M11.3S · 五项已列跨区域备选，暂停机制创作 | PLAINS-M11R | done | [手机选择](worklines/plains_m11/third/scope.md) |

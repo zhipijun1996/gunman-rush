@@ -17,7 +17,18 @@ ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
 M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277'
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
-HOLD = 'P01 04、P02 西下 d009 修订和 P03 灰盒通过。M12.5 迁移与三房连续体验待用户审核。未授权 P04、替换默认战役或正式美术。'
+HOLD = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
+        'M12.8 迁移与原地切景待用户审核。七房可选，未全区连通。未授权 P04、替换默认战役或新制正式美术。')
+HANDOFF = 'docs/project/worklines/plains_m12/production.md'
+TRIAL = {
+    'P01': '灰盒，d001 通 P02。d223 仅模拟首开。',
+    'P02': '灰盒，d001 通 P01、d002 通 P03、d330 通 P19。',
+    'P03': '灰盒，d002 通 P02。d003 止于边界。',
+    'P05': '灰盒独立试玩，d005 未接 P06。',
+    'P19': '灰盒，d330 通 P02。d331 止于边界。',
+    'P06': '复用原版，F6 原地切景。d006 通 P07，d005 未接 P05。',
+    'P07': '复用原版，F6 原地切景。d006 通 P06。',
+}
 
 
 def approvals():
@@ -126,8 +137,8 @@ def status(data):
     require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
     patch = archive.with_name('p02-west.zip')
     require(sha256(patch.read_bytes()).hexdigest() == M12_WEST, 'P02 灰盒获批的西下增量已变')
-    return dict(version='M12.5', region_approved='M9.1', current='P03', next_review='M12.5', state=HOLD,
-                opening=reviewed_opening(),
+    return dict(version='M12.8', region_approved='M9.1', current='P03', next_review='M12.8', state=HOLD,
+                opening=reviewed_opening(), handoff=HANDOFF,
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
@@ -151,13 +162,14 @@ def room_packet(data, rid):
     current = status(data)
     state, detail = rooms[rid]['status'], rooms[rid]['detail']
     if rid == 'P01':
-        state, detail = '灰盒通过', '方案 ' + current['opening'] + ' 已获认可。d223 从 F08 首开。三房迁移待审。'
+        state, detail = '灰盒通过', '方案 ' + current['opening'] + ' 已获认可。d223 从 F08 首开。'
     elif rid == 'P02':
         state, detail = '灰盒通过', '先跳再左射调整横向落点，迎击红鸟要留退路。右下 d330 无锁，区分主动跟随漏粮下探和失足回桥。西下 d009 仅减弱画面提示，近身揭开，退回重新遮蔽，地图记住。'
     elif rid == 'P03':
-        state, detail = '灰盒通过', 'M12.0 仅通过灰盒。下段可等扑过，上段可左偏落点或右跳避让，失手落稳再试。基础动作往返两个左口，门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。三房迁移待审。'
+        state, detail = '灰盒通过', 'M12.0 仅通过灰盒。下段可等扑过，上段可左偏落点或右跳避让，失手落稳再试。基础动作往返两个左口，门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。'
     return dict(version=current['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
                 state=HOLD, room=rid, status=state, detail=detail,
+                trial=TRIAL.get(rid, '保留单独入口。' if rid == 'P11' else '未列入本轮试玩。'),
                 stage=stage['title'], **{k:card[k] for k in ('duty','focus')},
                 seams=edges, examples=list(dict.fromkeys(journeys)))
 

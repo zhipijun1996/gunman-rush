@@ -6,9 +6,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.m9.journey import HERE, atlas, read, room_packet, status, validate
+from tools.m9.journey import HERE, ROOT, TRIAL, atlas, read, room_packet, status, validate
 from tools.m9.reach import early, reachable
 from tools.m69.source import locked_data
+from tools.room_play.catalog import documents
 
 
 class JourneyReview(unittest.TestCase):
@@ -29,7 +30,7 @@ class JourneyReview(unittest.TestCase):
     def test_m12_greybox_approval_includes_p02_west_patch(self):
         current = status(self.data)
         self.assertEqual(current['current'], 'P03')
-        self.assertIn('三房连续体验待用户审核', current['state'])
+        self.assertIn('迁移与原地切景待用户审核', current['state'])
         self.assertIn('西下 d009 仅减弱画面提示', room_packet(self.data, 'P02')['detail'])
         self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒通过')
         for key in ('M12_REVIEWED', 'M12_WEST'):
@@ -40,8 +41,8 @@ class JourneyReview(unittest.TestCase):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
-        self.assertEqual(status(self.data)['version'], 'M12.5')
-        self.assertEqual(status(self.data)['next_review'], 'M12.5')
+        self.assertEqual(status(self.data)['version'], 'M12.8')
+        self.assertEqual(status(self.data)['next_review'], 'M12.8')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
@@ -61,6 +62,24 @@ class JourneyReview(unittest.TestCase):
             self.assertNotIn('outline', receipt)
         self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒复核')
         self.assertRaises(ValueError, room_packet, self.data, 'F01')
+
+    def test_trial_handoff_keeps_planned_and_connected_rooms_distinct(self):
+        self.assertTrue((ROOT / status(self.data)['handoff']).is_file())
+        rooms = documents()
+        self.assertEqual(set(TRIAL), set(rooms))
+        for key, document in rooms.items():
+            packet = room_packet(self.data, key)
+            self.assertEqual(packet['trial'], TRIAL[key])
+            for door, (target, _) in document.get('links', {}).items():
+                self.assertIn(f'{door} 通 {target}', packet['trial'])
+            if key in ('P06', 'P07'):
+                self.assertIn('F6', packet['trial'])
+                self.assertIn('d006', packet['trial'])
+                self.assertEqual(packet['status'], '保留复核')
+        self.assertIn('d005 未接 P06', TRIAL['P05'])
+        self.assertIn('d005 未接 P05', TRIAL['P06'])
+        self.assertIn('单独', room_packet(self.data, 'P11')['trial'])
+        self.assertIn('未列入', room_packet(self.data, 'P04')['trial'])
 
     def test_no_skips_or_double_booking(self):
         p = copy.deepcopy(self.p)

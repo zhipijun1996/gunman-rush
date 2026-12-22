@@ -6,10 +6,24 @@ const Geometry = preload("geometry.gd")
 const Camera = preload("camera.gd")
 const DETAILS := {"canal":preload("waterside.gd"), "terraces":preload("plumes.gd")}
 
+# Room ID -> Node2D script. The data.view observers remain active in either mode.
+static var ART := {}
+
 static func install_scenery(room: FixedWorldRoom, data: Dictionary, options: Dictionary) -> void:
-	var scenery = Geometry.new() if options.get("view") == "geometry" else Scenery.new()
-	room.add_child(scenery)
-	scenery.setup(data,options)
+	var backdrop: Node2D = ART.get(data.id,Scenery).new()
+	for layer in [backdrop,Geometry.new()]:
+		layer.name = "PlayScenery" if layer == backdrop else "PlayGeometry"
+		room.add_child(layer)
+		if layer == backdrop and ART.has(data.id):
+			# Keep art-side preparation separate from live placements and launch flags.
+			layer.setup(data.duplicate(true),options.duplicate(true))
+		else:
+			layer.setup(data,options)
+	select(room,options.get("view") == "geometry")
+
+static func select(room: FixedWorldRoom, geometry: bool) -> void:
+	room.get_node("PlayScenery").visible = not geometry
+	room.get_node("PlayGeometry").visible = geometry
 
 static func install_details(session: OrdinaryRoomSession, data: Dictionary, options: Dictionary) -> void:
 	if DETAILS.has(data.view):
@@ -17,6 +31,10 @@ static func install_details(session: OrdinaryRoomSession, data: Dictionary, opti
 		session.room.add_child(detail)
 		detail.setup(session.room,session.player,session.controller,data)
 	if options.visible:
+		var backdrop := session.room.get_node("PlayScenery")
+		if backdrop.has_method("observe"):
+			# Once per visit, after actors and mechanisms exist. Observe committed events only.
+			backdrop.observe(session.room,session.player,session.controller,data.duplicate(true))
 		var camera := Camera.new()
 		session.room.add_child(camera)
 		camera.setup(data,session.player,options)

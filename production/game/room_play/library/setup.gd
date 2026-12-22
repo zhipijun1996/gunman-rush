@@ -1,6 +1,7 @@
 extends RefCounted
 ## Attempt-local library for the playable room host. Validate all placements
 ## before building a single actor, collision or damage binding.
+const Latch = preload("latch_step.gd")
 const Devices = preload("devices.gd")
 const Encounters = preload("encounters.gd")
 const Pickup = preload("sidearm_pickup.gd")
@@ -12,6 +13,7 @@ var notify: Callable
 var west: ForestGate
 var opening: Pickup
 var shutter: BreakableTerrain
+var latch: Latch
 var devices := {}
 var document := {}
 
@@ -34,6 +36,9 @@ static func validate(source: Dictionary, resolved := {}, region := "windchime_pl
 			if problem: return row.uid + ": " + problem
 	var doc := Devices.document(source,region)
 	if doc.has("error"): return doc.error
+	if source.has("latch"):
+		var problem := Latch.error(source.latch,doc.get("entities",{}),bounds)
+		if problem: return problem
 	resolved.merge(doc)
 	return ""
 
@@ -99,6 +104,10 @@ func install() -> String:
 			room.add_child(art)
 			art.setup(room, session.controller, device, FixedWorldProvider.point(data.gun))
 	room.install_mechanisms(session.controller, session.lifetime, {}, _submit)
+	if data.has("latch"):
+		latch = Latch.new()
+		room.add_child(latch)
+		latch.setup(data.latch,devices)
 	return ""
 
 func _submit(uid: String) -> bool:
@@ -106,6 +115,7 @@ func _submit(uid: String) -> bool:
 	var runtime := session.room.element_runtime
 	var changes := runtime.proposal(uid)
 	if changes.is_empty(): return false
+	if latch and not latch.propose(runtime,uid,changes): return false
 	for key in changes:
 		if runtime.nodes[key].state_scope != "attempt": return false
 	runtime.accept(uid, changes)
@@ -123,6 +133,8 @@ func take() -> bool:
 func observe() -> Dictionary:
 	var readings := Devices.observe(session.room, devices)
 	var result := {"devices":readings} if not readings.is_empty() else {}
+	if latch:
+		readings[latch.lid.element_id].merge({"travel":latch.travel,"step_solid":latch.step.collision_layer == 1})
 	if not opening: return result
 	var room := session.room
 	result.merge({"gun":session.controller.shoot_ability.enabled, "can_take":opening.can_take(),

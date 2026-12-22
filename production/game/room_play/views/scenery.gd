@@ -64,14 +64,14 @@ func setup(data: Dictionary, options: Dictionary):
 	particle_width = 1550 if tall else 2800
 	layers = [plane(sky),plane(valley),plane(hills)]
 	sky_fx = plane(ribbons)
-	if not meadow: canal=plane(channel)
+	if data.view in ["canal","terraces"]: canal=plane(channel)
 	motion = plane(air)
 	earth = preload("soil.gd").new()
 	add_child(earth)
 	earth.setup(data)
 	if not meadow and not options.nocache and not options.has("map"):
 		for j in 3: layers[j]=cache(layers[j])
-		cache(canal)
+		if canal: cache(canal)
 		cache(earth)
 		earth.grass.reparent(self,false)
 	rng.seed = 4119 if meadow else 8692

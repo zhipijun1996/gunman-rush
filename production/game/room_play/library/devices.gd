@@ -5,7 +5,7 @@ const SUPPORTED := [
 	"hazard.periodic_emitter", "zone.environment", "hazard.spikes", "hazard.retracting_spikes",
 	"traversal.launcher", "traversal.rising_bubble", "platform.windchime_dandelion",
 	"platform.shot_rail", "surface.motion", "switch.pressure", "terrain.push_crate",
-	"hazard.explosive_container", "zone.projectile_drag", "interaction.sound_lure"
+	"hazard.explosive_container", "zone.projectile_drag", "interaction.sound_lure", "gate.masonry"
 ]
 
 static func document(source: Dictionary, region: String) -> Dictionary:
@@ -32,6 +32,7 @@ static func document(source: Dictionary, region: String) -> Dictionary:
 		row.order = rows.size()
 		var properties: Dictionary = row.properties
 		if definition == "zone.environment": properties.mode = "wind"
+		if definition == "gate.masonry": properties.state_scope = "attempt"
 		for key in options:
 			if key in ["w","h"] and properties.has("bounds") and not options.has("bounds"):
 				properties.bounds[2 if key == "w" else 3] = options[key]
@@ -94,6 +95,8 @@ static func install(session: OrdinaryRoomSession, doc: Dictionary, nodes: Dictio
 		for key in zone:
 			if key != "id": fixture.set(key,WorldRoomDocument.decode(fixture.get(key),zone[key]))
 		room.add_child(fixture)
+		if room.get_meta("capture",false) and fixture.mode == "wind" and fixture.wind_pattern == "directional" and fixture.wind_direction == Vector2.UP:
+			fixture.add_child(preload("../views/updraft.gd").new())
 		nodes[zone.id] = fixture
 	return ""
 

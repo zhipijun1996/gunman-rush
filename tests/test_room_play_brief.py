@@ -80,3 +80,100 @@ class BriefTest(unittest.TestCase):
         plan = brief.packet("enemy", [brief.LIB / "fixed_dive.gd"], rooms, cases)
         self.assertEqual(plan["rooms"], ["P01", "P03"])
         self.assertEqual(plan["missing_replay"], ["P01"])
+
+    def test_shared_plans_cover_all_seven_real_sources(self):
+        plan = self.plan("system_review", brief.HOST / "run.gd")
+        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P05", "P06", "P07", "P19"])
+        self.assertFalse(plan["missing_replay"])
+        self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
+        self.assertIn("production/rooms/world/P06.json", plan["read"])
+        self.assertNotIn("production/rooms/world/P05.json", plan["read"])
+        self.assertIn("production/rooms/ordinary_room_session.gd", plan["read"])
+        self.assertTrue(all((brief.ROOT / arg[1]).is_file() for arg in plan["checks"] if arg[0] == "python3"))
+        for arg in plan["checks"]:
+            if arg[0] == "godot":
+                self.assertTrue((brief.ROOT / "production" / arg[-1].removeprefix("res://")).is_file())
+        self.assertEqual(len({tuple(cmd) for cmd in plan["checks"]}), len(plan["checks"]))
+
+    def test_branches_and_vertical_seam(self):
+        for path, key in [(brief.VIEWS / "updraft.gd", "P05"),
+                          (brief.LIB / "patrol_dive.gd", "P19"), (brief.LIB / "latch_step.gd", "P19")]:
+            plan = self.plan("integration", path, out="path with spaces")
+            self.assertEqual(plan["rooms"], [key])
+            self.assertFalse(plan["missing_replay"])
+            self.assertIsNone(plan["replay"])
+            self.assertIn(["python3", "tools/room_play/branch_replay.py", "path with spaces"], plan["checks"])
+            self.assertIn("res://tests/room_play_branches.gd", [cmd[-1] for cmd in plan["checks"]])
+        west = self.plan("engineer", brief.WATERSIDE)
+        self.assertIn("res://tests/room_play_branches.gd", [cmd[-1] for cmd in west["checks"]])
+
+    def test_original_assemblies_do_not_use_play_documents(self):
+        for path, key, test in [(brief.PLAINS / "p06/visual/view.gd", "P06", "plains_p06_coins"),
+                                (brief.PLAINS / "p07/beasts/field.gdshader", "P07", "plains_p07_retry")]:
+            plan = self.plan("enemy", path)
+            self.assertEqual(plan["rooms"], [key])
+            self.assertIn(str(brief.WORLD / (key + ".json")), plan["read"])
+            self.assertNotIn(str(brief.LIB / "encounters.gd"), plan["read"])
+            self.assertEqual({cmd[-1] for cmd in plan["checks"] if cmd[0] == "godot"},
+                             {f"res://tests/{name}.gd" for name in ("room_play_stage", "plains_"+key.lower(), test)})
+            self.assertFalse(plan["missing_replay"])
+            self.assertIsNone(plan["replay"])
+
+    def test_optional_slots_follow_reuse_and_unknowns_expand(self):
+        rooms = deepcopy(self.rooms)
+        rooms["P01"]["devices"] = rooms["P05"]["devices"]
+        rooms["P01"]["latch"] = rooms["P19"]["latch"]
+        for path, ids in [(brief.LIB / "latch_step.gd", ["P01", "P19"]),
+                          (brief.VIEWS / "updraft.gd", ["P01", "P05"])]:
+            plan = brief.packet("engineer", [path], rooms, self.cases)
+            self.assertEqual(plan["rooms"], ids)
+        for device in rooms["P05"]["devices"]:
+            device["params"]["wind_direction"] = [1, 0]
+        plan = brief.packet("engineer", [brief.VIEWS / "updraft.gd"], rooms, self.cases)
+        self.assertEqual(plan["rooms"], sorted(rooms))
+        self.assertTrue(plan["shared_or_unknown"])
+
+    def test_run_uses_argument_vectors_and_rejects_missing_or_failed_checks(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        plan = self.plan("engineer", brief.LIB / "latch_step.gd", out="new empty folder")
+        with patch.object(brief.subprocess, "run") as call, redirect_stdout(StringIO()):
+            with self.assertRaises(ValueError):
+                brief.run(dict(plan, missing_replay=["unknown"]))
+            call.assert_not_called()
+            call.return_value = CompletedProcess([], 0, stdout="ok")
+            brief.run(plan)
+            self.assertEqual([args.args[0] for args in call.call_args_list], plan["checks"])
+            call.return_value = CompletedProcess([], 0, stdout="SCRIPT ERROR: test")
+            with self.assertRaises(RuntimeError):
+                brief.run(plan)
+
+    def test_shared_art_follows_registered_room_ids_not_view(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / brief.VIEWS).mkdir(parents=True)
+            (root / brief.STAGE).mkdir()
+            (root / brief.ROOMS).mkdir(parents=True)
+            (root / brief.STAGE / "host.gd").write_text("const ENTRIES := {}")
+            art = brief.VIEWS / "probe.gd"
+            (root / art).touch()
+            (root / brief.VIEWS / "setup.gd").write_text(
+                'const DETAILS := {}\nstatic var ART := {\n"P01":preload("probe.gd"),\n"P05":preload("probe.gd"),\n}')
+            rooms = {key: self.rooms[key] for key in ("P01", "P05", "P19")}
+            for key, room in rooms.items():
+                (root / brief.ROOMS / (key + ".json")).write_text(json.dumps(room))
+            with patch.object(brief, "ROOT", root), patch.object(brief.catalog, "ROOT", root), \
+                    patch.object(brief.work_roles, "route", return_value=dict(skill="test", read=[])):
+                index = brief.catalog.registry(rooms)
+                plan = brief.packet("integration", [art], rooms, self.cases)
+            self.assertEqual(plan["rooms"], ["P01", "P05"])
+            self.assertEqual(index["P05"]["art"], str(art))
+            self.assertNotIn("art", index["P19"])
+            self.assertIn("views/probe.gd", plan["reuse"]["P01"])
+            self.assertIn("res://tests/room_play_art.gd", [cmd[-1] for cmd in plan["checks"]])

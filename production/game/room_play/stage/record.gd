@@ -1,0 +1,63 @@
+extends Node
+## Sample the same controller, ledger and encounter as the live HUD.
+const Host = preload("host.gd")
+var host: Host
+var folder := ""
+var step := 1
+var first := 0
+var written := -1
+
+func setup(world: Host, options: Dictionary) -> void:
+	host = world
+	folder = options.get("frames","")
+	first = options.get("from",0)
+	step = maxi(1,int(options.get("step",2)))
+	if folder:
+		RenderingServer.frame_post_draw.connect(_record)
+	RenderingServer.render_loop_enabled = options.visible
+
+func _process(_delta: float) -> void:
+	if folder: RenderingServer.render_loop_enabled = host.tick >= first and host.tick % step == 0
+
+func _record() -> void:
+	var tick: int = host.tick
+	if tick < first or tick == written or tick % step: return
+	var path := folder+"/%05d.jpg"%(tick/step)
+	if get_viewport().get_texture().get_image().save_jpg(path,.96) != OK:
+		push_error("Cannot save frame "+path)
+		get_tree().quit(1)
+	written = tick
+
+func observe(replay) -> bool:
+	var s := host.active
+	var p := s.player
+	var c := s.controller
+	var center := s.camera.get_screen_center_position()
+	var row := {"view":"geometry" if host.geometry else "formal","t":host.tick,"room":s.room.room_id,"x":p.position.x,"y":p.position.y,
+		"vx":p.velocity.x,"vy":p.velocity.y,"floor":p.is_on_floor(),
+		"hp":c.actor_resources.health.current,"energy":c.actor_resources.stamina.current,
+		"ammo":c.action_resources.shot_charges,"cd":c.shoot_ability.cooldown_remaining,
+		"coins":s.services.ledger().gold,"cx":center.x,"cy":center.y,"zoom":s.camera.zoom.x,
+		"events":host.events,"crossing":host.crossing,"enemies":[],"revision":s.state.revision}
+	for actors: Dictionary in [s.room.enemies,s.room.creatures]:
+		for id in actors:
+			var actor: EnemyActor = actors[id]
+			row.enemies.append({"uid":id,"x":actor.motor.position.x,"y":actor.motor.position.y,
+				"hp":actor.health.current,"state":str(actor.attack_behavior.state) if actor.attack_behavior else "idle"})
+	if s.room.room_id == "P06":
+		var room := s.get_node("Plains06")
+		row.bells = [room.mechanism.bells.L.state,room.mechanism.bells.R.state]
+		row.bridge = room.mechanism.bridge_state
+		row.ferry = room.ferry.phase
+		row.deck = room.ferry.deck.position.y
+	else:
+		var fight := s.encounters[0]
+		row.wave = fight.next_wave
+		row.warning = fight.arena.warning_points.size()
+		row.sealed = fight.arena.sealed
+		row.cleared = fight.arena.cleared
+		var carriers := s.get_node("Carrier7")
+		row.lifts = [carriers.left.sink,carriers.center.sink,carriers.right.sink]
+	replay.trace.append(row)
+	host.events = []
+	return replay.segment == replay.commands.size()-1 and replay.remaining == 0

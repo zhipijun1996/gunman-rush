@@ -1,0 +1,225 @@
+"""Check run.gd room sources and view registrations, optionally exercising the live entry."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.room_play import replay
+
+ROOMS = Path("production/rooms/play")
+HOST = Path("production/game/room_play")
+VIEWS = HOST / "views"
+WORLD = Path("production/rooms/world")
+PLAINS = Path("production/rooms/plains")
+STAGE = HOST / "stage"
+BINDINGS = Path("production/config/imported_world/bindings.json")
+# Base scenery without an additional DETAILS observer.
+BASE_VIEWS = {"plain", "meadow"}
+BRANCHES = {"P05", "P19"}
+NATIVE = {"P06": ["plains_p06", "plains_p06_coins"], "P07": ["plains_p07", "plains_p07_retry"]}
+
+
+def unique(items):
+    value = {}
+    for key, row in items:
+        if key in value:
+            raise ValueError(f"duplicate key: {key}")
+        value[key] = row
+    return value
+
+
+def constant(path, name):
+    """The two runtime registries are literal dictionaries, with optional local preloads."""
+    code = (ROOT / path).read_text()
+    match = re.search(rf"(?m)^(?:const|static var)\s+{name}\s*:?=\s*(\{{[^{{}}]*\}})", code)
+    if not match:
+        raise ValueError(f"expected a literal dictionary for {path} {name}")
+    literal = re.sub(r",\s*}", "}", match[1])
+    if name == "ENTRIES":
+        return json.loads(literal, object_pairs_hook=unique)
+    # Require preloads, not strings which would only fail at .new() during a visit.
+    data = re.sub(r'preload\(("[\w./-]+\.gd")\)', r'{"script":\1}', literal)
+    scripts = json.loads(data, object_pairs_hook=unique)
+    for key, row in scripts.items():
+        if not isinstance(row, dict) or "script" not in row:
+            raise ValueError(f"{name}/{key}: expected a local script preload")
+        require(path.parent / row["script"])
+    return {key: row["script"] for key, row in scripts.items()}
+
+
+def source(room):
+    if "room_id" in room:
+        return WORLD / (room["room_id"] + ".json")
+    return ROOMS / (room["id"] + ".json")
+
+
+def assembly(key):
+    return PLAINS / key.lower() / "room.gd"
+
+
+def require(path):
+    file = ROOT / path
+    if path.is_absolute() or not file.is_file() or file.resolve() != file:
+        raise ValueError(f"missing or non-local source: {path}")
+
+
+def documents():
+    entries = constant(STAGE / "host.gd", "ENTRIES")
+    details = constant(VIEWS / "setup.gd", "DETAILS")
+    art = constant(VIEWS / "setup.gd", "ART")
+    for path in (HOST / "run.gd", VIEWS / "scenery.gd", VIEWS / "geometry.gd", STAGE / "geometry.gd"):
+        require(path)
+    rooms = {}
+    for path in sorted((ROOT / ROOMS).glob("*.json")):
+        require(path.relative_to(ROOT))
+        room = json.loads(path.read_bytes(), object_pairs_hook=unique)
+        key = path.stem
+        if not key.isidentifier() or room.get("id") != key or "room_id" in room or key in entries:
+            raise ValueError(f"duplicate or mismatched room ID: {path}")
+        if room.get("view") not in BASE_VIEWS | details.keys():
+            raise ValueError(f"{key}: unknown view {room.get('view')}")
+        if not room.get("entrance") or not isinstance(room["entrance"], dict):
+            raise ValueError(f"{key}: missing entrance")
+        for alias, entry in room.get("aliases", {}).items():
+            if entry not in room["entrance"] or alias in room["entrance"]:
+                raise ValueError(f"{key}: invalid entrance alias {alias}")
+        rooms[key] = room
+    unknown = art.keys() - rooms.keys()
+    if unknown:
+        raise ValueError(f"ART requires a local play document: {sorted(unknown)}")
+    for key, room in rooms.items():
+        edges = {row[0] for group in ("sides", "wells") for row in room[group]}
+        for edge, (target, entry) in room["links"].items():
+            other = rooms.get(target, {})
+            landing = other.get("aliases", {}).get(entry, entry)
+            if edge not in edges or landing not in other.get("entrance", {}):
+                raise ValueError(f"{key}/{edge}: invalid link to {target}/{entry}")
+    bindings = json.loads((ROOT / BINDINGS).read_bytes(), object_pairs_hook=unique)["rooms"]
+    for key, entry in entries.items():
+        binding = bindings.get(key, {})
+        if (not key.isidentifier() or binding.get("status") != "authored" or
+                binding.get("document_path") != f"res://rooms/world/{key}.json"):
+            raise ValueError(f"{key}: invalid world binding")
+        require(assembly(key))
+        path = WORLD / (key + ".json")
+        require(path)
+        room = json.loads((ROOT / path).read_bytes(), object_pairs_hook=unique)
+        if room["room_id"] != key or len(room["exits"].get(entry, {}).get("spawn", [])) != 2:
+            raise ValueError(f"{key}: invalid world source or entry {entry}")
+        rooms[key] = room
+    missing = (BRANCHES | set(replay.ROOMS.values())) - (rooms.keys() - entries.keys())
+    missing.update(NATIVE.keys() - entries.keys())
+    if missing:
+        raise ValueError(f"missing registered room sources: {sorted(missing)}")
+    return dict(sorted(rooms.items()))
+
+
+def registry(rooms):
+    entries = constant(STAGE / "host.gd", "ENTRIES")
+    art = constant(VIEWS / "setup.gd", "ART")
+    index = {}
+    for key, room in rooms.items():
+        entry = entries[key] if key in entries else next(iter(room["entrance"]))
+        view = "formal" if key in entries else room["view"]
+        index[key] = dict(source=str(source(room)), entry=entry, view=view, alternate="geometry")
+        if key in art:
+            index[key]["art"] = str(VIEWS / art[key])
+    return index
+
+
+def confirmable(key, rows, diff):
+    # Only the known P05 east sentry wall contact qualifies for a fresh-process comparison.
+    return (key == "P05" and all(len(row["enemies"]) > 4 and row["enemies"][4]["uid"] == "east_fan" for row in rows)
+            and bool(diff["fields"]) and all(path in ("enemies[4].x", "enemies[4].y")
+            and change.get("max_abs", 1) <= .01 for path, change in diff["fields"].items()))
+
+
+def fresh_pair(cmd, requests, home):
+    traces = []
+    for args in requests:
+        trace = home / ("fresh-" + Path(args[3]).name)
+        result = subprocess.run([*cmd, *args[:3], str(trace), *args[4:]], cwd=ROOT, timeout=300,
+                                env={**os.environ, "HOME": str(home)}, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if result.returncode or "ERROR:" in result.stdout:
+            raise RuntimeError(result.stdout[-3000:])
+        traces.append(json.loads(trace.read_bytes()))
+    if len(traces[0]) != 8 or traces[0] != traces[1]:
+        raise ValueError(f"P05: independent comparison failed: {replay.compare(*traces)}")
+    print("P05: independent views match exactly", file=sys.stderr)
+
+
+def smoke(index, selected):
+    """Use run.gd's real server, including changes of host; do not record footage."""
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp).resolve()
+        inbox, keys, log = home / "request.json", home / "keys.json", home / "godot.log"
+        replay.write(keys, [[8, ""]])
+        cmd = ["godot", "--headless", "--fixed-fps", "60", "--path", "production",
+               "--script", "res://game/room_play/run.gd", "--", f"server={inbox}"]
+        retry = []
+        with log.open("w") as stream, log.open("rb") as reader:
+            server = subprocess.Popen(cmd, cwd=ROOT, env={**os.environ, "HOME": str(home)},
+                                      stdout=stream, stderr=subprocess.STDOUT)
+            try:
+                for key in selected:
+                    item = index[key]
+                    pair = []
+                    for swap in (False, True):
+                        trace = home / f"{key}-{swap}.json"
+                        flags = ["view=geometry", "toggle=2,6"] if swap else []
+                        pair.append([key, item["entry"], str(keys), str(trace), "chain", "capture", *flags])
+                        replay.request(inbox, pair[-1])
+                        replay.wait_for(server, reader, trace)
+                        rows = json.loads(trace.read_bytes())
+                        if len(rows) != 8 or any(row["room"] != key for row in rows):
+                            raise ValueError(f"{key}: wrong room or incomplete trace")
+                        if item["view"] == "formal":
+                            for tick, row in enumerate(rows):
+                                expected = "geometry" if swap and not 2 <= tick < 6 else "formal"
+                                if row.pop("view") != expected:
+                                    raise ValueError(f"{key}: wrong view at tick {tick}")
+                        if not swap:
+                            original = rows
+                        elif rows != original:
+                            diff = replay.compare(original, rows)
+                            if not confirmable(key, rows, diff):
+                                raise ValueError(f"{key}: changing view changed the trace: {diff}")
+                            print(f"{key}: server difference {diff}", file=sys.stderr, flush=True)
+                            retry = pair
+                replay.request(inbox, ["quit"])
+                replay.wait_for(server, reader, timeout=30)
+            except (RuntimeError, TimeoutError) as error:
+                raise RuntimeError(f"{error} {log.read_text()[-3000:]}") from error
+            finally:
+                if server.poll() is None:
+                    server.kill()
+                    server.wait()
+        if retry:
+            fresh_pair(cmd[:-1], retry, home)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--smoke", action="store_true", help="compare two eight-tick runs per room")
+    cli.add_argument("rooms", nargs="*", help="limit output and smoke test, e.g. P02 P19")
+    args = cli.parse_args()
+    try:
+        index = registry(documents())
+        selected = list(dict.fromkeys(args.rooms or index))
+        result = {key: index[key] for key in selected}
+        if args.smoke:
+            smoke(index, selected)
+        print(json.dumps(result, ensure_ascii=False))
+    except (KeyError, IndexError, TypeError, ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        cli.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
