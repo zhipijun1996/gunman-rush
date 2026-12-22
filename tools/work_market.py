@@ -114,10 +114,28 @@ def room_refs(room, request, book, catalog):
     return refs
 
 
+def active_reserve(book, chosen):
+    """Keep historic entries, but a later decision supersedes an active-round reservation."""
+    result = []
+    for item in book.get('reserve', []):
+        if item['edition'] == book['edition'] and chosen.get(item['id'], {}).get('mood') != '有潜力':
+            continue
+        ensure(all(item[k].strip() for k in ('rule', 'need', 'limit')), '缺迁移依据')
+        result.append(item)
+    return result
+
+
+def transfer_rules(book, catalog):
+    """Only the gameplay relationship travels to another region, never an approval."""
+    _, chosen = library(book, catalog)
+    return [dict(key=x['key'], rule=x['rule'], need=x['need'], limit=x['limit'])
+            for x in active_reserve(book, chosen)]
+
+
 def report(book, catalog, room=None):
     facts, chosen = library(book, catalog)
     out = dict(edition=book['edition'], proposals=len(catalog['ideas']), fingerprint=fingerprint(catalog),
-               replies=len(book['choices']), kept=facts, preferences=chosen, reserve=book.get('reserve', []),
+               replies=len(book['choices']), kept=facts, preferences=chosen, reserve=active_reserve(book, chosen),
                scope='调度和区域总监内部，不可作为首创或选稿输入。选中不授权实施。')
     if room:
         ensure(re.fullmatch('P(0[1-9]|1[0-9]|2[0-2])', room), '未知平原房号')
@@ -143,6 +161,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmd = parser.add_subparsers(dest='task', required=True)
     cmd.add_parser('status')
+    cmd.add_parser('reserve', help='只看跨区域备选规则与适用条件')
     cmd.add_parser('room').add_argument('room')
     cmd.add_parser('preview').add_argument('path', type=Path)
     prep = cmd.add_parser('issue')
@@ -153,6 +172,8 @@ def main():
     try:
         book, catalog = read(BOOK), read(CATALOG)
         result = report(book, catalog, getattr(args, 'room', None))
+        if args.task == 'reserve':
+            result = transfer_rules(book, catalog)
         if args.task == 'issue':
             result = issue(args.base, args.room, args.single)
         if args.task == 'preview':

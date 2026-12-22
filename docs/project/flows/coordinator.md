@@ -1,6 +1,6 @@
 # 调度
 
-区域征集和新房先按[用户选择与期待](../idea_selection.md)核授权。风铃平原从[当前交接](../worklines/plains_m11/third/scope.md)恢复。
+区域征集和新房先按[用户选择与期待](../idea_selection.md)核授权。风铃平原机制征集暂停，从[开场三房](../worklines/plains_m9/lessons.md)恢复，先核 P02 右下出口。
 
 按[调度入口](../dispatch.md#收到开始工作)恢复当前授权、在途任务和阻塞。只管派发、身份、时序、证据版本与依赖，不代画、不选稿、不签独审。按[改动范围](../dispatch.md#按改动范围派工)复用有效证据，反馈先查 work_feedback.py，奖励任务标 `rewards: true`。
 

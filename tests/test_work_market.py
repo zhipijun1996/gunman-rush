@@ -187,3 +187,23 @@ class Market(unittest.TestCase):
         self.assertNotIn('落地', refs[1]['设想'])
         self.assertTrue(all(r['阶段'] == '已选创意' for r in refs))
         self.assertNotIn('reserve', report(self.book, self.catalog, 'P19'))
+
+    def test_cross_region_reserve(self):
+        from work_market import transfer_rules
+        book = read(BOOK)
+        facts, votes = library(book, self.catalog)
+        entries = transfer_rules(book, self.catalog)
+        self.assertEqual(len(entries), 6)
+        self.assertEqual({e['key'] for e in entries}, {e['key'] for e in book['reserve']})
+        self.assertEqual({e['id'] for e in book['reserve'] if e['edition'] == book['edition']},
+                         {k for k, v in votes.items() if k != '整体' and v['mood'] == '有潜力'})
+        for entry in entries:
+            self.assertEqual(set(entry), {'key', 'rule', 'need', 'limit'})
+            self.assertNotIn(entry['key'], facts)
+            with self.assertRaises(ValueError):
+                room_refs('P19', dict(self.req, ideas=[entry['key']]), book, self.catalog)
+        self.book = book
+        self.vote(f'02 不考虑 {self.b}')
+        remaining = transfer_rules(self.book, self.catalog)
+        self.assertEqual(len(remaining), 5)
+        self.assertIn('stilt', {x['key'] for x in remaining})
