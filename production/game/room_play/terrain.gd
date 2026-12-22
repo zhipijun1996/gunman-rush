@@ -1,0 +1,54 @@
+extends FixedWorldRoom
+## Local pixels. The play document already includes its jambs, base and roof.
+## No generated world boundary or default room decoration on top of those.
+
+func _ready() -> void:
+	pass
+
+func build_surface(data: Dictionary) -> void:
+	for group in ["solids", "ledges"]:
+		for raw: Array in data[group]:
+			var rect := FixedWorldProvider.rect(raw)
+			var body := StaticBody2D.new()
+			body.position = rect.get_center()
+			body.collision_layer = 1
+			body.collision_mask = 0
+			body.set_meta(&"world_ground", rect)
+			var shape := RectangleShape2D.new()
+			shape.size = rect.size
+			var collider := CollisionShape2D.new()
+			collider.name = "CollisionShape2D"
+			collider.shape = shape
+			if group == "ledges":
+				one_way_indices.append(platforms.size())
+				collider.one_way_collision = true
+				body.add_to_group("one_way_platform")
+			platforms.append(rect)
+			body.add_child(collider)
+			add_child(body)
+	var roof := StaticBody2D.new()
+	roof.collision_layer = 1
+	roof.collision_mask = 0
+	var polygon := CollisionPolygon2D.new()
+	var points := PackedVector2Array()
+	for point: Array in data.vault:
+		points.append(FixedWorldProvider.point(point))
+	polygon.polygon = points
+	roof.add_child(polygon)
+	add_child(roof)
+
+# Sides: id, seam x, outward sign, registered top & bottom, physical sill.
+# Wells: id, center x, seam y, half-width. Require clearance for the whole body.
+static func crossing(data: Dictionary, before: Vector2, after: Vector2, radius: Vector2) -> String:
+	for p: Array in data.sides:
+		if (before.x-p[1])*p[2] >= 0 or (after.x-p[1])*p[2] < 0:
+			continue
+		var y := remap(p[1], before.x, after.x, before.y, after.y)
+		if y >= p[3]+radius.y-0.001 and y <= minf(p[4],p[5])-radius.y+0.001:
+			return p[0]
+	for p: Array in data.wells:
+		if before.y < p[2] and after.y >= p[2]:
+			var x := remap(p[2], before.y, after.y, before.x, after.x)
+			if absf(x-p[1]) <= p[3]-radius.x:
+				return p[0]
+	return ""

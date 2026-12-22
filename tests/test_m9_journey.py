@@ -26,21 +26,22 @@ class JourneyReview(unittest.TestCase):
                                                 return_value={**evidence, field: invalid}):
                 self.assertRaises(ValueError, status, self.data)
 
-    def test_m12_approval_is_limited_to_reviewed_p03_greybox(self):
+    def test_m12_greybox_approval_includes_p02_west_patch(self):
         current = status(self.data)
-        self.assertEqual(current['current'], 'P02')
+        self.assertEqual(current['current'], 'P03')
         self.assertIn('三房连续体验待用户审核', current['state'])
         self.assertIn('西下 d009 仅减弱画面提示', room_packet(self.data, 'P02')['detail'])
         self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒通过')
-        with patch('tools.m9.journey.M12_REVIEWED', '0' * 64):
-            self.assertRaises(ValueError, room_packet, self.data, 'P03')
+        for key in ('M12_REVIEWED', 'M12_WEST'):
+            with patch('tools.m9.journey.' + key, '0' * 64):
+                self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
     def test_review_is_not_a_build_permission(self):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
-        self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒待审')
-        self.assertEqual(status(self.data)['version'], 'M12.0')
-        self.assertEqual(status(self.data)['next_review'], 'P02')
+        self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
+        self.assertEqual(status(self.data)['version'], 'M12.5')
+        self.assertEqual(status(self.data)['next_review'], 'M12.5')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])

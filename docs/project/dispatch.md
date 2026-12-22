@@ -30,7 +30,7 @@
 
 生物按需交 enemy，机关行为与接入交 engineer，同场组合交 encounter。允许省略或提出新方案。区域定位不规定房型比例、元素数量或解法。区域原创需要比较时，先按同版事实分别委托独立作者，自由成案后匿名交区域总监取舍，区域独审另开。独审不替代首遇、质量主审与用户批准。队列中区域独审用 `review.mode=peer` 与 `review.role=region_review`，用 `review` 单独派初读。允许投递的当版对照依据列入 `review.read`，初读封存后才揭示。队列 approve 只记录该次独审。
 
-风铃平原按 [M9 旅程](journey.md) 核状态、选房与交接。先核[本轮授权](worklines/plains_m12/scope.md)。M9.1 已获用户确认。M12.0 的 P03 灰盒已通过。P02 仅减弱西下 d009 的画面提示，P02 与三房连续体验待用户审核，送审即停。未授权接入、开 P04 或制作美术。机制创作暂停，M11.3S 五项与前批一项留作[跨区域备选](knowledge/README.md)。新房先查用户期待或明确的自由授权。未选创意只在区域侧索引，按需取原件。
+风铃平原按 [M9 旅程](journey.md) 核状态、选房与交接。先核[本轮授权](worklines/plains_m12/scope.md)。M9.1 已获用户确认。P01、P02 西下修订、P03 灰盒已通过。M12.5 迁移与三房连续体验待用户审核。未授权 P04、替换默认战役或正式美术。机制创作暂停，M11.3S 五项与前批一项留作[跨区域备选](knowledge/README.md)。新房先查用户期待或明确的自由授权。未选创意只在区域侧索引，按需取原件。
 
 **以下为 M8 专用协议。** [M8 工作线](worklines/plains_m8/scope.md) 的 M8.4R 保留原提案与当时审核状态。[M8.4S 四案](variety.md)、[M8.5 开放双案](pair.md)、[M8.6 基础实验](study.md)、[M8.7 三案](trio.md)与 [M8.8 分案试作](concepts.md)各按当轮授权。旧版 candidates-84.zip 仅供明确指派的历史追溯，按需提取，禁止常规投递。旧包、旧提示和缓存回执不续用。
 
@@ -53,6 +53,8 @@ python3 tools/dispatch.py --lean -b "$board" reveal "$task" "$review_token" "$fi
 初读回执不超过 300 字。将 reveal 返回的 target、message 用 followup_task 交同一人对照，最终仍用原回执 approve 或 reject。blind 不揭示。整房匿名初选及灰盒独审仍走各自的专用流程。
 
 ## 按改动范围派工
+
+开场实装合流后按[房源与组件派工](worklines/plains_m12/routing.md)运行 `python3 tools/room_play/brief.py 角色 --changed 路径`，缺证扩大复测。
 
 先判定这次要证明什么。默认使用精简输出。同版、同范围先核输入、依赖、产物与回执，仍有效就引用原证据，从未完成处继续。完整报告、原始日志和媒体留在产物目录。状态和差异能回答问题时，不把这些原件转给主调度。角色缺资料时只补影响判断的输入。
 
