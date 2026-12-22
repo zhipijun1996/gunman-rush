@@ -28,16 +28,26 @@ func block(box: Rect2) -> StaticBody2D:
 	add_child(body)
 	return body
 
+# Closed world-side jamb. No forest simulation, profile or interactor.
+func install_closed(host: OrdinaryRoomSession) -> void:
+	session = host
+	room = host.room
+	actor = host.player
+	_jamb()
+
 func setup(owner_room: FixedWorldRoom, owner_session: OrdinaryRoomSession, locked: WorldContentCatalog, entry: String, file: String):
 	room = owner_room
 	session = owner_session
 	catalog = locked
 	path = file
-	z_index = -3
 	session.state.value.room = "F08" if entry=="left" else "P01"
 	session.state.value.receipts = {}
-	room.set_meta("left_open",false)
+	_jamb()
 	block(Rect2(-640,960,640,15))
+
+func _jamb() -> void:
+	z_index = -3
+	room.set_meta("left_open",false)
 	block(Rect2(-54,625,84,219))
 	wall = block(Rect2(-54,844,84,CLEAR))
 
@@ -92,6 +102,9 @@ func pose():
 	wall.collision_layer=0 if travel>=1 else 1
 
 func _physics_process(delta: float):
+	if catalog == null:
+		queue_redraw() # Closed approach caption only.
+		return
 	if room.get_meta("left_open") and travel<1:
 		travel=minf(1,travel+delta/.4)
 		pose()

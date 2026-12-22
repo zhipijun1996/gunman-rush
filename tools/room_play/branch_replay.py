@@ -101,7 +101,7 @@ def main():
                 src, trace = out / f"{name}.keys.json", out / f"{name}.json"
                 src.write_bytes(keys)
                 replay.write(out / f"{name}.args.json", launch)
-                replay.request(inbox, [*launch, str(src), str(trace)])
+                replay.request(inbox, [*launch, str(src), str(trace), "legacy"])
                 replay.wait_for(server, reader, trace)
                 result = results[name] = compare(name, rows, json.loads(trace.read_bytes()))
                 print(name, result["kind"], result["actual"], result["fields"], flush=True)

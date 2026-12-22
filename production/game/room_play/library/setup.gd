@@ -84,10 +84,10 @@ func bind_player() -> String:
 	if west: west.bind_actor()
 	return ""
 
-func install() -> String:
+func install(saved := {}, activate := Callable()) -> String:
 	var room := session.room
 	var encounters := Encounters.new()
-	var problem := encounters.install(session, data.get("enemies",[]), FixedWorldProvider.rect(data.bounds))
+	var problem := encounters.install(session, data.get("enemies",[]), FixedWorldProvider.rect(data.bounds),saved)
 	if problem:
 		encounters.free()
 		return problem
@@ -103,7 +103,10 @@ func install() -> String:
 			var art := Straw.new()
 			room.add_child(art)
 			art.setup(room, session.controller, device, FixedWorldProvider.point(data.gun))
-	room.install_mechanisms(session.controller, session.lifetime, {}, _submit)
+	# The latch adds its occupied edge to the attempt's atomic proposal.
+	# All other live world devices use the ordinary activation owner.
+	var submit := _submit if data.has("latch") or not activate.is_valid() else activate
+	room.install_mechanisms(session.controller, session.lifetime, session.state.value.get("mechanisms",{}), submit)
 	if data.has("latch"):
 		latch = Latch.new()
 		room.add_child(latch)

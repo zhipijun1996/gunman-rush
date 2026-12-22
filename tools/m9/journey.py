@@ -18,15 +18,15 @@ REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
 M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277'
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
 HOLD = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
-        'M12.8 迁移与原地切景待用户审核。七房可选，未全区连通。未授权 P04、替换默认战役或新制正式美术。')
+        'M12.8 已通过。M12.13 七房统一入口、两处接缝与五房《晨潮》美术待用户审核。未全区连通，未授权 P04、P11 或替换默认战役。')
 HANDOFF = 'docs/project/worklines/plains_m12/production.md'
 TRIAL = {
-    'P01': '灰盒，d001 通 P02。d223 仅模拟首开。',
-    'P02': '灰盒，d001 通 P01、d002 通 P03、d330 通 P19。',
-    'P03': '灰盒，d002 通 P02。d003 止于边界。',
-    'P05': '灰盒独立试玩，d005 未接 P06。',
-    'P19': '灰盒，d330 通 P02。d331 止于边界。',
-    'P06': '复用原版，F6 原地切景。d006 通 P07，d005 未接 P05。',
+    'P01': '《晨潮》待审，d001 通 P02。d223 未接森林。',
+    'P02': '《晨潮》待审，d001 通 P01、d002 通 P03、d330 通 P19。',
+    'P03': '《晨潮》待审，d002 通 P02。d003 止于边界。',
+    'P05': '《晨潮》待审，d005 通 P06。',
+    'P19': '《晨潮》待审，d330 通 P02。d331 止于边界。',
+    'P06': '复用原版，F6 原地切景。d006 通 P07，d005 通 P05。',
     'P07': '复用原版，F6 原地切景。d006 通 P06。',
 }
 
@@ -137,7 +137,7 @@ def status(data):
     require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
     patch = archive.with_name('p02-west.zip')
     require(sha256(patch.read_bytes()).hexdigest() == M12_WEST, 'P02 灰盒获批的西下增量已变')
-    return dict(version='M12.8', region_approved='M9.1', current='P03', next_review='M12.8', state=HOLD,
+    return dict(version='M12.13', region_approved='M9.1', current='P03', next_review='M12.13', state=HOLD,
                 opening=reviewed_opening(), handoff=HANDOFF,
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),

@@ -197,7 +197,7 @@ def batch(selected, opts, home, out, use_server):
                 keys, trace = out / f"{name}.keys.json", out / f"{name}.json"
                 write(keys, case.keys)
                 write(out / f"{name}.args.json", case.args)
-                args = [*case.args[:2], str(keys), str(trace), *case.args[2:]]
+                args = [*case.args[:2], str(keys), str(trace), "legacy", *case.args[2:]]
                 if server:
                     request(inbox, args)
                     wait_for(server, reader, trace)

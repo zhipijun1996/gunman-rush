@@ -140,6 +140,13 @@ def confirmable(key, rows, diff):
             and change.get("max_abs", 1) <= .01 for path, change in diff["fields"].items()))
 
 
+def verify_views(rows, swap, key):
+    for tick, row in enumerate(rows):
+        expected = "geometry" if swap and not 2 <= tick < 6 else "formal"
+        if row.pop("view") != expected:
+            raise ValueError(f"{key}: wrong view at tick {tick}")
+
+
 def fresh_pair(cmd, requests, home):
     traces = []
     for args in requests:
@@ -149,7 +156,9 @@ def fresh_pair(cmd, requests, home):
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode or "ERROR:" in result.stdout:
             raise RuntimeError(result.stdout[-3000:])
-        traces.append(json.loads(trace.read_bytes()))
+        rows = json.loads(trace.read_bytes())
+        verify_views(rows, len(traces) == 1, "P05")
+        traces.append(rows)
     if len(traces[0]) != 8 or traces[0] != traces[1]:
         raise ValueError(f"P05: independent comparison failed: {replay.compare(*traces)}")
     print("P05: independent views match exactly", file=sys.stderr)
@@ -180,11 +189,7 @@ def smoke(index, selected):
                         rows = json.loads(trace.read_bytes())
                         if len(rows) != 8 or any(row["room"] != key for row in rows):
                             raise ValueError(f"{key}: wrong room or incomplete trace")
-                        if item["view"] == "formal":
-                            for tick, row in enumerate(rows):
-                                expected = "geometry" if swap and not 2 <= tick < 6 else "formal"
-                                if row.pop("view") != expected:
-                                    raise ValueError(f"{key}: wrong view at tick {tick}")
+                        verify_views(rows, swap, key)
                         if not swap:
                             original = rows
                         elif rows != original:

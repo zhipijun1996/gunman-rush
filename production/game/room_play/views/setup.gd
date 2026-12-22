@@ -7,7 +7,13 @@ const Camera = preload("camera.gd")
 const DETAILS := {"canal":preload("waterside.gd"), "terraces":preload("plumes.gd")}
 
 # Room ID -> Node2D script. The data.view observers remain active in either mode.
-static var ART := {}
+static var ART := {
+	"P01":preload("dawn/room.gd"),
+	"P02":preload("dawn/room.gd"),
+	"P03":preload("dawn/room.gd"),
+	"P05":preload("dawn/room.gd"),
+	"P19":preload("dawn/room.gd"),
+}
 
 static func install_scenery(room: FixedWorldRoom, data: Dictionary, options: Dictionary) -> void:
 	var backdrop: Node2D = ART.get(data.id,Scenery).new()
@@ -35,6 +41,11 @@ static func install_details(session: OrdinaryRoomSession, data: Dictionary, opti
 		if backdrop.has_method("observe"):
 			# Once per visit, after actors and mechanisms exist. Observe committed events only.
 			backdrop.observe(session.room,session.player,session.controller,data.duplicate(true))
+		if options.get("world", false):
+			var rewards := preload("rewards.gd").new()
+			session.room.add_child(rewards)
+			rewards.setup_rewards(data)
+			return
 		var camera := Camera.new()
 		session.room.add_child(camera)
 		camera.setup(data,session.player,options)

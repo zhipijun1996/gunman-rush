@@ -73,6 +73,8 @@ class RoomQueue(unittest.TestCase):
         for role in ('art_review', 'gameplay_review'):
             sp.report(self.version, role)
         sp.report(self.version, 'quality', coverage=self.coverage)
+        self.assertEqual(self.cmd('status')['stage'], 'production_review')
+        sp.pass_production(self.version)
         sp.report(self.version, 'director')
         result = self.cmd('status')
         self.assertEqual(result['stage'], 'await_user')

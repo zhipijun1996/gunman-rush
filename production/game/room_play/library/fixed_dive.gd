@@ -45,6 +45,18 @@ func bind_hits() -> void:
 	actor.damageable.damaged.connect(_struck)
 	_set_state(&"wait")
 
+# Keep the committed flight clock independent of the new room tick. The
+# target's previous position belongs to this visit, never to the old one.
+func flight_snapshot() -> Dictionary:
+	return {"age":tick - since,"bit":bit}
+
+func restore_region_state(saved: Dictionary) -> bool:
+	if not super(saved): return false
+	var flight: Dictionary = saved.get("flight",{})
+	since = tick - int(flight.get("age",0))
+	bit = flight.get("bit",false)
+	return true
+
 func _struck(_context: Dictionary) -> void:
 	hit = tick
 	if actor.health.terminal:

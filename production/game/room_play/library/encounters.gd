@@ -89,19 +89,19 @@ func _remember(memory: Dictionary, key: String) -> bool:
 	memory[key] = "done"
 	return true
 
-func _ordinary(session: OrdinaryRoomSession, row: Dictionary, base: StringName) -> String:
+func _ordinary(session: OrdinaryRoomSession, row: Dictionary, base: StringName, saved: Dictionary) -> String:
 	var placement := {"id":row.uid, "point":[row.x,row.y], "behavior":String(base)}
 	if row.has("max_health"): placement.max_health = row.max_health
 	if base == &"shell_beetle":
 		var defaults: Dictionary = WorldElementCatalog.catalog().definitions["enemy.shell_beetle"].defaults
 		placement.escape_path = row.get("escape_path", defaults.escape_path)
 	var room := session.room
-	var actor := room.spawn_enemy(placement, session.controller, session.policy, session.lifetime, {}, session.player.position)
+	var actor := room.spawn_enemy(placement, session.controller, session.policy, session.lifetime, saved, session.player.position)
 	if not actor: return "failed to spawn " + row.uid
 	if row.get("variant") == "patrol_dive":
 		var patrol := Patrol.new()
 		room.add_child(patrol)
-		patrol.setup(session.player, actor, row.params)
+		patrol.setup(session.player, actor, row.params, Vector2(row.x,row.y), saved)
 	if base == &"shell_beetle":
 		var memory: Dictionary = session.state.value.story_hosts
 		var key := "creature:%s/%s" % [room.room_id,row.uid]
@@ -110,7 +110,7 @@ func _ordinary(session: OrdinaryRoomSession, row: Dictionary, base: StringName) 
 			memory.has(dead), _remember.bind(memory,dead))
 	return ""
 
-func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2) -> String:
+func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2, snapshots := {}) -> String:
 	var room := session.room
 	var selection: String = room.get_meta("filter", "")
 	var matched := selection in ["", "none"]
@@ -119,8 +119,9 @@ func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2) -> String
 		if selection != "" and row.uid != selection: continue
 		matched = true
 		var base: StringName = row.id.trim_prefix("plains_")
+		var saved: Dictionary = snapshots.get(row.uid,{})
 		if row.get("variant","") in ["","patrol_dive"]:
-			var issue := _ordinary(session,row,base)
+			var issue := _ordinary(session,row,base,saved)
 			if issue: return issue
 			continue
 		var spec: Dictionary = VARIANTS[row.variant]
@@ -147,6 +148,12 @@ func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2) -> String
 			return "duplicate damage target " + row.uid
 		actor.bind_encounter(session.controller, session.policy, session.lifetime, row.uid, [session.player.position], attack)
 		attack.bind_hits()
+		if not saved.is_empty():
+			body.position = FixedWorldProvider.point(saved.position)
+			if not actor.restore_instance_health(saved.health): return "invalid health " + row.uid
+			if not actor.health.terminal:
+				if not attack.restore_region_state(saved): return "invalid phase " + row.uid
+			EnemyPresentationBinding.synchronize(actor)
 		room.enemies[row.uid] = actor
 		if attack is Dive:
 			actor.set_meta("fixed_dive", true)

@@ -9,25 +9,30 @@ var zone: Area2D
 var mobile := false
 var launched := false
 
-func setup(motor: PlayerMotor, actor: EnemyActor, params: Dictionary) -> void:
+func setup(motor: PlayerMotor, actor: EnemyActor, params: Dictionary, origin: Vector2, saved: Dictionary) -> void:
 	player = motor
 	bird = actor
-	nest = bird.motor.position
+	nest = origin
 	bird.definition.patrol_half_width = 4
 	bird.definition.patrol_speed = 322
 	bird.definition.activation_range = 1
 	bird.definition.telegraph_duration = .48
 	bird.definition.return_speed = 275
-	bird.brain.direction = params.direction
+	bird.brain.direction = saved.get("direction",params.direction)
 	zone = _sensor(self,params.zone)
 	zone.body_entered.connect(_enter)
 	mobile = params.has("patrol_center")
 	if mobile:
 		patrol_center = FixedWorldProvider.point(params.patrol_center)
+		# Entry sensors re-evaluate the new player. A committed attack finishes
+		# its old run before returning to the original perch.
+		launched = bird.attack_behavior.home.is_equal_approx(patrol_center)
+		if bird.attack_behavior.state == &"idle": _release()
 		_sensor(self,params.corridor).body_exited.connect(_leave)
 		_sensor(bird.motor,params.proximity).body_entered.connect(_awaken)
 	else:
 		zone.body_exited.connect(_leave)
+	if bird.attack_behavior.state == &"telegraph": bird.definition.activation_range = 520
 	bird.attack_behavior.state_changed.connect(_rest)
 
 func _sensor(host: Node2D, raw: Array) -> Area2D:

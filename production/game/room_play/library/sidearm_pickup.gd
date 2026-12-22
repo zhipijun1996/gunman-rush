@@ -12,7 +12,7 @@ var pending := false
 var lesson := 0.0
 var prompt := false
 var gesture_age := 0.0
-var guide := PlayerAimGuide.new()
+var guide: PlayerAimGuide
 var guide_ticks := 0
 var attention := 0.0
 var display_side := 1.0
@@ -45,6 +45,7 @@ func setup(owner_session: OrdinaryRoomSession, point: Vector2, first: bool) -> v
 	player.get_node("PlayerVisualAdapter").process_mode = Node.PROCESS_MODE_DISABLED
 	body = PlayerPresentationRuntime.make_body(player,ctrl,"PlayerBody")
 	player.add_child(body)
+	guide = PlayerAimGuide.new()
 	guide.controller = ctrl
 	guide.hide()
 	player.add_child(guide)

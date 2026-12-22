@@ -18,6 +18,7 @@ from tools.room_play.catalog import BRANCHES, HOST, NATIVE, PLAINS, ROOMS, STAGE
 LIB = HOST / "library"
 BELL = {LIB / "bell.gd", LIB / "bell_art.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
+DAWN = VIEWS / "dawn"
 ROLES = ("engineer", "enemy", "integration", "system_review")
 
 
@@ -41,7 +42,11 @@ def components(room, details, art):
         return {catalog.source(room), catalog.assembly(room["room_id"])}
     paths = {catalog.source(room), *enemy_parts(room)}
     if room["id"] in art:
-        paths.add(VIEWS / art[room["id"]])
+        scene = VIEWS / art[room["id"]]
+        paths.add(scene)
+        if scene == DAWN / "room.gd":
+            landscape = catalog.constant(scene, "Landscapes")[room["id"]]
+            paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
     if "latch" in room:
         paths.add(LIB / "latch_step.gd")
     for row in room.get("devices", []):
@@ -51,7 +56,7 @@ def components(room, details, art):
                 and params.get("wind_direction", [0, -1]) == [0, -1]):
             paths.add(VIEWS / "updraft.gd")
     if "gun" in room:
-        paths.add(LIB / "sidearm_pickup.gd")
+        paths.update([LIB / "sidearm_pickup.gd", LIB / "world_opening.gd"])
     if "shortcut" in room:
         paths.add(LIB / "forest_shortcut.gd")
     if room["view"] == "canal":
@@ -78,6 +83,12 @@ def checked(path):
 def checks(affected, opening, out):
     result = [["python3", "tools/room_play/catalog.py", "--smoke", *sorted(affected)]]
     tests = []
+    if affected - NATIVE.keys():
+        tests.append("room_play_world_parts")
+    if affected - {"P07"}:
+        tests.append("room_play_world_seams")
+    if affected & ({"P05"} | NATIVE.keys()):
+        tests.append("room_play_world")
     if opening:
         result.append(shlex.split(opening))
         tests.append("room_play_host")
@@ -155,7 +166,9 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
         elif role == "engineer" and rooms[key].get("devices"):
             files.update([LIB / "setup.gd", LIB / "devices.gd"])
         elif role == "system_review":
-            files.add(HOST / "session.gd")
+            files.update([STAGE / "host.gd", STAGE / "source.gd", STAGE / "session.gd",
+                          HOST / "world_parts.gd", WORLD / "world_game_host.gd",
+                          WORLD.parent / "ordinary_room_session.gd"])
     route = work_roles.route(role)
     read = route["read"] + sorted(map(str, files))
     fingerprint = sha256()

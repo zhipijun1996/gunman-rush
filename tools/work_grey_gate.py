@@ -5,6 +5,7 @@ from xml.etree.ElementTree import ParseError
 from dispatch import digest, encode, hashes, load, local, require, save, single_writer, string
 from work_duty import room_duties
 import work_spatial as spatial
+import work_production_review as production
 
 
 def identity(value):
@@ -57,7 +58,7 @@ def review(row, duties, build, submitted):
         require(check['evidence'] in allowed, key + '须引用同版封存证据，战时镜头请定位录像')
 
 
-def record(action, name, entry, build, duties, state, passed):
+def record(action, name, entry, build, duties, state, passed, scope):
     row = load(local(name))
     require(row['fingerprint'] == build['fingerprint'], '材料须对应当前灰盒指纹')
     files = hashes([name])
@@ -69,6 +70,13 @@ def record(action, name, entry, build, duties, state, passed):
         string(row['quote'], '用户原话')
         require(all(event['reference'].strip() != reference for event in entry['user']), '请引用新的用户消息')
         entry['user'].append(row)
+    elif action == 'production':
+        require(action not in entry, '不可覆盖制前独审')
+        additional = production.validate(row, build, scope)
+        require(name not in additional, '报告不能代替实测')
+        files.update({k: v for k, v in additional.items() if k not in entry['files']})
+        entry['interfaces'] = scope
+        entry[action] = row
     else:
         require(duties and action not in entry, '普通房沿用常规验收，专项成果或裁决不能覆盖')
         if action == 'submit':
@@ -94,7 +102,7 @@ def checked_gate(path, state, build):
         require(gate.pop('seal') == digest(gate), '验收记录已变')
     entry = gate.setdefault(build['fingerprint'], dict(files={}, user=[]))
     require(hashes(entry['files']) == entry['files'], '灰盒、复核或用户材料已变')
-    for name in ('submit', 'review'):
+    for name in ('submit', 'review', 'production'):
         if name in entry:
             require(entry[name]['fingerprint'] == build['fingerprint'], '材料须对应当前灰盒指纹')
     if 'review' in entry:
@@ -120,9 +128,13 @@ def run(args):
         gate, entry = checked_gate(path, state, build)
         creative = spatial.verdict(build)
         veto = spatial.vetoed(state)
-        passed = not veto and creative == 'pass' and (not duties or entry.get('review', {}).get('verdict') == 'pass')
+        scope = production.interfaces(group['room'])
+        ready = production.verdict(build, entry, scope)
+        passed = (ready == 'pass' and not veto and creative == 'pass'
+                  and (not duties or entry.get('review', {}).get('verdict') == 'pass'))
         if args.action not in ('status', 'art'):
-            record(args.action, args.report, entry, build, duties, state, passed)
+            record(args.action, args.report, entry, build, duties, state, passed, scope)
+            ready = production.verdict(build, entry, scope)
             gate['seal'] = digest(gate)
             save(path, gate)
         duty = entry.get('review', {}).get('verdict', 'pending') if duties else 'n/a'
@@ -132,7 +144,8 @@ def run(args):
         require(args.action != 'art' or allowed, '禁止开正式美术，请核对当前版本、独审和用户批准')
         return dict(room=group['room'], version=build['version'], fingerprint=fingerprint, creative=creative,
                     delivery='submitted' if not duties or 'submit' in entry else 'pending',
-                    duties=duties, review=duty, user=decision, art='allowed' if allowed else 'blocked',
+                    production=ready, interfaces=scope, duties=duties, review=duty,
+                    user=decision, art='allowed' if allowed else 'blocked',
                     **({'veto': veto} if veto else {}))
 
 
@@ -140,7 +153,7 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('folder')
     commands = cli.add_subparsers(dest='action', required=True)
-    for name in ('submit', 'review', 'user'):
+    for name in ('submit', 'review', 'production', 'user'):
         commands.add_parser(name).add_argument('report')
     for name in ('status', 'art'):
         commands.add_parser(name)

@@ -30,7 +30,9 @@ class JourneyReview(unittest.TestCase):
     def test_m12_greybox_approval_includes_p02_west_patch(self):
         current = status(self.data)
         self.assertEqual(current['current'], 'P03')
-        self.assertIn('迁移与原地切景待用户审核', current['state'])
+        self.assertIn('M12.8 已通过', current['state'])
+        self.assertIn('《晨潮》美术待用户审核', current['state'])
+        self.assertIn('未授权 P04、P11', current['state'])
         self.assertIn('西下 d009 仅减弱画面提示', room_packet(self.data, 'P02')['detail'])
         self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒通过')
         for key in ('M12_REVIEWED', 'M12_WEST'):
@@ -41,8 +43,8 @@ class JourneyReview(unittest.TestCase):
         self.assertFalse(status(self.data)['construction'])
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
-        self.assertEqual(status(self.data)['version'], 'M12.8')
-        self.assertEqual(status(self.data)['next_review'], 'M12.8')
+        self.assertEqual(status(self.data)['version'], 'M12.13')
+        self.assertEqual(status(self.data)['next_review'], 'M12.13')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
@@ -76,8 +78,8 @@ class JourneyReview(unittest.TestCase):
                 self.assertIn('F6', packet['trial'])
                 self.assertIn('d006', packet['trial'])
                 self.assertEqual(packet['status'], '保留复核')
-        self.assertIn('d005 未接 P06', TRIAL['P05'])
-        self.assertIn('d005 未接 P05', TRIAL['P06'])
+        self.assertIn('d005 通 P06', TRIAL['P05'])
+        self.assertIn('d005 通 P05', TRIAL['P06'])
         self.assertIn('单独', room_packet(self.data, 'P11')['trial'])
         self.assertIn('未列入', room_packet(self.data, 'P04')['trial'])
 

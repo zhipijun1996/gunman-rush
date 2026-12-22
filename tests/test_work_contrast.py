@@ -70,6 +70,7 @@ class Contrast(unittest.TestCase):
     def finish(self, director='director'):
         for role in ('art_review', 'gameplay_review'):
             self.sp.report(self.q.version, role)
+        self.sp.pass_production(self.q.version)
         self.sp.report(self.q.version, 'director', reviewer=director)
 
     def test_opt_in_and_prior_lock(self):

@@ -227,10 +227,13 @@ def review_stage(current, state, result, args):
             submitted = duty_records(result['folder'])[fingerprint]['submit']
             require(set(map(grey.identity, submitted['creators'])) ==
                     set(map(grey.identity, delivery['creators'])), '灰盒交付作者不一致')
-        if gate['review'] == 'rework':
+        result.update(production=gate['production'], pending_interfaces=gate['interfaces']['pending'])
+        if gate['review'] == 'rework' or gate['production'] in ('rework', 'stale'):
             result['stage'] = 'rework'
         elif gate['review'] == 'pending':
             result['stage'] = 'duty_review'
+        elif gate['production'] == 'pending' and 'art_review' in reviews:
+            result['stage'] = 'production_review'
         elif verdict == 'pass':
             require(spatial.scope(build, reviews['quality']) == 'full', '质量主审须整程原速或实操')
             result.update(stage='await_user', user=gate['user'], art=gate['art'])

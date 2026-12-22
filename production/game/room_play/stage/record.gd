@@ -50,7 +50,7 @@ func observe(replay) -> bool:
 		row.bridge = room.mechanism.bridge_state
 		row.ferry = room.ferry.phase
 		row.deck = room.ferry.deck.position.y
-	else:
+	elif s.room.room_id == "P07":
 		var fight := s.encounters[0]
 		row.wave = fight.next_wave
 		row.warning = fight.arena.warning_points.size()
@@ -58,6 +58,13 @@ func observe(replay) -> bool:
 		row.cleared = fight.arena.cleared
 		var carriers := s.get_node("Carrier7")
 		row.lifts = [carriers.left.sink,carriers.center.sink,carriers.right.sink]
+	else:
+		row.gun = s.state.has("gun")
+		row.gear = s.state.value.gear_ids.carried.duplicate()
+		row.wind_y = p.wind_velocity.y
+		row.entry = s.state.value.entry
+		for key in ["extra_trace","detail_trace"]:
+			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
 	replay.trace.append(row)
 	host.events = []
 	return replay.segment == replay.commands.size()-1 and replay.remaining == 0

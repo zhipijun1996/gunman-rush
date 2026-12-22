@@ -125,7 +125,7 @@ func test_latch() -> void:
 	check_frozen()
 
 func _start() -> void:
-	_prepare(["P02","p19","hp=3","W","coins=5"])
+	_prepare(["P02","p19","legacy","hp=3","W","coins=5"])
 	await test_seam()
 	await test_hurt()
 	await test_latch()

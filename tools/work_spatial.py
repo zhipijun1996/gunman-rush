@@ -8,6 +8,7 @@ from dispatch import ROOT, digest, encode, hashes, load, local, require, save, s
 from m69 import brief as plains
 from work_ideation import anonymous_facts, ideation
 import work_selection as selection
+import work_production_review as production
 from work_mission import program as staffing, for_role, plains_intent
 from work_roles import route
 from work_synthesis import concept, markdown, rework, screen_room_text
@@ -338,7 +339,7 @@ def review(state, path, first=False):
         reviews[role] = dict(report, source=path)
 
 
-def build_version(state, a):
+def build_version(state, a, room):
     versions = state['builds']
     require(not needs_layout(state) and all(b['version'] != a.version for b in versions), '缺布局或版本号重复')
     route = {}
@@ -359,17 +360,22 @@ def build_version(state, a):
         prior = versions[-1]['evidence']
         require(all(state['files'][new] != state['files'][old] for new, old in zip(evidence[:2], prior[:2])),
                 '返工后需重新构建和录像')
-    versions.append(dict(version=string(a.version, '版本'), layout=len(state['layouts']),
-                         evidence=evidence, fingerprint=digest([state, a.version, *route.values()]), reviews={},
+    scope = production.interfaces(room)
+    versions.append(dict(interfaces=scope, version=string(a.version, '版本'), layout=len(state['layouts']),
+                         evidence=evidence, fingerprint=digest([state, a.version, scope, *route.values()]), reviews={},
                          first=[], counter=state.get('counter', False), **route))
 
 
-def duty_verdict(folder, state, build):
+def duty_verdict(folder, state, build, room):
     # The gate CLI also calls spatial.check. Only read the sealed entry here,
     # while we already hold the shared directory lock.
     from work_grey_gate import checked_gate
     _, entry = checked_gate(local(folder + '/grey_gate.json'), state, build)
-    return entry.get('review', {}).get('verdict', 'pending')
+    duty = entry.get('review', {}).get('verdict', 'pending') if state.get('program', {}).get('duties') else 'pass'
+    ready = production.verdict(build, entry, production.interfaces(room))
+    if duty == 'rework' or ready in ('rework', 'stale'):
+        return 'rework'
+    return 'pass' if duty == ready == 'pass' else 'pending'
 
 
 def check_queue_return(a, state, build):
@@ -486,25 +492,24 @@ def advance(root, state, a):
     else:
         require(stage == 'selected', '须完成总监选稿')
         current = current_build(state)
-        duties = group.get('duties')
         if action in ('review', 'first'):
             require(current, '缺少当前布局的动态证据')
             review(state, a.report, action == 'first')
-            if duties and 'first' in current:
+            if 'first' in current:
                 # Include the prospective signer in the independence check before saving.
-                duty = duty_verdict(a.folder, state, current)
+                duty = duty_verdict(a.folder, state, current, group['room'])
                 if current['reviews'].get('director', {}).get('verdict') == 'pass':
-                    require(duty == 'pass', '总监通过前须完成本版硬职责独立复核并通过')
+                    require(duty == 'pass', '总监通过前须通过本版硬职责、美术可实现性与接缝复核')
             return
         if getattr(a, 'queue', None) is not None:
             check_queue_return(a, state, current)
         elif current and verdict(current) != 'rework':
-            require(duties and duty_verdict(a.folder, state, current) == 'rework', '本版尚未退回')
+            require(duty_verdict(a.folder, state, current, group['room']) == 'rework', '本版尚未退回')
         if action == 'layout':
             require(needs_layout(state) or current, '当前布局尚未验证')
             state['layouts'].append(attach(state, a.layout, a.feasibility))
         else:
-            build_version(state, a)
+            build_version(state, a, group['room'])
 
 
 def run(a):

@@ -56,6 +56,8 @@ class GreyGate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.approve()
         for role in ('art_review', 'gameplay_review', 'director'):
+            if role == 'director':
+                self.sp.pass_production(self.version)
             self.sp.report(self.version, role)
         self.assertEqual(self.cmd('status')['art'], 'blocked')
         self.assertEqual(self.approve()['art'], 'allowed')
@@ -94,6 +96,7 @@ class GreyGate(unittest.TestCase):
             self.sp.report(self.version, 'director')
         with self.assertRaises(ValueError):
             self.approve()
+        self.cmd('production', **dict(self.sp.production_row(self.version), reviewer='replacement'))
         self.sp.report(self.version, 'director', reviewer='fresh')
 
     def test_rework_and_new_build(self):
@@ -121,6 +124,8 @@ class GreyGate(unittest.TestCase):
         self.prepare()
         sp = self.sp
         for role in ('first', 'gameplay_review', 'art_review'):
+            if role == 'director':
+                sp.pass_production(self.version)
             sp.report(self.version, role)
         # Simulate the previous CLI, which signed before the duty report.
         with patch.object(fixture.spatial, 'duty_verdict', return_value='pass'):
@@ -132,6 +137,9 @@ class GreyGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '独立'):
             self.cmd('review', **dict(self.report, reviewer='DIRECTOR'))
         self.cmd('review', **self.report)
+        with self.assertRaises(ValueError):
+            self.approve()
+        sp.pass_production(self.version)
         self.assertEqual((sp.group / 'spatial.json').read_bytes(), before)
         self.assertEqual(self.cmd('status')['art'], 'blocked')
         self.assertEqual(self.approve()['art'], 'allowed')
@@ -140,6 +148,8 @@ class GreyGate(unittest.TestCase):
         self.prepare()
         self.cmd('submit', **self.data)
         for role in ('first', 'gameplay_review', 'art_review'):
+            if role == 'director':
+                self.sp.pass_production(self.version)
             self.sp.report(self.version, role)
         with self.assertRaisesRegex(ValueError, '硬职责'):
             self.sp.report(self.version, 'director')
@@ -162,6 +172,8 @@ class GreyGate(unittest.TestCase):
         sp.report(self.version, 'first', reviewer='new')
         sp.pass_duties(self.version)
         for role in ('gameplay_review', 'art_review', 'quality', 'director'):
+            if role == 'director':
+                sp.pass_production(self.version)
             sp.report(self.version, role)
         self.assertEqual(self.cmd('status')['veto'], str(veto))
         for decision in ('approve_grey', 'approve_art'):
@@ -179,6 +191,8 @@ class GreyGate(unittest.TestCase):
         with patch.object(brief, 'ROOMS', set()):
             self.version = self.sp.solo()
         for role in ('first', 'art_review', 'gameplay_review', 'director'):
+            if role == 'director':
+                self.sp.pass_production(self.version)
             self.sp.report(self.version, role)
         self.assertEqual(self.cmd('status')['review'], 'n/a')
         self.approve()
@@ -194,6 +208,8 @@ class GreyGate(unittest.TestCase):
                             source=str(self.sp.file('movement.gd')))])
         self.assertEqual(self.cmd('status')['delivery'], 'submitted')
         for role in ('first', 'art_review', 'gameplay_review'):
+            if role == 'director':
+                self.sp.pass_production(self.version)
             self.sp.report(self.version, role)
         with self.assertRaisesRegex(ValueError, '硬职责'):
             self.sp.report(self.version, 'director')
@@ -214,6 +230,81 @@ class GreyGate(unittest.TestCase):
         self.version = sp.build('one')
         self.assertEqual(self.cmd('status')['review'], 'n/a')
         for role in ('first', 'art_review', 'gameplay_review', 'director'):
+            if role == 'director':
+                sp.pass_production(self.version)
             sp.report(self.version, role)
         self.approve()
         self.assertEqual(self.cmd('art')['art'], 'allowed')
+
+
+    def test_physical_doors_use_live_host_instead_of_legacy_links(self):
+        from room_play import catalog
+        scope = gate.production.interfaces('P05')
+        self.assertEqual(scope['connected'], {'d005': 'P06'})
+        self.assertEqual(scope['pending'], {'d004': 'P04', 'd222': 'F01'})
+        self.assertEqual(scope['entries']['P05']['d005'], 'top')
+        docs = catalog.documents()
+        docs['P05']['wells'].clear()
+        with patch.object(catalog, 'documents', return_value=docs), self.assertRaisesRegex(ValueError, '实门'):
+            gate.production.interfaces('P05')
+
+    def test_connected_and_pending_edges_require_different_evidence(self):
+        from copy import deepcopy
+        self.version = self.sp.solo()
+        scope = self.cmd('status')['interfaces']
+        self.assertEqual(scope['connected'], {'d005': 'P05', 'd006': 'P07'})
+        self.assertEqual(scope['pending'], {'d014': 'P10', 'd224': 'F16'})
+        row = self.sp.production_row(self.version)
+        with self.assertRaises(ValueError):
+            self.cmd('production', **row)
+        for role in ('first', 'art_review', 'gameplay_review'):
+            self.sp.report(self.version, role)
+        self.sp.pass_duties(self.version)
+        with self.assertRaisesRegex(ValueError, '接缝'):
+            self.sp.report(self.version, 'director')
+        for path in [('art', 'depth'), ('pending', 'd014'), ('seams', 'd005'), ('seams', 'd006', 'out'),
+                     *(('seams', 'd005', 'back', key) for key in
+                       ('offset', 'passage', 'landing', 'readability', 'trace', 'video', 'segment'))]:
+            bad = deepcopy(row)
+            target = bad
+            for key in path[:-1]:
+                target = target[key]
+            del target[path[-1]]
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                self.cmd('production', **bad)
+        copied = deepcopy(row['seams'])
+        copied['d005']['back'] = copied['d005']['out']
+        for bad in (dict(fingerprint='old'), dict(basis='frames'), dict(reviewer='author'), dict(seams=copied),
+                    dict(seams=dict(row['seams'], d014=row['seams']['d005']))):
+            with self.assertRaises(ValueError):
+                self.cmd('production', **(row | bad))
+        self.cmd('production', **row)
+        self.sp.report(self.version, 'director')
+        self.approve()
+        with patch.object(gate.production, 'interfaces', return_value=dict(scope, sources={})):
+            self.assertEqual(self.cmd('status')['production'], 'stale')
+            with self.assertRaises(ValueError):
+                self.cmd('art')
+        self.sp.file('one-seams.csv', b'changed')
+        with self.assertRaisesRegex(ValueError, '材料已变'):
+            self.cmd('art')
+
+    def test_ordinary_room_conflict_stops_production_and_allows_rebuild(self):
+        sp = self.sp
+        dispatch.save(sp.contract, dict(entry='d004', goal='d005', abilities=[], mission=dict(primary='connector')))
+        sp.cmd('freeze', 'P05', sp.paths[0], '--contract', sp.contract)
+        sp.base.observe()
+        sp.cmd('select', '确认来向')
+        sp.cmd('layout', sp.file('plan'), sp.file('test'))
+        self.version = sp.build('one')
+        for role in ('first', 'art_review', 'gameplay_review'):
+            sp.report(self.version, role)
+        with self.assertRaisesRegex(ValueError, '接缝'):
+            sp.report(self.version, 'director')
+        self.cmd('production', reviewer='art_review', basis='play', verdict='rework', conflict='偏轴复入落空')
+        with self.assertRaises(ValueError):
+            sp.pass_production(self.version)
+        with self.assertRaises(ValueError):
+            sp.report(self.version, 'director')
+        self.version = sp.build('two')
+        self.assertEqual(self.cmd('status')['production'], 'pending')

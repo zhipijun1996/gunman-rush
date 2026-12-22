@@ -159,6 +159,26 @@ class SpatialReview(unittest.TestCase):
                         self.file(name+'.png', b'\x89PNG\r\n\x1a\n'+name.encode()),
                         *(['--route', *route] if route else []), *(['--queue', queue] if queue else []))
 
+    def production_row(self, version):
+        scope = grey.run(grey.parser().parse_args([str(self.group), 'status']))['interfaces']
+        name = version['version']
+        video = str(self.base.root / (name + '.webm'))
+        trace = str(self.file(name + '-seams.csv'))
+
+        def run(key):
+            return dict(segment=key, video=video, trace=trace, passage=key+'通行', offset=key+'偏轴',
+                        landing=key+'落脚', readability=key+'轮廓')
+
+        return dict(fingerprint=version['fingerprint'], reviewer='art_review', verdict='pass', basis='realtime',
+                    art=dict(segment='整程', video=video, silhouette='踏面', depth='前后景', motion='运动', feedback='读招'),
+                    pending=scope['pending'], seams={edge: dict(out=run(edge+'去'), back=run(edge+'回'))
+                                                    for edge in scope['connected']})
+
+    def pass_production(self, version):
+        path = self.base.root / (version['version'] + '-production.json')
+        dispatch.save(path, self.production_row(version))
+        return grey.run(grey.parser().parse_args([str(self.group), 'production', str(path)]))
+
     def pass_duties(self, version):
         name = version['version']
 
@@ -265,6 +285,7 @@ class SpatialReview(unittest.TestCase):
         self.assertFalse(self.cmd('status')['live'])
         self.report(v, 'gameplay_review', reviewer='fresh', basis='play')
         self.pass_duties(v)
+        self.pass_production(v)
         final = self.report(v, 'director')
         self.assertEqual(final['creative'], 'pass')
         self.assertTrue(final['live'])
@@ -291,6 +312,7 @@ class SpatialReview(unittest.TestCase):
             self.report(v, 'director')
         self.report(v, 'quality', reviewer='counter-fresh')
         self.pass_duties(v)
+        self.pass_production(v)
         self.assertEqual(self.report(v, 'director')['creative'], 'pass')
 
     def test_counter_route_supplement_keeps_partial_and_requires_continuity(self):
@@ -319,6 +341,7 @@ class SpatialReview(unittest.TestCase):
             self.report(v, 'quality', reviewer='Quality', coverage=full)
         self.report(v, 'quality', reviewer='new', segment='底口至巢再回底口', coverage=full)
         self.pass_duties(v)
+        self.pass_production(v)
         result = self.report(v, 'director')
         self.assertEqual(result['creative'], 'pass')
         self.assertTrue(result['live'])
@@ -448,6 +471,7 @@ class SpatialReview(unittest.TestCase):
         for role in ('first', 'gameplay_review', 'art_review', 'quality'):
             self.report(v, role)
         self.pass_duties(v)
+        self.pass_production(v)
         self.report(v, 'director')
         old = (source / 'spatial.json').read_bytes()
         self.group = target
@@ -474,6 +498,7 @@ class SpatialReview(unittest.TestCase):
         for role in ('gameplay_review', 'art_review', 'quality'):
             self.report(w, role)
         self.pass_duties(w)
+        self.pass_production(w)
         status = self.report(w, 'director')
         self.assertEqual(status['creative'], 'pass')
         self.assertEqual((source / 'spatial.json').read_bytes(), old)
@@ -517,6 +542,7 @@ class SpatialReview(unittest.TestCase):
         self.assertEqual(self.cmd('status')['creative'], 'pending')
         self.assertEqual(self.report(second, 'gameplay_review')['creative'], 'pending')
         self.pass_duties(second)
+        self.pass_production(second)
         self.assertEqual(self.report(second, 'director')['creative'], 'pass')
         for path in [self.group / 'revision.svg', self.base.root / 'one.webm', self.base.root / 'two.png']:
             prior = path.read_bytes()

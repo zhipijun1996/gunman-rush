@@ -31,7 +31,7 @@ func walk(code: Key, target: String) -> void:
 	check(visit.data.id == target,"Expected "+target+" after walking from previous seam")
 
 func _start() -> void:
-	_prepare(["P02","left","hp=3","energy=77","ammo=1","coins=5","gear=1","W","discovered"])
+	_prepare(["P02","left","legacy","hp=3","energy=77","ammo=1","coins=5","gear=1","W","discovered"])
 	await frames(3)
 	check(replay == null and options.visible,"Expected playable entry")
 	check(visit.player.get_node("KeyboardMouseAdapter").can_process(),"Keyboard inactive")

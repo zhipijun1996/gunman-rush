@@ -43,7 +43,7 @@ func _start() -> void:
 	var original: Dictionary = Visit.Views.ART
 	Visit.Views.ART = original.duplicate()
 	Visit.Views.ART["P02"] = Probe
-	_prepare(["P02","left"])
+	_prepare(["P02","left","legacy"])
 	Visit.Views.ART = original
 	for i in 6: await process_frame
 	var room := visit.room

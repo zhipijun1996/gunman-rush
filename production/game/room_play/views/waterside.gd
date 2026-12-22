@@ -3,6 +3,7 @@ const Bell = preload("../library/bell.gd")
 const Brush = preload("../library/bell_art.gd")
 var foreground: Brush
 
+const SHORE := preload("res://rooms/plains/dawn/basalt.png")
 const Y:=695.7655
 const NEST:=Vector2(707,Y)
 var player:PlayerMotor
@@ -211,7 +212,7 @@ func low_slope():
 		if u<1: feather(Vector2(450+12*sin(17*u+i)-74*u,Y+12+309*u),sin(19*u)+i)
 	strand([Vector2(534,963),Vector2(520,976),Vector2(509,1006)],"4e392f",3.)
 	for i in 3: feather(Vector2(511+(i%2)*6,1001-i*6),i+.14*sin(t*.067))
-	draw_rect(Rect2(352,1266,96,145),Color("24323f").lerp(Color("173e50"),open))
+	draw_rect(Rect2(352,1266,96,145),Color("173e50"))
 	if open<=0: return
 	var sky:=Color(.89,1,.77,0.)
 	var glow:=Color(.32,.95,.9,.86*open)
@@ -351,7 +352,12 @@ func veil():
 	if field.position.x>610 or field.end.y<1150: return
 	# Keep the closed leaves low against the grass and hide the shaft edges.
 	if open<1.:
-		art.draw_rect(Rect2(349,1276,102,135),Color("24323f",1.-open))
+		# Continue the bank's grain across the concealed shaft and carry
+		# the same near edge behind the leaves. No collision lives here.
+		var k := SHORE.get_width()/655.
+		for pair in [[1266,611,44],[1310,0,101]]:
+			var uv := Rect2(Vector2(349,pair[1])*k,Vector2(102,pair[2])*k)
+			art.draw_texture_rect_region(SHORE,Rect2(349,pair[0],102,pair[2]),uv,Color(Color.WHITE,1.-open))
 	for dir in [-1,1]:
 		for i in 23:
 			var stem:=Vector2(400+dir*(52+(i*13)%45),1278+i*2.6)
@@ -361,8 +367,11 @@ func veil():
 			var top:=stem+Vector2(-dir*reach*(1-open)+open*dir*(9+20*sin(i*1.51)),lerpf(-21.,-35.,open)+(7+29*open)*sin(i*4.48))
 			var mid:=stem.lerp(top,.52)+Vector2(0,lerpf(-2.,-13.,open)+(1+3*open)*sin(bend))
 			var color:=Color(["324e47","4f7952","75934e","98ac51","476d47"][i%5])
+			# Once open, let the mask and cape read through the nearest leaves.
+			var reveal := open*(1.-smoothstep(13.,44.,absf(player.position.x-stem.x)))*(1.-smoothstep(22.,82.,absf(player.position.y-1248.)))
+			color.a -= .82*reveal
 			var edge:=Geometry2D.convex_hull(PackedVector2Array([stem,mid+Vector2(-dir*8*open,-5*(1-open)),top,mid+Vector2(dir*8*open,8*(1-open)),stem+Vector2(0,6+19*open)]))
 			edge.resize(edge.size()-1)
 			if edge.size()>=3 and not Geometry2D.triangulate_polygon(edge).is_empty():
 				art.draw_colored_polygon(edge,color)
-			art.draw_polyline(PackedVector2Array([stem,mid,top]),Color("e4cf7966"),1.5,true)
+			art.draw_polyline(PackedVector2Array([stem,mid,top]),Color(Color("e4cf79"),.4*color.a),1.5,true)

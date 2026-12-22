@@ -1,0 +1,150 @@
+extends Node
+## Shared encounter/device assembly in an ordinary session. The world owns
+## receipts, resource transactions and character control across visits.
+const Components = preload("library/setup.gd")
+const Opening = preload("library/world_opening.gd")
+const GEAR := "wr_TG02"
+# Lowest locked profile per bound motor. Chimes have no combat entitlement.
+const PROFILES := {
+	"sentry":"drop.7aa003bee373.t0", "charger":"drop.57fe007fea69.t0",
+	"diver":"drop.1203cf9f0fa5.t1", "ground_fan_sentry":"drop.6438c1441a4e.t1"
+}
+
+var session: OrdinaryRoomSession
+var parts := Components.new()
+var chest: WorldCoinChest
+var discovery := ""
+var tick := -1
+
+static func prepare(doc: Dictionary, data: Dictionary, catalog: WorldContentCatalog) -> String:
+	var resolved := {}
+	var issue := Components.validate(data, resolved)
+	if issue: return issue
+	doc.entities.merge(resolved.get("entities",{}))
+	var bindings := {}
+	for row: Dictionary in data.get("enemies",[]):
+		var base: String = row.id.trim_prefix("plains_")
+		var entity := WorldElementCatalog.instantiate_definition("enemy."+base,row.uid,Vector2(row.x,row.y),"windchime_plains")
+		if entity.has("error"): return entity.error
+		var actor: Dictionary = entity.entities[row.uid]
+		actor.order = doc.entities.size()
+		if row.has("max_health"): actor.properties.max_health = row.max_health
+		doc.entities[row.uid] = actor
+		if base == "chime_target": continue
+		if not PROFILES.has(base): return "unbound enemy: " + row.uid
+		var profile := catalog.enemy_drop_profile(PROFILES[base])
+		if not profile.ok: return profile.error
+		bindings[row.uid] = {"species_id":profile.species_id,"drop_profile_id":profile.profile_id}
+	doc.content_bindings = {"enemy_instances":bindings}
+	if data.has("gun"):
+		doc.sites[PlainsOpening.SITE] = {"at":data.gun}
+		doc.actions.append({"id":PlainsOpening.WAKE,"room_id":data.id,"grants":["p01_awake"]})
+		doc.actions.append({"id":PlainsOpening.TAKE,"room_id":data.id,"requires":[["p01_awake"]],"grants":["gun"]})
+	if data.has("discover"):
+		var id: String = data.discovery_event
+		var event := catalog.lookup("events",id)
+		if not event.ok or event.row.room != data.id: return "invalid discovery: " + id
+		doc.sites[id] = {"at":data.entrance[data.discovery_entry],"passage_rect":data.discover}
+		doc.actions.append({"id":id,"room_id":data.id,"type":"discovery","grants":[id]})
+	if data.has("coins"):
+		var id: String = "scatter22_" + data.id
+		var cache := catalog.lookup("coin_caches",id)
+		if not cache.ok or cache.row.room != data.id or not cache.row.one_time or cache.row.amount != data.coin_amount:
+			return "invalid coin source: " + id
+		doc.sites[id] = {"at":[data.coins[0],data.coins[1]-18]}
+	if data.has("gear"):
+		var reward := catalog.lookup("rewards",GEAR)
+		if not reward.ok or reward.row.room != data.id or reward.row.formal_item_id != "TG02" or reward.row.requires != ["W"]:
+			return "invalid gear source: " + GEAR
+		doc.sites[GEAR] = {"at":[data.gear[0],data.gear[1]-18]}
+	return ""
+
+static func snapshot(s: OrdinaryRoomSession) -> Dictionary:
+	var result := s.room.snapshot()
+	for uid: String in result:
+		var actor: EnemyActor = s.room.enemies[uid]
+		if actor.attack_behavior is Components.Encounters.Dive:
+			result[uid].flight = actor.attack_behavior.flight_snapshot()
+	return result
+
+func install(s: OrdinaryRoomSession, data: Dictionary, entry: String) -> void:
+	session = s
+	s.add_child(self)
+	process_physics_priority = -600
+	s.controller.router.set_meta(&"world_up_interaction",true)
+	s.room.set_meta("tick_found",-1)
+	s.room.set_meta("left_open",false)
+	parts.session = s
+	parts.data = data
+	parts.document = Components.Devices.document(data,s.room.region_id)
+	var issue := parts.install(s.state.value.enemies,s._activate)
+	if issue: push_error(issue)
+	if data.has("shortcut"):
+		parts.west = Components.ForestGate.new()
+		s.room.add_child(parts.west)
+		parts.west.install_closed(s)
+	if data.has("gun") and not s.state.has("gun"):
+		s.opening = Opening.new()
+		s.opening.install(s,FixedWorldProvider.point(data.gun))
+	if data.has("discover"): _discover(data,entry)
+	if data.has("gear"):
+		var gear := Gear.new()
+		s.room.add_child(gear)
+		gear.setup(s,data)
+	s.state.committed.connect(_refresh)
+	_refresh(s.state.revision)
+
+func bind_rewards() -> void:
+	if not parts.data.has("coins"): return
+	# The ordinary host creates the one catalog-backed scatter. Only the
+	# interaction stays visible through the room's own pickup artwork.
+	chest = session.room.physical_action("scatter22_" + parts.data.id) as WorldCoinChest
+	chest.radius = 35
+	chest.hide()
+	chest.set_process(false)
+	_refresh(session.state.revision)
+
+func _discover(data: Dictionary, entry: String) -> void:
+	discovery = data.discovery_event
+	# Replace the bridge's circular approach with the authored rectangle set.
+	session.passage_discoveries = session.passage_discoveries.filter(func(site): return site.id != discovery)
+	var event: Dictionary = session.content_catalog.lookup("events",discovery).row
+	var zones: Array = [data.discover] + data.get("other_discover",[])
+	for zone: Array in zones:
+		session.passage_discoveries.append({"id":discovery,"event":event,"passage":FixedWorldProvider.rect(zone),
+			"points":PackedVector2Array(),"radius":0})
+	if entry == data.discovery_entry:
+		session._observe_passages()
+
+func _refresh(_revision: int) -> void:
+	var state := session.state
+	var room := session.room
+	var known := not discovery.is_empty() and state.has(discovery)
+	if known and not room.get_meta("discovered",false):
+		room.set_meta("tick_found",tick if tick>=0 else -100)
+	room.set_meta("discovered",known)
+	room.set_meta("W",state.has("W"))
+	room.set_meta("coins",chest.amount if chest and chest.opened() else 0)
+	room.set_meta("gear",int(state.value.receipts.has(GEAR)))
+
+func _physics_process(_delta: float) -> void:
+	tick += 1
+	session.room.set_meta("tick",tick)
+
+# Reuse the catalog claim and grant transaction without legacy scenery.
+class Gear extends WorldRoomDressing:
+	func setup(s: OrdinaryRoomSession, data: Dictionary) -> void:
+		host = s
+		catalog = s.content_catalog
+		offers[GEAR] = catalog.lookup("rewards",GEAR).row
+		points[GEAR] = FixedWorldProvider.point(data.gear)-Vector2(0,18)
+		label = Label.new()
+		add_child(label)
+		set_physics_process(false)
+		host.controller.interact_requested.connect(interact)
+
+	func in_reach(id: String) -> bool:
+		return super(id) and host.player.grounded_contact() and host.player.position.distance_to(points[id]) <= 35
+
+	func interact() -> void:
+		if not host.state.value.receipts.has(GEAR) and in_reach(GEAR): claim(GEAR,host.state.revision)

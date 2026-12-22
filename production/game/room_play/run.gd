@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --path production --script res://game/room_play/run.gd -- [P02 left]
-## Add KEYS.json TRACE.json for one replay at --fixed-fps 60. Add chain for linked doors.
+## Add KEYS.json TRACE.json at --fixed-fps 60. Only archived inputs use legacy.
 const Visit = preload("session.gd")
 const Replay = preload("replay.gd")
 const Stage = preload("stage/host.gd")
@@ -29,6 +29,7 @@ func _start() -> void:
 		server = args[0].trim_prefix("server=")
 		_poll()
 	else:
+		if args.is_empty(): args = ["P01","wake","slot=local"]
 		_prepare(args)
 
 func _poll() -> void:
@@ -56,7 +57,7 @@ func _prepare(args: Array) -> void:
 	next_room = []
 	stopped = false
 	visits = {}
-	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","discovered"]
+	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","discovered","world","legacy"]
 	if scripted:
 		replay = Replay.new()
 		var error := replay.setup(args[2],args[3])
@@ -71,7 +72,7 @@ func _prepare(args: Array) -> void:
 		if pair.size() != 2: continue
 		match pair[0]:
 			"hp","ammo","energy","coins","gear": carry[pair[0]] = pair[1]
-			"progress","filter","frames","map","step","view": options[pair[0]] = pair[1]
+			"progress","filter","frames","map","step","view","slot": options[pair[0]] = pair[1]
 			"camera": options.curve = JSON.parse_string(FileAccess.get_file_as_string(pair[1]))
 			"toggle":
 				for at in pair[1].split(","):
@@ -80,7 +81,9 @@ func _prepare(args: Array) -> void:
 			"from": options.from = maxi(0,int(pair[1]))
 	if options.get("view","") not in ["","geometry"]:
 		return _fail("Unknown view")
-	if Stage.ENTRIES.has(id):
+	if "legacy" in flags and ("world" in flags or options.has("slot") or Stage.ENTRIES.has(id)):
+		return _fail("Legacy inputs require a compact room without a world slot")
+	if "legacy" not in flags:
 		if not _launch(id,entry): return
 	elif not _arrive(id,entry): return
 	physics_frame.connect(_drive)
@@ -118,7 +121,10 @@ func _launch(id: String, entry: String) -> bool:
 	seed(86)
 	stage = Stage.new()
 	stage.start_room = id
-	stage.start_edge = entry if entry else Stage.ENTRIES[id]
+	stage.start_edge = entry
+	stage.slot = options.get("slot","")
+	stage.wall_climb = carry.get("W",false)
+	stage.nocache = options.nocache
 	stage.scripted = options.replay
 	stage.geometry = options.get("view") == "geometry"
 	stage.boundary.connect(func(edge): _stop("已到试玩边界  "+edge))

@@ -5,6 +5,10 @@ extends FixedWorldRoom
 func _ready() -> void:
 	pass
 
+func _draw() -> void:
+	# The source's ledges are painted by the selected view.
+	pass
+
 func build_surface(data: Dictionary) -> void:
 	for group in ["solids", "ledges"]:
 		for raw: Array in data[group]:

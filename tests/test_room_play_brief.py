@@ -22,7 +22,8 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(plan["rooms"], ["P02"])
         self.assertIn("library/interruptible_sentry.gd", plan["reuse"]["P02"])
         self.assertEqual(set(plan["read"][2:]), {str(view), str(brief.ROOMS / "P02.json"),
-                                                str(brief.LIB / "bell.gd"), str(brief.LIB / "bell_art.gd")})
+                                                str(brief.LIB / "bell.gd"), str(brief.LIB / "bell_art.gd"),
+                                                str(brief.DAWN / "room.gd")})
         selected = replay.select(self.cases, plan["replay"].split("-q ")[1].split())
         expected = {name for name, c in self.cases.items() if c.args[0] == "P02"}
         self.assertEqual(set(selected), expected | {"chain"})
@@ -59,7 +60,9 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(shared["rooms"], sorted(self.rooms))
         self.assertEqual(shared["shared_or_unknown"], [str(brief.LIB / "setup.gd")])
         self.assertTrue(shared["replay"].endswith(" all"))
-        self.assertIn(str(brief.HOST / "session.gd"), shared["read"])
+        self.assertIn(str(brief.STAGE / "session.gd"), shared["read"])
+        self.assertIn(str(brief.STAGE / "source.gd"), shared["read"])
+        self.assertIn(str(brief.HOST / "world_parts.gd"), shared["read"])
 
     def test_bell_moves_independently_of_canal_which_keeps_its_guide(self):
         rooms = deepcopy(self.rooms)
@@ -114,10 +117,22 @@ class BriefTest(unittest.TestCase):
             self.assertEqual(plan["rooms"], [key])
             self.assertIn(str(brief.WORLD / (key + ".json")), plan["read"])
             self.assertNotIn(str(brief.LIB / "encounters.gd"), plan["read"])
+            expected = {"room_play_stage", "room_play_world", "plains_"+key.lower(), test}
+            if key == "P06":
+                expected.add("room_play_world_seams")
             self.assertEqual({cmd[-1] for cmd in plan["checks"] if cmd[0] == "godot"},
-                             {f"res://tests/{name}.gd" for name in ("room_play_stage", "plains_"+key.lower(), test)})
+                             {f"res://tests/{name}.gd" for name in expected})
             self.assertFalse(plan["missing_replay"])
             self.assertIsNone(plan["replay"])
+
+    def test_dawn_and_world_regressions_follow_consumers(self):
+        plan = self.plan("integration", brief.DAWN / "windworks.gd")
+        self.assertEqual(plan["rooms"], ["P05"])
+        for test in ("room_play_world_parts", "room_play_world", "room_play_world_seams"):
+            self.assertIn(f"res://tests/{test}.gd", [cmd[-1] for cmd in plan["checks"]])
+        self.assertEqual(self.plan("engineer", brief.DAWN / "shore.gd")["rooms"],
+                         ["P01", "P02", "P03", "P05", "P19"])
+        self.assertEqual(self.plan("engineer", brief.LIB / "world_opening.gd")["rooms"], ["P01"])
 
     def test_optional_slots_follow_reuse_and_unknowns_expand(self):
         rooms = deepcopy(self.rooms)
