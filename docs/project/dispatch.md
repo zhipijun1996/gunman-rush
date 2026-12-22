@@ -30,7 +30,7 @@
 
 生物按需交 enemy，机关行为与接入交 engineer，同场组合交 encounter。允许省略或提出新方案。区域定位不规定房型比例、元素数量或解法。区域原创需要比较时，先按同版事实分别委托独立作者，自由成案后匿名交区域总监取舍，区域独审另开。独审不替代首遇、质量主审与用户批准。队列中区域独审用 `review.mode=peer` 与 `review.role=region_review`，用 `review` 单独派初读。允许投递的当版对照依据列入 `review.read`，初读封存后才揭示。队列 approve 只记录该次独审。
 
-风铃平原按 [M9 旅程](journey.md) 核状态、选房与交接。先核[本轮授权](worklines/plains_m11/second/scope.md)。M9.1 已获用户确认，M11.3 首批用户退回，M11.3R 五项待选。新房先查用户期待或明确的自由授权。未选创意只在区域侧索引，按需取原件。
+风铃平原按 [M9 旅程](journey.md) 核状态、选房与交接。先核[本轮授权](worklines/plains_m11/second/scope.md)。M9.1 已获用户确认，M11.3 首批用户退回，M11.3R 用户已选惊跳蚱蜢，歇脚长腿鸟仅作储备，暂停制作。新房先查用户期待或明确的自由授权。未选创意只在区域侧索引，按需取原件。
 
 **以下为 M8 专用协议。** [M8 工作线](worklines/plains_m8/scope.md) 的 M8.4R 保留原提案与当时审核状态。[M8.4S 四案](variety.md)、[M8.5 开放双案](pair.md)、[M8.6 基础实验](study.md)、[M8.7 三案](trio.md)与 [M8.8 分案试作](concepts.md)各按当轮授权。旧版 candidates-84.zip 仅供明确指派的历史追溯，按需提取，禁止常规投递。旧包、旧提示和缓存回执不续用。
 

@@ -15,7 +15,7 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'P01 04 灰盒通过，M9.5 P02 与 P03 灰盒待审，M11.3R 首批退回，新机制等用户选择，保留三项，暂停后续制作'
+HOLD = 'P01 04 灰盒通过，M9.5 P02 与 P03 灰盒待审，M11.3R 已选惊跳蚱蜢，共保留四项，歇脚长腿鸟仅作储备，暂停后续制作'
 
 
 def approvals():
