@@ -7,7 +7,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = 'docs/project/knowledge/plains.json'
-CATALOG = 'docs/project/worklines/plains_m11/catalog.json'
+ARCHIVE = 'docs/project/worklines/plains_m11'
+CATALOG = ARCHIVE + '/second/catalog.json'
 MOODS = ('喜欢', '有潜力', '不考虑', '未选')
 STAGES = ('已选创意', '已深化', '独立场验证', '正式入库', '已应用')
 
@@ -24,7 +25,10 @@ def read(name):
 def index(catalog):
     ensure(re.fullmatch(r'P-M[0-9]+-[0-9]+', catalog['edition']), '平原批次无效')
     rows = catalog['ideas']
-    ensure(len(rows) >= 15, '本批新案不足十五个')
+    ensure(isinstance(rows, list) and rows, '空白选择单')
+    if catalog['edition'] == 'P-M11-2':
+        ensure(len(rows) == 5, '本轮只交五项')
+        ensure(len({x['hook'] for x in rows}) == len(rows), '重复规则')
     ensure([x['id'] for x in rows] == [f'{i+1:02}' for i in range(len(rows))], '编号重复或缺失')
     ensure(len({row['title'] for row in rows}) == len(rows), '标题重复')
     for x in rows:
@@ -83,7 +87,7 @@ def library(book, catalog):
         if key != '整体' and record['mood'] == '喜欢':
             row = bank[key]
             facts[key] = dict(key=key, name=row['title'], stage=STAGES[0],
-                              rule=row['play'], limit=row['risk'], note=record['note'])
+                              rule=row['hook'], limit=row['risk'], note=record['note'])
     return facts, chosen
 
 

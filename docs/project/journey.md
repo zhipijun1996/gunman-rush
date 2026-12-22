@@ -2,7 +2,7 @@
 
 先听取[用户的区域选择与单房期待](idea_selection.md)，获准后再[深化](region_creation.md)。沿可走路线判断出现与留白，区域审核版和当前候选分开。
 
-仅供调度与区域总监。风铃平原先核 [M11 交接](worklines/plains_m11/scope.md) 的当前授权与 [M9 旅程](worklines/plains_m9/scope.md)。M8.4R 保留为历史提案。M9.0 只整理依据与流程，M9.1 规划已通过。[P01 二创 04](worklines/plains_m9/reprise.md) 已通过灰盒审核。[M9.3 第二房](worklines/plains_m9/p02.md)的隐藏体验退回。M9.3R、M9.4 已退回，接续 [M9.5 开场三房](worklines/plains_m9/lessons.md)。保留 04，P02 与 P03 重做后等用户审核，暂停接入和后续房间。
+仅供调度与区域总监。风铃平原先核 [M11 交接](worklines/plains_m11/second/scope.md) 的当前授权与 [M9 旅程](worklines/plains_m9/scope.md)。M8.4R 保留为历史提案。M9.0 只整理依据与流程，M9.1 规划已通过。[P01 二创 04](worklines/plains_m9/reprise.md) 已通过灰盒审核。[M9.3 第二房](worklines/plains_m9/p02.md)的隐藏体验退回。M9.3R、M9.4 已退回，接续 [M9.5 开场三房](worklines/plains_m9/lessons.md)。保留 04，P02 与 P03 重做后等用户审核，暂停接入和后续房间。
 
 ```sh
 python3 tools/m9/journey.py status

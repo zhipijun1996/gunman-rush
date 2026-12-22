@@ -22,7 +22,7 @@ class Market(unittest.TestCase):
 
     def test_kept(self):
         out = report(self.book, self.catalog, 'P02')
-        self.assertGreaterEqual(out['proposals'], 15)
+        self.assertEqual(out['proposals'], 5)
         self.assertTrue({'reed','porter','parasol'} <= out['kept'].keys())
         self.assertNotIn('preferences', out)
         self.assertNotIn('quote', str(out))
@@ -41,6 +41,7 @@ class Market(unittest.TestCase):
         self.assertEqual(prefs['整体'], '其它')
         refs = room_refs('P19', dict(self.req, ideas=['01']), self.book, self.catalog)
         self.assertEqual(set(refs[0]), {'阶段', '设想'})
+        self.assertEqual(refs[0]['设想'], self.catalog['ideas'][0]['hook'])
         self.vote(f'01 未选 {self.a} ｜ 仅备注')
         self.assertIn('01', library(self.book, self.catalog)[0])
         self.vote(f'01 不考虑 {self.a}')
@@ -100,11 +101,17 @@ class Market(unittest.TestCase):
         proof = read(folder / 'verification.json')
         self.assertEqual(sha256((ROOT / CATALOG).read_bytes()).hexdigest(), seal['catalog'])
         self.assertEqual(seal['edition'], self.catalog['edition'])
-        self.assertEqual(set(seal['art']), {x['id'] for x in self.catalog['ideas']})
+        self.assertEqual(set(seal['art']), {x['id'] + suffix for x in self.catalog['ideas']
+                                            for suffix in ('a','b')})
         self.assertEqual(len(set(seal['art'].values())), len(seal['art']))
-        self.assertFalse(proof['errors'])
+        interaction = read(folder / 'extras.json')
+        self.assertFalse(proof['errors'] or interaction['errors'])
+        self.assertEqual(interaction['digest'], proof['digest'])
+        self.assertTrue(all(interaction[k] for k in ('storageDenied', 'touchSwipe', 'replay',
+                                                      'freeze', 'rapidSwitch', 'autoOnce')))
+        self.assertTrue(all(x['frames'] == 2 * len(self.catalog['ideas']) for x in proof['cases']))
         self.assertEqual(proof['digest'], seal['digest'])
-        self.assertTrue(all(x['seen'] == len(seal['art']) for x in proof['cases']))
+        self.assertTrue(all(x['seen'] == len(self.catalog['ideas']) for x in proof['cases']))
         self.assertTrue(any(x['width'] <= 390 for x in proof['cases']))
 
     def test_mobile_build(self):
@@ -118,3 +125,33 @@ class Market(unittest.TestCase):
             self.assertNotIn('/*DATA*/', page)
             self.assertIn('data:image/svg+xml;base64,', page)
             self.assertIn(r'\u003c/script>', page)
+
+    def test_archived_vote_cannot_cross_batches(self):
+        from work_market import ARCHIVE, index
+        old = read(ARCHIVE + '/catalog.json')
+        decision = read(ARCHIVE + '/decision.json')
+        self.assertEqual(fingerprint(old), decision['fingerprint'])
+        self.assertEqual(decision['opinion'], 'reject_all')
+        with self.assertRaises(ValueError):
+            parse('风铃平原 ' + old['edition'] + '\n01 喜欢 ' + self.a, self.catalog)
+        with self.assertRaises(ValueError):
+            index(dict(self.catalog, ideas=self.catalog['ideas'][:-1]))
+        self.assertNotEqual(self.catalog['edition'], old['edition'])
+
+    def test_pair_privacy(self):
+        from idea_shelf.build import render
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = b'<svg viewBox="0 0 800 420"/>'
+            (root / '01a.svg').write_bytes(first)
+            (root / '01b.svg').write_bytes(first)
+            card = dict(self.catalog['ideas'][0], risk='internal-note', art='private-text')
+            batch = dict(edition='test', ideas=[card])
+            with self.assertRaises(ValueError):
+                render(batch, root, '测试', '', '0', paired=True)
+            (root / '01b.svg').write_text('<svg viewBox="0 0 800 420"><g/></svg>')
+            page = render(batch, root, '测试', '', '0', paired=True)
+            self.assertNotIn('internal-note', page)
+            self.assertNotIn('private-text', page)
+            self.assertNotIn('风铃平原', page)
+            self.assertEqual(page.count('data:image/svg+xml;base64,'), 2)
