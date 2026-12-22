@@ -15,7 +15,7 @@ from tools.m8.region import read, require
 
 ARCHIVES = ROOT / 'docs/project/worklines/plains_m8'
 REVIEWED = 'b7c6f77ba4098ae3f63fa6993e0a06afbeb4a36c687950576b9e8b9e51c40a4d'
-HOLD = 'P01 04 灰盒通过，M9.5 P02 与 P03 灰盒待审，M10.6 区域提案待审，暂停后续制作'
+HOLD = 'P01 04 灰盒通过，M9.5 P02 与 P03 灰盒待审，M11.3 区域创意等用户选择，保留三项，暂停后续制作'
 
 
 def approvals():
@@ -120,7 +120,7 @@ def status(data):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
     key = sha256(raw).hexdigest()
     require(key == REVIEWED, '规划依据与用户审核版不同，须核对变动后再接续')
-    return dict(version='M10.6', region_approved='M9.1', current='P03', state=HOLD,
+    return dict(version='M11.3', region_approved='M9.1', current='P03', state=HOLD,
                 opening=reviewed_opening(),
                 construction=False, sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),

@@ -90,6 +90,18 @@ def projections(base, room, seed, *, legacy=False):
     if focus.strip():
         common['体验'] = screened_text(focus.decode().strip(), 80)
         screen_room_text(room, common['体验'])
+    # Internal notes and user identity never enter the anonymous packets.
+    expectation = base + '/expectation.json'
+    refs = []
+    if local(expectation).exists():
+        from work_market import BOOK, CATALOG, room_refs
+        req = json.loads(read(local(expectation)))
+        refs = room_refs(room, req, load(local(BOOK)), load(local(CATALOG)))
+        require(bool(focus.strip()) == (req['mode'] == 'experience'),
+                '有期待时给一句匿名体验，明确自由时留空')
+        for ref in refs:
+            screen_room_text(room, screened_text(ref['设想'], 220))
+        sources.update(hashes([expectation, BOOK, CATALOG]))
     request = base + '/regional.json'
     if local(request).exists():
         from m10.region import current, handoff
@@ -107,6 +119,9 @@ def projections(base, room, seed, *, legacy=False):
         rng.shuffle(groups)
         item = dict(common, 可用行为范围=groups, 权限=('主动探索原创体验，可以提出新交互，也可用现有规则创造。'
                          if seat == 'c' else '使用已有生物、机关和角色能力，自由组合。'))
+        if refs and seat == 'c':
+            item['可选创意'] = refs
+            item['参考范围'] = '可用、可改、可放下。创意须另行验证。'
         yield seat, {'brief.json':serialize(item), 'flow.md':FLOW.encode(), 'craft.md':CRAFT.encode()}, sources
 
 

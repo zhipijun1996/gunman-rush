@@ -24,6 +24,36 @@ class Concepts(unittest.TestCase):
         (self.root / 'intent.md').write_text('保密的区域判断')
         (self.root / 'drafts').mkdir()
 
+    def test_idea_handoff(self):
+        from work_market import issue
+        with self.assertRaises(ValueError):
+            issue(self.base, 'P19')
+        path = self.root / 'expectation.json'
+        req = dict(room='P19', quote='私有原话', source='本轮用户', mode='experience', ideas=['parasol'])
+        save(path, req)
+        with self.assertRaises(ValueError):
+            issue(self.base, 'P19')
+        focus = '路过时能留意到藏起来的地方。'
+        (self.root / 'focus.txt').write_text(focus)
+        self.assertEqual(issue(self.base, 'P19'), run(self.base, 'P19', 'verify'))
+        for seat in SEATS:
+            brief = load(self.root / 'packets' / seat / 'brief.json')
+            self.assertEqual(focus, brief['体验'])
+            self.assertEqual('可选创意' in brief, seat == 'c')
+            for hidden in ('私有原话','本轮用户','parasol','铃禾','P19','兜粉虫'):
+                self.assertNotIn(hidden, str(brief))
+        save(path, dict(req, quote='修改过'))
+        with self.assertRaises(ValueError):
+            run(self.base, 'P19', 'verify')
+
+    def test_free_single(self):
+        from work_market import issue
+        save(self.root / 'expectation.json', dict(room='P19', mode='free', source='测试', quote='自由发挥'))
+        issue(self.base, 'P19', single=True)
+        brief = load(self.root / 'packet' / 'brief.json')
+        self.assertNotIn('可选创意', brief)
+        self.assertNotIn('体验', brief)
+
     def test_opt_in_regional_projection(self):
         import json
         from unittest.mock import patch
