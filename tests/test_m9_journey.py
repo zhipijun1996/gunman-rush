@@ -37,7 +37,7 @@ class JourneyReview(unittest.TestCase):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
-    def test_p04_greybox_awaits_user_review(self):
+    def test_p04_v4_held_after_user_review(self):
         current = status(self.data)
         self.assertEqual(current['current'], 'P04')
         self.assertFalse(current['construction'])
@@ -46,7 +46,7 @@ class JourneyReview(unittest.TestCase):
         self.assertIn('未授权 P04 美术、改 P11 或替换默认战役', current['state'])
         self.assertTrue(current['handoff'].endswith('/plains_p04/scope.md'))
         packet = room_packet(self.data, 'P04')
-        self.assertEqual(packet['status'], '灰盒待用户审核')
+        self.assertEqual(packet['status'], 'v4 灰盒未通过，暂停')
         for fact in ('教学后', '横向', '地刺限制落脚点', '下方有隐藏入口', '互不依赖'):
             self.assertIn(fact, packet['detail'])
 

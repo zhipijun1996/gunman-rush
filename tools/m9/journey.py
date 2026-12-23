@@ -19,7 +19,7 @@ M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
 STATE = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
          'M12.8 已通过。M12.13 七房统一入口、两处接缝与五房《晨潮》美术待用户审核。未全区连通。'
-         'P04 动态灰盒内部验收通过，待用户审核。未授权 P04 美术、改 P11 或替换默认战役。')
+         'P04 v4 未通过用户审核，暂停。未授权 P04 美术、改 P11 或替换默认战役。')
 HANDOFF = 'docs/project/worklines/plains_p04/scope.md'
 TRIAL = {
     'P01': '《晨潮》待审，d001 通 P02。d223 未接森林。',
@@ -170,7 +170,7 @@ def room_packet(data, rid):
     elif rid == 'P03':
         state, detail = '灰盒通过', 'M12.0 仅通过灰盒。下段可等扑过，上段可左偏落点或右跳避让，失手落稳再试。基础动作往返两个左口，门下不可误出。无壁攀防高处绕入东区，壁攀后回访取齿轮，从东落回主路不需壁攀。'
     elif rid == 'P04':
-        state, detail = '灰盒待用户审核', '教学后从右向左横向穿越，地刺限制落脚点。下方有隐藏入口，基础动作可取收藏，取物与发现隐口互不依赖。'
+        state, detail = 'v4 灰盒未通过，暂停', '教学后从右向左横向穿越，地刺限制落脚点。下方有隐藏入口，基础动作可取收藏，取物与发现隐口互不依赖。'
     return dict(version=current['sha256'][:12], scope='调度与区域总监内部，禁作首稿输入',
                 state=current['state'], room=rid, status=state, detail=detail,
                 trial=TRIAL.get(rid, '保留单独入口。' if rid == 'P11' else '未列入本轮试玩。'),

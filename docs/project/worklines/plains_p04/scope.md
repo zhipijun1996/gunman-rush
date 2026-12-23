@@ -1,6 +1,6 @@
 # P04 动态灰盒
 
-**P04 v4 动态灰盒已通过同版独审和总监裁决，待用户审核。** [私有审核页](https://plains-p04-landing.zhipijun1996.chatgpt.site)已发布，可直达[取物实录](https://plains-p04-landing.zhipijun1996.chatgpt.site/#gear)、[整房图](https://plains-p04-landing.zhipijun1996.chatgpt.site/#overview)、[上层对照](https://plains-p04-landing.zhipijun1996.chatgpt.site/#upper)和[路线](https://plains-p04-landing.zhipijun1996.chatgpt.site/#route)。云端预览中继超时，未验证手机真机。队列停在 P04，未批准制作正式美术或换房。
+**P04 v4 动态灰盒未通过用户审核，暂停。** 送审归档保留历史记录。当前决定见[暂停回执](v4_hold.json)。[私有审核页](https://plains-p04-landing.zhipijun1996.chatgpt.site)已发布，可直达[取物实录](https://plains-p04-landing.zhipijun1996.chatgpt.site/#gear)、[整房图](https://plains-p04-landing.zhipijun1996.chatgpt.site/#overview)、[上层对照](https://plains-p04-landing.zhipijun1996.chatgpt.site/#upper)和[路线](https://plains-p04-landing.zhipijun1996.chatgpt.site/#route)。云端预览中继超时，未验证手机真机。队列停在 P04，未批准制作正式美术或换房。
 
 用户初次要求
 
@@ -18,10 +18,16 @@
 
 ## 接续
 
+用户看过 P04 v4 后的原话
+
+> v4比v3还要糟糕太多了！这种不规则岩层很丑。以后都不要用。为什么会退步这么大
+
+**长期项目偏好。** 今后不再使用 v4 这类不规则岩层，尤其是用厚重弧腹、卷尾尖角或扭曲岩块串起落脚点的造型。其他曲线和自然岩壁不在此限。选稿与造型复核时按此把关，匿名首稿和首遇材料不附旧图或用户批评。
+
 - 在仓库根目录运行 `python3 tools/m9/journey.py status` 和 `python3 tools/m9/journey.py room P04` 核对进度。已批准的 M9.1 区域规划保留原版。首稿只发匿名材料。
 - [单房队列](../../room_queue.md)保留原下路体验单稿，`count=1` 对应这份历史委托。v3 的上层路线方案和 v4 的构图方案分别在 `v3/routes/`、`v4/routes/`，编号各自独立。
 - 首访从 P03 经 d003 进入，向左经 d004 到 P05。用基础动作验证横向过刺、落脚选择及失误恢复。收藏与下方入口可独立发现。d010 靠近揭示，未制作的 P17 留待双向接通后补验。
-- 按[灰盒验收](../../grey_gate.md)核对同版动态证据、独立首遇与各项独审、两侧实际过缝及美术可实现性。整房图和实机录像已送审，等用户明确批准再交接。
+- 按[灰盒验收](../../grey_gate.md)核对同版动态证据、独立首遇与各项独审、两侧实际过缝及美术可实现性。本房暂停，等用户明确下一步。
 
 ## v4 折翼与带齿长跨
 
@@ -52,6 +58,7 @@ unzip -n docs/project/worklines/plains_p04/wings.zip
 unzip -n docs/project/worklines/plains_p04/crossing.zip
 unzip -n docs/project/worklines/plains_p04/upper.zip
 sha256sum --quiet -c build/p04-job/v4/seams/sources.sha256
+python3 tools/work_grey_gate.py build/p04-job/group user docs/project/worklines/plains_p04/v4_hold.json
 python3 tools/work_room_queue.py build/p04-job/queue status
 python3 tools/work_spatial.py build/p04-job/group status
 python3 tools/work_grey_gate.py build/p04-job/group status
