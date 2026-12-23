@@ -354,7 +354,9 @@ class SpatialReview(unittest.TestCase):
         v = self.solo(route=route)
         full = dict(route=route, start_frame=0, end_frame=899, continuous_frames=900)
         self.report(v, 'first')
-        self.report(v, 'art_review', 'rework', basis='play')
+        self.report(v, 'art_review', 'rework', basis='play', segment='入口整图与转角平台的轮廓')
+        with self.assertRaisesRegex(ValueError, '美术未通过'):
+            self.pass_production(v)
         with self.assertRaises(ValueError):
             self.report(v, 'art_review', reviewer='fresh', coverage=full)
         result = self.report(v, 'gameplay_review', coverage=full)

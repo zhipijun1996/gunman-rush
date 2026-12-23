@@ -1,6 +1,6 @@
 # P04 动态灰盒
 
-**P04 v3 动态灰盒已通过同版独审和总监裁决，待用户审核。** [私有审核页](https://plains-p04-landing.zhipijun1996.chatgpt.site)已更新，可直达[取物实录](https://plains-p04-landing.zhipijun1996.chatgpt.site/#gear)、[整房图](https://plains-p04-landing.zhipijun1996.chatgpt.site/#overview)和[路线](https://plains-p04-landing.zhipijun1996.chatgpt.site/#route)。云端预览中继超时，尚未验证手机真机。队列停在 P04，未获准制作正式美术或换房。
+**P04 v4 动态灰盒已通过同版独审和总监裁决，待用户审核。** [私有审核页](https://plains-p04-landing.zhipijun1996.chatgpt.site)已发布，可直达[取物实录](https://plains-p04-landing.zhipijun1996.chatgpt.site/#gear)、[整房图](https://plains-p04-landing.zhipijun1996.chatgpt.site/#overview)、[上层对照](https://plains-p04-landing.zhipijun1996.chatgpt.site/#upper)和[路线](https://plains-p04-landing.zhipijun1996.chatgpt.site/#route)。云端预览中继超时，未验证手机真机。队列停在 P04，未批准制作正式美术或换房。
 
 用户初次要求
 
@@ -12,16 +12,54 @@
 
 用户看过 v2 后指出左上空置、怪物站位不合适，要求先推敲人物移动路线，再重做整个上半区，保留作者的创作空间。反馈原文见 `build/p04-job/v3/user.json`，对应 v2 的 `hold`。
 
+用户看过 v3 后指出空中地刺与平台彼此割裂，要求保留成熟玩法，重做上半区构图并检验跟随镜头下的连续体验。原话见 `build/p04-job/v4/user.json`，对应 v3 的 `hold`。
+
 本轮只做 P04 动态灰盒。P04 正式美术、P11 改动和默认战役替换均未获授权。M12.8 已通过。[M12.13](../plains_m12/production.md) 的七房统一入口、两处接缝与五房《晨潮》美术仍待用户审核。
 
 ## 接续
 
 - 在仓库根目录运行 `python3 tools/m9/journey.py status` 和 `python3 tools/m9/journey.py room P04` 核对进度。已批准的 M9.1 区域规划保留原版。首稿只发匿名材料。
-- [单房队列](../../room_queue.md)保留原下路体验单稿，`count=1` 对应这份历史委托。v3 按本轮授权另由两位作者独立构思上半区路线骨架 01、02，见 `v3/routes/`。
+- [单房队列](../../room_queue.md)保留原下路体验单稿，`count=1` 对应这份历史委托。v3 的上层路线方案和 v4 的构图方案分别在 `v3/routes/`、`v4/routes/`，编号各自独立。
 - 首访从 P03 经 d003 进入，向左经 d004 到 P05。用基础动作验证横向过刺、落脚选择及失误恢复。收藏与下方入口可独立发现。d010 靠近揭示，未制作的 P17 留待双向接通后补验。
-- 按[灰盒验收](../../grey_gate.md)核对同版动态证据、独立首遇与各项独审、两侧实际过缝及美术可实现性。本版已送用户审核，等明确批准再交接。
+- 按[灰盒验收](../../grey_gate.md)核对同版动态证据、独立首遇与各项独审、两侧实际过缝及美术可实现性。整房图和实机录像已送审，等用户明确批准再交接。
 
-## v3 从桥翼登高到左龛
+## v4 折翼与带齿长跨
+
+基线 `306f5619a`，[房源](../../../../production/rooms/play/P04.json)摘要前缀 `a695ac4fd8`，视图 `22f4f5aa86`。构建指纹 `9818628e80eef1b8fcfb9f7c7f1dd6e92f4f723eb60aac9c6474bed98895ab08`，见 `v4/final.json`（`stage=await_user`、`user=pending`）。证据路径相对 `build/p04-job/`。
+
+**选 02 的理由。** 01 把带刺的弧台一路排到顶，清掉飞敌后容易重复同一种跳法。02 从右侧短翼连升，登顶换成长距离助跑，最后隔缝再升领奖。主创把下两阶连成桥翼，在顶部留出真正可跌落的断口。长跨的反拱托住凹槽，收尾翼与西门弧檐间留出回落口。上层 13 段地刺沿实体边缘铺开，不再单独悬挂。见 `v4/direction.md`、`composition.md`、`layout.md`。以下坐标按实装与回放，已覆盖预案中的早期尺寸。
+
+- **登高。** 右桥栅 y835 起步，沿两阶 y685、493 抵长跨右岸 y308。取消上层西向起攀浮栅，左来须穿桥下绕到右栅，回访路程更长。逆行和起攀已分段验证，未从左门连续跑完取物全程。下层西桥栅仍可接住从上阶失足的玩家。
+- **换位与越槽。** 飞羽铃哨在 (1327,175)。`gear` 第 345 步首次预警时贴近画面左上，与 HUD 短暂重叠。第 384 步扇射。玩家从下方跑过，转身向右开枪，借反冲向左跨过 244 像素宽的槽。第 486 步落低岸 y367，铃哨仍有 4 血。第二轮出弹时铃哨已在右框外。停步样本 `press` 扣 1 心，`fire` 连射两枪清敌再拾齐 20 金。
+- **末翼。** 先登 y244 的净阶，再跳上 y156 的实心领奖阶，站稳后按 W 或 ↑ 领取 (502,156) 的 TG01。向左走落，不能原地下穿。门前地面约在第 783 步入画，第 789 步着地，保留 5 心。左门高栅反抢的两次样本都未登上末翼，未穷举捷径。
+
+[回放与按键](../../../../tools/room_play/p04/README.md)使用 Godot 4.7.2、60 Hz。独立试玩用 `godot --path production --script res://game/room_play/run.gd -- P04 right`，不读写原槽。隔离存档实测当前房或缓存含 v3 布局会拒载，文件保持原样。同版重载正常。
+
+**验证范围。** 流程回归 81 项、房内专项 122 项通过。旧西门门楣测试起点落入新弧墙，正式脚本已修正起点并保留原断言，重跑接缝 139 项通过（`v4/qa/seams.log`），西门补测 65 项通过。10 组下路和门段回放共 3893 步，玩家位置和镜头与 v3 一致，飞敌坐标改变。d010 只验本侧退回，P17 未接。详见 `v4/qa/process.log`、`core/`、`seams/`、`walk/`。
+
+**终审保留三项观察，见 `v4/director.json`。**
+
+1. 首次预警时翅尖出框，血条短暂遮住敌身。约第 356 步脱离遮挡，距放弹约 0.47 秒。
+2. 领取演出中大小齿轮同时出现，首次观看可能误以为还能再领。实际只入账一件 TG01。
+3. 离开领奖阶前看不见旧栅，落地前约 0.1 秒才看见地面。持续向左和松手两个样本都落在宽阔无刺的实地。
+
+### v4 恢复
+
+归档恢复已实测。在同版代码的干净副本中，从仓库根目录按顺序解压。先恢复 v4，再补 v3 与更早证据。`-n` 防止旧文件覆盖新版队列。
+
+```sh
+unzip -n docs/project/worklines/plains_p04/wings.zip
+unzip -n docs/project/worklines/plains_p04/crossing.zip
+unzip -n docs/project/worklines/plains_p04/upper.zip
+sha256sum --quiet -c build/p04-job/v4/seams/sources.sha256
+python3 tools/work_room_queue.py build/p04-job/queue status
+python3 tools/work_spatial.py build/p04-job/group status
+python3 tools/work_grey_gate.py build/p04-job/group status
+```
+
+整房图为 `v4/panorama.png`。同目录 `gear.mp4` 走取物全程，`press.mp4` 和 `fire.mp4` 从 t290 起对比停步与反击，`main.mp4` 走下路。原速无声，时码见 `v4/capture/README.md`，操作与视图边界见 `v4/probes.md` 和 `v4/view.md`。
+
+## v3 历史记录 · 从桥翼登高到左龛
 
 基线 `009725e7c`，[房源](../../../../production/rooms/play/P04.json)摘要前缀 `63180757e8`，视图 `bcdfb94292`。构建指纹 `60963ba75952afea63127518f7c3de37599ef49c7ff019d622446836050f80bd`，见 `v3/final.json`（`stage=await_user`、`user=pending`）。以下证据路径相对 `build/p04-job/`。
 
@@ -32,7 +70,7 @@
 - 飞羽铃哨 `wing` 固定在 (1390,156)，9 血，索敌 580，平飞弹程 462。普通视野宽 800。t453 画外起手，t460 被刺座遮挡取消，没有出弹。t521 再次预警时射手和落点同屏，0.65 秒后发出三枚扇形弹。留敌短跳能穿过，回身枪打偏也能越刺。多按 8 帧会撞敌。晚 50 帧起跳可能在 t592 中弹、t608 落刺，隔 16 帧扣两心，回右门。
 - `species.d44f4f270319` 从单发改绑 `enemy.fan_sentry`，将来装配同物种也用飞羽行为。未查到其他已装配的同物种实例。无增益时掉四枚各 5 金，共 20 金，比 v2 多 15 金。拾取后才入账，击杀、TG01 和探井各自独立。核验见 `v3/system.md` 和 `v3/core/`。
 - 10 组下路和门段回放共 3893 步，与 v2 同输入的位置、镜头和状态一致。房内专项 61 项、接缝 139 项。定位专项与连续输入分别留证。d010 仅验本侧回退，未验 P17 跨房。此前 P09 旧记录不符的问题不在本轮范围。
-- [按键与复现命令](../../../../tools/room_play/p04/README.md)使用 Godot 4.7.2、60 Hz。独立试玩运行 `godot --path production --script res://game/room_play/run.gd -- P04 right`。同版重载已验。按宿主校验，旧 m13 槽若当前或缓存含旧 P04 布局，会拒载且不迁移。未实际加载旧槽，保留原档即可。
+- 历史输入见 `v3/gear.keys`、`v3/press.keys`、`v3/fire.keys` 与 `v3/probes/`，使用 Godot 4.7.2、60 Hz。独立试玩运行 `godot --path production --script res://game/room_play/run.gd -- P04 right`。同版重载已验。按宿主校验，旧 m13 槽若当前或缓存含旧 P04 布局，会拒载且不迁移。未实际加载旧槽，保留原档即可。
 
 ### 终审保留的观察项
 
@@ -40,9 +78,9 @@
 - t453 的画外预警虽被取消，仍会请求警示音。t675 另有一次画外追射，取物路线已在弹程外，回头时未验。录像无声，未实听预警。
 - 首遇抽帧能看懂领奖结果，但没能确认按键。键鼠试玩时在左龛站稳后按 W 或 ↑ 主动领取，取物片尾仍在 P04。质量主审与专业独审使用游戏内按键回放，总监依据抽帧和 60 Hz 轨迹裁决。详见 `v3/director.json`。
 
-### v3 恢复
+### v3 单独恢复
 
-在同版代码的干净副本中，从仓库根目录依次执行。先解 v3 包，再用 `upper.zip` 补齐 v1、v2 历史证据。`-n` 保留先解出的本版队列与封存记录。
+在 v3 代码的干净副本中，从仓库根目录依次执行。先解 v3 包，再用 `upper.zip` 补齐 v1、v2 历史证据。`-n` 保留先解出的本版队列与封存记录。
 
 ```sh
 unzip -n docs/project/worklines/plains_p04/crossing.zip

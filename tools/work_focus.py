@@ -2,7 +2,7 @@
 import argparse
 import secrets
 from dispatch import local, require, load, single_writer
-from work_concepts import projections
+from work_concepts import CRAFT_VERSION, projections
 from work_isolate import digest, read
 from work_screen import write_new
 
@@ -16,7 +16,7 @@ def run(base, room, action, seed=None):
     root = lock.parent
     folder = root / 'packet'
     with single_writer(lock):
-        craft_version = 2
+        craft_version = CRAFT_VERSION
         if action == 'prepare':
             require(not lock.exists() and not folder.exists(), '请换新目录')
             if seed is None:

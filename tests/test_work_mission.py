@@ -29,6 +29,7 @@ class MissionTest(unittest.TestCase):
         legacy = plan(VISIT)
         self.assertEqual(legacy, plan(dict(VISIT, mission={})))
         self.assertEqual((legacy['count'], legacy['brief']), (4, ''))
+        self.assertIn('composition', legacy['deepen'])
         self.assertTrue(for_role(legacy, 'director')['问题'])
         defaults = dict(landmark='duo', connector='solo', play='duo',
                         explore='studio', feature='studio', service='solo')
@@ -36,6 +37,8 @@ class MissionTest(unittest.TestCase):
         for key, recommended in defaults.items():
             result = plan(dict(VISIT, mission=dict(primary=key)))
             self.assertEqual(result['mode'], recommended)
+            self.assertEqual(result['deepen'].count('composition'), 1)
+            self.assertIn('重组', for_role(result, 'composition')['问题'])
             self.assertEqual(set(result['review']), {'director', 'art_review', 'gameplay_review'})
             self.assertEqual(len(set(result['review'].values())), 3)
             self.assertNotIn(result['review'], reviews)

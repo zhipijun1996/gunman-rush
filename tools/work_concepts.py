@@ -25,11 +25,19 @@ CRAFT_V1 = """# 空间与玩法
 按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
 让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
 """
-CRAFT = """# 空间与玩法
+CRAFT_V2 = """# 空间与玩法
 灵感从哪里来由你决定。保留给定边界、接缝、首访能力与落脚面条件。
 细化平台前先粗画整房的人物移动路线骨架，文字箭头或简图都行。顺着来路想，玩家看到什么才想动，怎样抵达下一处，绕开或失手后又能从哪里接回去？
 让空间和行动一起变化。按需要选用行为，危险给人看清和反应的机会。留白可以让人辨向、回望或喘息。骨架随构思改，不限走法，不另交。
 """
+CRAFT = """# 空间与玩法
+灵感从哪里来由你决定。保留给定边界、接缝、首访能力与落脚面条件。
+细化平台前先粗画整房的人物移动路线骨架，同时推敲场景结构。远看整房，哪些形体和空隙让人认出这个地方？走近看，平台和可能的危险怎样顺着或改变这些形体，合成一幅画面？
+顺着来路想，玩家看到什么才想动，怎样抵达下一处，绕开或失手后又能从哪里接回去？遇到危险时能否看清并反应？试着变一下轮廓，看走法怎样变，再用走法反过来改构图。
+造型、数量和走法自定，留白也可以有价值。文字箭头或简图都行，草稿随时可改，不另交。
+"""
+GUIDES = {1: CRAFT_V1, 2: CRAFT_V2, 3: CRAFT}
+CRAFT_VERSION = 3
 FIRST_VISITS = {'P01': ('start', 'd001'), 'P02': ('d001', 'd002'), 'P03': ('d002', 'd003')}
 
 
@@ -76,10 +84,10 @@ def opening(base, room, *, legacy=False):
     return common, hashes(paths)
 
 
-def projections(base, room, seed, *, legacy=False, craft_version=2):
+def projections(base, room, seed, *, legacy=False, craft_version=CRAFT_VERSION):
     # Both single and multi-author receipts bind the exact anonymous craft text.
-    require(craft_version in (1, 2), '未知构思指引版本')
-    craft = CRAFT if craft_version == 2 else CRAFT_V1
+    require(type(craft_version) is int and craft_version in GUIDES, '未知构思指引版本')
+    craft = GUIDES[craft_version]
     if room in FIRST_VISITS:
         common, sources = opening(base, room, legacy=legacy)
     else:
@@ -139,7 +147,7 @@ def run(base, room, action):
     with single_writer(lock):
         desk = lock.parent / 'packets'
         legacy = False
-        craft_version = 2
+        craft_version = CRAFT_VERSION
         if action == 'prepare':
             require(not desk.exists() and not lock.exists(), '不可复用派工目录')
             seed = secrets.token_hex(12)

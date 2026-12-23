@@ -46,7 +46,8 @@ class Isolate(unittest.TestCase):
             self.assertFalse((self.target / name).samefile(ROOT / original))
         self.assertEqual(load(self.receipt)['sources'], hashes([self.job, *packet['只读入口']]))
         self.assertEqual(set(load(self.receipt)['files']), files)
-        self.assertIn('人物移动路线骨架', (self.target / 'SKILL.md').read_text())
+        for phrase in ('人物移动路线骨架', '场景结构', '平台', '危险', '构图'):
+            self.assertIn(phrase, (self.target / 'SKILL.md').read_text())
         for file in self.target.iterdir():
             for hidden in ('P11', self.base, 'jobs/', *packet['只读入口']):
                 self.assertNotIn(hidden, file.read_text(encoding='utf-8'))

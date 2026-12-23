@@ -55,7 +55,7 @@ DEFAULT_REVIEW = dict(art_review='实际视野中，形体层次和行动线索�
                       director='这段体验对所在区域有何价值？')
 QUESTIONS = {
     'level': '往返实走时，空间和行动怎样共同支持这段经历？',
-    'composition': '哪些形体和留白能让人在移动中读懂整房？',
+    'composition': '整房和近处各有什么造型值得保留？试着重组平台、空隙与危险，沿角色视野比较构图和动作的得失。',
     'art': '如何用视觉关系传达这段经历并保护行动线索？',
     'story': '这里的用途和使用后的变化，怎样让玩家自然理解？',
     'challenge': '哪些地方值得玩家做判断，哪些地方应该留出喘息？',
@@ -127,11 +127,13 @@ def program(mission, *, room=None):
             pace = mission[key]
             require(isinstance(pace, str) and pace in PACE, f'{key} 需要已知节奏代号')
             brief += label + '节奏' + PACE[pace] + '。'
-    deepen = list(dict.fromkeys(role for aim in aims for role in aim['deepen']))
+    deepen = list(dict.fromkeys(role for aim in aims for role in aim['deepen'])) or ['composition', 'challenge']
+    if 'composition' not in deepen:
+        deepen.append('composition')
     review = {role: ''.join(a[role] for a in aims) or default for role, default in DEFAULT_REVIEW.items()}
     result = dict(primary=primary, secondary=secondary, before=mission.get('before'), after=mission.get('after'),
                   recommended_mode=recommended, mode=mode, count=MODES[mode], brief=brief,
-                  deepen=deepen or ['composition', 'challenge'], review=review,
+                  deepen=deepen, review=review,
                   quality='暂时放下最吸睛之处，沿直穿、边路和返程找最弱的一段。它有必要保留吗？怎样复测？')
     if room is not None:
         duties = room_duties(room)
