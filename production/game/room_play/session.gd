@@ -3,6 +3,7 @@ extends OrdinaryRoomSession
 ## No campaign loader, profile writes, permanent rewards or default room art.
 const Terrain = preload("terrain.gd")
 const Components = preload("library/setup.gd")
+const WorldParts = preload("world_parts.gd")
 const Views = preload("views/setup.gd")
 
 var data: Dictionary
@@ -45,6 +46,7 @@ func build(document: Dictionary, arrival: String, carry: Dictionary, options: Di
 	room.set_meta("W",carry.get("W",false))
 	room.set_meta("coins",coins)
 	room.set_meta("gear",gear)
+	room.set_meta("gear_available",WorldParts.gear_available(data.id,room.get_meta("W")))
 	room.set_meta("discovered",known)
 	room.set_meta("tick_found",-100 if known else -1)
 	add_child(room)
@@ -115,7 +117,7 @@ func _take() -> void:
 			coins = int(data.coin_amount)
 			room.set_meta("coins",coins)
 			events.append("coins")
-		elif gear == 0 and _in_reach("gear") and controller.traversal.has_capability(&"wall_climb"):
+		elif gear == 0 and _in_reach("gear") and room.get_meta("gear_available"):
 			gear = 1
 			room.set_meta("gear",gear)
 			events.append("gear")

@@ -47,6 +47,8 @@ def components(room, details, art):
         if scene == DAWN / "room.gd":
             landscape = catalog.constant(scene, "Landscapes")[room["id"]]
             paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
+    elif room["view"] == "causeway":
+        paths.add(VIEWS / "causeway.gd")
     if "latch" in room:
         paths.add(LIB / "latch_step.gd")
     for row in room.get("devices", []):
@@ -87,6 +89,9 @@ def checks(affected, opening, out):
         tests.append("room_play_world_parts")
     if affected - {"P07"}:
         tests.append("room_play_world_seams")
+    tests.extend(catalog.ROOM_TESTS[key] for key in sorted(affected & catalog.ROOM_TESTS.keys()))
+    if affected & {"P03", "P04", "P05"}:
+        tests.append("room_play_p04_seams")
     if affected & ({"P05"} | NATIVE.keys()):
         tests.append("room_play_world")
     if opening:
@@ -188,7 +193,7 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
     if selected and len(selected) == len(cases):
         selected = ["all"]
     command = "python3 tools/room_play/replay.py --server --confirm -q " + " ".join(selected) if selected else None
-    covered.update(BRANCHES, NATIVE)
+    covered.update(BRANCHES, NATIVE, catalog.ROOM_TESTS)
     return dict(role=role, skill=route["skill"], read=read, sha256=fingerprint.hexdigest(),
                 impact=impact, shared_or_unknown=shared, rooms=sorted(affected), reuse=reuse,
                 replay=command, checks=checks(affected, command, out),

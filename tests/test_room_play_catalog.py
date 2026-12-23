@@ -11,9 +11,11 @@ from tools.room_play import catalog
 class CatalogTest(unittest.TestCase):
     def test_registry_is_not_the_entire_campaign(self):
         index = catalog.registry(catalog.documents())
-        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P05", "P06", "P07", "P19"])
+        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P19"])
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
+        self.assertEqual(index["P04"], dict(source="production/rooms/play/P04.json", entry="right",
+                                             view="causeway", alternate="geometry"))
         self.assertEqual(index["P05"]["entry"], "right")
         self.assertEqual(index["P05"]["view"], "plain")
 

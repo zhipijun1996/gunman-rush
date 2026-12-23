@@ -29,18 +29,28 @@ class JourneyReview(unittest.TestCase):
 
     def test_m12_greybox_approval_includes_p02_west_patch(self):
         current = status(self.data)
-        self.assertEqual(current['current'], 'P03')
         self.assertIn('M12.8 已通过', current['state'])
         self.assertIn('《晨潮》美术待用户审核', current['state'])
-        self.assertIn('未授权 P04、P11', current['state'])
         self.assertIn('西下 d009 仅减弱画面提示', room_packet(self.data, 'P02')['detail'])
         self.assertEqual(room_packet(self.data, 'P03')['status'], '灰盒通过')
         for key in ('M12_REVIEWED', 'M12_WEST'):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
-    def test_review_is_not_a_build_permission(self):
-        self.assertFalse(status(self.data)['construction'])
+    def test_p04_greybox_awaits_user_review(self):
+        current = status(self.data)
+        self.assertEqual(current['current'], 'P04')
+        self.assertFalse(current['construction'])
+        self.assertEqual(current['stage'], 'await_user')
+        self.assertEqual(current['scope'], 'P04 动态灰盒')
+        self.assertIn('未授权 P04 美术、改 P11 或替换默认战役', current['state'])
+        self.assertTrue(current['handoff'].endswith('/plains_p04/scope.md'))
+        packet = room_packet(self.data, 'P04')
+        self.assertEqual(packet['status'], '灰盒待用户审核')
+        for fact in ('教学后', '横向', '地刺限制落脚点', '下方有隐藏入口', '互不依赖'):
+            self.assertIn(fact, packet['detail'])
+
+    def test_previous_review_and_approved_atlas_are_preserved(self):
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
         self.assertEqual(status(self.data)['version'], 'M12.13')
@@ -81,7 +91,12 @@ class JourneyReview(unittest.TestCase):
         self.assertIn('d005 通 P06', TRIAL['P05'])
         self.assertIn('d005 通 P05', TRIAL['P06'])
         self.assertIn('单独', room_packet(self.data, 'P11')['trial'])
-        self.assertIn('未列入', room_packet(self.data, 'P04')['trial'])
+        self.assertIn('d003 通 P04', TRIAL['P03'])
+        self.assertIn('d004 通 P04', TRIAL['P05'])
+        self.assertIn('d003 通 P03', TRIAL['P04'])
+        self.assertIn('d004 通 P05', TRIAL['P04'])
+        self.assertIn('d010 未接 P17', TRIAL['P04'])
+        self.assertIn('未列入', room_packet(self.data, 'P17')['trial'])
 
     def test_no_skips_or_double_booking(self):
         p = copy.deepcopy(self.p)

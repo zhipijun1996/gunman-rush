@@ -21,7 +21,7 @@ func check(ok: bool, label: String) -> void:
 func frames(count: int) -> void:
 	for _i in count: await physics_frame
 
-func open(id: String, entry: String) -> void:
+func open(id: String, entry: String, profile := "") -> void:
 	if host:
 		s.room.loot.set_physics_process(false)
 		await s.audio_service.shutdown()
@@ -31,8 +31,9 @@ func open(id: String, entry: String) -> void:
 	host.start_room = id
 	host.start_edge = entry
 	host.scripted = true
-	if not slots.has(id): slots[id] = "parts_%s_%s" % [id,Time.get_ticks_usec()]
-	host.slot = slots[id]
+	var key := id if profile.is_empty() else profile
+	if not slots.has(key): slots[key] = "parts_%s_%s" % [key,Time.get_ticks_usec()]
+	host.slot = slots[key]
 	root.add_child(host)
 	s = host.active
 	if s == null:
@@ -222,6 +223,9 @@ func run() -> void:
 	await flight_and_death()
 	await coins("P05","right",6)
 	await mechanisms()
+	await finish()
+
+func finish() -> void:
 	await s.audio_service.shutdown()
 	host.free()
 	for slot: String in slots.values():

@@ -84,9 +84,9 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(plan["rooms"], ["P01", "P03"])
         self.assertEqual(plan["missing_replay"], ["P01"])
 
-    def test_shared_plans_cover_all_seven_real_sources(self):
+    def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
-        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P05", "P06", "P07", "P19"])
+        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P19"])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
         self.assertIn("production/rooms/world/P06.json", plan["read"])
@@ -97,6 +97,19 @@ class BriefTest(unittest.TestCase):
             if arg[0] == "godot":
                 self.assertTrue((brief.ROOT / "production" / arg[-1].removeprefix("res://")).is_file())
         self.assertEqual(len({tuple(cmd) for cmd in plan["checks"]}), len(plan["checks"]))
+
+    def test_causeway_and_both_approaches(self):
+        for name in ("causeway.gd", "causeway_veil.gd"):
+            self.assertEqual(self.plan("integration", brief.VIEWS / name)["rooms"], ["P04"])
+        for key in ("P03", "P04", "P05"):
+            plan = self.plan("integration", brief.ROOMS / (key + ".json"))
+            self.assertFalse(plan["missing_replay"])
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            self.assertIn("res://tests/room_play_p04_seams.gd", checks)
+            if key == "P04":
+                self.assertIn("res://tests/room_play_p04.gd", checks)
+                self.assertIn("library/devices.gd", plan["reuse"][key])
+                self.assertIsNone(plan["replay"])
 
     def test_branches_and_vertical_seam(self):
         for path, key in [(brief.VIEWS / "updraft.gd", "P05"),

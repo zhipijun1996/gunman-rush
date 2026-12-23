@@ -3,7 +3,10 @@ extends Node
 ## receipts, resource transactions and character control across visits.
 const Components = preload("library/setup.gd")
 const Opening = preload("library/world_opening.gd")
-const GEAR := "wr_TG02"
+const GEARS := {
+	"P03":{"source":"wr_TG02","requires":["W"]},
+	"P04":{"source":"wr_TG01","requires":[]}
+}
 # Lowest locked profile per bound motor. Chimes have no combat entitlement.
 const PROFILES := {
 	"sentry":"drop.7aa003bee373.t0", "charger":"drop.57fe007fea69.t0",
@@ -14,6 +17,7 @@ var session: OrdinaryRoomSession
 var parts := Components.new()
 var chest: WorldCoinChest
 var discovery := ""
+var gear_source := ""
 var tick := -1
 
 static func prepare(doc: Dictionary, data: Dictionary, catalog: WorldContentCatalog) -> String:
@@ -53,10 +57,12 @@ static func prepare(doc: Dictionary, data: Dictionary, catalog: WorldContentCata
 			return "invalid coin source: " + id
 		doc.sites[id] = {"at":[data.coins[0],data.coins[1]-18]}
 	if data.has("gear"):
-		var reward := catalog.lookup("rewards",GEAR)
-		if not reward.ok or reward.row.room != data.id or reward.row.formal_item_id != "TG02" or reward.row.requires != ["W"]:
-			return "invalid gear source: " + GEAR
-		doc.sites[GEAR] = {"at":[data.gear[0],data.gear[1]-18]}
+		if not GEARS.has(data.id): return "unbound gear: " + data.id
+		var id: String = GEARS[data.id].source
+		var reward := catalog.lookup("rewards",id)
+		if not reward.ok or reward.row.room != data.id or reward.row.formal_item_id != id.trim_prefix("wr_") or reward.row.requires != GEARS[data.id].requires:
+			return "invalid gear source: " + id
+		doc.sites[id] = {"at":[data.gear[0],data.gear[1]-18]}
 	return ""
 
 static func snapshot(s: OrdinaryRoomSession) -> Dictionary:
@@ -88,9 +94,10 @@ func install(s: OrdinaryRoomSession, data: Dictionary, entry: String) -> void:
 		s.opening.install(s,FixedWorldProvider.point(data.gun))
 	if data.has("discover"): _discover(data,entry)
 	if data.has("gear"):
+		gear_source = GEARS[data.id].source
 		var gear := Gear.new()
 		s.room.add_child(gear)
-		gear.setup(s,data)
+		gear.setup(s,gear_source)
 	s.state.committed.connect(_refresh)
 	_refresh(s.state.revision)
 
@@ -125,7 +132,11 @@ func _refresh(_revision: int) -> void:
 	room.set_meta("discovered",known)
 	room.set_meta("W",state.has("W"))
 	room.set_meta("coins",chest.amount if chest and chest.opened() else 0)
-	room.set_meta("gear",int(state.value.receipts.has(GEAR)))
+	room.set_meta("gear",int(state.value.receipts.has(gear_source)))
+	if gear_source: room.set_meta("gear_available",gear_available(room.room_id,state.has("W")))
+
+static func gear_available(room_id: String, wall_climb: bool) -> bool:
+	return GEARS.has(room_id) and (GEARS[room_id].requires.is_empty() or wall_climb)
 
 func _physics_process(_delta: float) -> void:
 	tick += 1
@@ -133,11 +144,14 @@ func _physics_process(_delta: float) -> void:
 
 # Reuse the catalog claim and grant transaction without legacy scenery.
 class Gear extends WorldRoomDressing:
-	func setup(s: OrdinaryRoomSession, data: Dictionary) -> void:
+	var source: String
+
+	func setup(s: OrdinaryRoomSession, id: String) -> void:
 		host = s
 		catalog = s.content_catalog
-		offers[GEAR] = catalog.lookup("rewards",GEAR).row
-		points[GEAR] = FixedWorldProvider.point(data.gear)-Vector2(0,18)
+		source = id
+		offers[id] = catalog.lookup("rewards",id).row
+		points[id] = FixedWorldProvider.point(s.active_document.sites[id].at)
 		label = Label.new()
 		add_child(label)
 		set_physics_process(false)
@@ -147,4 +161,4 @@ class Gear extends WorldRoomDressing:
 		return super(id) and host.player.grounded_contact() and host.player.position.distance_to(points[id]) <= 35
 
 	func interact() -> void:
-		if not host.state.value.receipts.has(GEAR) and in_reach(GEAR): claim(GEAR,host.state.revision)
+		claim(source,host.state.revision)

@@ -27,6 +27,30 @@ VISITS = [
 
 
 class Plains(unittest.TestCase):
+    def test_p04_solo_keeps_spikes_and_discovery_out_of_first_reading(self):
+        sp = fixture.SpatialReview()
+        self.addCleanup(sp.doCleanups)
+        sp.setUp()
+        visit = dict(entry='d003', goal='d004', abilities=[], stage='早期',
+                     history=['recoil'], mission=dict(primary='play', mode='solo'))
+        dispatch.save(sp.contract, visit)
+        _, packet, lenses = ideation('P04', visit)
+        self.assertEqual(len(lenses), 1)
+        self.assertEqual(packet['首访'], {'从口': 1, '到口': 2, '已有额外能力': []})
+        self.assertIn('地刺', packet['房间意图'])
+        self.assertIn('基础教学', packet['房间意图'])
+        self.assertEqual(set(packet['硬职责'].values()), {
+            '基础动作能取收藏，取物与发现隐口互不依赖。',
+            '横向穿越以地刺限制落脚点，下方有隐藏入口。',
+        })
+        sp.cmd('freeze', 'P04', sp.paths[0], '--contract', sp.contract, '--counter')
+        first = sp.cmd('focus', 'director')
+        self.assertFalse({'条件说明', '硬职责', '房间意图'} & first.keys())
+        sp.base.observe()
+        revealed = sp.cmd('focus', 'director')
+        for key in ('房间意图', '硬职责', '条件说明', '首访'):
+            self.assertEqual(revealed[key], packet[key])
+
     def test_cli_and_room_isolation(self):
         world = World()
         root = dispatch.ROOT

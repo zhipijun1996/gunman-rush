@@ -4,7 +4,7 @@ extends RefCounted
 const Scenery = preload("scenery.gd")
 const Geometry = preload("geometry.gd")
 const Camera = preload("camera.gd")
-const DETAILS := {"canal":preload("waterside.gd"), "terraces":preload("plumes.gd")}
+const DETAILS := {"canal":preload("waterside.gd"), "terraces":preload("plumes.gd"), "causeway":preload("causeway_veil.gd")}
 
 # Room ID -> Node2D script. The data.view observers remain active in either mode.
 static var ART := {
@@ -16,7 +16,8 @@ static var ART := {
 }
 
 static func install_scenery(room: FixedWorldRoom, data: Dictionary, options: Dictionary) -> void:
-	var backdrop: Node2D = ART.get(data.id,Scenery).new()
+	var base: Script = preload("causeway.gd") if data.view == "causeway" else Scenery
+	var backdrop: Node2D = ART.get(data.id,base).new()
 	for layer in [backdrop,Geometry.new()]:
 		layer.name = "PlayScenery" if layer == backdrop else "PlayGeometry"
 		room.add_child(layer)

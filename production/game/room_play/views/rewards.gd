@@ -56,7 +56,7 @@ func draw_gear():
 			var u:=Vector2.from_angle(i*TAU/12.0)
 			draw_line(p+u*age*1.8,p+u*(age*1.8+9),Color(.96,1,.8,1-age/37.0),3,true)
 		return
-	if not get_parent().get_meta("W"):
+	if not get_parent().get_meta("gear_available"):
 		var teeth:=PackedVector2Array()
 		for i in 32:
 			teeth.append(p+Vector2.from_angle(i*TAU/32)*(13.5 if i%4<2 else 10.0))

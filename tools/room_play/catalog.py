@@ -22,6 +22,7 @@ BINDINGS = Path("production/config/imported_world/bindings.json")
 # Base scenery without an additional DETAILS observer.
 BASE_VIEWS = {"plain", "meadow"}
 BRANCHES = {"P05", "P19"}
+ROOM_TESTS = {"P04": "room_play_p04"}
 NATIVE = {"P06": ["plains_p06", "plains_p06_coins"], "P07": ["plains_p07", "plains_p07_retry"]}
 
 
@@ -113,7 +114,7 @@ def documents():
         if room["room_id"] != key or len(room["exits"].get(entry, {}).get("spawn", [])) != 2:
             raise ValueError(f"{key}: invalid world source or entry {entry}")
         rooms[key] = room
-    missing = (BRANCHES | set(replay.ROOMS.values())) - (rooms.keys() - entries.keys())
+    missing = (BRANCHES | ROOM_TESTS.keys() | set(replay.ROOMS.values())) - (rooms.keys() - entries.keys())
     missing.update(NATIVE.keys() - entries.keys())
     if missing:
         raise ValueError(f"missing registered room sources: {sorted(missing)}")

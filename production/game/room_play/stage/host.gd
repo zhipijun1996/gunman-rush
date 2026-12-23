@@ -1,5 +1,5 @@
 extends WorldGameHost
-## One locked catalog and one world ledger for all seven rooms. A named
+## One locked catalog and one world ledger for the playable rooms. A named
 ## slot opts into isolated native/Web persistence. Replays use RoomMemory.
 const Geometry = preload("geometry.gd")
 const Source = preload("source.gd")
@@ -131,6 +131,13 @@ func transfer(edge: String, destination: String) -> void:
 	if crossing or active.acquisition.active: return
 	# A refused passage keeps the ordinary rollback and input lock.
 	if not has_room(destination):
+		# Keep the unfinished niche escapable. Use ordinary rollback onto
+		# the surveyed shoulder instead of freezing at the bottom of the well.
+		if edge == "d010":
+			await super.transfer(edge,destination)
+			if last_error == "passage_destination_missing":
+				notice.text = "已到试玩边界。沿井内横档可原路返回。"
+			return
 		var state := active.state.value
 		if catalog.passage_access(active.room.room_id,edge,state.flags,state.services.equipped).matches:
 			boundary.emit(edge)
