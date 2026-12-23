@@ -10,7 +10,8 @@ const GEARS := {
 # Lowest locked profile per bound motor. Chimes have no combat entitlement.
 const PROFILES := {
 	"sentry":"drop.7aa003bee373.t0", "charger":"drop.57fe007fea69.t0",
-	"diver":"drop.1203cf9f0fa5.t1", "ground_fan_sentry":"drop.6438c1441a4e.t1"
+	"diver":"drop.1203cf9f0fa5.t1", "ground_fan_sentry":"drop.6438c1441a4e.t1",
+	"fan_sentry":"drop.d44f4f270319.t1"
 }
 
 var session: OrdinaryRoomSession

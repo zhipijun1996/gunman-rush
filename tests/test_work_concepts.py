@@ -38,6 +38,8 @@ class Concepts(unittest.TestCase):
         self.assertEqual(issue(self.base, 'P19'), run(self.base, 'P19', 'verify'))
         for seat in SEATS:
             brief = load(self.root / 'packets' / seat / 'brief.json')
+            craft = self.root / 'packets' / seat / 'craft.md'
+            self.assertIn('细化平台前先粗画整房的人物移动路线骨架', craft.read_text())
             self.assertEqual(focus, brief['体验'])
             self.assertEqual('可选创意' in brief, seat == 'c')
             for hidden in ('私有原话','本轮用户','parasol','铃禾','P19','兜粉虫'):
@@ -51,8 +53,30 @@ class Concepts(unittest.TestCase):
         save(self.root / 'expectation.json', dict(room='P19', mode='free', source='测试', quote='自由发挥'))
         issue(self.base, 'P19', single=True)
         brief = load(self.root / 'packet' / 'brief.json')
+        self.assertIn('人物移动路线骨架', (self.root / 'packet/craft.md').read_text())
         self.assertNotIn('可选创意', brief)
         self.assertNotIn('体验', brief)
+
+    def test_legacy_single_handoff_preserves_original_guide(self):
+        from work_focus import run as focus, ASSIGN
+        bag = self.root / 'packet'
+        bag.mkdir()
+        _, files, sources = next(p for p in projections(self.base, 'P19', 7, craft_version=1)
+                                 if p[0] == 'c')
+        self.assertEqual(digest(files['craft.md']),
+                         '91c3d6016aaa4b346df09746b153e60f9a3db56494e1e30ffe77f0a6affbda11')
+        for name, raw in files.items():
+            (bag / name).write_bytes(raw)
+        issue = dict(room='P19', seed=7, sources=sources, fork_turns='none',
+                     message=ASSIGN, packet={k: digest(v) for k, v in files.items()})
+        save(self.root / 'focus.issue.json', issue)
+        (self.root / 'draft.md').write_text('旧稿')
+        focus(self.base, 'P19', 'freeze')
+        focus(self.base, 'P19', 'handoff')
+        self.assertEqual(load(self.root / 'focus.issue.json'), issue)
+        (bag / 'craft.md').write_text('替换指引')
+        with self.assertRaises(ValueError):
+            focus(self.base, 'P19', 'handoff')
 
     def test_opt_in_regional_projection(self):
         import json
@@ -214,7 +238,7 @@ class Concepts(unittest.TestCase):
         save(self.root / 'public.json', {'共同事实': '接近时草叶永久揭示。'})
         (self.root / 'focus.txt').write_text('')
         issue = dict(room='P02', fork_turns='none', seed='old', packets={})
-        for seat, files, sources in projections(self.base, 'P02', 'old', legacy=True):
+        for seat, files, sources in projections(self.base, 'P02', 'old', legacy=True, craft_version=1):
             folder = self.root / 'packets' / seat
             folder.mkdir(parents=True)
             for key, raw in files.items():

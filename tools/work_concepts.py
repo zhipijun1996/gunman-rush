@@ -20,10 +20,15 @@ FLOW = """# 独立整房构思
 交一个无署名的整房方案，用自己习惯的空间草图或轮廓加位置说明，写清关键动作和结果。
 给工程师保留调整尺寸的余地。若新增规则，单独写一句客观的触发与结果。
 """
-CRAFT = """# 空间与玩法
+CRAFT_V1 = """# 空间与玩法
 由你决定构思方法。保持给定边界、接缝、首访能力与落脚面条件。
 按真实视野组织探索、挑战和呼吸。哪些去处看得见却一时去不了，哪里有冒险的理由？
 让危险有可见的来向，让玩家能作出反应。根据作品需要取舍，避免把问题变成清单。
+"""
+CRAFT = """# 空间与玩法
+灵感从哪里来由你决定。保留给定边界、接缝、首访能力与落脚面条件。
+细化平台前先粗画整房的人物移动路线骨架，文字箭头或简图都行。顺着来路想，玩家看到什么才想动，怎样抵达下一处，绕开或失手后又能从哪里接回去？
+让空间和行动一起变化。按需要选用行为，危险给人看清和反应的机会。留白可以让人辨向、回望或喘息。骨架随构思改，不限走法，不另交。
 """
 FIRST_VISITS = {'P01': ('start', 'd001'), 'P02': ('d001', 'd002'), 'P03': ('d002', 'd003')}
 
@@ -71,7 +76,10 @@ def opening(base, room, *, legacy=False):
     return common, hashes(paths)
 
 
-def projections(base, room, seed, *, legacy=False):
+def projections(base, room, seed, *, legacy=False, craft_version=2):
+    # Both single and multi-author receipts bind the exact anonymous craft text.
+    require(craft_version in (1, 2), '未知构思指引版本')
+    craft = CRAFT if craft_version == 2 else CRAFT_V1
     if room in FIRST_VISITS:
         common, sources = opening(base, room, legacy=legacy)
     else:
@@ -122,7 +130,7 @@ def projections(base, room, seed, *, legacy=False):
         if refs and seat == 'c':
             item['可选创意'] = refs
             item['参考范围'] = '可用、可改、可放下。创意须另行验证。'
-        yield seat, {'brief.json':serialize(item), 'flow.md':FLOW.encode(), 'craft.md':CRAFT.encode()}, sources
+        yield seat, {'brief.json':serialize(item), 'flow.md':FLOW.encode(), 'craft.md':craft.encode()}, sources
 
 
 def run(base, room, action):
@@ -131,17 +139,21 @@ def run(base, room, action):
     with single_writer(lock):
         desk = lock.parent / 'packets'
         legacy = False
+        craft_version = 2
         if action == 'prepare':
             require(not desk.exists() and not lock.exists(), '不可复用派工目录')
             seed = secrets.token_hex(12)
         else:
             issued = load(lock)
             seed = issued['seed']
+            craft_version = issued.get('craft_version', 1)
             legacy = room == 'P02' and 'discovery' not in issued
         data = dict(room=room, fork_turns='none', seed=seed, packets={})
         if room == 'P02' and not legacy:
             data['discovery'] = 2
-        for name, files, sources in projections(base, room, seed, legacy=legacy):
+        if craft_version != 1:
+            data['craft_version'] = craft_version
+        for name, files, sources in projections(base, room, seed, legacy=legacy, craft_version=craft_version):
             folder = desk / name
             if action == 'prepare':
                 folder.mkdir(mode=0o700, parents=True)

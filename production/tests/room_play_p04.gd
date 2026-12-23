@@ -4,14 +4,38 @@ extends "res://tests/room_play_world_parts.gd"
 const DISCOVERY := "discover_p04_old_road_niche"
 const REWARD := "wr_TG01"
 
+const FLYER := "wing"
+const HEALTH := 9
+var seeds: Array[float] = []
 var warnings := 0
 var attacks := 0
+
+func binding_contract() -> void:
+	var doc := s.active_document.duplicate(true)
+	var link: Dictionary = doc.content_bindings.enemy_instances[FLYER]
+	check(link.species_id=="species.d44f4f270319" and link.drop_profile_id=="drop.d44f4f270319.t1"
+		and s.content_enemy_gold[FLYER]==20,"locked flying sentry profile")
+	link.drop_profile_id = "drop.6438c1441a4e.t1"
+	check(WorldContentRoomBridge.prepare(doc,host.catalog).get("error")=="content_enemy_drop_species_mismatch:"+FLYER,
+		"cannot borrow ground fan payout")
+	link.species_id = "species.6438c1441a4e"
+	check(WorldContentRoomBridge.prepare(doc,host.catalog).get("error")=="content_enemy_species_mismatch:"+FLYER,
+		"cannot borrow ground fan identity")
+	for key in ["P02","P05"]:
+		var neighbor := WorldContentRoomBridge.prepare(host.read_destination(key),host.catalog)
+		check(neighbor.ok and (neighbor.enemy_gold.bell==5 if key=="P02" else
+			neighbor.enemy_gold.west_fan==20 and neighbor.enemy_gold.east_fan==20),"unchanged payout "+key)
 
 func observe_sentry() -> void:
 	warnings = 0
 	attacks = 0
-	var watch: EnemyActor = s.room.enemies.watch
-	check(watch.health.current==3 and watch.definition.stable_id==&"plains_sentry","live three-hit sentry")
+	var watch: EnemyActor = s.room.enemies[FLYER]
+	check(watch.health.current==HEALTH and watch.definition.stable_id==&"plains_fan_sentry"
+		and watch.definition.aerial,"native flying sentry")
+	seeds.clear()
+	s.room.child_entered_tree.connect(func(node: Node):
+		if node is EnemyAttackProjectile and node.behavior==watch.attack_behavior:
+			seeds.append(node.behavior.locked_direction.angle_to(node.direction)))
 	watch.attack_behavior.state_changed.connect(func(state: StringName):
 		if state == &"telegraph": warnings += 1
 		if state == &"attack": attacks += 1)
@@ -25,7 +49,7 @@ func falls(axis := -1) -> void:
 	var health := s.controller.actor_resources.health
 	var hp := health.current
 	var epoch := s.lifetime.actor_epoch
-	check(s.recovery.entry_verified and s.room.spike_strips.size() == 9,"authored spike strips and safe arrival")
+	check(s.recovery.entry_verified and s.room.spike_strips.size() == s.active_document.play.devices.size(),"authored spike strips and safe arrival")
 	s.controller.router.set_move_axis(axis)
 	for i in 110:
 		await physics_frame
@@ -57,12 +81,12 @@ func gear_pickup() -> void:
 		s.state.value.gear_ids.carried==["TG01"] and s.state.value.inventory.get("time_gear")==1,"active unique TG01")
 	check(not s.state.has(DISCOVERY) and not s.state.value.receipts.has("wr_TG02"),"pickup separate from passage and P03")
 	await frames(120)
-	check(s.room.enemies.watch.health.current==3 and s.services.ledger().drops.is_empty() and
-		s.services.ledger().gold==0 and attacks==0,"gear without a kill, shot or currency")
+	check(s.room.enemies[FLYER].health.current==HEALTH and s.services.ledger().drops.is_empty() and
+		s.services.ledger().gold==0 and warnings==0 and attacks==0,"gear without a kill, shot or currency")
 	s.controller.router.request_action(&"drop_through")
 	await frames(90)
-	check(s.player.grounded_contact() and absf(s.player.position.y-767)<1 and
-		s.controller.actor_resources.health.current==hp and not s.state.has(DISCOVERY),"safe descent onto west bank")
+	check(s.player.grounded_contact() and s.player.position.x<430 and s.player.position.y>480 and
+		s.controller.actor_resources.health.current==hp and not s.state.has(DISCOVERY),"safe descent to the west exit")
 
 func well() -> void:
 	var hp := s.controller.actor_resources.health.current
@@ -88,7 +112,7 @@ func well() -> void:
 		"well clear of sentry fire")
 	await open("P04","right")
 	check(s.room.get_meta("tick_found")==-100 and s.state.has(DISCOVERY) and
-		s.room.enemies.watch.health.current==3,"discovery and live sentry on reload")
+		s.room.enemies[FLYER].health.current==HEALTH,"discovery and live sentry on reload")
 	var point := FixedWorldProvider.point(s.active_document.sites[REWARD].at)
 	place(point)
 	await frames(5)
@@ -97,46 +121,68 @@ func well() -> void:
 		s.state.value.gear_ids.carried==["TG01"] and s.state.value.inventory.get("time_gear")==1,"reload cannot duplicate TG01")
 
 func sentry_drop() -> void:
-	# Positive control for the quiet well and underpass. Hold the left
-	# end of the exposed ledge until the ordinary volley lands.
+	# Hold an exposed foothold through a real telegraph and three-seed volley.
 	observe_sentry()
 	var hp := s.controller.actor_resources.health.current
-	place(Vector2(1828,392))
-	await frames(162)
+	place(Vector2(1655,284))
+	await frames(190)
 	print("Exposed ledge HP ",hp," -> ",s.controller.actor_resources.health.current,
-		" warnings ",warnings," attacks ",attacks)
-	check(warnings>0 and attacks>0 and s.controller.actor_resources.health.current==hp-1,
-		"sentry engages a visible target")
-	# Exercise the ordinary defeat ledger away from the coin, after the gear reload.
+		" warnings ",warnings," attacks ",attacks," angles ",seeds)
+	check(warnings>0 and attacks>0 and seeds.size()>=3 and is_equal_approx(seeds[0],-.18)
+		and is_zero_approx(seeds[1]) and is_equal_approx(seeds[2],.18),"live fan, three different headings")
+	# Resolve the defeat away from the pickup. Its four physical coins have
+	# separate save transactions from the defeat and from one another.
 	place(s.recovery.entry_point)
 	await frames(5)
-	damage("watch",3)
-	await frames(8)
-	check(s.state.value.receipts.has("income:enemy:P04/watch:cycle:1") and
-		s.services.ledger().drops.size()==1 and s.services.ledger().drops.values()[0].amount==5 and
-		s.services.ledger().gold==0,"separate uncollected sentry drop")
+	s.state.storage.blocked = true
+	damage(FLYER,HEALTH)
+	await frames(5)
+	check(s.pending_defeats.has(FLYER) and s.services.ledger().drops.is_empty(),"refused defeat stays pending")
+	s.state.storage.blocked = false
+	await frames(68)
+	check(s.state.value.receipts.has("income:enemy:P04/"+FLYER+":cycle:1") and
+		s.services.ledger().drops.size()==4 and s.services.ledger().drops.values().all(func(row): return row.amount==5)
+		and s.services.ledger().gold==0,"one uncollected payout after retry")
 	await open("P04","right")
-	check(s.room.enemies.watch.health.terminal and s.services.ledger().drops.size()==1 and
+	check(s.room.enemies[FLYER].health.terminal and s.services.ledger().drops.size()==4 and
 		s.services.ledger().gold==0 and s.state.value.gear_ids.carried==["TG01"],"uncollected drop restored once")
+	await frames(160)
+	var first := ""
+	for unit: Dictionary in s.room.loot.pickups:
+		print("Resting coin ",unit.id," at ",unit.position)
+		if first.is_empty() and unit.loot_settled:
+			first = unit.id
+			place(unit.position-Vector2(0,6))
+	s.state.storage.blocked = true
+	await frames(4)
+	check(s.player.grounded_contact() and s.room.loot.can_collect(first) and s.services.ledger().gold==0,
+		"refused physical pickup remains available")
+	s.state.storage.blocked = false
+	s._collect(first)
+	s._collect(first)
+	check(s.services.ledger().gold==5 and s.services.ledger().drops.size()==3,"one coin only")
+	await open("P04","right")
+	check(s.room.enemies[FLYER].health.terminal and s.services.ledger().gold==5 and
+		s.services.ledger().drops.size()==3,"partial payout restored")
+	for unit: Dictionary in s.room.loot.pickups.duplicate():
+		if unit.claimed: continue
+		place(unit.position-Vector2(0,6))
+		await frames(5)
+		check(s.player.grounded_contact() and not host.crossing,"remaining coin on safe footing")
+	check(s.services.ledger().gold==20 and s.services.ledger().drops.is_empty(),"all coins paid once")
 
 func fatal() -> void:
-	# The gear now overlooks safe ground. Drop through the lower deck shelf instead.
-	var shelf := 0.0
-	for raw: Array in s.active_document.play.ledges:
-		var ledge := FixedWorldProvider.rect(raw)
-		if ledge.position.x<2020 and ledge.end.x>2020 and ledge.position.y<805:
-			shelf = maxf(shelf,ledge.position.y)
-	place(Vector2(2020,shelf-18))
+	place(Vector2(1968,979))
 	await frames(5)
-	check(s.player.grounded_contact(),"on deck approach")
+	check(s.player.grounded_contact(),"on underpass approach")
 	var cycle: int = s.state.value.cycle
 	s.controller.actor_resources.health.restore_value(1)
-	s.controller.router.request_action(&"drop_through")
+	s.controller.router.set_move_axis(1)
 	await frames(180)
 	s = host.active
 	check(s.state.value.cycle==cycle+1 and s.controller.active and s.player.grounded_contact() and
 		s.state.value.gear_ids.carried==["TG01"] and s.state.has(DISCOVERY) and
-		s.room.enemies.watch.health.current==3,"lethal deck fall revives guard and keeps both receipts")
+		s.room.enemies[FLYER].health.current==HEALTH,"lethal underpass fall revives guard and keeps both receipts")
 
 func underpass(entry: String, destination: String, edge: String, commands: Array) -> void:
 	await open("P04",entry,"route_"+entry)
@@ -188,6 +234,7 @@ func other_entries() -> void:
 
 func run() -> void:
 	await open("P04","right")
+	binding_contract()
 	await falls()
 	await gear_pickup()
 	await well()

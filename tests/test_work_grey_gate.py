@@ -239,10 +239,16 @@ class GreyGate(unittest.TestCase):
 
     def test_physical_doors_use_live_host_instead_of_legacy_links(self):
         from room_play import catalog
-        scope = gate.production.interfaces('P05')
-        self.assertEqual(scope['connected'], {'d005': 'P06'})
-        self.assertEqual(scope['pending'], {'d004': 'P04', 'd222': 'F01'})
-        self.assertEqual(scope['entries']['P05']['d005'], 'top')
+        p04 = gate.production.interfaces('P04')
+        p05 = gate.production.interfaces('P05')
+        self.assertEqual(p04['connected'], {'d003': 'P03', 'd004': 'P05'})
+        self.assertEqual(p04['pending'], {'d010': 'P17'})
+        self.assertEqual(p05['connected'], {'d004': 'P04', 'd005': 'P06'})
+        self.assertEqual(p05['pending'], {'d222': 'F01'})
+        for scope in (p04, p05):
+            self.assertEqual(scope['entries']['P04']['d004'], 'left')
+            self.assertEqual(scope['entries']['P05']['d004'], 'right')
+        self.assertEqual(p05['entries']['P05']['d005'], 'top')
         docs = catalog.documents()
         docs['P05']['wells'].clear()
         with patch.object(catalog, 'documents', return_value=docs), self.assertRaisesRegex(ValueError, '实门'):

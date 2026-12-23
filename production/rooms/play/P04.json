@@ -29,25 +29,33 @@
     [1780, 835, 480, 32],
     [800, 1265, 140, 700],
     [1060, 1265, 140, 700],
-    [1920, 419, 100, 131],
-    [2260, 572, 130, 22],
-    [1540, 305, 180, 22],
-    [1540, 480, 220, 24],
-    [1540, 327, 22, 153]
+    [1585, 302, 140, 52],
+    [1210, 296, 250, 58],
+    [1820, 657, 83, 22],
+    [2034, 546, 76, 22],
+    [2048, 315, 60, 18],
+    [1735, 203, 99, 153],
+    [1460, 332, 125, 22],
+    [1098, 309, 112, 22],
+    [698, 292, 67, 22]
   ],
   "ledges": [
     [32, 505, 174, 10],
     [935, 725, 165, 10],
     [1630, 835, 150, 10],
-    [1930, 728, 180, 10],
     [2260, 835, 130, 10],
     [912, 828, 188, 10],
     [880, 1000, 220, 10],
     [820, 1130, 160, 10],
-    [2110, 526, 150, 10],
-    [1800, 410, 120, 10],
-    [1720, 258, 118, 10],
-    [1430, 172, 110, 10]
+    [2175, 655, 143, 10],
+    [1650, 654, 120, 10],
+    [1855, 595, 170, 10],
+    [2120, 428, 130, 10],
+    [1910, 254, 162, 10],
+    [940, 284, 158, 10],
+    [767, 164, 133, 10],
+    [592, 319, 106, 10],
+    [92, 185, 306, 10]
   ],
   "timber": [],
   "walls": [
@@ -70,15 +78,19 @@
     {"id":"hazard.spikes", "uid":"underpass", "x":1980, "y":1004, "params":{"w":70, "h":38, "facing":"up"}},
     {"id":"hazard.spikes", "uid":"east_bank", "x":1240, "y":749, "params":{"w":190, "h":40, "facing":"up"}},
     {"id":"hazard.spikes", "uid":"west_bank", "x":730, "y":692, "params":{"w":205, "h":40, "facing":"up"}},
-    {"id":"hazard.spikes", "uid":"middle_spur", "x":1920, "y":387, "params":{"w":100, "h":32, "facing":"up"}},
-    {"id":"hazard.spikes", "uid":"east_spur", "x":2260, "y":540, "params":{"w":130, "h":32, "facing":"up"}},
-    {"id":"hazard.spikes", "uid":"upper_spur", "x":1540, "y":273, "params":{"w":180, "h":32, "facing":"up"}}
+    {"id":"hazard.spikes", "uid":"first_lift", "x":1820, "y":627, "params":{"w":83, "h":30, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"pivot_lift", "x":2034, "y":518, "params":{"w":76, "h":28, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"high_lift", "x":2048, "y":289, "params":{"w":60, "h":26, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"windbreak", "x":1735, "y":175, "params":{"w":99, "h":28, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"flight_gap", "x":1460, "y":306, "params":{"w":125, "h":26, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"wing_gap", "x":1098, "y":281, "params":{"w":112, "h":28, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"vault_gap", "x":698, "y":265, "params":{"w":67, "h":27, "facing":"up"}}
   ],
-  "gear": [1485, 172],
+  "gear": [152, 185],
   "discover": [800, 893, 400, 432],
   "discovery_entry": "bottom",
   "discovery_event": "discover_p04_old_road_niche",
   "enemies": [
-    {"id":"plains_sentry", "uid":"watch", "x":1620, "y":464, "max_health":3}
+    {"id":"plains_fan_sentry", "uid":"wing", "x":1390, "y":156}
   ]
 }

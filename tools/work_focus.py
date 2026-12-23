@@ -16,15 +16,21 @@ def run(base, room, action, seed=None):
     root = lock.parent
     folder = root / 'packet'
     with single_writer(lock):
+        craft_version = 2
         if action == 'prepare':
             require(not lock.exists() and not folder.exists(), '请换新目录')
             if seed is None:
                 seed = secrets.token_hex(12)
         else:
-            seed = load(lock)['seed']
-        _, files, sources = next(p for p in projections(base, room, seed) if p[0] == 'c')
+            issued = load(lock)
+            seed = issued['seed']
+            craft_version = issued.get('craft_version', 1)
+        seats = projections(base, room, seed, craft_version=craft_version)
+        _, files, sources = next(p for p in seats if p[0] == 'c')
         issue = dict(room=room, seed=seed, sources=sources, fork_turns='none',
                      message=ASSIGN, packet={k:digest(v) for k,v in files.items()})
+        if craft_version != 1:
+            issue['craft_version'] = craft_version
         if action == 'prepare':
             folder.mkdir(mode=0o700)
             for k,v in files.items():

@@ -15,7 +15,7 @@ godot --path production --script res://game/room_play/run.gd -- P07 d006
 
 不传参从 P01 醒来，使用独立的 `slot=local`，已有该槽进度时续玩。显式选房默认只用内存，启动带 `slot=标识符` 才启用该槽，已存进度优先。原生路径 `user://plains_m13_标识符.json`，Web 键前缀 `gunman_rush.plains.m13.`，不回导 V45。只传房号采用清单默认入口。
 
-**P04 v2 存档兼容性。** 同版可正常重载。旧 m13 试玩槽若当前房间或缓存中含旧布局的 P04，宿主会拒绝载入。保留原槽，独立体验用 `godot --path production --script res://game/room_play/run.gd -- P04 right`，不加 `slot` 即不读写旧进度。需要续玩可另选未占用的新槽。
+**P04 v3 存档兼容性。** 同版可正常重载。旧 m13 试玩槽若当前房间或缓存中含 v1、v2 的 P04 布局，宿主会拒绝载入，不迁移或覆写旧进度。保留原槽，独立体验用 `godot --path production --script res://game/room_play/run.gd -- P04 right`，不加 `slot` 即不读写旧进度。需要续玩可另选未占用的新槽。
 
 A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和几何检查层。P04 默认显示地刺灰盒 `causeway`，未制作正式美术。开局看几何加 `view=geometry`。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
 
@@ -65,7 +65,7 @@ python3 tools/room_play/brief.py integration --changed production/game/room_play
 `--changed` 可重复。默认打印只读输入、摘要、消费者和 `checks` 命令参数，`--include` 仅补输入。加 `--run` 用临时 HOME 执行各项。涉及 P05/P19 的回放用 `--branch-out` 指向新目录或空目录，默认 `build/room_play/branches`。按需要保留日志和目录。
 
 - `catalog.py --smoke` 经真实入口逐房比对默认与几何开局后往返的 8 帧轨迹，可追加房号。八房均核视图字段，画面另行实看。P05 东侧哨兵仅坐标微差且不超过 0.01 像素时保留首差输出，再独立启动两次要求精确相等。
-- P04 按[实走样本](../../../tools/room_play/p04/README.md)复测横穿、地刺登高、哨兵压制与反击、取物下撤、探井和两侧接缝，使用统一宿主。
+- P04 按[实走样本](../../../tools/room_play/p04/README.md)复测横穿、地刺登高、高空横穿、飞羽铃哨三发与反击、左龛取物下撤、探井和两侧接缝，使用统一宿主。
 - `replay` 字段仅保留开场回放入口。开场与支路原始输入均显式带 `legacy` 以复查历史同口径行为。开场全量为 77 条，含连续、失败与对照。P05、P19 用 `branch_replay.py` 专项，P02、P05 或 P19 改动还跑 `room_play_branches.gd`。P06、P07 跑 `room_play_stage.gd` 与原版专项。新入口按影响另跑 `room_play_world_parts.gd`（组件、经济、复访），`room_play_world_seams.gd`（过门、偏轴、写失败）和 `room_play_world.gd`（d005、d006 连续输入与存档）。完整清单看 `checks`。技术复测不代签创作验收或设备观察。
 
 自定义输入示例可在同一次运行切换两次。
