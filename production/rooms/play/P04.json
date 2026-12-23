@@ -28,17 +28,26 @@
     [3150, 943, 940, 1022],
     [1780, 835, 480, 32],
     [800, 1265, 140, 700],
-    [1060, 1265, 140, 700]
+    [1060, 1265, 140, 700],
+    [1920, 419, 100, 131],
+    [2260, 572, 130, 22],
+    [1540, 305, 180, 22],
+    [1540, 480, 220, 24],
+    [1540, 327, 22, 153]
   ],
   "ledges": [
     [32, 505, 174, 10],
     [935, 725, 165, 10],
     [1630, 835, 150, 10],
-    [1950, 770, 140, 10],
+    [1930, 728, 180, 10],
     [2260, 835, 130, 10],
     [912, 828, 188, 10],
     [880, 1000, 220, 10],
-    [820, 1130, 160, 10]
+    [820, 1130, 160, 10],
+    [2110, 526, 150, 10],
+    [1800, 410, 120, 10],
+    [1720, 258, 118, 10],
+    [1430, 172, 110, 10]
   ],
   "timber": [],
   "walls": [
@@ -60,11 +69,16 @@
     {"id":"hazard.spikes", "uid":"bridge_deck", "x":1780, "y":805, "params":{"w":480, "h":30, "facing":"up"}},
     {"id":"hazard.spikes", "uid":"underpass", "x":1980, "y":1004, "params":{"w":70, "h":38, "facing":"up"}},
     {"id":"hazard.spikes", "uid":"east_bank", "x":1240, "y":749, "params":{"w":190, "h":40, "facing":"up"}},
-    {"id":"hazard.spikes", "uid":"west_bank", "x":730, "y":692, "params":{"w":205, "h":40, "facing":"up"}}
+    {"id":"hazard.spikes", "uid":"west_bank", "x":730, "y":692, "params":{"w":205, "h":40, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"middle_spur", "x":1920, "y":387, "params":{"w":100, "h":32, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"east_spur", "x":2260, "y":540, "params":{"w":130, "h":32, "facing":"up"}},
+    {"id":"hazard.spikes", "uid":"upper_spur", "x":1540, "y":273, "params":{"w":180, "h":32, "facing":"up"}}
   ],
-  "gear": [2020, 770],
+  "gear": [1485, 172],
   "discover": [800, 893, 400, 432],
   "discovery_entry": "bottom",
   "discovery_event": "discover_p04_old_road_niche",
-  "enemies": []
+  "enemies": [
+    {"id":"plains_sentry", "uid":"watch", "x":1620, "y":464, "max_health":3}
+  ]
 }

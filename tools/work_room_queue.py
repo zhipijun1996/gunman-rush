@@ -187,6 +187,31 @@ def evidence(entry, args, result, build):
     entry.setdefault('files', {}).update(files)
 
 
+def held_revision(current, state, build, room):
+    """Validate the passed version before editing any live source. Caller holds the spatial lock."""
+    fingerprint = build['fingerprint']
+    version = current['versions'].get(fingerprint, {})
+    delivery = version.get('delivery', {})
+    ruling = version.get('ruling', {})
+    require(delivery and hashes(version['files']) == version['files'], '创意交付或裁决文件已变')
+    require(delivery['preserved'] or (ruling.get('decision') == 'accept' and
+            grey.identity(ruling['reviewer']) == grey.identity(build['reviews']['director']['reviewer'])),
+            '须先完成本版删改裁决')
+    require(build.get('route') and build.get('counter') and
+            spatial.scope(build, build['reviews']['quality']) == 'full', '须有本版整程主审')
+    independent(current, state, build)
+    _, entry = grey.checked_gate(local(current['folder'] + '/grey_gate.json'), state, build)
+    require(entry['user'] and entry['user'][-1]['decision'] == 'hold' and
+            entry['user'][-1]['fingerprint'] == fingerprint, '当前版本最新用户决定须为 hold')
+    if state['program'].get('duties'):
+        require(entry.get('review', {}).get('verdict') == 'pass' and
+                set(map(grey.identity, entry['submit']['creators'])) == set(map(grey.identity, delivery['creators'])),
+                '须先通过本版硬职责复核且交付作者一致')
+    require(grey.production.verdict(build, entry, grey.production.interfaces(room)) == 'pass',
+            '本版制前核验未通过或房源已变')
+    return entry['user'][-1]
+
+
 def review_stage(current, state, result, args):
     build = spatial.current_build(state)
     if not build:
@@ -296,7 +321,7 @@ def update(queue, args):
         if queue.get('contrast'):
             from work_contrast import verify
             verify(current, state, result)
-        if queue.get('wait_user'):
+        if queue.get('wait_user') or result['user'] == 'hold':
             require(result['user'] in ('approve_grey', 'approve_art'), '逐房等待用户明确批准当前灰盒')
         require(load(local(folder + '/spatial.json'))['seal'] == digest(state), '空间记录已变')
         # Publish the immutable receipt first. A crash before saving the cursor leaves

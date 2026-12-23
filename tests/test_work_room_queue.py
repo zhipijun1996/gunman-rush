@@ -116,6 +116,8 @@ class RoomQueue(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '逐房等待'):
             self.cmd('next')
         self.grey('user', self.file('approved', decision='approve_grey', reference='test-2', quote='灰盒通过'))
+        with self.assertRaisesRegex(ValueError, 'hold'):
+            self.sp.cmd('layout', self.sp.file('new'), self.sp.file('new-check'), '--queue', self.folder)
         result = self.cmd('next')
         self.assertEqual(result['room'], 'P07')
         self.assertTrue(result['wait_user'])
@@ -137,6 +139,42 @@ class RoomQueue(unittest.TestCase):
         self.assertEqual(self.cmd('status')['stage'], 'delivery')
         with self.assertRaisesRegex(ValueError, '当前版本'):
             self.sp.build('three', self.route, queue=self.folder)
+
+    def test_held_passed_version_requires_new_layout_before_live_source_changes(self):
+        self.prepare()
+        self.deliver()
+        self.finish()
+        sp = self.sp
+        layout = ('layout', sp.file('plan2'), sp.file('test2'), '--queue', self.folder)
+        with self.assertRaisesRegex(ValueError, 'hold'):
+            sp.cmd(*layout)
+        self.grey('user', self.file('pause', decision='hold', reference='test-1', quote='请局部修改'))
+        with self.assertRaisesRegex(ValueError, '逐房等待'):
+            self.cmd('next')
+        with self.assertRaisesRegex(ValueError, '当前版本'):
+            sp.build('invalid', self.route, queue=self.folder)
+        source = self.root / 'source'
+        source.write_text('changed')
+        with self.assertRaisesRegex(ValueError, '材料已变'):
+            sp.cmd(*layout)
+        source.write_text('source')
+        gate_path = sp.group / 'grey_gate.json'
+        original = gate_path.read_bytes()
+        old_build = dispatch.load(sp.group / 'spatial.json')['builds'][0]
+        sp.cmd(*layout)
+        source.write_text('v2')
+        self.assertEqual(self.cmd('status')['stage'], 'build')
+        self.version = sp.build('two', self.route)
+        self.assertEqual(self.cmd('status')['stage'], 'delivery')
+        self.assertEqual(self.grey('status')['user'], 'pending')
+        self.assertEqual(gate_path.read_bytes(), original)
+        state = dispatch.load(sp.group / 'spatial.json')
+        self.assertEqual(state['builds'][0], old_build)
+        self.assertEqual(state['user_returns'][old_build['fingerprint']]['reference'], 'test-1')
+        with self.assertRaises(ValueError):
+            self.cmd('next')
+        with self.assertRaises(ValueError):
+            self.grey('art')
 
     def test_single_room_cuts(self):
         self.prepare()

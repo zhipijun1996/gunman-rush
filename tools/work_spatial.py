@@ -378,8 +378,8 @@ def duty_verdict(folder, state, build, room):
     return 'pass' if duty == ready == 'pass' else 'pending'
 
 
-def check_queue_return(a, state, build):
-    """Only a sealed cut ruling for this exact build permits a queue-driven rebuild."""
+def check_queue_return(a, state, build, room):
+    """A user hold can open a new layout, never a direct rebuild or an approval."""
     require(a.queue.startswith('build/') and build, '须指定当前构建的房间队列')
     queue = load(local(a.queue + '/queue.json'))
     require(queue.pop('seal') == digest(queue), '队列记录已变')
@@ -388,6 +388,11 @@ def check_queue_return(a, state, build):
             '队列未绑定当前空间组')
     entry = current.get('versions', {}).get(build['fingerprint'], {})
     ruling = entry.get('ruling', {})
+    if a.action == 'layout' and verdict(build) == 'pass' and not vetoed(state) and ruling.get('decision') != 'rework':
+        from work_room_queue import held_revision
+        event = held_revision(current, state, build, room)
+        state.setdefault('user_returns', {})[build['fingerprint']] = event
+        return
     require(ruling.get('fingerprint') == build['fingerprint'] and ruling.get('decision') == 'rework',
             '队列无当前版本的删改退回裁决')
     require(hashes(entry['files']) == entry['files'], '创意交付或裁决文件已变')
@@ -502,7 +507,7 @@ def advance(root, state, a):
                     require(duty == 'pass', '总监通过前须通过本版硬职责、美术可实现性与接缝复核')
             return
         if getattr(a, 'queue', None) is not None:
-            check_queue_return(a, state, current)
+            check_queue_return(a, state, current, group['room'])
         elif current and verdict(current) != 'rework':
             require(duty_verdict(a.folder, state, current, group['room']) == 'rework', '本版尚未退回')
         if action == 'layout':
@@ -587,7 +592,7 @@ def parser():
         if name == 'build':
             child.add_argument('--route', nargs='+', metavar='节点', help='按走法指定需整程独审的起点、途经点与终点')
         if name in ('layout', 'build'):
-            child.add_argument('--queue', help='引用当前房间队列目录中本版关键创意删改的退回裁决')
+            child.add_argument('--queue', help='引用本版删改退回裁决，或在用户要求局部返工后重新 layout')
     return cli
 
 

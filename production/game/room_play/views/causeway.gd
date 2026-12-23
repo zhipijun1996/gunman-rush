@@ -1,5 +1,5 @@
 extends "geometry.gd"
-## P04 greybox. Read the colliders again at draw time. The six live spike
+## P04 greybox. Read the colliders again at draw time. The live spike
 ## strips and the gear are ordinary room actors in front of this layer.
 const ROCK := Color("223c49")
 const LIP := Color("47796e")
@@ -29,6 +29,11 @@ func _draw() -> void:
 				# Mark the exact hazardous span, even where the atlas has gaps.
 				draw_rect(danger,Color("ee6c4933"))
 				draw_rect(Rect2(rect.position,Vector2(rect.size.x,13)),Color("ae463d"))
+		# The shield beside the sentry is flush with the underside of the thorn bed.
+		for other: Rect2 in room.platforms:
+			if other.has_point(Vector2(rect.get_center().x, rect.position.y - 1.0)):
+				clear = false
+				break
 		if clear and rect.position.y < bounds.end.y:
 			draw_rect(Rect2(rect.position, Vector2(rect.size.x,9)), LIP)
 			draw_rect(Rect2(rect.position, Vector2(rect.size.x,2)), Color("72b29c"))
