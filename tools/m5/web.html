@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18292e">
+<title>失序之钟 · 风铃平原</title>
+<style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+html,body { margin:0; width:100%; height:100%; background:#080f13; color:#fff5db;
+  overflow:hidden; overscroll-behavior:none; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none; font:16px system-ui,sans-serif }
+main,section { position:fixed; inset:env(safe-area-inset-top) env(safe-area-inset-right)
+  env(safe-area-inset-bottom) env(safe-area-inset-left); display:grid; place-items:center }
+main { container-type:size }
+canvas { display:block; width: min(100vw,177.77778vh); height:auto; aspect-ratio:16/9; outline:none }
+@supports (width:1cqw) { canvas { width:min(100cqw,177.77778cqh) } }
+#cover { position:fixed; inset:0; background:linear-gradient(#08171d54, #08171db0 55%,#08171df5),url(meadows.png) center/cover,#18292e }
+article { text-align:center; width:min(94%,530px); text-shadow:0 2px 6px #071718 }
+h1 { font:bold clamp(38px,12vmin,76px)/1.25 serif; letter-spacing:.15em; margin:0 0 0 .15em }
+#place { font-size:clamp(14px,4vmin,19px); letter-spacing:.2em; margin:.6em 0 0 }
+#panel { margin:clamp(18px,7vmin,54px) auto 0; min-height:5.5em }
+button { appearance:none; cursor:pointer; color:#18292e; background:#f7d48d;
+  box-shadow:0 3px 0 #996135; border:1px solid #fff0bb; border-radius:5px;
+  font:600 17px system-ui,sans-serif; padding:11px 22px; min-width:7.5em; margin:4px }
+#windowed { background:#172a2fdb; color:#fff5db; box-shadow:0 3px 0 #0d1b1e }
+button:active { transform:translateY(2px); box-shadow:none }
+#status { line-height:1.5; font-size:15px; margin:12px 0 0; overflow-wrap:anywhere }
+progress { display:block; margin:auto; width:min(320px,84%); height:10px; accent-color:#ffda8b }
+aside { display:none }
+@media (orientation:portrait) {
+  aside {display:block; position:fixed; top:max(8vh,env(safe-area-inset-top)); width:100%; text-align:center;
+    font-size:15px; color:#ffebbf; text-shadow:0 2px 4px #071718; pointer-events:none}
+}
+</style>
+</head>
+<body>
+<main><canvas id="game" width="1280" height="720" tabindex="0" aria-label="失序之钟"></canvas></main>
+<div id="cover">
+<section><article>
+  <h1>失序之钟</h1>
+  <p id="place">风铃平原 · <span id="room"></span></p>
+  <div id="panel">
+    <div id="actions"><button id="full">全屏开始</button><button id="windowed">窗口开始</button></div>
+    <progress id="progress" value="0" max="100" hidden></progress>
+    <p id="status" role="status"></p>
+    <button id="retry" hidden>重新加载</button>
+    <noscript>请开启 JavaScript 后重新加载。</noscript>
+  </div>
+</article></section>
+</div>
+<aside>请将手机横过来游玩</aside>
+<script>
+'use strict';
+const files = __M5_FILES__;
+const el = id => document.getElementById(id);
+const room = new URLSearchParams(location.search).get('room') === 'P07' ? 'P07' : 'P06';
+const total = files.wasm.compressed + files.pck.compressed;
+const statusText = el('status');
+const bar = el('progress');
+let received = 0;
+let started = false;
+let failed = false;
+let timer;
+el('room').textContent = room;
+statusText.textContent = '首次加载约 ' + Math.ceil(total / 1e6) + ' MB';
+const root = document.documentElement;
+const full = root.requestFullscreen || root.webkitRequestFullscreen;
+if (!full) {
+  el('full').hidden = true;
+  el('windowed').textContent = '点击开始';
+}
+async function landscape() {
+  try {
+    await full.call(root);
+    await screen.orientation?.lock?.('landscape');
+  } catch (_) { /* Manual rotation and windowed play remain available. */ }
+}
+function fail(message) {
+  if (failed) return;
+  clearTimeout(timer);
+  failed = true;
+  el('cover').hidden = false;
+  el('retry').hidden = false;
+  bar.hidden = true;
+  statusText.textContent = message;
+}
+window.roomFailed = () => fail('未能进入房间，请重新加载。');
+window.roomReady = () => {
+  if (failed) return;
+  clearTimeout(timer);
+  el('cover').hidden = true;
+  el('game').focus();
+};
+function timeout() {
+  clearTimeout(timer);
+  timer = setTimeout(() => fail('加载超时，请检查网络后重试。'), 90000);
+}
+async function unpack(file) {
+  const bytes = new Uint8Array(file.size);
+  let offset = 0;
+  for (const part of file.parts) {
+    const response = await fetch(part.name);
+    if (!response.ok) throw Error('下载失败 · HTTP ' + response.status);
+    let count = 0;
+    const counter = new TransformStream({
+      transform(chunk, controller) {
+        count += chunk.byteLength;
+        received += chunk.byteLength;
+        timeout();
+        bar.value = 100 * received / total;
+        statusText.textContent = '正在下载 · ' + Math.floor(bar.value) + '%';
+        controller.enqueue(chunk);
+      }
+    });
+    const reader = response.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip')).getReader();
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      bytes.set(value,offset);
+      offset += value.byteLength;
+    }
+    if (count !== part.size) throw Error('数据不完整，请重试。');
+  }
+  if (offset !== bytes.length) throw Error('文件校验失败，请重试。');
+  return bytes.buffer;
+}
+async function initEngine(engine) {
+  // The pinned Godot loader synchronously requests game.wasm in init().
+  const wasm = await unpack(files.wasm);
+  statusText.textContent = '正在启动引擎…';
+  const original = window.fetch;
+  try {
+    window.fetch = (url,...args) => url === 'game.wasm'
+      ? Promise.resolve(new Response(wasm,{headers:{'Content-Type':'application/wasm'}}))
+      : original(url,...args);
+    return engine.init('game');
+  } finally { window.fetch = original; }
+}
+async function launch(fullscreen) {
+  if (started) return;
+  started = true;
+  if (fullscreen) landscape();
+  el('actions').hidden = true;
+  bar.hidden = false;
+  statusText.textContent = '正在准备…';
+  timeout();
+  try {
+    if (!window.DecompressionStream || !window.TransformStream) throw Error('请使用新版 Safari 或 Chrome。');
+    await new Promise((resolve,reject) => {
+      const script = document.createElement('script');
+      script.onload = resolve;
+      script.onerror = () => reject(Error('引擎下载失败，请重试。'));
+      script.src = files.loader;
+      document.head.appendChild(script);
+    });
+    const missing = Engine.getMissingFeatures({threads:false});
+    if (missing.length) throw Error('请使用支持 WebGL 2 的浏览器，通过 HTTPS 打开。');
+    const engine = new Engine({
+      canvas:el('game'), canvasResizePolicy:0, executable:'game', persistentPaths:[],
+      focusCanvas:false, onExit:() => fail('游戏已退出。')
+    });
+    await initEngine(engine);
+    await engine.preloadFile(await unpack(files.pck),'game.pck');
+    if (failed) return;
+    statusText.textContent = '正在进入风铃平原…';
+    timeout();
+    await engine.start({args:['--main-pack','game.pck','--',room]});
+  } catch (error) {
+    console.error(error);
+    fail(error.message || '加载失败，请重试。');
+  }
+}
+window.addEventListener('unhandledrejection',() => {
+  if (started && !el('cover').hidden) fail('启动失败，请重新加载。');
+});
+el('full').onclick = () => launch(true);
+el('windowed').onclick = () => launch(false);
+el('retry').onclick = () => location.reload();
+</script>
+</body>
+</html>

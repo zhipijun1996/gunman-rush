@@ -1,0 +1,83 @@
+{
+  "room": "P07",
+  "scope": "返工前。首遇按匿名截图顺序记录，玩法复核通过候选和技术路线。没有连续实操或原速审看结论。",
+  "issue": "退回左下满血条遮挡。2.87、6.07、8.60、12.00 秒，复查人物、箭尖与敌人白闪。",
+  "build": {
+    "commit": "8d2be3730317aef5d6aa1e6bcff2fd915e0c3487",
+    "production_tree": "70af8c4e736d1e5941e42d0e192e38f77cf78c05",
+    "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+  },
+  "inputs": {
+    "sketch": "24f3958044a8733473d9d20c89d64ebb5c75346c6f312af70b9a39a163defc9e",
+    "approval": "24f3958044a8733473d9d20c89d64ebb5c75346c6f312af70b9a39a163defc9e",
+    "runtime": "f7b7873ca1b57d986a0db6ac1f7685e86bea639bf57d1885facc8c26b8ac11ef",
+    "recovery": "f7b7873ca1b57d986a0db6ac1f7685e86bea639bf57d1885facc8c26b8ac11ef",
+    "normal_camera": "adb6629d24cfbc9f5fd85781bdc05584441d427e8a15ca5ca6c671f11119ddd1",
+    "motion": "adb6629d24cfbc9f5fd85781bdc05584441d427e8a15ca5ca6c671f11119ddd1",
+    "first_encounter": "adb6629d24cfbc9f5fd85781bdc05584441d427e8a15ca5ca6c671f11119ddd1",
+    "comparison": "7dbf23931cea5ba3ebe32b48f7b4cf059f9b7c95cd878304302672a6d1abed3d",
+    "candidate_review": "8153455377b2b2f66a3b41cc2730995f305928256c3b95c6a72fecdf3cf5addc",
+    "route_review": "cd9088940a17c7351d24fd19d5ee4e71d8f18cd80817b53e2d7b293b457c99b0"
+  },
+  "records": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/first-input.json",
+      "sha256": "690c5922126ae9fa3b47040014ea50c9c8db390655fadf4a7226ac1523cdf43e"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/first-observation.md",
+      "sha256": "3bdb51b52da8e8827a987c2bab3af77a93ea72ca8ae8ec9daa4206a2c24785d9"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/first-seal.json",
+      "sha256": "cbd63d4541c3108d4ec8074eea93b160663285add962cf7d17792c5b151dc0de"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/play-P07.md",
+      "sha256": "be3c92f9bdae384681ddc3c7d062af6ecb496e7dbe81f75c9d67ae3d5ff6dec5"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/compare-P07.md",
+      "sha256": "da348003d10b6b25c6fe1722c650195b7244575e4135ceec6e67e43908b17c0a"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/art-P07.md",
+      "sha256": "53c413e66f08a536a8d22fa593737d5fedd4473125cb42a8b7feb60e254e23e3"
+    }
+  ],
+  "footage_note": "旧版转码留在采集目录，列出当时路径和摘要。当前房间页的影片已替换，原文时码按各报告所指版本读取。",
+  "footage": [
+    {
+      "path": "build/m5/P07-before-hud/P07-live.mp4",
+      "sha256": "1ccc3e745932aa9d8bdcafba60f662da7d19814ff6f2d4a33bfc4d2e8e767d16"
+    },
+    {
+      "path": "build/m5/P07-before-hud/P07.mp4",
+      "sha256": "1b6b432c82dea367dd97c056ce1375ab8b99b227f4032c00148250b7a5cb38e2"
+    },
+    {
+      "path": "build/m5/P07-before-hud/P07-camera.webp",
+      "sha256": "75653d4134cfff37e1bb576d9d7e54f78bec8d1084c5edf10dadf6b62e902d0b"
+    }
+  ],
+  "recovery": {
+    "status": "通过",
+    "input_sha256": "f7b7873ca1b57d986a0db6ac1f7685e86bea639bf57d1885facc8c26b8ac11ef",
+    "artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P07-recovery.mp4",
+        "sha256": "abec6f5df0b96b578fe064b4a6e63611a6382a71b8ce75af190bf45ced54ddd6"
+      }
+    ],
+    "next": "正式 WorldShell 触控回放，连续 20 秒，20 fps。东闸受击阵亡，P01 休息点复活后测试脚本直接接至 P06 东岸。步行进入 P07，封场前退回，再入从首波重开。三次东口拒行、同指反拖和再次确认另见 P07/retry.log。"
+  },
+  "revision": {
+    "commit": "496e97d034df462ae9e78093bb1d98e1f244f2ab",
+    "scope": "P06、P07 挂接时仅对本房开启隐藏满血提示的绘制选项。",
+    "paths": [
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/rooms/plains/p06/room.gd",
+      "production/rooms/plains/p07/room.gd"
+    ]
+  }
+}

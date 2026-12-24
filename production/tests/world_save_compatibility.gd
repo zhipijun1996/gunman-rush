@@ -468,18 +468,7 @@ func fork_chest_from_previous_layout(fixture_name: String) -> void:
 			if old.visited_states.has("F01"):
 				var forest:=WorldRoomDocument.read(catalog.room_document("F01").path)
 				check(first.state.value.visited_states.F01.content_version==WorldRoomDocument.save_identity(forest,catalog.bundle_sha256),"the forest forecourt cached on the same journey remains revisitable")
-			var gate: Dictionary = host.active_doc.exits[old.entry]
-			var shaft_x := FixedWorldProvider.point(gate.point).x
-			var toward := signf(shaft_x-first.player.position.x)
-			var body := first.player.get_node("CollisionShape2D") as CollisionShape2D
-			var drop_x := shaft_x+toward*(body.shape as RectangleShape2D).size.x*0.5
-			first.controller.router.set_move_axis(toward)
-			for tick in 200:
-				await physics_frame
-				if host.active!=first and not host.crossing: break
-				if host.active==first and (drop_x-first.player.position.x)*toward<=0:
-					first.controller.router.set_move_axis(0)
-			host.active.controller.router.set_move_axis(0)
+			await preload("m5_host_grate.gd").descend(host)
 			check(host.active!=first and host.active.room.room_id=="P05" and host.active.state.value.entry==old.entry
 				and host.last_error.is_empty(),"walk from the restored P06 apron back through its physical d005 mouth")
 			for tick in 8: await physics_frame

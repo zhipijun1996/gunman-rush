@@ -1,0 +1,600 @@
+{
+  "schema": 3,
+  "room_id": "P07",
+  "save_layout_version": 1,
+  "bounds": [
+    0,
+    0,
+    2300,
+    1025
+  ],
+  "root": {
+    "definition_id": "room.standard",
+    "definition_version": 1,
+    "properties": {
+      "region_id": "windchime_plains",
+      "terrain_material": "windchime_plains",
+      "start_point": [
+        82,
+        484
+      ]
+    }
+  },
+  "exits": {
+    "d006": {
+      "point": [
+        0,
+        484
+      ],
+      "spawn": [
+        82,
+        484
+      ],
+      "span": [
+        200,
+        600
+      ],
+      "direction": [
+        -1,
+        0
+      ]
+    },
+    "d007": {
+      "point": [
+        2300,
+        500
+      ],
+      "spawn": [
+        2218,
+        500
+      ],
+      "span": [
+        250,
+        650
+      ],
+      "direction": [
+        1,
+        0
+      ]
+    }
+  },
+  "sites": {
+    "enc_P07": {
+      "at": [
+        1878,
+        604
+      ],
+      "waves": [
+        [
+          "fly1",
+          "press1"
+        ],
+        [
+          "fly2",
+          "press2",
+          "near2"
+        ]
+      ],
+      "victory_only": [
+        "fly1",
+        "press1",
+        "fly2",
+        "press2",
+        "near2"
+      ],
+      "arena": {
+        "trigger": [
+          820,
+          320,
+          660,
+          380
+        ],
+        "entry_gate": "west_gate",
+        "exit_gate": "east_gate",
+        "warning_seconds": 1.35
+      }
+    }
+  },
+  "actions": [],
+  "entities": {
+    "basin": {
+      "id": "basin",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            502
+          ],
+          [
+            205,
+            502
+          ],
+          [
+            205,
+            558
+          ],
+          [
+            280,
+            558
+          ],
+          [
+            280,
+            646
+          ],
+          [
+            368,
+            646
+          ],
+          [
+            368,
+            622
+          ],
+          [
+            1030,
+            622
+          ],
+          [
+            1030,
+            700
+          ],
+          [
+            1270,
+            700
+          ],
+          [
+            1270,
+            622
+          ],
+          [
+            1625,
+            622
+          ],
+          [
+            1625,
+            566
+          ],
+          [
+            1745,
+            566
+          ],
+          [
+            1745,
+            646
+          ],
+          [
+            2012,
+            646
+          ],
+          [
+            2012,
+            518
+          ],
+          [
+            2340,
+            518
+          ],
+          [
+            2340,
+            1065
+          ],
+          [
+            -40,
+            1065
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "vault": {
+      "id": "vault",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            -40,
+            -40
+          ],
+          [
+            2340,
+            -40
+          ],
+          [
+            2340,
+            250
+          ],
+          [
+            2200,
+            250
+          ],
+          [
+            2142,
+            236
+          ],
+          [
+            2064,
+            166
+          ],
+          [
+            1990,
+            125
+          ],
+          [
+            1910,
+            114
+          ],
+          [
+            1850,
+            114
+          ],
+          [
+            1768,
+            128
+          ],
+          [
+            1712,
+            178
+          ],
+          [
+            1648,
+            296
+          ],
+          [
+            1600,
+            381
+          ],
+          [
+            1556,
+            426
+          ],
+          [
+            1516,
+            438
+          ],
+          [
+            1484,
+            438
+          ],
+          [
+            1454,
+            429
+          ],
+          [
+            1414,
+            381
+          ],
+          [
+            1362,
+            347
+          ],
+          [
+            1296,
+            327
+          ],
+          [
+            1230,
+            322
+          ],
+          [
+            1070,
+            322
+          ],
+          [
+            1004,
+            327
+          ],
+          [
+            938,
+            347
+          ],
+          [
+            886,
+            381
+          ],
+          [
+            846,
+            429
+          ],
+          [
+            816,
+            438
+          ],
+          [
+            784,
+            438
+          ],
+          [
+            729,
+            418
+          ],
+          [
+            672,
+            370
+          ],
+          [
+            572,
+            272
+          ],
+          [
+            466,
+            202
+          ],
+          [
+            390,
+            172
+          ],
+          [
+            305,
+            158
+          ],
+          [
+            230,
+            157
+          ],
+          [
+            140,
+            174
+          ],
+          [
+            -40,
+            208
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "eave": {
+      "id": "eave",
+      "definition_id": "terrain.polygon",
+      "definition_version": 1,
+      "properties": {
+        "points": [
+          [
+            420,
+            514
+          ],
+          [
+            666,
+            514
+          ],
+          [
+            633,
+            534
+          ],
+          [
+            420,
+            534
+          ]
+        ],
+        "material": "ground"
+      }
+    },
+    "west_lift": {
+      "id": "west_lift",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          324,
+          510
+        ],
+        "platform_size": [
+          86,
+          16
+        ],
+        "endpoint": [
+          0,
+          0.1
+        ],
+        "one_way": false,
+        "max_sink": 120,
+        "sink_speed": 90,
+        "rise_speed": 100,
+        "state_scope": "attempt"
+      }
+    },
+    "middle": {
+      "id": "middle",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1150,
+          574
+        ],
+        "platform_size": [
+          238,
+          16
+        ],
+        "endpoint": [
+          0,
+          0.1
+        ],
+        "one_way": false,
+        "max_sink": 112,
+        "sink_speed": 160,
+        "rise_speed": 124,
+        "state_scope": "attempt"
+      }
+    },
+    "east_lift": {
+      "id": "east_lift",
+      "definition_id": "platform.windchime_dandelion",
+      "definition_version": 1,
+      "properties": {
+        "position": [
+          1878.5,
+          526
+        ],
+        "platform_size": [
+          265,
+          16
+        ],
+        "endpoint": [
+          0,
+          0.1
+        ],
+        "one_way": false,
+        "max_sink": 104,
+        "sink_speed": 90,
+        "rise_speed": 60,
+        "state_scope": "attempt"
+      }
+    },
+    "west_gate": {
+      "id": "west_gate",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          784,
+          438,
+          32,
+          184
+        ],
+        "gate_mode": "signal",
+        "state_scope": "attempt"
+      }
+    },
+    "east_gate": {
+      "id": "east_gate",
+      "definition_id": "gate.masonry",
+      "definition_version": 1,
+      "properties": {
+        "bounds": [
+          1484,
+          438,
+          32,
+          184
+        ],
+        "gate_mode": "signal",
+        "state_scope": "attempt"
+      }
+    },
+    "fly1": {
+      "id": "fly1",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1420,
+          520
+        ]
+      }
+    },
+    "press1": {
+      "id": "press1",
+      "definition_id": "enemy.hopper",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1348,
+          606
+        ]
+      }
+    },
+    "fly2": {
+      "id": "fly2",
+      "definition_id": "enemy.diver",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1420,
+          520
+        ]
+      }
+    },
+    "press2": {
+      "id": "press2",
+      "definition_id": "enemy.hopper",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          1348,
+          606
+        ]
+      }
+    },
+    "near2": {
+      "id": "near2",
+      "definition_id": "enemy.hopper",
+      "definition_version": 1,
+      "properties": {
+        "point": [
+          958,
+          606
+        ]
+      }
+    }
+  },
+  "camera": {
+    "zones": [
+      {
+        "id": "eaves",
+        "trigger": [
+          0,
+          100,
+          820,
+          600
+        ],
+        "display": [
+          0,
+          180,
+          1150,
+          552
+        ]
+      },
+      {
+        "id": "crossing",
+        "trigger": [
+          748,
+          260,
+          804,
+          510
+        ],
+        "display": [
+          650,
+          265,
+          1000,
+          500
+        ]
+      },
+      {
+        "id": "arena",
+        "trigger": [
+          765,
+          260,
+          770,
+          510
+        ],
+        "display": [
+          750,
+          290,
+          800,
+          450
+        ],
+        "priority": 5,
+        "profile": "fixed_arena",
+        "encounter": "enc_P07"
+      },
+      {
+        "id": "station",
+        "trigger": [
+          1480,
+          90,
+          820,
+          650
+        ],
+        "display": [
+          1150,
+          146,
+          1150,
+          594
+        ]
+      }
+    ],
+    "zoom": 1.6
+  }
+}

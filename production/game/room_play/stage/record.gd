@@ -1,0 +1,84 @@
+extends Node
+## Sample the same controller, ledger and encounter as the live HUD.
+const Host = preload("host.gd")
+var host: Host
+var folder := ""
+var step := 1
+var first := 0
+var written := -1
+
+func setup(world: Host, options: Dictionary) -> void:
+	host = world
+	folder = options.get("frames","")
+	first = options.get("from",0)
+	step = maxi(1,int(options.get("step",2)))
+	if folder:
+		RenderingServer.frame_post_draw.connect(_record)
+	RenderingServer.render_loop_enabled = options.visible
+
+func _process(_delta: float) -> void:
+	if folder: RenderingServer.render_loop_enabled = host.tick >= first and host.tick % step == 0
+
+func _record() -> void:
+	var tick: int = host.tick
+	if tick < first or tick == written or tick % step: return
+	var path := folder+"/%05d.jpg"%(tick/step)
+	if get_viewport().get_texture().get_image().save_jpg(path,.96) != OK:
+		push_error("Cannot save frame "+path)
+		get_tree().quit(1)
+	written = tick
+
+func observe(replay) -> bool:
+	var s := host.active
+	var p := s.player
+	var c := s.controller
+	var center := s.camera.get_screen_center_position()
+	var row := {"view":"geometry" if host.geometry else "formal","t":host.tick,"room":s.room.room_id,"x":p.position.x,"y":p.position.y,
+		"vx":p.velocity.x,"vy":p.velocity.y,"floor":p.is_on_floor(),
+		"hp":c.actor_resources.health.current,"energy":c.actor_resources.stamina.current,
+		"ammo":c.action_resources.shot_charges,"cd":c.shoot_ability.cooldown_remaining,
+		"coins":s.services.ledger().gold,"cx":center.x,"cy":center.y,"zoom":s.camera.zoom.x,
+		"events":host.events,"crossing":host.crossing,"enemies":[],"revision":s.state.revision}
+	for actors: Dictionary in [s.room.enemies,s.room.creatures]:
+		for id in actors:
+			var actor: EnemyActor = actors[id]
+			row.enemies.append({"uid":id,"x":actor.motor.position.x,"y":actor.motor.position.y,
+				"hp":actor.health.current,"state":str(actor.attack_behavior.state) if actor.attack_behavior else "idle"})
+	if s.room.room_id == "P06":
+		var room := s.get_node("Plains06")
+		row.bells = [room.mechanism.bells.L.state,room.mechanism.bells.R.state]
+		row.bridge = room.mechanism.bridge_state
+		row.ferry = room.ferry.phase
+		row.deck = room.ferry.deck.position.y
+	elif s.room.room_id == "P07":
+		var fight := s.encounters[0]
+		row.wave = fight.next_wave
+		row.warning = fight.arena.warning_points.size()
+		row.sealed = fight.arena.sealed
+		row.cleared = fight.arena.cleared
+		var carriers := s.get_node("Carrier7")
+		row.lifts = [carriers.left.sink,carriers.center.sink,carriers.right.sink]
+	else:
+		row.gun = s.state.has("gun")
+		row.gear = s.state.value.gear_ids.carried.duplicate()
+		row.wind_y = p.wind_velocity.y
+		row.entry = s.state.value.entry
+		if s.room.room_id in ["P12","Z01"]:
+			row.W = c.traversal.wall_enabled
+			row.D = c.traversal.double_enabled
+			row.state = str(c.traversal.state)
+			row.wall = c.traversal.state == &"wall_attach"
+			row.jumps = c.jump_ability.used_jumps
+			row.reward = s.state.value.receipts.has(Host.Visit.Parts.CROWN)
+			row.equipment99 = s.services.ledger().owned.get("99",0)
+			row.exit = host.boundary_edge
+			if s.room.room_id == "P12":
+				var swing: WorldElementGear = s.room.element_runtime.nodes.pendulum
+				var center_xy := swing.hazard.wheel.global_position
+				row.pendulum = [center_xy.x,center_xy.y]
+				row.volley_cues = s.room.get_node("ClockVolley").points.size()
+		for key in ["extra_trace","detail_trace"]:
+			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
+	replay.trace.append(row)
+	host.events = []
+	return replay.segment == replay.commands.size()-1 and replay.remaining == 0

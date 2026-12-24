@@ -42,7 +42,8 @@ jobs:
   rebuild:
     name: Rebuild room and documentation
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Keep the original room suite budget alongside the workflow and Godot acceptance tests.
+    timeout-minutes: 35
     env:
       GUNMAN_TOOLCHAIN_ROOT: /tmp/gunman-toolchains
     steps:
@@ -57,8 +58,15 @@ jobs:
           python3 tools/check_docs.py
           python3 tools/check_quality.py
           python3 -m unittest discover -s tests -p test_context_navigation.py
+          python3 -m unittest discover -s tests -p 'test_dispatch*.py'
+          python3 -m unittest discover -s tests -p 'test_work_*.py'
+          python3 tools/work_knowledge.py check
       - name: Install locked editor
         run: python3 tools/setup_environment.py --engine-only
+      - name: Room acceptance with real Godot collision
+        run: |
+          bash tools/godot.sh --headless --path production --import
+          PYTHONPATH=tools python3 -m unittest discover -s tools/room_review -p test_production_gate.py
       - name: Standalone room composition
         run: python3 tools/check_ordinary_rooms.py
       - name: Locked world content and room rewards

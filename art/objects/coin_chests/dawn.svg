@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="240" viewBox="0 0 560 240">
+<!-- Dawn alternate, painted at world scale. One group per moving part.
+     Local origin is the left extent / front lip. All seven poses use the
+     same case, feet and strike. Positive y points down. -->
+<defs>
+  <linearGradient id="brass" x1="0" y1="0" x2=".22" y2="1">
+    <stop stop-color="#ffe49a"/><stop offset=".26" stop-color="#e3a662"/>
+    <stop offset=".64" stop-color="#b26243"/><stop offset="1" stop-color="#743d3c"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".24" y2="1">
+    <stop stop-color="#fff2bd"/><stop offset=".28" stop-color="#efbb66"/>
+    <stop offset=".75" stop-color="#ca7640"/><stop offset="1" stop-color="#8b4940"/>
+  </linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2=".15">
+    <stop stop-color="#b75a36"/><stop offset=".22" stop-color="#f9c16c"/>
+    <stop offset=".42" stop-color="#ffeca4"/><stop offset=".54" stop-color="#e79e52"/>
+    <stop offset=".92" stop-color="#ae5d39"/><stop offset="1" stop-color="#f8b763"/>
+  </linearGradient>
+  <linearGradient id="lining" x1="0" y1="0" x2=".1" y2="1">
+    <stop stop-color="#593245"/><stop offset=".68" stop-color="#302039"/>
+    <stop offset="1" stop-color="#15162a"/>
+  </linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2=".35" y2="1">
+    <stop stop-color="#558c93"/><stop offset=".66" stop-color="#33516a"/>
+    <stop offset="1" stop-color="#2c314e"/>
+  </linearGradient>
+  <linearGradient id="mulberry" x1="0" y1="0" x2=".14" y2="1">
+    <stop stop-color="#fdad79"/><stop offset=".22" stop-color="#be6064"/>
+    <stop offset=".6" stop-color="#76324d"/><stop offset="1" stop-color="#452341"/>
+  </linearGradient>
+
+  <!-- Small. Square blue slats, folded shoulder straps and a loose bell. -->
+  <g id="s-case">
+    <path fill="#161528" d="M1-7 41-7 49 0 48 16 45 19 38 19 37 16 19 16 17 19 9 19 2 15Z"/>
+    <path fill="#945746" d="M1-6 40-6 48 0H8Z"/>
+    <path fill="#141328" d="M6-5H39L44-1H11Z"/>
+    <path fill="url(#blue)" d="M9 1H47V14L9 16Z"/>
+    <path fill="#27334d" d="M3-3 9 1 9 16 3 13Z"/>
+    <path fill="#1b1b33" d="M8 1H47L46 4 18 3 16 6H13V12H7ZM3 5 10 8 46 7 46 8 10 9Z"/>
+    <path fill="#729899" d="M14 9H24L17 10 16 11H14ZM34 4H43L33 5ZM17 5H21L18 6Z"/>
+    <path fill="#30223a" d="M6 0H15V15H6ZM40 0H46V15H40Z"/>
+    <path fill="url(#brass)" d="M8 1H13V15H9ZM41 1H45V14H41ZM6 12 10 14 17 13 17 17H10L6 15ZM38 13H47V16H39Z"/>
+    <path fill="#f7c87b" d="M9 3H10V10L9 8ZM10 14H16L11 15ZM41 3H42V9L41 10ZM39 13H45L41 14Z"/>
+    <path fill="#362338" d="M12 1H46V2H12ZM23 0H34L33 7 30 10H26L23 7Z"/>
+    <path fill="#a85b43" d="M25 2H32V7L28 9 25 7Z"/>
+    <path fill="#4d2938" d="M27 4H30V7H27Z"/>
+  </g>
+  <g id="s-lid">
+    <path fill="#17162a" d="M0-10 3-13H41L50-8V0L8 1 0-4Z"/>
+    <path fill="#709da2" d="M2-10 4-11H40L47-7 9-6Z"/>
+    <path fill="#efd39a" d="M3-11H29L25-10H5L8-7Z"/>
+    <path fill="url(#blue)" d="M8-6 48-7V-2L8-1Z"/>
+    <path fill="#374b63" d="M2-10 8-6V-1L2-5Z"/>
+    <path fill="#a9c0aa" d="M8-6 26-7 21-5H9ZM35-6 42-6 38-5Z"/>
+    <path fill="#232038" d="M1-11 6-12 16-7V0H7V-6ZM33-12H40L47-7V0H40V-7Z"/>
+    <path fill="url(#brass)" d="M2-11H6L14-7V-1H9V-6ZM34-11H39L46-7V-2H42V-7Z"/>
+    <path fill="#ffe29d" d="M3-11H6L13-7H9ZM9-6H14L9-4ZM35-11H39L45-7H42ZM42-6H46L42-4Z"/>
+    <path fill="#171528" d="M24-5H32V1L34 5V7L28 9 22 7V5L24 2Z"/>
+    <path fill="url(#gold)" d="M26-4H30V1L32 5 24 6 26 1ZM24 7H32L28 8Z"/>
+    <path fill="#ffedac" d="M26-4H30V-2H26ZM26 1H28L26 5H25Z"/>
+  </g>
+  <g id="s-inside">
+    <path fill="#171528" d="M1 1 0-12 3-15H41L45-11 42 1Z"/>
+    <path fill="url(#blue)" d="M3-12 5-13H40L43-11 41-1H4Z"/>
+    <path fill="url(#lining)" d="M5-10 39-11 38-1H6Z"/>
+    <path fill="#82444a" d="M6-10 33-11 18-9 10-9 6-7Z"/>
+    <path fill="url(#brass)" d="M3-12 5-14H9V-11L5-8ZM35-13H40L42-11 40-8 39-11H36ZM19-10H25L24-6 21-5Z"/>
+    <path fill="#ac794f" d="M5-2H11V1H5ZM33-2H39V1H33Z"/>
+  </g>
+  <!-- Medium. Barrel vault with three sculpted copper hoops. -->
+  <g id="m-case">
+    <path fill="#17152a" d="M1-8H49L58-1 57 23 45 23 44 20 23 21 20 23H10L2 19Z"/>
+    <path fill="#b4674b" d="M2-7H48L56-1 11 1Z"/>
+    <path fill="#131426" d="M7-6H47L52-2 13-1Z"/>
+    <path fill="#3c2542" d="M3-5 11 0V19L4 16Z"/>
+    <path fill="url(#mulberry)" d="M11 0 56-1V17L11 19Z"/>
+    <path fill="#4c2744" d="M14 1 55 0V6L51 4H42L34 17 16 18 28 6H16Z"/>
+    <path fill="#261930" d="M3 5 12 9 56 8V10L12 11 4 7ZM3-4 11 0H56V4L14 5 10 3ZM9 1H20V19H10ZM48 1H55V18H48Z"/>
+    <path fill="url(#brass)" d="M4-2 10 1V4L4 1ZM10 1H18V16H11ZM49 1H54V16H49ZM4 13 11 16 54 14 56 16 12 19 4 16Z"/>
+    <path fill="#f2b16f" d="M11 4H13L12 14H11ZM49 4H51L50 12H49ZM18 16 31 15 27 16 20 17ZM40 15 47 14 46 15Z"/>
+    <path fill="#562939" d="M7 15 12 17 21 16V21H12L7 19ZM46 16 55 15V20H46Z"/>
+    <path fill="url(#brass)" d="M10 17H20V20H12ZM47 16H55V19H47Z"/>
+    <path fill="#211b32" d="M12 7H16V11H12ZM50 7H53V10H50ZM24 1H44V7L35 18 32 18 24 9Z"/>
+    <path fill="url(#brass)" d="M26 2H41V7L34 15 26 8Z"/>
+    <path fill="#52283a" d="M29 4H38V7L34 12 29 8Z"/>
+    <path fill="#e9a96d" d="M13 7H15V9H13ZM51 7H53V8H51ZM4 4 8 6V8L4 6Z"/>
+  </g>
+  <g id="hoop">
+    <path fill="#281a30" d="M-12-18-6-20Q6-18 6 0H-4Q-3-15-12-18"/>
+    <path fill="url(#brass)" d="M-11-18-7-19Q4-17 4-2H-2Q-2-15-11-18"/>
+    <path fill="#ffd28a" d="M-10-18-7-19Q0-17 2-12L-3-11Q-6-17-10-18M-2-7H3L4-5H-2Z"/>
+    <path fill="#fff0bc" d="M-4-14-1-15 1-13-3-12Z"/>
+  </g>
+  <g id="m-lid">
+    <path fill="#191429" d="M0-5Q0-19 11-19L46-20Q59-20 59 0L11 1Z"/>
+    <path fill="url(#mulberry)" d="M3-8Q5-18 12-18L46-19Q56-19 57-2L11-1Z"/>
+    <path fill="#472443" d="M2-6Q3-17 9-17Q15-16 12-2Z"/>
+    <path fill="#eb8b6a" d="M12-15 31-16 23-14 19-14 20-13 15-12ZM34-15 48-16 44-14 37-13Z"/>
+    <path fill="#5b2745" d="M17-8 33-10 23-8 16-7ZM36-8 49-10 48-8Z"/>
+    <use xlink:href="#hoop" x="14"/><use xlink:href="#hoop" x="33"/><use xlink:href="#hoop" x="51"/>
+    <path fill="url(#brass)" d="M1-6Q1-16 9-19L10-17Q5-15 4-8L11-5 56-6V-3L11-2Z"/>
+    <path fill="#f5b873" d="M11-5H29L23-4H11ZM37-6H56L48-5H37Z"/>
+    <path fill="#20172a" d="M28-7H39L44-1 40 5 35 12H32L23 0Z"/>
+    <path fill="url(#gold)" d="M30-6H37L42-1 34 10 25 0Z"/>
+    <path fill="#ffe6a6" d="M30-6H37L35-4H31L27 1 25 0Z"/>
+    <path fill="#622940" d="M30-2 34-4 38-2V2L34 7 30 2Z"/>
+    <path fill="#ffda86" d="M34-3 37 0 34 4 31 0Z"/>
+    <path fill="#fff6d2" d="M34-3V1L31 0Z"/>
+  </g>
+  <g id="m-inside">
+    <path fill="#17152a" d="M2 1 0-11Q2-17 8-17L46-18Q52-18 52-12L49 1Z"/>
+    <path fill="url(#mulberry)" d="M4-1 2-11Q4-15 9-15L45-16Q51-16 50-10L48-1Z"/>
+    <path fill="url(#lining)" d="M6-1 4-10 8-13 44-14 47-12 45-1Z"/>
+    <path fill="#894149" d="M5-10 8-13 44-14 26-12 18-12 17-11 10-11 6-7Z"/>
+    <path fill="url(#brass)" d="M3-11 7-16H13L12-13 8-12 5-8ZM21-16H28L29-12 25-8 21-11ZM39-16H46L50-13 48-8 44-13 39-13Z"/>
+    <path fill="#49253d" d="M23-13H27L25-10Z"/>
+    <path fill="#ae6746" d="M7-2H14V1H7ZM39-2H46V1H39Z"/>
+  </g>
+  <!-- Large. Gilt strongbox with a hinged sun and a recessed compass. -->
+  <g id="shoe">
+    <path fill="#19162d" d="M-6 0H6V5L8 7V10H-8V6L-6 4Z"/>
+    <path fill="url(#amber)" d="M-4 0H4V4L6 6H-6L-4 4ZM-6 7H6V8H-6Z"/>
+  </g>
+  <g id="l-case">
+    <use xlink:href="#shoe" x="9" y="14"/>
+    <path fill="#16142b" d="M1-9H56L67 0 66 21 61 23 12 24 2 19Z"/>
+    <path fill="#bc7742" d="M2-8H55L64-1 11 1Z"/>
+    <path fill="#131326" d="M8-6H54L59-2 13-1Z"/>
+    <path fill="#56293a" d="M3-5 11 0V21L4 17Z"/>
+    <path fill="url(#brass)" d="M3-4 11 0 65-1V19L11 21 4 17Z"/>
+    <path fill="#4b2739" d="M14 3H64V16L14 18ZM4 0 9 3V15L5 13Z"/>
+    <path fill="#194054" d="M20 5H55V14L22 16Z"/>
+    <path fill="#19243b" d="M19 6H55L45 14 27 15Z"/>
+    <use xlink:href="#shoe" x="17" y="17"/><use xlink:href="#shoe" x="58" y="17"/>
+    <path fill="url(#amber)" d="M11 1H20L19 17 11 18ZM55 1H64V16H55Z"/>
+    <path fill="#fcce7f" d="M11 1H60L55 2 11 3ZM12 3H14V13L12 16ZM56 2H58V10L56 14ZM21 17 31 16 29 17 21 18Z"/>
+    <path fill="#411f33" d="M10 5 21 4V13L10 14ZM54 4H65V13H54Z"/>
+    <path fill="url(#gold)" d="M11 6 20 5V12L11 13ZM55 5H64V12H55ZM5 3 9 6 6 11Z"/>
+    <path fill="#772f33" d="M15 6 18 9 15 12 13 9ZM59 6 62 8 59 11 57 8Z"/>
+    <path fill="#17162e" d="M20 4 26 5 31 0H44L49 4H55L51 12 48 13 43 20 32 21 27 15 23 14Z"/>
+    <path fill="url(#gold)" d="M21 6 31 7 29 11 25 10ZM46 6 54 5 51 9 47 10ZM29 15 37 24 47 14Z"/>
+    <circle cx="37.5" cy="9" r="10.5" fill="url(#amber)"/>
+    <circle cx="37.5" cy="9" r="8" fill="#41233b"/>
+    <circle cx="37.5" cy="9" r="6.5" fill="#1f283e"/>
+    <path fill="#b16440" d="M37 4 39 8 43 9 39 10 37 15 36 10 32 9 36 8Z"/>
+  </g>
+  <g id="crown">
+    <path fill="#20192b" d="M-8 0-12-10-5-8 0-16 5-8 12-10 8 0Z"/>
+    <path fill="url(#gold)" d="M-7-1-10-8-4-5 0-13 4-5 10-8 7-1Z"/>
+    <path fill="#7e3134" d="M-3-5 0-10 3-5 0-2Z"/>
+    <path fill="#fff1bb" d="M-9-7-5-5-8-5ZM-3-6 0-13V-10Z"/>
+  </g>
+  <g id="l-lid">
+    <use xlink:href="#crown" x="34" y="-16"/>
+    <path fill="#1b172b" d="M0-5 2-14 10-21 55-22 64-14 68-8V0L10 1Z"/>
+    <path fill="url(#brass)" d="M2-6 4-13 11-19 54-20 62-13 66-7V-2L11-1Z"/>
+    <path fill="#53303f" d="M3-7 5-12 10-16 15-11 11-4ZM12-17 52-18 60-11 17-10Z"/>
+    <path fill="#285369" d="M17-16 52-17 57-12 20-11ZM5-7 9-13 11-9 10-6Z"/>
+    <path fill="url(#gold)" d="M10-19H17L24-11 20-2H12L16-11ZM43-20H53L61-12 58-3H50L54-12Z"/>
+    <path fill="#fcda8b" d="M10-19 54-20 57-17 18-18 23-12 18-11ZM15-10H24L17-8ZM54-12H61L56-9Z"/>
+    <path fill="#703135" d="M21-7 57-8 54-3 19-2Z"/>
+    <path fill="url(#gold)" d="M17-7 61-8 59-5 17-4Z"/>
+    <path fill="#1f1728" d="M22-6 37-20 52-7 46 0 47 11 38 19 28 12 29 2Z"/>
+    <path fill="url(#gold)" d="M25-6 37-17 49-7 44 0 31 1Z"/>
+    <path fill="#85353b" d="M31-6 37-13 44-7 37-1Z"/>
+    <path fill="#ffd587" d="M34-7 37-11 40-7 37-4Z"/>
+    <circle cx="37.5" cy="8" r="10.5" fill="#391b2c"/>
+    <circle cx="37.5" cy="8" r="9.5" fill="url(#gold)"/>
+    <circle cx="37.5" cy="8" r="7.5" fill="#1f2539"/>
+    <path fill="url(#amber)" d="M37.5 0 40 6 45 8 40 10 37.5 16 35 10 30 8 35 6Z"/>
+    <path fill="#fff1bf" d="M37.5 0V8H30L35 6ZM37.5 8H45L40 10Z"/>
+  </g>
+  <g id="l-inside">
+    <path fill="#19152b" d="M2 1 0-16 5-22 51-23 58-17 56 1Z"/>
+    <path fill="url(#brass)" d="M4 1 2-15 6-20 50-21 56-16 54 0Z"/>
+    <path fill="#402337" d="M7 0 5-14 8-18 49-19 53-14 51 0Z"/>
+    <path fill="url(#lining)" d="M10 0 7-13 10-16 47-17 51-13 49 0Z"/>
+    <path fill="#8a4549" d="M8-13 10-16 47-17 50-14 45-15 18-14 16-13 12-13 9-7Z"/>
+    <path fill="url(#gold)" d="M4-14 6-20 15-20 13-17 8-16 6-10ZM42-20H50L55-15 52-10 49-16 44-17ZM22-20H33L36-17 28-10 20-17Z"/>
+    <path fill="#672939" d="M25-17 28-20 31-17 28-13Z"/>
+    <path fill="#b56846" d="M7-3H16V1H7ZM42-3H51V1H42Z"/>
+  </g>
+  <!-- Hinge poses: release, lift, roll, overtravel, return, rest. -->
+  <g id="s0"><use xlink:href="#s-case"/><use xlink:href="#s-lid"/></g>
+  <g id="s1"><use xlink:href="#s-case"/><use xlink:href="#s-lid" y="-2"/></g>
+  <g id="s2"><use xlink:href="#s-inside" transform="translate(0 -6) scale(1 .3)"/><use xlink:href="#s-case"/><use xlink:href="#s-lid" transform="translate(-1 -6) scale(1 .9)"/></g>
+  <g id="s3"><use xlink:href="#s-inside" transform="translate(0 -6) scale(1 .55)"/><use xlink:href="#s-case"/><use xlink:href="#s-lid" transform="translate(-2 -13) scale(1 .42)"/></g>
+  <g id="s4"><use xlink:href="#s-inside" transform="translate(0 -6) scale(1 1.08)"/><use xlink:href="#s-case"/></g>
+  <g id="s5"><use xlink:href="#s-inside" transform="translate(0 -6) scale(1 .92)"/><use xlink:href="#s-case"/></g>
+  <g id="s6"><use xlink:href="#s-inside" y="-6"/><use xlink:href="#s-case"/></g>
+
+  <g id="m0"><use xlink:href="#m-case"/><use xlink:href="#m-lid"/></g>
+  <g id="m1"><use xlink:href="#m-case"/><use xlink:href="#m-lid" y="-2"/></g>
+  <g id="m2"><use xlink:href="#m-inside" transform="translate(0 -7) scale(1 .45)"/><use xlink:href="#m-case"/><use xlink:href="#m-lid" transform="translate(-1 -8) scale(1 .8)"/></g>
+  <g id="m3"><use xlink:href="#m-inside" transform="translate(0 -7) scale(1 .65)"/><use xlink:href="#m-case"/><use xlink:href="#m-lid" transform="translate(-3 -17) scale(1 .39)"/></g>
+  <g id="m4"><use xlink:href="#m-inside" transform="translate(0 -7) scale(1 1.06)"/><use xlink:href="#m-case"/></g>
+  <g id="m5"><use xlink:href="#m-inside" transform="translate(0 -7) scale(1 .94)"/><use xlink:href="#m-case"/></g>
+  <g id="m6"><use xlink:href="#m-inside" y="-7"/><use xlink:href="#m-case"/></g>
+
+  <g id="l-open"><use xlink:href="#crown" x="27" y="-17"/><use xlink:href="#l-inside"/></g>
+  <g id="l0"><use xlink:href="#l-case"/><use xlink:href="#l-lid"/></g>
+  <g id="l1"><use xlink:href="#l-case"/><use xlink:href="#l-lid" y="-2"/></g>
+  <g id="l2"><use xlink:href="#l-inside" transform="translate(0 -8) scale(1 .44)"/><use xlink:href="#l-case"/><use xlink:href="#l-lid" transform="translate(-1 -11) scale(1 .85)"/></g>
+  <g id="l3"><use xlink:href="#l-inside" transform="translate(0 -8) scale(1 .55)"/><use xlink:href="#l-case"/><use xlink:href="#l-lid" transform="translate(-3 -20) scale(1 .48)"/></g>
+  <g id="l4"><use xlink:href="#l-open" transform="translate(0 -8) scale(1 1.06)"/><use xlink:href="#l-case"/></g>
+  <g id="l5"><use xlink:href="#l-open" transform="translate(0 -8) scale(1 .94)"/><use xlink:href="#l-case"/></g>
+  <g id="l6"><use xlink:href="#l-open" y="-8"/><use xlink:href="#l-case"/></g>
+</defs>
+<g transform="translate(15 57)">
+  <use xlink:href="#s0"/><use xlink:href="#s1" x="80"/><use xlink:href="#s2" x="160"/><use xlink:href="#s3" x="240"/><use xlink:href="#s4" x="320"/><use xlink:href="#s5" x="400"/><use xlink:href="#s6" x="480"/>
+</g>
+<g transform="translate(10 133)">
+  <use xlink:href="#m0"/><use xlink:href="#m1" x="80"/><use xlink:href="#m2" x="160"/><use xlink:href="#m3" x="240"/><use xlink:href="#m4" x="320"/><use xlink:href="#m5" x="400"/><use xlink:href="#m6" x="480"/>
+</g>
+<g transform="translate(6 209)">
+  <use xlink:href="#l0"/><use xlink:href="#l1" x="80"/><use xlink:href="#l2" x="160"/><use xlink:href="#l3" x="240"/><use xlink:href="#l4" x="320"/><use xlink:href="#l5" x="400"/><use xlink:href="#l6" x="480"/>
+</g>
+</svg>

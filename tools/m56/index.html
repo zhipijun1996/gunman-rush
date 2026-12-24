@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101928">
+<title>晨潮 · 甲壳与宝匣｜失序之钟</title>
+<style>
+:root{color-scheme:dark;--bg:#101928;--cream:#fff1db;--gold:#ffbc85;--muted:#b4c6d3;--line:#364352;--aqua:#9fe5da}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font:1rem/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1560px;margin:auto;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+header,.title,.row,nav,footer,.group,a,button,summary{display:flex;align-items:center}
+header,.row,footer,summary{justify-content:space-between}
+header{position:relative;isolation:isolate;padding:26px 0 20px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.35}
+h1{font-size:clamp(1.625rem,5.9vw,3.125rem);margin-top:6px;letter-spacing:.03em}
+h2{font-size:1.4rem;letter-spacing:.05em}
+small,.meta,footer{font-size:.875rem;color:var(--muted)}
+small{display:block;color:var(--gold);letter-spacing:.14em;font-weight:600}
+.shore{position:absolute;z-index:-1;right:0;bottom:0;width:min(38%,420px)}
+nav{gap:24px}
+section{padding:26px 0;scroll-margin-top:6px}
+.title{gap:12px;margin-bottom:12px}
+.num{color:var(--gold);font:italic 600 1.25rem Georgia,serif}
+.meta{margin-left:auto}
+p{margin:8px 0 14px}
+.frame{position:relative;aspect-ratio:16/9;background:#0b101a;overflow:hidden;border-radius:6px}
+img,video{width:100%;display:block}
+video{aspect-ratio:16/9;object-fit:contain}
+button,a,summary{font:inherit;gap:7px;color:var(--aqua);min-height:44px;text-decoration:none;cursor:pointer;touch-action:manipulation;background:none;border:none;padding:0}
+:is(button,a,summary):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:hover,a:hover,summary:hover{color:var(--cream)}
+button svg,a svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.8}
+.play{position:absolute;inset:0;justify-content:center;width:100%;height:100%;background:linear-gradient(transparent 75%,#0917284a)}
+.play svg{width:60px;height:60px;stroke:none;filter:drop-shadow(0 3px 9px #10192866)}
+.play:hover circle{fill:var(--cream)}
+.play:focus-visible{outline-offset:-4px}
+.row{gap:4px;flex-wrap:wrap;margin:12px 0}
+.group{background:#1d2b3d;border-radius:8px;padding:3px}
+.group button{padding:0 14px;color:var(--muted);border-radius:6px;justify-content:center}
+.group button[aria-pressed=true]{color:var(--bg);font-weight:600;background:var(--gold)}
+details{border-block:1px solid var(--line)}
+summary{list-style:none;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}
+[open] summary::after{transform:rotate(225deg);margin:4px 6px 0}
+details p{color:var(--muted);max-width:40em}
+.atlas{background:#202f40;border-radius:6px;max-width:932px;margin:auto}
+.atlas img{image-rendering:pixelated}
+footer{margin-top:24px;gap:4px 14px;flex-wrap:wrap}
+footer a{font-size:1rem}
+[hidden]{display:none}
+@media(min-width:1000px){
+  main{padding-inline:36px}
+  .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3vw,48px)}
+  nav{display:none}
+}
+@media(max-width:999px){
+  main{max-width:830px}
+  nav{justify-content:space-between;padding-top:4px}
+  section{padding:14px 0}
+  footer{margin-top:8px}
+}
+@media(max-width:580px){
+  header{padding-block:18px 12px}
+  .shore{width:32%;right:-12px}
+  .frame{border-radius:0;margin-inline:-18px}
+  .title{margin-bottom:10px}
+  .group button{padding-inline:12px}
+}
+@media(max-width:360px){
+  .shore{width:24%}
+  .group button{padding-inline:8px}
+  nav{gap:8px}
+}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+  <div><small>失序之钟　/　P06</small><h1>晨潮 · 甲壳与宝匣</h1></div>
+  <svg class="shore" aria-hidden="true" viewBox="0 0 240 74" shape-rendering="crispEdges">
+    <defs><path id="gull" d="M0 0h3v1h2v1h1V1h2V0h3v1H9v1H7v2H4V2H2V1H0Z"/></defs>
+    <g fill="#d6dbdb"><use href="#gull" x="76" y="18"/><use href="#gull" x="93" y="11"/></g>
+    <path fill="#ffad79" d="M114 53V32h3v-6h4v-4h6v-3h6v-2h12v2h6v3h6v4h4v6h3v21Z"/>
+    <path fill="#101928" d="M88 31h41v2H88zm61 8h38v2h-38z"/>
+    <path fill="#4e777e" d="M10 53h29v-3h10v-4h10v-2h15v3h8v3h10v-3h9v-3h7v2h8v4h8v3h46v-3h9v-5h10v-3h6v-4h7v-3h12v4h12v14h14v21H10Z"/>
+    <path fill="#2d4a5d" d="M0 53h240v21H0Z"/>
+    <path fill="#101928" d="M0 53h8v5h10v3h21v5h14v4h14v4H0ZM45 57h24v1H45zm52 4h16v1H97zm-25 6h11v1H72zm101-8h23v1h-23z"/>
+    <path fill="#ffc88d" d="M115 53h47v2h-47zm12 4h24v2h-24zm-6 4h30v1h-30zm14 3h13v2h-13zm-8 4h10v1h-10z"/>
+    <path fill="#192c41" d="M158 74v-4h11v-3h10v-4h5v-6h7v-3h8v-4h5v-4h36v28Z"/>
+    <path fill="#0b101a" d="M177 74v-3h12v-4h10v-4h4v-5h8v-5h14v-3h15v24ZM215 59V31h-3v-3h3V15h3v11h5v3h-5v30Zm-15-37v-3h5v-2h6v-2h12v3h-11v2h-6v2Z"/>
+    <path fill="#e98967" d="M201 22h1v6h-1zm-2 6h5v4h2v2h-9v-2h2zm2 6h1v4h-1z"/>
+    <path fill="#ffbc85" d="M199 38h4v6h-4zm22 8h3v3h-3zm-9 7h3v3h-3z"/>
+  </svg>
+</header>
+<nav aria-label="审片目录"><a href="#beetle">01　草间初遇 ↓</a><a href="#chests">02　三档宝箱 ↓</a></nav>
+<div class="columns">
+  <section id="beetle" aria-labelledby="beetle-title">
+    <div class="title"><span class="num">01</span><h2 id="beetle-title">草间初遇</h2><span class="meta">实机原声 · 10 秒</span></div>
+    <div class="frame">
+      <video id="clip" controls playsinline preload="none" aria-labelledby="beetle-title" poster="media/beetle.jpg" src="media/beetle.mp4"></video>
+      <button class="play" id="play" aria-label="播放草间初遇" hidden>
+        <svg viewBox="0 0 60 60" aria-hidden="true"><circle fill="#ffbc85" cx="30" cy="30" r="28"/><path fill="#101928" d="M24 18v24l19-12Z"/></svg>
+      </button>
+    </div>
+    <div class="row">
+      <div class="group" role="group" aria-label="播放速度">
+        <button data-rate="1" aria-pressed="true">原速</button>
+        <button data-rate="0.5" aria-pressed="false">0.5× 慢放</button>
+      </div>
+      <button id="full"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>全屏</button>
+    </div>
+    <p>第一次见到它，你想怎么走？</p>
+    <details>
+      <summary>看完再读 · 初遇提示</summary>
+      <p id="hint">约第 3.6 秒，甲壳挡下第一枪。第 4 秒，甲虫缩进壳里，又挡下一枪。第 5 秒，它探出头来。</p>
+      <p>第 5.7 秒，地上只剩空壳。第 6.4 秒，角色踏上空壳，再跳回草台。</p>
+      <div class="row"><a href="media/beetle.jpg">首帧 ↗</a><a href="media/atlas.png">整房原图 ↗</a><a href="media/beetle.mp4">原片 ↗</a></div>
+    </details>
+  </section>
+  <section id="chests" aria-labelledby="chests-title">
+    <div class="title"><span class="num">02</span><h2 id="chests-title">三档宝箱</h2><span class="meta">同场临时陈列</span></div>
+    <div class="frame">
+      <a id="scene" href="media/closed.png" aria-label="查看当前宝箱原图">
+        <img src="media/closed.png" alt="晨潮草台上并排陈列的三档宝箱，全部合上">
+        <img src="media/opened.png" alt="同一位置的三档宝箱，全部打开" hidden>
+      </a>
+    </div>
+    <div class="row">
+      <div class="group" role="group" aria-label="切换宝箱状态">
+        <button data-state="0" aria-pressed="true">开箱前</button>
+        <button data-state="1" aria-pressed="false">开箱后</button>
+      </div>
+      <a id="original" href="media/closed.png">场景原图 ↗</a>
+    </div>
+    <p>一眼能分出三档吗？打开后呢？</p>
+    <details>
+      <summary>完整图集 · 3 档 × 7 帧</summary>
+      <p>正式宝箱美术 · 同场临时陈列。三箱并排仅供对照。每行一档，从左到右看开箱过程。</p>
+      <a class="atlas" href="media/dawn.png"><img loading="lazy" alt="三档宝箱的开箱动作，共 21 帧" src="media/dawn.png"></a>
+      <a href="media/dawn.png">图集原图 ↗</a>
+    </details>
+  </section>
+</div>
+<footer>
+  <span>桌面 Godot 录制 · 脚本模拟触控 · 手机实机表现待验证</span>
+  <span>M5.6　P06 录屏 · 66a2cfe5e</span>
+</footer>
+</main>
+<script>
+const clip = document.querySelector('#clip');
+const play = document.querySelector('#play');
+const rates = document.querySelectorAll('[data-rate]');
+const scene = document.querySelector('#scene');
+const states = document.querySelectorAll('[data-state]');
+clip.controls = false;
+play.hidden = false;
+function activate() {
+  play.hidden = true;
+  clip.controls = true;
+  clip.play().catch(() => { play.hidden = false; });
+}
+play.onclick = activate;
+for (const button of rates) {
+  button.onclick = () => {
+    clip.defaultPlaybackRate = clip.playbackRate = Number(button.dataset.rate);
+  };
+}
+clip.onratechange = () => {
+  for (const button of rates) button.setAttribute('aria-pressed', Number(button.dataset.rate) === clip.playbackRate);
+};
+document.querySelector('#full').onclick = () => {
+  if (!play.hidden || clip.ended) activate();
+  if (clip.requestFullscreen) {
+    clip.requestFullscreen().catch(() => window.location.assign(clip.src));
+  } else if (clip.webkitEnterFullscreen) {
+    if (clip.readyState) clip.webkitEnterFullscreen();
+    else clip.addEventListener('loadedmetadata', () => clip.webkitEnterFullscreen(), {once:true});
+  } else window.location.assign(clip.src);
+};
+for (const button of states) {
+  button.onclick = () => {
+    const index = Number(button.dataset.state);
+    states.forEach((item, i) => {
+      item.setAttribute('aria-pressed', i === index);
+      scene.children[i].hidden = i !== index;
+    });
+    document.querySelector('#original').href = scene.href = scene.children[index].src;
+  };
+}
+</script>
+</body>
+</html>

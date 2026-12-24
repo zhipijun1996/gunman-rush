@@ -1,0 +1,18 @@
+[
+  {"fact":"飞行生物在预告开始时锁定玩家，沿直线俯冲，冲出后不再追着人转向。","source":"production/game/enemies/behaviors/diver_attack_strategy.gd"},
+  {"fact":"地面生物沿预告方向冲锋，遇到墙壁或脚下即将失去支撑时提前收势。","source":"production/game/enemies/behaviors/charger_attack_strategy.gd"},
+  {"fact":"有的巡行生物会停步预告，扇形射出三枚弹体，收势后继续走动。","source":"docs/data/enemies/plains.md"},
+  {"fact":"扎根的生物能在同层实地标出固定脉冲范围，预告期间扣血会打断蓄势。","source":"production/game/enemies/behaviors/root_bell_behavior.gd"},
+  {"fact":"无害的悬浮生物能让基础枪在空中命中后续枪，被击散后会重新凝聚。","source":"docs/data/enemies/plains.md"},
+  {"fact":"甲虫的硬壳挡弹，壳顶能踩，击中外露弱点可使它短暂缩壳，死后空壳仍能踩。","source":"docs/data/enemies/shell_beetle.md"},
+  {"fact":"漂浮的绒冠会随玩家踩上而下沉，玩家离开后逐渐升回漂移轨迹。","source":"docs/data/mechanisms/platform.windchime_dandelion.md"},
+  {"fact":"射中轨道台的受力片可按子弹入射方向选定相邻站，行进中再射不会改向。","source":"docs/data/mechanisms/platform.shot_rail.md"},
+  {"fact":"踏板受压时下沉，卸重后立即回弹，输出信号可延迟关闭。","source":"docs/data/mechanisms/switch.pressure.md"},
+  {"fact":"伸缩刺伸出前根部发亮，伸缩中只有露出的部分有危险，时停仍可能伤人。","source":"docs/data/mechanisms/hazard.retracting_spikes.md"},
+  {"fact":"射击可以点燃容器的引线，延时爆炸会伤及范围内的玩家和敌人。","source":"docs/data/mechanisms/hazard.explosive_container.md"},
+  {"fact":"风能给自由腾空的玩家持续加速，涡旋风沿切向吹，涡心无风。","source":"docs/data/mechanisms/zone.environment.md"},
+  {"fact":"黏地使人起步慢，冰面使人难以停步，跳离后恢复普通空中运动。","source":"docs/data/mechanisms/surface.motion.md"},
+  {"fact":"射响声源可引来听得见且有路可走的地面巡逻者，受击会让它放弃调查。","source":"docs/data/mechanisms/interaction.sound_lure.md"},
+  {"fact":"雾带能让弹体减速，穿过重叠的雾带时按最低速度倍率飞行。","source":"production/tests/projectile_library.gd"},
+  {"fact":"玩家接地时能从侧面推动货箱，停推即停，箱底失去支撑后会下落。","source":"docs/data/mechanisms/terrain.push_crate.md"}
+]

@@ -1,0 +1,59 @@
+{
+  "fingerprint": "fbee4bab6762fadf6eb7776d81c227f7f98410f14ffae88d47ed52533bc470d4",
+  "creators": [
+    "opal",
+    "linen",
+    "lumen7",
+    "reed7",
+    "advice7a",
+    "advice7b",
+    "tide_director",
+    "bridge7",
+    "carrier7",
+    "flock7",
+    "stage7",
+    "route7",
+    "slate7",
+    "stock",
+    "boundary7",
+    "coordinator"
+  ],
+  "cast": [
+    {
+      "name": "蒲公英浮台",
+      "source": "production/config/world_elements/definitions/platform.windchime_dandelion.json",
+      "behavior": "沿用承载面和运动安全检查，战区由真实落脚调整中台高度"
+    },
+    {
+      "name": "压板联动",
+      "source": "experiments/arena7/carrier.gd",
+      "behavior": "试作。中台响应角色与指定敌人，东台观察胜利提交"
+    },
+    {
+      "name": "协同扑击和横冲",
+      "source": "experiments/arena7/flock.gd",
+      "behavior": "试作。两种既有敌人身体用新预警和攻击行为，远端开路、近端逼走位"
+    },
+    {
+      "name": "战闸与预警",
+      "source": "production/game/content/world_encounter_arena.gd",
+      "behavior": "正式战闸管理两波生成及波间封锁，全部击败后解封"
+    },
+    {
+      "name": "镜头",
+      "source": "experiments/arena7/framing.gd",
+      "behavior": "隔离版提前引导构图，战时固定，战后交还探索镜头"
+    }
+  ],
+  "traces": [
+    "build/gr7/grey/trace.ndjson",
+    "build/gr7/grey/win-trace.ndjson",
+    "build/gr7/grey/win-events.ndjson",
+    "build/gr7/grey/win-result.json",
+    "build/gr7/grey/death-trace.ndjson",
+    "build/gr7/grey/death-events.ndjson",
+    "build/gr7/grey/death-result.json",
+    "build/gr7/grey/wall.ndjson",
+    "build/gr7/grey/low.ndjson"
+  ]
+}

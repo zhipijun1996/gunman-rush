@@ -1,0 +1,32 @@
+extends SceneTree
+## Load the actual exported pack on desktop. The web-only _ready() is dormant here.
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var id := OS.get_cmdline_user_args()[0]
+	var scene := str(ProjectSettings.get_setting("application/run/main_scene"))
+	if scene != "res://tests/m5/entry.tscn":
+		push_error(scene)
+		quit(1)
+		return
+	var review = load(scene).instantiate()
+	root.add_child(review)
+	if not await review.enter(id):
+		push_error("Failed entry " + id)
+		quit(1)
+		return
+	review.host.active.touch_controls.set_enabled(true)
+	for i in 20:
+		await physics_frame
+	var pad = review.host.active.touch_controls
+	var hp = review.host.active.controller.actor_resources.health
+	if not pad.enabled or not pad.hide_heal_at_full or hp.current != hp.capacity \
+			or not pad._heal_label.is_empty() or not pad.healing_button.has_area():
+		push_error("Full-health touch HUD mismatch in " + id)
+		quit(1)
+		return
+	print("M5 HUD OK ", id, " full HP, hidden label, touch zone ", pad.healing_button)
+	print("M5 PACK OK ", review.host.active.room.room_id, " ", review.host.active.player.position)
+	quit()

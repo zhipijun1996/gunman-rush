@@ -1,0 +1,277 @@
+"""Incremental handoff regressions against the actual room documents and receipts."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+
+from tools.room_play import brief, replay
+
+
+class BriefTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rooms = brief.documents()
+        cls.cases = replay.references()
+
+    def plan(self, role, *changed, **opts):
+        return brief.packet(role, changed, self.rooms, self.cases, **opts)
+
+    def test_west_view_keeps_all_room_cases_and_continuous_replay(self):
+        view = brief.VIEWS / "waterside.gd"
+        plan = self.plan("engineer", view)
+        self.assertEqual(plan["rooms"], ["P02"])
+        self.assertIn("library/interruptible_sentry.gd", plan["reuse"]["P02"])
+        self.assertEqual(set(plan["read"][2:]), {str(view), str(brief.ROOMS / "P02.json"),
+                                                str(brief.LIB / "bell.gd"), str(brief.LIB / "bell_art.gd"),
+                                                str(brief.DAWN / "room.gd")})
+        selected = replay.select(self.cases, plan["replay"].split("-q ")[1].split())
+        expected = {name for name, c in self.cases.items() if c.args[0] == "P02"}
+        self.assertEqual(set(selected), expected | {"chain"})
+        self.assertTrue({"hide", "open", "reopen", "edgeclear", "two.return"} <= set(selected))
+        self.assertFalse(plan["missing_replay"])
+        counts = brief.measure(plan)
+        packet = json.dumps(plan, ensure_ascii=False) + "\n"
+        body = packet + "".join((brief.ROOT / f).read_text() for f in plan["read"])
+        self.assertEqual(counts["selected"]["chars"], len(body))
+        self.assertEqual(counts["selected"]["utf8_bytes"], len(body.encode()))
+        self.assertLess(counts["selected"]["chars"], counts["full"]["chars"])
+
+    def test_role_and_expansion(self):
+        sentry = brief.LIB / "interruptible_sentry.gd"
+        extra = brief.HOST / "session.gd"
+        enemy = self.plan("enemy", sentry)
+        self.assertIn(str(brief.LIB / "encounters.gd"), enemy["read"])
+        self.assertNotIn(str(brief.LIB / "fixed_dive.gd"), enemy["read"])
+        integration = self.plan("integration", sentry, extra=[extra])
+        self.assertIn(str(extra), integration["read"])
+        self.assertNotIn(str(brief.LIB / "encounters.gd"), integration["read"])
+        self.assertEqual(integration["rooms"], enemy["rooms"])
+        self.assertNotEqual(integration["sha256"], enemy["sha256"])
+        self.assertEqual(self.plan("integration", sentry, expand=True)["rooms"], sorted(self.rooms))
+        for role in ("ideation", "blind", "director"):
+            self.assertRaises(ValueError, self.plan, role, sentry)
+        self.assertRaises(ValueError, self.plan, "engineer", Path("production/../AGENTS.md"))
+
+    def test_changes_union_and_shared_code(self):
+        plan = self.plan("engineer", brief.LIB / "straw_screen.gd", brief.LIB / "finch.gd")
+        self.assertEqual(plan["rooms"], ["P01", "P03"])
+        self.assertIn(str(brief.LIB / "devices.gd"), plan["read"])
+        shared = self.plan("system_review", brief.LIB / "setup.gd")
+        self.assertEqual(shared["rooms"], sorted(self.rooms))
+        self.assertEqual(shared["shared_or_unknown"], [str(brief.LIB / "setup.gd")])
+        self.assertTrue(shared["replay"].endswith(" all"))
+        self.assertIn(str(brief.STAGE / "session.gd"), shared["read"])
+        self.assertIn(str(brief.STAGE / "source.gd"), shared["read"])
+        self.assertIn(str(brief.HOST / "world_parts.gd"), shared["read"])
+
+    def test_bell_moves_independently_of_canal_which_keeps_its_guide(self):
+        rooms = deepcopy(self.rooms)
+        rooms["P03"]["enemies"] = rooms["P02"].pop("enemies")
+        art = brief.LIB / "bell_art.gd"
+        plan = brief.packet("enemy", [art], rooms, self.cases)
+        self.assertEqual(plan["rooms"], ["P02", "P03"])
+        self.assertIn(str(brief.VIEWS / "waterside.gd"), plan["read"])
+        self.assertIn(str(brief.LIB / "bell.gd"), plan["read"])
+        self.assertNotIn("views/waterside.gd", plan["reuse"]["P03"])
+        view = brief.packet("engineer", [brief.VIEWS / "waterside.gd"], rooms, self.cases)
+        self.assertEqual(view["rooms"], ["P02"])
+
+    def test_another_consumer_is_found_even_without_receipts(self):
+        rooms = deepcopy(self.rooms)
+        rooms["P01"]["enemies"] = rooms["P03"]["enemies"]
+        cases = {k: c for k, c in self.cases.items() if k != "one"}
+        plan = brief.packet("enemy", [brief.LIB / "fixed_dive.gd"], rooms, cases)
+        self.assertEqual(plan["rooms"], ["P01", "P03"])
+        self.assertEqual(plan["missing_replay"], ["P01"])
+
+    def test_shared_plans_cover_all_registered_sources(self):
+        plan = self.plan("system_review", brief.HOST / "run.gd")
+        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
+                                         "P11", "P12", "P16", "P17", "P19", "P20"])
+        self.assertFalse(plan["missing_replay"])
+        self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
+        self.assertIn("production/rooms/world/P06.json", plan["read"])
+        self.assertNotIn("production/rooms/world/P05.json", plan["read"])
+        self.assertIn("production/rooms/ordinary_room_session.gd", plan["read"])
+        self.assertTrue(all((brief.ROOT / arg[1]).is_file() for arg in plan["checks"] if arg[0] == "python3"))
+        for arg in plan["checks"]:
+            if arg[0] == "godot":
+                self.assertTrue((brief.ROOT / "production" / arg[-1].removeprefix("res://")).is_file())
+        self.assertEqual(len({tuple(cmd) for cmd in plan["checks"]}), len(plan["checks"]))
+
+    def test_town_registration_keeps_shared_host_shared(self):
+        for file in [brief.STAGE / "p08.gd", brief.VIEWS / "p08.gd",
+                     brief.VIEWS / "town/finished/room.gd", brief.WORLD / "P08.json"]:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P08"])
+            self.assertIn(str(brief.STAGE / "p08.gd"), plan["read"])
+            self.assertIn("res://tests/room_play_p08_seams.gd", [cmd[-1] for cmd in plan["checks"]])
+        self.assertEqual(self.plan("integration", brief.STAGE / "host.gd")["rooms"], sorted(self.rooms))
+
+    def test_reward_stage_and_view_share_the_world_source_and_check_both_ends(self):
+        views = brief.catalog.treasure_art()
+        selector = brief.catalog.TREASURE_VIEW
+        self.assertEqual(self.plan("integration", selector)["rooms"], ["P16", "P17", "P20"])
+        for key, approach in (("P16", "P02"), ("P17", "P04"), ("P20", "P19")):
+            script = key.lower() + ".gd"
+            sources = (brief.WORLD / (key + ".json"), brief.STAGE / script, brief.VIEWS / script)
+            if key in views:
+                sources += (brief.VIEWS / views[key],)
+            test = "res://tests/room_play_" + script
+            for file in sources:
+                plan = self.plan("integration", file)
+                self.assertEqual(plan["rooms"], [key])
+                self.assertTrue(set(map(str, sources)) <= set(plan["read"]))
+                self.assertIn(str(selector), plan["read"])
+                self.assertIn("res://tests/room_play_treasure_views.gd", [cmd[-1] for cmd in plan["checks"]])
+                self.assertFalse(plan["missing_replay"])
+                self.assertIn(test, [cmd[-1] for cmd in plan["checks"]])
+            neighbour = self.plan("integration", brief.ROOMS / (approach + ".json"))
+            self.assertIn(test, [cmd[-1] for cmd in neighbour["checks"]])
+
+    def test_p11_trial_checks_hopper_coin_and_live_tower_seam(self):
+        inputs = [brief.WORLD / "P11.json", brief.STAGE / "p11.gd",
+                  brief.STAGE / "p11_hopper.gd", brief.STAGE / "p11_coin.gd"]
+        for file in inputs:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P11"])
+            self.assertTrue(set(map(str, inputs)) <= set(plan["read"]))
+            self.assertFalse(plan["missing_replay"])
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            for name in ("room_play_p11", "room_play_p11_hopper", "room_play_p11_coin", "room_play_p12"):
+                self.assertEqual(checks.count(f"res://tests/{name}.gd"), 1)
+
+    def test_tower_checks_apply_to_stage_and_silhouette(self):
+        receiver = brief.WORLD / "receivers/Z01.json"
+        for file in (brief.VIEWS / "p12.gd", brief.VIEWS / "p12_warning.gd",
+                     brief.ROOMS / "P12.json", brief.STAGE / "p12_camera.gd", receiver,
+                     *(brief.CLOCKHEART / name for name in
+                       ("room.gd", "wind.gd", "sky.gd", "tower.gd", "ground.gd"))):
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P12"])
+            self.assertIn(str(receiver), plan["read"])
+            self.assertFalse(plan["missing_replay"])
+            self.assertIn("res://tests/room_play_p12.gd", [cmd[-1] for cmd in plan["checks"]])
+
+    def test_causeway_and_all_approaches(self):
+        for name in ("causeway.gd", "causeway_veil.gd"):
+            self.assertEqual(self.plan("integration", brief.VIEWS / name)["rooms"], ["P04"])
+        for key in ("P03", "P04", "P05", "P17"):
+            plan = self.plan("integration", brief.catalog.source(self.rooms[key]))
+            self.assertFalse(plan["missing_replay"])
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            self.assertIn("res://tests/room_play_p04_seams.gd", checks)
+            if key == "P04":
+                self.assertIn("res://tests/room_play_p04.gd", checks)
+                self.assertIn("library/devices.gd", plan["reuse"][key])
+                self.assertIsNone(plan["replay"])
+
+    def test_branches_and_vertical_seam(self):
+        for path, key in [(brief.VIEWS / "updraft.gd", "P05"),
+                          (brief.LIB / "patrol_dive.gd", "P19"), (brief.LIB / "latch_step.gd", "P19")]:
+            plan = self.plan("integration", path, out="path with spaces")
+            self.assertEqual(plan["rooms"], [key])
+            self.assertFalse(plan["missing_replay"])
+            self.assertIsNone(plan["replay"])
+            self.assertIn(["python3", "tools/room_play/branch_replay.py", "path with spaces"], plan["checks"])
+            self.assertIn("res://tests/room_play_branches.gd", [cmd[-1] for cmd in plan["checks"]])
+        west = self.plan("engineer", brief.WATERSIDE)
+        self.assertIn("res://tests/room_play_branches.gd", [cmd[-1] for cmd in west["checks"]])
+
+    def test_original_assemblies_do_not_use_play_documents(self):
+        for path, key, test in [(brief.PLAINS / "p06/visual/view.gd", "P06", "plains_p06_coins"),
+                                (brief.PLAINS / "p07/beasts/field.gdshader", "P07", "plains_p07_retry")]:
+            plan = self.plan("enemy", path)
+            self.assertEqual(plan["rooms"], [key])
+            self.assertIn(str(brief.WORLD / (key + ".json")), plan["read"])
+            self.assertNotIn(str(brief.LIB / "encounters.gd"), plan["read"])
+            expected = {"room_play_stage", "room_play_world", "plains_"+key.lower(), test}
+            if key == "P06":
+                expected.add("room_play_world_seams")
+            self.assertEqual({cmd[-1] for cmd in plan["checks"] if cmd[0] == "godot"},
+                             {f"res://tests/{name}.gd" for name in expected})
+            self.assertFalse(plan["missing_replay"])
+            self.assertIsNone(plan["replay"])
+
+    def test_shared_plains_art_follows_both_users_and_source(self):
+        finished = brief.catalog.treasure_art()
+        for name in ("paint", "vista", "light", "wind"):
+            with self.subTest(name=name):
+                view = brief.PLAINS / "p06/visual" / (name + ".gd")
+                extra = {key for key, script in finished.items()
+                         if view in brief.treasure_layers(brief.VIEWS / script)}
+                self.assertIn("P16", extra)
+                self.assertEqual(self.plan("integration", view)["rooms"],
+                                 sorted({"P01", "P02", "P03", "P05", "P06", "P08", "P12", "P19"} | extra))
+
+    def test_dawn_and_world_regressions_follow_consumers(self):
+        plan = self.plan("integration", brief.DAWN / "windworks.gd")
+        self.assertEqual(plan["rooms"], ["P05"])
+        for test in ("room_play_world_parts", "room_play_world", "room_play_world_seams"):
+            self.assertIn(f"res://tests/{test}.gd", [cmd[-1] for cmd in plan["checks"]])
+        shore = brief.DAWN / "shore.gd"
+        extra = {key for key, script in brief.catalog.treasure_art().items()
+                 if shore in brief.treasure_layers(brief.VIEWS / script)}
+        self.assertIn("P16", extra)
+        self.assertEqual(self.plan("engineer", shore)["rooms"],
+                         sorted({"P01", "P02", "P03", "P05", "P12", "P19"} | extra))
+        self.assertEqual(self.plan("engineer", brief.LIB / "world_opening.gd")["rooms"], ["P01"])
+
+    def test_optional_slots_follow_reuse_and_unknowns_expand(self):
+        rooms = deepcopy(self.rooms)
+        rooms["P01"]["devices"] = rooms["P05"]["devices"]
+        rooms["P01"]["latch"] = rooms["P19"]["latch"]
+        for path, ids in [(brief.LIB / "latch_step.gd", ["P01", "P19"]),
+                          (brief.VIEWS / "updraft.gd", ["P01", "P05"])]:
+            plan = brief.packet("engineer", [path], rooms, self.cases)
+            self.assertEqual(plan["rooms"], ids)
+        for device in rooms["P05"]["devices"]:
+            device["params"]["wind_direction"] = [1, 0]
+        plan = brief.packet("engineer", [brief.VIEWS / "updraft.gd"], rooms, self.cases)
+        self.assertEqual(plan["rooms"], sorted(rooms))
+        self.assertTrue(plan["shared_or_unknown"])
+
+    def test_run_uses_argument_vectors_and_rejects_missing_or_failed_checks(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        plan = self.plan("engineer", brief.LIB / "latch_step.gd", out="new empty folder")
+        with patch.object(brief.subprocess, "run") as call, redirect_stdout(StringIO()):
+            with self.assertRaises(ValueError):
+                brief.run(dict(plan, missing_replay=["unknown"]))
+            call.assert_not_called()
+            call.return_value = CompletedProcess([], 0, stdout="ok")
+            brief.run(plan)
+            self.assertEqual([args.args[0] for args in call.call_args_list], plan["checks"])
+            call.return_value = CompletedProcess([], 0, stdout="SCRIPT ERROR: test")
+            with self.assertRaises(RuntimeError):
+                brief.run(plan)
+
+    def test_shared_art_follows_registered_room_ids_not_view(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / brief.VIEWS).mkdir(parents=True)
+            (root / brief.STAGE).mkdir()
+            (root / brief.ROOMS).mkdir(parents=True)
+            (root / brief.STAGE / "host.gd").write_text("const ENTRIES := {}")
+            art = brief.VIEWS / "probe.gd"
+            (root / art).touch()
+            (root / brief.VIEWS / "setup.gd").write_text(
+                'const DETAILS := {}\nstatic var ART := {\n"P01":preload("probe.gd"),\n"P05":preload("probe.gd"),\n}')
+            rooms = {key: self.rooms[key] for key in ("P01", "P05", "P19")}
+            for key, room in rooms.items():
+                (root / brief.ROOMS / (key + ".json")).write_text(json.dumps(room))
+            with patch.object(brief, "ROOT", root), patch.object(brief.catalog, "ROOT", root), \
+                    patch.object(brief.work_roles, "route", return_value=dict(skill="test", read=[])):
+                index = brief.catalog.registry(rooms)
+                plan = brief.packet("integration", [art], rooms, self.cases)
+            self.assertEqual(plan["rooms"], ["P01", "P05"])
+            self.assertEqual(index["P05"]["art"], str(art))
+            self.assertNotIn("art", index["P19"])
+            self.assertIn("views/probe.gd", plan["reuse"]["P01"])
+            self.assertIn("res://tests/room_play_art.gd", [cmd[-1] for cmd in plan["checks"]])

@@ -1,0 +1,43 @@
+{
+  "groups": [
+    {
+      "id": "A",
+      "label": "三人各一案",
+      "ids": [
+        "01",
+        "05",
+        "06"
+      ],
+      "families": 2,
+      "median": 3,
+      "best": 3,
+      "picks": 0,
+      "input": 1872,
+      "output": 1022,
+      "total": 2894,
+      "perIdea": 965,
+      "perFamily": 1447
+    },
+    {
+      "id": "B",
+      "label": "一人出三案",
+      "ids": [
+        "02",
+        "03",
+        "04"
+      ],
+      "families": 3,
+      "median": 4,
+      "best": 4,
+      "picks": 2,
+      "input": 628,
+      "output": 1061,
+      "total": 1689,
+      "perIdea": 563,
+      "perFamily": 563
+    }
+  ],
+  "shared": 524,
+  "encoding": "o200k_base",
+  "protocol": "仅统计每人收到的派工指令、共同材料与交回的原始 JSON 文本，分段用同一编码器计算。每案、每类取整。未计系统消息、工具封装、回执、隐藏推理、缓存、调度、评审、配图与网页。无法据此推算实际账单或总用量。"
+}

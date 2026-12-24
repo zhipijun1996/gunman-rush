@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101716">
+<meta name="referrer" content="no-referrer">
+<title>风铃平原 · P11 ｜ R1 动态灰盒</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="$screen">
+<script src="$viewer" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+</svg>
+<main>
+  <header>
+    <svg class="bell" viewBox="0 0 32 42" aria-hidden="true">
+      <path d="M16 2v5M5 20Q6 7 16 7t11 13zm11 0v8m0 0 10 3-4 9-7-7z"/>
+      <circle cx="16" cy="22" r="2" fill="currentColor"/>
+      <path d="M2 26h9M1 30h5"/>
+    </svg>
+    <h1>风铃平原 <span>· P11</span></h1>
+    <span class="revision">R1 动态灰盒</span>
+  </header>
+  <section aria-label="Godot 实机录屏">
+    <div class="row">
+      <div id="directions" role="group" aria-label="选择录屏方向">
+        <button aria-pressed="true" aria-controls="forward"><svg class="reverse"><use href="#arrow"/></svg> 正向</button>
+        <button aria-pressed="false" aria-controls="back">反向 <svg><use href="#arrow"/></svg></button>
+      </div>
+      <button id="expand"><svg><use href="#fit"/></svg>全屏播放</button>
+    </div>
+    <div id="film">
+      <video id="forward" aria-label="正向原速录屏" controls playsinline preload="none" poster="$forward_poster" src="$forward" $forward_size></video>
+      <video id="back" aria-label="反向原速录屏" controls playsinline preload="none" poster="$back_poster" src="$back" $back_size hidden></video>
+      <button id="play" aria-label="页内播放" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6v20l16-10z"/></svg>
+      </button>
+      <button id="leave" hidden>退出全屏</button>
+    </div>
+    <div class="caption"><span>引擎原速 · 脚本触控 · 无声</span>
+      <a id="movie" href="$forward" data-forward="$forward_length" data-back="$back_length">原片 <bdi>$forward_length</bdi> ↗</a>
+    </div>
+  </section>
+  <section class="atlas">
+    <div class="row">
+      <h2>整房图</h2>
+      <a href="$map" download><svg><use href="#save"/></svg>保存原图</a>
+    </div>
+    <a id="open" href="$map" aria-label="放大整房图">
+      <img src="$map" width="$width" height="$height" alt="风铃平原 P11 整房图">
+    </a>
+    <p class="caption">轻点看大图 · 可横屏、双指缩放 · $width × $height</p>
+  </section>
+  <details>
+    <summary>这间房是否可以进入下一阶段？<small>看完再展开审核提示</small></summary>
+    <p>两个方向第一次走到哪里时，你需要停下来找路？有没有看清了方向，操作却跟不上的地方？</p>
+    <p>反馈时请写下方向、片中时间和当时想做的动作。录屏由 Godot 实时运行，使用脚本触控。手机手感仍需真机试玩确认。</p>
+  </details>
+  <footer>
+    <details>
+      <summary>采集信息 <code title="$stage">$short</code></summary>
+      <p>30 帧／秒，时码从 00:00:00 起，依次为分、秒、帧。下表列出末帧时码与 SHA-256 前 12 位。</p>
+      <table>
+        <tr><th>版本</th><td></td><td>$short</td></tr>
+        <tr><th>正向</th><td>$forward_last</td><td>$forward_sha</td></tr>
+        <tr><th>反向</th><td>$back_last</td><td>$back_sha</td></tr>
+        <tr><th>整图</th><td></td><td>$map_sha</td></tr>
+      </table>
+    </details>
+  </footer>
+</main>
+<dialog id="lightbox" aria-label="整房图查看器">
+  <div id="view"><img width="$width" height="$height" draggable="false" src="$map" alt="风铃平原 P11 整房图"></div>
+  <button id="close" autofocus>关闭 ×</button>
+  <div class="zoom">
+    <button id="out" aria-label="缩小">−</button>
+    <button id="reset" title="复位" aria-label="复位">100%</button>
+    <button id="in" aria-label="放大">＋</button>
+    <a href="$map" download aria-label="保存原图"><svg><use href="#save"/></svg></a>
+  </div>
+</dialog>
+</body>
+</html>

@@ -44,21 +44,28 @@ static func supported(space: PhysicsDirectSpaceState2D, at: Vector2, collider: C
 		if hit.is_empty() or Vector2(hit.normal).dot(Vector2.UP)<.7: return false
 	return true
 
-static func validate_landing(host: Node, doc: Dictionary, gate: Dictionary, at: Vector2, motor: PlayerMotor) -> String:
-	# Instantiate the destination's actual authored collision in a separate
-	# physics world. Overlapping local coordinates of the source cannot offer
-	# false support or mask a blocked entrance.
+static func build_collision(doc: Dictionary, probe: SubViewport) -> String:
 	var made := WorldRoomDocument.instantiate(doc)
 	if made.has("error"): return str(made.error)
 	var sample := made.room as FixedWorldRoom
 	sample.configure({"doors":[],"camera":{},"world_geometry":WorldRoomSpace.document_geometry(doc.bounds,doc.exits)})
+	WorldRoomAssembly.build_collision(sample,probe)
+	sample.free()
+	return ""
+
+static func validate_landing(host: WorldGameHost, doc: Dictionary, gate: Dictionary, at: Vector2, motor: PlayerMotor) -> String:
+	# Instantiate the destination's actual authored collision in a separate
+	# physics world. Overlapping local coordinates of the source cannot offer
+	# false support or mask a blocked entrance.
 	var probe := SubViewport.new()
 	probe.world_2d = World2D.new()
 	probe.disable_3d = true
 	probe.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(probe)
-	WorldRoomAssembly.build_collision(sample,probe)
-	sample.free()
+	var problem := host.build_landing_collision(doc,probe)
+	if problem:
+		probe.free()
+		return problem
 	await host.get_tree().physics_frame
 	await host.get_tree().physics_frame
 	var space := probe.world_2d.direct_space_state

@@ -43,6 +43,7 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 		if link.keys().any(func(key: Variant) -> bool: return key not in ["species_id", "drop_profile_id"]):
 			return {"ok": false, "error": "content_enemy_binding_field_unknown:" + instance_id}
 		var entity: Dictionary = document.get("entities", {}).get(instance_id, {})
+		if entity.get("definition_id") == "enemy.shell_beetle": return {"ok":false,"error":"noncombatant_drop_not_allowed:"+instance_id}
 		if entity.get("definition_id")=="enemy.chime_target": return {"ok":false,"error":"practice_target_drop_not_allowed:"+instance_id}
 		if not str(entity.get("definition_id", "")).begins_with("enemy."):
 			return {"ok": false, "error": "content_enemy_instance_missing:" + instance_id}
@@ -60,7 +61,7 @@ static func prepare(document: Dictionary, catalog: WorldContentCatalog) -> Dicti
 		var entity: Dictionary = document.entities[instance_id]
 		if entity.get("definition_id") == "equipment.reward":
 			return {"ok": false, "error": "content_reward_binding_unsupported:" + instance_id}
-		if entity.get("definition_id")=="enemy.chime_target": continue
+		if entity.get("definition_id") in WorldRoomEncounter.NONCOMBATANTS: continue
 		if str(entity.get("definition_id", "")).begins_with("enemy.") and not amounts.has(instance_id):
 			if encounter_members.has(instance_id):
 				# An encounter-only opponent has no ordinary species drop. Its purse

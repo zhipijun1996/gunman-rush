@@ -130,12 +130,13 @@ func _on_death() -> void:
 	set_physics_process(false)
 	defeated.emit(self)
 
-func bind_encounter(target: PlayerController, policy: FrameDamagePolicy, scope: DemoLifetime, id: StringName, safe_points: Array[Vector2]) -> void:
+func bind_encounter(target: PlayerController, policy: FrameDamagePolicy, scope: DemoLifetime, id: StringName, safe_points: Array[Vector2],
+		variant: EnemyAttackBehavior = null) -> void:
 	encounter_lifetime = scope
 	motor.add_collision_exception_with(target.motor)
 	target.motor.add_collision_exception_with(motor)
 	if definition.behavior_id == &"patrol" or attack_behavior != null: return
-	attack_behavior = EnemyBehaviorRegistry.create_behavior(definition)
+	attack_behavior = variant if variant != null else EnemyBehaviorRegistry.create_behavior(definition)
 	if attack_behavior == null:
 		push_error("Registered enemy behavior could not be constructed: " + String(definition.behavior_id))
 		return

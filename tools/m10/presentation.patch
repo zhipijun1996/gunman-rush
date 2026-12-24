@@ -1,0 +1,133 @@
+--- a/first/extra.gd
++++ b/first/extra.gd
+@@ -23,0 +24 @@
++var shot_at:=Vector2.ZERO
+@@ -26,0 +28 @@
++	if lab.get_meta("capture"): player.get_node("Controller").shoot_ability.shot_fired.connect(func(_a,_b): shot_at=player.position)
+@@ -150,0 +153,12 @@
++func round_leaf(p:Vector2,v:Vector2,w:float):
++	var n:=v.orthogonal().normalized()*w
++	var pts:=PackedVector2Array()
++	for j in 20:
++		var a:=TAU*j/20.
++		pts.append(p+v*(.5+.5*cos(a))+n*sin(a)*(.86+.3*cos(a)))
++	draw_colored_polygon(pts,Color("478875"))
++	pts.append(pts[0])
++	draw_polyline(pts,Color("264557"),1.4,true)
++	draw_line(p,p+v*.8,Color("a6ce8b"),1.1,true)
++	draw_circle(p+v*.76+n*.45,w*.19,LIGHT,true,-1,true)
++
+@@ -159,3 +173,4 @@
+-	draw_polyline(stem_line,INK,4.4,true)
+-	draw_polyline(stem_line,LEAF,2.0,true)
+-	for j in 3:
++	draw_polyline(stem_line,Color("234550bd"),3.2,true)
++	draw_polyline(stem_line,Color("78a778"),1.5,true)
++	for j in 2:
++		var k:=stem_line[22-j*9]
+@@ -163,6 +178,3 @@
+-		var k:=stem_line[23-j*6]
+-		leaf(k,Vector2(s*(20+sin(time*.04+i)*2),-18+5*j),5-j*.6,LEAF if not j else SEA)
+-		draw_circle(k,2.2,INK,true,-1,true)
+-		draw_circle(k,1.2,GOLD,true,-1,true)
+-	for j in 3:
+-		leaf(b,Vector2((j-1)*23-4,-12-9*(j%2)),4,SEA)
++		round_leaf(k,Vector2(s*(17+sin(time*.04+i)*2),-7+7*j),7-j*1.2)
++	round_leaf(b,Vector2(-20,-5),5)
++	round_leaf(b,Vector2(16,-5),5)
+@@ -181 +193 @@
+-	for j in [7,15,18]:
++	for j in [7,16]:
+@@ -183 +195 @@
+-		leaf(nodes[j],Vector2(11*side,7 if j==15 else -9),2.7,LEAF)
++		round_leaf(nodes[j],Vector2(11*side,8),4.4)
+@@ -248,0 +261,2 @@
++				var curl:=smoothstep(0.,1.,fade)
++				c+=Vector2(-s*9*curl,12*curl)
+@@ -270,0 +285,8 @@
++				var fold:Vector2=p+edge*s
++				var hook:=PackedVector2Array()
++				for k in 13:
++					var a:=k/12.*t*4.8
++					hook.append(fold+Vector2(s*6*sin(a),7*(1-cos(a))))
++				if t>.05:
++					draw_polyline(hook,INK,5,true)
++					draw_polyline(hook,GOLD,2.7,true)
+@@ -279,0 +302,5 @@
++		if i==origin and n<16:
++			var a:=shot_at.lerp(center,.22+n*.026)
++			draw_line(a,center,Color("b15033",.87*(1-f)),5,true)
++			draw_line(a,center,Color(LIGHT,1-f),2.5,true)
++			draw_arc(center,19+32*f,0,TAU,32,Color(GOLD,.94*(1-f)),4,true)
+--- a/second/extra.gd
++++ b/second/extra.gd
+@@ -32,0 +33,2 @@
++var shot_at:=Vector2.ZERO
++var sparks:=[Vector2.ZERO,Vector2.ZERO]
+@@ -42,0 +45 @@
++	if draw_view: ctrl.shoot_ability.shot_fired.connect(func(_a,_b): shot_at=player.position)
+@@ -78,0 +82 @@
++	sparks[side]=shot_at if source=="shot" else Vector2.ZERO
+@@ -179,0 +184,6 @@
++		if sparks[i]!=Vector2.ZERO and pulse>.47:
++			var a:Vector2=sparks[i].lerp(p,.12+1.23*(1-pulse))
++			var fade:=smoothstep(.47,1.,pulse)
++			draw_line(a,p,Color("ae4921",.94*fade),5,true)
++			draw_line(a,p,Color(WARM,fade),2.8,true)
++			draw_arc(p,16+55*(1.-pulse),0,TAU,32,Color(AMBER,fade),4,true)
+@@ -197 +207 @@
+-		var p := stations[0].lerp(stations[1],i/33.)+Vector2(0,13+sin(i*2.+clock*3.)*1.6)
++		var p := stations[0].lerp(stations[1],i/33.)+Vector2(0,17+sin(i*2.+clock*3.)*5.6)
+@@ -216,0 +227,11 @@
++	draw_set_transform(Vector2.ZERO)
++	if bent:
++		var hear:=smoothstep(0.,.25,age)
++		var target:=at+Vector2((2*dest-1)*56,-10)
++		for j in 4:
++			var u:=hear-j*.062
++			if u<=0 or u>=1: continue
++			var v:=bells[dest].lerp(target,u)+Vector2(0,-33*sin(u*PI))
++			draw_arc(v,12+j,PI*.5-(1-dest)*PI,PI*1.5-(1-dest)*PI,16,Color(BLUE,.85),4,true)
++			draw_arc(v,12+j,PI*.5-(1-dest)*PI,PI*1.5-(1-dest)*PI,16,AQUA,2,true)
++	draw_set_transform(at,0,Vector2(facing,scale_y))
+@@ -244,13 +265,18 @@
+-	oval(Vector2(-4,16),41,17,RED,2)
+-	oval(Vector2(-5,17),38,14,GILT)
+-	for x in [-23,-8,7]:
+-		draw_arc(Vector2(x+12,21),13,2.32,3.3,7,RED,3,true)
+-	poly([-49,1,-40,0,36,0,48,2,40,12,29,18,6,23,-16,23,-36,18,-46,11],BLUE,2.)
+-	poly([-47,2,43,2,37,7,17,11,-22,12,-39,9],TEAL)
+-	poly([-48,0,47,0,42,5,25,5,20,7,-22,7,-27,5,-44,5],AMBER,1.6)
+-	draw_line(Vector2(-46,1.5),Vector2(44,1.5),WARM,2,true)
+-	for i in 3:
+-		var c := Vector2(-32+19*i,12.+3*minf(1,i))
+-		oval(c,5,4,INK)
+-		oval(c,3,2.7,GILT if not bent else AQUA)
+-		oval(c-Vector2(1,1),1.5,1,WARM)
++	oval(Vector2(-8,20),36,20,RED,2)
++	oval(Vector2(-9,18),34,19,GILT)
++	for x in [-29,-13,4]:
++		draw_arc(Vector2(x+15,20),17,1.69,3.55,11,Color("61364a"),6,true)
++	oval(Vector2(19,20),18,16,AMBER,2.)
++	for j in 10:
++		var a:=TAU*j/10
++		oval(Vector2(19,20)+Vector2.from_angle(a)*13,5,5,GILT if j%2 else AMBER)
++	oval(Vector2(-11,12),36,13,BLUE,2)
++	oval(Vector2(-12,10),32,10,TEAL)
++	for j in 2:
++		var tilt:=sin(clock*6.+j)*2
++		var wing:=Vector2(-25-9*j,16+6*j+tilt)
++		oval(wing,21-3*j,7,Color("b6eadae4"),1.6)
++		draw_line(wing+Vector2(16,-2),wing+Vector2(-15,1),Color("427a83"),1,true)
++		oval(wing+Vector2(-9,-2),6,1.7,WARM)
++	draw_line(Vector2(-48,0),Vector2(48,0),INK,3,true)
++	draw_line(Vector2(-48,0),Vector2(48,0),WARM,1.5,true)
+@@ -263,0 +290 @@
++		if bent: tip=Vector2(14+10*j,-49+6*j).lerp(Vector2(37+10*j,-13-10*j),smoothstep(.14,.43,age))
+@@ -270 +297 @@
+-		oval(tip,3.8,4.3,AQUA if bent else GILT,1.8)
++		oval(tip,5.4 if bent else 3.8,6.1 if bent else 4.3,AQUA if bent else GILT,1.8)
+@@ -294 +321,2 @@
+-			oval(crumb,2.,2.,WARM)
++			oval(crumb,3.3,3.3,AMBER,1.4)
++			oval(crumb,1.9,1.9,WARM)

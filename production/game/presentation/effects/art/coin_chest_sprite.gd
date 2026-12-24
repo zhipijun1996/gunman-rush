@@ -1,6 +1,6 @@
 extends Sprite2D
 ## Visual-only, grounded poses. The reward service owns all flying coin units.
-const SHEET := preload("res://assets/objects/chests/coin_chest_motion.png")
+const SHEET := preload("res://assets/objects/chests/coin_chest_dawn.png")
 const ROWS := {&"small":0,&"medium":1,&"large":2}
 const MOUTHS := [Vector2(-1,-22),Vector2(-1,-27),Vector2(-1,-31)]
 const CELL := Vector2(80,80)

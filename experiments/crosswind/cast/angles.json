@@ -1,0 +1,15 @@
+{
+  "approach": [
+    ["wait",81],["walk",188],["jump",1,20],["land",1],
+    ["walk",420],["jump",1,18],["land",1],["walk",690],
+    ["wait",132],["walk",790],["land",0],["wait",52],
+    ["fire",0.5,-1,0,42],["walk",949],["jump",1,18],["land",1],
+    ["walk",1146],["jump",1,20],["land",1],["walk",1404],
+    ["wait",48],["jump",1,18,7],["land",1],["walk",1530],
+    ["wait",29],["boost",-1,0,0,49]
+  ],
+  "shared": {"embed_tick":772,"embed_x":1523.55,"player_hp":5,"armor_count":0,"cleared":false},
+  "down": {"inputs":[["jump",1,18],["fire",0,1,1,6],["land",1],["wait",30]],"expect":{"fire_tick":814,"defeat_tick":820,"gate_open_tick":820,"landing_tick":851,"landing":[1647.73,436.93]}},
+  "diag": {"inputs":[["jump",0,16],["fire",0.58,1,-1,6],["land",-1],["wait",30]],"expect":{"fire_tick":812,"defeat_tick":818,"gate_open_tick":818,"landing_tick":846,"landing":[1254.13,417.93]}},
+  "side": {"inputs":[["fire",1,0,0,38],["wait",6]],"expect":{"fire_tick":796,"defeat_tick":799,"gate_open_tick":799,"landing_tick":817,"landing":[1359.36,643.97]}}
+}

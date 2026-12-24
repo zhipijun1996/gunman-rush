@@ -1,0 +1,320 @@
+{
+  "room": "P07",
+  "stage": "implementation",
+  "accepted_stages": [],
+  "approval": [
+    {
+      "scope": "仅确认 V45 原始双波动态灰盒，允许随后进行 P07-A0 隔离美术试验。",
+      "source": "experiments/a07/permission.json 中记录的用户原话「灰盒ok。」"
+    },
+    {
+      "scope": "用户认可 P07 一轴双提，授权本房正式接入。",
+      "source": "docs/project/worklines/autonomy/m5-production.md"
+    },
+    {
+      "scope": "按计划完成 M5.1 至 M5.4，授权制作和复核。正式整房尚待用户验收。",
+      "source": "本轮用户指令「按照你的计划，完成m5.1到m5.4」"
+    }
+  ],
+  "design": {
+    "scope": "V45 驿路交战段。依据入选的双波灰盒和 G 版一轴双提，在现行房源恢复整房剖面。",
+    "goal": "进镇前，在同一片封闭场地经历两段短连战。辨认压台者和低冲者的配合，再自己选择躲避高度。",
+    "obstacle": "中台升起时截断低冲。跃击者能压台开路，第二波还会往玩家一侧扑落。",
+    "clue_feedback": "铜铃预告来侧，冲线和落点扣指向脚下。战后锁门回光沿索抵达铃下低台，站稳才出现无字上划手势。",
+    "decision": "先让出近身扑落点，再压低中台让冲锋掠过，或留在岸边借反冲换位。",
+    "payoff": "清场打开场内两闸。在东台主动确认后一次结算 35 币，升台和东门共轴起动，进入 P08。",
+    "recovery": "封场前可以退回 P06。阵亡从最近休息点再出发。跳过确认会退回东岸，向左走回低台可重试。",
+    "composition": "从西侧短板和棚檐切入。战斗镜头中心 (1150,515)，两闸与中台同框，清场后重新跟随至东端绞盘。",
+    "actions": [
+      "越过西台",
+      "落地封场",
+      "辨认压台与低冲",
+      "让出扑落点",
+      "反冲换位",
+      "在低台上划确认",
+      "乘升降台进镇"
+    ]
+  },
+  "selected": [
+    "terrain.polygon",
+    "platform.windchime_dandelion",
+    "gate.masonry",
+    "enemy.diver",
+    "enemy.hopper"
+  ],
+  "conditions": [
+    "d006 从 P06 来，不要求新能力。P01 新档实取地面枪后，测试由宿主直接接至 P06 东岸，再步行跨门。",
+    "d007 双向依赖 encounter_P07_clear。完整确认前只开内闸，射铃无法替代主动确认。"
+  ],
+  "source_dependencies": {
+    "gameplay": [
+      "production/config/issued_world_layouts.json",
+      "production/game/content/world_encounter_arena.gd",
+      "production/game/content/world_room_encounter.gd",
+      "production/game/enemies/behaviors/enemy_attack_behavior.gd",
+      "production/game/platform/input/room_touch_controls.gd",
+      "production/game/platform/persistence/world_room_save_revisions.gd",
+      "production/game/world/components/world_carrier_surface.gd",
+      "production/game/world/components/world_dandelion_platform.gd",
+      "production/game/world/elements/world_element_gate.gd",
+      "production/game/world/elements/world_element_runtime.gd",
+      "production/resources/enemies/patrol_health.tres",
+      "production/rooms/plains/p07/carrier.gd",
+      "production/rooms/plains/p07/ensemble.gd",
+      "production/rooms/plains/p07/flock.gd",
+      "production/rooms/plains/p07/framing.gd",
+      "production/rooms/plains/p07/room.gd",
+      "production/rooms/plains/p07/touch_return.gd",
+      "production/rooms/world/world_passage.gd",
+      "production/tests/plains_p07.gd",
+      "production/tests/plains_p07_retry.gd",
+      "production/tests/plains_start_input.gd",
+      "production/tests/plains_touch_driver.gd",
+      "production/config/world_elements/index.json",
+      "production/config/world_elements/behaviors/array_enemy_placements.json",
+      "production/game/content/world_content_room_bridge.gd",
+      "production/game/enemies/enemy_behavior_registry.gd",
+      "production/game/world/levels/fixed_world_room.gd",
+      "production/game/world/levels/world_room_validation.gd",
+      "production/game/rewards/drops/plains_loot_motion.gd",
+      "production/game/rewards/drops/world_coin_drops.gd",
+      "production/tests/shell_beetle_room.gd",
+      "production/tests/m5_host_route.gd",
+      "production/tests/plains_route_driver.gd"
+    ],
+    "visual": [
+      "production/assets/plains_actors_142/atlases/diver.png",
+      "production/assets/plains_actors_142/atlases/diver.png.import",
+      "production/assets/plains_actors_142/atlases/diver.tres",
+      "production/assets/plains_actors_142/atlases/diver_motion.png",
+      "production/assets/plains_actors_142/atlases/diver_motion.png.import",
+      "production/assets/plains_actors_142/atlases/diver_motion.tres",
+      "production/assets/plains_actors_142/atlases/hopper.png",
+      "production/assets/plains_actors_142/atlases/hopper.png.import",
+      "production/assets/plains_actors_142/atlases/hopper.tres",
+      "production/assets/plains_actors_142/atlases/hopper_motion.png",
+      "production/assets/plains_actors_142/atlases/hopper_motion.png.import",
+      "production/assets/plains_actors_142/atlases/hopper_motion.tres",
+      "production/game/enemies/presentation/enemy_presentation.gd",
+      "production/game/enemies/presentation/plains_revision_remains.gd",
+      "production/game/enemies/presentation/plains_revision_visual.gd",
+      "production/game/presentation/actors/art/plains_actor_animation.gd",
+      "production/game/presentation/actors/art/plains_actor_skin.gd",
+      "production/game/presentation/audio/game_ambience.gd",
+      "production/game/presentation/audio/game_audio.gd",
+      "production/game/presentation/audio/game_music.gd",
+      "production/game/presentation/audio/plains_enemy_audio.gd",
+      "production/game/presentation/audio/playable_world_audio.gd",
+      "production/game/presentation/ui/demo_ui_01/game_hud.gd",
+      "production/rooms/plains/audio/bell.wav",
+      "production/rooms/plains/audio/bell.wav.import",
+      "production/rooms/plains/audio/bolt.wav",
+      "production/rooms/plains/audio/bolt.wav.import",
+      "production/rooms/plains/audio/chick.wav",
+      "production/rooms/plains/audio/chick.wav.import",
+      "production/rooms/plains/audio/duet.wav",
+      "production/rooms/plains/audio/duet.wav.import",
+      "production/rooms/plains/audio/gust.wav",
+      "production/rooms/plains/audio/gust.wav.import",
+      "production/rooms/plains/audio/plank.wav",
+      "production/rooms/plains/audio/plank.wav.import",
+      "production/rooms/plains/audio/scuttle.wav",
+      "production/rooms/plains/audio/scuttle.wav.import",
+      "production/rooms/plains/audio/sound.gd",
+      "production/rooms/plains/audio/tooth.wav",
+      "production/rooms/plains/audio/tooth.wav.import",
+      "production/rooms/plains/audio/wing.wav",
+      "production/rooms/plains/audio/wing.wav.import",
+      "production/rooms/plains/dawn/basalt.png",
+      "production/rooms/plains/dawn/basalt.png.import",
+      "production/rooms/plains/dawn/crest.png",
+      "production/rooms/plains/dawn/crest.png.import",
+      "production/rooms/plains/dawn/meadows.png",
+      "production/rooms/plains/dawn/meadows.png.import",
+      "production/rooms/plains/dawn/props/meadow.png",
+      "production/rooms/plains/dawn/props/meadow.png.import",
+      "production/rooms/plains/dawn/props/mill.png",
+      "production/rooms/plains/dawn/props/mill.png.import",
+      "production/rooms/plains/p07/beasts.gd",
+      "production/rooms/plains/p07/beasts/field.gdshader",
+      "production/rooms/plains/p07/beasts/plumage.gd",
+      "production/rooms/plains/p07/deck.gd",
+      "production/rooms/plains/p07/deck/paint.gd",
+      "production/rooms/plains/p07/east_action.gd",
+      "production/rooms/plains/p07/east_winch.gd",
+      "production/rooms/plains/p07/effects.gd",
+      "production/rooms/plains/p07/vista.gd",
+      "production/rooms/plains/p07/vista/east0.png",
+      "production/rooms/plains/p07/vista/east0.png.import",
+      "production/rooms/plains/p07/vista/east1.png",
+      "production/rooms/plains/p07/vista/east1.png.import",
+      "production/rooms/plains/p07/vista/east2.png",
+      "production/rooms/plains/p07/vista/east2.png.import",
+      "production/game/presentation/actors/presentation/enemy_presentation_binding.gd"
+    ]
+  },
+  "trial": {
+    "state": "bound",
+    "room_document": "production/rooms/world/P07.json",
+    "room_document_sha256": "8749bcae9c7a31e6e615454dedb0daa1b982391f53701d759468f002073af0b5",
+    "probe_artifacts": [
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P07/route.json",
+        "sha256": "60c8d7df3c8f7a3ee258fc809021b3c05cf4a2326fce8be27f15f94667a5c22e"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P07/main.log",
+        "sha256": "b90043029147dbde8a154133fd4e2ba17877b79b3897d2dc7ad7beba2fe99455"
+      },
+      {
+        "path": "docs/project/worklines/room_rebuild/rooms/P07/retry.log",
+        "sha256": "79813281e184cd508c61350d3629bbaf1b194ba9c77f6e0d97ee28d390e7819d"
+      }
+    ],
+    "verification": "Godot 4.7.2-gunman-sd1，60 Hz，正式 WorldShell 与触控回放。P07/route.json 为 d006 至 d007 的逐三步物理采样，frame 0 取自启动日志，后续 frame 等于原始 tick 加一。",
+    "scope": "房源、草图和旧探测原件均未变，沿用 M5 候选读图。此处的技术路线和试验日志仅代表原录制版。"
+  },
+  "checks": {
+    "sketch": {
+      "status": "通过",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P07-sketch.svg",
+          "sha256": "82fd8060b77f0de63bf783581b04e339cd2a3d6758fed8c8a16e5d11c55ad8d2",
+          "role": "annotated"
+        },
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P07-outline.svg",
+          "sha256": "c8b63cbcee4034643f448941860de2e593de1aa7808dfe05defbb00d37f672e6",
+          "role": "silhouette"
+        }
+      ],
+      "input_sha256": "24f3958044a8733473d9d20c89d64ebb5c75346c6f312af70b9a39a163defc9e",
+      "next": "标注图与无字轮廓的来源已核对。独立首读及取舍见 candidate_review。"
+    },
+    "approval": {
+      "status": "通过",
+      "input_sha256": "24f3958044a8733473d9d20c89d64ebb5c75346c6f312af70b9a39a163defc9e",
+      "artifacts": [
+        {
+          "path": "docs/project/worklines/room_rebuild/rooms/P07/approval.json",
+          "sha256": "bb545e9f644baffdcc008d6fd4ed494b250b51461489a2d608da48c499d8b0c8"
+        }
+      ],
+      "next": "仅指原灰盒认可和正式接入授权。"
+    },
+    "runtime": {
+      "status": "未验",
+      "next": "脚本复测两波五敌、放闸确认、35 金与回访。需同版完整录像。"
+    },
+    "recovery": {
+      "status": "未验",
+      "next": "死亡重试有脚本复测。需同版恢复录像。"
+    },
+    "normal_camera": {
+      "status": "未验",
+      "next": "待复核同版正常镜头。"
+    },
+    "motion": {
+      "status": "未验",
+      "next": "待独立连续原速复核。"
+    },
+    "first_encounter": {
+      "status": "未验",
+      "next": "待封存当版独立首遇原件。"
+    },
+    "comparison": {
+      "status": "未验",
+      "next": "待当版首遇封存后再对照。"
+    }
+  },
+  "notes": [
+    "原灰盒的两扇闸向外各移 34 单位，与 800 × 450 的镜头两边对齐。轮廓叠加双闸关闭、平台初始面及虚线终点。标注版红点示意第二波的一种朝向，实际以预告时的位置为准。",
+    "共享装配、战斗资格、存档迁移、掉落和表现入口有变。M5 录像、原首遇与对照见 P07/pre-m55/record.json。原录像的战斗和门线结论不外推到当版。",
+    "满血提示隐藏后触区仍保留。缺血回复提示的遮挡、右上金币与吊轮相叠、射铃误读和无提示上划均需实操核实。",
+    "共用房间装配已改为分别读取受惊和击杀记忆。P07 房源未改，保留原候选读图。旧版录像、实走及重试记录不作为本版验证。"
+  ],
+  "next": "用当版补录 d006 入场至 d007 出场、死亡重试和正常镜头，重新独审并封存首遇。整房待用户验收。",
+  "route_review": {
+    "status": "未验",
+    "input_sha256": "eb4f24380950c03961e82605d6391468058c010f290dbe48e58c3a689015ad04",
+    "next": "普通房间存档装配已改。待登记本版整程实走和独立观察。"
+  },
+  "history": [
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/record.json",
+      "sha256": "08a4b5aefed6af7622b3fd6423b08ee1784d543dc49d86c2712ade1c9118bd90",
+      "reason": "退回左下满血条遮挡。2.87、6.07、8.60、12.00 秒，复查人物、箭尖与敌人白闪。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-m55/record.json",
+      "sha256": "94548203ea44d8252c1bbd9dd5a7c0eeab6cb80ba300d9b6cdb7e52c6b094ba5",
+      "commit": "653c4c6677cb0049283c2193124ab45825b31e88",
+      "reason": "M5 双闸实录、重试、首遇、独审及收据。录制时尚未更改共享的房间装配、读档和非战斗角色处理。"
+    },
+    {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-m56/record.json",
+      "sha256": "a4f6bf457d62a38169a4ab4b2fa4de1c68d397a32744d4fd8a707f6f2168e755",
+      "commit": "3620b06f7fc5115df3aa207eb4f895b8a5c2b897",
+      "reason": "M5.5 宿主、重试与旧档复测。此后普通房间共用的存档装配新增空壳记忆。"
+    }
+  ],
+  "candidate_review": {
+    "input_sha256": "8153455377b2b2f66a3b41cc2730995f305928256c3b95c6a72fecdf3cf5addc",
+    "status": "通过",
+    "first_read": "两边都有站人，先按从左向右猜。想踩左侧窄绿台，趁高经过悬板去第一道红条前看能不能等开门。若踩台下沉，就从板下走。两道红条从地面封到天顶，中间像能独立运动的宽台，准备在中间借升高避开低处危险，右绿台升起会与出口齐平。猜是等门或触动升降的三间串联，没看出哪边能主动开门，不知道是否要打敌人。左悬板尖端在下缘，我会只把上边当落脚面。",
+    "observation": "两处齐顶的闸切出同屏交战区，首眼猜成等门，实录中第一波落地后才封场，右侧弧线落台后横箭由截断变贯通。第二波再添脚边落点，往回收一步及沉入槽内分别防扑落与低冲。保留 112 高差，填平会同时删掉阻冲与下潜。能贴西闸通关，但须瞄准且本次被碰三次，换位有可核的保血价值。西窄台、悬板和槽底均有水平承重边，尖角在板下；东台和门联动兑现确认动作。",
+    "reviewer": "gameplay_review / m5play",
+    "source": {
+      "path": "docs/project/worklines/room_rebuild/rooms/P07/pre-hud/play-P07.md",
+      "sha256": "be3c92f9bdae384681ddc3c7d062af6ecb496e7dbe81f75c9d67ae3d5ff6dec5"
+    }
+  },
+  "technical_verification": {
+    "build": {
+      "commit": "66a2cfe5e19ef9fd675065277e4c4df72e71818b",
+      "production_tree": "d04d92757abe5313edd54c0cba754d6efc1839cf",
+      "toolchain_sha256": "9a5e8ae804bea1c742b03bb6cc5b01e006bab768d5146b6748ba104e1049278e"
+    },
+    "input_sha256": "79065b0c1d930dfe8cd4a379cb664c64de8b1a3a4ededb8897d2980583811e05",
+    "visual_input_sha256": "328f1797bedf5c114dcc27c632b75f5ba5eba43311fafafb6951c112c8bb0b52",
+    "local_tests": [
+      {
+        "path": "build/m56/parallel/shell_beetle_room/test.log",
+        "sha256": "b0061eb0cf18858e9ac59eea10cd6ebaf6da1a76d8a3616f682f07f7c3b8008d",
+        "result": "SHELL BEETLE ROOM failures=0 checks=113",
+        "scope": "复测旧存档的活体和空壳、记忆写入受阻、d006 回访与续档。含注入致命伤的测试，不据此认定实枪反馈。"
+      },
+      {
+        "path": "build/m56/parallel/plains_p07/test.log",
+        "sha256": "ae4b9627e70a092edb639587f78b9497c2997ab1b62a2462a197454caac6545e",
+        "result": "PLAINS P07 failures=0",
+        "scope": "西侧入场、两波五敌、放闸确认、35 金、P08 往返与续档。"
+      },
+      {
+        "path": "build/m56/parallel/plains_p07_retry/test.log",
+        "sha256": "96211c80b4d5926e6267d766c006af0ea094bd7b15626cc3af7ddad6f2624e92",
+        "result": "PLAINS P07 RETRY failures=0",
+        "scope": "死亡重返、确认前拒行、一次结算与跨门。"
+      },
+      {
+        "path": "build/m56/parallel/m5_host_route/test.log",
+        "sha256": "58d7ddb13d25adb4768737a57847951dcbcc2b5574dec35856be39d10cba89df",
+        "result": "M5 HOST ROUTE failures=0",
+        "scope": "跨房宿主脚本覆盖 P05 至 P08，P07 清场后回访和续档。"
+      }
+    ],
+    "scope": "正式运行源码为 66a2cfe5e。其后两份测试脚本有变，记录下方摘要。宿主回放和隔离实验可使用预设档、注入伤害或强制写入失败，未作设备或真人验收。",
+    "test_source_commit": "3b90f3d5fc0159710957aac6140c332a56daaa39",
+    "test_changes": [
+      {
+        "path": "production/tests/plains_p06.gd",
+        "sha256": "c3bb0a1e33402610dd8c878aab6a651ec80ea83a8b7774eda6fd8a9fcce5b329"
+      },
+      {
+        "path": "production/tests/shell_beetle_room.gd",
+        "sha256": "8fc1d846608010f1ba0d9b79e8483cf5eaa5a38f2b27b720d4c00f0682cb6c48"
+      }
+    ]
+  }
+}

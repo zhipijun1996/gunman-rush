@@ -1,0 +1,129 @@
+:root {
+  color-scheme: dark;
+  --bg: #10191b;
+  --ink: #f2f3ea;
+  --muted: #adc0c0;
+  --accent: #ffcf86;
+  --mint: #92e2cc;
+  --line: #364748;
+  --left: max(14px, env(safe-area-inset-left));
+  --right: max(14px, env(safe-area-inset-right));
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  font: 16px/1.78 system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--top) + 62px);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, dialog { color: var(--ink); background: var(--bg); margin: 0 }
+a, button, summary { color: inherit; cursor: pointer; text-decoration: none; touch-action: manipulation }
+button { font: inherit; font-size: 14px; color: inherit; border: none; background: none; padding: 0 }
+button, .tools a { min-width: 44px; min-height: 44px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+:active:is(a,button,summary) { opacity: .78 }
+header, nav, main {
+  margin-inline: auto;
+  max-width: 1160px;
+  padding-inline: var(--left) var(--right);
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, h4, figure, p { margin: 0 }
+h1, h2, h3, h4 { line-height: 1.45 }
+header { padding-top: calc(20px + var(--top)); padding-bottom: 10px }
+h1 { font-size: clamp(21px, 6vw, 32px); letter-spacing: .03em }
+header div { margin-top: 4px; font-size: 14px; color: var(--muted) }
+header span { margin-left: 16px; color: var(--mint) }
+nav {
+  display: flex; position: sticky; top: 0; z-index: 1; padding-top: var(--top);
+  background: var(--bg); border-block: 1px solid var(--line);
+}
+nav a, .links a, .back {
+  flex: 1; text-align: center; font-size: 15px; line-height: 46px; color: var(--mint);
+}
+nav a + a { box-shadow: -1px 0 var(--line) }
+main { padding-bottom: calc(16px + var(--bottom)) }
+section { padding-block: 20px }
+section + section { border-top: 1px solid var(--line) }
+h2 { font-size: 20px; margin-bottom: 12px }
+h2, figcaption, h3 { display: flex; align-items: center; gap: 5px 12px; flex-wrap: wrap }
+#result h2 { color: var(--accent); font-size: 24px }
+#result h2 span, h3 span { font-size: 15px; color: var(--muted); font-weight: 500 }
+p { white-space: pre-wrap; color: #dbe4e1 }
+#result p, h4 + p { color: var(--ink) }
+#result p { font-size: 17px; max-width: 54em }
+.pair, .notes, article { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) }
+figcaption { font-size: 14px; margin-bottom: 6px; gap: 4px 9px }
+figcaption strong, h3 { font-size: 17px; color: var(--mint) }
+figure + figure strong, h4 { color: var(--accent) }
+figcaption span { margin-left: auto; color: var(--muted); font-size: 12px }
+.art {
+  display: block; overflow: hidden; cursor: zoom-in;
+  background: #f3f3ee; border-radius: 4px;
+}
+.art img { display: block; width: 100%; object-fit: contain }
+.notes:not(:empty) { margin-top: 18px }
+.notes h3, h4 { font-size: 15px; margin-bottom: 5px }
+#cases { padding-top: 12px }
+#cases h2 { margin-bottom: 4px; min-height: 44px }
+#short { margin-left: auto; color: var(--mint); padding: 0 6px }
+#short::before { content: '□'; margin-right: 6px }
+#short[aria-pressed=true]::before { content: '☑' }
+.links { display: flex; gap: 4px; margin-bottom: 18px }
+.links a { font-variant-numeric: tabular-nums; border-radius: 5px; background: #1d3031 }
+article { border-top: 1px solid var(--line); padding-top: 20px; gap: 14px }
+article + article { margin-top: 26px }
+article h3 { margin-bottom: 10px; font-size: 19px }
+.readings h4 { color: var(--muted); margin-top: 12px }
+.readings p { color: #d2dfde }
+details { border-block: 1px solid var(--line); margin-top: 12px }
+summary { color: var(--mint); font-size: 15px; line-height: 46px }
+details p { padding-bottom: 14px }
+.back { display: block; border-top: 1px solid var(--line) }
+@media (min-width: 820px) {
+  header { padding-top: calc(30px + var(--top)); padding-bottom: 20px }
+  section { padding-block: 28px }
+  .pair, .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px }
+  .pair > :only-child, .notes > :only-child { grid-column: 1 / -1 }
+  article { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px }
+  .drawing { position: sticky; top: calc(64px + var(--top)); align-self: start }
+  .links { max-width: 440px }
+}
+@media (hover:hover) {
+  a:hover, button:hover, summary:hover { color: var(--accent) }
+  .art:hover { outline: 2px solid var(--mint) }
+}
+:root:has(dialog[open]), body:has(dialog[open]) { overflow: hidden }
+dialog { position: fixed; inset: 0; padding: 0; width: 100%; max-width: none; max-height: none; border: none }
+dialog::backdrop { background: var(--bg) }
+#reader {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100dvh;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+}
+.bar, .tools, .zoom, .tools a { display: flex; align-items: center; justify-content: space-between }
+.bar, .tools { padding-block: 4px }
+#prev, #next { font: 28px/1 sans-serif }
+output { color: var(--mint); white-space: pre-line; font-size: 13px; line-height: 1.45; text-align: center }
+#view {
+  position: relative; overflow: hidden; cursor: grab; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+#view:active { cursor: grabbing }
+#sheet { position: absolute; pointer-events: none; background: #f3f3ee }
+.zoom { border-radius: 8px; background: #203435 }
+.zoom button { font-size: 20px }
+#fit { color: var(--mint); font: 13px/1 monospace }
+.tools a { font-size: 14px; justify-content: center }
+#swap { color: var(--accent); padding-inline: 4px }
+#reader.full { display: block; padding: 0 }
+.full #view { height: 100% }
+.full :is(.bar,.tools) { display: none }
+#exit {
+  position: absolute; top: max(5px, var(--top)); right: var(--right); padding-inline: 12px;
+  background: #10191bdb; border-radius: 24px;
+}
+#reader.hints:not(.full) #view::after {
+  content: '双指缩放 · 左右滑动切换 · 可横屏查看'; position: absolute;
+  bottom: 16px; width: 100%; color: var(--muted); text-align: center; font-size: 13px;
+}

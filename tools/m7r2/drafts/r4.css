@@ -1,0 +1,25 @@
+
+.card .origin {
+  display: grid;
+  justify-items: center;
+  width: 4em;
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mint);
+}
+.origin small { font-size: inherit }
+.origin small span { display: block }
+.origin.reference { color: #c5d9ff }
+.origin b { color: inherit; font-size: 18px }
+#number { white-space: pre-line; font: inherit; font-size: 13px; letter-spacing: normal }
+#number::first-line { font: 600 16px/1.3 ui-monospace, monospace }
+@media (max-width: 355px) {
+  #home svg, #full svg { display: none }
+  #number { font-size: 12px }
+}
+@media (min-width: 850px) and (min-height: 620px) {
+  .card .origin { font-size: 14px }
+  .origin b { font-size: 21px }
+}

@@ -1,0 +1,111 @@
+{
+  "region": "P",
+  "edition": "P-M11-3",
+  "choices": [
+    {
+      "edition": "P-M11-3",
+      "source": "风铃平原 P-M11-3 五项交付后，用户本人在对话中回传",
+      "quote": "五个都有潜力，所有有潜力的也要记录，后续机制换皮可以用在其他的区域。先暂停创造机制，回到关卡设计。现在进度如何了",
+      "fingerprint": "a0d944505fad5c9cf69f6e426ebb97799e86f19377eca35abd70f3babeb15d40",
+      "ballot": "风铃平原 P-M11-3\n01 有潜力 听枪牛\n02 有潜力 野火穗\n03 有潜力 弹谷布\n04 有潜力 掉头豆荚\n05 有潜力 穿堂芦管"
+    }
+  ],
+  "reserve": [
+    {
+      "key": "stilt", "name": "歇脚长腿鸟", "edition": "P-M11-2", "id": "02",
+      "source": "docs/project/worklines/plains_m11/second/decision.json",
+      "rule": "有人站上移动的落脚点，它就停下。上面一空，它就继续走。",
+      "need": "落脚点能载人，玩家跳起后还能落回移动中的落脚点。",
+      "limit": "玩家可能把踩停误认成定时停顿，看不出跳起就会恢复移动。"
+    },
+    {
+      "key": "charge", "name": "听枪牛", "edition": "P-M11-3", "id": "01",
+      "source": "docs/project/worklines/plains_m11/third/catalog.json",
+      "rule": "听见枪响就直冲开枪时的枪口位置，枪手移开也不改道。",
+      "need": "能看清冲锋者对枪响的反应，枪手有空间离开原位。",
+      "limit": "玩家可能以为必须打中地面才能引来冲锋，或误判它会追着人跑。"
+    },
+    {
+      "key": "spread", "name": "野火穗", "edition": "P-M11-3", "id": "02",
+      "source": "docs/project/worklines/plains_m11/third/catalog.json",
+      "rule": "一枪点燃可燃物，火沿相连的部分向两头蔓延，遇到断处就停。",
+      "need": "可燃物连成带，能辨认哪些地方相连、哪里断开。",
+      "limit": "远景和脚下的可燃物容易混淆，玩家可能误判火会烧到哪里。"
+    },
+    {
+      "key": "bounce", "name": "弹谷布", "edition": "P-M11-3", "id": "03",
+      "source": "docs/project/worklines/plains_m11/third/catalog.json",
+      "rule": "谁砸上弹性表面，谁就留在上面，原先站在上面的其他家伙会被弹起。",
+      "need": "同一片弹性表面能同时容纳落下和站稳的对象，上方留有腾空空间。",
+      "limit": "玩家可能以为落下的一方也会被弹起。"
+    },
+    {
+      "key": "reverse", "name": "掉头豆荚", "edition": "P-M11-3", "id": "04",
+      "source": "docs/project/worklines/plains_m11/third/catalog.json",
+      "rule": "每挨一枪，发射器就换到另一端继续发射。",
+      "need": "两端朝向相反，玩家能辨认当前从哪一端发射。",
+      "limit": "两端开合不明显时，玩家很难预判下一枪会把火力转向哪边。"
+    },
+    {
+      "key": "conduit", "name": "穿堂芦管", "edition": "P-M11-3", "id": "05",
+      "source": "docs/project/worklines/plains_m11/third/catalog.json",
+      "rule": "子弹从一端进入管道，沿管道转弯，从另一端飞出。",
+      "need": "入口可瞄准，出口朝向可辨。用来探路时要能看清出管到撞击的距离。",
+      "limit": "弹迹太短可能看不清出口。首个撞击点只能说明弹道前方有多深，无法证明人能通过。"
+    }
+  ],
+  "kept": [
+    {
+      "key": "reed", "name": "铃禾", "stage": "独立场验证",
+      "quote": "我觉得这两个机制可以的，可以保留",
+      "source": "M10.6 两项实机送审后的用户反馈",
+      "rule": "击中铃禾，亮露沿相连的茎传开，花托逐朵短暂展开，能从下往上跳穿。整串收尽前不重新发起。",
+      "limit": "首次辨识、反向来路与正式房间接入待验证。",
+      "evidence": "docs/project/worklines/plains_m10/first.md"
+    },
+    {
+      "key": "porter", "name": "兜粉虫", "stage": "独立场验证",
+      "quote": "我觉得这两个机制可以的，可以保留",
+      "source": "M10.6 两项实机送审后的用户反馈",
+      "rule": "竖须时另一岸的大铃响起，兜粉虫会伏身飞过去。背上可站，飞行中和吃粉时不改道也不排队。",
+      "limit": "搭乘可选。忙态、错岸与离房恢复仍待正式验证。",
+      "evidence": "docs/project/worklines/plains_m10/second.md"
+    },
+    {
+      "key": "parasol", "name": "蒲公英借伞", "stage": "已选创意",
+      "quote": "现在这个03机制保留。",
+      "source": "六案对照揭晓后的用户反馈，03 号",
+      "rule": "带绒伞时下落变慢、会随风漂。开枪可将伞转给打中的小兽。",
+      "limit": "逆风上坡缺动力解释，回收和反冲旁路未验证，不可作为现成能力。",
+      "evidence": "docs/project/worklines/plains_m10/contrast/reply.txt"
+    },
+    {
+      "key": "wind", "name": "气流与风源", "kind": "环境机制", "stage": "已选创意",
+      "quote": "气流和风源也纳入。",
+      "source": "P-M11-3 征集时的用户补充及此前对风源的举例",
+      "rule": "气流可以一直存在，也可以通过开启风源产生。",
+      "limit": "气流如何影响场内对象、风源如何开启均待验证。",
+      "evidence": "docs/project/worklines/plains_m11/third/direction.md"
+    },
+    {
+      "key": "hopper", "name": "惊跳蚱蜢", "kind": "区域独有怪物", "stage": "已选创意",
+      "quote": "然后蚂蚱改成识别玩家跳他就会跳。且在地上被攻击时可以弹开无敌。作为一种怪物了，不过区域独有怪物也是机制的一部分",
+      "source": "P-M11-2 的 05 获评“喜欢”，用户在 P-M11-3 征集时改定反应",
+      "rule": "惊跳蚱蜢只在识别到玩家起跳时跟跳。它在地面受击时会自己弹开，免疫该次攻击。",
+      "limit": "兼作区域机制。无敌是否延续及持续多久、空中能否受伤、子弹是否反弹均待验证。",
+      "evidence": "docs/project/worklines/plains_m11/third/direction.md"
+    }
+  ],
+  "rooms": {
+    "P01": {"note":"取枪、下射与开门。左侧首访单向关闭。", "stage":"04 灰盒已过"},
+    "P02": {"note":"横向调落点、对敌、自己发现隐路。右下出口待提升。", "stage":"灰盒待审"},
+    "P03": {"note":"登高中有真实威胁，留意误导出口。", "stage":"灰盒待审"},
+    "P05": {"note":"保留已确认设计。", "stage":"01 灰盒已过"},
+    "P06": {"note":"保留归巢与拾币，已有内容受保护。", "stage":"保留"},
+    "P07": {"note":"保留封闭多波连战，镜头对齐边界。", "stage":"保留"},
+    "P08": {"note":"温暖常返的小镇，照顾下层与剧情出口。", "stage":"期待"},
+    "P11": {"note":"保留同行体验的认可范围，物种和离场待复核。", "stage":"待复核"},
+    "P12": {"note":"塔底仰望世界钟心，壁攀后登高挑战。", "stage":"期待"},
+    "P19": {"note":"保留前期暗路的已审设计。", "stage":"02 灰盒已过"}
+  }
+}

@@ -34,12 +34,15 @@ func sync() -> void:
 		if not _sources.has(source):
 			_sources[source]=true
 			if not restoring and float(unit.loot_age)<.06 and source.begins_with("enemy:"):
-				if _births.size()<12:_births.append({"at":unit.position,"age":0.0})
-				GameAudio.cue(self,&"loot_scatter")
+				play_scatter(unit.position)
 	for id: String in _by_id:
 		var unit: Dictionary=_by_id[id]
 		if not drops.has(id) and not unit.claimed:
 			unit.claimed=true;unit.claimed_at=clock;unit.claimed_position=unit.position
+func play_scatter(origin: Vector2) -> void:
+	if _births.size()<12: _births.append({"at":origin,"age":0.0})
+	GameAudio.cue(self,&"loot_scatter")
+
 func _physics_process(delta: float) -> void:
 	clock+=delta;sync()
 	for birth:Dictionary in _births:birth.age+=delta
@@ -70,13 +73,13 @@ func persist_into(candidate: Dictionary) -> void:
 		if unit.claimed or not candidate.services.drops.has(id): continue
 		var row:=PlainsLootMotion.snapshot(unit);row.room=room_id
 		candidate.services.drops[id]=row
-static func create_units(source: String,amount: int,origin: Vector2,safe: Vector2,room: String) -> Array[Dictionary]:
+static func create_units(source: String,amount: int,origin: Vector2,safe: Vector2,room: String,fan: Array[Vector2] = []) -> Array[Dictionary]:
 	# Keep the current world's approved trial payout while using the existing service,
 	# denominations, independent presentation stream, scatter and durable unit format.
 	var service:=EnemyDropService.new()
 	service.configure("fixed-world",room,{"version":1,"weights":{"coin":1,"heart":0,"note":0,"none":0},"amounts":{"coin":amount,"heart":1,"note":1}})
 	var result: Array[Dictionary]=[]
-	for unit: Dictionary in PlainsLootMotion.units(service.settle(StringName(source)),source,origin,safe,0):
+	for unit: Dictionary in PlainsLootMotion.units(service.settle(StringName(source)),source,origin,safe,0,fan):
 		var record:=PlainsLootMotion.snapshot(unit);record.room=room;result.append(record)
 	return result
 

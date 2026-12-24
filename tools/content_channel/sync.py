@@ -390,6 +390,9 @@ def check_native_boss(key, site, encounter, document):
             and all(panel[1] + panel[3] == y + height for panel in panels), f"native_boss_gates_off_rim:{key}")
 
 
+NONCOMBATANTS = ("enemy.chime_target", "enemy.shell_beetle")
+
+
 def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> None:
     """Keep installed room references valid when switching the content lock.
 
@@ -417,6 +420,8 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
         require(profiles[profile_id]["species_id"] == species_id,
                 f"room_enemy_drop_species_mismatch:{instance_id}")
         entity = entities.get(instance_id)
+        if isinstance(entity, dict) and entity.get("definition_id") in NONCOMBATANTS:
+            raise ContractError(f"noncombatant_drop_not_allowed:{instance_id}")
         mapped = species_bindings.get(species_id)
         require(isinstance(entity, dict) and isinstance(mapped, dict)
                 and isinstance(entity.get("definition_id"), str)
@@ -451,7 +456,7 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
                 require(isinstance(member, str) and member not in assigned, f"encounter_member_invalid:{key}")
                 entity = entities.get(member)
                 require(isinstance(entity, dict) and str(entity.get("definition_id", "")).startswith("enemy.")
-                        and entity["definition_id"] != "enemy.chime_target", f"encounter_enemy_required:{member}")
+                        and entity["definition_id"] not in NONCOMBATANTS, f"encounter_enemy_required:{member}")
                 assigned.add(member)
                 members.add(member)
         purse = site.get("victory_only", [])
@@ -465,9 +470,9 @@ def check_room_content_links(document: dict, bundle: dict, bindings: dict) -> No
 
     for instance_id, entity in entities.items():
         require(isinstance(entity, dict), f"room_entity_invalid:{instance_id}")
-        if entity.get("definition_id") == "enemy.chime_target":
-            require(instance_id not in links, f"practice_target_drop_not_allowed:{instance_id}")
-        elif str(entity.get("definition_id", "")).startswith("enemy."):
+        if entity.get("definition_id") in NONCOMBATANTS:
+            continue
+        if str(entity.get("definition_id", "")).startswith("enemy."):
             require(instance_id in links or instance_id in exclusive, f"room_enemy_unbound:{instance_id}")
 
 

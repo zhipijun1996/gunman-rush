@@ -69,5 +69,19 @@ func start_host() -> void:
 
 func stop_host() -> void:
 	if host.active!=null: await host.active.audio_service.shutdown()
+	# The spatial room cues (including the reunion duet) live outside GameAudio.
+	# Two simulated ticks may finish before the mixer releases their playbacks.
+	var pending: Array[WeakRef] = []
+	for voice: AudioStreamPlayer2D in host.find_children("*", "AudioStreamPlayer2D", true, false):
+		if voice.has_stream_playback():
+			pending.append(weakref(voice.get_stream_playback()))
+		voice.stop()
+		voice.stream = null
 	host.free()
 	await ticks(2)
+	var deadline := Time.get_ticks_msec() + 1000
+	while pending.any(func(ref: WeakRef) -> bool: return ref.get_ref() != null):
+		if Time.get_ticks_msec() >= deadline:
+			push_error("Spatial room audio still active after host shutdown")
+			break
+		await process_frame

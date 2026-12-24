@@ -137,13 +137,22 @@ func read_destination(id: String) -> Dictionary:
 	if not bound.ok: return bound
 	return WorldRoomDocument.read(bound.path)
 
+func make_session(_doc: Dictionary) -> OrdinaryRoomSession:
+	return OrdinaryRoomSession.new()
+
+func build_landing_collision(doc: Dictionary, probe: SubViewport) -> String:
+	return Passage.build_collision(doc,probe)
+
+func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vector2) -> Vector2:
+	return Passage.mapped_position(source_gate,receiving,current)
+
 func enter_room(id: String, edge: String, prepared: Dictionary = {}, received := Vector2.INF, respawning := false) -> void:
 	var doc := read_destination(id) if prepared.is_empty() else prepared
 	if doc.has("error"):
 		last_error = doc.error
 		if active==null: push_warning(last_error)
 		return
-	var next := OrdinaryRoomSession.new()
+	var next := make_session(doc)
 	add_child(next)
 	last_error = next.open(doc,storage if active == null else null,active,catalog,edge,respawning)
 	if not last_error.is_empty():
@@ -182,6 +191,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	if crossing: _lock_session(true)
 	follow_camera.force_update_scroll()
 	panorama = preload("res://rooms/world/world_backdrop.gd").mount(active,doc,passage_sky,sky_offset).panorama
+	_install_plains(active)
 	var room_name := str(catalog.lookup("rooms",id).row.name)
 	if not active.interior_id.is_empty(): room_name += " · " + str(canonical_doc.buildings[active.interior_id].name)
 	if doc.get("reception",false): room_name += " · 接收段"
@@ -192,6 +202,27 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	game_hud.bind_session(active,str(region.row.name)+" · "+room_name)
 	room_title.hide()
 	room_changed.emit(id)
+
+# Only decorate a committed session. Landing probes, abandoned transitions and
+# neighboring rooms must never own a second set of carriers or audio observers.
+func _install_plains(s: OrdinaryRoomSession) -> void:
+	var assembly: Node
+	match s.room.room_id:
+		"P06":
+			assembly = load("res://rooms/plains/p06/room.gd").new()
+			assembly.name = "Plains06"
+		"P07":
+			if s.encounters.is_empty() or not s.room.element_runtime.nodes.has("west_lift"): return
+			assembly = load("res://rooms/plains/p07/room.gd").new()
+			assembly.name = "Plains07"
+		_:
+			return
+	s.add_child(assembly)
+	assembly.attach(s)
+	var sound: Node = load("res://rooms/plains/audio/sound.gd").new()
+	sound.name = "PlainsSound"
+	s.add_child(sound)
+	sound.attach(s)
 
 func _process(delta: float) -> void:
 	title_remaining = maxf(0.0,title_remaining-delta)
@@ -395,7 +426,7 @@ func transfer(edge: String, destination: String) -> void:
 		elif FixedWorldProvider.point(receiving.direction)!=-FixedWorldProvider.point(source_gate.direction):
 			last_error = "passage_direction_mismatch"
 		else:
-			at = FixedWorldProvider.point(receiving.spawn) if uses_handle else Passage.mapped_position(source_gate,receiving,current)
+			at = FixedWorldProvider.point(receiving.spawn) if uses_handle else map_crossing(source_gate,receiving,current)
 			last_error = await Passage.validate_landing(self,doc,receiving,at,active.player)
 	if last_error.is_empty():
 		enter_room(destination,edge,doc,at)
@@ -452,6 +483,9 @@ func transfer(edge: String, destination: String) -> void:
 	crossing = false
 	crossing_finished.emit(destination,edge,true)
 
+func steer_descent() -> bool:
+	return false
+
 func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2) -> bool:
 	var body := active.player
 	var dt := 1.0/Engine.physics_ticks_per_second
@@ -477,7 +511,7 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 		var axis := 0.0
 		if direction.x!=0 and frame<stride_frames:
 			axis = direction.x*Passage.WALK_AXIS
-		elif direction.y<0:
+		elif direction.y<0 or (direction.y>0 and steer_descent()):
 			axis = clampf((target.x-body.position.x)/12.0,-1.0,1.0)
 		body.step(axis,dt)
 		entry_trace.append(body.position)

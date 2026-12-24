@@ -131,7 +131,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	if catalog == null:
 		for entity: Dictionary in document.get("entities",{}).values():
 			if entity.get("definition_id")=="interaction.coin_chest" and not str(entity.properties.get("cache_id","")).is_empty(): return "coin_chest:content_catalog_required"
-	var result := WorldRoomDocument.instantiate(document)
+	var result := _instantiate_room(document)
 	if result.has("error"): return str(result.error)
 	room = result.room
 	var at := room.start_point
@@ -266,7 +266,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	controller = player.get_node("Controller")
 	controller.enable_shot_energy()
 	if state.value.is_empty():
-		state.value = state.fresh(controller.actor_resources.health.capacity, not document.get("sites",{}).has(PlainsOpening.SITE))
+		state.value = _fresh_state(document,entry_door_id)
 		if not entries.is_empty():
 			state.value.entry = entry_door_id
 			state.value.explored.append(room.room_id)
@@ -310,8 +310,16 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			encounter.configure(self,row_encounter,document.sites[row_encounter.id])
 			encounters.append(encounter)
 	room.install(controller, policy, lifetime, state.value.enemies, at)
+	for id: String in room.creatures:
+		var key := room.room_id + "/" + id
+		if key != "P06/beetle": key = "creature:" + key # Preserve the issued story receipt.
+		var shell_key := "shell:" + key
+		var creature: EnemyActor = room.creatures[id]
+		var memory: Dictionary = state.value.story_hosts
+		creature.attack_behavior.bind_memory(memory.get(key) == "done", _remember_creature.bind(key),
+			memory.get(shell_key) == "done", _remember_creature.bind(shell_key))
 	room.services = services
-	room.install_mechanisms(controller, lifetime, state.value.mechanisms, _activate)
+	_install_mechanisms()
 	for encounter: WorldRoomEncounter in encounters:
 		encounter.bind_arena(document.sites[encounter.encounter.id])
 	for site: Node in room.find_children("*","",true,false):
@@ -369,21 +377,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 			var body := player.get_node("CollisionShape2D") as CollisionShape2D
 			room.station_animation.position.y += body.position.y + body.shape.get_rect().end.y
 		room.add_child(room.station_animation)
-	for zone: Dictionary in room.environment_zones:
-		var fixture := WorldEnvironmentZone.new()
-		fixture.bounds = FixedWorldProvider.rect(zone.bounds)
-		fixture.mode = zone.mode
-		if fixture.mode == "wind":
-			fixture.wind_pattern = zone.wind_pattern
-			fixture.wind_direction = FixedWorldProvider.point(zone.wind_direction)
-			fixture.wind_acceleration = zone.wind_acceleration
-			fixture.wind_speed_cap = zone.wind_speed_cap
-			fixture.vortex_direction = zone.vortex_direction
-		fixture.services = services
-		fixture.controller = controller
-		fixture.policy = policy
-		fixture.lifetime = lifetime
-		room.add_child(fixture)
+	_install_environment()
 	room.loot = WorldCoinDrops.new()
 	room.loot.services = services
 	room.loot.controller = controller
@@ -398,15 +392,7 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	for id: String in room.enemies:
 		var actor: EnemyActor = room.enemies[id]
 		actor.defeated.connect(_defeated.bind(id))
-	if catalog != null:
-		preload("res://rooms/world/world_room_dressing.gd").install(self,document,catalog)
-	if catalog != null and not document.get("sites",{}).is_empty():
-		content_sites=WorldContentSites.new()
-		room.add_child(content_sites)
-		content_sites.install(self,document)
-	if document.get("sites",{}).has(PlainsOpening.SITE) and not state.has("gun"):
-		opening = PlainsOpening.new()
-		opening.install(self,FixedWorldProvider.point(document.sites[PlainsOpening.SITE].at))
+	_install_dressing(document,catalog)
 	# The room, controller and restored state must be live before zone selection.
 	camera = WorldCamera.new()
 	camera.target = player
@@ -432,6 +418,54 @@ func open(document: Dictionary, storage: WorldSaveService = null, previous: Ordi
 	add_child(acquisition)
 	acquisition.install(self)
 	return ""
+
+# Room-source adapters may supply custom placement and appearance. The
+# session always owns state, transactions, the motor and the camera.
+func _instantiate_room(document: Dictionary) -> Dictionary:
+	return WorldRoomDocument.instantiate(document)
+
+func _fresh_state(document: Dictionary, _entry: String) -> Dictionary:
+	return state.fresh(controller.actor_resources.health.capacity, not document.get("sites",{}).has(PlainsOpening.SITE))
+
+func _install_mechanisms() -> void:
+	room.install_mechanisms(controller, lifetime, state.value.mechanisms, _activate)
+
+func _install_environment() -> void:
+	for zone: Dictionary in room.environment_zones:
+		var fixture := WorldEnvironmentZone.new()
+		fixture.bounds = FixedWorldProvider.rect(zone.bounds)
+		fixture.mode = zone.mode
+		if fixture.mode == "wind":
+			fixture.wind_pattern = zone.wind_pattern
+			fixture.wind_direction = FixedWorldProvider.point(zone.wind_direction)
+			fixture.wind_acceleration = zone.wind_acceleration
+			fixture.wind_speed_cap = zone.wind_speed_cap
+			fixture.vortex_direction = zone.vortex_direction
+		fixture.services = services
+		fixture.controller = controller
+		fixture.policy = policy
+		fixture.lifetime = lifetime
+		room.add_child(fixture)
+
+func _install_dressing(document: Dictionary, catalog: WorldContentCatalog) -> void:
+	if catalog != null:
+		preload("res://rooms/world/world_room_dressing.gd").install(self,document,catalog)
+	if catalog != null and not document.get("sites",{}).is_empty():
+		content_sites=WorldContentSites.new()
+		room.add_child(content_sites)
+		content_sites.install(self,document)
+	if document.get("sites",{}).has(PlainsOpening.SITE) and not state.has("gun"):
+		opening = PlainsOpening.new()
+		opening.install(self,FixedWorldProvider.point(document.sites[PlainsOpening.SITE].at))
+
+# Alarm and death are independent. The old alarm alone restores a live
+# foothold. A lethal hit must commit its own receipt before leaving a shell.
+func _remember_creature(key: String) -> bool:
+	if not lifetime.active or not controller.active or controller.has_pending_damage(): return false
+	if state.value.story_hosts.get(key) == "done": return true
+	var next := state.candidate()
+	next.story_hosts[key] = "done"
+	return state.commit(next,state.revision)
 
 func _camera_damage_feedback(results: Array[DamageResult]) -> void:
 	if not camera.is_current(): return

@@ -119,6 +119,12 @@ static func validate_room(room: FixedWorldRoom) -> String:
 			if key == "enemy_placements":
 				if not vector(row.get("point")): return "enemy_point_invalid"
 				if EnemyFactory.scene_path_for_behavior(StringName(str(row.get("behavior", "")))).is_empty(): return "enemy_behavior_unknown"
+				if row.behavior == "shell_beetle":
+					if row.has("max_health"): return "noncombatant_health_override"
+					if not preload("res://game/enemies/species/shell_beetle_definition.gd").valid_escape_path(row.get("escape_path")):
+						return "shell_beetle_path_invalid"
+				elif row.has("escape_path"):
+					return "enemy_escape_path_unsupported"
 				if row.has("max_health") and (not number(row.max_health) or float(row.max_health) <= 0): return "enemy_health_invalid"
 			if key in ["spike_strips", "environment_zones"] and not rectangle(row.get("bounds")): return "bounds_invalid:"+key
 			if key == "spike_strips" and str(row.get("facing", "up")) not in ["up", "down", "left", "right"]: return "spike_facing_invalid"

@@ -1,0 +1,117 @@
+{
+  "lab": "c6f453cf43a3a56b6e605a8261bd8df0c882bc82739713e262d193229bb349a4",
+  "base": "4be79e334a7bd1e81ec0a1177d8b403fc1957b67",
+  "cases": {
+    "main": {
+      "result": "M7 PASS main [\"P08\", \"P12\", \"Z01\", \"P12\", \"P11\", \"P10\", \"P06\", \"P07\", \"P08\"]",
+      "doors": [
+        "M7 doors [\"P12/d016\", \"Z01/d246\", \"P12/d246\", \"P11/d013\", \"P10/d012\", \"P06/d014\", \"P07/d006\", \"P08/d007\"]"
+      ],
+      "ticks": 5266,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 0.0,
+      "digest": {
+        "driver.gd": "bd8c43c2feb985514c8110dc887c92ca062a6a467c969c67d27472c1270fc0f7",
+        "trace.csv": "39b08c2f5be63fdbd51ae423c729a219e1d922ea09148d77e0059ba875b076c1",
+        "finish.json": "d8654375558e965f84485cf72bd075c03bb282d777968f14ea92f6805d8a3f28"
+      }
+    },
+    "back": {
+      "result": "M7 PASS back [\"P08\", \"P12\", \"Z01\", \"P12\", \"P11\", \"P10\", \"P11\", \"P12\", \"P08\"]",
+      "doors": [
+        "M7 doors [\"P12/d016\", \"Z01/d246\", \"P12/d246\", \"P11/d013\", \"P10/d012\", \"P11/d012\", \"P12/d013\", \"P08/d016\"]"
+      ],
+      "ticks": 5384,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 5.0,
+      "digest": {
+        "driver.gd": "bd8c43c2feb985514c8110dc887c92ca062a6a467c969c67d27472c1270fc0f7",
+        "trace.csv": "d048516ec5c3d461c59d97585cda1e8f420ac0b321f54a8deb9222c53afbe624",
+        "finish.json": "7aaa33a055a93514e0d537eaefe22ba01bcf462ab04ca12a08b59af6f63934dd"
+      }
+    },
+    "reverse": {
+      "result": "M7 PASS reverse [\"P06\", \"P10\", \"P11\", \"P12\", \"P08\"]",
+      "doors": [
+        "M7 doors [\"P10/d014\", \"P11/d012\", \"P12/d013\", \"P08/d016\"]"
+      ],
+      "ticks": 2566,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 5.0,
+      "digest": {
+        "driver.gd": "b750ac1cd42742f5c4d7545f000f366ec70bd65ca9ce75f180e04c25881c06e5",
+        "trace.csv": "c47913789a88d07eeb01db1827e5eae4ab49481b56503472e16db88d524b1248",
+        "finish.json": "e1f8ad6c7f6f845e0deae12bced1be38a579454010f745847c1566ef7ba1ebc4"
+      }
+    },
+    "climb": {
+      "result": "M7 PASS climb [\"P06\", \"P10\"]",
+      "doors": [
+        "M7 doors [\"P10/d014\"]"
+      ],
+      "ticks": 591,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 0.0,
+      "digest": {
+        "driver.gd": "d3a9f3d65091c9e0ab83ee1cdf67e71e42eecb599e8a0329fc6509c5bf38d0ce",
+        "trace.csv": "a43426ff25bbeeac586a41a6212d06d235a46e61163560534bae57c62786eabf",
+        "finish.json": "a05f633cd350b6be48b8ef203add6e32808d7c1da848adae4ecfde51c291df9b"
+      }
+    },
+    "locked": {
+      "result": "M7 PASS locked [\"P12\"]",
+      "doors": [
+        "M7 doors [\"P12/d016/blocked\"]"
+      ],
+      "ticks": 425,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 0.0,
+      "digest": {
+        "driver.gd": "c774dd1253dc3cf15ad6c77ecd2a9cb38b25897b94c761bd2dd989d8624210a5",
+        "trace.csv": "7ebd5e47f5d25bc5651992c255c96f4f75ecd7598ed699f994f1df24cc933460",
+        "finish.json": "1f373421714efada3f9334f2eaec1992288eec682d7103b041fac543bd7731b8"
+      }
+    },
+    "no_wall": {
+      "result": "M7 PASS no_wall [\"P06\", \"P07\", \"P08\"]",
+      "doors": [
+        "M7 doors [\"P07/d006\", \"P08/d007\"]"
+      ],
+      "ticks": 1155,
+      "start_hp": "4.0",
+      "min_hp": 4.0,
+      "gold_delta": 0.0,
+      "digest": {
+        "driver.gd": "d3a9f3d65091c9e0ab83ee1cdf67e71e42eecb599e8a0329fc6509c5bf38d0ce",
+        "trace.csv": "04fbb09ab885872cfafb6756869bc70174a3b256ac683c254ba4fffb75173921",
+        "finish.json": "d066a1718849fced70945109ccfd5be2176c7a7794f7cebead5ca64633df95ca"
+      }
+    }
+  },
+  "site_source": "ca79268479e2566b95aaa49c20f25f7ab1cde9a3",
+  "dist": {
+    "handoff.json": "b425714742c49421fdadb99b1b41d1c8e67ecf2d042670977045169fb8795ed1",
+    "index.html": "feb383699394e644d2953897e80e119a1d31449abb80e89abe90fb84374cbac1",
+    "m7/P06.png": "4302c198308fec576e7242985e130827adb906b55d7a40dc08f98e0ae22c5c42",
+    "m7/P07.png": "81e38c9379d8db9d1ef76917e367052171fd5c7365bc1842e6ee8254feb0aab6",
+    "m7/P08.png": "8191a93b200389a4ed6588622d4e1eb0c02008201df277dbce372367b48d4bf5",
+    "m7/P10.png": "02f8ae11a79ac13a9610bd67af133079725f151b5c86252955edd07cc8c2818d",
+    "m7/P11.png": "d4758ea4c37623562b131e10365ea4370b8d4e5a49f788dc8c6e36ac2069c8ec",
+    "m7/P12.png": "e9a53f428151e77c53d33024d816ea8f3abe600e2caf9e8305ba932b07a0b1e7",
+    "m7/extra.jpg": "4279be46a4c3c117374cafc614f3e1ee5b7c34eea706440c827a9108b5bd0549",
+    "m7/extra.mp4": "69c3e17e08507492152f20b9ed403878ea8d8e8f626709599875bf97fff5c02f",
+    "m7/film.jpg": "4279be46a4c3c117374cafc614f3e1ee5b7c34eea706440c827a9108b5bd0549",
+    "m7/film.mp4": "ba9c6615ead4144010b730449d58395b79af6daf3163f3dd842396241515b179",
+    "m7/index.html": "ee264e01fb484fbeb61d9e55e55cddbdb35c2bbd51c6ca89773c59412104c6d3",
+    "m7/map.png": "a8e850d5b5f79cd50f6c8ca0a2de49e4df6d25550624c4928f54ad6761e7b8a4",
+    "map.png": "ffd08ff1880c25fb32484629709ff4e3a71c57234bee9b3b485fc40f33c63515",
+    "world-agent.html": "c422d0a1dd7ae94bba6a25b8151ab8cb1ced8397f9acccc34689e92c23a1eb96",
+    "world-agent.txt": "b67ef9ee84d4a245ead03e4df5176d67d4f0fd87114de4c83d3b55d995553588",
+    "world.svg": "d2f1e3e0dc1d3c0973f35175bf6a3e376cbbc6cf6357dc409031557d3f696c11"
+  }
+}
