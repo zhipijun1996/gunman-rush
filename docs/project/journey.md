@@ -2,14 +2,14 @@
 
 先听取[用户的区域选择与单房期待](idea_selection.md)，获准后再[深化](region_creation.md)。沿可走路线判断出现与留白，区域审核版和当前候选分开。
 
-仅供调度与区域总监。本轮仅授权[P04 动态灰盒](worklines/plains_p04/scope.md)，已接入[八房试玩](../../production/rooms/play/README.md)，内部验收通过，待用户审核。M12.8 已通过。[M12.13](worklines/plains_m12/production.md) 七房统一入口、两处接缝和五房《晨潮》美术待用户审核。未授权 P04 美术、改 P11 或替换默认战役。[M9.1 旅程](worklines/plains_m9/scope.md)已获确认，P01 04、P02 西下修订和 P03 [灰盒已通过](worklines/plains_m12/scope.md)。[M9.5 开场三房](worklines/plains_m9/lessons.md)仅作历史对照。
+仅供调度与区域总监。[P04 上半区去架静态稿](worklines/plains_p04/scope.md)已通过。[统一试玩](../../production/rooms/play/README.md)已接入双孔桥与四个固定轴刺轮，P04 动态灰盒已通过，[P11 v2 蚱蜢巢穴](worklines/plains_p11/scope.md)灰盒已通过，西口待 P10 联验。[P12《晨潮》美术](worklines/plains_p12/scope.md)已通过用户审核，[P08 小镇](worklines/plains_p08/scope.md)正式美术已通过。[P16、P20、P17 奖励房](worklines/plains_rewards/scope.md)灰盒与正式美术均已通过。M12.8 已通过。[M12.13](worklines/plains_m12/production.md) 七房统一入口、两处接缝和五房《晨潮》美术待用户审核。剩余房间先灰盒后美术。不替换默认战役。[M9.1 旅程](worklines/plains_m9/scope.md)已获确认，P01 04、P02 西下修订和 P03 [灰盒已通过](worklines/plains_m12/scope.md)。[M9.5 开场三房](worklines/plains_m9/lessons.md)仅作历史对照。
 
 ```sh
 python3 tools/m9/journey.py status
-python3 tools/m9/journey.py room P04
+python3 tools/m9/journey.py room P12
 ```
 
-恢复时先看状态。仅在核一房时运行 `room`，用目标房号替换 P04。结果只供内部核对，禁作首稿输入或授权。`current` 是单房队列停留处，`stage` 为当前房进度，`construction` 指当前是否仍可继续制作，`next_review` 保留上轮待审版本，`sha256` 标识区域规划。`seams` 和 `examples` 属规划，`trial` 说明本轮试玩范围。P05 的 01 与 P19 的 02 已通过灰盒。P06、P07 沿用原版，P11 单独保留。已获许可的灰盒直接沿用[统一入口](../../production/rooms/play/README.md)，按《晨潮》最终规格制作。
+恢复时先看状态。仅在核一房时运行 `room`，用目标房号替换 P12。结果只供内部核对，禁作首稿输入或授权。`current` 是单房队列停留处，`stage` 为当前房进度，`construction` 指当前是否仍可继续制作，`next_review` 保留上轮待审版本，`sha256` 标识区域规划。`seams` 和 `examples` 属规划，`trial` 说明本轮试玩范围。P05 的 01 与 P19 的 02 已通过灰盒。P06、P07 沿用原版，P11 单独保留。已获许可的灰盒直接沿用[统一入口](../../production/rooms/play/README.md)，按《晨潮》最终规格制作。
 
 ## 区域总监怎样排下一房
 

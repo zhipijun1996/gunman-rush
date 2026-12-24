@@ -37,24 +37,37 @@ class JourneyReview(unittest.TestCase):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
-    def test_p04_v4_held_after_user_review(self):
+    def test_p11_v2_approved_grey_defers_art(self):
         current = status(self.data)
-        self.assertEqual(current['current'], 'P04')
+        self.assertEqual(current['current'], 'P11')
         self.assertFalse(current['construction'])
-        self.assertEqual(current['stage'], 'await_user')
-        self.assertEqual(current['scope'], 'P04 动态灰盒')
-        self.assertIn('未授权 P04 美术、改 P11 或替换默认战役', current['state'])
-        self.assertTrue(current['handoff'].endswith('/plains_p04/scope.md'))
+        self.assertEqual(current['stage'], 'complete')
+        self.assertEqual(room_packet(self.data, 'P08')['status'], '灰盒与美术已通过')
+        self.assertEqual(current['scope'], 'P11 v2 蚱蜢巢穴动态灰盒')
+        folder = (ROOT / current['handoff']).parent
+        approval = read(folder / 'v2-approved.json')
+        build = read(folder / 'grey-v2.json')
+        self.assertEqual(approval['fingerprint'], build['fingerprint'])
+        self.assertEqual(approval['decision'], 'approve_grey')
+        self.assertEqual(build['user'], approval['decision'])
+        self.assertEqual(build['stage'], current['stage'])
+        self.assertEqual(build['art'], 'blocked')
+        self.assertEqual(build['pending_interfaces'], {'d012': 'P10'})
+        self.assertIn('先完成剩余灰盒再统一做美术', current['state'])
+        self.assertTrue(current['handoff'].endswith('/plains_p11/scope.md'))
         packet = room_packet(self.data, 'P04')
-        self.assertEqual(packet['status'], 'v4 灰盒未通过，暂停')
+        self.assertEqual(packet['status'], '灰盒通过')
+        self.assertEqual(room_packet(self.data, 'P12')['status'], '灰盒与美术已通过')
+        self.assertIn('P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过', current['state'])
+        self.assertIn('d246 通 Z01 前厅接收点', TRIAL['P12'])
         for fact in ('教学后', '横向', '地刺限制落脚点', '下方有隐藏入口', '互不依赖'):
             self.assertIn(fact, packet['detail'])
 
     def test_previous_review_and_approved_atlas_are_preserved(self):
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
-        self.assertEqual(status(self.data)['version'], 'M12.13')
-        self.assertEqual(status(self.data)['next_review'], 'M12.13')
+        self.assertEqual(status(self.data)['version'], 'M14')
+        self.assertIsNone(status(self.data)['next_review'])
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
@@ -72,7 +85,7 @@ class JourneyReview(unittest.TestCase):
             self.assertIn('方案 ' + case, receipt['detail'])
             self.assertNotIn('routes', receipt)
             self.assertNotIn('outline', receipt)
-        self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒复核')
+        self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒通过')
         self.assertRaises(ValueError, room_packet, self.data, 'F01')
 
     def test_trial_handoff_keeps_planned_and_connected_rooms_distinct(self):
@@ -88,15 +101,34 @@ class JourneyReview(unittest.TestCase):
                 self.assertIn('F6', packet['trial'])
                 self.assertIn('d006', packet['trial'])
                 self.assertEqual(packet['status'], '保留复核')
+        self.assertIn('d016 通 P08', TRIAL['P12'])
+        self.assertIn('d007 通 P08', TRIAL['P07'])
+        self.assertIn('d016 通 P12', TRIAL['P08'])
+        self.assertIn('d007 通 P07', TRIAL['P08'])
+        self.assertIn('d400 未接 P21', TRIAL['P08'])
+        self.assertIn('d008 未接 P09', TRIAL['P08'])
         self.assertIn('d005 通 P06', TRIAL['P05'])
         self.assertIn('d005 通 P05', TRIAL['P06'])
-        self.assertIn('单独', room_packet(self.data, 'P11')['trial'])
+        self.assertIn('d013 通 P12', room_packet(self.data, 'P11')['trial'])
+        self.assertIn('d013 通 P11', TRIAL['P12'])
+        self.assertIn('P10 待接', TRIAL['P11'])
+        self.assertIn('蚱蜢巢穴', room_packet(self.data, 'P11')['detail'])
         self.assertIn('d003 通 P04', TRIAL['P03'])
         self.assertIn('d004 通 P04', TRIAL['P05'])
         self.assertIn('d003 通 P03', TRIAL['P04'])
         self.assertIn('d004 通 P05', TRIAL['P04'])
-        self.assertIn('d010 未接 P17', TRIAL['P04'])
-        self.assertIn('未列入', room_packet(self.data, 'P17')['trial'])
+
+        self.assertIn('d009 通 P16', TRIAL['P02'])
+        self.assertIn('d009 通 P02', TRIAL['P16'])
+        self.assertEqual(room_packet(self.data, 'P16')['status'], '灰盒与美术已通过')
+
+        self.assertIn('d331 通 P20', TRIAL['P19'])
+        self.assertIn('d331 通 P19', TRIAL['P20'])
+        self.assertEqual(room_packet(self.data, 'P20')['status'], '灰盒与美术已通过')
+
+        self.assertIn('d010 通 P17', TRIAL['P04'])
+        self.assertIn('d010 通 P04', TRIAL['P17'])
+        self.assertEqual(room_packet(self.data, 'P17')['status'], '灰盒与美术已通过')
 
     def test_no_skips_or_double_booking(self):
         p = copy.deepcopy(self.p)

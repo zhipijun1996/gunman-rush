@@ -4,17 +4,30 @@ extends WorldGameHost
 const Geometry = preload("geometry.gd")
 const Source = preload("source.gd")
 const Visit = preload("session.gd")
-const ENTRIES := {"P06":"d005","P07":"d006"}
+const Town = preload("p08.gd")
+const TownView = preload("../views/p08.gd")
+const TreasureView = preload("../views/treasure_view.gd")
+const Herd = preload("p11.gd")
+const Well = preload("p16.gd")
+const Niche = preload("p17.gd")
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P11":"d013","P16":"d009","P17":"d010","P20":"d331"}
+# Existing campaign reception areas, with no bespoke plains assembly.
+const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
 var start_room := "P01"
 var start_edge := ""
 var slot := ""
 var geometry := false
 var plane: Geometry
+var town_view: TownView
+var treasure_view: TreasureView
+var town_return := false
 var scripted := false
 var events := []
 var tick := -1
 var wall_climb := false
+var double_jump := false
+var boundary_edge := ""
 var nocache := false
 
 class Profile extends PlayableWorldSave:
@@ -29,12 +42,39 @@ class Profile extends PlayableWorldSave:
 		return super.make_envelope(JSON.parse_string(JSON.stringify(payload)),revision)
 
 func has_room(id: String) -> bool:
-	return (ENTRIES.has(id) or Source.EDGES.has(id)) and super.has_room(id)
+	return (ENTRIES.has(id) or RECEIVERS.has(id) or Source.EDGES.has(id)) and super.has_room(id)
 
 func read_destination(id: String) -> Dictionary:
 	if not has_room(id): return {"error":"outside_plains:"+id}
-	if ENTRIES.has(id): return super.read_destination(id)
+	if id == "P11":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Herd.build(base)
+	if id == "P17":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Niche.build(base)
+	if id == "P20":
+		var base := super.read_destination(id)
+		return base if base.has("error") else preload("p20.gd").build(base)
+	if id == "P16":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Well.build(base)
+	if id == "P08":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Town.build(base)
+	if not Source.EDGES.has(id): return super.read_destination(id)
 	return Source.read(id,catalog)
+
+# Match OrdinaryRoomSession.open. A shop, sign or arbitrary site is never
+# an arrival, even if its coordinates happen to stand on a safe floor.
+func _known_entry(doc: Dictionary, entry: String) -> bool:
+	if entry.is_empty() or doc.exits.has(entry): return true
+	if WorldBuildingRooms.entries(doc).has(entry): return true
+	if not WorldRoomValidation.vector(doc.get("sites",{}).get(entry,{}).get("at")): return false
+	for link: Dictionary in catalog.connections(doc.room_id).get("rows",[]):
+		if link.connection_type == "interior" and link.id == entry: return true
+	for station: Dictionary in catalog.object("transport").value.stations:
+		if station.room == doc.room_id and station.id == entry: return true
+	return false
 
 func _check_saved_rooms(progress: Dictionary) -> String:
 	# Reject stale active and cached layouts before any P01 wake, discovery
@@ -45,7 +85,7 @@ func _check_saved_rooms(progress: Dictionary) -> String:
 	if current.has("error"): return current.error
 	if progress.content_version != WorldRoomDocument.save_identity(current,catalog.bundle_sha256):
 		return "room_content_save_version_mismatch"
-	if not progress.entry.is_empty() and not current.exits.has(progress.entry):
+	if not _known_entry(current,progress.entry):
 		return "room_entry_unknown"
 	for id in visits:
 		if not id is String or not visits[id] is Dictionary: return "invalid_world_payload"
@@ -73,16 +113,20 @@ func startup_destination() -> Dictionary:
 			if error: return {"ok":false,"error":error}
 			start_edge = ""
 			return {"ok":true,"room":saved.payload.room}
+	# A fresh profile has neither side of the cellar release. Only an
+	# existing save may resume below its shutter.
+	if start_room == "P08" and start_edge == "d400":
+		return {"ok":false,"error":"passage_requirements_unmet"}
 	var doc := read_destination(start_room)
 	if doc.has("error"): return {"ok":false,"error":doc.error}
 	if doc.has("play"): start_edge = Source.entry(doc,start_edge)
-	elif start_edge.is_empty(): start_edge = ENTRIES[start_room]
+	elif start_edge.is_empty(): start_edge = ENTRIES.get(start_room,RECEIVERS.get(start_room))
 	return {"ok":true,"room":start_room}
 
 func make_session(doc: Dictionary) -> OrdinaryRoomSession:
 	if not doc.has("play"): return super.make_session(doc)
 	var visit := Visit.new()
-	visit.options = {"world":true,"visible":true,"nocache":nocache,"W":wall_climb,
+	visit.options = {"world":true,"visible":true,"nocache":nocache,"W":wall_climb,"D":double_jump,
 		"view":"geometry" if geometry else ""}
 	return visit
 
@@ -93,10 +137,34 @@ func build_landing_collision(doc: Dictionary, probe: SubViewport) -> String:
 
 func enter_room(id: String, edge: String, prepared: Dictionary = {}, received := Vector2.INF, respawning := false) -> void:
 	if not active: edge = start_edge
+	# A same-town doorway creates a visit snapshot too. Count a homecoming
+	# only when crossing back from another room in this running stage.
+	var returning: bool = id == "P08" and not respawning and active != null and active.room.room_id != id and active.state.value.get("visited_states",{}).has(id)
 	super.enter_room(id,edge,prepared,received,respawning)
 	if last_error: return
 	plane = null
-	if ENTRIES.has(id):
+	town_view = null
+	treasure_view = null
+	if id == "P08":
+		town_return = town_return or returning
+		active.set_meta(&"town_return",town_return)
+		Town.attach(active)
+		town_view = TownView.new()
+		town_view.name = "TownView"
+		active.add_child(town_view)
+		town_view.attach(active)
+	if id == "P11":
+		Herd.attach(active)
+	elif id == "P16":
+		Well.attach(active)
+	elif id == "P17":
+		Niche.attach(active)
+	if TreasureView.STUDIES.has(id):
+		treasure_view = TreasureView.new()
+		treasure_view.name = "TreasureView"
+		active.add_child(treasure_view)
+		treasure_view.attach(active)
+	elif not active_doc.has("play"):
 		plane = Geometry.new()
 		plane.attach(active)
 	select(geometry)
@@ -110,21 +178,45 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 
 func select(value: bool) -> void:
 	geometry = value
-	if plane: plane.select(value)
-	else: Visit.Views.select(active.room,value)
+	if treasure_view: treasure_view.select(value)
+	if town_view: town_view.select(value)
+	# Both P08 views draw the street and share the native indoor scenery.
+	if plane: plane.select(value and town_view == null)
+	elif active_doc.has("play"): Visit.Views.select(active.room,value)
 
 func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vector2) -> Vector2:
 	var mapped := super.map_crossing(source_gate,receiving,current)
-	# Fast recoil may already overlap the underside of the receiving grate
+	# Fast recoil may overlap the receiving grate or reach the next ledge
 	# at the first sampled position. Start the hop on the seam itself. Keep
 	# every lateral pixel and the incoming speed for the ordinary solver.
-	if active.room.room_id == "P05" and source_gate.direction[1] < 0:
+	if active.room.room_id in ["P05","P17","P20"] and source_gate.direction[1] < 0:
 		mapped.y = receiving.point[1]
+	# d016's registered spans include solid shoulders. Keep the lateral
+	# offset from the clear shaft centre (P08 960..1040, P12 920..1040).
+	# Only the outermost approaches from the wider well need narrowing.
+	if source_gate == active_doc.exits.get("d016"):
+		if active.room.room_id == "P08":
+			mapped.x = current.x - 20
+		elif active.room.room_id == "P12":
+			mapped.x = clampf(current.x + 20,973,1027)
 	return mapped
 
+func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2) -> bool:
+	if active.room.room_id == "P19" and active.state.value.entry == "d331" and direction.y<0:
+		# From the left shaft wall aim at the near end of the receiving
+		# grate (166 + half-body + 1). A longer hop would catch y=982.
+		var near_end := 179.0
+		var start := active.player.position.x
+		if start < near_end:
+			target.x = near_end
+			incoming.y = maxf(incoming.y,-active.player.tuning.max_normal_fall_speed)
+	return await super.land_after_crossing(direction,incoming,target)
+
+
 func steer_descent() -> bool:
-	# The grate overhangs the west end of the first one-way shelf. A fall
-	# from its far edge would miss the shelf and land in the wind shaft.
+	# At both wells the opening overhangs a one-way shelf. Steer toward
+	# the receiving apron to keep an off-centre fall on the upper floor.
+	if active.room.room_id == "P08" and active.state.value.entry == "d016": return true
 	return active.room.room_id == "P05" and active.state.value.entry == "d005"
 
 func transfer(edge: String, destination: String) -> void:

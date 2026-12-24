@@ -63,6 +63,20 @@ func observe(replay) -> bool:
 		row.gear = s.state.value.gear_ids.carried.duplicate()
 		row.wind_y = p.wind_velocity.y
 		row.entry = s.state.value.entry
+		if s.room.room_id in ["P12","Z01"]:
+			row.W = c.traversal.wall_enabled
+			row.D = c.traversal.double_enabled
+			row.state = str(c.traversal.state)
+			row.wall = c.traversal.state == &"wall_attach"
+			row.jumps = c.jump_ability.used_jumps
+			row.reward = s.state.value.receipts.has(Host.Visit.Parts.CROWN)
+			row.equipment99 = s.services.ledger().owned.get("99",0)
+			row.exit = host.boundary_edge
+			if s.room.room_id == "P12":
+				var swing: WorldElementGear = s.room.element_runtime.nodes.pendulum
+				var center_xy := swing.hazard.wheel.global_position
+				row.pendulum = [center_xy.x,center_xy.y]
+				row.volley_cues = s.room.get_node("ClockVolley").points.size()
 		for key in ["extra_trace","detail_trace"]:
 			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
 	replay.trace.append(row)

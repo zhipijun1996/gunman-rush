@@ -15,6 +15,7 @@ from tools.room_play import replay
 ROOMS = Path("production/rooms/play")
 HOST = Path("production/game/room_play")
 VIEWS = HOST / "views"
+TREASURE_VIEW = VIEWS / "treasure_view.gd"
 WORLD = Path("production/rooms/world")
 PLAINS = Path("production/rooms/plains")
 STAGE = HOST / "stage"
@@ -22,8 +23,21 @@ BINDINGS = Path("production/config/imported_world/bindings.json")
 # Base scenery without an additional DETAILS observer.
 BASE_VIEWS = {"plain", "meadow"}
 BRANCHES = {"P05", "P19"}
-ROOM_TESTS = {"P04": "room_play_p04"}
-NATIVE = {"P06": ["plains_p06", "plains_p06_coins"], "P07": ["plains_p07", "plains_p07_retry"]}
+ROOM_TESTS = {"P04": "room_play_p04", "P12": "room_play_p12"}
+# Each reward room's suite also exercises the passage from its approach.
+REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
+# Native world documents with a trial assembly in the play host.
+STAGED = {
+    "P11": ["room_play_p11", "room_play_p11_hopper", "room_play_p11_coin"],
+    "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
+    **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
+}
+STAGED_SCENERY = {"P08", *REWARD_APPROACHES}
+NATIVE = {
+    "P06": ["plains_p06", "plains_p06_coins"],
+    "P07": ["plains_p07", "plains_p07_retry"],
+    **STAGED,
+}
 
 
 def unique(items):
@@ -36,7 +50,7 @@ def unique(items):
 
 
 def constant(path, name):
-    """The two runtime registries are literal dictionaries, with optional local preloads."""
+    """Runtime registries are literal dictionaries, with optional local preloads."""
     code = (ROOT / path).read_text()
     match = re.search(rf"(?m)^(?:const|static var)\s+{name}\s*:?=\s*(\{{[^{{}}]*\}})", code)
     if not match:
@@ -61,7 +75,24 @@ def source(room):
 
 
 def assembly(key):
+    if key in STAGED:
+        return STAGE / (key.lower() + ".gd")
     return PLAINS / key.lower() / "room.gd"
+
+
+def scenery(key):
+    return VIEWS / (key.lower() + ".gd")
+
+
+def treasure_art():
+    studies = constant(TREASURE_VIEW, "STUDIES")
+    finished = constant(TREASURE_VIEW, "FINISHED")
+    if studies != {key: scenery(key).name for key in REWARD_APPROACHES}:
+        raise ValueError("mismatched reward room studies")
+    for key, script in finished.items():
+        if key not in studies or script != "treasures/" + studies[key]:
+            raise ValueError(f"{key}: mismatched reward room artwork")
+    return finished
 
 
 def require(path):
@@ -108,6 +139,8 @@ def documents():
                 binding.get("document_path") != f"res://rooms/world/{key}.json"):
             raise ValueError(f"{key}: invalid world binding")
         require(assembly(key))
+        if key in STAGED_SCENERY:
+            require(scenery(key))
         path = WORLD / (key + ".json")
         require(path)
         room = json.loads((ROOT / path).read_bytes(), object_pairs_hook=unique)
@@ -118,17 +151,26 @@ def documents():
     missing.update(NATIVE.keys() - entries.keys())
     if missing:
         raise ValueError(f"missing registered room sources: {sorted(missing)}")
+    treasure_art()
     return dict(sorted(rooms.items()))
 
 
 def registry(rooms):
     entries = constant(STAGE / "host.gd", "ENTRIES")
     art = constant(VIEWS / "setup.gd", "ART")
+    if rooms.keys() & REWARD_APPROACHES.keys():
+        art.update(treasure_art())
     index = {}
     for key, room in rooms.items():
         entry = entries[key] if key in entries else next(iter(room["entrance"]))
         view = "formal" if key in entries else room["view"]
         index[key] = dict(source=str(source(room)), entry=entry, view=view, alternate="geometry")
+        if key in STAGED:
+            index[key]["assembly"] = str(assembly(key))
+        if key in STAGED_SCENERY:
+            index[key]["scenery"] = str(scenery(key))
+        if key == "P08":
+            index[key]["art"] = str(VIEWS / "town/finished/room.gd")
         if key in art:
             index[key]["art"] = str(VIEWS / art[key])
     return index

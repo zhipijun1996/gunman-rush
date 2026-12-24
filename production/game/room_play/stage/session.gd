@@ -16,6 +16,10 @@ func _fresh_state(document: Dictionary, entry: String) -> Dictionary:
 		fresh.rest.point = document.exits[entry].spawn.duplicate()
 		if room.room_id == "P01":
 			fresh.flags = ["p01_awake","gun"]
+	if room.room_id == "P12":
+		# A standalone visit assumes the conversation that opened d016.
+		fresh.flags.append("town_arrival")
+		if options.get("D",false): fresh.flags.append("D")
 	if options.get("W",false): fresh.flags.append("W")
 	return fresh
 
@@ -35,8 +39,17 @@ func _install_environment() -> void:
 	pass
 
 func _install_dressing(document: Dictionary, _catalog: WorldContentCatalog) -> void:
+	if document.sites.has(Parts.CROWN):
+		super(document,_catalog)
+		# The crown sits against the roof. Place its ordinary interaction
+		# label under the tray, keeping the device-specific binding intact.
+		var below := Node2D.new()
+		below.position.y = 112
+		content_sites.add_child(below)
+		content_sites.hint.reparent(below,false)
 	parts.bind_rewards()
 	Views.install_details(self,document.play,options)
+	if document.room_id == "P12": preload("p12_camera.gd").install(self)
 
 func enemy_snapshot() -> Dictionary:
 	return Parts.snapshot(self)

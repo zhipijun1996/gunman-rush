@@ -6,7 +6,7 @@ extends "res://tests/room_play_world_seams.gd"
 const SIDE := {
 	"P03:d003":[0, -1, 50, 450, 268, 24],
 	"P04:d003":[3450, 1, 725, 1125, 943, 24],
-	"P04:d004":[0, -1, 225, 625, 625, 325],
+	"P04:d004":[0, -1, 225, 625, 625, 24],
 	"P05:d004":[1900, 1, 500, 900, 900, 120],
 }
 
@@ -48,15 +48,20 @@ func cross_plane(edge: String, target: String, motion: String, reason := "") -> 
 	if not reason.is_empty():
 		check(next==s and next.state.revision==rev and next.lifetime.active and
 			landed.distance_to(FixedWorldProvider.point(gate.spawn))<1,"refused on safe apron")
-		await control(-1.0 if edge=="d010" else -float(gate.direction[0]))
+		await control(-float(gate.direction[0]))
 		return true
 	if not check(next!=s and next.room.room_id==target and next.state.value.entry==edge
 		and host.entry_trace.size()>1 and not next.state.has("W"),"ordinary visit "+target): return false
 	var receiving: Dictionary = host.active_doc.exits[edge]
 	var mapped := FixedWorldProvider.point(receiving.point)+sample-FixedWorldProvider.point(gate.point)
 	var trace := host.entry_trace
-	var low := float(SIDE[target+":"+edge][4])-18
 	print("  received ",trace[0]," steps=",trace.size()-1," hp=",hp)
+	if edge=="d010":
+		check(trace[0].distance_to(mapped)<.1 and landed.distance_to(trace.back())<1
+			and landed.distance_to(Vector2(mapped.x,150))<1,"vertical offset and grass bank landing")
+		await control(1.0)
+		return true
+	var low := float(SIDE[target+":"+edge][4])-18
 	if motion=="jump": check(sample.y<gate.point[1]-20,"jump above landing line")
 	check(trace[0].distance_to(mapped)<.1 and landed.distance_to(trace.back())<1
 		and (absf(landed.y-low)<1 or (edge=="d004" and absf(landed.y-low+120)<1)),"mapped offset and landing")
@@ -133,8 +138,8 @@ func well() -> void:
 	await boot("P04","d010")
 	if not host.active: return
 	var gate: Dictionary = host.active_doc.exits.d010
-	check(not host.has_room("P17") and FixedWorldProvider.point(gate.point)==Vector2(1000,1325)
-		and FixedWorldProvider.point(gate.span)==Vector2(800,1200),"pending d010")
+	check(host.has_room("P17") and FixedWorldProvider.point(gate.point)==Vector2(1000,1325)
+		and FixedWorldProvider.point(gate.span)==Vector2(800,1200),"registered d010")
 	for x: float in [941,1059]:
 		host.active.player.reset_at(Vector2(x,1210))
 		host.active.player.normal_velocity = Vector2.DOWN*650
@@ -143,9 +148,13 @@ func well() -> void:
 		check(host.active.player.is_on_floor() and absf(host.active.player.position.y-1247)<1 and
 			host.passage_attempts==0,"narrow throat")
 	for x: float in [952.5,1000,1047.5]:
+		if host.active.room.room_id!="P04":
+			await close()
+			await boot("P04","d010")
+			if not host.active: return
 		host.active.player.reset_at(Vector2(x,1210))
 		host.active.player.normal_velocity = Vector2.DOWN*650
-		if not await cross_plane("d010","P17","pending","passage_destination_missing"): return
+		if not await cross_plane("d010","P17","fall"): return
 
 func run() -> void:
 	await well()

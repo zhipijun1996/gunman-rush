@@ -17,6 +17,11 @@ HISTORY = {
     'return': '已接触获得能力后折返',
 }
 MODES = {'solo': 1, 'duo': 2, 'studio': 4}
+EXPERIENCES = {
+    'company': '从哪头进来，即使不搭乘也要在穿越时看懂风铃平原生灵带来的危险，利用高低空间主动应对，愿意靠近的人能凭一枪把戒备变成借力，认出何时能站稳、分开后它去了哪里，真正随它走过一段再择机跃离，亲手拿到一枚可错过的金币。',
+    'seek': '让玩家在探索整间房时，通过观察和简单的挑战有所收获。',
+    'fork': '让玩家在探索整间房时，凭观察发现两条走法不同的路。每条路上都有简单的挑战，各通向一份收获。',
+}
 PACE = {'calm': '舒缓', 'build': '渐紧', 'peak': '高压', 'release': '回落'}
 MISSIONS = {
     'landmark': dict(mode='duo', deepen=['composition', 'art'],
@@ -84,8 +89,9 @@ REGIONAL_QUESTIONS = {
 def plan(contract, *, room=None):
     """Validate the shared fields here. prepare additionally checks real ports and reachability."""
     required = {'entry', 'goal', 'abilities'}
-    require(isinstance(contract, dict) and required <= contract.keys() <= required | {'history', 'stage', 'mission'},
-            '只接受 entry、goal、abilities 以及可选 history、stage、mission')
+    optional = {'history', 'stage', 'mission', 'experience'}
+    require(isinstance(contract, dict) and required <= contract.keys() <= required | optional,
+            '只接受 entry、goal、abilities 以及可选 history、stage、mission、experience')
     for field in ('entry', 'goal'):
         string(contract[field], field)
     for field, valid in [('abilities', ABILITIES), ('history', HISTORY)]:
@@ -93,7 +99,13 @@ def plan(contract, *, room=None):
         require(isinstance(values, list) and all(isinstance(v, str) and v in valid for v in values)
                 and len(values) == len(set(values)), f'{field} 必须是无重复的已知代号列表')
     require(contract.get('stage', '未指定') in ('早期', '中期', '后期', '未指定'), '未知进程')
-    return program(contract.get('mission', {}), room=room)
+    result = program(contract.get('mission', {}), room=room)
+    if 'experience' in contract:
+        key = contract['experience']
+        require(isinstance(key, str) and key in EXPERIENCES, 'experience 只接受 seek、fork、company')
+        result['experience'] = key
+        result['brief'] = EXPERIENCES[key]
+    return result
 
 
 def intent(primary, secondary):
@@ -105,6 +117,8 @@ def intent(primary, secondary):
 
 def plains_intent(result, soft, opened):
     """Preserve staffing without turning private pacing into a creative prompt."""
+    if 'experience' in result:
+        return EXPERIENCES[result['experience']]
     return '' if opened else soft or intent(result['primary'], result['secondary'])
 
 

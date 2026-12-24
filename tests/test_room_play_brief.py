@@ -86,7 +86,8 @@ class BriefTest(unittest.TestCase):
 
     def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
-        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P19"])
+        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
+                                         "P11", "P12", "P16", "P17", "P19", "P20"])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
         self.assertIn("production/rooms/world/P06.json", plan["read"])
@@ -98,11 +99,65 @@ class BriefTest(unittest.TestCase):
                 self.assertTrue((brief.ROOT / "production" / arg[-1].removeprefix("res://")).is_file())
         self.assertEqual(len({tuple(cmd) for cmd in plan["checks"]}), len(plan["checks"]))
 
-    def test_causeway_and_both_approaches(self):
+    def test_town_registration_keeps_shared_host_shared(self):
+        for file in [brief.STAGE / "p08.gd", brief.VIEWS / "p08.gd",
+                     brief.VIEWS / "town/finished/room.gd", brief.WORLD / "P08.json"]:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P08"])
+            self.assertIn(str(brief.STAGE / "p08.gd"), plan["read"])
+            self.assertIn("res://tests/room_play_p08_seams.gd", [cmd[-1] for cmd in plan["checks"]])
+        self.assertEqual(self.plan("integration", brief.STAGE / "host.gd")["rooms"], sorted(self.rooms))
+
+    def test_reward_stage_and_view_share_the_world_source_and_check_both_ends(self):
+        views = brief.catalog.treasure_art()
+        selector = brief.catalog.TREASURE_VIEW
+        self.assertEqual(self.plan("integration", selector)["rooms"], ["P16", "P17", "P20"])
+        for key, approach in (("P16", "P02"), ("P17", "P04"), ("P20", "P19")):
+            script = key.lower() + ".gd"
+            sources = (brief.WORLD / (key + ".json"), brief.STAGE / script, brief.VIEWS / script)
+            if key in views:
+                sources += (brief.VIEWS / views[key],)
+            test = "res://tests/room_play_" + script
+            for file in sources:
+                plan = self.plan("integration", file)
+                self.assertEqual(plan["rooms"], [key])
+                self.assertTrue(set(map(str, sources)) <= set(plan["read"]))
+                self.assertIn(str(selector), plan["read"])
+                self.assertIn("res://tests/room_play_treasure_views.gd", [cmd[-1] for cmd in plan["checks"]])
+                self.assertFalse(plan["missing_replay"])
+                self.assertIn(test, [cmd[-1] for cmd in plan["checks"]])
+            neighbour = self.plan("integration", brief.ROOMS / (approach + ".json"))
+            self.assertIn(test, [cmd[-1] for cmd in neighbour["checks"]])
+
+    def test_p11_trial_checks_hopper_coin_and_live_tower_seam(self):
+        inputs = [brief.WORLD / "P11.json", brief.STAGE / "p11.gd",
+                  brief.STAGE / "p11_hopper.gd", brief.STAGE / "p11_coin.gd"]
+        for file in inputs:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P11"])
+            self.assertTrue(set(map(str, inputs)) <= set(plan["read"]))
+            self.assertFalse(plan["missing_replay"])
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            for name in ("room_play_p11", "room_play_p11_hopper", "room_play_p11_coin", "room_play_p12"):
+                self.assertEqual(checks.count(f"res://tests/{name}.gd"), 1)
+
+    def test_tower_checks_apply_to_stage_and_silhouette(self):
+        receiver = brief.WORLD / "receivers/Z01.json"
+        for file in (brief.VIEWS / "p12.gd", brief.VIEWS / "p12_warning.gd",
+                     brief.ROOMS / "P12.json", brief.STAGE / "p12_camera.gd", receiver,
+                     *(brief.CLOCKHEART / name for name in
+                       ("room.gd", "wind.gd", "sky.gd", "tower.gd", "ground.gd"))):
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P12"])
+            self.assertIn(str(receiver), plan["read"])
+            self.assertFalse(plan["missing_replay"])
+            self.assertIn("res://tests/room_play_p12.gd", [cmd[-1] for cmd in plan["checks"]])
+
+    def test_causeway_and_all_approaches(self):
         for name in ("causeway.gd", "causeway_veil.gd"):
             self.assertEqual(self.plan("integration", brief.VIEWS / name)["rooms"], ["P04"])
-        for key in ("P03", "P04", "P05"):
-            plan = self.plan("integration", brief.ROOMS / (key + ".json"))
+        for key in ("P03", "P04", "P05", "P17"):
+            plan = self.plan("integration", brief.catalog.source(self.rooms[key]))
             self.assertFalse(plan["missing_replay"])
             checks = [cmd[-1] for cmd in plan["checks"]]
             self.assertIn("res://tests/room_play_p04_seams.gd", checks)
@@ -138,13 +193,28 @@ class BriefTest(unittest.TestCase):
             self.assertFalse(plan["missing_replay"])
             self.assertIsNone(plan["replay"])
 
+    def test_shared_plains_art_follows_both_users_and_source(self):
+        finished = brief.catalog.treasure_art()
+        for name in ("paint", "vista", "light", "wind"):
+            with self.subTest(name=name):
+                view = brief.PLAINS / "p06/visual" / (name + ".gd")
+                extra = {key for key, script in finished.items()
+                         if view in brief.treasure_layers(brief.VIEWS / script)}
+                self.assertIn("P16", extra)
+                self.assertEqual(self.plan("integration", view)["rooms"],
+                                 sorted({"P01", "P02", "P03", "P05", "P06", "P08", "P12", "P19"} | extra))
+
     def test_dawn_and_world_regressions_follow_consumers(self):
         plan = self.plan("integration", brief.DAWN / "windworks.gd")
         self.assertEqual(plan["rooms"], ["P05"])
         for test in ("room_play_world_parts", "room_play_world", "room_play_world_seams"):
             self.assertIn(f"res://tests/{test}.gd", [cmd[-1] for cmd in plan["checks"]])
-        self.assertEqual(self.plan("engineer", brief.DAWN / "shore.gd")["rooms"],
-                         ["P01", "P02", "P03", "P05", "P19"])
+        shore = brief.DAWN / "shore.gd"
+        extra = {key for key, script in brief.catalog.treasure_art().items()
+                 if shore in brief.treasure_layers(brief.VIEWS / script)}
+        self.assertIn("P16", extra)
+        self.assertEqual(self.plan("engineer", shore)["rooms"],
+                         sorted({"P01", "P02", "P03", "P05", "P12", "P19"} | extra))
         self.assertEqual(self.plan("engineer", brief.LIB / "world_opening.gd")["rooms"], ["P01"])
 
     def test_optional_slots_follow_reuse_and_unknowns_expand(self):

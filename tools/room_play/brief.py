@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -19,6 +20,11 @@ LIB = HOST / "library"
 BELL = {LIB / "bell.gd", LIB / "bell_art.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
 DAWN = VIEWS / "dawn"
+CLOCKHEART = VIEWS / "clockheart"
+DAWN_SHARED = {PLAINS / "p06/visual" / name for name in
+               ("paint.gd", "vista.gd", "light.gd", "wind.gd")}
+# Existing campaign receivers are checked as dependencies, not trial rooms.
+RECEPTIONS = {"P12": WORLD / "receivers/Z01.json"}
 ROLES = ("engineer", "enemy", "integration", "system_review")
 
 
@@ -36,14 +42,57 @@ def enemy_parts(room):
             yield from BELL
 
 
+def treasure_layers(scene):
+    """Follow local brush and layer preloads, including shared Dawn scripts."""
+    pending, layers = [scene], set()
+    while pending:
+        path = pending.pop()
+        if path in layers:
+            continue
+        layers.add(checked(path))
+        code = (ROOT / path).read_text()
+        for name in re.findall(r'(?:extends\s+|preload\(\s*)["\']([^"\']+\.gd)["\']', code):
+            asset = (Path("production") / name[6:] if name.startswith("res://") else path.parent / name)
+            local = Path(os.path.normpath(asset))
+            if local.is_relative_to(VIEWS) or local.is_relative_to(PLAINS / "p06/visual"):
+                pending.append(local)
+    return layers
+
+
 def components(room, details, art):
     """Optional slots only. Common code (including shared validation) falls back to all."""
     if "room_id" in room:
-        return {catalog.source(room), catalog.assembly(room["room_id"])}
+        key = room["room_id"]
+        paths = {catalog.source(room), catalog.assembly(key)}
+        if key in catalog.STAGED_SCENERY:
+            paths.add(catalog.scenery(key))
+        if key == "P11":
+            paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob("p11_*.gd"))
+            paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob("p11*.gd"))
+        if key in catalog.REWARD_APPROACHES:
+            paths.add(catalog.TREASURE_VIEW)
+            if key in art:
+                paths.update(treasure_layers(VIEWS / art[key]))
+        if key == "P08":
+            paths.update(DAWN_SHARED)
+            paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob("p08_*.gd"))
+            paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS / "town").rglob("*.gd"))
+            paths.update(p.relative_to(ROOT) for p in (ROOT / ROOMS / "town").glob("*.json"))
+        return paths
     paths = {catalog.source(room), *enemy_parts(room)}
+    if room["id"] == "P12":
+        paths.add(STAGE / "p12_camera.gd")
     if room["id"] in art:
         scene = VIEWS / art[room["id"]]
         paths.add(scene)
+        if scene.parent in (DAWN, CLOCKHEART):
+            # P06 paints sky and fields and provides lighting and wind for both views.
+            paths.update(DAWN_SHARED)
+        if scene == CLOCKHEART / "room.gd":
+            # Registration covers both the finished scenery and the retained F6 view.
+            paths.add(VIEWS / "p12.gd")
+            paths.update(p.relative_to(ROOT) for p in (ROOT / CLOCKHEART).glob("*.gd"))
+            paths.update(DAWN / name for name in ("shore.gd", "vista.gd"))
         if scene == DAWN / "room.gd":
             landscape = catalog.constant(scene, "Landscapes")[room["id"]]
             paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
@@ -90,8 +139,13 @@ def checks(affected, opening, out):
     if affected - {"P07"}:
         tests.append("room_play_world_seams")
     tests.extend(catalog.ROOM_TESTS[key] for key in sorted(affected & catalog.ROOM_TESTS.keys()))
-    if affected & {"P03", "P04", "P05"}:
+    if "P11" in affected and "P12" not in affected:
+        tests.append(catalog.ROOM_TESTS["P12"])
+    if affected & {"P03", "P04", "P05", "P17"}:
         tests.append("room_play_p04_seams")
+    for reward, approach in catalog.REWARD_APPROACHES.items():
+        if approach in affected and reward not in affected:
+            tests.extend(NATIVE[reward])
     if affected & ({"P05"} | NATIVE.keys()):
         tests.append("room_play_world")
     if opening:
@@ -105,6 +159,8 @@ def checks(affected, opening, out):
         tests.append("room_play_branches")
     if affected & NATIVE.keys():
         tests.append("room_play_stage")
+        if affected & catalog.REWARD_APPROACHES.keys():
+            tests.append("room_play_treasure_views")
         for key in sorted(affected & NATIVE.keys()):
             tests.extend(NATIVE[key])
     for name in tests:
@@ -132,11 +188,13 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
     files = set(map(checked, changed))
     details = catalog.constant(VIEWS / "setup.gd", "DETAILS")
     art = catalog.constant(VIEWS / "setup.gd", "ART")
+    if rooms.keys() & catalog.REWARD_APPROACHES.keys():
+        art.update(catalog.treasure_art())
     slots = {key: components(room, details, art) for key, room in rooms.items()}
     impact, shared = {}, []
     for path in sorted(files):
-        users = [key for key, room in rooms.items() if path in slots[key] or
-                 ("room_id" in room and path.is_relative_to(catalog.assembly(key).parent))]
+        users = [key for key, room in rooms.items() if path == RECEPTIONS.get(key) or path in slots[key] or
+                 ("room_id" in room and key not in catalog.STAGED and path.is_relative_to(catalog.assembly(key).parent))]
         if not users:
             shared.append(str(path))
         impact[str(path)] = users or list(rooms)
@@ -150,12 +208,21 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
     for key in sorted(affected):
         document = catalog.source(rooms[key])
         files.add(document)
+        if key in RECEPTIONS:
+            files.add(checked(RECEPTIONS[key]))
+            files.add(checked(STAGE / "p12_camera.gd"))
         if "room_id" in rooms[key]:
             assembly = catalog.assembly(key)
             files.update([assembly, STAGE / "host.gd"])
             if role == "system_review":
                 files.update([WORLD / "world_game_host.gd", WORLD.parent / "ordinary_room_session.gd"])
             reuse[key] = [str(assembly), str(STAGE / "geometry.gd")]
+            if key in catalog.STAGED:
+                if key in catalog.STAGED_SCENERY:
+                    files.add(catalog.scenery(key))
+                if key in catalog.REWARD_APPROACHES or key == "P11":
+                    files.update(slots[key])
+                reuse[key].extend(sorted(map(str, slots[key] - {assembly, document})))
             continue
         if key in art:
             files.add(VIEWS / art[key])
@@ -164,7 +231,9 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             choices.add(LIB / "devices.gd")
         if rooms[key].get("enemies"):
             choices.add(LIB / "encounters.gd")
-        reuse[key] = sorted(str(path.relative_to(HOST)) for path in choices)
+        # Shared P06 art is outside the play host, as are native room assemblies.
+        reuse[key] = sorted(str(path.relative_to(HOST) if path.is_relative_to(HOST) else path)
+                            for path in choices)
         if role == "enemy":
             files.add(LIB / "encounters.gd")
             files.update(enemy_parts(rooms[key]))

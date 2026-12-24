@@ -13,6 +13,10 @@ func attach(s: OrdinaryRoomSession) -> void:
 	ink.z_index = 9
 	add_child(ink)
 	ink.draw.connect(_moving)
+	if s.active_document.get("reception",false):
+		for piece in s.room_dressing.get_children():
+			if piece is Sprite2D: scenery[piece] = piece.visible
+		return
 	# The P06 stage owns moving bells, dock boards, ferry, birds and gift.
 	# The P07 deck owns load arrows and shutters. Switch only the cached
 	# ground, bank and vista. Keep live paint and all handlers running.
@@ -21,12 +25,29 @@ func attach(s: OrdinaryRoomSession) -> void:
 	if tide:
 		ground = tide.stage
 		scenery[tide.vista] = tide.vista.visible
-	else:
+	elif s.has_node("Slate7/Deck"):
 		ground = s.get_node("Slate7/Deck")
 		var sky := s.get_node("Slate7/Vista") as Node2D
 		scenery[sky] = sky.visible
+	else:
+		_ordinary_layers(s)
+		return
 	for layer in ground.get_children():
 		if layer is Sprite2D or layer is Polygon2D: scenery[layer] = layer.visible
+
+func _ordinary_layers(s: OrdinaryRoomSession) -> void:
+	var street := s.room.room_id == "P08" and s.interior_id.is_empty()
+	for layer: CanvasItem in [s.get_node_or_null("PassageScenery"),s.room.get_node_or_null("TerrainComposer")]:
+		if layer: scenery[layer] = layer.visible and not street
+	for piece in s.room_dressing.get_children():
+		if piece is Sprite2D or piece is Polygon2D: scenery[piece] = piece.visible and not street
+	if street:
+		# The street view paints this hardware from its live pose. Keep the
+		# native collision, state, visibility flags and prompts intact.
+		var latch := s.room.get_node_or_null("Latch_d008")
+		if latch: latch.arch.hide()
+		var lift: WorldMovingPlatform = s.room.element_runtime.nodes.get("observation_lift")
+		if lift: lift.modulate.a = 0
 
 func select(geometry: bool) -> void:
 	visible = geometry
@@ -60,6 +81,12 @@ func _moving() -> void:
 
 func _live_bodies() -> Array[StaticBody2D]:
 	var bodies: Array[StaticBody2D] = []
+	if session.room.room_id == "P08":
+		# Includes nested stair treads, the shortcut grille, and local gates.
+		for body: StaticBody2D in session.find_children("*","StaticBody2D",true,false):
+			if not body.has_meta(&"world_ground") and not body.has_meta(&"world_ground_polygon"):
+				bodies.append(body)
+		return bodies
 	var crossing := session.get_node_or_null("Plains06")
 	if crossing:
 		for body in crossing.get_children():

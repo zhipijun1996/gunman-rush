@@ -11,13 +11,42 @@ from tools.room_play import catalog
 class CatalogTest(unittest.TestCase):
     def test_registry_is_not_the_entire_campaign(self):
         index = catalog.registry(catalog.documents())
-        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P19"])
+        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
+                                         "P11", "P12", "P16", "P17", "P19", "P20"])
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
         self.assertEqual(index["P04"], dict(source="production/rooms/play/P04.json", entry="right",
                                              view="causeway", alternate="geometry"))
+        self.assertEqual(index["P11"], dict(source="production/rooms/world/P11.json", entry="d013",
+                                             view="formal", alternate="geometry",
+                                             assembly="production/game/room_play/stage/p11.gd"))
+        self.assertEqual(index["P12"]["source"], "production/rooms/play/P12.json")
+        self.assertEqual(index["P12"]["entry"], "bottom")
+        self.assertEqual(index["P08"]["view"], "formal")
+        self.assertEqual(index["P08"]["art"], "production/game/room_play/views/town/finished/room.gd")
+        self.assertTrue((catalog.ROOT / index["P08"]["art"]).is_file())
+        self.assertEqual(index["P08"]["entry"], "d007")
+        self.assertEqual(index["P08"]["assembly"], "production/game/room_play/stage/p08.gd")
+        self.assertEqual(index["P08"]["scenery"], "production/game/room_play/views/p08.gd")
+        self.assertEqual(set(catalog.treasure_art()), {"P16", "P17", "P20"})
+        for key, edge in (("P16", "d009"), ("P17", "d010"), ("P20", "d331")):
+            expected = dict(source=f"production/rooms/world/{key}.json", entry=edge,
+                            view="formal", alternate="geometry",
+                            assembly=f"production/game/room_play/stage/{key.lower()}.gd",
+                            scenery=f"production/game/room_play/views/{key.lower()}.gd",
+                            art=f"production/game/room_play/views/treasures/{key.lower()}.gd")
+            self.assertEqual(index[key], expected)
+        self.assertEqual(index["P12"]["art"], "production/game/room_play/views/clockheart/room.gd")
         self.assertEqual(index["P05"]["entry"], "right")
         self.assertEqual(index["P05"]["view"], "plain")
+
+    def test_reward_room_preloads_cannot_silently_swap_identities(self):
+        studies = catalog.constant(catalog.TREASURE_VIEW, "STUDIES")
+        for bad in ({"P16": "treasures/p17.gd"}, {"P01": "treasures/p01.gd"}):
+            with patch.object(catalog, "constant", side_effect=[studies, bad]):
+                self.assertRaisesRegex(ValueError, "mismatched reward room artwork", catalog.treasure_art)
+        with patch.object(catalog, "constant", side_effect=[{**studies, "P20": "p16.gd"}, {}]):
+            self.assertRaisesRegex(ValueError, "mismatched reward room studies", catalog.treasure_art)
 
     def test_conflicting_source_unknown_view_and_dangling_link(self):
         with tempfile.TemporaryDirectory() as tmp:

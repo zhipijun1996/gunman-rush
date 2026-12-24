@@ -237,12 +237,21 @@ class GreyGate(unittest.TestCase):
         self.assertEqual(self.cmd('art')['art'], 'allowed')
 
 
+    def test_town_review_binds_actual_trial_layout_and_both_neighbours(self):
+        town = gate.production.interfaces("P08")
+        self.assertEqual(town["connected"], {"d007": "P07", "d016": "P12"})
+        self.assertEqual(town["pending"], {"d008": "P09", "d400": "P21"})
+        for key in ["P07", "P08", "P12"]:
+            self.assertIn("production/game/room_play/stage/p08.gd",
+                          gate.production.interfaces(key)["sources"])
+        self.assertIn("production/rooms/world/P08.json", town["sources"])
+
     def test_physical_doors_use_live_host_instead_of_legacy_links(self):
         from room_play import catalog
         p04 = gate.production.interfaces('P04')
         p05 = gate.production.interfaces('P05')
-        self.assertEqual(p04['connected'], {'d003': 'P03', 'd004': 'P05'})
-        self.assertEqual(p04['pending'], {'d010': 'P17'})
+        self.assertEqual(p04['connected'], {'d003': 'P03', 'd004': 'P05', 'd010': 'P17'})
+        self.assertEqual(p04['pending'], {})
         self.assertEqual(p05['connected'], {'d004': 'P04', 'd005': 'P06'})
         self.assertEqual(p05['pending'], {'d222': 'F01'})
         for scope in (p04, p05):
@@ -253,6 +262,18 @@ class GreyGate(unittest.TestCase):
         docs['P05']['wells'].clear()
         with patch.object(catalog, 'documents', return_value=docs), self.assertRaisesRegex(ValueError, '实门'):
             gate.production.interfaces('P05')
+
+    def test_reward_wells_bind_the_live_assembly_on_both_sides(self):
+        for approach, edge, room in [('P02', 'd009', 'P16'), ('P04', 'd010', 'P17'),
+                                     ('P19', 'd331', 'P20')]:
+            with self.subTest(room=room):
+                outer = gate.production.interfaces(approach)
+                inner = gate.production.interfaces(room)
+                self.assertEqual(outer['connected'][edge], room)
+                self.assertEqual(inner['connected'], {edge: approach})
+                self.assertEqual(inner['pending'], {})
+                source = f'production/game/room_play/stage/{room.lower()}.gd'
+                self.assertEqual(outer['sources'][source], inner['sources'][source])
 
     def test_connected_and_pending_edges_require_different_evidence(self):
         from copy import deepcopy

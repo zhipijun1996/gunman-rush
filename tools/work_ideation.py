@@ -193,13 +193,14 @@ def ideation(room, contract):
     lenses = LENSES
     if mission['brief']:
         common['房间意图'] = mission['brief']
+    if 'experience' in mission or mission.get('open'):
+        # Neither an open brief nor an explicit player experience suggests a mechanism.
+        del common['可用系统']
+        lenses = (None,) * mission['count']
+    elif mission['brief']:
         common['说明'] += '房间意图可质疑。若有更合适的体验，可提出替代意图并说明理由，仍需满足硬条件。'
         if mission['primary']:
             lenses = MISSION_LENSES[:mission['count']]
-    elif mission.get('open'):
-        # A blank brief must not acquire a suggested activity through a lens.
-        del common['可用系统']
-        lenses = (None,) * mission['count']
     return mission, common, lenses
 
 

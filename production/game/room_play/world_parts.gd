@@ -3,6 +3,7 @@ extends Node
 ## receipts, resource transactions and character control across visits.
 const Components = preload("library/setup.gd")
 const Opening = preload("library/world_opening.gd")
+const CROWN := "wr_P12_revisit_D"
 const GEARS := {
 	"P03":{"source":"wr_TG02","requires":["W"]},
 	"P04":{"source":"wr_TG01","requires":[]}
@@ -57,6 +58,13 @@ static func prepare(doc: Dictionary, data: Dictionary, catalog: WorldContentCata
 		if not cache.ok or cache.row.room != data.id or not cache.row.one_time or cache.row.amount != data.coin_amount:
 			return "invalid coin source: " + id
 		doc.sites[id] = {"at":[data.coins[0],data.coins[1]-18]}
+	if data.has("reward"):
+		var reward := catalog.lookup("rewards",CROWN)
+		if not reward.ok or reward.row.room != data.id or reward.row.requires != ["W","D"] or reward.row.reward_kind != "equipment":
+			return "invalid crown source"
+		if not WorldRoomValidation.vector(data.reward) or not FixedWorldProvider.rect(doc.bounds).has_point(FixedWorldProvider.point(data.reward)):
+			return "invalid crown site"
+		doc.sites[CROWN] = {"at":data.reward}
 	if data.has("gear"):
 		if not GEARS.has(data.id): return "unbound gear: " + data.id
 		var id: String = GEARS[data.id].source

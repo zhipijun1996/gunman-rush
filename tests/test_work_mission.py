@@ -131,6 +131,47 @@ class MissionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 for_role(result, role)
 
+    def test_explicit_experience_keeps_duties_and_reaches_solo_queue(self):
+        from test_work_room_queue import RoomQueue
+        for room, port, key in [('P20', 'd331', 'seek'), ('P17', 'd010', 'fork')]:
+            with self.subTest(room=room):
+                queue = RoomQueue()
+                self.addCleanup(queue.doCleanups)
+                queue.setUp()
+                sp = queue.sp
+                visit = dict(entry=port, goal=port, abilities=[], mission=dict(primary='explore', mode='solo'))
+                default = plan(visit, room=room)
+                self.assertEqual(default['brief'], '')
+                contract = dict(visit, experience=key)
+                dispatch.save(sp.contract, contract)
+                jobs = queue.root / 'jobs'
+                self.assertEqual(prepare(jobs, room, contract)['packets'], 1)
+                author = json.loads(dispatch.load(jobs / '0.json')['message'])
+                brief = author['房间意图']
+                self.assertIn('观察', brief)
+                self.assertIn('简单的挑战', brief)
+                self.assertEqual('两条走法不同的路' in brief, key == 'fork')
+                self.assertEqual(author['硬职责'], default['duties'])
+                self.assertFalse({'切入点', '可用系统'} & author.keys())
+                self.assertNotRegex(str(author), 'seek|fork|explore|让分支各有发现|替代意图')
+                queue.cmd('init', room, '--kind', 'experience', '--brief', brief, '--count', 1)
+                sp.cmd('freeze', room, sp.paths[0], '--contract', sp.contract, '--counter')
+                self.assertEqual(queue.cmd('bind', sp.group)['stage'], 'outline')
+                self.assertFalse({'硬职责', '房间意图'} & sp.cmd('focus', 'director').keys())
+                sp.base.observe()
+                revealed = sp.cmd('focus', 'director')
+                for field in ('房间意图', '硬职责'):
+                    self.assertEqual(revealed[field], author[field])
+                sp.cmd('select', '保留玩家观察后的选择，实测折返')
+                status = queue.cmd('status')
+                self.assertEqual((status['stage'], status['brief']), ('layout', brief))
+
+    def test_reject_unreviewed_experience(self):
+        for value in (None, False, 1, {}, ['seek'], '', 'seek\nSECRET', 'SECRET'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'experience'):
+                prepare(self.root, 'P06', dict(VISIT, experience=value))
+        self.assertFalse(list(self.root.iterdir()))
+
     def test_reject_bad_shapes_and_hidden_text_before_writing(self):
         cases = [None, False, [], 'play', dict(mode='studio'), dict(primary='SECRET'), dict(primary={}),
                  dict(primary='play', secondary=['play']), dict(primary='play', secondary=['service'] * 2)]

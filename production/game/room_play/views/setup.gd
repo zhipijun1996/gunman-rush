@@ -4,7 +4,7 @@ extends RefCounted
 const Scenery = preload("scenery.gd")
 const Geometry = preload("geometry.gd")
 const Camera = preload("camera.gd")
-const DETAILS := {"canal":preload("waterside.gd"), "terraces":preload("plumes.gd"), "causeway":preload("causeway_veil.gd")}
+const DETAILS := {"clockheart":preload("p12_warning.gd"), "canal":preload("waterside.gd"), "terraces":preload("plumes.gd"), "causeway":preload("causeway_veil.gd")}
 
 # Room ID -> Node2D script. The data.view observers remain active in either mode.
 static var ART := {
@@ -12,13 +12,15 @@ static var ART := {
 	"P02":preload("dawn/room.gd"),
 	"P03":preload("dawn/room.gd"),
 	"P05":preload("dawn/room.gd"),
+	"P12":preload("clockheart/room.gd"),
 	"P19":preload("dawn/room.gd"),
 }
 
 static func install_scenery(room: FixedWorldRoom, data: Dictionary, options: Dictionary) -> void:
 	var base: Script = preload("causeway.gd") if data.view == "causeway" else Scenery
 	var backdrop: Node2D = ART.get(data.id,base).new()
-	for layer in [backdrop,Geometry.new()]:
+	var collision_view := preload("p12.gd").new() if data.id == "P12" else Geometry.new()
+	for layer in [backdrop,collision_view]:
 		layer.name = "PlayScenery" if layer == backdrop else "PlayGeometry"
 		room.add_child(layer)
 		if layer == backdrop and ART.has(data.id):

@@ -22,7 +22,11 @@
 | PLAINS-M93R | M9.3R · P02 局部修订退回，整房重做 | PLAINS-M93 | done | [发现体验](worklines/plains_m9/recess.md) |
 | PLAINS-M126-128 | M12.6–M12.8 · P05、P19 迁移与 P06、P07 原地切景，用户通过 | PLAINS-M121-125, PLAINS-M87, PLAINS-M88 | done | [接续](worklines/plains_m12/production.md) · [派工](worklines/plains_m12/routing.md) |
 | PLAINS-M121-125 | M12.1–M12.5 · 三房迁移、组件复用与增量派工，迁移及连续体验待用户审核 | PLAINS-M120 | review | [迁移](worklines/plains_m12/migration.md) · [派工](worklines/plains_m12/routing.md) |
-| PLAINS-P04 | P04 v4 动态灰盒未通过用户审核，暂停。今后不再用此类不规则岩层串联悬空平台和地刺 | PLAINS-M120, PLAINS-M126-128 | blocked | [单房接续](worklines/plains_p04/scope.md) · [灰盒验收](grey_gate.md) |
+| PLAINS-REWARDS | P16、P20、P17 灰盒与《晨潮》正式美术已通过 | PLAINS-P08 | done | [奖励房](worklines/plains_rewards/scope.md) |
+| PLAINS-P08 | 小镇动态灰盒和《晨潮》正式美术已通过 | PLAINS-P12 | done | [小镇记录](worklines/plains_p08/scope.md) |
+| PLAINS-P12 | 世界钟心塔灰盒与正式美术已通过 | PLAINS-M126-128 | done | [审核记录](worklines/plains_p12/scope.md) · [创作复盘](worklines/plains_p12/lessons.md) |
+| PLAINS-FIELD11 | P11 v2 下沉蚱蜢巢穴灰盒已通过，西口待 P10 联验 | PLAINS-P04 | done | [区域化接续](worklines/plains_p11/scope.md) |
+| PLAINS-P04 | P04 双孔桥与固定轴刺轮动态灰盒已通过 | PLAINS-M120, PLAINS-M126-128 | done | [单房接续](worklines/plains_p04/scope.md) · [灰盒验收](grey_gate.md) |
 | PLAINS-M129-1213 | M12.9–M12.13 · 七房统一入口、d330 和 d005、五房《晨潮》美术及灰盒验收，待用户审核 | PLAINS-M126-128 | review | [交接](worklines/plains_m12/production.md) · [灰盒验收](grey_gate.md) |
 | PLAINS-M120 | M12.0 · P01、P02 西下修订与 P03 灰盒均获用户通过 | PLAINS-M11S | done | [开场灰盒](worklines/plains_m12/scope.md) |
 | PLAINS-M11S | M11.3S · 五项已列跨区域备选，暂停机制创作 | PLAINS-M11R | done | [手机选择](worklines/plains_m11/third/scope.md) |

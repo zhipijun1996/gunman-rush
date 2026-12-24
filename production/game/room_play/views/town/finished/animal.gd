@@ -1,0 +1,72 @@
+extends "folk.gd"
+
+func _nest() -> void:
+	# A red crest like the birds beyond the tower. The parent dips between
+	# the nestlings, whose beaks open in turn.
+	var feed := .5+.5*sin(age*3)
+	var tail := 3*cos(age*3)
+	place(922,439)
+	fill([-36,-14,-22,-10,-4,-13,17,-12,30,-17,22,-4,8,2,-9,4,-22,0],DUSK,1.5,WOOD)
+	oval(-1,-10,26,5,WOOD)
+	oval(-1,-10,21,3,DUSK)
+	fill([10,-18,21,-20,33,-25+tail,30,-21+tail,26,-17,33,-18+tail,22,-11,9,-10],INDIGO,1.6,LAGOON)
+	line([20,-17,29,-21+tail],1,CELADON)
+	fill([2,-24,9,-28,16,-27,22,-23,25,-17,23,-12,16,-8,8,-8,3,-11,1,-16],Color("b28274"),1.7,LIGHT)
+	fill([8,-24,14,-28,21,-25,27,-18,24,-19,28,-15,18,-16,11,-18],INDIGO,1.2,LAGOON)
+	line([14,-23,18,-21,22,-21],1.5,CELADON)
+	line([12,-21,15,-19,18,-19],1,BRASS)
+	place(930-4*feed,412+8*feed,1,1,-.45*feed)
+	fill([-2,-5,4,-10,11,-12,17,-17,16,-12,13,-8,7,-5,1,-3],MERLOT,1.3,ROSE)
+	line([3,-8,12,-11],1,ROSE)
+	fill([-9,1,-8,-4,-5,-7,0,-8,5,-7,8,-3,10,1,6,0,8,4,3,3,0,7,-6,6,-8,4],Color("f3c799"),1.6,LIGHT)
+	fill([3,-6,7,-4,11,2,7,1,9,5,5,4,2,2,4,2],INDIGO)
+	fill([-7,2,-13,4,-10,1,-7,0],BRASS,1)
+	dot(-4,-1,2.2,PEN)
+	dot(-4.6,-1.8,.8,LIGHT)
+	oval(0,2,2.2,1.4,ROSE)
+	for i in 2:
+		var rise := .5+.5*sin(age*4+i*3)
+		place(900+i*12,427-6*rise)
+		fill([-8,-1,-5,-5,0,-7,5,-6,7,-2,7,6,4,10,-7,10,-9,5],BRASS,1.5,LIGHT)
+		fill([-5,-4,-10,-10,0,-6,2,-5],ROSE,1)
+		dot(3,-2,1.6,PEN)
+		dot(3.3,-2.4,.6,LIGHT)
+		fill([6,1,11,-2*rise,9,2,11,3+rise,6,3],COPPER,1,BRASS)
+	place(922,439)
+	fill([-36,-11,-21,-7,-3,-8,13,-7,28,-13,20,-4,10,2,-9,4,-25,0],DUSK,1.3,COPPER)
+	line([-29,-6,-15,0,2,0,19,-6],2,WOOD)
+	line([-31,-7,-14,-4,2,-5,14,-9],1.5,BRASS)
+	line([-24,-9,-10,-3,8,-2,23,-9],1.4,COPPER)
+	line([-19,1,-7,-2,4,-7],1.1,GILT)
+	line([-5,2,14,-4,25,-11],1.3,BRASS)
+	fill([-26,-4,-34,-5,-40,1,-32,1],LAGOON,1,CELADON)
+	fill([-22,-4,-29,0,-31,9,-23,3],INDIGO,1,LAGOON)
+
+func _sheep(x: float, side: float, beat: float) -> void:
+	place(x,868,side)
+	oval(0,-1,19,1.4,Color("26193477"))
+	for leg in [-12,-7,6,11]:
+		line([leg,-12,leg,-2],3,WOOD,1)
+		line([leg-2,-2,leg+3,-2],3.5,PEN)
+	var wag := 4*cos(beat*2)
+	fill([-15,-20,-19,-23+wag,-24,-22+wag,-22,-18+wag,-16,-16],LINEN,1.45)
+	fill([-19,-13,-20,-19,-17,-23,-14,-23,-11,-29,-6,-30,-3,-29,2,-32,8,-31,
+		11,-28,15,-27,18,-22,16,-16,17,-12,14,-7,8,-6,1,-4,-3,-5,-8,-4,-14,-7,-15,-10],
+		Color("af8278"),1.8,LIGHT)
+	for tuft in [Vector2(-13,-17),Vector2(-7,-22),Vector2(2,-24),Vector2(9,-21),Vector2(-5,-14),Vector2(4,-15)]:
+		spot(tuft,6,LINEN)
+		draw_arc(tuft,5,3.6,5.6,9,LIGHT,1.7,true)
+	line([-16,-12,-11,-11,-10,-14],1.1,Color("d7aa8e"))
+	line([-7,-10,-3,-9,0,-11],1.1,Color("d7aa8e"))
+	line([7,-11,11,-14,13,-8],2,WOOD)
+	var nose := Vector2(15,-16+6*sin(beat))
+	line([7,-17,nose.x,nose.y],8,DUSK,1)
+	place(x+side*nose.x,868+nose.y,side,1,side*.4*sin(beat))
+	fill([-6,-8,3,-10,8,-6,11,1,10,6,6,8,-2,6,-6,2],PEN,1.6,INDIGO)
+	fill([-4,-7,-11,-4,-13,0,-8,2,-4,-1],WOOD,1.25,COPPER)
+	fill([4,3,9,1,11,2,10,5,6,6],Color("876269"))
+	dot(9,3,.85,PEN)
+	dot(4,-2,2.1,PEN)
+	dot(4.5,-2.5,.95,LIGHT)
+	fill([-6,-5,-7,-9,-5,-12,0,-13,4,-12,7,-9,6,-6,3,-5,1,-6,-2,-4],
+		Color("e9be94"),1.4,LIGHT)

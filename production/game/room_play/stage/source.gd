@@ -9,6 +9,7 @@ const EDGES := {
 	"P03":{"d002":"p02","d003":"p04","d017":"p13"},
 	"P04":{"d003":"right","d004":"left","d010":"bottom"},
 	"P05":{"d004":"right","d222":"left","d005":"top"},
+	"P12":{"d016":"bottom","d013":"left","d246":"right"},
 	"P19":{"d330":"top","d331":"bottom"}
 }
 
@@ -58,6 +59,8 @@ static func read(id: String, catalog: WorldContentCatalog) -> Dictionary:
 				return {"error":"invalid_landing:"+edge}
 			if side:
 				exits[edge] = {"point":[gate[1],spawn[1]],"direction":[gate[2],0],"span":[gate[3],gate[4]],"spawn":spawn}
+				if data.get("handles",{}).has(edge):
+					exits[edge].interaction = {"at":spawn,"label":data.handles[edge]}
 			else:
 				var span: Array = surveyed[edge]
 				exits[edge] = {"point":[gate[1],gate[2]],"direction":[0,gate[4] if gate.size()>4 else 1],
@@ -66,6 +69,7 @@ static func read(id: String, catalog: WorldContentCatalog) -> Dictionary:
 		"properties":{"region_id":"windchime_plains","terrain_material":"windchime_plains"}}
 	var doc := {"schema":WorldRoomDocument.SCHEMA,"room_id":id,"root":root,"bounds":data.bounds,
 		"exits":exits,"sites":{},"entities":{},"actions":[],"play":data}
+	if data.has("zone_areas"): doc.zone_areas = data.zone_areas
 	var first := entry(doc,"")
 	root.properties.start_point = data.entrance.wake if first.is_empty() else exits[first].spawn
 	var problem := Parts.prepare(doc,data,catalog)

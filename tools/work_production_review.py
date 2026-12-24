@@ -47,8 +47,12 @@ def interfaces(room):
                    if world.bindings['rooms'].get(key, {}).get('status') == 'authored'}
     connected = {edge: key for edge, key in doors.items() if key in sources}
     pending = {edge: key for edge, key in doors.items() if key not in sources}
-    return dict(connected=connected, pending=pending, entries=entries,
-                sources=hashes([sources[k] for k in {room, *connected.values()} if k in sources]))
+    inputs = [sources[k] for k in {room, *connected.values()} if k in sources]
+    # Freeze the trial stage that builds receiving surfaces from locked world documents.
+    if spec['region'] == 'P':
+        from room_play import catalog
+        inputs.extend(str(catalog.assembly(key)) for key in sources.keys() & catalog.STAGED.keys())
+    return dict(connected=connected, pending=pending, entries=entries, sources=hashes(inputs))
 
 
 def verdict(build, entry, scope):

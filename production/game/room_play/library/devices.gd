@@ -2,7 +2,7 @@ extends RefCounted
 ## Convert compact placements to the same registered schema-3 rows used by
 ## ordinary rooms. The standard codec constructs and validates them off-tree.
 const SUPPORTED := [
-	"hazard.periodic_emitter", "zone.environment", "hazard.spikes", "hazard.retracting_spikes",
+	"hazard.periodic_emitter", "zone.environment", "hazard.spikes", "hazard.gear", "hazard.retracting_spikes",
 	"traversal.launcher", "traversal.rising_bubble", "platform.windchime_dandelion",
 	"platform.shot_rail", "surface.motion", "switch.pressure", "terrain.push_crate",
 	"hazard.explosive_container", "zone.projectile_drag", "interaction.sound_lure", "gate.masonry"

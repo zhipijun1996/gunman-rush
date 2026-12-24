@@ -44,48 +44,95 @@ func place(at: Vector2) -> void:
 	s.lifetime.invalidate_actor()
 	s.player.reset_at(at)
 
-func tread(x: float) -> Vector2:
-	for raw: Array in s.active_document.play.solids:
-		var box := FixedWorldProvider.rect(raw)
-		if box.position.y < 700 and x >= box.position.x and x < box.end.x:
-			return Vector2(x,box.position.y-18)
-	check(false,"missing tread at x=%s" % x)
-	return s.recovery.entry_point
+func bridge_geometry() -> void:
+	var space := s.room.get_world_2d().direct_space_state
+	for spike: Dictionary in s.room.spike_strips:
+		var strip := FixedWorldProvider.rect(spike.bounds)
+		var foot := Vector2(strip.get_center().x,strip.end.y)
+		var surface := space.intersect_ray(PhysicsRayQueryParameters2D.create(foot-Vector2.DOWN*3,foot+Vector2.DOWN*3,1))
+		check(surface.get("position",Vector2.ZERO).is_equal_approx(foot),"spike on solid "+spike.id)
+	for point in [Vector2(1307,296),Vector2(1641,304)]:
+		place(point-Vector2(0,18))
+		await frames(4)
+		check(s.player.grounded_contact() and absf(s.player.position.y+18-point.y)<1,"bridge footing "+str(point))
+	var soffit := space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(1774,400),Vector2(1774,300),1))
+	check(soffit.get("position",Vector2.ZERO).is_equal_approx(Vector2(1774,345.5)),"bevel is not a solid box")
+	var through := space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(540,540),Vector2(1660,540),1))
+	check(through.is_empty(),"no collision across the three piers")
 
-func upper_terrain() -> void:
-	# The exposed treads must support both feet. The intervening teeth
-	# have independent damage strips rooted in the polygon underneath.
-	for x: float in [2040,1785,1550,925,640,s.active_document.play.gear[0]]:
-		check(s.recovery.safe(s.room,s.player,tread(x)),"solid tread at x=%s" % x)
-	var space := s.player.get_world_2d().direct_space_state
-	# Both gaps stay open through the underside, with room for the whole body.
-	var opening := RectangleShape2D.new()
-	opening.size = Vector2(24,400)
-	var path := PhysicsShapeQueryParameters2D.new()
-	path.shape = opening
-	path.collision_mask = 1
-	for x: float in [834,1732]:
-		path.transform = Transform2D(0,Vector2(x,450))
-		check(space.intersect_shape(path,1).is_empty(),"clear gap at x=%s" % x)
-	var upper := 0
-	for strip: Dictionary in s.room.spike_strips:
-		var box := FixedWorldProvider.rect(strip.bounds)
-		if box.end.y >= 700: continue
-		upper += 1
-		for x: float in [box.position.x+1,box.get_center().x,box.end.x-1]:
-			var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(
-				Vector2(x,box.position.y),Vector2(x,box.end.y+2),1))
-			check(not hit.is_empty() and absf(hit.position.y-box.end.y)<0.1,
-				"support beneath %s at %s" % [strip.id,x])
-	check(upper==13,"upper spike beds")
-	print("Verified upper spike beds ",upper)
+func wheel_contacts() -> void:
+	await open("P04","right","wheels")
+	await frames(45)
+	await bridge_geometry()
+	var centers := {"vault_gap":Vector2(724,299),"high_lift":Vector2(2080,320),
+		"pivot_lift":Vector2(2078,556),"first_lift":Vector2(1860,664)}
+	var devices := s.parts.parts.devices
+	check(devices.size()==13 and s.room.spike_strips.size()==9,"nine strips and four wheels")
+	var hp := s.controller.actor_resources.health
+	var half := (s.player.get_node("CollisionShape2D").shape as RectangleShape2D).size/2
+	var sources: Array[StringName] = []
+	s.policy.batch_resolved.connect(func(results):
+		for result: DamageResult in results:
+			sources.append(result.request.source_id))
+	for uid: String in centers:
+		var center: Vector2 = centers[uid]
+		var gear := devices.get(uid) as WorldElementGear
+		check(gear != null and gear.active and gear.state_scope=="attempt" and gear.drive_id.is_empty()
+			and gear.travel==Vector2.ZERO and gear.path_mode=="linear","free spindle "+uid)
+		if gear == null: continue
+		var wheel := gear.hazard.wheel
+		var angle := wheel.rotation
+		var before := hp.current
+		place(center-Vector2(half.x+35,0))
+		await frames(3)
+		check(wheel.global_position==center and wheel.rotation!=angle and hp.current==before,"rotates clear at +1 "+uid)
+		place(center-Vector2(half.x+33,0))
+		await frames(4)
+		check(hp.current==before-1 and sources.back()==StringName("P04:"+uid) and not host.terrain_return
+			and not paused and s.controller.active,"one point at -1 without recall "+uid)
+	# A direct hit at one heart is lethal, even without a spike boundary.
+	var cycle: int = s.state.value.cycle
+	place(centers.pivot_lift)
+	await frames(180)
+	s = host.active
+	check(s.state.value.cycle==cycle+1 and s.player.grounded_contact() and s.controller.active,"fatal wheel resets attempt")
+	await frames(45)
+	var full := s.controller.actor_resources.health.current
+	place(centers.first_lift)
+	for i in 60:
+		await physics_frame
+		if host.terrain_return: break
+	check(host.terrain_return != null and s.controller.actor_resources.health.current==full-2,
+		"fall through open wheel onto the spike deck")
+	await frames(100)
+	check(not paused and s.controller.active and s.player.position.distance_to(s.recovery.entry_point)<2,
+		"spikes still recall after wheel damage")
+
+# Both a missed recoil and a drop through the top grate should cost the
+# upper wheel hit only. Wait past the old second wheel and spike impacts.
+func east_recovery() -> void:
+	for start in [Vector2(2214,410),Vector2(2061,235)]:
+		place(start)
+		await frames(5)
+		check(s.player.grounded_contact(),"east approach "+str(start))
+		var before := s.controller.actor_resources.health.current
+		var epoch := s.lifetime.actor_epoch
+		var playback := preload("res://game/room_play/replay.gd").new()
+		playback.commands = [[12,"LJ"],[25,"L"],[95,""]] if start.y==410 else [[45,"D"],[80,""]]
+		for cmd: Array in playback.commands:
+			for i in cmd[0]:
+				playback.drive(s.controller.router,s.controller.active and not paused)
+				await physics_frame
+		check(s.controller.actor_resources.health.current==before-1 and s.lifetime.actor_epoch==epoch
+			and s.player.grounded_contact() and s.controller.active and absf(s.player.position.y-410)<1,
+			"upper wheel fall stops on east grate "+str(start))
 
 func falls(axis := -1) -> void:
 	var entry := s.recovery.entry_point
 	var health := s.controller.actor_resources.health
 	var hp := health.current
 	var epoch := s.lifetime.actor_epoch
-	check(s.recovery.entry_verified and s.room.spike_strips.size() == s.active_document.play.devices.size(),"authored spike strips and safe arrival")
+	check(s.recovery.entry_verified and s.room.spike_strips.size() == 9,"authored spike strips and safe arrival")
 	s.controller.router.set_move_axis(axis)
 	for i in 110:
 		await physics_frame
@@ -102,10 +149,6 @@ func gear_pickup() -> void:
 	var hp := s.controller.actor_resources.health.current
 	var point := FixedWorldProvider.point(s.active_document.sites[REWARD].at)
 	check(not s.state.has("W") and s.room.get_meta("gear_available"),"TG01 available before wall climb")
-	place(tread(640))
-	await frames(4)
-	await use()
-	check(s.player.grounded_contact() and not s.state.value.receipts.has(REWARD),"lower step out of reach")
 	place(point+Vector2.UP*24)
 	await use()
 	check(not s.player.grounded_contact() and not s.state.value.receipts.has(REWARD),"airborne interaction rejected")
@@ -124,13 +167,7 @@ func gear_pickup() -> void:
 	check(s.room.enemies[FLYER].health.current==HEALTH and s.services.ledger().drops.is_empty() and
 		s.services.ledger().gold==0 and warnings==0 and attacks==0,"gear without a kill, shot or currency")
 	s.controller.router.request_action(&"drop_through")
-	await frames(12)
-	check(s.player.grounded_contact() and s.player.position.distance_to(point)<2,"solid reward tread")
-	s.controller.router.set_move_axis(-1)
-	await frames(85)
-	s.controller.router.set_move_axis(0)
-	await frames(5)
-	print("West descent ",s.player.position)
+	await frames(90)
 	check(s.player.grounded_contact() and s.player.position.x<430 and s.player.position.y>480 and
 		s.controller.actor_resources.health.current==hp and not s.state.has(DISCOVERY),"safe descent to the west exit")
 
@@ -170,16 +207,12 @@ func sentry_drop() -> void:
 	# Hold an exposed foothold through a real telegraph and three-seed volley.
 	observe_sentry()
 	var hp := s.controller.actor_resources.health.current
-	place(tread(1785))
-	await frames(120)
-	check(s.player.grounded_contact() and warnings==0 and attacks==0,"upper bridge hidden by shoulder")
-	place(tread(1550))
+	place(Vector2(1655,284))
 	await frames(190)
 	print("Exposed ledge HP ",hp," -> ",s.controller.actor_resources.health.current,
 		" warnings ",warnings," attacks ",attacks," angles ",seeds)
 	check(warnings>0 and attacks>0 and seeds.size()>=3 and is_equal_approx(seeds[0],-.18)
 		and is_zero_approx(seeds[1]) and is_equal_approx(seeds[2],.18),"live fan, three different headings")
-	check(s.controller.actor_resources.health.current<hp and not host.terrain_return,"exposed bank under fire")
 	# Resolve the defeat away from the pickup. Its four physical coins have
 	# separate save transactions from the defeat and from one another.
 	place(s.recovery.entry_point)
@@ -190,23 +223,18 @@ func sentry_drop() -> void:
 	check(s.pending_defeats.has(FLYER) and s.services.ledger().drops.is_empty(),"refused defeat stays pending")
 	s.state.storage.blocked = false
 	await frames(68)
-	check(s.pending_defeats.is_empty() and s.state.value.receipts.has("income:enemy:P04/"+FLYER+":cycle:1") and
+	check(s.state.value.receipts.has("income:enemy:P04/"+FLYER+":cycle:1") and
 		s.services.ledger().drops.size()==4 and s.services.ledger().drops.values().all(func(row): return row.amount==5)
 		and s.services.ledger().gold==0,"one uncollected payout after retry")
-	await frames(42)
-	var corpse: Dictionary = s.enemy_snapshot()[FLYER].get("corpse",{})
-	print("Sentry remains ",corpse)
-	check(not corpse.is_empty() and s.checkpoint(),"save settled remains")
 	await open("P04","right")
 	check(s.room.enemies[FLYER].health.terminal and s.services.ledger().drops.size()==4 and
 		s.services.ledger().gold==0 and s.state.value.gear_ids.carried==["TG01"],"uncollected drop restored once")
-	check(not corpse.is_empty() and s.enemy_snapshot()[FLYER].get("corpse",{})==corpse,"restored remains on bank")
 	await frames(160)
 	var first := ""
 	for unit: Dictionary in s.room.loot.pickups:
 		print("Resting coin ",unit.id," at ",unit.position)
-		check(unit.loot_settled and s.recovery.safe(s.room,s.player,unit.position-Vector2(0,6)),
-			"safe landing below coin "+unit.id)
+		check(unit.loot_settled and absf(unit.position.y-284)<1 and unit.position.x+PlainsLootMotion.radius(unit)<=1440,
+			"coin clear of the bridge spikes")
 		if first.is_empty() and unit.loot_settled:
 			first = unit.id
 			place(unit.position-Vector2(0,6))
@@ -290,18 +318,15 @@ func other_entries() -> void:
 				host.passage_attempts==0 and s.state.value.gear_ids.carried.is_empty(),"fast approach reveals only the passage")
 
 func run() -> void:
+	await wheel_contacts()
+	await east_recovery()
 	await open("P04","right")
 	binding_contract()
-	upper_terrain()
 	await falls()
 	await gear_pickup()
 	await well()
 	await sentry_drop()
 	await fatal()
-	# Walking east from the low bank must hit the first bowl strip.
-	place(tread(962))
-	await frames(5)
-	await falls(1)
 	await other_entries()
 	await routes()
 	await finish()

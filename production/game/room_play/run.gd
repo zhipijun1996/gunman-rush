@@ -57,7 +57,7 @@ func _prepare(args: Array) -> void:
 	next_room = []
 	stopped = false
 	visits = {}
-	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","discovered","world","legacy"]
+	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","D","discovered","world","legacy"]
 	if scripted:
 		replay = Replay.new()
 		var error := replay.setup(args[2],args[3])
@@ -66,7 +66,7 @@ func _prepare(args: Array) -> void:
 	var flags := args.slice(4 if scripted else 2)
 	options = {"visible":not scripted or "capture" in flags, "replay":scripted,
 		"chain":not scripted or "chain" in flags, "nocache":"nocache" in flags}
-	carry = {"W":"W" in flags, "discovered":"discovered" in flags}
+	carry = {"W":"W" in flags, "D":"D" in flags, "discovered":"discovered" in flags}
 	for arg: String in flags:
 		var pair := arg.split("=",true,1)
 		if pair.size() != 2: continue
@@ -81,7 +81,7 @@ func _prepare(args: Array) -> void:
 			"from": options.from = maxi(0,int(pair[1]))
 	if options.get("view","") not in ["","geometry"]:
 		return _fail("Unknown view")
-	if "legacy" in flags and ("world" in flags or options.has("slot") or Stage.ENTRIES.has(id)):
+	if "legacy" in flags and ("world" in flags or options.has("slot") or Stage.ENTRIES.has(id) or Stage.RECEIVERS.has(id) or id == "P12"):
 		return _fail("Legacy inputs require a compact room without a world slot")
 	if "legacy" not in flags:
 		if not _launch(id,entry): return
@@ -124,10 +124,15 @@ func _launch(id: String, entry: String) -> bool:
 	stage.start_edge = entry
 	stage.slot = options.get("slot","")
 	stage.wall_climb = carry.get("W",false)
+	stage.double_jump = carry.get("D",false)
 	stage.nocache = options.nocache
 	stage.scripted = options.replay
 	stage.geometry = options.get("view") == "geometry"
-	stage.boundary.connect(func(edge): _stop("已到试玩边界  "+edge))
+	stage.boundary.connect(func(edge):
+		if replay and stage.active.room.room_id == "P12":
+			stage.boundary_edge = edge
+			stage.process_mode = Node.PROCESS_MODE_DISABLED
+		else: _stop("已到试玩边界  "+edge))
 	root.add_child(stage)
 	current_scene = stage
 	if stage.last_error or not stage.active:
