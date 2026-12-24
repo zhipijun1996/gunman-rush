@@ -252,6 +252,9 @@ func reopen_fixture(legacy: bool) -> bool:
 	var state := host.active.state
 	var fixture := before_rescue.duplicate(true)
 	if legacy: fixture.story_hosts[HOME] = "done"
+	# The old player can still be standing on the nest. Freeze that scene
+	# before loading the new ledger so audio shutdown cannot issue its gift.
+	host.process_mode = Node.PROCESS_MODE_DISABLED
 	if not verify(state.commit(fixture,state.revision),"write a two-bell test slot"): return false
 	await stop_host()
 	await start_host()
