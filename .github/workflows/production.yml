@@ -42,7 +42,8 @@ jobs:
   rebuild:
     name: Rebuild room and documentation
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Keep the original room suite budget alongside the workflow and Godot acceptance tests.
+    timeout-minutes: 35
     env:
       GUNMAN_TOOLCHAIN_ROOT: /tmp/gunman-toolchains
     steps:
