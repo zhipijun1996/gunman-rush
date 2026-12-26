@@ -63,7 +63,7 @@ func observe(replay) -> bool:
 		row.gear = s.state.value.gear_ids.carried.duplicate()
 		row.wind_y = p.wind_velocity.y
 		row.entry = s.state.value.entry
-		if Host.RETURN_ROOMS.has(s.room.room_id):
+		if Host.RETURN_ROOMS.has(s.room.room_id) or (s.room.room_id == "P03" and row.entry == "d017"):
 			row.W = c.traversal.wall_enabled
 			row.D = c.traversal.double_enabled
 			row.state = str(c.traversal.state)

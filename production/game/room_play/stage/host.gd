@@ -17,9 +17,9 @@ const Niche = preload("p17.gd")
 const Yard = preload("p21.gd")
 const Workshop = preload("p18.gd")
 const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
-const RETURN_ROOMS := {"P14":preload("p14.gd")}
-const RETURN_VIEWS := {"P14":preload("../views/p14.gd")}
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P14":"d018","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
+const RETURN_ROOMS := {"P13":preload("p13.gd"),"P14":preload("p14.gd")}
+const RETURN_VIEWS := {"P13":preload("../views/p13.gd"),"P14":preload("../views/p14.gd")}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P13":"d018","P14":"d018","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
@@ -56,7 +56,9 @@ class Retry extends OrdinaryRoomSession.RoomMemory:
 func retry_memory() -> Retry:
 	if not slot.is_empty() or not active.state.storage is OrdinaryRoomSession.RoomMemory: return null
 	var progress := active.state.value
-	if not RETURN_ROOMS.has(progress.room) and not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
+	# Keep the same ledger on the P03 side of d017, including any TG02 claim.
+	var homecoming: bool = RETURN_ROOMS.has(progress.room) or (progress.room == "P03" and progress.entry == "d017")
+	if not homecoming and not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
 		if progress.room != "P08" or not active.state.has("town_east_wicket_open"): return null
 	var memory := Retry.new()
 	memory.saved = {"accepted":true,"payload":active.state.value.duplicate(true),"revision":active.state.revision}

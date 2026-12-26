@@ -139,7 +139,7 @@ def checked(path):
 def checks(affected, opening, out):
     result = [["python3", "tools/room_play/catalog.py", "--smoke", *sorted(affected)]]
     tests = []
-    if affected - NATIVE.keys():
+    if affected - NATIVE.keys() or "P13" in affected:
         tests.append("room_play_world_parts")
     if affected - {"P07"}:
         tests.append("room_play_world_seams")
@@ -150,6 +150,12 @@ def checks(affected, opening, out):
             if linked not in affected:
                 tests.extend(NATIVE[linked])
         tests.append("world_shortcuts")
+    # The P13 suite shares d017 with the compact P03 and d018 with P14.
+    if "P13" in affected:
+        if "P14" not in affected:
+            tests.extend(NATIVE["P14"])
+    elif affected & {"P03", "P14"}:
+        tests.extend(NATIVE["P13"])
     # Check both sides of the P10 shaft when any of its three live rooms change.
     if "P10" in affected:
         for neighbour in ("P06", "P11"):
