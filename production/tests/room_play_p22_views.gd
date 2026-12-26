@@ -34,6 +34,13 @@ func verify(geometry: bool) -> void:
 		"same pair of shutters")
 	check(fight.hint == view.challenge and view.callout.z_index == (0 if geometry else 40)
 		and s.player.get_node("PlayerBody").is_visible_in_tree(),"same player and native challenge prompt")
+	var hud := stage.game_hud
+	check(hud.location.self_modulate.a == float(geometry or not fight.battle_active())
+		and hud.hearts.visible and hud.map_card.visible and hud.health_text.visible,
+		"only the location paint recedes during a formal challenge")
+	check(s.content_sites.positions.keys() == [Crest.CourtLabels.SPRING]
+		and s.content_sites.hint.get_parent().visible == geometry,
+		"only the locked spring uses this prompt")
 
 func _start() -> void:
 	_prepare(["P22","d595","H","view=geometry"])

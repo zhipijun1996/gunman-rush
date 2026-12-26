@@ -129,10 +129,13 @@ func switch_views() -> bool:
 	var old := plane.scenery.keys()
 	stage.select(true)
 	var flat := plane.is_visible_in_tree() and not view.finished.is_visible_in_tree() and not old.is_empty() \
+		and stage.game_hud.location.self_modulate.a == 1.0 and s.content_sites.hint.get_parent().visible \
 		and old.all(func(piece): return not piece.visible) and native.body.is_visible_in_tree() \
 		and not view.keeper.is_visible_in_tree() and bed.art.is_visible_in_tree() == bed.art.visible
 	stage.select(false)
 	return proof(flat and not plane.visible and view.finished.is_visible_in_tree() and old.all(func(piece): return not piece.visible)
+		and stage.game_hud.location.self_modulate.a == float(not fight.battle_active())
+		and not s.content_sites.hint.get_parent().visible
 		and not native.body.is_visible_in_tree() and view.keeper.is_visible_in_tree() and not bed.art.is_visible_in_tree()
 		and stage.active == s and s.state.revision == revision and not bodies.is_empty() and bodies == plane._ground_bodies()
 		and boss == s.encounters[0].boss.encounter and s.camera.is_current()
@@ -161,6 +164,8 @@ func quiet_views(claimed: bool) -> bool:
 		stage.select(geometry)
 		if not proof(view.keeper == null and view.finished.is_visible_in_tree() != geometry
 			and stage.plane.is_visible_in_tree() == geometry and s.encounters[0].boss == null
+			and stage.game_hud.location.self_modulate.a == 1.0
+			and s.content_sites.hint.get_parent().visible == (geometry or not claimed)
 			and marker.is_visible_in_tree() != claimed and s.state.revision == revision,
 			"F6 after victory keeps the quiet court and single spring"): return false
 	return true
@@ -181,10 +186,23 @@ func bench_trial() -> bool:
 	if not proof(not FileAccess.file_exists(slot)
 		and host.active.player.position.distance_to(Vector2(690,1620)) < 2,"reload twice-used bench in memory"): return false
 	if not await approach_bell(): return false
+	if not await walk(114) or not await jump(114,1610): return false
+	await ticks(2)
+	var sites := host.active.content_sites
+	var stage := host as Stage
+	for geometry in [false,true,false]:
+		stage.select(geometry)
+		if not proof(sites.near(SPRING) and not sites.eligible(sites.rows[SPRING].data)
+			and sites.hint.visible and sites.hint.is_visible_in_tree() == geometry
+			and sites.markers[SPRING].is_visible_in_tree() and host.game_hud.location.self_modulate.a == 1.0,
+			"locked spring keeps its marker and original study hint"): return false
+	if not await walk(408) or not await stand(1682): return false
 	await use_chest()
-	if not proof(fight.arena.drop_warning > 0 and not boss.active,"withdraw during the warning"): return false
+	if not proof(fight.arena.drop_warning > 0 and not boss.active and host.game_hud.location.self_modulate.a == 0.0,
+		"withdraw during the warning"): return false
 	if not proof(await side("P10","d595",1) and await stand(170)
-		and not host.active.state.has(WON),"escape through the open floor"): return false
+		and host.game_hud.location.self_modulate.a == 1.0 and not host.active.state.has(WON),
+		"escape through the open floor and restore mill label"): return false
 	if not await restart() or not await ascend() or not await approach_bell() or not await accept(): return false
 	var s := host.active
 	var cycle: int = s.state.value.cycle
@@ -196,7 +214,7 @@ func bench_trial() -> bool:
 	s = host.active
 	return proof(not host.crossing and s.room.room_id == "P22" and int(s.state.value.cycle) == cycle+1
 		and s.controller.active and s.player.position.distance_to(Vector2(690,1620)) < 6
-		and not s.state.has(WON) and not s.services.ledger().owned.has("B28")
+		and not s.state.has(WON) and not s.services.ledger().owned.has("B28") and host.game_hud.location.self_modulate.a == 1.0
 		and not s.encounters[0].battle_active() and not s.encounters[0].boss.engaged,"death returns to the quiet bench")
 
 func clear_court() -> bool:
@@ -218,11 +236,13 @@ func clear_court() -> bool:
 		if fight.victory_retry > 0: break
 	var held := fight.victory_retry > 0 and not s.state.has(WON) and not fight.arena.cleared and fight.arena.screen_seal.collision_layer == 1
 	s.state.storage.blocked = false
-	if not proof(held and FileAccess.get_file_as_bytes(slot) == old,"failed victory write keeps the hatch sealed"): return false
+	if not proof(held and FileAccess.get_file_as_bytes(slot) == old and not s.content_sites.hint.get_parent().visible
+		and host.game_hud.location.self_modulate.a == 0.0,"failed victory write keeps hatch and spring locked"): return false
 	for frame in 150:
 		await physics_frame
 		if fight.arena.cleared: break
 	return proof(fight.arena.cleared and s.state.has(WON) and s.state.value.receipts.has(WON)
+		and s.content_sites.hint.get_parent().visible and host.game_hud.location.self_modulate.a == 1.0
 		and s.services.ledger().gold == gold and not s.state.value.receipts.has("income:enc_P22")
 		and s.room.hazards.is_empty() and not s.services.ledger().owned.has("B28")
 		and not s.state.value.receipts.has(SPRING),"zero-coin victory leaves the spring unclaimed")
@@ -236,6 +256,9 @@ func collect() -> bool:
 			"unclaimed return without a second battle"): return false
 	if not quiet_views(false): return false
 	if not await climb_court() or not await walk(114) or not await jump(114,1610): return false
+	await ticks(2)
+	if not proof(s.content_sites.hint.is_visible_in_tree() and s.content_sites.eligible(s.content_sites.rows[SPRING].data),
+		"won return offers the original spring prompt"): return false
 	var old := FileAccess.get_file_as_bytes(slot)
 	s.state.storage.blocked = true
 	await use_chest()

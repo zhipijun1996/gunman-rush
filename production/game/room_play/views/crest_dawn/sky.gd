@@ -12,7 +12,9 @@ func landscape() -> void:
 	draw_texture_rect(Dawn.SKY,Rect2(origin,Dawn.SKY.get_size()*size),false,sky_light)
 	var cloud := Color("185472").lerp(Color("2c2c51"),air.last*.84)
 	wash(Rect2(-90,-60,1020,232),Color(cloud,.45+.34*air.wind),Color(cloud,0.))
-	wash(Rect2(-90,124,1020,185),Color("fff3c100"),Color(Color("fdac8e"),air.last*.57))
+	var blush := Color(Color("fdac8e"),air.last*.57)
+	wash(Rect2(-90,124,1020,185),Color("fff3c100"),blush)
+	wash(Rect2(-90,309,1020,117),blush,Color(blush,0.))
 	# Backlight flares around the turning cloth. Leave the lower third
 	# relatively quiet even when the upper sky deepens.
 	glow(air.SUN,243,"fff3af",.28+.34*air.clear)
