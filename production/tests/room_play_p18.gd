@@ -93,14 +93,24 @@ func workshop() -> bool:
 	var lift := s.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
 	var bell: EnemyActor = s.room.enemies.test_bell
 	var hp := s.controller.actor_resources.health.current
+	var hopper: EnemyActor = s.room.enemies.hopper_workshop
+	var guard := hopper.attack_behavior as Stage.Workshop.Sparring
+	var contacts := []
+	hopper.damageable.damaged.connect(func(hit: Dictionary): contacts.append(["hopper",hit.shot_id]))
+	bell.damageable.damaged.connect(func(hit: Dictionary): contacts.append(["bell",hit.shot_id]))
+	if not proof(guard.state == &"idle" and absf(hopper.motor.position.y-546)<1,"shell is back on the bank after climbing"): return false
 	touch.fire(Vector2.RIGHT)
-	await ticks(150)
-	if not proof(not lift.motion_running,"ordinary shot cannot start hoist"): return false
+	var jumped := false
+	for frame in 90:
+		await physics_frame
+		if guard.state == &"attack" and hopper.motor.position.y < 470: jumped = true
+	if not proof(jumped and guard.blocked_hits.size()==1 and contacts.is_empty() and hopper.health.current==5 and not lift.motion_running,"one deflection and no damage or hoist"): return false
 	if not await walk(425) or not await stand(544) or not await pulse(Vector2.UP): return false
-	if not proof(not lift.motion_running,"miss leaves hoist idle"): return false
+	if not proof(contacts.is_empty() and not lift.motion_running,"miss leaves hoist idle"): return false
 	await ticks(150)
 	# Approach from the west, then tap with the right stick at rest.
 	if not await walk(382) or not await walk(425) or not await stand(544): return false
+	if not proof(guard.state == &"idle" and absf(hopper.motor.position.y-546)<1,"pulse faces grounded shell"): return false
 	touch.tap(touch.controls.skill_center)
 	var width := 0.0
 	var hit := false
@@ -113,8 +123,15 @@ func workshop() -> bool:
 		hit = hit or bell.health.current < bell.health.capacity
 	print("P18 wave ",width," hit ",hit," lift ",lift.motion_running)
 	if not proof(width>60 and hit and lift.motion_running,"forward wave starts hoist"): return false
+	if not proof(contacts.size()==2 and contacts[0][0]=="hopper" and contacts[1][0]=="bell" and contacts[0][1]==contacts[1][1] and hopper.health.terminal,"one wave through hopper and bell"): return false
 	await ticks(150)
-	return proof(not bell.health.terminal and s.services.ledger().gold==wallet and s.controller.actor_resources.health.current==hp,"harmless practice and reform")
+	if not proof(not bell.health.terminal and s.services.ledger().gold==wallet and s.controller.actor_resources.health.current==hp,"harmless practice and reform"): return false
+	var restart := (host as Stage).retry_memory()
+	await stop_host()
+	await boot(restart)
+	s = host.active
+	hopper = s.room.enemies.hopper_workshop
+	return proof(hopper.health.terminal and s.state.has(PULSE) and s.services.ledger().gold==wallet,"defeat persists without repeat income")
 
 func return_to_bench() -> bool:
 	if not await walk(425): return false

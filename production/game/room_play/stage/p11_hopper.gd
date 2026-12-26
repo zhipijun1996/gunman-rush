@@ -3,7 +3,7 @@ extends RefCounted
 ## and room ledger own HP, accepted hits, death, refresh and re-entry.
 
 static func attach(session: OrdinaryRoomSession, id: String, sole: Vector2,
-		radius := 260.0, stride := 90.0) -> EnemyActor:
+		radius := 260.0, stride := 90.0, reaction: Reaction = null) -> EnemyActor:
 	var body := EnemyFactory.create_for_behavior(&"hopper", {"patrol_speed":0.0})
 	var actor := body.get_node("Actor") as EnemyActor
 	var hp := actor.definition.health_definition
@@ -21,7 +21,7 @@ static func attach(session: OrdinaryRoomSession, id: String, sole: Vector2,
 	pose.z_index = 5
 	body.add_child(pose)
 	session.room.add_child(body)
-	var reaction := Reaction.new()
+	if reaction == null: reaction = Reaction.new()
 	reaction.stride = stride
 	# Leaves pass bullets and sight. The solid risers still screen a jump.
 	for node in session.room.get_children():

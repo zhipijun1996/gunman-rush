@@ -158,7 +158,10 @@ class BriefTest(unittest.TestCase):
                   brief.STAGE / "p11_hopper.gd", brief.STAGE / "p11_coin.gd"]
         for file in inputs:
             plan = self.plan("integration", file)
-            self.assertEqual(plan["rooms"], ["P11"])
+            shared = file.name == "p11_hopper.gd"
+            self.assertEqual(plan["rooms"], ["P11", "P18"] if shared else ["P11"])
+            if shared:
+                self.assertIn("res://tests/room_play_p18.gd", [cmd[-1] for cmd in plan["checks"]])
             self.assertTrue(set(map(str, inputs)) <= set(plan["read"]))
             self.assertFalse(plan["missing_replay"])
             checks = [cmd[-1] for cmd in plan["checks"]]

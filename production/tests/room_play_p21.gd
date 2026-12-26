@@ -8,8 +8,9 @@ const INCOME := "income:enc_P21"
 func run() -> void:
 	seed(86)
 	working_room = "P21"
+	var both := await hold_perch(true) and await hold_perch(false)
 	await start_host()
-	var ok := await street() and await tower_trip() and await cellar_trip()
+	var ok := both and await street() and await tower_trip() and await cellar_trip()
 	if ok:
 		save_review_arrival("P21")
 		ok = proof(await use_vertical_door("P08","d400") and await stand(1659),"reverse d400 landing") \
@@ -65,6 +66,52 @@ func cellar_trip() -> bool:
 func enter_yard() -> bool:
 	return await walk(869) and await stand(325) and await walk(959) and await stand(557)
 
+func decks_match(battle: bool) -> bool:
+	var rig := host.active.get_node("YardRig") as Stage.Yard.YardRig
+	if rig.decks.size() != 4 or rig.folded != battle: return false
+	for i in 4:
+		var body := rig.decks[i]
+		if body.collision_layer != (0 if battle and i < 2 else 1): return false
+		var shape := body.get_node("CollisionShape2D") as CollisionShape2D
+		var rect := shape.global_transform * shape.shape.get_rect()
+		if not shape.one_way_collision or shape.disabled: return false
+		if rect != body.get_meta(&"world_ground"): return false
+		if battle and i >= 2:
+			if rect != (Rect2(752,491,96,12) if i == 2 else Rect2(1152,479,96,12)): return false
+		elif rect != rig.open[i]: return false
+	return true
+
+# Two independent direct starts. Walk underneath and jump through the actual
+# one-way shape after the gates seat, then leave both sticks untouched.
+func hold_perch(west: bool) -> bool:
+	var stage := Stage.new()
+	stage.start_room = "P21"
+	host = stage
+	host.room_changed.connect(rebind)
+	root.add_child(host)
+	await ticks(10)
+	var at := Vector2(800,473) if west else Vector2(1220,461)
+	var s := host.active
+	var boss := s.encounters[0].boss.encounter as BellstriderEncounter
+	var started := decks_match(false) and await enter_yard()
+	await ticks(140)
+	var reached := started and decks_match(true) and await walk(at.x) and await jump(at.x,at.y)
+	var hp := s.controller.actor_resources.health.current
+	var locked := false
+	var hit := false
+	if reached:
+		for frame in 420:
+			await physics_frame
+			if boss.mode == &"lob_lock" and (at+Vector2.DOWN*18).distance_to(boss.locked_point)<5:
+				locked = true
+			if s.controller.actor_resources.health.current < hp:
+				hit = locked and boss.mode == &"lob" and decks_match(true)
+				print("P21 hold ",at," lock ",boss.locked_point," health ",hp," -> ",s.controller.actor_resources.health.current)
+				break
+	var ok := proof(reached and hit,"short deck "+str(at)+" receives a real locked bell")
+	await stop_host()
+	return ok
+
 func defeat_and_retry() -> bool:
 	var s := host.active
 	var gold: int = s.services.ledger().gold
@@ -76,7 +123,8 @@ func defeat_and_retry() -> bool:
 	if not proof(at_house(WEST) and await stand(CHARGER.y) and host.active.state.value.cycle == cycle+1 and host.active.services.ledger().gold == gold,"death returns to west station"): return false
 	if not await walk(DOOR.x) or not await enter_or_leave("") or not await cellar_trip(): return false
 	var fight := host.active.encounters[0]
-	return proof(fight.boss != null and not fight.arena.started and not host.active.state.has(WON),"fresh attempt")
+	return proof(fight.boss != null and not fight.arena.started and not host.active.state.has(WON)
+		and fight.boss.encounter.health.current == 200 and decks_match(false),"fresh attempt")
 
 func victory() -> bool:
 	var s := host.active
@@ -88,37 +136,59 @@ func victory() -> bool:
 	var sealed := false
 	var phase_two := false
 	var stable := true
-	# Use the same sidearm and evasive touch policy as plains_p21_route.
-	for frame in 2400:
+	# Stay on the ground for aimed shots, jump into an approaching charge
+	# and move clear of the lock during flight. No changes to the controller.
+	var hold_until := -1
+	var boost_at := -1
+	var fire_at := 0
+	for frame in 3900:
 		await physics_frame
 		if host.active != s or s.controller.actor_resources.health.terminal: return false
 		stable = stable and is_equal_approx(s.camera.zoom.x,1.6) and s.camera.get_screen_center_position().distance_to(Vector2(1000,350)) < .01
+		stable = stable and decks_match(fight.arena.sealed and not fight.arena.cleared)
 		warned = warned or fight.arena.drop_warning > 0
 		sealed = sealed or fight.arena.screen_seal.collision_layer == 1
 		phase_two = phase_two or boss.stage_phase == 2
 		if boss.health.terminal: break
 		var gap := boss.motor.position.x - s.player.position.x
 		var side := signf(-gap)
-		if boss.motor.position.x + side * 180 < 645 or boss.motor.position.x + side * 180 > 1355: side = -side
-		var dx := clampf(boss.motor.position.x + side * 180,645,1355) - s.player.position.x
-		touch.move(signf(dx) if absf(dx)>14 else 0.0)
+		if boss.motor.position.x + side * 195 < 645 or boss.motor.position.x + side * 195 > 1355: side = -side
+		var dx := clampf(boss.motor.position.x + side * 195,645,1355) - s.player.position.x
+		var roll := boss.mode == &"roll" and gap * boss.direction < 0
+		if roll: dx = gap
+		touch.move(signf(dx) if absf(dx)>12 else 0.0)
 		if not boss.accepts_combat_damage(): continue
-		if s.player.is_on_floor():
-			var evade := boss.mode in [&"roll",&"lob_lock"] and absf(gap)<170
-			for shot: BossProjectile in boss._projectiles:
-				if is_instance_valid(shot) and shot is BellstriderRingProjectile and absf(shot.global_position.x-s.player.position.x)<90:
-					evade = true
-			if evade: touch.jump(true)
-		if frame%20 == 6: touch.jump(false)
-		if frame%21 == 0 and absf(gap)<310:
+		if frame == hold_until: touch.jump(false)
+		if frame == boost_at:
+			touch.fire(Vector2.DOWN)
+			fire_at = frame + 26
+		if not s.player.is_on_floor(): continue
+		var evade := roll and absf(gap)<255
+		if boss.mode == &"lob" and boss.clock < .51 and absf(boss.locked_point.x-s.player.position.x)<105: evade = true
+		for shot: BossProjectile in boss._projectiles:
+			if is_instance_valid(shot) and shot is BellstriderRingProjectile and not shot.spent and absf(shot.global_position.x-s.player.position.x)<85:
+				evade = true
+		if evade:
+			touch.jump(true)
+			hold_until = frame + 17
+			if roll: boost_at = frame + 9
+		elif boss.mode in [&"roll_warning",&"combo_warning"] and boss.clock<.4:
+			continue # Keep a recoil shot for the high bell.
+		elif frame >= fire_at and absf(gap)<350 and not roll:
 			var bell := boss.motor.to_global(boss.core_offset())
 			var muzzle := (s.player.get_node("CourierVisual") as CourierVisual).muzzle_position(s.player.position.direction_to(bell))
 			touch.fire(muzzle.direction_to(bell))
+			fire_at = frame + 26
 	touch.move(0)
 	touch.jump(false)
 	if not proof(stable and warned and sealed and phase_two and boss.health.terminal,"single screen and both phases"): return false
+	print("P21 hits ",boss._accepted_hits," total ",boss._accepted_damage," health ",s.controller.actor_resources.health.current)
+	if not proof(boss._accepted_hits == 40 and boss._accepted_damage == 200
+		and boss.health.capacity == 200 and not s.state.has(WON),"40 upper bell hits before settlement"): return false
+	var original := load("res://resources/bosses/bellstrider.tres") as BellstriderDefinition
+	if not proof(original.health_definition.max_health == 40 and original != boss.definition,"shared campaign unchanged"): return false
 	await ticks(145)
-	if not proof(fight.arena.cleared and not s.state.has(WON) and s.services.ledger().gold == wallet,"release before confirmation"): return false
+	if not proof(decks_match(false) and fight.arena.cleared and not s.state.has(WON) and s.services.ledger().gold == wallet,"release before confirmation"): return false
 	if await side("P18","d401",1) or not proof(host.last_error == "passage_requirements_unmet" and host.active == s,"d401 refused before confirmation"): return false
 	touch.move(0)
 	if not await walk(fight.position.x) or not await stand(557): return false
@@ -143,4 +213,4 @@ func revisit() -> bool:
 	if not proof(host.active.room.room_id == "P18" and not host.active.state.has("intro_active_skill"),"reopen before claim"): return false
 	if not await side("P21","d401",-1) or not await stand(557): return false
 	var fight := host.active.encounters[0]
-	return proof(fight.arena.cleared and not fight.boss and host.active.services.ledger().gold == gold and MetaSaveService.canonical_json(host.active.state.value.receipts[INCOME]) == receipt,"cleared return without second purse")
+	return proof(decks_match(false) and fight.arena.cleared and not fight.boss and host.active.services.ledger().gold == gold and MetaSaveService.canonical_json(host.active.state.value.receipts[INCOME]) == receipt,"cleared return without second purse")

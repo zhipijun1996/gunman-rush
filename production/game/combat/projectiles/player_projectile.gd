@@ -225,6 +225,7 @@ func _sweep_path(origin: Vector2, motion: Vector2, wing: bool, barrel_sweep := f
 			if items != null and event.bullet: owner_controller.item_runtime.scene.mark(query.transform.origin,receiver)
 			event.chill_seconds=chill_seconds;event.chill_speed_scale=chill_speed_scale
 			var context := {"session_id": session_id, "event_id": "%d:%d:%d" % [owner_id, session_id, shot_id], "source_actor_id": owner_id, "target_actor_id": receiver.actor_id, "target_epoch": receiver.damage_epoch, "attack_id": shot_id, "shot_id": shot_id, "amount": amount, "damage_type": &"projectile", "skill_attack": skill_attack, "hit_direction": direction, "fired_airborne": fired_airborne, "fired_from": fired_from, "source_faction": faction, "hit_point": query.transform.origin, "on_committed": owner_controller.shoot_ability.item_hit_committed.bind(event)}
+			if tide_wave != null: context["tide_wave"] = true
 			var accepted := receiver.receive_damage(context)
 			_hit_targets[target_key] = true
 			can_pierce = accepted and receiver.faction == &"enemy" and (pierce_enemies or (not skill_attack and art_kind == &"bullet" and _pierced < extra_enemy_pierces))

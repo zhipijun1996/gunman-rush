@@ -1,6 +1,7 @@
 extends Node2D
 ## The same chime, travelling hoist, and fixed ledges serve both views.
 ## This layer is behind the room and reads the actors' committed poses.
+const Workshop = preload("../stage/p18.gd")
 const Valley = preload("p18_valley.gd")
 const Grain = preload("p18_reeds.gd")
 const Wave = preload("res://game/combat/weapons/presentation/tide_wave_visual.gd")
@@ -9,6 +10,14 @@ const COPPER := Color("bb7840")
 const LIGHT := Color("ffe5a1")
 
 var session: OrdinaryRoomSession
+var hopper: EnemyActor
+var pulse_hit_id := -1
+var armor := Node2D.new()
+var block_time := 1.0
+var block_at: Vector2
+var block_side := 0.0
+var crack_time := 1.0
+var crack_at: Vector2
 var bell: EnemyActor
 var hoist: WorldMovingPlatform
 var grain := Grain.new()
@@ -22,6 +31,13 @@ var paint := Node2D.new()
 
 func attach(s: OrdinaryRoomSession) -> void:
 	session = s
+	hopper = s.room.enemies.hopper_workshop
+	var sparring := hopper.attack_behavior as Workshop.Sparring
+	sparring.deflected.connect(_block)
+	hopper.damageable.damaged.connect(_crack)
+	armor.z_index = 18
+	add_child(armor)
+	armor.draw.connect(_shell)
 	bell = s.room.enemies.test_bell
 	hoist = s.room.element_runtime.nodes.tuning_hoist
 	bell.damageable.damaged.connect(_hit)
@@ -57,6 +73,10 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	if session.content_sites.hint.visible:
 		session.content_sites.hint.position.y = site.y-81
+	block_time += delta
+	crack_time += delta
+	if not hopper.health.terminal or crack_time < .65 or block_time < .4:
+		armor.queue_redraw()
 	strike += delta
 	elapsed += delta
 	if not claimed and session.content_sites.done(WorldContentSites.INTRO_PULSE):
@@ -191,3 +211,48 @@ func _trial() -> void:
 		paint.draw_line(start,end,Wave.HOT,2)
 		Wave._spark(paint,end,Vector2(7,11),Wave.HOT)
 	if active: _halo(socket,Wave.SUN,fade)
+
+func _block(at: Vector2, side: float) -> void:
+	block_at = at
+	block_side = side
+	block_time = 0
+
+func _crack(hit: Dictionary) -> void:
+	if hit.get("tide_wave",false): pulse_hit_id = hit.shot_id
+	if hopper.health.terminal:
+		crack_at = hopper.motor.global_position
+		crack_time = 0
+
+func _shell() -> void:
+	# The brass rim follows the lowered shell, never the airborne weak point.
+	if not hopper.health.terminal and hopper.attack_behavior.state != &"attack":
+		var face := hopper.brain.direction
+		var center := hopper.motor.global_position
+		center.y += 4 if hopper.attack_behavior.state != &"idle" else -2
+		var angle := PI if face < 0 else 0.0
+		armor.draw_arc(center,17,angle-.83,angle+.83,12,BLACK,5)
+		armor.draw_arc(center,17,angle-.83,angle+.83,12,Wave.SUN,2.4)
+	if block_time < .36:
+		var fade := 1.0-smoothstep(.11,.36,block_time)
+		var t := block_time/.36
+		var end := block_at+Vector2(-68*block_side*t,-93*t+43*t*t)
+		var start := end+Vector2(26*block_side,20)*minf(1,t*4)
+		armor.draw_line(start,end,Color(BLACK,fade),5)
+		armor.draw_line(start,end,Color(Wave.SUN,fade),2.5)
+		if fade > .10: Wave._spark(armor,end,Vector2(4,5)*fade,Wave.HOT)
+		var flash := 1.0-smoothstep(.06,.23,block_time)
+		if flash > .08:
+			Wave._spark(armor,block_at,Vector2(13,23)*flash,Wave.SUN)
+			Wave._spark(armor,block_at,Vector2(10,16)*flash,Wave.HOT)
+	if crack_time < .60:
+		var t := crack_time/.60
+		var fade := 1.0-smoothstep(.29,.60,crack_time)
+		armor.draw_arc(crack_at,9+27*t,0,TAU,32,Color(Wave.FOAM,fade),2)
+		if fade < .06: return
+		for i in 7:
+			var axis := Vector2.from_angle(-PI*.92+i*.44)
+			var tip := crack_at+axis*(37+12*(i%3))*t+Vector2(8*t,54*t*t-30*t)
+			var edge := axis.rotated(t*6+i)*6*fade
+			var sliver := PackedVector2Array([tip-edge,tip+edge,tip+edge.orthogonal()*.85])
+			armor.draw_colored_polygon(sliver,Color("fd7853") if i%2 else Wave.SUN)
+			armor.draw_line(tip-edge,tip+edge,BLACK,1.6)

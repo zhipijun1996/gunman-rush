@@ -70,6 +70,8 @@ def components(room, details, art):
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
         if key in {"P21", "P18"}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
+        if key == "P18":
+            paths.add(STAGE / "p11_hopper.gd")
         if key == "P11":
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob("p11*.gd"))
         if key in catalog.REWARD_APPROACHES:

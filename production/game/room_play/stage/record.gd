@@ -110,19 +110,32 @@ func _tide(s: OrdinaryRoomSession, row: Dictionary) -> void:
 	row.active = s.controller.active
 	row.award = s.acquisition.active
 	row.error = host.last_error
+	row.fired = row.events.count("shot")
 	if s.room.room_id == "P21":
 		var fight := s.encounters[0]
 		row.warning = fight.arena.drop_warning
 		row.sealed = fight.arena.screen_seal.collision_layer != 0
 		row.cleared = fight.arena.cleared
 		row.confirm_hint = fight.hint.visible
+		var rig := s.get_node_or_null("YardRig")
+		if rig:
+			row.platforms = 0
+			for deck: StaticBody2D in rig.decks:
+				if deck.collision_layer != 0: row.platforms += 1
 		if fight.boss:
 			var boss := fight.boss.encounter as BellstriderEncounter
 			var core := boss.motor.to_global(boss.core_offset())
 			row.boss = {"mode":boss.mode,"phase":boss.stage_phase,"hp":boss.health.current,
+				"hits":boss._accepted_hits,"lock":[boss.locked_point.x,boss.locked_point.y],
 				"x":boss.motor.position.x,"y":boss.motor.position.y,"core":[core.x,core.y],
 				"vulnerable":boss.accepts_combat_damage(),"defeated":fight.boss.defeated()}
 		return
+	var hopper: EnemyActor = s.room.enemies.get("hopper_workshop")
+	if hopper:
+		var reaction := hopper.attack_behavior
+		row.hopper = {"hp":hopper.health.current,"state":reaction.state,
+			"armored":not hopper.health.terminal and reaction.state != &"attack",
+			"blocked":reaction.get("blocked_hits").size(),"pulse_hit_id":host.tide_view.get("pulse_hit_id")}
 	var hoist := s.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
 	row.hoist = hoist.motion_running
 	row.deck = [hoist.position.x,hoist.position.y]

@@ -7,29 +7,25 @@ godot --path production --script res://game/room_play/run.gd -- P21 d400
 godot --path production --script res://game/room_play/run.gd -- P18 d401
 ```
 
-## 复现
+## 第二轮复现
 
 ```sh
-godot --headless --fixed-fps 60 --path production --script res://game/room_play/run.gd -- P21 d400 "$PWD/tools/room_play/tide/boss.keys" /tmp/boss.json world
-godot --headless --fixed-fps 60 --path production --script res://game/room_play/run.gd -- P18 d401 "$PWD/tools/room_play/tide/crest.keys" /tmp/crest.json world
+godot --headless --fixed-fps 60 --path production --script res://game/room_play/run.gd -- P21 d400 "$PWD/tools/room_play/tide/journey.keys" /tmp/journey.json world
+godot --headless --fixed-fps 60 --path production --script res://game/room_play/run.gd -- P18 d401 "$PWD/tools/room_play/tide/practice.keys" /tmp/practice.json world
 ```
 
-每行输入为持续物理步数、按键串和可选瞄准向量。L、R 移动，J 跳，D 下穿，F 射击，S 技能，E 互动。按键串是回放协议。大波沿技能方向出膛，触控轻点默认朝向，拖动可改方向。普通子弹没有这道波面。`boss.keys` 到战后过门。`crest.keys` 从左口入场领招，跳射观察完整展开。d011 尚无 P09 接收端。
-
-## 连续录像
-
-以相同参数换输入和输出路径。素材来自同一试玩宿主，按 60 步每秒输入，每两步实录一帧。连续录像以外的单项试招和接缝另起内存局。
+每行输入为持续物理步数、按键串和可选瞄准向量。L、R 移动，J 跳，D 下穿，F 射击，S 技能，E 互动。按键串是回放协议。大波沿技能方向出膛，触控轻点默认朝向，拖动可改方向。普通子弹没有这道波面。
 
 | 输入 | 起点 | 核对 |
 | --- | --- | --- |
-| first.keys | P21 d400 | 开战、换阶段、胜后确认、东口转场、亲自领招、跃起放波、击铃升台 |
+| journey.keys | P21 d400 | 两块检修台、40 次有效命中、确认胜利、主动领招、普攻被挡、脉冲穿透击铃、升台 |
+| duel.keys | P21 d400 | 同一条实战直到进入 P18 落稳 |
+| practice.keys | P18 d401 | 只看调律台和蚱蜢，不赠技能 |
 | passage.keys | P21 d400 | 战前从井口退回小镇再进入 |
-| return.keys | P18 d401 | 未领招退回战场再折返，避免重复战斗与结算 |
+| return.keys | P18 d401 | 未领招退回战场再折返，不重开战斗 |
 
-专项回归使用 production 中的 tests/tide_wave.gd、tests/room_play_p21.gd 和 tests/room_play_p18.gd。P21 测试从小镇实走获取进入许可，P18 测试可读取其送出的抵达槽另测存档恢复和失败回滚。
+脚本采用 60 Hz。F 和 S 是普通枪与技能输入，房间切换不会重新灌入测试进度。P18 领取后即允许走固定板路线，P09 仍未接入。录制包含领招时，采集节点要在暂停期间继续工作。
 
-## 二阶段对照
+## 首版旧输入
 
-同一 P21 d400 起点换用 `second.keys`，共 1496 步。主片持续命中，巡航机换阶段时即被打倒。这份输入留下两次抛射的时间，玩家分别避开后再打倒。补片为第 500 至 1219 步的连续原速画面。两条路线都在确认时结算 45 金币并进入 P18。
-
-若录制带调律台领取的片段，需要让录制节点在游戏树暂停期间继续处理渲染。送审包内的 `build/tide/film/continuous.gd` 设置 `record.process_mode = Node.PROCESS_MODE_ALWAYS`，没有跳过领取画面。
+`boss.keys`、`first.keys`、`second.keys`、`crest.keys` 对应首版源码 `3c0250939`。前版巡航机生命为 40，试招时没有蚱蜢。请在对应版本重放旧输入。

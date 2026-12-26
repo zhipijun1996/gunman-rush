@@ -212,6 +212,10 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		Well.attach(active)
 	elif id == "P17":
 		Niche.attach(active)
+	elif id == "P21":
+		Yard.attach(active)
+	elif id == "P18":
+		Workshop.attach(active)
 	if id == "P10":
 		Mill.attach(active)
 		mill_view = MillView.new()

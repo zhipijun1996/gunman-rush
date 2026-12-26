@@ -1,5 +1,6 @@
 extends Node2D
 ## One fixed view. All movement and settlement belong to WorldRoomEncounter.
+const Yard = preload("../stage/p21.gd")
 const YardSky = preload("p21_sky.gd")
 const Crest = preload("res://game/combat/weapons/presentation/tide_wave_visual.gd")
 const SIGNAL_TIME := .18
@@ -13,6 +14,7 @@ var session: OrdinaryRoomSession
 var fight: WorldRoomEncounter
 var boss: BellstriderEncounter
 var shots: Array[BellstriderRingProjectile] = []
+var rig: Yard.YardRig
 var decks: Array[Rect2] = []
 var court: Rect2
 var bell: Vector2
@@ -29,8 +31,8 @@ func attach(s: OrdinaryRoomSession) -> void:
 	session = s
 	fight = s.encounters[0]
 	court = FixedWorldProvider.rect(s.active_document.bounds)
-	for id in ["door_receiving_sill","service_balcony","west_inspection","east_inspection"]:
-		decks.append(FixedWorldProvider.rect(s.active_document.entities[id].properties.rect))
+	rig = s.get_node("YardRig")
+	decks = rig.open.duplicate()
 	bell = Vector2(fight.position.x+23,decks[3].end.y+34)
 	confirmed = s.state.has("encounter_P21_clear")
 	bends.resize(int(court.size.x)+1)
@@ -132,7 +134,9 @@ func _draw() -> void:
 	draw_polygon(PackedVector2Array([Vector2(span[0],125),Vector2(span[1],125),Vector2(span[1]+60,410),Vector2(span[0],410)]),
 		PackedColorArray([Color("fffac73d"),Color("fffac73d"),Color.TRANSPARENT,Color.TRANSPARENT]))
 	for i in decks.size():
-		_deck(decks[i],i)
+		if rig.decks[i].collision_layer:
+			decks[i] = rig.decks[i].get_meta(&"world_ground")
+			_deck(decks[i],i)
 	_gate_signals()
 	_field()
 	if fight.arena.cleared:
@@ -158,11 +162,20 @@ func _deck(rect: Rect2, index: int) -> void:
 			draw_rect(Rect2(x-4,rect.end.y,8,court.end.y-rect.end.y),Color("274558"))
 			draw_rect(Rect2(x-7,rect.end.y+15,14,5),Color("ad8256"))
 			draw_rect(Rect2(x-10,court.end.y-13,20,13),INK)
-	draw_rect(rect,INK)
-	draw_rect(Rect2(left+2,top+3,rect.size.x-4,5),Color("695246"))
-	for i in range(int(left)+12,int(right)-8,16):
-		draw_rect(Rect2(i,top+5,3,3),BRASS)
-	if index>=2: draw_rect(Rect2(left,top,rect.size.x,2),RIM if index!=3 else Color("dbb375"))
+	if index<2:
+		draw_rect(rect,INK)
+		draw_rect(Rect2(left+2,top+3,rect.size.x-4,5),Color("695246"))
+		for i in range(int(left)+12,int(right)-8,16):
+			draw_rect(Rect2(i,top+5,3,3),BRASS)
+	else:
+		# Brass ribs with open gaps. Ordinary bullets fit through the
+		# grating while the larger falling bell lands on its top edge.
+		draw_rect(Rect2(left,top,rect.size.x,3),INK)
+		draw_rect(Rect2(left,top,rect.size.x,1.6),RIM)
+		draw_rect(Rect2(left,rect.end.y-2,rect.size.x,2),INK)
+		for i in range(int(left)+10,int(right)-9,12):
+			draw_line(Vector2(i,top+3),Vector2(i+4,rect.end.y-1),INK,4)
+			draw_line(Vector2(i,top+3),Vector2(i+4,rect.end.y-1),BRASS,1.6)
 	for x: float in [left+2,right-8]:
 		draw_rect(Rect2(x,top+2,6,rect.size.y-3),BRASS)
 		draw_rect(Rect2(x+2,top+4,2,3),INK)
@@ -279,11 +292,30 @@ func _answer() -> void:
 	Crest._band(self,crest,width,-1,-7,Crest.HOT,Crest.HOT)
 
 func _draw_cues() -> void:
-	# The native beam caps share this exact edge with the timber below.
+	# During the gate countdown mark only the edges due to retract.
+	var warning := fight.arena.drop_warning
+	if warning>0:
+		var flash := Color("ff7c38").lerp(RIM,.5+.5*cos(16*warning))
+		for i in decks.size():
+			var box := rig.open[i]
+			if i>=2:
+				if i==3: box.position.x += Yard.SHORT_WIDTH
+				box.size.x -= Yard.SHORT_WIDTH
+			for x in range(int(box.position.x)+6,int(box.end.x)-6,14):
+				cues.draw_line(Vector2(x,box.position.y+9),Vector2(x+5,box.position.y+3),flash,2.5)
 	for i in 2:
+		if not rig.decks[i].collision_layer: continue
 		var deck := decks[i]
 		cues.draw_rect(Rect2(deck.position,Vector2(deck.size.x,1.7)),RIM)
 	if not is_instance_valid(boss) or not boss.active: return
+	if boss.accepts_combat_damage():
+		# Brackets follow the moving upper bell even in the recovery pose.
+		var center := boss.motor.to_global(boss.core_offset())
+		var radius := 23.0 + 1.5*sin(elapsed*5)
+		for corner in 4:
+			var angle := PI*.25+corner*PI*.5
+			cues.draw_arc(center,radius,angle-.26,angle+.26,9,INK,4)
+			cues.draw_arc(center,radius,angle-.26,angle+.26,9,RIM,2)
 	var amber := Color("ff713a")
 	var red := Color("832733")
 	if boss.mode in [&"ring_warning",&"roll_warning",&"combo_warning"]:
