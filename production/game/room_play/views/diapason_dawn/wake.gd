@@ -43,10 +43,11 @@ func _seed(reed: Grain.Reed, index: int) -> void:
 	var left := Vector2.LEFT*1.1
 	var tint := Color("265962").lerp(Wave.SEA,wake*.82)
 	var shoulder := bend.lerp(tip,.28)
+	var cross := shoulder.direction_to(tip).orthogonal()*1.1
 	var knee := foot.lerp(bend,.74)
 	swath.mark([foot+left,foot-left,knee-left*.78,knee+left*.78],tint)
-	swath.mark([knee+left*.78,knee-left*.78,shoulder-left*.66,shoulder+left*.66],tint)
-	swath.mark([shoulder+left*.66,shoulder-left*.66,tip-left*.45,tip+left*.45],tint.lerp(Color("6fae93"),.37))
+	swath.mark([knee+left*.78,knee-left*.78,shoulder-cross*.66,shoulder+cross*.66],tint)
+	swath.mark([shoulder+cross*.66,shoulder-cross*.66,tip-cross*.52,tip+cross*.52],tint.lerp(Color("6fae93"),.37))
 	var flip := 1. if index%2 else -1.
 	var sweep := .5+.5*cos(reed.seed*.19+index*.81)
 	var h := (reed.height*.72+16.)*(.29+sweep*.28)
@@ -73,7 +74,11 @@ func _seed(reed: Grain.Reed, index: int) -> void:
 	if wake>.04:
 		_halo(tip,Vector2(15,18),Wave.FOAM,.56*wake)
 		var mote := tip+Vector2(reed.push*24.*reed.age,-reed.age*37.)
-		_spark(mote,Vector2(2.6,4)*wake,Wave.HOT)
+		# Triangulate at full size near zero. Tiny translated tips lose their
+		# signed area at the far end of the gallery, before the fade ends.
+		draw_set_transform(mote,0.,Vector2.ONE*wake)
+		_spark(Vector2.ZERO,Vector2(2.6,4),Wave.HOT)
+		draw_set_transform(Vector2.ZERO)
 
 # An oblique flash on the underside of the training rail tracks the actual
 # surviving edge of the crest. Never continue it past wall clipping.
@@ -113,4 +118,6 @@ func _stairs(age: float) -> void:
 		for side: int in [-1,1]:
 			var joint := rise+width*side
 			_halo(joint,Vector2(21.,15.),Wave.FOAM,.68*flash)
-			_spark(joint,Vector2(6.,8.)*flash,Wave.HOT)
+			draw_set_transform(joint,0.,Vector2.ONE*flash)
+			_spark(Vector2.ZERO,Vector2(6.,8.),Wave.HOT)
+			draw_set_transform(Vector2.ZERO)

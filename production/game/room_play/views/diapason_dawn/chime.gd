@@ -144,4 +144,6 @@ func _answer(at: Vector2, t: float) -> void:
 	_halo(socket,Vector2(58,41),Wave.SUN,.79*flare)
 	if flare>.02:
 		_arc(socket,9.+t*16.,0.,TAU,Color(Wave.FOAM,flare),1.7)
-		_spark(socket,Vector2(10,13)*flare,Wave.HOT)
+		draw_set_transform(socket,0.,Vector2.ONE*flare)
+		_spark(Vector2.ZERO,Vector2(10,13),Wave.HOT)
+		draw_set_transform(Vector2.ZERO)

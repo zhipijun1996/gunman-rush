@@ -29,3 +29,15 @@ godot --headless --fixed-fps 60 --path production --script res://game/room_play/
 ## 首版旧输入
 
 `boss.keys`、`first.keys`、`second.keys`、`crest.keys` 对应首版源码 `3c0250939`。前版巡航机生命为 40，试招时没有蚱蜢。请在对应版本重放旧输入。
+
+## 正式视图的近地特效
+
+从 P18 左口领招。`seed-sweep.keys` 直接前移挥波，`seed-aim.keys` 先换角度点射，贴近麦丛再挥波。两次都稍偏上，覆盖穗秆受压、回弹与细小火花收束。用正式渲染逐帧核对这两段，检查绘制日志，纯逻辑回放无法验证。
+
+```sh
+export SUNRISE_ROOT="$(mktemp -d)"
+python3 -B tools/room_play/sunrise/film.py seed-sweep P18 d401 tide/seed-sweep.keys --stills --samples "$(seq -s, 303 369)" --release
+python3 -B tools/room_play/sunrise/film.py seed-aim P18 d401 tide/seed-aim.keys --stills --samples "$(seq -s, 475 606)" --release
+```
+
+显示号和软件渲染配置见[实录工具](../sunrise/README.md)。

@@ -139,7 +139,9 @@ func _take(at: Vector2, pose: WorldAcquisitionPresentation, age: float, shine: f
 				path.append(start.bezier_interpolate(middle,tip+Vector2(14*side,-24),tip,t))
 			var alpha := sin(PI*u)
 			draw_polyline(path,Color(Wave.SUN,alpha),1.9,true)
-			_spark(path[-1],Vector2(3,5)*alpha,Wave.HOT)
+			draw_set_transform(path[-1],0.,Vector2.ONE*alpha)
+			_spark(Vector2.ZERO,Vector2(3,5),Wave.HOT)
+			draw_set_transform(Vector2.ZERO)
 		if shine>.03:
 			var angle := turn+age*2.
 			_arc(tip,19.+age*11.,angle,angle+1.68,Color(Wave.FOAM,.8*shine),1.6)

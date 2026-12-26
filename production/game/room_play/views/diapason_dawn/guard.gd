@@ -37,7 +37,10 @@ func _glance(at: Vector2, side: float, t: float) -> void:
 	var fade := smoothstep(.065,.12,t)*(1.-smoothstep(.19,.34,t))
 	draw_line(start,end,Color(INK,.79*fade),3.85,true)
 	draw_line(start,end,Color(Wave.SUN,fade),1.82,true)
-	if fade>.04: _spark(end,Vector2(4,6)*fade,Wave.HOT)
+	if fade>.04:
+		draw_set_transform(end,0.,Vector2.ONE*fade)
+		_spark(Vector2.ZERO,Vector2(4,6),Wave.HOT)
+		draw_set_transform(Vector2.ZERO)
 
 func _split(at: Vector2, age: float, face: float) -> void:
 	var fade := 1.-smoothstep(.2,.51,age)
