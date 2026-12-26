@@ -12,7 +12,7 @@ class CatalogTest(unittest.TestCase):
     def test_registry_is_not_the_entire_campaign(self):
         index = catalog.registry(catalog.documents())
         self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09",
-                                         "P10", "P11", "P12", "P16", "P17", "P18", "P19", "P20", "P21"])
+                                         "P10", "P11", "P12", "P14", "P16", "P17", "P18", "P19", "P20", "P21"])
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
         self.assertEqual(index["P04"], dict(source="production/rooms/play/P04.json", entry="right",
@@ -23,6 +23,10 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P11"], dict(source="production/rooms/world/P11.json", entry="d013",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p11.gd"))
+        self.assertEqual(index["P14"], dict(source="production/rooms/world/P14.json", entry="d018",
+                                             view="formal", alternate="geometry",
+                                             assembly="production/game/room_play/stage/p14.gd",
+                                             scenery="production/game/room_play/views/p14.gd"))
         self.assertEqual(index["P12"]["source"], "production/rooms/play/P12.json")
         self.assertEqual(index["P12"]["entry"], "bottom")
         self.assertEqual(index["P08"]["view"], "formal")

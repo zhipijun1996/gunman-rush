@@ -27,7 +27,9 @@ ROOM_TESTS = {"P04": "room_play_p04", "P12": "room_play_p12"}
 # Each reward room's suite also exercises the passage from its approach.
 REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 # Native world documents with a trial assembly in the play host.
+RETURN_ROOMS = {"P14"}
 STAGED = {
+    **{key: [f"room_play_{key.lower()}"] for key in RETURN_ROOMS},
     "P21": ["room_play_p21"],
     "P18": ["room_play_p18"],
     "P09": ["room_play_p09", "room_play_p09_seams"],
@@ -36,7 +38,7 @@ STAGED = {
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", "P09", "P21", "P18", *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P09", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
 NATIVE = {
     "P06": ["plains_p06", "plains_p06_coins"],
     "P07": ["plains_p07", "plains_p07_retry"],

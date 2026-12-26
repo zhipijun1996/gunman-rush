@@ -66,9 +66,9 @@ def components(room, details, art):
         paths = {catalog.source(room), catalog.assembly(key)}
         if key in catalog.STAGED_SCENERY:
             paths.add(catalog.scenery(key))
-        if key in {"P09", "P10", "P11", "P18", "P21"}:
+        if key in {"P09", "P10", "P11", "P18", "P21", *catalog.RETURN_ROOMS}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
-        if key in {"P09", "P21", "P18"}:
+        if key in {"P09", "P21", "P18", *catalog.RETURN_ROOMS}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
         if key == "P18":
             paths.add(STAGE / "p11_hopper.gd")
@@ -238,7 +238,7 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             if key in catalog.STAGED:
                 if key in catalog.STAGED_SCENERY:
                     files.add(catalog.scenery(key))
-                if key in catalog.REWARD_APPROACHES or key in {"P09", "P10", "P11", "P18", "P21"}:
+                if key in catalog.REWARD_APPROACHES or key in {"P09", "P10", "P11", "P18", "P21", *catalog.RETURN_ROOMS}:
                     files.update(slots[key])
                 reuse[key].extend(sorted(map(str, slots[key] - {assembly, document})))
             continue

@@ -135,9 +135,10 @@ func _launch(id: String, entry: String, memory: Stage.Retry = null) -> bool:
 	stage.scripted = options.replay
 	stage.geometry = options.get("view") == "geometry"
 	stage.boundary.connect(func(edge):
-		if replay and (stage.active.room.room_id in ["P12","P09"] or (stage.active.room.room_id == "P10" and edge == "d595")):
+		var room := stage.active.room.room_id
+		if replay and (Stage.RETURN_ROOMS.has(room) or room in ["P12","P09"] or (room == "P10" and edge == "d595")):
 			stage.boundary_edge = edge
-			stage.process_mode = Node.PROCESS_MODE_DISABLED
+			_freeze()
 		else: _stop("已到试玩边界  "+edge))
 	root.add_child(stage)
 	current_scene = stage
@@ -225,17 +226,20 @@ func _observe() -> void:
 		else:
 			_stop("已到试玩边界  "+visit.passage)
 
-func _stop(message: String) -> void:
-	if replay:
-		_fail("Chain ended before input: "+message)
-		return
-	stopped = true
-	# The overlay freezes this instance until F5 replaces it. Actors and
+func _freeze() -> void:
+	# The boundary freezes this instance until F5 replaces it. Actors and
 	# projectiles with their own pausable mode must stop with their bodies.
 	for node in current_scene.find_children("*","",true,false):
 		if node.process_mode == Node.PROCESS_MODE_PAUSABLE:
 			node.process_mode = Node.PROCESS_MODE_INHERIT
 	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+
+func _stop(message: String) -> void:
+	if replay:
+		_fail("Chain ended before input: "+message)
+		return
+	stopped = true
+	_freeze()
 	var overlay := CanvasLayer.new()
 	overlay.layer = 20
 	current_scene.add_child(overlay)

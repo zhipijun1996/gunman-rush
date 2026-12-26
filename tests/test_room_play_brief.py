@@ -87,7 +87,7 @@ class BriefTest(unittest.TestCase):
     def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
         self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09",
-                                         "P10", "P11", "P12", "P16", "P17", "P18", "P19", "P20", "P21"])
+                                         "P10", "P11", "P12", "P14", "P16", "P17", "P18", "P19", "P20", "P21"])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
         self.assertIn("production/rooms/world/P06.json", plan["read"])
@@ -140,6 +140,18 @@ class BriefTest(unittest.TestCase):
                 for name in ("room_play_p18", "room_play_p21", "room_play_p08_seams",
                              "room_play_p09", "room_play_p09_seams", "world_shortcuts"):
                     self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{name}.gd"), 1)
+
+    def test_return_stages_include_views_and_real_entry_tests(self):
+        for key in sorted(brief.catalog.RETURN_ROOMS):
+            script = key.lower() + ".gd"
+            sources = (brief.WORLD / (key + ".json"), brief.STAGE / script, brief.VIEWS / script)
+            for path in sources:
+                plan = self.plan("integration", path)
+                self.assertEqual(plan["rooms"], [key])
+                self.assertTrue(set(map(str, sources)) <= set(plan["read"]))
+                self.assertFalse(plan["missing_replay"])
+                checks = [cmd[-1] for cmd in plan["checks"]]
+                self.assertEqual(checks.count("res://tests/room_play_" + script), 1)
 
     def test_shaft_routes_include_neighbour_checks_in_both_directions(self):
         files = [brief.WORLD / "P10.json", brief.STAGE / "p10.gd",

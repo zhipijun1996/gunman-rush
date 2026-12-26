@@ -17,7 +17,9 @@ const Niche = preload("p17.gd")
 const Yard = preload("p21.gd")
 const Workshop = preload("p18.gd")
 const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
+const RETURN_ROOMS := {"P14":preload("p14.gd")}
+const RETURN_VIEWS := {"P14":preload("../views/p14.gd")}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P14":"d018","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
@@ -27,6 +29,7 @@ var slot := ""
 var geometry := false
 var plane: Geometry
 var tide_view: Node2D
+var return_view: Node2D
 var mill_view: MillView
 var grapple := false
 var recoil_guard := false
@@ -53,7 +56,7 @@ class Retry extends OrdinaryRoomSession.RoomMemory:
 func retry_memory() -> Retry:
 	if not slot.is_empty() or not active.state.storage is OrdinaryRoomSession.RoomMemory: return null
 	var progress := active.state.value
-	if not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
+	if not RETURN_ROOMS.has(progress.room) and not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
 		if progress.room != "P08" or not active.state.has("town_east_wicket_open"): return null
 	var memory := Retry.new()
 	memory.saved = {"accepted":true,"payload":active.state.value.duplicate(true),"revision":active.state.revision}
@@ -75,6 +78,9 @@ func has_room(id: String) -> bool:
 
 func read_destination(id: String) -> Dictionary:
 	if not has_room(id): return {"error":"outside_plains:"+id}
+	if RETURN_ROOMS.has(id):
+		var base := super.read_destination(id)
+		return base if base.has("error") else RETURN_ROOMS[id].build(base)
 	if id == "P21":
 		var base := super.read_destination(id)
 		return base if base.has("error") else Yard.build(base)
@@ -118,7 +124,7 @@ func _known_entry(doc: Dictionary, entry: String) -> bool:
 	return false
 
 func _guarded_entry(id: String, edge: String) -> bool:
-	return id == "P09" or (id == "P08" and edge in ["d400","d008"])
+	return RETURN_ROOMS.has(id) or id == "P09" or (id == "P08" and edge in ["d400","d008"])
 
 func _check_saved_rooms(progress: Dictionary) -> String:
 	# Reject stale active and cached layouts before any P01 wake, discovery
@@ -148,6 +154,19 @@ func _check_saved_rooms(progress: Dictionary) -> String:
 			return "invalid_world_payload"
 	return ""
 
+# The city reward is outside the trial. Only an explicit, unsaved start
+# can simulate it. Direct entry and the new ledger use the same flags.
+func _return_flags() -> Array:
+	return ["W"] if active == null and storage == null and slot.is_empty() and wall_climb else []
+
+class ReturnVisit extends OrdinaryRoomSession:
+	var trial_flags: Array
+	func _fresh_state(doc: Dictionary, entry: String) -> Dictionary:
+		var fresh := super._fresh_state(doc,entry)
+		if doc.exits.has(entry): fresh.rest.point = doc.exits[entry].spawn.duplicate()
+		fresh.flags.append_array(trial_flags)
+		return fresh
+
 func startup_destination() -> Dictionary:
 	if not slot.is_empty():
 		if not slot.is_valid_identifier() or slot.length()>48: return {"ok":false,"error":"invalid_profile_id"}
@@ -167,7 +186,8 @@ func startup_destination() -> Dictionary:
 	if doc.has("play"): start_edge = Source.entry(doc,start_edge)
 	elif start_edge.is_empty(): start_edge = ENTRIES.get(start_room,RECEIVERS.get(start_room))
 	# No release, latch or workshop award is granted on a fresh start.
-	if _guarded_entry(start_room,start_edge) and not catalog.passage_access(start_room,start_edge,[]).matches:
+	var flags := _return_flags() if RETURN_ROOMS.has(start_room) else []
+	if _guarded_entry(start_room,start_edge) and not catalog.passage_access(start_room,start_edge,flags).matches:
 		return {"ok":false,"error":"passage_requirements_unmet"}
 	if TIDE_VIEWS.has(start_room) and (storage != null or start_edge != ENTRIES[start_room]):
 		return {"ok":false,"error":"passage_requirements_unmet"}
@@ -179,6 +199,10 @@ func make_session(doc: Dictionary) -> OrdinaryRoomSession:
 	if active == null and slot.is_empty() and storage == null:
 		if doc.room_id == "P21": return Yard.Trial.new()
 		if doc.room_id == "P18": return Workshop.Trial.new()
+	if RETURN_ROOMS.has(doc.room_id):
+		var session := ReturnVisit.new()
+		session.trial_flags = _return_flags()
+		return session
 	if doc.room_id == "P10":
 		var mill := Mill.Visit.new()
 		if slot.is_empty() and storage == null:
@@ -204,6 +228,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	if last_error: return
 	active.controller.shoot_ability.behavior().tide_wave_enabled = true
 	tide_view = null
+	return_view = null
 	plane = null
 	mill_view = null
 	town_view = null
@@ -217,7 +242,9 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		town_view.name = "TownView"
 		active.add_child(town_view)
 		town_view.attach(active)
-	if id == "P09":
+	if RETURN_ROOMS.has(id):
+		RETURN_ROOMS[id].attach(active)
+	elif id == "P09":
 		Approach.attach(active)
 	elif id == "P11":
 		Herd.attach(active)
@@ -243,7 +270,14 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	elif not active_doc.has("play"):
 		plane = Geometry.new()
 		plane.attach(active)
-		if id == "P09":
+		if RETURN_VIEWS.has(id):
+			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
+			return_view = RETURN_VIEWS[id].new()
+			return_view.name = "ReturnView"
+			return_view.z_index = -11
+			active.add_child(return_view)
+			return_view.attach(active)
+		elif id == "P09":
 			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
 			approach_view = ApproachView.new()
 			approach_view.name = "ApproachView"
@@ -275,6 +309,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 func select(value: bool) -> void:
 	geometry = value
 	if tide_view: tide_view.visible = not value
+	if return_view: return_view.select(value)
 	if treasure_view: treasure_view.select(value)
 	if town_view: town_view.select(value)
 	if approach_view: approach_view.select(value)
@@ -340,4 +375,9 @@ func transfer(edge: String, destination: String) -> void:
 		if catalog.passage_access(active.room.room_id,edge,state.flags,state.services.equipped).matches:
 			boundary.emit(edge)
 			return
+	if edge == "d221" and active.room.room_id == "P14":
+		await super.transfer(edge,destination)
+		if last_error == "passage_requirements_unmet":
+			notice.text = "穿过货闸需要爬墙能力。"
+		return
 	super.transfer(edge,destination)

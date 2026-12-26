@@ -63,6 +63,14 @@ func observe(replay) -> bool:
 		row.gear = s.state.value.gear_ids.carried.duplicate()
 		row.wind_y = p.wind_velocity.y
 		row.entry = s.state.value.entry
+		if Host.RETURN_ROOMS.has(s.room.room_id):
+			row.W = c.traversal.wall_enabled
+			row.D = c.traversal.double_enabled
+			row.state = str(c.traversal.state)
+			row.wall = c.traversal.state == &"wall_attach"
+			row.exit = host.boundary_edge
+			row.active = c.active
+			row.error = host.last_error
 		if s.room.room_id in ["P10","P12","Z01"]:
 			row.W = c.traversal.wall_enabled
 			row.D = c.traversal.double_enabled
