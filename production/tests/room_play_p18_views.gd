@@ -70,19 +70,46 @@ func _start() -> void:
 	press(KEY_D,false)
 	await frames(30)
 	check(s.content_sites.near(PULSE) and s.content_sites.hint.is_visible_in_tree(),"approach without taking the skill")
+	check(not view.review.visible and label.self_modulate.a == 1 and label.text == "↑ / W　共鸣脉冲",
+		"keep the native action before pickup")
 	await tap(KEY_W)
 	var raised := s.acquisition.presentation
 	var revision := s.state.revision
 	check(paused and is_instance_valid(raised) and s.state.has(PULSE),"one accepted pulse")
+	check(raised.caption.text == "获得了共鸣脉冲\n瞄准练习铃，按 Q。","aim at the bell on pickup")
 	for grey in [true,false]:
 		var elapsed := s.acquisition.elapsed
 		await tap(KEY_F6)
 		verify(grey)
 		check(paused and s.acquisition.presentation == raised and s.acquisition.elapsed > elapsed
 			and s.state.revision == revision,"F6 keeps the native acquisition and its clock")
+		check(raised.caption.text == "获得了共鸣脉冲\n瞄准%s练习铃，按 Q。" % ("右下" if grey else ""),
+			"F6 switches the caption on the same paused presentation")
 	if s.acquisition.active: await s.acquisition.finished
 	await frames(30)
+	check(view.review.is_visible_in_tree() and view.review.text == "↑ / W　查看共鸣脉冲"
+		and label.self_modulate.a == 0,"once claimed, up reviews the pulse")
+	await tap(KEY_UP)
+	var menu := s.content_sites.menu
+	var native := s.content_sites.text_for(PULSE)
+	for grey in [false,true,false]:
+		if stage.geometry != grey: await tap(KEY_F6)
+		var expected := native if grey else native.replace("瞄准右下方的练习铃","瞄准练习铃")
+		check(paused and menu.visible_panel() and menu.message.text == expected and s.state.revision == revision
+			and not s.acquisition.active and view.review.visible != grey and label.self_modulate.a == float(grey),
+			"review preserves controls, route, revision and original study")
+	await tap(KEY_ESCAPE)
+	var pad := player.get_node("GamepadAdapter") as GamepadAdapter
+	pad.sample_tick(Vector2.UP,Vector2.ZERO)
+	await frames(3)
+	check(menu.visible_panel() and menu.message.text.begins_with("瞄准练习铃，按 Y / △。")
+		and view.review.text == "左摇杆 ↑　查看共鸣脉冲","gamepad review keeps its bindings")
+	await tap(KEY_ESCAPE)
+	pad.sample_tick(Vector2.ZERO,Vector2.ZERO)
 	touch.attach(s)
+	await frames(2)
+	check(view.review.is_visible_in_tree() and view.review.text == "左杆 ↑　查看共鸣脉冲",
+		"review follows the active touch controls")
 	var guard := study.hopper.attack_behavior as Stage.Workshop.Sparring
 	var skin := guard.pose.art
 	touch.fire(Vector2.RIGHT)

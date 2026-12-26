@@ -99,8 +99,12 @@ func workshop() -> bool:
 		var used := await use_site(PULSE)
 		host.storage.blocked = false
 		if not proof(used and s.state.error=="write_blocked" and not s.acquisition.active and not s.state.has(PULSE) and not s.state.value.receipts.has("wr_P18_intro_skill") and FileAccess.get_file_as_bytes(slot)==old,"failed claim is atomic"): return false
+		if not proof(s.content_sites.menu.message.text == "未能完成这次交互。" and not (host as Stage).world_view.review.visible,
+				"failed claim keeps the failure and pickup prompt"): return false
 	if not await use_site(PULSE): return false
 	if not proof(s.acquisition.active and s.state.has(PULSE) and s.state.value.receipts.has("wr_P18_intro_skill") and s.state.value.receipts.has(PULSE),"deliberate claim"): return false
+	if not proof(s.acquisition.presentation.caption.text.ends_with("瞄准练习铃，轻触「脉冲」。"),
+			"pickup keeps the touch action"): return false
 	await s.acquisition.finished
 	if not proof(s.controller.active and s.controller.shoot_ability.behavior().intro_pulse_owned,"controls restored"): return false
 	var revision := int(s.state.value.receipts[PULSE].revision)
@@ -112,6 +116,8 @@ func workshop() -> bool:
 	if not proof(int(s.state.value.receipts[PULSE].revision)==revision and s.controller.shoot_ability.behavior().intro_pulse_owned and not s.acquisition.active,"reopen without award"): return false
 	if not await return_to_bench() or not await use_site(PULSE): return false
 	if not proof(not s.acquisition.active and int(s.state.value.receipts[PULSE].revision)==revision,"read again"): return false
+	if not proof(s.content_sites.menu.message.text.begins_with("瞄准练习铃，轻触「脉冲」。")
+			and (host as Stage).world_view.review.is_visible_in_tree(),"touch review survives return and reload"): return false
 	var lift := s.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
 	var bell: EnemyActor = s.room.enemies.test_bell
 	var hp := s.controller.actor_resources.health.current
