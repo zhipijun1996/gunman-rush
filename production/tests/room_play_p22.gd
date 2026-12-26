@@ -5,6 +5,7 @@ const Stage = preload("res://game/room_play/stage/host.gd")
 const WON := "encounter_P22_clear"
 const SPRING := "wr20_equipment_B28"
 var viewed := {}
+var muzzle_error := -1.0
 var profile := "crest_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 
 func open_stage(id: String, edge: String, memory: Stage.Retry = null, disk := false) -> bool:
@@ -145,6 +146,12 @@ func switch_views() -> bool:
 
 func visible_duel() -> bool:
 	if not super.visible_duel(): return false
+	# At the next physics boundary both samples still belong to the last draw.
+	var mask := host.game_hud.map_card.material as ShaderMaterial
+	if mask:
+		var anchor := host.active.player.get_node("CourierVisual") as CourierVisual
+		var point := anchor.get_canvas_transform() * anchor.visible_muzzle_position()
+		muzzle_error = maxf(muzzle_error,point.distance_to(mask.get_shader_parameter("muzzle")))
 	var key := str(boss.stage_phase)
 	if boss.thorns_ready():
 		key = "warning" if host.active.room.hazards.is_empty() else "live"
@@ -228,6 +235,7 @@ func clear_court() -> bool:
 	if not await approach_bell() or not await accept(): return false
 	if not proof(await battle() and took_perch and viewed.has("warning") and viewed.has("live") and viewed.has("3"),
 		"touch combat spans thorn warning and live floor"): return false
+	if not proof(muzzle_error >= 0.0 and muzzle_error < .05,"touch map tracks the same-frame muzzle, max error %f" % muzzle_error): return false
 	if not switch_views(): return false
 	old = FileAccess.get_file_as_bytes(slot)
 	s.state.storage.blocked = true

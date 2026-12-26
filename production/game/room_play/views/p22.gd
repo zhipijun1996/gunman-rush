@@ -30,6 +30,8 @@ class CourtLabels extends Node2D:
 		hud = (s.get_parent() as WorldGameHost).game_hud
 		location = hud.location
 		courier = s.player.get_node("CourierVisual")
+		# PlayerBody applies this frame's aim to the barrel before we read it.
+		process_priority = s.player.get_node("PlayerBody").process_priority + 1
 		reveal.shader = preload("p22_map.gdshader")
 		sites.menu.panel.visibility_changed.connect(_refresh)
 		# The spring is the court's only site. The native prompt continues
