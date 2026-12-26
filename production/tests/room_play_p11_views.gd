@@ -95,10 +95,15 @@ func _start() -> void:
 	if not _launch("P18","d401"): return
 	await frames(6)
 	var workshop := workshop_pose()
+	var skin := workshop.art
+	check(stage.world_view is Stage.WorkshopView and workshop.dawn and skin and skin.is_visible_in_tree(),
+		"workshop opens with its own opted-in hopper")
 	await toggle()
-	check(not stage.world_view and not workshop.dawn and workshop == workshop_pose(),"workshop stays on original skin")
+	check(not workshop.dawn and workshop == workshop_pose() and workshop.art == skin
+		and not skin.is_visible_in_tree(),"workshop returns to the original pose")
 	await toggle()
-	check(not workshop.dawn and not workshop.art,"workshop does not install the nest skin")
+	check(workshop.dawn and workshop == workshop_pose() and workshop.art == skin
+		and skin.is_visible_in_tree(),"workshop reuses the same actor and artwork")
 	print("room_play_p11_views: %d checks, %d failures" % [checks,failures])
 	quit(int(failures > 0))
 

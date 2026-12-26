@@ -90,17 +90,14 @@ def components(room, details, art):
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
         if key in {"P09", "P21", "P18", *catalog.RETURN_ROOMS}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
-        if key == "P18":
-            paths.add(STAGE / "p11_hopper.gd")
-        if key == "P21":
-            # The patrol observes the native encounter alongside the belfry.
-            paths.update(view_layers(VIEWS / "p21_view.gd"))
+        if key in {"P18", "P21"}:
+            # Both Tide stages have a separate observer alongside PlayScenery.
+            paths.update(view_layers(VIEWS / f"{key.lower()}_view.gd"))
         if key == "P10":
             # The moving rig observes the same clock as the retained study.
             paths.update(view_layers(catalog.scenery(key)))
-        if key == "P11":
-            # Only the nest opts into the new skin. The reaction itself is
-            # also used by P18, whose hopper retains the original study.
+        if key in {"P11", "P18"}:
+            # Both visits opt the original hopper into its Dawn presentation.
             paths.update(view_layers(STAGE / "p11_hopper.gd"))
         if key in catalog.REWARD_APPROACHES:
             paths.add(catalog.TREASURE_VIEW)

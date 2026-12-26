@@ -3,6 +3,7 @@ extends "res://tests/plains_p18_delivery.gd"
 ## argument to also test blocked writes and readback from a real profile.
 const Stage = preload("res://game/room_play/stage/host.gd")
 var profile := ""
+var native_notice: Rect2
 
 func run() -> void:
 	working_room = "P18"
@@ -14,6 +15,7 @@ func run() -> void:
 			return
 		profile = JSON.parse_string(FileAccess.get_file_as_string(slot)).profile_id
 	await boot()
+	native_notice = host.notice.get_global_rect()
 	var ok := trial_limits() and await workshop()
 	proof(ok,"workbench route")
 	await finish()
@@ -58,16 +60,30 @@ func boot(memory: Stage.Retry = null) -> void:
 	await ticks(10)
 
 func roof(locked: bool) -> bool:
+	var stage := host as Stage
 	if not await climb_gallery(): return false
 	if locked:
 		if await use_vertical_door("P09","d011"): return false
+		var clear := host.notice.get_global_rect()
+		var sill := host.active.room.get_global_transform_with_canvas() * Rect2(399,80,118,12)
+		var remaining := host.issue_remaining
+		stage.select(true)
+		var restored := host.notice.get_global_rect() == native_notice and host.notice.is_visible_in_tree()
+		stage.select(false)
+		if not proof(restored and host.notice.get_global_rect() == clear and clear.position.y > sill.end.y
+			and host.issue_remaining == remaining and host.notice.is_visible_in_tree()
+			and root.get_visible_rect().encloses(clear),"native rejection stays clear of a second jump"): return false
 		return proof(host.active.room.room_id=="P18" and host.last_error=="passage_requirements_unmet"
 			and await stand(62) and host.active.controller.active and "工作台" in host.notice.text,"d011 rollback")
 	if not proof(await use_vertical_door("P09","d011") and await stand(1444)
 			and host.active.controller.active and host.active.state.has(PULSE),"d011 unpractised arrival"): return false
+	if not proof(host.notice.get_global_rect() == native_notice and not stage.world_view is Stage.WorkshopView,
+			"return the host notice to P09"): return false
 	# Walk past the west end of the receiving board before dropping.
 	return proof(await walk(325) and await cross("P18","d011") and await stand(62)
-			and host.active.controller.active and host.active.state.has(PULSE),"d011 workshop return")
+			and host.active.controller.active and host.active.state.has(PULSE)
+			and stage.world_view is Stage.WorkshopView and stage.tide_view.claimed
+			and not host.active.content_sites.pulse_diaphragm.visible,"d011 workshop return")
 
 func workshop() -> bool:
 	var s := host.active

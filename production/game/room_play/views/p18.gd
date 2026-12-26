@@ -63,16 +63,29 @@ func attach(s: OrdinaryRoomSession) -> void:
 	for n in 8:
 		grain.bunch(662+n*52+8*sin(n*4),665,66+n*8,5)
 	process_physics_priority = 100
+	visibility_changed.connect(_position_hint)
 	queue_redraw()
 
 func _hit(hit: Dictionary) -> void:
 	if hit.get("source_faction")==&"player" and hit.get("skill_attack",false):
 		strike = 0.0
 
+# Keep the native label, range and text. On the middle approach step the
+# character's head crosses its first characters before dropping to the bench.
+func _position_hint() -> void:
+	var hint := session.content_sites.hint
+	if not hint.visible: return
+	var center := site.x
+	var rise := 81.0
+	if not visible:
+		rise += 4
+		var offset := session.player.position - site
+		if offset.x < 0 and offset.y > -90 and offset.y < -32: center += 60
+	hint.position = Vector2(center-hint.get_minimum_size().x*.5,site.y-rise)
+
 func _physics_process(delta: float) -> void:
 	clock += delta
-	if session.content_sites.hint.visible:
-		session.content_sites.hint.position.y = site.y-81
+	_position_hint()
 	block_time += delta
 	crack_time += delta
 	if not hopper.health.terminal or crack_time < .65 or block_time < .4:

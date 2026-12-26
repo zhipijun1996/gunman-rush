@@ -38,6 +38,8 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 **P21 镇下旧风车院。** 用 `P21 d400` 从小镇井口进入。默认体验《晨潮》正式美术，成画待验收。F6 在原地切回已通过的彩色动态灰盒，再按一次返回正式画面。也可用 `P21 d400 view=geometry` 从灰盒开局。封场后只留两处检修格栅。手枪击中巡航机的上铃 40 次后，等它停机，靠近小铃按上确认胜利，领取 45 金币并开启通往 P18 的东口。详见[实战输入](../../../tools/room_play/tide/README.md)、[胜负与往返实测](../../tests/room_play_p21.gd)和[切景测试](../../tests/room_play_p21_views.gd)。
 
+**P18 旧调律棚。** 用 `P18 d401` 从院门进来。直接试玩只补来路条件，不发上场战斗的金币。走近调律台按上领取共鸣脉冲。未领取时可以原路退回，冲顶会回到顶板。领招后可直接沿固定板跳往 P09，也可瞄准右侧的练习铃，按 Q、手柄 Y / △ 或轻触「脉冲」试招。地面上的蚱蜢能挡住普通弹，脉冲可穿过它，击中练习铃后升台启动。默认体验《晨潮》美术，成画待验收。F6 原地切换正式画面与彩色动态灰盒。也可用 `P18 d401 view=geometry` 从灰盒开局。详见[领招与往返实测](../../tests/room_play_p18.gd)和[切景测试](../../tests/room_play_p18_views.gd)。
+
 **P09 工城引道灰盒。** 从 P18 工作台主动领取共鸣脉冲后可经顶口 d011 往返，不要求练习。P09 左上门闩要落地靠近后按向上互动，开栓后才可从 d008 往返 P08 东街。直接试 P09 默认从 d220 进入，不附赠领招或开栓。向右出界即到试玩边界，G01 未接入。F6 原地切换几何视图，F5 重开本房，保留已提交的门闩和领招进度，房内送草随重开重置。新建命名槽从正常流程取得战果，不能直选 P18 获取战果。详见 [P09 测试](../../tests/room_play_p09.gd) 和[镇门接缝测试](../../tests/room_play_p09_seams.gd)。
 
 **P13 回程岔路灰盒。** 默认从右侧 d018 进入，回访带爬墙可加 `W`。西口 d017 接 P03 东侧，两侧通行均不要求爬墙，P03 的齿轮 TG02 仍需爬墙能力。下口 d019 接 P15。F5 保留本局已提交进度，含经 d017 进入的 P03。详见 [P13 测试](../../tests/room_play_p13.gd)。
@@ -58,7 +60,7 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 P04 双孔桥默认展示《晨潮》美术，成画待验收。上层有四个原地旋转的刺轮，三段地刺贴合桥面。浅色拱与桥墩可穿，深色桥身按轮廓碰撞。金色格栅可以下穿。
 
-A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P10、P11、P12、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
+A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P10、P11、P12、P18、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
 
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P20 | P19 下方 d331 双向，乘摆篮取失步齿轮 | [试玩装配](../../game/room_play/stage/p20.gd) · [《晨潮》](../../game/room_play/views/treasures/p20.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P17 | P04 下方 d010 双向，跨断岸取无忧余音、下谷取小箱 7 金币 | [试玩装配](../../game/room_play/stage/p17.gd) · [《晨潮》](../../game/room_play/views/treasures/p17.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P21 | 单屏首领战，d400 通 P08，结算后 d401 通 P18 | [原房](../world/P21.json)、[试玩装配](../../game/room_play/stage/p21.gd)、[场景](../../game/room_play/views/belfry_dawn/room.gd)、[巡航机](../../game/room_play/views/patrol_dawn/room.gd)与[动态灰盒](../../game/room_play/views/p21.gd) |
-| P18 | 调律台与共鸣脉冲试招，d401 通 P21，领招后 d011 通 P09 | [灰盒装配](../../game/room_play/stage/p18.gd) |
+| P18 | 调律台与共鸣脉冲试招，d401 通 P21，领招后 d011 通 P09 | [原房](../world/P18.json)、[试玩装配](../../game/room_play/stage/p18.gd)、[场景](../../game/room_play/views/hollow_dawn/room.gd)、[乐器](../../game/room_play/views/diapason_dawn/room.gd)与[动态灰盒](../../game/room_play/views/p18.gd) |
 | P09 | d011 通 P18，开栓后 d008 通 P08，d220 止于试玩边界 | [灰盒装配](../../game/room_play/stage/p09.gd) |
 | P08 | d007 通 P07，d016 通 P12，d400 通 P21，d008 通 P09 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
 
@@ -102,11 +104,13 @@ P08 使用 [Stage](../../game/room_play/stage/host.gd) 的原生房间路径。�
 
 ## 原生房间双视图
 
-P10、P11、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
+P10、P11、P18、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
 
-P10 的 `MillView` 在两种画面下都保留原跟随镜头和提示时钟。`MillMotion` 读取同一套 `P10Rig` 的配重、摆锤与领取状态。见[竖井切换与重入实测](../../tests/room_play_p10_views.gd)。P11 的 `Meadow` 保留物理帧回调。P18 共用蚱蜢行为，仍使用原画法。见[巢穴双视图实测](../../tests/room_play_p11_views.gd)。
+P10 的 `MillView` 在两种画面下都保留原跟随镜头和提示时钟。`MillMotion` 读取同一套 `P10Rig` 的配重、摆锤与领取状态。见[竖井切换与重入实测](../../tests/room_play_p10_views.gd)。P11 的 `Meadow` 保留物理帧回调。P18 复用[蚱蜢](../../game/room_play/stage/p11_hopper.gd)的同一套行为和双视图。见[巢穴双视图实测](../../tests/room_play_p11_views.gd)。
 
 P21 的[切景挂接](../../game/room_play/views/p21_view.gd)让旧风车院、巡航机与灰盒共用同一组闸门、格栅、弹体和战斗状态。正式画面中，战斗期间暂时隐去地名，让出地波经过的区域。上铃与触屏回复按钮重叠时，按钮局部变淡，触摸范围不变。战后确认提示移到格栅上方，避开右摇杆。已结算的回访只显示静止残骸，位置取自房间的首领停靠点，存档不记录倒地坐标。
+
+P18 的[切景挂接](../../game/room_play/views/p18_view.gd)让两套画面共用调律台、练习铃、升台和蚱蜢。灰盒持续接收命中事件，回放通过 `pulse_hit_id` 核对穿透的弹体。正式视图将未领招时的顶口提示移至顶板右下方，避开连续起跳的角色。F6 切回灰盒或离房时恢复提示原位。
 
 ## 在同一灰盒上挂独立布景
 

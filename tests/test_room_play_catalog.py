@@ -38,7 +38,11 @@ class CatalogTest(unittest.TestCase):
                                              assembly="production/game/room_play/stage/p11.gd",
                                              scenery="production/game/room_play/stage/p11_land.gd",
                                              art="production/game/room_play/views/nest_dawn/room.gd"))
-        self.assertNotIn("art", index["P18"])
+        self.assertEqual(index["P18"], dict(source="production/rooms/world/P18.json", entry="d401",
+                                             view="formal", alternate="geometry",
+                                             assembly="production/game/room_play/stage/p18.gd",
+                                             scenery="production/game/room_play/views/p18.gd",
+                                             art="production/game/room_play/views/hollow_dawn/room.gd"))
         self.assertEqual(index["P13"], dict(source="production/rooms/world/P13.json", entry="d018",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p13.gd",
@@ -77,6 +81,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_world_view_does_not_shadow_other_registries(self):
         self.assertEqual(catalog.world_art(), {"P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd",
+                                               "P18": "hollow_dawn/room.gd",
                                                "P21": "belfry_dawn/room.gd",
                                                "P22": "crest_dawn/room.gd"})
         for key in ("P04", "P07", "P08", "P16", "missing"):
