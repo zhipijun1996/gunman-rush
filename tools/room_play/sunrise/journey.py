@@ -11,7 +11,7 @@ import subprocess
 import sys
 from bisect import bisect_right
 
-from film import GAME, HERE, ROOM, ROOT, digest, read, require, verify, write
+from film import GAME, HERE, ROOM, ROOT, digest, encoding, encoding_options, read, require, verify, write
 
 PLAN = HERE / 'journey.json'
 PLAINS = {f'P{i:02}' for i in range(1, 23)}
@@ -159,6 +159,7 @@ def capture(job, batch, args):
     key = job['key']
     cmd = [sys.executable, '-B', HERE/'film.py', batch/key, job['room'], job['entry'],
            (ROOM/job['input']).resolve(), *job['flags'], '--source', batch/'source.lock',
+           '--preset', args.preset, '--crf', str(args.crf),
            '--display', args.display, '--route', job['route'], '--samples',
            ','.join(map(str, job['samples'])) or 'none']
     for name, option in [('atlas', '--atlas'), ('maps', '--maps'), ('large', '--long-edge')]:
@@ -186,7 +187,7 @@ def receipt(job, folder, lock, args):
     gameplay = hashlib.sha256(json.dumps(normalized, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     require(gameplay == job['gameplay'], f'{key} gameplay differs from the reference')
     require(r['source_lock_sha256'] == lock and r['keys_sha256'] == job['keys_sha256']
-            and r['retained_raw'] == args.keep_raw, f'{key} wrong source or settings')
+            and r['x264'] == encoding(args) and r['retained_raw'] == args.keep_raw, f'{key} wrong source or settings')
     require((r['start'], r['entry'], r['flags'], r['ticks'], r['route']) ==
             (job['room'], job['entry'], job['flags'], job['ticks'], job['route'].split(',')), key)
     require(sorted((m['room'], m['tick']) for m in r['maps']) == sorted(maps(job))
@@ -242,6 +243,7 @@ def record(batch, jobs, plan, args):
     subprocess.run(['sha256sum', '--quiet', '-c', batch/'source.sha256'], check=True)
     guard()
     write(batch/'batch.json', dict(revision=revision, source_lock_sha256=lock, completed=True,
+          x264=encoding(args),
           command=shlex.join([sys.executable, '-B', *sys.argv]), root=str(ROOT), reused=reused))
     seal(batch/'checks.sha256', [*evidence, batch/'batch.json'], batch)
     seal(batch/'DONE', [batch/'checks.sha256'], batch)
@@ -257,6 +259,7 @@ def main():
     parser.add_argument('--revision')
     parser.add_argument('--keep-raw', action='store_true')
     parser.add_argument('--retry-from', type=Path)
+    encoding_options(parser)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--stills', action='store_true')
     mode.add_argument('--maps-only', action='store_true')

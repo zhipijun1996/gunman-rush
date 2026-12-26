@@ -175,6 +175,13 @@ def verify_stream(data,n,size):
         require(tb*frame['pts']==Fraction(i,30) and tb*frame['duration']==Fraction(1,30),(i,frame))
     return stream
 
+def encoding_options(parser):
+    parser.add_argument('--preset',choices=['veryfast','medium','slow'],default='veryfast')
+    parser.add_argument('--crf',type=int,choices=range(28),default=17)
+
+def encoding(args):
+    return dict(preset=args.preset,crf=args.crf)
+
 def encode(index,start,end):
     n = (end-start+1)//2
     stem = 'run' if len(plan['clips'])==1 else f'run-{index:02}'
@@ -186,7 +193,7 @@ def encode(index,start,end):
     original = ['ffmpeg','-v','error','-xerror','-n','-threads','1','-framerate','30','-i',folder/'%06d.jpg']
     conv = 'scale=iw:ih:in_range=full:out_range=limited:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p'
     run(folder/'encode.log',original+['-filter_threads','1','-vf',conv,'-color_range','tv','-colorspace','bt709',
-             '-color_primaries','bt709','-color_trc','bt709','-an','-c:v','libx264','-threads','2','-preset','veryfast',
+             '-color_primaries','bt709','-color_trc','bt709','-an','-c:v','libx264','-threads','2','-preset',args.preset,
              '-crf',str(args.crf),'-pix_fmt','yuv420p','-movflags','+faststart',movie])
     stream = verify_stream(json.loads(run(folder/'probe.json',probe_args(movie))),n,size)
     header = movie.read_bytes()
@@ -222,7 +229,7 @@ def capture():
     check('before')
     for source_file in (HERE/'film.py', HERE/'watch.gd'):
         shutil.copyfile(source_file, out/source_file.name)
-    metadata = dict(command=shlex.join(['python3','-B',*sys.argv]),cwd=str(Path.cwd()),output_root=str(ROOT),
+    metadata = dict(x264=encoding(args),command=shlex.join(['python3','-B',*sys.argv]),cwd=str(Path.cwd()),output_root=str(ROOT),
         version=run(out/'version.log',['git','rev-parse','HEAD']).strip() if Path('.git').exists() else 'snapshot-'+source_hash,
         engine=run(out/'godot-version.log',['godot','--version']).strip(),
         ffmpeg=run(out/'ffmpeg-version.log',['ffmpeg','-version']).splitlines()[0],source_sha256=source_hash,
@@ -363,7 +370,7 @@ if __name__=='__main__':
     p.add_argument('--long-edge',type=int,default=4000)
     p.add_argument('--display',default=':459')
     p.add_argument('--size',choices=['1280x720','960x540'],default='1280x720')
-    p.add_argument('--crf',type=int,default=17)
+    encoding_options(p)
     p.add_argument('--allow-error',action='append',default=[])
     p.add_argument('--release',action='store_true',help='drop temporary JPEG sequence only after full verification')
     args = p.parse_args()

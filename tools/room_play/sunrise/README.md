@@ -113,3 +113,7 @@ python3 -B "$j" region
 (cd "$SUNRISE_ROOT/region" && sha256sum -c DONE && sha256sum --quiet -c checks.sha256)
 python3 -B tools/room_play/sunrise/film.py --verify region/counter
 ```
+
+### 手机交付的编码选择
+
+单条和批次都可传 `--preset slow --crf 18`。仍以 1280×720、原速、30 帧、逐帧校验输出。默认保留 `veryfast` 和 17。批量设置写入主回执与每条影片报告，续跑须保持相同参数。不同房间的实际容量取决于画面与运动，成包前用[手机页工具](gallery/README.md)按实际影片复算。
