@@ -53,6 +53,15 @@ def check(phase):
         run(out/(phase+'.lock.log'),['sha256sum','--quiet','-c',args.source])
     run(out/(phase+'.log'),['sha256sum','--quiet','-c',out/'source.sha256'])
 
+def check_engine_log(path, log):
+    # Godot may return zero after a rendering error. Trace codes use --allow-error separately.
+    for number,line in enumerate(log.splitlines(),1):
+        line = re.sub(r'\x1b\[[0-9;]*m','',line).strip()
+        if re.match(r'(?i)(?:script )?warning\s*:',line): continue
+        if re.search(r'(?i)\b(?:error|err_\w+|failed|crash(?:ed)?|fatal|panic)\b(?!")',line):
+            raise ValueError(f'{path}:{number}: {line}')
+    require('4.7.2.' in log,(path,'Missing Godot 4.7.2 banner'))
+
 def driver(tag, plan=None):
     main = 'res://game/room_play/run.gd'
     host = 'host' if args.touch else 'stage'
@@ -93,7 +102,7 @@ func _start() -> void:
         cmd += [args.room,args.edge,keys,trace,'world','capture',*args.flags]
     print(tag,args.room,args.edge,args.flags,flush=True)
     log = run(directory/'godot.log',cmd,env)
-    require('4.7.2.' in log and not re.search(r'(?i)\b(?:error|err_[A-Z_]+|failed|crash)\b',log),(directory,log[-1200:]))
+    check_engine_log(directory/'godot.log',log)
     if plan: require('llvmpipe' in log, 'Software renderer not found')
     if args.touch: require('P08_TRACE_COMPLETE' in log,'P08 driver incomplete')
     require(trace.is_file(),trace)
@@ -315,9 +324,11 @@ def verify(take):
     for name,h in report['sha256'].items():
         require(digest(take/name)==h,name)
     traced = (take/'headless/trace.json').read_bytes()
-    for tag in ['live','atlas']:
-        if tag=='live' or (take/tag).exists():
-            require((take/tag/'trace.json').read_bytes()==traced,tag)
+    for tag in ['headless','live','atlas']:
+        if tag=='atlas' and not (take/tag).exists(): continue
+        path = take/tag/'godot.log'
+        check_engine_log(path,path.read_text())
+        if tag!='headless': require((take/tag/'trace.json').read_bytes()==traced,tag)
     ticks = report['ticks']
     rows = json.loads(traced)
     require(len(rows)==ticks==sum(r[0] for r in read(take/'input.keys')),ticks)
