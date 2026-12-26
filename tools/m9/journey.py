@@ -19,8 +19,8 @@ M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
 STATE = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
          'M12.8 已通过。M12.13 七房统一入口、两处接缝与五房《晨潮》美术待用户审核。未全区连通。'
-         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口接 P10。P10 动态灰盒已通过。当前 P21 首领战与 P18 试招动态灰盒待审。不替换默认战役。')
-HANDOFF = 'docs/project/worklines/plains_tide/scope.md'
+         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口接 P10。P10 动态灰盒已通过。P21、P18 第二版灰盒通过。当前 P09。不替换默认战役。')
+HANDOFF = 'docs/project/worklines/plains_harbor/scope.md'
 TRIAL = {
     'P01': '《晨潮》待审，d001 通 P02。d223 未接森林。',
     'P02': '《晨潮》待审，d001 通 P01、d002 通 P03、d330 通 P19、d009 通 P16。',
@@ -148,9 +148,9 @@ def status(data):
     require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
     patch = archive.with_name('p02-west.zip')
     require(sha256(patch.read_bytes()).hexdigest() == M12_WEST, 'P02 灰盒获批的西下增量已变')
-    return dict(version='M14', region_approved='M9.1', current='P21→P18', next_review='P21 首领战与 P18 试招动态灰盒', state=STATE,
+    return dict(version='M15', region_approved='M9.1', current='P09', next_review='P09 回镇与工城岔口动态灰盒', state=STATE,
                 opening=reviewed_opening(), handoff=HANDOFF,
-                construction=False, stage='grey_review', scope='P21 首领战与 P18 共鸣脉冲试招', sha256=key,
+                construction=False, stage='grey_review', scope='P09 回镇与工城岔口', sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
 
@@ -185,7 +185,9 @@ def room_packet(data, rid):
     elif rid == 'P10':
         state, detail = '灰盒通过', '整房二创与灰盒通过。无钩索可换板取容量或走下路，钩索回访经五扣登顶。P22 待接。'
     elif rid in ('P21', 'P18'):
-        state, detail = '灰盒待审', TRIAL[rid]
+        state, detail = '灰盒通过', TRIAL[rid]
+    elif rid == 'P09':
+        state, detail = '设计中', '从试招房进入，右行预见齿轮工城，左上可主动开闩回镇。'
     elif rid == 'P11':
         state, detail = '灰盒通过', '从塔底出发，下沉蚱蜢巢穴，高低平台和地刺配合。可选下探取一枚 5 金币，基础能力双向通行。'
     elif rid == 'P12':

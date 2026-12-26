@@ -4,7 +4,7 @@
 
 ## 第二轮动态灰盒
 
-本轮按[用户修订要求](hold-r1.json)接续首版，等待用户查看两间房的变化。保留首版资料供对照。试玩入口与操作见[回放说明](../../../../tools/room_play/tide/README.md)。
+本轮按[用户修订要求](hold-r1.json)接续首版，[P21](p21-r2-approved.json) 和 [P18](p18-r2-approved.json) 已获用户灰盒批准。保留首版资料供对照。试玩入口与操作见[回放说明](../../../../tools/room_play/tide/README.md)。
 
 - **P21** 预警结束封场后收回上方两块接板，东西各留一座宽 96 的检修格栅，闸开后恢复。战时站在格栅上能避开地波，但定点抛铃会威胁久留者。初始枪每次有效命中扣 5，试玩巡航机生命 200。实录使用主动移动和瞄准回放，40 枪全中，普通游玩耗弹量随命中率而变。
 - **P18** 调律台和练习铃之间放一只 P11 蚱蜢。落地时挡住普通枪，腾空仍可被击伤。共鸣脉冲能穿透地面格挡再击铃。战后练习个体原地反跳，无接触伤害、金币和战斗能量收益。保留普通路线，不增加过门条件。
@@ -20,7 +20,7 @@ Godot 以按键序列跑完 3207 个物理步，约 53 秒，含下井、交战�
 - 单独试招片约 4.83 秒普通弹被挡，6.78 秒穿甲，6.85 秒击铃。直接出招也能成功，玩家可能错过普通弹对照。升台由铃触发。
 - 胜后回镇贴井口最右沿可能擦台回落，往井口中央起跳可过。P18 到 P09 的跨房接缝留待 P09 接入再验。
 
-源版 `7d17e1dbe`。[P21 凭据](p21-r2.json)与 [P18 凭据](p18-r2.json)均为 `await_user`，美术锁定。[第二轮审核与重录资料](grey-r2.zip)按仓库相对路径解压，按 `build/tide2/r2/film.md` 复核。原始录制清单中 P18 施工说明现存于 `build/tide2/meadow/layout-tested.md`，可用 `bash build/tide2/film/source.sh` 复核内容。
+源版 `7d17e1dbe`。[P21 凭据](p21-r2.json)与 [P18 凭据](p18-r2.json)保留送审时的状态。两份用户回执绑定同版指纹，均为 `approve_grey`，美术锁定。[第二轮审核与重录资料](grey-r2.zip)按仓库相对路径解压，按 `build/tide2/r2/film.md` 复核。原始录制清单中 P18 施工说明现存于 `build/tide2/meadow/layout-tested.md`，可用 `bash build/tide2/film/source.sh` 复核内容。
 
 ## 首版 · 实际进度
 
@@ -29,7 +29,7 @@ Godot 以按键序列跑完 3207 个物理步，约 53 秒，含下井、交战�
 - [统一入口](../../../../production/rooms/play/README.md)的直选只做出发所需的最小前置模拟，P21 不赠技能，P18 也须领取。跨房与命名存档保留真实进度。
 - [按键与回放](../../../../tools/room_play/tide/README.md) · [试点波面](../../../../production/game/combat/projectiles/tide_wave.gd) · [技能回归](../../../../production/tests/tide_wave.gd) · [首领回归](../../../../production/tests/room_play_p21.gd) · [试招回归](../../../../production/tests/room_play_p18.gd)
 
-## 后续
+## 第二轮结束时的接入情况
 
 已接入 17 间平原房。P09、P13 至 P15、P22 待接。核对 [旅程](../../journey.md) 与用户期待后再排下一房。余下灰盒均通过后再做环境美术。
 
