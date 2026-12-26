@@ -17,11 +17,15 @@ godot --path production --script res://game/room_play/run.gd -- P19 bottom
 godot --path production --script res://game/room_play/run.gd -- P06 d005
 godot --path production --script res://game/room_play/run.gd -- P07 d006
 godot --path production --script res://game/room_play/run.gd -- P08 d007
+godot --path production --script res://game/room_play/run.gd -- P18 d401
+godot --path production --script res://game/room_play/run.gd -- P09 d220
 ```
 
 不传参从 P01 醒来，使用独立的 `slot=local`，已有该槽进度时续玩。显式选房默认只用内存，启动带 `slot=标识符` 才启用该槽，已存进度优先。原生路径 `user://plains_m13_标识符.json`，Web 键前缀 `gunman_rush.plains.m13.`，不回导 V45。只传房号采用清单默认入口。
 
 **P08 小镇。** 直接选 d007 从镇西体验，不附赠 P07 战果。需要连战进镇请从 P07 d006 打完两波，确认清算后再向右走。默认显示《晨潮》正式外观。F6 在原地切回用户通过的彩色灰盒，再按一次还原。也可用 `P08 d007 view=geometry` 从灰盒启动。向上互动，交谈和交易是两件事。上街绿板按下加跳进入桥下，走到阶脚朝左上走可重新上街。米拉处取得消息后，跳上北台再互动。上行后向上跳过房界，沿 P12 下口回到镇上。晚归居民沿用原剧情。室内用门进出。详见[小镇回放](../../../tools/room_play/p08/README.md)。
+
+**P09 工城引道灰盒。** 从 P18 工作台主动领取共鸣脉冲后可经顶口 d011 往返，不要求练习。P09 左上门闩要落地靠近后按向上互动，开栓后才可从 d008 往返 P08 东街。直接试 P09 默认从 d220 进入，不附赠领招或开栓。向右出界即到试玩边界，G01 未接入。F6 原地切换几何视图，F5 重开本房，保留已提交的门闩和领招进度，房内送草随重开重置。新建命名槽从正常流程取得战果，不能直选 P18 获取战果。详见 [P09 测试](../../tests/room_play_p09.gd) 和[镇门接缝测试](../../tests/room_play_p09_seams.gd)。
 
 **P12 塔外。** 初访用 bottom，回访用 right W D。参数 W、D 分别模拟壁攀和二段跳，游戏中仍按原键位操作。默认视图为《晨潮》钟塔。F6 在同一现场切换正式美术与已审核动态灰盒。沿用宿主的 `view=geometry` 参数可直接从灰盒进入。进入 Z01 后从前厅原地互动返回。独立体验从 P12 启动，保持同一局，避免 F5 清空内存档。详见[实走样本](../../../tools/room_play/p12/README.md)。
 

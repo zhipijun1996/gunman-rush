@@ -135,7 +135,7 @@ func _launch(id: String, entry: String, memory: Stage.Retry = null) -> bool:
 	stage.scripted = options.replay
 	stage.geometry = options.get("view") == "geometry"
 	stage.boundary.connect(func(edge):
-		if replay and (stage.active.room.room_id == "P12" or (stage.active.room.room_id == "P10" and edge == "d595")):
+		if replay and (stage.active.room.room_id in ["P12","P09"] or (stage.active.room.room_id == "P10" and edge == "d595")):
 			stage.boundary_edge = edge
 			stage.process_mode = Node.PROCESS_MODE_DISABLED
 		else: _stop("已到试玩边界  "+edge))

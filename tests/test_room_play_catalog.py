@@ -11,7 +11,7 @@ from tools.room_play import catalog
 class CatalogTest(unittest.TestCase):
     def test_registry_is_not_the_entire_campaign(self):
         index = catalog.registry(catalog.documents())
-        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
+        self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09",
                                          "P10", "P11", "P12", "P16", "P17", "P18", "P19", "P20", "P21"])
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
@@ -31,6 +31,10 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P08"]["entry"], "d007")
         self.assertEqual(index["P08"]["assembly"], "production/game/room_play/stage/p08.gd")
         self.assertEqual(index["P08"]["scenery"], "production/game/room_play/views/p08.gd")
+        self.assertEqual(index["P09"]["entry"], "d220")
+        self.assertEqual(index["P09"]["source"], "production/rooms/world/P09.json")
+        self.assertEqual(index["P09"]["assembly"], "production/game/room_play/stage/p09.gd")
+        self.assertEqual(index["P09"]["scenery"], "production/game/room_play/views/p09.gd")
         self.assertEqual(set(catalog.treasure_art()), {"P16", "P17", "P20"})
         for key, edge in (("P16", "d009"), ("P17", "d010"), ("P20", "d331")):
             expected = dict(source=f"production/rooms/world/{key}.json", entry=edge,

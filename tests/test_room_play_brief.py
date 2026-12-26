@@ -86,7 +86,7 @@ class BriefTest(unittest.TestCase):
 
     def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
-        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
+        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09",
                                          "P10", "P11", "P12", "P16", "P17", "P18", "P19", "P20", "P21"])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
@@ -129,15 +129,16 @@ class BriefTest(unittest.TestCase):
             neighbour = self.plan("integration", brief.ROOMS / (approach + ".json"))
             self.assertIn(test, [cmd[-1] for cmd in neighbour["checks"]])
 
-    def test_boss_win_and_skill_routes_are_coupled(self):
-        for key in ("P21", "P18"):
+    def test_town_boss_skill_and_wicket_routes_are_coupled(self):
+        for key in ("P08", "P21", "P18", "P09"):
             files = [brief.WORLD / (key+".json"), brief.STAGE / (key.lower()+".gd"),
                      brief.VIEWS / (key.lower()+".gd")]
             for file in files:
                 plan = self.plan("integration", file)
                 self.assertEqual(plan["rooms"], [key])
                 self.assertTrue(set(map(str, files)) <= set(plan["read"]))
-                for name in ("room_play_p18", "room_play_p21"):
+                for name in ("room_play_p18", "room_play_p21", "room_play_p08_seams",
+                             "room_play_p09", "room_play_p09_seams", "world_shortcuts"):
                     self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{name}.gd"), 1)
 
     def test_shaft_routes_include_neighbour_checks_in_both_directions(self):

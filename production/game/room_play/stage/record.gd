@@ -95,6 +95,8 @@ func observe(replay) -> bool:
 		for key in ["extra_trace","detail_trace"]:
 			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
 	if Host.TIDE_VIEWS.has(s.room.room_id): _tide(s,row)
+	if s.room.room_id in ["P08","P09"]: _wicket(s,row)
+	if s.room.room_id == "P09": _approach(s,row)
 	replay.trace.append(row)
 	host.events = []
 	return replay.segment == replay.commands.size()-1 and replay.remaining == 0
@@ -148,3 +150,36 @@ func _tide(s: OrdinaryRoomSession, row: Dictionary) -> void:
 		row.waves.append({"id":projectile.shot_id,"x":projectile.global_position.x,
 			"y":projectile.global_position.y,"dx":projectile.direction.x,"dy":projectile.direction.y,
 			"width":front[0].distance_to(front[-1]) if not front.is_empty() else 0.0})
+
+func _wicket(s: OrdinaryRoomSession, row: Dictionary) -> void:
+	const FLAG := "town_east_wicket_open"
+	row.wicket = s.state.has(FLAG)
+	row.wicket_receipt = s.state.value.receipts.get(FLAG,{}).get("revision",0)
+	row.active = s.controller.active
+	row.error = host.last_error
+	var latch := s.room.get_node_or_null("Latch_d008")
+	if latch:
+		row.lift = latch.travel
+		row.blocked = latch.wall.collision_layer != 0
+		row.failed = latch.failed
+
+func _approach(s: OrdinaryRoomSession, row: Dictionary) -> void:
+	row.exit = host.boundary_edge
+	row.pulse = s.controller.shoot_ability.behavior().intro_pulse_owned
+	var receipts: Dictionary = s.state.value.receipts
+	row.claimed = receipts.has("intro_active_skill") and receipts.has("wr_P18_intro_skill")
+	var nodes := s.room.element_runtime.nodes
+	var drive: WorldOrbitDrive = nodes["wheel/drive"]
+	row.wheel = drive.motion_clock
+	row.carrier = ""
+	row.boards = []
+	for board: WorldCarrierSurface in drive.carriers:
+		row.boards.append([board.position.x,board.position.y])
+		if board.carries_player(): row.carrier = board.element_id
+	var plate: WorldPressurePlate = nodes.plate
+	row.plate = plate.committed_outputs().occupied
+	var feed := s.get_node("Feed")
+	row.feed = feed.elapsed
+	row.bale = [feed.center.x,feed.center.y]
+	row.arrived = feed.arrived
+	row.support = s.room.get_node("Bale").collision_layer != 0

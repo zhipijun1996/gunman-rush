@@ -59,9 +59,15 @@ func boot(memory: Stage.Retry = null) -> void:
 
 func roof(locked: bool) -> bool:
 	if not await climb_gallery(): return false
-	var issue := "passage_requirements_unmet" if locked else "passage_destination_missing"
-	if await use_vertical_door("P09","d011"): return false
-	return proof(host.active.room.room_id=="P18" and host.last_error==issue and await stand(62) and host.active.controller.active and ("工作台" if locked else "试玩边界") in host.notice.text,"d011 rollback "+issue)
+	if locked:
+		if await use_vertical_door("P09","d011"): return false
+		return proof(host.active.room.room_id=="P18" and host.last_error=="passage_requirements_unmet"
+			and await stand(62) and host.active.controller.active and "工作台" in host.notice.text,"d011 rollback")
+	if not proof(await use_vertical_door("P09","d011") and await stand(1444)
+			and host.active.controller.active and host.active.state.has(PULSE),"d011 unpractised arrival"): return false
+	# Walk past the west end of the receiving board before dropping.
+	return proof(await walk(325) and await cross("P18","d011") and await stand(62)
+			and host.active.controller.active and host.active.state.has(PULSE),"d011 workshop return")
 
 func workshop() -> bool:
 	var s := host.active
@@ -88,7 +94,7 @@ func workshop() -> bool:
 	await boot(retry)
 	s = host.active
 	if not proof(int(s.state.value.receipts[PULSE].revision)==revision and s.controller.shoot_ability.behavior().intro_pulse_owned and not s.acquisition.active,"reopen without award"): return false
-	if not await walk(425) or not await stand(544) or not await use_site(PULSE): return false
+	if not await return_to_bench() or not await use_site(PULSE): return false
 	if not proof(not s.acquisition.active and int(s.state.value.receipts[PULSE].revision)==revision,"read again"): return false
 	var lift := s.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
 	var bell: EnemyActor = s.room.enemies.test_bell

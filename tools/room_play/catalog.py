@@ -30,12 +30,13 @@ REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 STAGED = {
     "P21": ["room_play_p21"],
     "P18": ["room_play_p18"],
+    "P09": ["room_play_p09", "room_play_p09_seams"],
     "P10": ["room_play_p10"],
     "P11": ["room_play_p11", "room_play_p11_hopper", "room_play_p11_coin"],
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", "P21", "P18", *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P09", "P21", "P18", *REWARD_APPROACHES}
 NATIVE = {
     "P06": ["plains_p06", "plains_p06_coins"],
     "P07": ["plains_p07", "plains_p07_retry"],
