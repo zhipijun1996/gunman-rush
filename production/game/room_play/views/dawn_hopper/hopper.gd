@@ -153,18 +153,29 @@ func _cue(at: Vector2, gust: float, age: float) -> void:
 		draw_colored_polygon([root,root+shaft*.42-edge*1.6,tip,root+shaft*.6+edge*1.4],Color("ffdb67"))
 		draw_line(root+shaft*.36,tip,MILK,1.,true)
 
+# The intact edge catches the shot. The glancing stroke travels back up
+# the incoming side and stays at the contact when the animal springs away.
 func _ricochet() -> void:
 	var u := guard_age/.16
-	var at := to_local(guard_point)
-	var angle := guard_direction.angle()
-	var fade := 1.-smoothstep(.45,1.,u)
-	draw_arc(at-guard_direction*14.,14.+5.*u,angle-.9,angle+.9,10,Color(INK,fade),4.8,true)
-	draw_arc(at-guard_direction*14.,14.+5.*u,angle-.9,angle+.9,10,Color(MILK,fade),2.45,true)
-	for i in [-1,1]:
-		var axis := guard_direction.rotated(i*1.06)
-		var p := at+axis*(6.+18.*u)
-		draw_line(p,p+axis*(10.-8.*u),Color(APRICOT,fade),2.2,true)
-		draw_line(p,p+axis*(7.-5.*u),Color(Color.WHITE,fade),1.,true)
+	var fade := 1.-smoothstep(.62,1.,u)
+	var side := -1. if guard_direction.x < 0. else 1.
+	var at := to_local(guard_point)+guard_direction*(1.+u*4.)
+	draw_set_transform(at,guard_direction.angle(),Vector2(1.,side))
+	_plane(Color(INK,fade),[-10,-22, -3,-18, 2,-12, 5,-5, 5,2, 3,8,
+			-2,13, -10,16, -5,9, -3,3, -3,-5, -5,-12])
+	_plane(Color(APRICOT,fade),[-7,-19, -1,-14, 3,-7, 4,1, 2,7,
+			-2,12, -7,14, -2,6, -1,-2, -3,-11])
+	_plane(Color(MILK,fade),[-5,-17, 0,-12, 3,-5, 3,3, 0,9, -5,13, -1,6, 0,-4])
+	for i in 2:
+		var axis := Vector2.from_angle(-1.06+i*.46)
+		var heel := Vector2(3,0)+axis*(3.+17.*u*u+6.*i)
+		var tip := Vector2(3,0)+axis*(16.+44.*u-i*(4.+16.*u))
+		var ridge := heel.lerp(tip,.36)
+		var edge := axis.orthogonal()*(2.9-i*1.65)
+		draw_colored_polygon([heel,ridge+edge,tip,ridge-edge],Color(TANGERINE,fade))
+		draw_colored_polygon([heel,ridge+edge*.4,tip,ridge-edge],Color(MILK,fade))
+		draw_line(heel,tip,Color(Color.WHITE,fade),1.,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _burst() -> void:
 	var center := to_local(impact)
