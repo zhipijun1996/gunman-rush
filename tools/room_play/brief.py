@@ -150,11 +150,12 @@ def checks(affected, opening, out):
             if linked not in affected:
                 tests.extend(NATIVE[linked])
         tests.append("world_shortcuts")
-    # The P13 suite shares d017 with the compact P03 and d018 with P14.
+    # P13 shares d017 with compact P03, d018 with P14 and d019 with P15.
     if "P13" in affected:
-        if "P14" not in affected:
-            tests.extend(NATIVE["P14"])
-    elif affected & {"P03", "P14"}:
+        for neighbour in ("P14", "P15"):
+            if neighbour not in affected:
+                tests.extend(NATIVE[neighbour])
+    elif affected & {"P03", "P14", "P15"}:
         tests.extend(NATIVE["P13"])
     # Check both sides of the P10 shaft when any of its three live rooms change.
     if "P10" in affected:

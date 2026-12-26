@@ -24,6 +24,8 @@ godot --path production --script res://game/room_play/run.gd -- P13 d017
 godot --path production --script res://game/room_play/run.gd -- P13 d019
 godot --path production --script res://game/room_play/run.gd -- P14 d221 W
 godot --path production --script res://game/room_play/run.gd -- P14 d018
+godot --path production --script res://game/room_play/run.gd -- P15 d019 W
+godot --path production --script res://game/room_play/run.gd -- P15 d225
 ```
 
 不传参从 P01 醒来，使用独立的 `slot=local`，已有该槽进度时续玩。显式选房默认只用内存，启动带 `slot=标识符` 才启用该槽，已存进度优先。原生路径 `user://plains_m13_标识符.json`，Web 键前缀 `gunman_rush.plains.m13.`，不回导 V45。只传房号采用清单默认入口。
@@ -32,9 +34,11 @@ godot --path production --script res://game/room_play/run.gd -- P14 d018
 
 **P09 工城引道灰盒。** 从 P18 工作台主动领取共鸣脉冲后可经顶口 d011 往返，不要求练习。P09 左上门闩要落地靠近后按向上互动，开栓后才可从 d008 往返 P08 东街。直接试 P09 默认从 d220 进入，不附赠领招或开栓。向右出界即到试玩边界，G01 未接入。F6 原地切换几何视图，F5 重开本房，保留已提交的门闩和领招进度，房内送草随重开重置。新建命名槽从正常流程取得战果，不能直选 P18 获取战果。详见 [P09 测试](../../tests/room_play_p09.gd) 和[镇门接缝测试](../../tests/room_play_p09_seams.gd)。
 
-**P13 回程岔路灰盒。** 默认从右侧 d018 进入，回访带爬墙可加 `W`。西口 d017 接 P03 东侧，两侧通行均不要求爬墙，P03 的齿轮 TG02仍需爬墙能力。下口 d019 可独立试入。F5 保留本局已提交进度，含经 d017 进入的 P03。详见 [P13 测试](../../tests/room_play_p13.gd)。
+**P13 回程岔路灰盒。** 默认从右侧 d018 进入，回访带爬墙可加 `W`。西口 d017 接 P03 东侧，两侧通行均不要求爬墙，P03 的齿轮 TG02 仍需爬墙能力。下口 d019 接 P15。F5 保留本局已提交进度，含经 d017 进入的 P03。详见 [P13 测试](../../tests/room_play_p13.gd)。
 
 **P14 旧货闸灰盒。** 从工城回平原用 `P14 d221 W`，录制用 `P14 d221 keys.json trace.json world capture W`。仅新建内存试玩可模拟爬墙能力。已有槽按已存进度恢复，新槽不赠 W。默认从 d018 进入，无 W 可试探右口并折返。F6 原地切换通用几何，F5 重读本局已提交进度。详见 [P14 测试](../../tests/room_play_p14.gd)。
+
+**P15 地穴入口灰盒。** 默认从上口 d019 进入，和 P13 下口双向无锁。录制带爬墙能力的回访用 `P15 d019 keys.json trace.json world capture W`。从下口反探用 `P15 d225`，不附赠爬墙能力。M01 尚未接入，越过下口止于试玩边界。详见 [P15 测试](../../tests/room_play_p15.gd)。
 
 **P12 塔外。** 初访用 bottom，回访用 right W D。参数 W、D 分别模拟壁攀和二段跳，游戏中仍按原键位操作。默认视图为《晨潮》钟塔。F6 在同一现场切换正式美术与已审核动态灰盒。沿用宿主的 `view=geometry` 参数可直接从灰盒进入。进入 Z01 后从前厅原地互动返回。独立体验从 P12 启动，保持同一局，避免 F5 清空内存档。详见[实走样本](../../../tools/room_play/p12/README.md)。
 
@@ -49,8 +53,9 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
 | P01、P02、P03、P19 | P01↔P02 用 d001，P02↔P03 用 d002，P02↔P19 用 d330 | 本目录同一份 JSON 加《晨潮》布景 |
-| P13 | d017 通 P03，d018 通 P14，d019 暂止于本侧 | [原房](../world/P13.json)、[试玩装配](../../game/room_play/stage/p13.gd)与[灰盒视图](../../game/room_play/views/p13.gd) |
+| P13 | d017 通 P03，d018 通 P14，d019 通 P15 | [原房](../world/P13.json)、[试玩装配](../../game/room_play/stage/p13.gd)与[灰盒视图](../../game/room_play/views/p13.gd) |
 | P14 | d018 通 P13，d221 暂止于本侧，双向查 W | [原房](../world/P14.json)、[试玩装配](../../game/room_play/stage/p14.gd)与[灰盒视图](../../game/room_play/views/p14.gd) |
+| P15 | d019 通 P13，d225 暂止于本侧 | [原房](../world/P15.json)、[试玩装配](../../game/room_play/stage/p15.gd)与[灰盒视图](../../game/room_play/views/p15.gd) |
 | P10 | 配重升降板动态灰盒。d012 通 P11，d014 通 P06。回访用独立内存局加 `H`，d595 上方 P22 待接 | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd) |
 | P11 | 下沉蚱蜢巢穴，仅灰盒。[回放](../../../tools/room_play/p11/README.md)。d013 通 P12，d012 通 P10 | [原房](../world/P11.json)、[试运行装配](../../game/room_play/stage/p11.gd) |
 | P12 | d246 可主动进入 Z01 前厅并返回。西口 d013 通 P11，d016 通 P08 | [房源](P12.json)、[正式美术](../../game/room_play/views/clockheart/room.gd)与[塔外灰盒](../../game/room_play/views/p12.gd) |

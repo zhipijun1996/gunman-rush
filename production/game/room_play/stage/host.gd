@@ -17,9 +17,9 @@ const Niche = preload("p17.gd")
 const Yard = preload("p21.gd")
 const Workshop = preload("p18.gd")
 const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
-const RETURN_ROOMS := {"P13":preload("p13.gd"),"P14":preload("p14.gd")}
-const RETURN_VIEWS := {"P13":preload("../views/p13.gd"),"P14":preload("../views/p14.gd")}
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P13":"d018","P14":"d018","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
+const RETURN_ROOMS := {"P13":preload("p13.gd"),"P14":preload("p14.gd"),"P15":preload("p15.gd")}
+const RETURN_VIEWS := {"P13":preload("../views/p13.gd"),"P14":preload("../views/p14.gd"),"P15":preload("../views/p15.gd")}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P13":"d018","P14":"d018","P15":"d019","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
