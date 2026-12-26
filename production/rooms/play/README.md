@@ -7,6 +7,8 @@ python3 tools/room_play/catalog.py
 godot --path production --script res://game/room_play/run.gd
 godot --path production --script res://game/room_play/run.gd -- P02 left view=geometry
 godot --path production --script res://game/room_play/run.gd -- P04 right
+godot --path production --script res://game/room_play/run.gd -- P10 d012
+godot --path production --script res://game/room_play/run.gd -- P10 d012 H
 godot --path production --script res://game/room_play/run.gd -- P11 d013
 godot --path production --script res://game/room_play/run.gd -- P12 bottom
 godot --path production --script res://game/room_play/run.gd -- P12 right W D
@@ -34,7 +36,8 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
 | P01、P02、P03、P19 | P01↔P02 用 d001，P02↔P03 用 d002，P02↔P19 用 d330 | 本目录同一份 JSON 加《晨潮》布景 |
-| P11 | 下沉蚱蜢巢穴，仅灰盒。[回放](../../../tools/room_play/p11/README.md)。d013 通 P12，d012 止于本侧 | [原房](../world/P11.json)、[试运行装配](../../game/room_play/stage/p11.gd) |
+| P10 | 配重升降板动态灰盒。d012 通 P11，d014 通 P06。回访用独立内存局加 `H`，d595 上方 P22 待接 | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd) |
+| P11 | 下沉蚱蜢巢穴，仅灰盒。[回放](../../../tools/room_play/p11/README.md)。d013 通 P12，d012 通 P10 | [原房](../world/P11.json)、[试运行装配](../../game/room_play/stage/p11.gd) |
 | P12 | d246 可主动进入 Z01 前厅并返回。西口 d013 通 P11，d016 通 P08 | [房源](P12.json)、[正式美术](../../game/room_play/views/clockheart/room.gd)与[塔外灰盒](../../game/room_play/views/p12.gd) |
 | P04 | P03↔P04 用 d003，P04↔P05 用 d004 | [P04.json](P04.json) 与[灰盒视图](../../game/room_play/views/causeway.gd) |
 | P05、P06、P07 | P05↔P06 用 d005，P06↔P07 用 d006，P07↔P08 用 d007 | P05 用《晨潮》，P06、P07 沿用世界文档和原装配 |
@@ -45,7 +48,7 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 
 三间奖励房通过[视图切换器](../../game/room_play/views/treasure_view.gd)挂两套表现。八块踏板跟随共轴驱动，摆篮从实时载板读取位置，奖励光效根据实际领取记录变化。同次访问切换保留机关相位、敌人状态和拾取进度。用[视图测试](../../tests/room_play_treasure_views.gd)核默认外观、灰盒开局、原地切换与过门重入。
 
-[统一宿主](../../game/room_play/stage/host.gd) 在正式 WorldGameHost 上限制范围。过门、敌人快照、拾取、死亡与重访走普通房会话。锁定门走原生拒绝，允许通行的未接外门止于试玩边界。d223 不含森林首开，P11 经 d013 接塔底，d012 尚待 P10。P08 将原八房和 P12 串联。P12 还接入现有 Z01 接收点。P04 下方入口 d010 已接 P17。直接选门只验入场。此处不替换默认战役。
+[统一宿主](../../game/room_play/stage/host.gd) 在正式 WorldGameHost 上限制范围。过门、敌人快照、拾取、死亡与重访走普通房会话。锁定门走原生拒绝，允许通行的未接外门止于试玩边界。d223 不含森林首开，P11 经 d013 接塔底，d012 接 P10。P08 将原八房和 P12 串联。P12 还接入现有 Z01 接收点。P04 下方入口 d010 已接 P17。直接选门只验入场。此处不替换默认战役。
 
 ## 接入已获准的实现
 

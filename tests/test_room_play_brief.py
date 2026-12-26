@@ -87,7 +87,7 @@ class BriefTest(unittest.TestCase):
     def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
         self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
-                                         "P11", "P12", "P16", "P17", "P19", "P20"])
+                                         "P10", "P11", "P12", "P16", "P17", "P19", "P20"])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
         self.assertIn("production/rooms/world/P06.json", plan["read"])
@@ -128,6 +128,19 @@ class BriefTest(unittest.TestCase):
                 self.assertIn(test, [cmd[-1] for cmd in plan["checks"]])
             neighbour = self.plan("integration", brief.ROOMS / (approach + ".json"))
             self.assertIn(test, [cmd[-1] for cmd in neighbour["checks"]])
+
+    def test_shaft_routes_include_neighbour_checks_in_both_directions(self):
+        files = [brief.WORLD / "P10.json", brief.STAGE / "p10.gd",
+                 brief.STAGE / "p10_view.gd", brief.STAGE / "p10_camera.gd"]
+        for file in files:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P10"])
+            self.assertTrue(set(map(str, files)) <= set(plan["read"]))
+            for suite in ("room_play_p10", "room_play_p11", "plains_p06"):
+                self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{suite}.gd"), 1)
+        for neighbour in ("P06", "P11"):
+            plan = self.plan("integration", brief.WORLD / f"{neighbour}.json")
+            self.assertIn("res://tests/room_play_p10.gd", [cmd[-1] for cmd in plan["checks"]])
 
     def test_p11_trial_checks_hopper_coin_and_live_tower_seam(self):
         inputs = [brief.WORLD / "P11.json", brief.STAGE / "p11.gd",
@@ -187,7 +200,7 @@ class BriefTest(unittest.TestCase):
             self.assertNotIn(str(brief.LIB / "encounters.gd"), plan["read"])
             expected = {"room_play_stage", "room_play_world", "plains_"+key.lower(), test}
             if key == "P06":
-                expected.add("room_play_world_seams")
+                expected.update({"room_play_world_seams", "room_play_p10"})
             self.assertEqual({cmd[-1] for cmd in plan["checks"] if cmd[0] == "godot"},
                              {f"res://tests/{name}.gd" for name in expected})
             self.assertFalse(plan["missing_replay"])

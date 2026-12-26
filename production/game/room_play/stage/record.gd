@@ -63,15 +63,30 @@ func observe(replay) -> bool:
 		row.gear = s.state.value.gear_ids.carried.duplicate()
 		row.wind_y = p.wind_velocity.y
 		row.entry = s.state.value.entry
-		if s.room.room_id in ["P12","Z01"]:
+		if s.room.room_id in ["P10","P12","Z01"]:
 			row.W = c.traversal.wall_enabled
 			row.D = c.traversal.double_enabled
 			row.state = str(c.traversal.state)
 			row.wall = c.traversal.state == &"wall_attach"
 			row.jumps = c.jump_ability.used_jumps
-			row.reward = s.state.value.receipts.has(Host.Visit.Parts.CROWN)
-			row.equipment99 = s.services.ledger().owned.get("99",0)
 			row.exit = host.boundary_edge
+			if s.room.room_id == "P10":
+				var rig := s.get_node("P10Rig")
+				var anchor := c.traversal.hook_target as GrappleAnchor
+				row.H = c.traversal.hook_enabled
+				row.Q = s.recoil_guard.owned
+				row.guard = s.recoil_guard.is_protecting()
+				# Traversal retains its previous target during release and recast.
+				var connected := c.traversal.state in [&"hook_pull",&"hook_hang"]
+				row.hook = anchor.element_id if connected and is_instance_valid(anchor) else ""
+				row.tip = [c.traversal.hook_tip.x,c.traversal.hook_tip.y]
+				row.d = rig.d
+				row.upper = [rig.upper.x,rig.upper.y]
+				row.lower = [rig.lower.x,rig.lower.y]
+				row.claimed = rig.claimed
+			else:
+				row.reward = s.state.value.receipts.has(Host.Visit.Parts.CROWN)
+				row.equipment99 = s.services.ledger().owned.get("99",0)
 			if s.room.room_id == "P12":
 				var swing: WorldElementGear = s.room.element_runtime.nodes.pendulum
 				var center_xy := swing.hazard.wheel.global_position

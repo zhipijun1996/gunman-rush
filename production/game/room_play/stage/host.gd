@@ -7,10 +7,12 @@ const Visit = preload("session.gd")
 const Town = preload("p08.gd")
 const TownView = preload("../views/p08.gd")
 const TreasureView = preload("../views/treasure_view.gd")
+const Mill = preload("p10.gd")
+const MillView = preload("p10_view.gd")
 const Herd = preload("p11.gd")
 const Well = preload("p16.gd")
 const Niche = preload("p17.gd")
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P11":"d013","P16":"d009","P17":"d010","P20":"d331"}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P10":"d012","P11":"d013","P16":"d009","P17":"d010","P20":"d331"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
@@ -19,6 +21,9 @@ var start_edge := ""
 var slot := ""
 var geometry := false
 var plane: Geometry
+var mill_view: MillView
+var grapple := false
+var recoil_guard := false
 var town_view: TownView
 var treasure_view: TreasureView
 var town_return := false
@@ -46,6 +51,9 @@ func has_room(id: String) -> bool:
 
 func read_destination(id: String) -> Dictionary:
 	if not has_room(id): return {"error":"outside_plains:"+id}
+	if id == "P10":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Mill.build(base)
 	if id == "P11":
 		var base := super.read_destination(id)
 		return base if base.has("error") else Herd.build(base)
@@ -121,9 +129,16 @@ func startup_destination() -> Dictionary:
 	if doc.has("error"): return {"ok":false,"error":doc.error}
 	if doc.has("play"): start_edge = Source.entry(doc,start_edge)
 	elif start_edge.is_empty(): start_edge = ENTRIES.get(start_room,RECEIVERS.get(start_room))
+	if start_room == "P10" and start_edge == "d595" and (not grapple or not slot.is_empty()):
+		return {"ok":false,"error":"passage_requirements_unmet"}
 	return {"ok":true,"room":start_room}
 
 func make_session(doc: Dictionary) -> OrdinaryRoomSession:
+	if doc.room_id == "P10":
+		var mill := Mill.Visit.new()
+		if slot.is_empty() and storage == null:
+			mill.trial = {"H":grapple,"W":wall_climb,"D":double_jump,"Q":recoil_guard}
+		return mill
 	if not doc.has("play"): return super.make_session(doc)
 	var visit := Visit.new()
 	visit.options = {"world":true,"visible":true,"nocache":nocache,"W":wall_climb,"D":double_jump,
@@ -143,6 +158,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	super.enter_room(id,edge,prepared,received,respawning)
 	if last_error: return
 	plane = null
+	mill_view = null
 	town_view = null
 	treasure_view = null
 	if id == "P08":
@@ -159,7 +175,13 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		Well.attach(active)
 	elif id == "P17":
 		Niche.attach(active)
-	if TreasureView.STUDIES.has(id):
+	if id == "P10":
+		Mill.attach(active)
+		mill_view = MillView.new()
+		mill_view.name = "MillView"
+		active.add_child(mill_view)
+		mill_view.attach(active)
+	elif TreasureView.STUDIES.has(id):
 		treasure_view = TreasureView.new()
 		treasure_view.name = "TreasureView"
 		active.add_child(treasure_view)
@@ -180,6 +202,7 @@ func select(value: bool) -> void:
 	geometry = value
 	if treasure_view: treasure_view.select(value)
 	if town_view: town_view.select(value)
+	if mill_view: mill_view.select(value)
 	# Both P08 views draw the street and share the native indoor scenery.
 	if plane: plane.select(value and town_view == null)
 	elif active_doc.has("play"): Visit.Views.select(active.room,value)
@@ -191,6 +214,10 @@ func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vecto
 	# every lateral pixel and the incoming speed for the ordinary solver.
 	if active.room.room_id in ["P05","P17","P20"] and source_gate.direction[1] < 0:
 		mapped.y = receiving.point[1]
+	# P06's two masonry cheeks leave x1139..1286 clear at d014. Preserve
+	# offsets inside the shaft and allow for the body and its safety margin.
+	if source_gate == active_doc.exits.get("d014") and active.room.room_id == "P10":
+		mapped.x = clampf(mapped.x,1152,1273)
 	# d016's registered spans include solid shoulders. Keep the lateral
 	# offset from the clear shaft centre (P08 960..1040, P12 920..1040).
 	# Only the outermost approaches from the wider well need narrowing.
@@ -225,10 +252,10 @@ func transfer(edge: String, destination: String) -> void:
 	if not has_room(destination):
 		# Keep the unfinished niche escapable. Use ordinary rollback onto
 		# the surveyed shoulder instead of freezing at the bottom of the well.
-		if edge == "d010":
+		if edge == "d010" or (edge == "d595" and not scripted):
 			await super.transfer(edge,destination)
 			if last_error == "passage_destination_missing":
-				notice.text = "已到试玩边界。沿井内横档可原路返回。"
+				notice.text = "已到试玩边界。可从草台原路返回。" if edge == "d595" else "已到试玩边界。沿井内横档可原路返回。"
 			return
 		var state := active.state.value
 		if catalog.passage_access(active.room.room_id,edge,state.flags,state.services.equipped).matches:

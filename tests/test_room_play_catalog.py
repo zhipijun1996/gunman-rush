@@ -12,11 +12,14 @@ class CatalogTest(unittest.TestCase):
     def test_registry_is_not_the_entire_campaign(self):
         index = catalog.registry(catalog.documents())
         self.assertEqual(sorted(index), ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08",
-                                         "P11", "P12", "P16", "P17", "P19", "P20"])
+                                         "P10", "P11", "P12", "P16", "P17", "P19", "P20"])
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
         self.assertEqual(index["P04"], dict(source="production/rooms/play/P04.json", entry="right",
                                              view="causeway", alternate="geometry"))
+        self.assertEqual(index["P10"], dict(source="production/rooms/world/P10.json", entry="d012",
+                                             view="formal", alternate="geometry",
+                                             assembly="production/game/room_play/stage/p10.gd"))
         self.assertEqual(index["P11"], dict(source="production/rooms/world/P11.json", entry="d013",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p11.gd"))

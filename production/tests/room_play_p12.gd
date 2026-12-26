@@ -73,11 +73,11 @@ func edges() -> void:
 	await approach(Vector2(60,1318),[[7,"LF",1,0]])
 	check(outside=="" and absf(s.player.position.x-12)<1,"d013 upper jamb")
 	await stand(Vector2(48,1550))
-	check(not host.has_room("P10"),"d012 and d014 still end at the trial boundary")
+	check(not host.has_room("P22"),"unfinished upper exit remains outside the trial")
 	host.select(true)
-	if await cross_ring(-1,"P11",750):
+	if await cross_ring(-1,"d013","P11",750):
 		check(not host.active_doc.has("play") and host.plane.visible,"d013 ordinary room in geometry view")
-		if await cross_ring(1,"P12",1550):
+		if await mill_trip() and await cross_ring(1,"d013","P12",1550):
 			check(host.active_doc.has("play") and host.active.room.get_node("PlayGeometry").visible,
 				"d013 restores the compact room in geometry view")
 	# A failed crossing may leave an ordinary session, not a Visit.
@@ -86,7 +86,24 @@ func edges() -> void:
 	host = null
 	await physics_frame
 
-func cross_ring(axis: float, destination: String, height: float) -> bool:
+func mill_trip() -> bool:
+	# Only place the actor on the approaches. Walk, fall and jump through the gates.
+	host.active.player.reset_at(Vector2(48,500))
+	await frames(4)
+	if not await cross_ring(-1,"d012","P10",2000): return false
+	host.active.player.reset_at(Vector2(850,2999))
+	host.active.player.normal_velocity = Vector2.DOWN*650
+	if not await cross_ring(0,"d014","P06",82): return false
+	host.active.controller.router.request_action(&"jump")
+	if not await cross_ring(0,"d014","P10",2927): return false
+	host.active.player.reset_at(Vector2(1352,2000))
+	await frames(4)
+	if not await cross_ring(1,"d012","P11",500): return false
+	host.active.player.reset_at(Vector2(3352,750))
+	await frames(4)
+	return true
+
+func cross_ring(axis: float, edge: String, destination: String, height: float) -> bool:
 	var attempts := host.passage_attempts
 	host.active.controller.router.set_source_axis(Replay.SOURCE,axis,true)
 	for i in 120:
@@ -95,12 +112,12 @@ func cross_ring(axis: float, destination: String, height: float) -> bool:
 	var current := host.active
 	var ok: bool = outside.is_empty() and host.last_error.is_empty() and not host.crossing \
 		and host.passage_attempts == attempts + 1 and current.room.room_id == destination \
-		and current.state.value.entry == "d013" and current.player.is_on_floor() \
+		and current.state.value.entry == edge and current.player.is_on_floor() \
 		and absf(current.player.position.y-height)<1 and current.controller.active and current.camera.is_current()
-	check(ok,"d013 stable landing in "+destination)
+	check(ok,edge+" stable landing in "+destination)
 	check(current.state.has("gun") and current.controller.shoot_ability.enabled
 		and not current.controller.traversal.wall_enabled and not current.controller.traversal.double_enabled,
-		"d013 gun only in "+destination)
+		edge+" gun only in "+destination)
 	return ok
 
 func walk_hall(x: float) -> void:

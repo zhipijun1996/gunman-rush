@@ -59,16 +59,17 @@ func stand(x: float, floor_y: float) -> void:
 func grounded(y: float) -> bool:
 	return s.player.grounded_contact() and absf(s.player.position.y+18-y)<1
 
-func crossing(axis: float, destination: String, floor_y: float) -> void:
+func crossing(axis: float, edge: String, destination: String, floor_y: float) -> void:
 	var attempts := host.passage_attempts
 	s.controller.router.set_source_axis(Replay.SOURCE,axis,true)
 	for i in 120:
 		await physics_frame
 		if host.passage_attempts > attempts and not host.crossing: break
 	s = host.active
-	check(not host.crossing and host.last_error.is_empty() and s.room.room_id == destination
-		and s.state.value.entry == "d013" and grounded(floor_y),"d013 landing in "+destination)
-	check(s.camera.is_current() and s.controller.active and s.state.has("gun"),"live session at d013")
+	check(outside.is_empty() and host.passage_attempts == attempts+1 and not host.crossing
+		and host.last_error.is_empty() and s.room.room_id == destination
+		and s.state.value.entry == edge and grounded(floor_y),edge+" landing in "+destination)
+	check(s.camera.is_current() and s.controller.active and s.state.has("gun"),"live session at "+edge)
 
 func seams() -> void:
 	await visit("d013")
@@ -76,16 +77,18 @@ func seams() -> void:
 	await drive([[48,"D"]])
 	check(grounded(768),"east sill cannot drop into the bank")
 	host.select(true)
-	await crossing(1,"P12",1568)
-	await crossing(-1,"P11",768)
-	check(host.has_room("P11") and not host.has_room("P10") and s.room.has_node("Coin11"),"trial boundary")
+	await crossing(1,"d013","P12",1568)
+	await crossing(-1,"d013","P11",768)
+	check(s.room.has_node("Coin11"),"coin restored on east return")
 	host.select(false)
 	await visit("d012")
 	check(grounded(518),"west sill")
 	await drive([[48,"D"]])
 	check(grounded(518),"west sill cannot drop into the bank")
-	await drive([[18,"L"]])
-	check(outside == "d012" and s.room.room_id == "P11","west boundary")
+	await crossing(-1,"d012","P10",2018)
+	check(s.has_node("P10Rig") and not s.state.has("H"),"mill active without grapple")
+	await crossing(1,"d012","P11",518)
+	check(s.room.enemies.size() == 9 and s.room.has_node("Coin11"),"herd and coin restored on west return")
 
 func hoppers() -> void:
 	await visit("d013")

@@ -40,12 +40,12 @@ class JourneyReview(unittest.TestCase):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
-    def test_p10_design_review_is_not_playable_approval(self):
+    def test_p10_approved_design_is_not_grey_approval(self):
         current = status(self.data)
         self.assertEqual(current['current'], 'P10')
         self.assertFalse(current['construction'])
-        self.assertEqual(current['stage'], 'design_review')
-        self.assertEqual(current['scope'], 'P10 首访探索与钩索回访设计')
+        self.assertEqual(current['stage'], 'grey_review')
+        self.assertEqual(current['scope'], 'P10 首访探索与钩索回访动态灰盒')
         self.assertIn('无钩索', room_packet(self.data, 'P10')['detail'])
         self.assertTrue(current['handoff'].endswith('/plains_p10/scope.md'))
         with zipfile.ZipFile((ROOT / current['handoff']).with_name('design-kit.zip')) as kit:
@@ -58,6 +58,36 @@ class JourneyReview(unittest.TestCase):
                 raw = kit.read('build/field10/v4/' + source)
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), view['svg_sha256'])
             self.assertEqual(kit.read('build/field10/v2/probe.json'), kit.read('build/field10/v4/probe.json'))
+
+    def test_p10_preserves_trial_runs_and_unfinished_top(self):
+        folder = (ROOT / status(self.data)['handoff']).parent
+        proof = read(folder / 'grey-r1.json')
+        self.assertEqual(proof['pending_interfaces'], {'d595': 'P22'})
+        self.assertEqual(proof['stage'], 'await_user')
+        self.assertEqual(proof['art'], 'blocked')
+        self.assertEqual(proof['production'], 'pass')
+        self.assertEqual(set(proof['checks'].values()), {'pass'})
+        with zipfile.ZipFile(folder / 'grey-r1.zip') as kit:
+            self.assertEqual(kit.read('build/ten/r1/id').decode(), proof['fingerprint'])
+            for name, (start, end, take) in {
+                'first': ('P11', 'P06', True), 'quick': ('P10', 'P06', False),
+                'back': ('P06', 'P11', False), 'ascent': ('P10', 'P10', False),
+            }.items():
+                raw = kit.read(f'build/ten/r1/{name}.capture.json')
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), proof['movies'][name]['log'])
+                rows = json.loads(raw)
+                self.assertEqual((rows[0]['room'], rows[-1]['room']), (start, end))
+                self.assertEqual(any(row.get('claimed') for row in rows), take)
+                self.assertTrue(all(row['hp'] == 5 and row['t'] == i for i, row in enumerate(rows)))
+                self.assertEqual(any(row.get('H') for row in rows), name == 'ascent')
+                if name == 'ascent':
+                    self.assertEqual(rows[-1]['exit'], 'd595')
+                    hooks = dict.fromkeys(row['hook'] for row in rows if row.get('hook'))
+                    self.assertEqual(list(hooks), [f'ring_{i}' for i in range(1, 6)])
+                else:
+                    self.assertFalse(any(row.get('hook') for row in rows))
+                path = f'tools/room_play/p10/{name}.keys'
+                self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), proof['replay'][path])
 
     def test_p11_v2_approved_grey_defers_art(self):
         current = status(self.data)
@@ -85,7 +115,7 @@ class JourneyReview(unittest.TestCase):
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
         self.assertEqual(status(self.data)['version'], 'M14')
-        self.assertEqual(status(self.data)['next_review'], 'P10 设计稿')
+        self.assertEqual(status(self.data)['next_review'], 'P10 动态灰盒')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
@@ -129,7 +159,10 @@ class JourneyReview(unittest.TestCase):
         self.assertIn('d005 通 P05', TRIAL['P06'])
         self.assertIn('d013 通 P12', room_packet(self.data, 'P11')['trial'])
         self.assertIn('d013 通 P11', TRIAL['P12'])
-        self.assertIn('P10 待接', TRIAL['P11'])
+        self.assertIn('d012 通 P10', TRIAL['P11'])
+        self.assertIn('d014 通 P10', TRIAL['P06'])
+        self.assertIn('P22 待接', TRIAL['P10'])
+        self.assertEqual(room_packet(self.data, 'P10')['status'], '灰盒待审')
         self.assertIn('蚱蜢巢穴', room_packet(self.data, 'P11')['detail'])
         self.assertIn('d003 通 P04', TRIAL['P03'])
         self.assertIn('d004 通 P04', TRIAL['P05'])

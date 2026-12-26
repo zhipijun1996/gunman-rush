@@ -17,7 +17,7 @@ godot --headless --fixed-fps 60 --path production --script res://game/room_play/
 printf '%s\n' "$out"
 ```
 
-看实机跟随镜头时，把 `--headless` 换成 `--resolution 960x540`，并在命令末尾追加 `capture`。固定步长复放时，实际渲染速度随设备变化。d012 仅验 P11 门内，P10 待接。
+看实机跟随镜头时，把 `--headless` 换成 `--resolution 960x540`，并在命令末尾追加 `capture`。固定步长复放时，实际渲染速度随设备变化。这组历史按键仅验 P11 门内。d012 双向实走见 [P10](../p10/README.md)。
 
 按键数组的首项为持续步数。`L`、`R`、`J` 分别为左、右、跳，`F` 在该段首步开枪，后两项指定方向，省略方向时朝下开枪。空字符串表示松开按键。
 
