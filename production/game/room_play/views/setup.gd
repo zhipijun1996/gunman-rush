@@ -11,15 +11,19 @@ static var ART := {
 	"P01":preload("dawn/room.gd"),
 	"P02":preload("dawn/room.gd"),
 	"P03":preload("dawn/room.gd"),
+	"P04":preload("causeway_dawn/room.gd"),
 	"P05":preload("dawn/room.gd"),
 	"P12":preload("clockheart/room.gd"),
 	"P19":preload("dawn/room.gd"),
 }
 
 static func install_scenery(room: FixedWorldRoom, data: Dictionary, options: Dictionary) -> void:
-	var base: Script = preload("causeway.gd") if data.view == "causeway" else Scenery
-	var backdrop: Node2D = ART.get(data.id,base).new()
-	var collision_view := preload("p12.gd").new() if data.id == "P12" else Geometry.new()
+	var backdrop: Node2D = ART.get(data.id,Scenery).new()
+	var collision_view: Geometry
+	match data.id:
+		"P04": collision_view = preload("causeway.gd").new()
+		"P12": collision_view = preload("p12.gd").new()
+		_: collision_view = Geometry.new()
 	for layer in [backdrop,collision_view]:
 		layer.name = "PlayScenery" if layer == backdrop else "PlayGeometry"
 		room.add_child(layer)
@@ -48,6 +52,7 @@ static func install_details(session: OrdinaryRoomSession, data: Dictionary, opti
 			var rewards := preload("rewards.gd").new()
 			session.room.add_child(rewards)
 			rewards.setup_rewards(data)
+			if data.has("gear"): session.state.committed.connect(rewards.refresh_gear)
 			return
 		var camera := Camera.new()
 		session.room.add_child(camera)

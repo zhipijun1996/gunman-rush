@@ -50,7 +50,7 @@ def enemy_parts(room):
             yield from BELL
 
 
-def treasure_layers(scene):
+def view_layers(scene):
     """Follow local brush and layer preloads, including shared Dawn scripts."""
     pending, layers = [scene], set()
     while pending:
@@ -92,14 +92,17 @@ def components(room, details, art):
         if key in catalog.REWARD_APPROACHES:
             paths.add(catalog.TREASURE_VIEW)
             if key in art:
-                paths.update(treasure_layers(VIEWS / art[key]))
+                paths.update(view_layers(VIEWS / art[key]))
         if key == "P08":
             paths.update(DAWN_SHARED)
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob("p08_*.gd"))
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS / "town").rglob("*.gd"))
             paths.update(p.relative_to(ROOT) for p in (ROOT / ROOMS / "town").glob("*.json"))
         return paths
-    paths = {catalog.source(room), *enemy_parts(room)}
+    # Compact world visits mount the cues directly. Their replay camera inherits them.
+    paths = {catalog.source(room), VIEWS / "rewards.gd", *enemy_parts(room)}
+    if room["id"] == "P04":
+        paths.add(VIEWS / "causeway.gd")
     if room["id"] == "P12":
         paths.add(STAGE / "p12_camera.gd")
     if room["id"] in art:
@@ -116,8 +119,8 @@ def components(room, details, art):
         if scene == DAWN / "room.gd":
             landscape = catalog.constant(scene, "Landscapes")[room["id"]]
             paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
-    elif room["view"] == "causeway":
-        paths.add(VIEWS / "causeway.gd")
+        if room["id"] == "P04":
+            paths.update(view_layers(scene))
     if "latch" in room:
         paths.add(LIB / "latch_step.gd")
     for row in room.get("devices", []):

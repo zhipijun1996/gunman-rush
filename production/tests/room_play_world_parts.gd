@@ -3,6 +3,7 @@ extends SceneTree
 ## interactions. Crossings and route replay are covered by the host suite.
 const Host = preload("res://game/room_play/stage/host.gd")
 const Visit = preload("res://game/room_play/stage/session.gd")
+const RewardView = preload("res://game/room_play/views/rewards.gd")
 var host: Host
 var s: Visit
 var failures := 0
@@ -113,6 +114,8 @@ func discovery() -> void:
 func coins(id: String, entry: String, amount: int) -> void:
 	await open(id,entry)
 	var chest := s.parts.chest
+	var view := reward_view()
+	check(view.coin!=Vector2.ZERO and view.coin_amount==amount,"authored coin cue "+id)
 	check(s.room.interaction_hosts.size()==1 and chest.amount==amount and not chest.visible,"single scatter")
 	# Protect the approach from crossfire while isolating the wallet transaction.
 	s.policy.spawn_protection = 3
@@ -120,7 +123,8 @@ func coins(id: String, entry: String, amount: int) -> void:
 	await stand(chest.position)
 	s.state.storage.blocked = true
 	await use()
-	check(not chest.opened() and s.services.ledger().drops.is_empty() and s.room.get_meta("coins")==0,"blocked scatter")
+	check(not chest.opened() and s.services.ledger().drops.is_empty() and s.room.get_meta("coins")==0
+		and view.arrived<0,"blocked scatter retains coin cue")
 	s.state.storage.blocked = false
 	await use()
 	check(chest.opened() and s.services.ledger().gold==0 and s.services.ledger().drops.size()==amount,"coins issued before pickup")
@@ -135,6 +139,7 @@ func coins(id: String, entry: String, amount: int) -> void:
 	check(s.services.ledger().gold==1 and s.services.ledger().drops.size()==amount-1,"one coin committed")
 	await open(id,entry)
 	chest = s.parts.chest
+	check(reward_view().coin==Vector2.ZERO,"no duplicate coin cue "+id)
 	check(chest.opened() and s.room.get_meta("coins")==amount and s.services.ledger().gold==1 and s.services.ledger().drops.size()==amount-1,"partial purse restored")
 	# Protect the approach from crossfire while isolating the wallet transaction.
 	s.policy.spawn_protection = 3
@@ -148,6 +153,25 @@ func coins(id: String, entry: String, amount: int) -> void:
 	await use()
 	check(s.services.ledger().gold==amount and s.services.ledger().drops.is_empty(),"no second payout")
 
+func reward_view() -> RewardView:
+	for child in s.room.get_children():
+		if child is RewardView: return child
+	return null
+
+func retry_gear(id: String) -> void:
+	var view := reward_view()
+	check(view.gear!=Vector2.ZERO and view.gear_taken<0,"refused pickup stays visible "+id)
+	var coin := view.coin
+	s.acquisition.started.connect(func(kind: StringName, item: String):
+		check(kind==&"gear" and item==id and view.gear==Vector2.ZERO and view.coin==coin,
+			"world gear cleared before the close-up "+id), CONNECT_ONE_SHOT)
+	s.state.storage.blocked = false
+	await use()
+	host.select(true)
+	check(paused and s.acquisition.active and reward_view()==view and view.gear==Vector2.ZERO,
+		"F6 cannot restore a claimed gear "+id)
+	host.select(false)
+
 func gear() -> void:
 	var point := Vector2(786,956)
 	await stand(point)
@@ -159,12 +183,12 @@ func gear() -> void:
 	s.state.storage.blocked = true
 	await use()
 	check(s.state.value.gear_ids.carried.is_empty() and not s.acquisition.active,"blocked gear")
-	s.state.storage.blocked = false
-	await use()
+	await retry_gear("TG02")
 	check(s.state.value.gear_ids.carried==["TG02"] and s.state.value.inventory.get("time_gear")==1 and s.acquisition.active,"TG02 committed")
 	await frames(120)
 	await open("P03","p02")
 	check(s.state.value.receipts.has("wr_TG02") and s.room.get_meta("gear")==1 and s.services.ledger().gold==5,"gear and purse restored")
+	check(reward_view().gear==Vector2.ZERO,"no TG02 cue on reload")
 	await stand(point)
 	await use()
 	check(not s.acquisition.active and s.state.value.gear_ids.carried==["TG02"] and s.state.value.inventory.get("time_gear")==1,"unique gear")

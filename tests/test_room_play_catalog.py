@@ -18,7 +18,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
         self.assertEqual(index["P04"], dict(source="production/rooms/play/P04.json", entry="right",
-                                             view="causeway", alternate="geometry"))
+                                             view="causeway", alternate="geometry",
+                                             art="production/game/room_play/views/causeway_dawn/room.gd"))
         self.assertEqual(index["P10"], dict(source="production/rooms/world/P10.json", entry="d012",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p10.gd"))

@@ -4,6 +4,8 @@ extends "res://tests/room_play_world_parts.gd"
 const DISCOVERY := "discover_p04_old_road_niche"
 const REWARD := "wr_TG01"
 
+const Bridge = preload("res://game/room_play/views/causeway_dawn/room.gd")
+const Veil = preload("res://game/room_play/views/causeway_veil.gd")
 const FLYER := "wing"
 const HEALTH := 9
 var seeds: Array[float] = []
@@ -158,8 +160,7 @@ func gear_pickup() -> void:
 	await use()
 	check(s.room.get_meta("gear")==0 and not s.state.value.receipts.has(REWARD) and
 		not s.acquisition.active and s.state.value.gear_ids.carried.is_empty(),"failed grant remains collectible")
-	s.state.storage.blocked = false
-	await use()
+	await retry_gear("TG01")
 	check(s.state.value.receipts.has(REWARD) and s.room.get_meta("gear")==1 and s.acquisition.active and
 		s.state.value.gear_ids.carried==["TG01"] and s.state.value.inventory.get("time_gear")==1,"active unique TG01")
 	check(not s.state.has(DISCOVERY) and not s.state.value.receipts.has("wr_TG02"),"pickup separate from passage and P03")
@@ -171,7 +172,23 @@ func gear_pickup() -> void:
 	check(s.player.grounded_contact() and s.player.position.x<430 and s.player.position.y>480 and
 		s.controller.actor_resources.health.current==hp and not s.state.has(DISCOVERY),"safe descent to the west exit")
 
+func passage_veil() -> Veil:
+	var veils := s.room.get_children().filter(func(node): return node is Veil)
+	check(veils.size()==1,"one passage veil shared by both views")
+	return veils[0] if veils.size()==1 else null
+
+func bridge_actors() -> Array:
+	return [s.player,s.room.enemies[FLYER],s.parts.parts.devices.first_lift.hazard.wheel]
+
 func well() -> void:
+	var art := s.room.get_node("PlayScenery") as Bridge
+	var study := s.room.get_node("PlayGeometry") as Node2D
+	var veil := passage_veil()
+	check(art != null and art.cloth_detail != null and art.cloth_detail.cloth==veil,"embroidery follows the live veil")
+	if not veil or not art or not art.cloth_detail: return
+	check(study.get_script()==preload("res://game/room_play/views/causeway.gd")
+		and art.is_visible_in_tree() and not study.visible,"finished causeway and original F6 study")
+	var actors := bridge_actors()
 	var hp := s.controller.actor_resources.health.current
 	warnings = 0
 	attacks = 0
@@ -180,22 +197,39 @@ func well() -> void:
 	s.controller.router.request_action(&"drop_through")
 	await frames(28)
 	check(s.player.grounded_contact() and s.player.position.y>760 and not s.room.get_meta("discovered"),"first shelf still concealed")
+	host.select(true)
+	check(host.active==s and bridge_actors()==actors,"study keeps the player, sentry and wheel")
+	check(study.is_visible_in_tree() and not art.visible and passage_veil()==veil
+		and veil.is_visible_in_tree() and not art.cloth_detail.is_visible_in_tree(),"F6 keeps the live veil over the study")
 	s.state.storage.blocked = true
 	s.controller.router.request_action(&"drop_through")
-	await frames(30)
-	check(s.player.position.y>900 and not s.room.get_meta("discovered") and not s.state.has(DISCOVERY),"refused discovery stays concealed")
+	await frames(32)
+	check(s.player.grounded_contact() and s.player.position.distance_to(Vector2(1000,982))<1
+		and not s.room.get_meta("discovered") and not s.state.has(DISCOVERY)
+		and veil.opened==0,"refused discovery stays concealed")
+	var embroidery_z := art.z_index+art.cloth_detail.z_index
+	check(veil.z_index>maxi(art.z_index,study.z_index) and veil.z_index<embroidery_z
+		and embroidery_z<s.player.z_index,"closed veil covers the shaft but leaves the player visible")
 	s.state.storage.blocked = false
 	await frames(3)
 	check(s.state.has(DISCOVERY) and s.room.get_meta("discovered") and s.room.get_meta("tick_found")>0 and
 		host.passage_attempts==0,"committed discovery precedes travel")
+	var opening := veil.opened
+	host.select(false)
+	check(art.is_visible_in_tree() and not study.visible and passage_veil()==veil and veil.is_visible_in_tree()
+		and art.cloth_detail.is_visible_in_tree() and art.cloth_detail.cloth==veil
+		and opening>0 and opening<1 and veil.opened==opening,"F6 preserves the opening in flight")
+	check(host.active==s and bridge_actors()==actors,"restoring art keeps the player, sentry and wheel")
 	var revision := s.state.revision
 	await frames(120)
-	check(revision==s.state.revision,"no second discovery")
+	check(revision==s.state.revision and veil.opened==1,"fully open without second discovery")
 	check(warnings==0 and attacks==0 and s.controller.actor_resources.health.current==hp,
 		"well clear of sentry fire")
 	await open("P04","right")
-	check(s.room.get_meta("tick_found")==-100 and s.state.has(DISCOVERY) and
-		s.room.enemies[FLYER].health.current==HEALTH,"discovery and live sentry on reload")
+	veil = passage_veil()
+	check(reward_view().gear==Vector2.ZERO,"no TG01 cue on reload")
+	check(s.room.get_meta("tick_found")==-100 and s.state.has(DISCOVERY) and veil and veil.opened==1
+		and s.room.enemies[FLYER].health.current==HEALTH,"discovery and live sentry on reload")
 	var point := FixedWorldProvider.point(s.active_document.sites[REWARD].at)
 	place(point)
 	await frames(5)
