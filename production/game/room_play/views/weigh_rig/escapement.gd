@@ -1,15 +1,18 @@
 extends "paint.gd"
 ## At the east lip a brass cutaway shows the swing below the descent.
 const DIAL := Vector2(801,2057)
+enum Part { DIAL_PLATE, TRACK, SHAFT, CUTTER }
+var part: Part
 var gear: WorldGearObstacle
 var repeater := false
 var drift := 0.0
 var heading := 0.0
 
 func _process(delta: float) -> void:
-	var angle := (gear.wheel.global_position-gear.global_position).angle()
-	drift = clampf((angle-heading)/maxf(delta,.001),-1.6,1.6) if heading else 0.0
-	heading = angle
+	if part == Part.TRACK:
+		var angle := (gear.wheel.global_position-gear.global_position).angle()
+		drift = clampf((angle-heading)/maxf(delta,.001),-1.6,1.6) if heading else 0.0
+		heading = angle
 	super._process(delta)
 
 func _draw() -> void:
@@ -17,13 +20,16 @@ func _draw() -> void:
 	var head := gear.wheel.global_position
 	var axis := pivot.direction_to(head)
 	var length := head.distance_to(pivot)
-	var lo := deg_to_rad(gear.arc_angles_deg.x)
-	var hi := deg_to_rad(gear.arc_angles_deg.y)
-	if repeater: _indicator(pivot,axis)
-	_track(pivot,length,lo,hi,axis.angle())
-	_shaft(pivot,length,axis.angle())
-	_socket(pivot,axis.angle())
-	_cutter(head,axis.angle(),gear.wheel.rotation)
+	match part:
+		Part.DIAL_PLATE: _indicator(pivot,axis)
+		Part.TRACK:
+			var lo := deg_to_rad(gear.arc_angles_deg.x)
+			var hi := deg_to_rad(gear.arc_angles_deg.y)
+			_track(pivot,length,lo,hi,axis.angle())
+		Part.SHAFT:
+			_shaft(pivot,length,axis.angle())
+			_socket(pivot,axis.angle())
+		Part.CUTTER: _cutter(head,axis.angle(),gear.wheel.rotation)
 
 func _indicator(pivot: Vector2, axis: Vector2) -> void:
 	# A brass cutaway on the rock face. Everything that moves in it is

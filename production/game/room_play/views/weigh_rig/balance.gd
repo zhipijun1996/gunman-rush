@@ -5,13 +5,19 @@ const WEST := Vector2(283,1980)
 const EAST := Vector2(608,1980)
 const RAD := 32.0
 const FORK := 63.0
+enum Part { WEST_STAY, EAST_STAY, CORD, WEST_DRUM, EAST_DRUM, WEST_PAN, EAST_PAN }
+var part: Part
 var pose := Vector4.INF
 
 func _process(_delta: float) -> void:
+	if part == Part.WEST_STAY or part == Part.EAST_STAY or not is_visible_in_tree(): return
 	var rig: Node = mill.rig
-	var next := Vector4(rig.d,rig.rider,minf(rig.pressed,Plan.LOAD_DELAY),
-		mill.session.player.position.x if rig.rider else 0)
-	if is_visible_in_tree() and next != pose:
+	var next := Vector4(rig.d,0,0,0)
+	if part == Part.WEST_PAN or part == Part.EAST_PAN:
+		next.y = rig.rider
+		next.z = minf(rig.pressed,Plan.LOAD_DELAY)
+		next.w = mill.session.player.position.x if rig.rider else 0
+	if next != pose:
 		pose = next
 		queue_redraw()
 
@@ -20,13 +26,14 @@ func _draw() -> void:
 	var left: Vector2 = rig.drive.carriers[1].position-Vector2(0,1)
 	var right: Vector2 = rig.drive.carriers[0].position-Vector2(0,1)
 	var press := smoothstep(0,Plan.LOAD_DELAY,rig.pressed)
-	_stay(Vector2(320,1493),WEST)
-	_stay(Vector2(481,1488),EAST)
-	_braid(left-Vector2(0,FORK),right-Vector2(0,FORK))
-	_drum(WEST,rig.d/RAD)
-	_drum(EAST,rig.d/RAD)
-	_pan(left,rig.rider == -1,press)
-	_pan(right,rig.rider == 1,press)
+	match part:
+		Part.WEST_STAY: _stay(Vector2(320,1493),WEST)
+		Part.EAST_STAY: _stay(Vector2(481,1488),EAST)
+		Part.CORD: _braid(left-Vector2(0,FORK),right-Vector2(0,FORK))
+		Part.WEST_DRUM: _drum(WEST,rig.d/RAD)
+		Part.EAST_DRUM: _drum(EAST,rig.d/RAD)
+		Part.WEST_PAN: _pan(left,rig.rider == -1,press)
+		Part.EAST_PAN: _pan(right,rig.rider == 1,press)
 
 func _stay(socket: Vector2, drum: Vector2) -> void:
 	var axis := socket.direction_to(drum)

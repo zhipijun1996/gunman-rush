@@ -166,13 +166,15 @@ class BriefTest(unittest.TestCase):
         files = {brief.WORLD / "P10.json", brief.STAGE / "p10.gd",
                  brief.STAGE / "p10_view.gd", brief.STAGE / "p10_camera.gd",
                  brief.VIEWS / "weigh_dawn/room.gd", brief.VIEWS / "weigh_rig/rig.gd"}
+        shared = {brief.catalog.WORLD_VIEW, brief.VIEWS / "causeway_dawn/strokes.gd",
+                  brief.DAWN / "air.gd", brief.DAWN / "shore.gd", brief.DAWN / "vista.gd", *brief.DAWN_SHARED}
         for folder in ("weigh_dawn", "weigh_rig"):
             files.update(path.relative_to(brief.ROOT) for path in (brief.ROOT / brief.VIEWS / folder).rglob("*.gd"))
         for file in sorted(files):
             plan = self.plan("integration", file)
             self.assertEqual(plan["rooms"], ["P10", "P22"] if file == brief.STAGE / "p10.gd" else ["P10"])
-            self.assertTrue(set(map(str, files)) <= set(plan["read"]))
-            self.assertIn(str(brief.catalog.WORLD_VIEW), plan["read"])
+            self.assertTrue(set(map(str, files | shared)) <= set(plan["read"]))
+            self.assertNotIn(str(brief.VIEWS / "causeway_dawn/blades.gd"), plan["read"])
             self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P10"])
             for suite in ("room_play_p10", "room_play_p10_views", "room_play_p11", "plains_p06", "room_play_p22"):
                 self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{suite}.gd"), 1)
@@ -255,12 +257,14 @@ class BriefTest(unittest.TestCase):
 
     def test_causeway_and_all_approaches(self):
         folder = brief.ROOT / brief.VIEWS / "causeway_dawn"
-        nest = brief.view_layers(brief.VIEWS / "nest_dawn/room.gd")
-        layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd"}
+        # The mill wheat uses the stroke batcher. Only the nest also borrows the blades.
+        shared = {"causeway_dawn/strokes.gd": ["P04", "P10", "P11"],
+                  "causeway_dawn/blades.gd": ["P04", "P11"]}
+        layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd", *shared}
         layers.update("causeway_dawn/" + path.name for path in folder.glob("*.gd"))
         for name in sorted(layers):
             plan = self.plan("integration", brief.VIEWS / name)
-            self.assertEqual(plan["rooms"], ["P04", "P11"] if brief.VIEWS / name in nest else ["P04"])
+            self.assertEqual(plan["rooms"], shared.get(name, ["P04"]), name)
             self.assertTrue({"views/" + layer for layer in layers} <= set(plan["reuse"]["P04"]))
             self.assertIn("res://tests/room_play_p17.gd", [cmd[-1] for cmd in plan["checks"]])
         for key in ("P03", "P04", "P05", "P17"):
