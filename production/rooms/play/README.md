@@ -9,6 +9,7 @@ godot --path production --script res://game/room_play/run.gd -- P02 left view=ge
 godot --path production --script res://game/room_play/run.gd -- P04 right
 godot --path production --script res://game/room_play/run.gd -- P10 d012
 godot --path production --script res://game/room_play/run.gd -- P10 d012 H
+godot --path production --script res://game/room_play/run.gd -- P22 d595 H
 godot --path production --script res://game/room_play/run.gd -- P11 d013
 godot --path production --script res://game/room_play/run.gd -- P12 bottom
 godot --path production --script res://game/room_play/run.gd -- P12 right W D
@@ -28,7 +29,9 @@ godot --path production --script res://game/room_play/run.gd -- P15 d019 W
 godot --path production --script res://game/room_play/run.gd -- P15 d225
 ```
 
-不传参从 P01 醒来，使用独立的 `slot=local`，已有该槽进度时续玩。显式选房默认只用内存，启动带 `slot=标识符` 才启用该槽，已存进度优先。原生路径 `user://plains_m13_标识符.json`，Web 键前缀 `gunman_rush.plains.m13.`，不回导 V45。只传房号采用清单默认入口。
+统一试玩登记 P01 到 P22。不传参从 P01 醒来，使用独立的 `slot=local`，已有该槽进度时续玩。显式选房默认只用内存，启动带 `slot=标识符` 才启用该槽，已存进度优先。原生路径 `user://plains_m13_标识符.json`，Web 键前缀 `gunman_rush.plains.m13.`，不回导 V45。只传房号采用清单默认入口，仍需满足该门的条件。
+
+**P22 风车上层检修台。** 从 P10 东口开始攀登用 `P10 d012 H`，只试上层用 `P22 d595 H`。钩索来源 T18 在试玩范围外，`H` 只模拟独立内存局的回访，不能和 `slot` 同用。顶口 d595 双向核钩索，下返时无需出钩。进房后往右可在东台坐凳，往左跳过舱口，下到地面站稳后按上发起挑战。预警时仍可从底口撤回，双闸落定后封场。击败守风者后自动结算，零金币。西台的逐风鞋簧需主动领取，可以下次再来拿，领取后不自动装备。F6 切换原生场景与通用几何，F5 重读本局已提交进度。详见[五钩回放](../../../tools/room_play/p10/README.md)与[上层专项](../../tests/room_play_p22.gd)。
 
 **P08 小镇。** 直接选 d007 从镇西体验，不附赠 P07 战果。需要连战进镇请从 P07 d006 打完两波，确认清算后再向右走。默认显示《晨潮》正式外观。F6 在原地切回用户通过的彩色灰盒，再按一次还原。也可用 `P08 d007 view=geometry` 从灰盒启动。向上互动，交谈和交易是两件事。上街绿板按下加跳进入桥下，走到阶脚朝左上走可重新上街。米拉处取得消息后，跳上北台再互动。上行后向上跳过房界，沿 P12 下口回到镇上。晚归居民沿用原剧情。室内用门进出。详见[小镇回放](../../../tools/room_play/p08/README.md)。
 
@@ -56,7 +59,8 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P13 | d017 通 P03，d018 通 P14，d019 通 P15 | [原房](../world/P13.json)、[试玩装配](../../game/room_play/stage/p13.gd)与[灰盒视图](../../game/room_play/views/p13.gd) |
 | P14 | d018 通 P13，d221 暂止于本侧，双向查 W | [原房](../world/P14.json)、[试玩装配](../../game/room_play/stage/p14.gd)与[灰盒视图](../../game/room_play/views/p14.gd) |
 | P15 | d019 通 P13，d225 暂止于本侧 | [原房](../world/P15.json)、[试玩装配](../../game/room_play/stage/p15.gd)与[灰盒视图](../../game/room_play/views/p15.gd) |
-| P10 | 配重升降板动态灰盒。d012 通 P11，d014 通 P06。回访用独立内存局加 `H`，d595 上方 P22 待接 | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd) |
+| P10 | 配重升降板动态灰盒。d012 通 P11，d014 通 P06，d595 通 P22，双向查 H | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd) |
+| P22 | 底口 d595 通 P10。可选守风者战，胜后另领 B28 | [世界文档](../world/P22.json)与[原生首领](../../game/content/world_native_boss.gd) |
 | P11 | 下沉蚱蜢巢穴，仅灰盒。[回放](../../../tools/room_play/p11/README.md)。d013 通 P12，d012 通 P10 | [原房](../world/P11.json)、[试运行装配](../../game/room_play/stage/p11.gd) |
 | P12 | d246 可主动进入 Z01 前厅并返回。西口 d013 通 P11，d016 通 P08 | [房源](P12.json)、[正式美术](../../game/room_play/views/clockheart/room.gd)与[塔外灰盒](../../game/room_play/views/p12.gd) |
 | P04 | P03↔P04 用 d003，P04↔P05 用 d004 | [P04.json](P04.json) 与[灰盒视图](../../game/room_play/views/causeway.gd) |
@@ -65,8 +69,9 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P20 | P19 下方 d331 双向，乘摆篮取失步齿轮 | [试玩装配](../../game/room_play/stage/p20.gd) · [《晨潮》](../../game/room_play/views/treasures/p20.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P17 | P04 下方 d010 双向，跨断岸取无忧余音、下谷取小箱 7 金币 | [试玩装配](../../game/room_play/stage/p17.gd) · [《晨潮》](../../game/room_play/views/treasures/p17.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P21 | 单屏首领战，d400 通 P08，结算后 d401 通 P18 | [灰盒装配](../../game/room_play/stage/p21.gd) |
-| P18 | 调律台与共鸣脉冲试招，d401 通 P21，d011 仅核本侧 | [灰盒装配](../../game/room_play/stage/p18.gd) |
-| P08 | d007 通 P07，d016 通 P12，d400 通 P21，d008 仅核本侧 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
+| P18 | 调律台与共鸣脉冲试招，d401 通 P21，领招后 d011 通 P09 | [灰盒装配](../../game/room_play/stage/p18.gd) |
+| P09 | d011 通 P18，开栓后 d008 通 P08，d220 止于试玩边界 | [灰盒装配](../../game/room_play/stage/p09.gd) |
+| P08 | d007 通 P07，d016 通 P12，d400 通 P21，d008 通 P09 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
 
 三间奖励房通过[视图切换器](../../game/room_play/views/treasure_view.gd)挂两套表现。八块踏板跟随共轴驱动，摆篮从实时载板读取位置，奖励光效根据实际领取记录变化。同次访问切换保留机关相位、敌人状态和拾取进度。用[视图测试](../../tests/room_play_treasure_views.gd)核默认外观、灰盒开局、原地切换与过门重入。
 
@@ -113,7 +118,8 @@ python3 tools/room_play/brief.py integration --changed production/game/room_play
 
 `--changed` 可重复。默认打印只读输入、摘要、消费者和 `checks` 命令参数，`--include` 仅补输入。加 `--run` 用临时 HOME 执行各项。涉及 P05/P19 的回放用 `--branch-out` 指向新目录或空目录，默认 `build/room_play/branches`。按需要保留日志和目录。
 
-- `catalog.py --smoke` 经真实入口逐房比对默认与几何开局后往返的 8 帧轨迹，可追加房号。九房均核视图字段，画面另行实看。P05 东侧哨兵仅坐标微差且不超过 0.01 像素时保留首差输出，再独立启动两次要求精确相等。
+- `catalog.py --smoke` 经真实入口逐房比对默认与几何开局后往返的 8 帧轨迹，可追加房号。22 房均核视图字段，P22 两次都用清单中的 `flags` 带入 H。画面另行实看。P05 东侧哨兵仅坐标微差且不超过 0.01 像素时保留首差输出，再独立启动两次要求精确相等。
+- P10、P22 任一侧变更都会检查 d595 上下行、拒绝与回退，并复测原版过门、守风者和战败重试。P22 直接使用世界文档和普通房会话，清单不要求专属装配。首领及地刺的独立脚本随 P22 派工，共用会话和首领基类变更仍扩到全部房间。
 - P04 按[实走样本](../../../tools/room_play/p04/README.md)复测横穿、地刺登高、高空横穿、飞羽铃哨三发与反击、左龛取物下撤、探井和两侧接缝，使用统一宿主。
 - `replay` 字段仅保留开场回放入口。开场与支路原始输入均显式带 `legacy` 以复查历史同口径行为。开场全量为 77 条，含连续、失败与对照。P05、P19 用 `branch_replay.py` 专项，P02、P05 或 P19 改动还跑 `room_play_branches.gd`。P06、P07 跑 `room_play_stage.gd` 与原版专项。新入口按影响另跑 `room_play_world_parts.gd`（组件、经济、复访），`room_play_world_seams.gd`（过门、偏轴、写失败）和 `room_play_world.gd`（d005、d006 连续输入与存档）。完整清单看 `checks`。技术复测不代签创作验收或设备观察。
 

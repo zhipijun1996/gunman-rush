@@ -73,10 +73,12 @@ func edges() -> void:
 	await approach(Vector2(60,1318),[[7,"LF",1,0]])
 	check(outside=="" and absf(s.player.position.x-12)<1,"d013 upper jamb")
 	await stand(Vector2(48,1550))
-	check(not host.has_room("P22"),"unfinished upper exit remains outside the trial")
 	host.select(true)
 	if await cross_ring(-1,"d013","P11",750):
-		check(not host.active_doc.has("play") and host.plane.visible,"d013 ordinary room in geometry view")
+		var meadow := host.active.get_node("Meadow") as CanvasItem
+		check(not host.active_doc.has("play") and host.plane.is_visible_in_tree()
+			and meadow.is_visible_in_tree() and meadow.z_index > host.plane.z_index,
+			"d013 retains the live meadow above the geometry layer")
 		if await mill_trip() and await cross_ring(1,"d013","P12",1550):
 			check(host.active_doc.has("play") and host.active.room.get_node("PlayGeometry").visible,
 				"d013 restores the compact room in geometry view")
@@ -91,6 +93,27 @@ func mill_trip() -> bool:
 	host.active.player.reset_at(Vector2(48,500))
 	await frames(4)
 	if not await cross_ring(-1,"d012","P10",2000): return false
+	# An ordinary gun-only slot still cannot take d595, even with a
+	# supplied approach on the crown and a full upward recoil.
+	var mill := host.active
+	var attempts := host.passage_attempts
+	# Break the long fixture move at the lower landing so its swept
+	# path does not cross the east eave spikes on the way to the crown.
+	mill.player.reset_at(Vector2(850,2927))
+	await frames(4)
+	mill.player.reset_at(Vector2(490,170))
+	await frames(4)
+	var input := Replay.new()
+	input.commands = [[19,"J"],[65,"F",0,1]]
+	while input.segment < input.commands.size()-1 or input.remaining:
+		input.drive(host.active.controller.router,host.active.controller.active)
+		await physics_frame
+	var refused: bool = host.has_room("P22") and host.active == mill and host.passage_attempts == attempts+1 \
+		and not host.crossing and outside.is_empty() and host.last_error == "passage_requirements_unmet" \
+		and mill.controller.active and not mill.state.has("H") and "P22" not in mill.state.value.explored \
+		and mill.player.is_on_floor() and mill.player.position.distance_to(Vector2(490,170)) < 1
+	check(refused,"d595 rolls the tower visitor back to the playable crown without H")
+	if not refused: return false
 	host.active.player.reset_at(Vector2(850,2999))
 	host.active.player.normal_velocity = Vector2.DOWN*650
 	if not await cross_ring(0,"d014","P06",82): return false
@@ -116,7 +139,8 @@ func cross_ring(axis: float, edge: String, destination: String, height: float) -
 		and absf(current.player.position.y-height)<1 and current.controller.active and current.camera.is_current()
 	check(ok,edge+" stable landing in "+destination)
 	check(current.state.has("gun") and current.controller.shoot_ability.enabled
-		and not current.controller.traversal.wall_enabled and not current.controller.traversal.double_enabled,
+		and not current.controller.traversal.wall_enabled and not current.controller.traversal.double_enabled
+		and not current.controller.traversal.hook_enabled,
 		edge+" gun only in "+destination)
 	return ok
 

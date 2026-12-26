@@ -18,16 +18,23 @@ func check(ok: bool, label: String) -> bool:
 		printerr("FAIL ",label," ",host.last_error," ",host.active.player.position if host.active else "")
 	return ok
 
-func boot(entry := "d012",slot := "") -> void:
+func launch(entry: String,slot: String,flags: String) -> void:
 	host = Stage.new()
 	host.start_room = "P10"
 	host.start_edge = entry
 	host.slot = slot
+	host.grapple = "H" in flags
+	host.wall_climb = "W" in flags
+	host.double_jump = "D" in flags
+	host.recoil_guard = "Q" in flags
 	host.scripted = true
 	root.add_child(host)
 	if not check(host.active != null,"open "+entry):
 		quit(1)
-		return
+
+func boot(entry := "d012",slot := "",flags := "") -> void:
+	launch(entry,slot,flags)
+	if not host.active: return
 	await drive([[6,""]])
 
 func close() -> void:
@@ -150,6 +157,64 @@ func seams() -> void:
 		check(absf(host.active.player.position.x-850)<4 and not host.active.state.value.receipts.has(Mill.REWARD),"optional reward")
 	await close()
 
+func ascent() -> void:
+	# The original replay ends just after the recoil shot starts d595.
+	# Continue on the same stage to prove the new destination and return.
+	launch("d012","","H")
+	if not host.active: return
+	var input := Replay.new()
+	var file := ProjectSettings.globalize_path("res://")+"../tools/room_play/p10/ascent.keys"
+	if check(input.setup(file,"").is_empty(),"read original ascent"):
+		var rings := {}
+		while input.segment < input.commands.size()-1 or input.remaining:
+			await physics_frame
+			var c := host.active.controller
+			input.drive(c.router,c.active)
+			if c.traversal.state == &"hook_hang":
+				rings[c.traversal.hook_target.element_id] = true
+		check(rings.size()==5 and host.crossing and host.passage_attempts==1,"five hooks to d595")
+		host.select(true)
+		await drive([[90,""]])
+		if check(host.active.room.room_id=="P22" and grounded(1638) and not host.crossing
+				and host.last_error.is_empty() and host.active.state.value.entry=="d595"
+				and host.active.controller.active and host.plane.is_visible_in_tree()
+				and not host.active.encounters[0].battle_active(),"ascent settles on east platform"):
+			host.active.controller.router.request_action(&"drop_through")
+			if await crossing("P10","d595",188):
+				check(host.mill_view.is_visible_in_tree() and host.active.state.has("H")
+					and not host.active.state.value.receipts.has(Mill.REWARD),"drop back without taking the prize or using H")
+	await close()
+
+func crown_limits() -> void:
+	# Supply the closest approach so the door itself must enforce H.
+	for flags: String in ["W","D","WDQ"]:
+		await boot("d014","",flags)
+		var travel := host.active.controller.traversal
+		check(travel.wall_enabled == ("W" in flags) and travel.double_enabled == ("D" in flags)
+			and host.active.recoil_guard.owned == ("Q" in flags) and not travel.hook_enabled,flags+" loadout")
+		await stand(490,188)
+		await drive([[19,"J"],[65,"F",0,1]])
+		check(host.active.room.room_id=="P10" and not host.crossing and host.passage_attempts==1
+			and host.events.has("shot") and host.last_error=="passage_requirements_unmet"
+			and grounded(188) and host.active.controller.active and not host.active.state.has("H"),
+			flags+" recoil returns to the playable crown")
+		await close()
+	await boot("d595","","H")
+	# Isolate the full usable upper opening and both floor lips at speed.
+	for pair: Vector2 in [Vector2(388,515),Vector2(550,550),Vector2(712,585)]:
+		host.active.player.reset_at(Vector2(pair.x,1))
+		host.active.player.normal_velocity = Vector2.UP*1100
+		if not await crossing("P22","d595",1638): break
+		check(host.entry_trace.size()>2 and absf(host.entry_trace[0].x-pair.y)<.1
+			and absf(host.active.player.position.x-585)<4,"clear the court rim from "+str(pair.x))
+		host.active.player.reset_at(Vector2(pair.y,1699))
+		host.active.player.normal_velocity = Vector2.DOWN*650
+		if not await crossing("P10","d595",188): break
+		check(host.entry_trace.size()>2 and absf(host.entry_trace[0].x-(pair.y-60))<.1
+			and absf(host.active.player.position.x-490)<4,
+			"steered descent from "+str(pair.y))
+	await close()
+
 func prize() -> void:
 	var slot := "mill_%d_%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	await boot("d012",slot)
@@ -178,6 +243,8 @@ func run() -> void:
 	await plates()
 	await drop_and_recover()
 	await seams()
+	await ascent()
+	await crown_limits()
 	await prize()
 	print("P10 checks=",checks," failures=",failures)
 	quit(int(failures>0))

@@ -86,8 +86,7 @@ class BriefTest(unittest.TestCase):
 
     def test_shared_plans_cover_all_registered_sources(self):
         plan = self.plan("system_review", brief.HOST / "run.gd")
-        self.assertEqual(plan["rooms"], ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09",
-                                         "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20", "P21"])
+        self.assertEqual(plan["rooms"], [f"P{i:02}" for i in range(1, 23)])
         self.assertFalse(plan["missing_replay"])
         self.assertEqual(len(replay.select(self.cases, plan["replay"].split("-q ")[1].split())), 77)
         self.assertIn("production/rooms/world/P06.json", plan["read"])
@@ -168,13 +167,32 @@ class BriefTest(unittest.TestCase):
                  brief.STAGE / "p10_view.gd", brief.STAGE / "p10_camera.gd"]
         for file in files:
             plan = self.plan("integration", file)
-            self.assertEqual(plan["rooms"], ["P10"])
+            self.assertEqual(plan["rooms"], ["P10", "P22"] if file == brief.STAGE / "p10.gd" else ["P10"])
             self.assertTrue(set(map(str, files)) <= set(plan["read"]))
-            for suite in ("room_play_p10", "room_play_p11", "plains_p06"):
+            for suite in ("room_play_p10", "room_play_p11", "plains_p06", "room_play_p22"):
                 self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{suite}.gd"), 1)
-        for neighbour in ("P06", "P11"):
+        for neighbour in ("P06", "P11", "P22"):
             plan = self.plan("integration", brief.WORLD / f"{neighbour}.json")
             self.assertIn("res://tests/room_play_p10.gd", [cmd[-1] for cmd in plan["checks"]])
+
+    def test_ordinary_court_uses_bound_document_and_pressure_boss(self):
+        files = [brief.WORLD / "P22.json", brief.WINDKEEPER / "windkeeper_pressure_encounter.gd",
+                 brief.WINDKEEPER / "windcourt_floor.gd", Path("production/scenes/bosses/windkeeper_pressure.tscn"),
+                 Path("production/resources/bosses/windkeeper_storm.tres")]
+        for file in files:
+            plan = self.plan("integration", file)
+            self.assertEqual(plan["rooms"], ["P22"])
+            self.assertTrue(set(map(str, files)) <= set(plan["read"]))
+            self.assertIn(str(brief.WORLD / "world_game_host.gd"), plan["read"])
+            self.assertIn(str(brief.STAGE / "p10.gd"), plan["read"])
+            self.assertIn("production/rooms/ordinary_room_session.gd", plan["read"])
+            self.assertFalse(plan["missing_replay"])
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            for name in ("room_play_p10", "room_play_p22", "plains_p10", "plains_windkeeper",
+                         "plains_windkeeper_retry", "world_encounters"):
+                self.assertEqual(checks.count(f"res://tests/{name}.gd"), 1)
+        for shared in (brief.WORLD / "world_game_host.gd", brief.WINDKEEPER / "windkeeper_encounter.gd"):
+            self.assertEqual(self.plan("integration", shared)["rooms"], sorted(self.rooms))
 
     def test_p11_trial_checks_hopper_coin_and_live_tower_seam(self):
         inputs = [brief.WORLD / "P11.json", brief.STAGE / "p11.gd",

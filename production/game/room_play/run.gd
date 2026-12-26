@@ -19,6 +19,7 @@ var next_room: Array
 var server := ""
 var stopped := false
 var retry_held := false
+var retry_pending := false
 
 func _initialize() -> void:
 	call_deferred("_start")
@@ -136,7 +137,7 @@ func _launch(id: String, entry: String, memory: Stage.Retry = null) -> bool:
 	stage.geometry = options.get("view") == "geometry"
 	stage.boundary.connect(func(edge):
 		var room := stage.active.room.room_id
-		if replay and (Stage.RETURN_ROOMS.has(room) or room in ["P12","P09"] or (room == "P10" and edge == "d595")):
+		if replay and (Stage.RETURN_ROOMS.has(room) or room in ["P12","P09"]):
 			stage.boundary_edge = edge
 			_freeze()
 		else: _stop("已到试玩边界  "+edge))
@@ -161,7 +162,11 @@ func _toggle() -> void:
 func _drive() -> void:
 	if not replay:
 		var retry := Input.is_key_pressed(KEY_F5)
-		if retry and not retry_held and not paused:
+		if retry and not retry_held and not paused: retry_pending = true
+		# A landing probe still awaits physics frames on the old host.
+		# Restart only after the crossing has committed or rolled back.
+		if retry_pending and not paused and (not stage or not stage.crossing):
+			retry_pending = false
 			if stage:
 				if not _launch(stage.active.room.room_id,stage.active.state.value.entry,stage.retry_memory()): return
 			else:

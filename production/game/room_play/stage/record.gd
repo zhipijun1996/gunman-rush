@@ -81,6 +81,8 @@ func observe(replay) -> bool:
 			if s.room.room_id == "P10":
 				var rig := s.get_node("P10Rig")
 				var anchor := c.traversal.hook_target as GrappleAnchor
+				row.active = c.active
+				row.error = host.last_error
 				row.H = c.traversal.hook_enabled
 				row.Q = s.recoil_guard.owned
 				row.guard = s.recoil_guard.is_protecting()
@@ -103,11 +105,37 @@ func observe(replay) -> bool:
 		for key in ["extra_trace","detail_trace"]:
 			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
 	if Host.TIDE_VIEWS.has(s.room.room_id): _tide(s,row)
+	if s.room.room_id == "P22": _crest(s,row)
 	if s.room.room_id in ["P08","P09"]: _wicket(s,row)
 	if s.room.room_id == "P09": _approach(s,row)
 	replay.trace.append(row)
 	host.events = []
 	return replay.segment == replay.commands.size()-1 and replay.remaining == 0
+
+func _crest(s: OrdinaryRoomSession, row: Dictionary) -> void:
+	var fight := s.encounters[0]
+	var receipts: Dictionary = s.state.value.receipts
+	row.H = s.controller.traversal.hook_enabled
+	row.active = s.controller.active
+	row.error = host.last_error
+	row.rest = s.state.value.rest.point
+	row.challenge = fight.awaiting_challenge
+	row.challenge_hint = fight.hint.visible
+	row.warning = fight.arena.drop_warning
+	row.sealed = fight.arena.screen_seal.collision_layer != 0
+	row.thorns = not s.room.hazards.is_empty()
+	row.cleared = fight.arena.cleared
+	row.confirmed = s.state.has("encounter_P22_clear")
+	row.income = receipts.has("income:enc_P22")
+	row.award = s.acquisition.active
+	row.claimed = receipts.has("wr20_equipment_B28")
+	row.equipped = s.services.active("B28")
+	if fight.boss:
+		var boss := fight.boss.encounter as WindkeeperPressureEncounter
+		row.boss = {"mode":boss.mode,"phase":boss.stage_phase,"hp":boss.health.current,
+			"x":boss.motor.position.x,"y":boss.motor.position.y,"hits":boss._accepted_hits,
+			"active":boss.active,"lock":[boss.locked_target.x,boss.locked_target.y],
+			"thorn_warning":boss.thorns_ready(),"defeated":fight.boss.defeated()}
 
 func _tide(s: OrdinaryRoomSession, row: Dictionary) -> void:
 	var receipts: Dictionary = s.state.value.receipts

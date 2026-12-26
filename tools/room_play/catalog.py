@@ -39,9 +39,13 @@ STAGED = {
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
 STAGED_SCENERY = {"P08", "P09", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
+# The ordinary room loads its encounter from the bound world document.
+# No per-room assembly is installed by WorldGameHost for this room.
+ORDINARY = {"P22"}
 NATIVE = {
     "P06": ["plains_p06", "plains_p06_coins"],
     "P07": ["plains_p07", "plains_p07_retry"],
+    "P22": ["room_play_p22", "plains_p10", "plains_windkeeper", "plains_windkeeper_retry", "world_encounters"],
     **STAGED,
 }
 
@@ -81,6 +85,8 @@ def source(room):
 
 
 def assembly(key):
+    if key in ORDINARY:
+        return None
     if key in STAGED:
         return STAGE / (key.lower() + ".gd")
     return PLAINS / key.lower() / "room.gd"
@@ -144,7 +150,8 @@ def documents():
         if (not key.isidentifier() or binding.get("status") != "authored" or
                 binding.get("document_path") != f"res://rooms/world/{key}.json"):
             raise ValueError(f"{key}: invalid world binding")
-        require(assembly(key))
+        if key not in ORDINARY:
+            require(assembly(key))
         if key in STAGED_SCENERY:
             require(scenery(key))
         path = WORLD / (key + ".json")
@@ -171,6 +178,8 @@ def registry(rooms):
         entry = entries[key] if key in entries else next(iter(room["entrance"]))
         view = "formal" if key in entries else room["view"]
         index[key] = dict(source=str(source(room)), entry=entry, view=view, alternate="geometry")
+        if key == "P22":
+            index[key]["flags"] = ["H"]
         if key in STAGED:
             index[key]["assembly"] = str(assembly(key))
         if key in STAGED_SCENERY:
@@ -232,7 +241,8 @@ def smoke(index, selected):
                     for swap in (False, True):
                         trace = home / f"{key}-{swap}.json"
                         flags = ["view=geometry", "toggle=2,6"] if swap else []
-                        pair.append([key, item["entry"], str(keys), str(trace), "chain", "capture", *flags])
+                        pair.append([key, item["entry"], str(keys), str(trace), "chain", "capture",
+                                     *item.get("flags", []), *flags])
                         replay.request(inbox, pair[-1])
                         replay.wait_for(server, reader, trace)
                         rows = json.loads(trace.read_bytes())

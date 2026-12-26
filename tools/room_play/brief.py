@@ -23,6 +23,14 @@ DAWN = VIEWS / "dawn"
 CLOCKHEART = VIEWS / "clockheart"
 DAWN_SHARED = {PLAINS / "p06/visual" / name for name in
                ("paint.gd", "vista.gd", "light.gd", "wind.gd")}
+WINDKEEPER = Path("production/game/bosses/windkeeper")
+# Keep shared encounter code (including the Bellstrider base class) shared.
+COURT = {WINDKEEPER / "windcourt_floor.gd", WINDKEEPER / "windkeeper_phase_screen.gd",
+         Path("production/game/presentation/audio/windkeeper_pressure_audio.gd"),
+         Path("production/scripts/bosses/windkeeper_pressure_definition.gd"),
+         Path("production/scenes/bosses/windkeeper_pressure.tscn"),
+         Path("production/resources/bosses/windkeeper_storm.tres"),
+         Path("production/resources/bosses/windkeeper_pressure_health.tres")}
 # Existing campaign receivers are checked as dependencies, not trial rooms.
 RECEPTIONS = {"P12": WORLD / "receivers/Z01.json"}
 ROLES = ("engineer", "enemy", "integration", "system_review")
@@ -63,7 +71,14 @@ def components(room, details, art):
     """Optional slots only. Common code (including shared validation) falls back to all."""
     if "room_id" in room:
         key = room["room_id"]
-        paths = {catalog.source(room), catalog.assembly(key)}
+        paths = {catalog.source(room)}
+        if key not in catalog.ORDINARY:
+            paths.add(catalog.assembly(key))
+        if key == "P22":
+            # CrestVisit inherits Mill.Visit for the isolated return loadout.
+            paths.add(STAGE / "p10.gd")
+            paths.update(COURT)
+            paths.update(p.relative_to(ROOT) for p in (ROOT / WINDKEEPER).glob("windkeeper_pressure*.gd"))
         if key in catalog.STAGED_SCENERY:
             paths.add(catalog.scenery(key))
         if key in {"P09", "P10", "P11", "P18", "P21", *catalog.RETURN_ROOMS}:
@@ -128,8 +143,8 @@ def components(room, details, art):
 
 def checked(path):
     file = ROOT / path
-    source = any(path.is_relative_to(base) for base in ("production/rooms", "production/game",
-                                                      "production/config/world_elements", "production/config/imported_world"))
+    source = path in COURT or any(path.is_relative_to(base) for base in (
+        "production/rooms", "production/game", "production/config/world_elements", "production/config/imported_world"))
     if (not source or file.resolve() != file or
             path.suffix not in {".json", ".gd", ".gdshader", ".tscn", ".tres"} or not file.is_file()):
         raise ValueError(f"expected a local production source: {path}")
@@ -157,12 +172,12 @@ def checks(affected, opening, out):
                 tests.extend(NATIVE[neighbour])
     elif affected & {"P03", "P14", "P15"}:
         tests.extend(NATIVE["P13"])
-    # Check both sides of the P10 shaft when any of its three live rooms change.
+    # Check both sides of each live passage through the P10 shaft.
     if "P10" in affected:
-        for neighbour in ("P06", "P11"):
+        for neighbour in ("P06", "P11", "P22"):
             if neighbour not in affected:
                 tests.extend(NATIVE[neighbour])
-    elif affected & {"P06", "P11"}:
+    elif affected & {"P06", "P11", "P22"}:
         tests.extend(NATIVE["P10"])
     if "P11" in affected and "P12" not in affected:
         tests.append(catalog.ROOM_TESTS["P12"])
@@ -219,7 +234,8 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
     impact, shared = {}, []
     for path in sorted(files):
         users = [key for key, room in rooms.items() if path == RECEPTIONS.get(key) or path in slots[key] or
-                 ("room_id" in room and key not in catalog.STAGED and path.is_relative_to(catalog.assembly(key).parent))]
+                 ("room_id" in room and key not in catalog.STAGED and key not in catalog.ORDINARY
+                  and path.is_relative_to(catalog.assembly(key).parent))]
         if not users:
             shared.append(str(path))
         impact[str(path)] = users or list(rooms)
@@ -238,9 +254,14 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             files.add(checked(STAGE / "p12_camera.gd"))
         if "room_id" in rooms[key]:
             assembly = catalog.assembly(key)
-            files.update([assembly, STAGE / "host.gd"])
-            if role == "system_review":
+            files.add(STAGE / "host.gd")
+            if role == "system_review" or key in catalog.ORDINARY:
                 files.update([WORLD / "world_game_host.gd", WORLD.parent / "ordinary_room_session.gd"])
+            if key in catalog.ORDINARY:
+                files.update(map(checked, slots[key]))
+                reuse[key] = sorted(map(str, (slots[key] - {document}) | {STAGE / "geometry.gd"}))
+                continue
+            files.add(assembly)
             reuse[key] = [str(assembly), str(STAGE / "geometry.gd")]
             if key in catalog.STAGED:
                 if key in catalog.STAGED_SCENERY:

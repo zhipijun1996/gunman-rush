@@ -19,7 +19,7 @@ const Workshop = preload("p18.gd")
 const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
 const RETURN_ROOMS := {"P13":preload("p13.gd"),"P14":preload("p14.gd"),"P15":preload("p15.gd")}
 const RETURN_VIEWS := {"P13":preload("../views/p13.gd"),"P14":preload("../views/p14.gd"),"P15":preload("../views/p15.gd")}
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P13":"d018","P14":"d018","P15":"d019","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P09":"d220","P10":"d012","P11":"d013","P13":"d018","P14":"d018","P15":"d019","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401","P22":"d595"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
@@ -58,7 +58,9 @@ func retry_memory() -> Retry:
 	var progress := active.state.value
 	# Keep the same ledger on the P03 side of d017, including any TG02 claim.
 	var homecoming: bool = RETURN_ROOMS.has(progress.room) or (progress.room == "P03" and progress.entry == "d017")
-	if not homecoming and not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
+	# Keep the optional victory and the separate spring claim after leaving.
+	var crest: bool = progress.room == "P10" or "P22" in progress.explored
+	if not crest and not homecoming and not TIDE_VIEWS.has(progress.room) and progress.room != "P09" and progress.entry != "d400":
 		if progress.room != "P08" or not active.state.has("town_east_wicket_open"): return null
 	var memory := Retry.new()
 	memory.saved = {"accepted":true,"payload":active.state.value.duplicate(true),"revision":active.state.revision}
@@ -126,6 +128,7 @@ func _known_entry(doc: Dictionary, entry: String) -> bool:
 	return false
 
 func _guarded_entry(id: String, edge: String) -> bool:
+	if id == "P22" or (id == "P10" and edge == "d595"): return true
 	return RETURN_ROOMS.has(id) or id == "P09" or (id == "P08" and edge in ["d400","d008"])
 
 func _check_saved_rooms(progress: Dictionary) -> String:
@@ -139,6 +142,8 @@ func _check_saved_rooms(progress: Dictionary) -> String:
 		return "room_content_save_version_mismatch"
 	if not _known_entry(current,progress.entry):
 		return "room_entry_unknown"
+	if progress.rest.room == "P22" and not catalog.passage_access("P22","d595",progress.flags,progress.services.equipped).matches:
+		return "passage_requirements_unmet"
 	# A loaded reverse entry must have earned its actual door, too.
 	if TIDE_VIEWS.has(progress.room) or _guarded_entry(progress.room,progress.entry):
 		var edge: String = progress.entry if progress.entry else ENTRIES[progress.room]
@@ -160,6 +165,20 @@ func _check_saved_rooms(progress: Dictionary) -> String:
 # can simulate it. Direct entry and the new ledger use the same flags.
 func _return_flags() -> Array:
 	return ["W"] if active == null and storage == null and slot.is_empty() and wall_climb else []
+
+func _mill_trial() -> Dictionary:
+	if active != null or storage != null or not slot.is_empty(): return {}
+	return {"H":grapple,"W":wall_climb,"D":double_jump,"Q":recoil_guard}
+
+class CrestVisit extends Mill.Visit:
+	func _stage_station_transaction(candidate: Dictionary, kind: String, id: String) -> void:
+		# Before the first departure there is only a rest marker, no room
+		# snapshot to refresh. A second rest must leave the same bare marker
+		# for the ordinary save and same-room respawn checks.
+		var visits: Dictionary = candidate.get("visited_states",{})
+		if kind == "rest" and visits.get("P22") == {"refresh_on_leave":true}:
+			visits.erase("P22")
+		super._stage_station_transaction(candidate,kind,id)
 
 class ReturnVisit extends OrdinaryRoomSession:
 	var trial_flags: Array
@@ -189,11 +208,10 @@ func startup_destination() -> Dictionary:
 	elif start_edge.is_empty(): start_edge = ENTRIES.get(start_room,RECEIVERS.get(start_room))
 	# No release, latch or workshop award is granted on a fresh start.
 	var flags := _return_flags() if RETURN_ROOMS.has(start_room) else []
+	if start_room in ["P10","P22"] and _mill_trial().get("H",false): flags.append("H")
 	if _guarded_entry(start_room,start_edge) and not catalog.passage_access(start_room,start_edge,flags).matches:
 		return {"ok":false,"error":"passage_requirements_unmet"}
 	if TIDE_VIEWS.has(start_room) and (storage != null or start_edge != ENTRIES[start_room]):
-		return {"ok":false,"error":"passage_requirements_unmet"}
-	if start_room == "P10" and start_edge == "d595" and (not grapple or not slot.is_empty()):
 		return {"ok":false,"error":"passage_requirements_unmet"}
 	return {"ok":true,"room":start_room}
 
@@ -205,10 +223,9 @@ func make_session(doc: Dictionary) -> OrdinaryRoomSession:
 		var session := ReturnVisit.new()
 		session.trial_flags = _return_flags()
 		return session
-	if doc.room_id == "P10":
-		var mill := Mill.Visit.new()
-		if slot.is_empty() and storage == null:
-			mill.trial = {"H":grapple,"W":wall_climb,"D":double_jump,"Q":recoil_guard}
+	if doc.room_id in ["P10","P22"]:
+		var mill := CrestVisit.new() if doc.room_id == "P22" else Mill.Visit.new()
+		mill.trial = _mill_trial()
 		return mill
 	if not doc.has("play"): return super.make_session(doc)
 	var visit := Visit.new()
@@ -335,6 +352,13 @@ func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vecto
 	# offsets inside the shaft and allow for the body and its safety margin.
 	if source_gate == active_doc.exits.get("d014") and active.room.room_id == "P10":
 		mapped.x = clampf(mapped.x,1152,1273)
+	# The authored d595 spans x375..725, but only x502..598 is open in
+	# the court floor. Keep half a body plus a pixel off each rim. On
+	# descent keep the same offset about the mill's safe landing at x490.
+	if source_gate == active_doc.exits.get("d595"):
+		mapped.x = clampf(mapped.x,515,585)
+		if active.room.room_id == "P22":
+			mapped.x += receiving.spawn[0] - receiving.point[0]
 	# d016's registered spans include solid shoulders. Keep the lateral
 	# offset from the clear shaft centre (P08 960..1040, P12 920..1040).
 	# Only the outermost approaches from the wider well need narrowing.
@@ -358,6 +382,7 @@ func land_after_crossing(direction: Vector2, incoming: Vector2, target: Vector2)
 
 
 func steer_descent() -> bool:
+	if active.room.room_id == "P10" and active.state.value.entry == "d595": return true
 	# At both wells the opening overhangs a one-way shelf. Steer toward
 	# the receiving apron to keep an off-centre fall on the upper floor.
 	if active.room.room_id == "P08" and active.state.value.entry == "d016": return true
@@ -368,10 +393,10 @@ func transfer(edge: String, destination: String) -> void:
 	# A refused passage keeps the ordinary rollback and input lock.
 	if not has_room(destination):
 		# Use ordinary rollback to each usable shoulder at unfinished exits.
-		if edge == "d010" or (edge == "d595" and not scripted):
+		if edge == "d010":
 			await super.transfer(edge,destination)
 			if last_error == "passage_destination_missing":
-				notice.text = "已到试玩边界。可从草台原路返回。" if edge == "d595" else "已到试玩边界。沿井内横档可原路返回。"
+				notice.text = "已到试玩边界。沿井内横档可原路返回。"
 			return
 		var state := active.state.value
 		if catalog.passage_access(active.room.room_id,edge,state.flags,state.services.equipped).matches:
