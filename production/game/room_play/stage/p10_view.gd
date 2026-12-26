@@ -20,6 +20,8 @@ var hint := -1.0
 var dust := 1.0
 var landing := Vector2.ZERO
 var claimed := false
+var prize_visible: bool:
+	get: return not rig.claimed
 var grounded := false
 
 func attach(s: OrdinaryRoomSession, art_selected: Signal) -> void:
@@ -38,6 +40,8 @@ func attach(s: OrdinaryRoomSession, art_selected: Signal) -> void:
 			child.modulate.a = 0
 	ink.draw.connect(_motion)
 	add_child(ink)
+	# The receipt is live before the acquisition pauses the study's cue clock.
+	s.acquisition.started.connect(ink.queue_redraw.unbind(2))
 	var framing := Framing.new()
 	add_child(framing)
 	framing.attach(s,rig)
@@ -176,7 +180,7 @@ func _motion() -> void:
 	_rope(rig.d)
 	_board(Vector2(251,2290-rig.d),rig.rider == -1)
 	_board(Vector2(640,2100+rig.d),rig.rider == 1)
-	if not claimed or pickup < .54: _prize()
+	if prize_visible or pickup < .54: _prize()
 	if hint >= 0 and hint < 2.1: _lock()
 	if dust < .26:
 		var t := dust/.26
@@ -266,12 +270,14 @@ func _prize() -> void:
 		var at := Plan.PRIZE+Vector2(10*u,21*u-2*sin(4*age)*(1-u))
 		ink.draw_set_transform(at,0,Vector2.ONE*(1-.94*u+.12*sin(TAU*u)))
 		ink.draw_circle(Vector2.ZERO,36,Color("ffebab"))
-		var face := _points([[-16,-21],[6,-27],[25,-10],[25,12],[6,27],[-17,22],[-27,1],[-16,-21]])
-		ink.draw_colored_polygon(face.slice(0,-1),Color("f4bc49"))
-		ink.draw_polyline(face,Color("79411d"),5,true)
-		ink.draw_rect(Rect2(-13,-13,24,25),Color("fff5d1"))
-		ink.draw_rect(Rect2(-13,-13,24,25),TIMBER,false,5)
-		ink.draw_polyline([Vector2(-3,-12),Vector2(-3,0),Vector2(7,0)],TIMBER,4)
+		# On resume only the light contracts. The buckle is already in the ledger.
+		if prize_visible:
+			var face := _points([[-16,-21],[6,-27],[25,-10],[25,12],[6,27],[-17,22],[-27,1],[-16,-21]])
+			ink.draw_colored_polygon(face.slice(0,-1),Color("f4bc49"))
+			ink.draw_polyline(face,Color("79411d"),5,true)
+			ink.draw_rect(Rect2(-13,-13,24,25),Color("fff5d1"))
+			ink.draw_rect(Rect2(-13,-13,24,25),TIMBER,false,5)
+			ink.draw_polyline([Vector2(-3,-12),Vector2(-3,0),Vector2(7,0)],TIMBER,4)
 		ink.draw_set_transform(Vector2.ZERO)
 	if not claimed: return
 	var v := clampf((pickup-.075)/.42,0,1)

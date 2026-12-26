@@ -222,11 +222,16 @@ func prize() -> void:
 	var path := s.state.storage.path
 	var initial := s.services.capacity()
 	await stand(69,1980)
+	host.select(true)
 	s.state.storage.blocked = true
 	check(not s.content_sites.claim(Mill.REWARD,s.state.revision) and s.services.capacity()==initial
-		and s.content_sites.near(Mill.REWARD) and not s.acquisition.active,"failed write retains buckle")
+		and s.content_sites.near(Mill.REWARD) and not s.acquisition.active
+		and host.mill_view.prize_visible,"failed write retains buckle")
 	s.state.storage.blocked = false
-	await drive([[160,"E"]])
+	await drive([[28,"E"]])
+	check(paused and s.acquisition.active and not host.mill_view.prize_visible,
+		"an already visible study clears the accepted buckle while paused")
+	await drive([[132,""]])
 	check(s.state.value.receipts.has(Mill.REWARD) and s.services.capacity()==initial+1,"active collection")
 	await close()
 	await boot("d012",slot)

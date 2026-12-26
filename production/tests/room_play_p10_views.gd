@@ -52,20 +52,29 @@ func claim_buckle() -> void:
 	var trim := skins[0] as Fittings
 	s.player.reset_at(Vector2(Stage.Mill.PRIZE.x,1980-18))
 	await frames(6)
+	check(stage.mill_view.prize_visible,"unclaimed buckle on the west bank")
 	var capacity := s.services.capacity()
 	await tap(KEY_W)
 	var held := s.acquisition.presentation
 	var revision := s.state.revision
 	check(paused and s.acquisition.active and is_instance_valid(held)
 		and stage.mill_view.rig.claimed and s.services.capacity() == capacity+1,"one accepted buckle")
+	await frames(24)
 	for geometry in [true,false]:
 		var elapsed := s.acquisition.elapsed
 		await tap(KEY_F6)
 		verify(geometry)
+		check(paused and held.progress >= .15 and not stage.mill_view.prize_visible,
+			"only the raised buckle while the study clock is paused")
 		check(trim.handing_off and trim.acquisition == s.acquisition
 			and s.acquisition.presentation == held and s.acquisition.elapsed > elapsed
 			and s.state.revision == revision,"F6 retained the original acquisition clock and receipt")
-	await frames(120)
+	await tap(KEY_F6)
+	if s.acquisition.active: await s.acquisition.finished
+	await frames(3)
+	check(stage.geometry and stage.mill_view.pickup < .195 and not stage.mill_view.prize_visible,
+		"the study resumes with a fading light and no second buckle")
+	await frames(36)
 	check(not paused and not s.acquisition.active and not trim.handing_off and stage.mill_view.claimed
 		and not s.content_sites.near(Stage.Mill.REWARD) and s.services.capacity() == capacity+1,
 		"one pickup after the presentation")
