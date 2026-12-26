@@ -128,7 +128,7 @@ func switch_views() -> bool:
 		bed.growth,bed.contact.enabled,bed.art.visible,s.room.hazards.duplicate()]
 	var old := plane.scenery.keys()
 	stage.select(true)
-	var flat := plane.is_visible_in_tree() and not view.finished.is_visible_in_tree() and not old.is_empty() \
+	var flat: bool = plane.is_visible_in_tree() and not view.finished.is_visible_in_tree() and not old.is_empty() \
 		and stage.game_hud.location.self_modulate.a == 1.0 and s.content_sites.hint.get_parent().visible \
 		and old.all(func(piece): return not piece.visible) and native.body.is_visible_in_tree() \
 		and not view.keeper.is_visible_in_tree() and bed.art.is_visible_in_tree() == bed.art.visible
