@@ -1,5 +1,7 @@
 extends Node2D
 ## P09 — the orchard and the foundry share the wind at the open quay.
+# Atlas draws may widen this frame without moving the follow camera.
+signal view_changed(rect: Rect2)
 const Light = preload("res://rooms/plains/p06/visual/light.gd")
 const Crown = preload("crown.gd")
 const Valley = preload("valley.gd")
@@ -82,6 +84,7 @@ func _update_layers(rect: Rect2) -> void:
 		layer.clock = tick/60.
 		layer.view = rect
 		layer.queue_redraw()
+	view_changed.emit(rect)
 
 # Static backdrops stay at their natural depth. A parent in world coordinates
 # keeps the cached and direct drawing transforms identical during travel.

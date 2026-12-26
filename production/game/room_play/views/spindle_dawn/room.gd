@@ -7,12 +7,14 @@ static var lamp: Texture2D
 var drive: WorldOrbitDrive
 var decks: Array[Deck] = []
 var rotor := Node2D.new()
+var base := preload("footing.gd").new()
+var brace := preload("cradle.gd").new()
 var crop := preload("harvest.gd").new()
 var cargo := preload("bale.gd").new()
 var release := preload("delivery.gd").new()
 var wicket := preload("wicket.gd").new()
 
-func bind_approach(_s: OrdinaryRoomSession, study: Node2D) -> void:
+func bind_approach(s: OrdinaryRoomSession, study: Node2D) -> void:
 	if not lamp:
 		var light := Light.new()
 		lamp = light._map(1)
@@ -20,14 +22,12 @@ func bind_approach(_s: OrdinaryRoomSession, study: Node2D) -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR
 	drive = study.drive
 	rotor.position = drive.position+Brass.HINGE
-	var base := preload("footing.gd").new()
 	base.center = rotor.position
 	_mount(base,-46)
 	crop.drive = drive
 	_mount(crop,-39)
 	crop.mount()
 	_wheel()
-	var brace := preload("cradle.gd").new()
 	brace.center = rotor.position
 	_mount(brace,-36)
 	# The bundle passes behind the east bridge and the lip of the chute.
@@ -43,8 +43,23 @@ func bind_approach(_s: OrdinaryRoomSession, study: Node2D) -> void:
 		deck.size = board.platform_size
 		decks.append(deck)
 		_mount(deck,-14)
+	var scenery := s.room.get_node("PlayScenery")
+	scenery.view_changed.connect(_frame)
+	# All parts remain available until the first camera or atlas update.
+	_frame(FixedWorldProvider.rect(s.active_document.bounds))
 	visibility_changed.connect(_refresh)
 	_refresh()
+
+# Use the exact view for moving parts. Only rebuild the bridge and stays
+# as the view crosses a grid line. The extra margin covers antialiasing.
+func _frame(rect: Rect2) -> void:
+	crop.frame = rect
+	var lo := (rect.position/64.).floor()*64.
+	var hi := (rect.end/64.).ceil()*64.
+	var window := Rect2(lo,hi-lo).grow(8.)
+	base.frame = window
+	brace.frame = window
+	release.frame = window
 
 func _mount(part: Brass, depth: int) -> void:
 	part.halo = lamp

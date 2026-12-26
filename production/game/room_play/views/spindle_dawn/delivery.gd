@@ -1,4 +1,4 @@
-extends "brass.gd"
+extends "framed.gd"
 ## The upper strip follows only the released load. Nothing lights up on
 ## a missed plate, and nothing becomes a foothold until the body seats.
 var study: Node2D

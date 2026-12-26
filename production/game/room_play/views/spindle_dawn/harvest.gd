@@ -10,6 +10,11 @@ const TEETH := [19,16,12,10]
 const Cog = preload("cog.gd")
 const RELEASE := 9.85
 const CONTACT := 10.+Sound.DROP-.12
+var frame: Rect2:
+	set(value):
+		if frame==value: return
+		frame = value
+		queue_redraw()
 var drive: WorldOrbitDrive
 var gears: Array[Cog] = []
 var phases: Array[float] = []
@@ -43,8 +48,11 @@ func _draw() -> void:
 	var origin := drive.position+HINGE
 	var radius := drive.radius
 	# Sun glides over the varnish. The highlight does not spin with the spar.
-	arc(origin,radius+2.,-2.65,-1.29,"ffe9ab9b",2.)
-	arc(origin,radius-29.,-2.18,-1.56,"fffbce99",1.6)
+	# Both arcs occupy the upper sector, from -2.65 to -1.29 radians.
+	var glint := Rect2(origin-Vector2.ONE*radius,Vector2(1.31,.56)*radius)
+	if frame.intersects(glint.grow(8.)):
+		arc(origin,radius+2.,-2.65,-1.29,"ffe9ab9b",2.)
+		arc(origin,radius-29.,-2.18,-1.56,"fffbce99",1.6)
 	for board in drive.carriers:
 		var axis := board.position-drive.position
 		var angle := axis.angle()
@@ -54,6 +62,7 @@ func _draw() -> void:
 		if age<CONTACT+.31: _ears(origin,radius,age,t)
 		# A narrow streamer on the clew bends after the fixed canvas.
 		var knot := origin+n*394+d*190
+		if not frame.grow(64.).has_point(knot): continue
 		var gust := Wind.field(knot.x,knot.y,t)
 		var drift := Vector2.LEFT*(8+10*gust)+Vector2.DOWN*(5+3*sin(t*9+angle))
 		var mid := knot-d*13+drift*.28
@@ -64,6 +73,9 @@ func _draw() -> void:
 		var cog := gears[j]
 		var at := cog.position
 		var r := cog.pitch
+		# Include the far edge of each halo and the entire tilting receiver.
+		var hopper := j==0 and frame.grow(86.).has_point(Vector2(1521,391))
+		if not hopper and not frame.grow(1.64*r+8.).has_point(at): continue
 		var strike := t-Sound.DROP-j*Sound.PULSE
 		var age := fposmod(strike,2.)
 		var hit := 1.-smoothstep(.035,.36,age) if strike>=0 else 0.
@@ -80,7 +92,7 @@ func _draw() -> void:
 		dot(at-Vector2(2,3),cap*.26,mix("d29b6a",MILK,hit))
 		if hit>0:
 			glow(at,cap*2.2,SUN,hit)
-		if j==0: _mouth(hit)
+		if hopper: _mouth(hit)
 
 func _flight(origin: Vector2,r: float,age: float) -> Vector2:
 	var bottom := origin+Vector2(0,r+8)
@@ -101,7 +113,7 @@ func _ears(origin: Vector2,r: float,age: float,t: float) -> void:
 		var flank: float = [0.,1.,-1.][j]
 		var tip := q+n.orthogonal()*flank*(7.+1.6*cos(t*7.1+j))
 		var size := (.97-j*.18)*smoothstep(-1.,-.65,u)
-		if size<.03: continue
+		if size<.03 or not frame.grow(36.).has_point(tip): continue
 		place(tip.x,tip.y,n.angle()+.14*sin(8*t+j)-flank*.27,size)
 		# A bent awn and paired grains, with a darker amber shell on the
 		# underside so the ear keeps its outline against the bright sky.

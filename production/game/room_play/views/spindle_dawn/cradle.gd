@@ -1,4 +1,4 @@
-extends "brass.gd"
+extends "framed.gd"
 ## Open trusses behind the two bridge halves. The load travels down
 ## the oblique chain, through the quay and out of the grating below.
 var center: Vector2

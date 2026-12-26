@@ -1,4 +1,4 @@
-extends "brass.gd"
+extends "framed.gd"
 ## Splayed feet behind the mill. The dark ground and its grass cover their ends.
 var center: Vector2
 
