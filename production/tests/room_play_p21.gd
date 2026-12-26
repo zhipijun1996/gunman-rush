@@ -191,9 +191,19 @@ func victory() -> bool:
 	var hold_until := -1
 	var boost_at := -1
 	var fire_at := 0
+	var patrol := overlay.patrol
+	var first_hit := false
 	for frame in 3900:
 		await physics_frame
 		if host.active != s or s.controller.actor_resources.health.terminal: return false
+		# Read the completed physics step before switching views can refresh the pose.
+		if not first_hit and boss._accepted_hits > 0:
+			first_hit = true
+			var bell_at := patrol.to_global(patrol.pose.bell_transform.origin)
+			if not proof(is_equal_approx(patrol.pose.bell_flash,1.0) and bell_at.distance_to(boss._core.global_position) < .01,
+				"first hit flashes at BellCore on the same tick"): return false
+		if boss.health.terminal and not proof(patrol.state.terminal and patrol.pose.mode == &"dead"
+			and not patrol.vulnerable,"fatal hit ends vulnerability on the same tick"): return false
 		stable = stable and is_equal_approx(s.camera.zoom.x,1.6) and s.camera.get_screen_center_position().distance_to(Vector2(1000,350)) < .01
 		stable = stable and decks_match(fight.arena.sealed and not fight.arena.cleared)
 		warned = warned or fight.arena.drop_warning > 0

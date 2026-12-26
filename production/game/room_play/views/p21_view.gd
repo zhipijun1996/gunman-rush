@@ -17,6 +17,7 @@ class YardLabels extends Node2D:
 	var original_alpha: float
 	var original_touch: Material
 	var reveal := ShaderMaterial.new()
+	var caption := ""
 
 	func attach(encounter: WorldRoomEncounter, actor: BellstriderEncounter) -> void:
 		fight = encounter
@@ -40,6 +41,22 @@ class YardLabels extends Node2D:
 	func _process(_delta: float) -> void:
 		_refresh()
 
+	# Measure the native label only when it changes. The full-width space
+	# separates a cost or progress value from the action to its left.
+	func _caption_rows() -> void:
+		var text := touch.healing_label()
+		if text == caption: return
+		caption = text
+		var parts := text.split("　",false,1)
+		var rows := Vector3.ZERO
+		if parts.size() == 2:
+			var font := RoomTouchControls.FONT
+			var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+			var first := font.get_string_size(parts[0],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+			var last := font.get_string_size(parts[1],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+			rows = Vector3(first-last,width-first,last-width)*.5
+		reveal.set_shader_parameter("rows",rows)
+
 	func _refresh() -> void:
 		# The native location label sits directly across the ground wave.
 		# Keep health, ammo, map, input capture and all button regions intact.
@@ -57,6 +74,7 @@ class YardLabels extends Node2D:
 				if touch.material != reveal:
 					original_touch = touch.material
 					touch.material = reveal
+				_caption_rows()
 				reveal.set_shader_parameter("bell",center)
 				reveal.set_shader_parameter("button",Vector4(box.position.x,box.position.y,box.size.x,box.size.y))
 				reveal.set_shader_parameter("zoom",zoom)

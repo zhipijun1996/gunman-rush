@@ -10,10 +10,11 @@ var shots: Array[BossProjectile] = []
 var bursts: Array[Dictionary] = []
 var _finished := false
 
-func bind_yard(_session: OrdinaryRoomSession, fight: WorldRoomEncounter, actor: BellstriderEncounter) -> void:
+func bind_yard(session: OrdinaryRoomSession, fight: WorldRoomEncounter, actor: BellstriderEncounter) -> void:
 	yard = fight
 	boss = actor
-	process_physics_priority = 20
+	# A committed hit updates BellCore and may start the death pose this tick.
+	process_physics_priority = session.policy.process_physics_priority + 1
 	z_as_relative = false
 	z_index = -7
 	cues.z_as_relative = false
