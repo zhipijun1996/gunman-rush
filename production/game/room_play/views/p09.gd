@@ -40,16 +40,19 @@ func attach(s: OrdinaryRoomSession) -> void:
 			rocks[item.id] = outline
 		elif item.definition_id == "platform.timber":
 			planks[item.id] = FixedWorldProvider.rect(item.properties.rect)
-	queue_redraw()
-
-func select(geometry: bool) -> void:
-	visible = not geometry
-	latch.arch.visible = geometry
+	# Both views replace the native outlines. Leave the live bodies, the
+	# arch pose, and the original interaction prompt in the same visit.
+	latch.arch.hide()
 	for part: Node2D in drive.carriers + [drive,feed.plate]:
-		part.self_modulate.a = 1 if geometry else 0
+		part.self_modulate.a = 0
+	queue_redraw()
 
 func _process(_delta: float) -> void:
 	if visible: queue_redraw()
+
+func _notification(what: int) -> void:
+	# A pause can land after the wheel moved but before _process ran.
+	if what == NOTIFICATION_PAUSED and drive and visible: queue_redraw()
 
 func _draw() -> void:
 	var t := drive.motion_clock

@@ -113,8 +113,16 @@ func open_gate() -> bool:
 		check(false,"retry did not open")
 		return false
 	check(gate.opened and gate.travel>0 and gate.travel<1 and gate.wall.collision_layer != 0,"grille moving")
+	var study := stage.approach_view
+	var view := stage.world_view as Stage.QuayView
+	var travel: float = gate.travel
 	await tap(KEY_F6)
+	check(study.is_visible_in_tree() and study.latch == gate and not view.spindle.visible
+			and gate.travel>travel and gate.wall.collision_layer != 0,"grille keeps moving in the study")
+	travel = gate.travel
 	await tap(KEY_F6)
+	check(view == stage.world_view and view.spindle.is_visible_in_tree() and not study.visible
+			and gate.travel>travel and gate.travel<1 and not gate.arch.visible,"same sliding grille in Dawn")
 	await frames(10)
 	await tap(KEY_W)
 	var saved := stage.storage.load_profile()
@@ -160,12 +168,21 @@ func crossings() -> void:
 	if not rollback: return
 	check(stage.active == s and s.state.has(FLAG) and before == FileAccess.get_file_as_bytes(stage.storage.path),
 			"failed crossing preserves opened visit")
+	var old := stage.approach_view
+	var mill := old.get_node("MillSound")
 	if not await door(KEY_A,"P08"): return
 	var saved := stage.storage.load_profile()
 	stale_slot(saved.payload,true)
 	await retry("P08",saved.payload.receipts[FLAG])
+	check(not is_instance_valid(old) and not is_instance_valid(mill),"town releases the old study and mill")
+	await tap(KEY_F6)
 	if not await door(KEY_D,"P09"): return
+	check(stage.geometry and stage.approach_view.is_visible_in_tree() and not stage.world_view.finished.visible
+			and stage.approach_view.latch.travel == 1,"study returns through the raised wicket")
 	await retry("P09",saved.payload.receipts[FLAG])
+	await tap(KEY_F6)
+	check(not stage.geometry and stage.world_view.finished.is_visible_in_tree()
+			and stage.approach_view.latch.travel == 1,"retry kept the chosen view and raised wicket")
 	stale_slot(stage.storage.load_profile().payload,false)
 	check(stage.active.get_node("Feed").elapsed < 0,"no persistent bale")
 	# Resume the very same town arrival in memory. Exercise both keyboard

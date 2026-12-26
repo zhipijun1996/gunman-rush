@@ -63,10 +63,11 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P08"]["entry"], "d007")
         self.assertEqual(index["P08"]["assembly"], "production/game/room_play/stage/p08.gd")
         self.assertEqual(index["P08"]["scenery"], "production/game/room_play/views/p08.gd")
-        self.assertEqual(index["P09"]["entry"], "d220")
-        self.assertEqual(index["P09"]["source"], "production/rooms/world/P09.json")
-        self.assertEqual(index["P09"]["assembly"], "production/game/room_play/stage/p09.gd")
-        self.assertEqual(index["P09"]["scenery"], "production/game/room_play/views/p09.gd")
+        self.assertEqual(index["P09"], dict(source="production/rooms/world/P09.json", entry="d220",
+                                             view="formal", alternate="geometry",
+                                             assembly="production/game/room_play/stage/p09.gd",
+                                             scenery="production/game/room_play/views/p09.gd",
+                                             art="production/game/room_play/views/quay_dawn/room.gd"))
         self.assertEqual(set(catalog.treasure_art()), {"P16", "P17", "P20"})
         for key, edge in (("P16", "d009"), ("P17", "d010"), ("P20", "d331")):
             expected = dict(source=f"production/rooms/world/{key}.json", entry=edge,
@@ -80,7 +81,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P05"]["view"], "plain")
 
     def test_world_view_does_not_shadow_other_registries(self):
-        self.assertEqual(catalog.world_art(), {"P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd",
+        self.assertEqual(catalog.world_art(), {"P09": "quay_dawn/room.gd",
+                                               "P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd",
                                                "P18": "hollow_dawn/room.gd",
                                                "P21": "belfry_dawn/room.gd",
                                                "P22": "crest_dawn/room.gd"})

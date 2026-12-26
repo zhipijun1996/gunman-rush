@@ -8,6 +8,7 @@ const Town = preload("p08.gd")
 const TownView = preload("../views/p08.gd")
 const Approach = preload("p09.gd")
 const ApproachView = preload("../views/p09.gd")
+const QuayView = preload("../views/p09_view.gd")
 const TreasureView = preload("../views/treasure_view.gd")
 const WorldView = preload("../views/world_view.gd")
 const CrestView = preload("../views/p22.gd")
@@ -320,6 +321,9 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 			approach_view.z_index = -11
 			active.add_child(approach_view)
 			approach_view.attach(active)
+			world_view = QuayView.new()
+			world_view.attach(active,approach_view,{"world":true,"visible":true,"nocache":nocache,
+				"view":"geometry" if geometry else ""})
 		elif TIDE_VIEWS.has(id):
 			# Both Tide rooms still run their approved dynamic studies for F6.
 			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
@@ -350,9 +354,8 @@ func select(value: bool) -> void:
 	if treasure_view: treasure_view.select(value)
 	if world_view: world_view.select(value)
 	if town_view: town_view.select(value)
-	if approach_view: approach_view.select(value)
-	# The street and Tide studies paint their own surfaces over the same bodies.
-	if plane: plane.select(value and town_view == null and tide_view == null)
+	# These colour studies paint their own surfaces over the same bodies.
+	if plane: plane.select(value and town_view == null and tide_view == null and approach_view == null)
 	elif active_doc.has("play"): Visit.Views.select(active.room,value)
 
 func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vector2) -> Vector2:

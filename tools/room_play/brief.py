@@ -90,8 +90,8 @@ def components(room, details, art):
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
         if key in {"P09", "P21", "P18", *catalog.RETURN_ROOMS}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
-        if key in {"P18", "P21"}:
-            # Both Tide stages have a separate observer alongside PlayScenery.
+        if key in {"P09", "P18", "P21"}:
+            # These visits mount a second observer alongside PlayScenery.
             paths.update(view_layers(VIEWS / f"{key.lower()}_view.gd"))
         if key == "P10":
             # The moving rig observes the same clock as the retained study.

@@ -2,6 +2,7 @@ extends RefCounted
 ## The stage has already installed the native study and its live actors.
 ## Keep both visuals on that visit. Only opt-in observers change their paint.
 const FINISHED := {
+	"P09":preload("quay_dawn/room.gd"),
 	"P10":preload("weigh_dawn/room.gd"),
 	"P11":preload("nest_dawn/room.gd"),
 	"P18":preload("hollow_dawn/room.gd"),

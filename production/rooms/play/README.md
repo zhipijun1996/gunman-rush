@@ -40,7 +40,7 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 **P18 旧调律棚。** 用 `P18 d401` 从院门进来。直接试玩只补来路条件，不发上场战斗的金币。走近调律台按上领取共鸣脉冲。未领取时可以原路退回，冲顶会回到顶板。领招后可直接沿固定板跳往 P09，也可瞄准右侧的练习铃，按 Q、手柄 Y / △ 或轻触「脉冲」试招。地面上的蚱蜢能挡住普通弹，脉冲可穿过它，击中练习铃后升台启动。默认体验《晨潮》美术，成画待验收。F6 原地切换正式画面与彩色动态灰盒。也可用 `P18 d401 view=geometry` 从灰盒开局。详见[领招与往返实测](../../tests/room_play_p18.gd)和[切景测试](../../tests/room_play_p18_views.gd)。
 
-**P09 工城引道灰盒。** 从 P18 工作台主动领取共鸣脉冲后可经顶口 d011 往返，不要求练习。P09 左上门闩要落地靠近后按向上互动，开栓后才可从 d008 往返 P08 东街。直接试 P09 默认从 d220 进入，不附赠领招或开栓。向右出界即到试玩边界，G01 未接入。F6 原地切换几何视图，F5 重开本房，保留已提交的门闩和领招进度，房内送草随重开重置。新建命名槽从正常流程取得战果，不能直选 P18 获取战果。详见 [P09 测试](../../tests/room_play_p09.gd) 和[镇门接缝测试](../../tests/room_play_p09_seams.gd)。
+**P09 工城引道。** 在 P18 工作台主动领取共鸣脉冲后可经顶口 d011 往返，不要求练习。在 P09 左上落地，靠近门闩按向上互动，开栓后才可从 d008 往返 P08 东街。直接试 P09 默认从 d220 进入，不附赠领招或开栓。向右出界即到试玩边界，G01 未接入。默认体验《晨潮》美术，成画待验收。F6 原地切换正式画面与彩色动态灰盒，也可用 `P09 d220 view=geometry` 从灰盒开始。F5 重开本房，保留已提交的门闩和领招进度，房内送草随重开重置。新建命名槽从正常流程取得战果，不能直选 P18 获取战果。详见[轮板与送料测试](../../tests/room_play_p09.gd)、[切景测试](../../tests/room_play_p09_views.gd)和[镇门接缝测试](../../tests/room_play_p09_seams.gd)。
 
 **P13 回程岔路灰盒。** 默认从右侧 d018 进入，回访带爬墙可加 `W`。西口 d017 接 P03 东侧，两侧通行均不要求爬墙，P03 的齿轮 TG02 仍需爬墙能力。下口 d019 接 P15。F5 保留本局已提交进度，含经 d017 进入的 P03。详见 [P13 测试](../../tests/room_play_p13.gd)。
 
@@ -60,7 +60,7 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 P04 双孔桥默认展示《晨潮》美术，成画待验收。上层有四个原地旋转的刺轮，三段地刺贴合桥面。浅色拱与桥墩可穿，深色桥身按轮廓碰撞。金色格栅可以下穿。
 
-A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P10、P11、P12、P18、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
+A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P09、P10、P11、P12、P18、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
 
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P17 | P04 下方 d010 双向，跨断岸取无忧余音、下谷取小箱 7 金币 | [试玩装配](../../game/room_play/stage/p17.gd) · [《晨潮》](../../game/room_play/views/treasures/p17.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P21 | 单屏首领战，d400 通 P08，结算后 d401 通 P18 | [原房](../world/P21.json)、[试玩装配](../../game/room_play/stage/p21.gd)、[场景](../../game/room_play/views/belfry_dawn/room.gd)、[巡航机](../../game/room_play/views/patrol_dawn/room.gd)与[动态灰盒](../../game/room_play/views/p21.gd) |
 | P18 | 调律台与共鸣脉冲试招，d401 通 P21，领招后 d011 通 P09 | [原房](../world/P18.json)、[试玩装配](../../game/room_play/stage/p18.gd)、[场景](../../game/room_play/views/hollow_dawn/room.gd)、[乐器](../../game/room_play/views/diapason_dawn/room.gd)与[动态灰盒](../../game/room_play/views/p18.gd) |
-| P09 | d011 通 P18，开栓后 d008 通 P08，d220 止于试玩边界 | [灰盒装配](../../game/room_play/stage/p09.gd) |
+| P09 | d011 通 P18，开栓后 d008 通 P08，d220 止于试玩边界 | [原房](../world/P09.json)、[试玩装配](../../game/room_play/stage/p09.gd)、[场景](../../game/room_play/views/quay_dawn/room.gd)、[轮板与送料](../../game/room_play/views/spindle_dawn/room.gd)和[动态灰盒](../../game/room_play/views/p09.gd) |
 | P08 | d007 通 P07，d016 通 P12，d400 通 P21，d008 通 P09 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
 
 三间奖励房通过[视图切换器](../../game/room_play/views/treasure_view.gd)挂两套表现。八块踏板跟随共轴驱动，摆篮从实时载板读取位置，奖励光效根据实际领取记录变化。同次访问切换保留机关相位、敌人状态和拾取进度。用[视图测试](../../tests/room_play_treasure_views.gd)核默认外观、灰盒开局、原地切换与过门重入。
@@ -104,7 +104,9 @@ P08 使用 [Stage](../../game/room_play/stage/host.gd) 的原生房间路径。�
 
 ## 原生房间双视图
 
-P10、P11、P18、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
+P09、P10、P11、P18、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
+
+P09 的[切景挂接](../../game/room_play/views/p09_view.gd)让两套画面共用轮盘、载板、踏片、草捆和门闩。原灰盒在隐藏时仍记录草捆落槽和送达时刻，`MillSound` 始终跟随同一轮盘。可用[连续回放](../../../tools/room_play/harbor/README.md)核对搭轮回镇、抢桥送草和返回试招房。
 
 P10 的 `MillView` 在两种画面下都保留原跟随镜头和提示时钟。`MillMotion` 读取同一套 `P10Rig` 的配重、摆锤与领取状态。见[竖井切换与重入实测](../../tests/room_play_p10_views.gd)。P11 的 `Meadow` 保留物理帧回调。P18 复用[蚱蜢](../../game/room_play/stage/p11_hopper.gd)的同一套行为和双视图。见[巢穴双视图实测](../../tests/room_play_p11_views.gd)。
 
