@@ -28,12 +28,14 @@ ROOM_TESTS = {"P04": "room_play_p04", "P12": "room_play_p12"}
 REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 # Native world documents with a trial assembly in the play host.
 STAGED = {
+    "P21": ["room_play_p21"],
+    "P18": ["room_play_p18"],
     "P10": ["room_play_p10"],
     "P11": ["room_play_p11", "room_play_p11_hopper", "room_play_p11_coin"],
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P21", "P18", *REWARD_APPROACHES}
 NATIVE = {
     "P06": ["plains_p06", "plains_p06_coins"],
     "P07": ["plains_p07", "plains_p07_retry"],

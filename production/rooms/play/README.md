@@ -44,11 +44,13 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P16 | P02 西下 d009 双向，生命碎片和 40 金币分别领取 | [试玩装配](../../game/room_play/stage/p16.gd) · [《晨潮》](../../game/room_play/views/treasures/p16.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P20 | P19 下方 d331 双向，乘摆篮取失步齿轮 | [试玩装配](../../game/room_play/stage/p20.gd) · [《晨潮》](../../game/room_play/views/treasures/p20.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
 | P17 | P04 下方 d010 双向，跨断岸取无忧余音、下谷取小箱 7 金币 | [试玩装配](../../game/room_play/stage/p17.gd) · [《晨潮》](../../game/room_play/views/treasures/p17.gd) · [井口实录复现](../../../tools/room_play/treasures/README.md) |
-| P08 | d007 通 P07，d016 通 P12，d008 与 d400 仅核本侧 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
+| P21 | 单屏首领战，d400 通 P08，结算后 d401 通 P18 | [灰盒装配](../../game/room_play/stage/p21.gd) |
+| P18 | 调律台与共鸣脉冲试招，d401 通 P21，d011 仅核本侧 | [灰盒装配](../../game/room_play/stage/p18.gd) |
+| P08 | d007 通 P07，d016 通 P12，d400 通 P21，d008 仅核本侧 | [原生文档](../world/P08.json) 的[街道装配](../../game/room_play/stage/p08.gd)、[正式美术](../../game/room_play/views/town/finished/room.gd)和[双视图入口](../../game/room_play/views/p08.gd) |
 
 三间奖励房通过[视图切换器](../../game/room_play/views/treasure_view.gd)挂两套表现。八块踏板跟随共轴驱动，摆篮从实时载板读取位置，奖励光效根据实际领取记录变化。同次访问切换保留机关相位、敌人状态和拾取进度。用[视图测试](../../tests/room_play_treasure_views.gd)核默认外观、灰盒开局、原地切换与过门重入。
 
-[统一宿主](../../game/room_play/stage/host.gd) 在正式 WorldGameHost 上限制范围。过门、敌人快照、拾取、死亡与重访走普通房会话。锁定门走原生拒绝，允许通行的未接外门止于试玩边界。d223 不含森林首开，P11 经 d013 接塔底，d012 接 P10。P08 将原八房和 P12 串联。P12 还接入现有 Z01 接收点。P04 下方入口 d010 已接 P17。直接选门只验入场。此处不替换默认战役。
+[统一宿主](../../game/room_play/stage/host.gd) 在正式 WorldGameHost 上限制范围。过门、敌人快照、拾取、死亡与重访走普通房会话。锁定门走原生拒绝，允许通行的未接外门止于试玩边界。d223 不含森林首开，P11 经 d013 接塔底，d012 接 P10。P08 将原八房、P12 和首领战串联。[P21 与 P18 实录输入](../../../tools/room_play/tide/README.md)。P12 还接入现有 Z01 接收点。P04 下方入口 d010 已接 P17。直接选门只验入场。此处不替换默认战役。
 
 ## 接入已获准的实现
 

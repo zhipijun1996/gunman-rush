@@ -28,6 +28,8 @@ var owner_body: CollisionObject2D
 var art_kind: StringName = &"bullet"
 var skill_attack := false
 var pierce_enemies := false
+const TideWave = preload("res://game/combat/projectiles/tide_wave.gd")
+var tide_wave: TideWave
 var chill_seconds := 0.0
 var chill_speed_scale := 1.0
 var weapon_id: StringName
@@ -121,10 +123,20 @@ func mechanism_packet() -> Dictionary:
 		"attack_kind":"charged_shot" if skill_attack and weapon_mode in [WeaponDefinition.Mode.PULSE,WeaponDefinition.Mode.MACHINE] else "shot"}
 
 func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
+	var origin := global_position
+	if tide_wave != null: tide_wave.centre_stop = origin
+	var clear := _sweep_path(origin, motion, false, barrel_sweep)
+	if not barrel_sweep and tide_wave != null:
+		tide_wave.advance(origin, global_position if clear else tide_wave.centre_stop, direction, _sweep_path)
+	if not clear: dispose()
+
+## The centre owns travel, walls and mechanisms. Wings reuse the native
+## collision ordering and damage path, returning false to clip only that wing.
+func _sweep_path(origin: Vector2, motion: Vector2, wing: bool, barrel_sweep := false) -> bool:
 	var items := owner_controller.get("item_runtime") as RefCounted
 	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = _shape
-	query.transform = Transform2D(0.0, global_position)
+	query.shape = tide_wave.shape if wing else _shape
+	query.transform = Transform2D(0.0, origin)
 	query.motion = motion
 	query.collision_mask = 0xFFFFFFFF
 	query.collide_with_areas = true
@@ -145,24 +157,25 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 		query.motion=travel
 		var hit: Dictionary = {}
 		if not overlaps.is_empty():
-			hit = choose_contact(overlaps,global_position)
+			hit = choose_contact(overlaps,origin)
 		else:
 			var fractions := space.cast_motion(query)
 			if fractions.size() != 2 or fractions[0] >= 1.0:
+				if wing: return true
 				global_position += query.motion
 				if not barrel_sweep:
 					traveled_distance+=query.motion.length()
 					if max_distance>0 and traveled_distance>=max_distance-.0001:dispose()
-				return
+				return true
 			# get_rest_info ignores query.motion; query at unsafe contact point.
-			query.transform.origin = global_position + query.motion * minf(1.0, fractions[1] + 0.0001)
+			query.transform.origin = origin + query.motion * minf(1.0, fractions[1] + 0.0001)
 			query.motion=Vector2.ZERO
 			var contacts := space.intersect_shape(query, 128)
 			query.motion=travel
-			if contacts.is_empty():
-				dispose()
-				return
+			if contacts.is_empty(): return false
 			hit = choose_contact(contacts,query.transform.origin)
+		if not wing and tide_wave != null:
+			tide_wave.centre_stop = query.transform.origin
 		var collider: Object = hit.get("collider")
 		var receiver: Damageable = null
 		if collider is Node:
@@ -170,6 +183,9 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 		var mechanism := collider as Node
 		while mechanism != null and not mechanism.has_method("mechanism_shot") and not mechanism.has_method("set_equipment_time"):
 			mechanism = mechanism.get_parent()
+		# Only the native centre can open a mechanism or damage terrain.
+		if wing and (mechanism != null or (receiver == null and not collider is Area2D)):
+			return false
 		if mechanism != null:
 			var packet := mechanism_packet()
 			packet.collider = collider
@@ -181,19 +197,23 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 				owner_controller.item_runtime.mechanism_hit(mechanism,packet.attack_id)
 			UnderworldProjectileVisual.emit(self,packet.hit_point,direction,true,true)
 			impacted.emit(packet.hit_point,direction)
-			dispose()
-			return
+			return false
 		if collider is Area2D and receiver == null:
 			excluded.append(hit.rid)
-			query.transform.origin = global_position
+			query.transform.origin = origin
 			continue
 		if receiver != null and (receiver.faction == faction or receiver.actor_id == owner_id or not receiver.active):
 			excluded.append(hit.rid)
-			query.transform.origin = global_position
+			query.transform.origin = origin
 			continue
-		if receiver != null and _hit_targets.has(receiver.get_instance_id()):
+		if wing and receiver != null and receiver.faction != &"enemy": return false
+		var target_key := 0
+		if receiver != null:
+			target_key = receiver.get_instance_id()
+			if tide_wave != null: target_key = receiver.damage_policy_owner().get_instance_id()
+		if receiver != null and _hit_targets.has(target_key):
 			excluded.append(hit.rid)
-			query.transform.origin = global_position
+			query.transform.origin = origin
 			continue
 		var can_pierce := false
 		if receiver != null:
@@ -206,8 +226,9 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 			event.chill_seconds=chill_seconds;event.chill_speed_scale=chill_speed_scale
 			var context := {"session_id": session_id, "event_id": "%d:%d:%d" % [owner_id, session_id, shot_id], "source_actor_id": owner_id, "target_actor_id": receiver.actor_id, "target_epoch": receiver.damage_epoch, "attack_id": shot_id, "shot_id": shot_id, "amount": amount, "damage_type": &"projectile", "skill_attack": skill_attack, "hit_direction": direction, "fired_airborne": fired_airborne, "fired_from": fired_from, "source_faction": faction, "hit_point": query.transform.origin, "on_committed": owner_controller.shoot_ability.item_hit_committed.bind(event)}
 			var accepted := receiver.receive_damage(context)
-			_hit_targets[receiver.get_instance_id()] = true
+			_hit_targets[target_key] = true
 			can_pierce = accepted and receiver.faction == &"enemy" and (pierce_enemies or (not skill_attack and art_kind == &"bullet" and _pierced < extra_enemy_pierces))
+			if tide_wave != null and receiver.impact_style() == &"boss": can_pierce = false
 		# Boss armour/core presentation subscribes to armour contact / committed HP.
 		if receiver == null or receiver.impact_style() != &"boss":
 			UnderworldProjectileVisual.emit(self,query.transform.origin,direction,true,true)
@@ -225,16 +246,15 @@ func _move_swept(motion: Vector2, barrel_sweep: bool) -> void:
 						global_position = wall.position + wall.normal*(radius+.1)
 						damage *= rebound_ratio
 						rebounds -= 1
-						return
+						return true
 		if can_pierce:
 			_pierced += 1
 			excluded.append(hit.rid)
-			query.transform.origin = global_position
+			query.transform.origin = origin
 			continue
-		dispose()
-		return
+		return false
 	# Pathological overlapping geometry fails closed rather than tunnelling.
-	dispose()
+	return false
 
 func choose_contact(hits: Array[Dictionary], center: Vector2) -> Dictionary:
 	var first := hits[0]

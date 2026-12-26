@@ -66,8 +66,10 @@ def components(room, details, art):
         paths = {catalog.source(room), catalog.assembly(key)}
         if key in catalog.STAGED_SCENERY:
             paths.add(catalog.scenery(key))
-        if key in {"P10", "P11"}:
+        if key in {"P10", "P11", "P18", "P21"}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
+        if key in {"P21", "P18"}:
+            paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
         if key == "P11":
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob("p11*.gd"))
         if key in catalog.REWARD_APPROACHES:
@@ -140,6 +142,13 @@ def checks(affected, opening, out):
     if affected - {"P07"}:
         tests.append("room_play_world_seams")
     tests.extend(catalog.ROOM_TESTS[key] for key in sorted(affected & catalog.ROOM_TESTS.keys()))
+    # Victory, the unlocked workshop and the town seal share a save chain.
+    if "P21" in affected:
+        for linked in ("P08", "P18"):
+            if linked not in affected:
+                tests.extend(NATIVE[linked])
+    elif affected & {"P08", "P18"}:
+        tests.extend(NATIVE["P21"])
     # Check both sides of the P10 shaft when any of its three live rooms change.
     if "P10" in affected:
         for neighbour in ("P06", "P11"):
@@ -228,7 +237,7 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             if key in catalog.STAGED:
                 if key in catalog.STAGED_SCENERY:
                     files.add(catalog.scenery(key))
-                if key in catalog.REWARD_APPROACHES or key in {"P10", "P11"}:
+                if key in catalog.REWARD_APPROACHES or key in {"P10", "P11", "P18", "P21"}:
                     files.update(slots[key])
                 reuse[key].extend(sorted(map(str, slots[key] - {assembly, document})))
             continue

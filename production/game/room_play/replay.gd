@@ -40,6 +40,10 @@ func drive(router: InputRouter, active: bool) -> void:
 		router.cancel_actions_for(&"shoot_release")
 		router.set_aim(SOURCE,aim,false)
 		router.request_action(&"grapple",aim)
+	elif "S" in keys:
+		var dir := Vector2(command[2],command[3]) if command.size() >= 4 else Vector2.RIGHT
+		router.set_aim(SOURCE,dir,false)
+		router.request_action(&"weapon_skill",dir)
 	elif "F" in keys:
 		var dir := Vector2(command[2],command[3]) if command.size() >= 4 else Vector2.DOWN
 		router.set_aim(SOURCE,dir,false)

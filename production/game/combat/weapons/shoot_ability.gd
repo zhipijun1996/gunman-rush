@@ -193,6 +193,10 @@ func emit_special_projectile(aim: Vector2, skill: bool, art_kind: StringName, so
 	projectile.owner_controller=controller;projectile.owner_body=controller.motor;projectile.fired_airborne=not controller.motor.is_on_floor()
 	projectile.direction=aim;projectile.speed=definition.projectile_speed;projectile.damage=(definition.skill_damage if skill else definition.damage)*packet_base_damage;projectile.lifetime=definition.range_limit/definition.projectile_speed
 	projectile.art_kind=art_kind;projectile.skill_attack=skill;projectile.radius=5 if art_kind==&"blade" else tuning.projectile_radius
+	if skill and source == WeaponActionRuntime.PULSE and behavior().tide_wave_enabled:
+		projectile.tide_wave = PlayerProjectile.TideWave.new()
+		projectile.pierce_enemies = true
+		projectile.max_distance = definition.range_limit
 	if art_kind==&"ice":
 		projectile.pierce_enemies=true;projectile.pierced_damage_ratio=1.0
 		projectile.radius=definition.skill_projectile_radius;projectile.lifetime=definition.skill_projectile_range/definition.projectile_speed

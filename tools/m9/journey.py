@@ -19,15 +19,15 @@ M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
 STATE = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
          'M12.8 已通过。M12.13 七房统一入口、两处接缝与五房《晨潮》美术待用户审核。未全区连通。'
-         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口接 P10。当前 P10 整房二创设计已通过，动态灰盒待审。不替换默认战役。')
-HANDOFF = 'docs/project/worklines/plains_p10/scope.md'
+         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口接 P10。P10 动态灰盒已通过。当前 P21 首领战与 P18 试招动态灰盒待审。不替换默认战役。')
+HANDOFF = 'docs/project/worklines/plains_tide/scope.md'
 TRIAL = {
     'P01': '《晨潮》待审，d001 通 P02。d223 未接森林。',
     'P02': '《晨潮》待审，d001 通 P01、d002 通 P03、d330 通 P19、d009 通 P16。',
     'P03': '《晨潮》待审，d002 通 P02，d003 通 P04。',
     'P04': '双孔桥、四个固定轴刺轮，动态灰盒。d003 通 P03，d004 通 P05。d010 通 P17。',
     'P05': '《晨潮》待审，d004 通 P04，d005 通 P06。',
-    'P10': '动态灰盒待审，d012 通 P11，d014 通 P06，d595 需钩索，P22 待接。',
+    'P10': '动态灰盒已通过，d012 通 P11，d014 通 P06，d595 需钩索，P22 待接。',
     'P11': '蚱蜢巢穴灰盒已通过，d013 通 P12，d012 通 P10。',
     'P12': '《晨潮》已通过，d246 通 Z01 前厅接收点，d013 通 P11，d016 通 P08。',
     'P19': '《晨潮》待审，d330 通 P02。d331 通 P20。',
@@ -36,7 +36,9 @@ TRIAL = {
     'P16': '奖励房，d009 通 P02。生命碎片与 40 金币可分别领取。',
     'P20': '奖励房，d331 通 P19。失步齿轮，可空手折返。',
     'P17': '奖励房，d010 通 P04。无忧余音与 7 金币分取。',
-    'P08': '小镇正式美术已通过，F6 原位切换。d007 通 P07，d016 通 P12，d008 未接 P09，d400 未接 P21。',
+    'P08': '小镇正式美术已通过，F6 原位切换。d007 通 P07，d016 通 P12，d008 未接 P09，d400 通 P21。',
+    'P21': '首领战，d400 通 P08，d401 通 P18。',
+    'P18': '领取共鸣脉冲并自由试招，d401 通 P21，d011 未接 P09。',
 }
 
 
@@ -146,9 +148,9 @@ def status(data):
     require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
     patch = archive.with_name('p02-west.zip')
     require(sha256(patch.read_bytes()).hexdigest() == M12_WEST, 'P02 灰盒获批的西下增量已变')
-    return dict(version='M14', region_approved='M9.1', current='P10', next_review='P10 动态灰盒', state=STATE,
+    return dict(version='M14', region_approved='M9.1', current='P21→P18', next_review='P21 首领战与 P18 试招动态灰盒', state=STATE,
                 opening=reviewed_opening(), handoff=HANDOFF,
-                construction=False, stage='grey_review', scope='P10 首访探索与钩索回访动态灰盒', sha256=key,
+                construction=False, stage='grey_review', scope='P21 首领战与 P18 共鸣脉冲试招', sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
 
@@ -181,7 +183,9 @@ def room_packet(data, rid):
     elif rid == 'P08':
         state, detail = '灰盒与美术已通过', '连战后第一次进镇。关注小镇氛围、空间、街坊和剧情，兼顾重访。'
     elif rid == 'P10':
-        state, detail = '灰盒待审', '整房二创设计通过。无钩索可换板取容量或走下路，钩索回访经五扣登顶。P22 待接。'
+        state, detail = '灰盒通过', '整房二创与灰盒通过。无钩索可换板取容量或走下路，钩索回访经五扣登顶。P22 待接。'
+    elif rid in ('P21', 'P18'):
+        state, detail = '灰盒待审', TRIAL[rid]
     elif rid == 'P11':
         state, detail = '灰盒通过', '从塔底出发，下沉蚱蜢巢穴，高低平台和地刺配合。可选下探取一枚 5 金币，基础能力双向通行。'
     elif rid == 'P12':

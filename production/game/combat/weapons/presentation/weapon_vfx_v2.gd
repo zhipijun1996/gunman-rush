@@ -2,6 +2,7 @@ class_name PlayerWeaponVfxV2
 extends Node2D
 ## Read-only presentation of accepted weapon state and original world-space FX.
 ## No raycasts, gameplay RNG, damage, timers, actor movement or per-frame nodes.
+const TideVisual = preload("tide_wave_visual.gd")
 
 class HorizonLayer extends Node2D:
 	var presenter: Node2D
@@ -40,7 +41,10 @@ func _valid() -> bool:
 
 func _draw() -> void:
 	if not _valid(): return
-	if runtime.phase==&"shared_ice" or (runtime.phase==&"charge" and runtime.definition().branch==&"ice"):
+	if runtime.tide_wave_enabled and runtime.phase == &"intro_pulse":
+		var anchor := controller.motor.get_node("CourierVisual") as CourierVisual
+		TideVisual.charge(self, to_local(anchor.visible_muzzle_position()), runtime.direction, runtime.age / WeaponActionRuntime.PULSE.skill_charge)
+	elif runtime.phase==&"shared_ice" or (runtime.phase==&"charge" and runtime.definition().branch==&"ice"):
 		var anchor:=controller.motor.get_node("CourierVisual") as CourierVisual
 		IceCastVisual.charge(self,to_local(anchor.visible_muzzle_position()),runtime.direction,runtime.age/WeaponActionRuntime.ICE.skill_charge)
 	var beam := runtime.beam_visual_segment()

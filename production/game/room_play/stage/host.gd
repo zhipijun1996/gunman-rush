@@ -12,7 +12,10 @@ const MillView = preload("p10_view.gd")
 const Herd = preload("p11.gd")
 const Well = preload("p16.gd")
 const Niche = preload("p17.gd")
-const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P10":"d012","P11":"d013","P16":"d009","P17":"d010","P20":"d331"}
+const Yard = preload("p21.gd")
+const Workshop = preload("p18.gd")
+const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
+const ENTRIES := {"P06":"d005","P07":"d006","P08":"d007","P10":"d012","P11":"d013","P16":"d009","P17":"d010","P20":"d331","P21":"d400","P18":"d401"}
 # Existing campaign reception areas, with no bespoke plains assembly.
 const RECEIVERS := {"Z01":"d246"}
 signal boundary(edge: String)
@@ -21,6 +24,7 @@ var start_edge := ""
 var slot := ""
 var geometry := false
 var plane: Geometry
+var tide_view: Node2D
 var mill_view: MillView
 var grapple := false
 var recoil_guard := false
@@ -34,6 +38,21 @@ var wall_climb := false
 var double_jump := false
 var boundary_edge := ""
 var nocache := false
+
+# F5 can restart a return visit without manufacturing reverse-edge flags
+# or writing a trial to disk. Load the committed state just like a slot.
+class Retry extends OrdinaryRoomSession.RoomMemory:
+	var saved: Dictionary
+
+	func load_profile() -> Dictionary:
+		return saved
+
+func retry_memory() -> Retry:
+	if not slot.is_empty() or not active.state.storage is OrdinaryRoomSession.RoomMemory: return null
+	if not TIDE_VIEWS.has(active.room.room_id) and active.state.value.entry != "d400": return null
+	var memory := Retry.new()
+	memory.saved = {"accepted":true,"payload":active.state.value.duplicate(true),"revision":active.state.revision}
+	return memory
 
 class Profile extends PlayableWorldSave:
 	func configure_plains(id: String) -> void:
@@ -51,6 +70,12 @@ func has_room(id: String) -> bool:
 
 func read_destination(id: String) -> Dictionary:
 	if not has_room(id): return {"error":"outside_plains:"+id}
+	if id == "P21":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Yard.build(base)
+	if id == "P18":
+		var base := super.read_destination(id)
+		return base if base.has("error") else Workshop.build(base)
 	if id == "P10":
 		var base := super.read_destination(id)
 		return base if base.has("error") else Mill.build(base)
@@ -95,6 +120,11 @@ func _check_saved_rooms(progress: Dictionary) -> String:
 		return "room_content_save_version_mismatch"
 	if not _known_entry(current,progress.entry):
 		return "room_entry_unknown"
+	# A loaded reverse entry must have earned its actual door, too.
+	if TIDE_VIEWS.has(progress.room) or (progress.room == "P08" and progress.entry == "d400"):
+		var edge: String = progress.entry if progress.entry else ENTRIES[progress.room]
+		if not catalog.passage_access(progress.room,edge,progress.flags,progress.services.equipped).matches:
+			return "passage_requirements_unmet"
 	for id in visits:
 		if not id is String or not visits[id] is Dictionary: return "invalid_world_payload"
 		var visit: Dictionary = visits[id]
@@ -129,11 +159,16 @@ func startup_destination() -> Dictionary:
 	if doc.has("error"): return {"ok":false,"error":doc.error}
 	if doc.has("play"): start_edge = Source.entry(doc,start_edge)
 	elif start_edge.is_empty(): start_edge = ENTRIES.get(start_room,RECEIVERS.get(start_room))
+	if TIDE_VIEWS.has(start_room) and (storage != null or start_edge != ENTRIES[start_room]):
+		return {"ok":false,"error":"passage_requirements_unmet"}
 	if start_room == "P10" and start_edge == "d595" and (not grapple or not slot.is_empty()):
 		return {"ok":false,"error":"passage_requirements_unmet"}
 	return {"ok":true,"room":start_room}
 
 func make_session(doc: Dictionary) -> OrdinaryRoomSession:
+	if active == null and slot.is_empty() and storage == null:
+		if doc.room_id == "P21": return Yard.Trial.new()
+		if doc.room_id == "P18": return Workshop.Trial.new()
 	if doc.room_id == "P10":
 		var mill := Mill.Visit.new()
 		if slot.is_empty() and storage == null:
@@ -157,6 +192,8 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	var returning: bool = id == "P08" and not respawning and active != null and active.room.room_id != id and active.state.value.get("visited_states",{}).has(id)
 	super.enter_room(id,edge,prepared,received,respawning)
 	if last_error: return
+	active.controller.shoot_ability.behavior().tide_wave_enabled = true
+	tide_view = null
 	plane = null
 	mill_view = null
 	town_view = null
@@ -189,6 +226,14 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	elif not active_doc.has("play"):
 		plane = Geometry.new()
 		plane.attach(active)
+		if TIDE_VIEWS.has(id):
+			# Keep the live machinery and actors in both modes. Only the
+			# static landscape is replaced by the room-specific drawing.
+			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
+			tide_view = TIDE_VIEWS[id].new()
+			tide_view.z_index = -11
+			active.add_child(tide_view)
+			tide_view.attach(active)
 	select(geometry)
 	if scripted:
 		for adapter in ["KeyboardMouseAdapter","GamepadAdapter"]:
@@ -197,9 +242,15 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		active.controller.landed.connect(func(): events.append("land"))
 		active.controller.shoot_ability.shot_fired.connect(func(_a,_b): events.append("shot"))
 		active.controller.actor_resources.health.changed.connect(func(_a): events.append("hp"))
+		if id == "P18":
+			var bell: EnemyActor = active.room.enemies.test_bell
+			bell.damageable.damaged.connect(func(hit: Dictionary):
+				if hit.get("source_faction") == &"player":
+					events.append("bell_skill" if hit.get("skill_attack",false) else "bell_shot"))
 
 func select(value: bool) -> void:
 	geometry = value
+	if tide_view: tide_view.visible = not value
 	if treasure_view: treasure_view.select(value)
 	if town_view: town_view.select(value)
 	if mill_view: mill_view.select(value)
@@ -250,8 +301,12 @@ func transfer(edge: String, destination: String) -> void:
 	if crossing or active.acquisition.active: return
 	# A refused passage keeps the ordinary rollback and input lock.
 	if not has_room(destination):
-		# Keep the unfinished niche escapable. Use ordinary rollback onto
-		# the surveyed shoulder instead of freezing at the bottom of the well.
+		# Use ordinary rollback to each usable shoulder at unfinished exits.
+		if edge == "d011" and active.room.room_id == "P18":
+			await super.transfer(edge,destination)
+			if last_error == "passage_destination_missing":
+				notice.text = "已到试玩边界。可回到调律台继续练习。"
+			return
 		if edge == "d010" or (edge == "d595" and not scripted):
 			await super.transfer(edge,destination)
 			if last_error == "passage_destination_missing":

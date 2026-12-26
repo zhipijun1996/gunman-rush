@@ -117,12 +117,13 @@ func _arrive(id: String, entry: String) -> bool:
 	stopped = false
 	return true
 
-func _launch(id: String, entry: String) -> bool:
+func _launch(id: String, entry: String, memory: Stage.Retry = null) -> bool:
 	if stage:
 		root.remove_child(stage)
 		stage.queue_free()
 	seed(86)
 	stage = Stage.new()
+	stage.storage = memory
 	stage.start_room = id
 	stage.start_edge = entry
 	stage.slot = options.get("slot","")
@@ -161,7 +162,7 @@ func _drive() -> void:
 		var retry := Input.is_key_pressed(KEY_F5)
 		if retry and not retry_held and not paused:
 			if stage:
-				if not _launch(stage.active.room.room_id,stage.active.state.value.entry): return
+				if not _launch(stage.active.room.room_id,stage.active.state.value.entry,stage.retry_memory()): return
 			else:
 				next_room = [visit.data.id, visit.entry]
 		retry_held = retry

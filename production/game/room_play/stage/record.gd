@@ -94,6 +94,44 @@ func observe(replay) -> bool:
 				row.volley_cues = s.room.get_node("ClockVolley").points.size()
 		for key in ["extra_trace","detail_trace"]:
 			if s.room.has_meta(key): row[key] = s.room.get_meta(key).duplicate(true)
+	if Host.TIDE_VIEWS.has(s.room.room_id): _tide(s,row)
 	replay.trace.append(row)
 	host.events = []
 	return replay.segment == replay.commands.size()-1 and replay.remaining == 0
+
+func _tide(s: OrdinaryRoomSession, row: Dictionary) -> void:
+	var receipts: Dictionary = s.state.value.receipts
+	var shot := s.controller.shoot_ability
+	var runtime := shot.behavior()
+	row.confirmed = s.state.has("encounter_P21_clear")
+	row.income = receipts.has("income:enc_P21")
+	row.pulse = runtime.intro_pulse_owned
+	row.claimed = receipts.has("intro_active_skill") and receipts.has("wr_P18_intro_skill")
+	row.active = s.controller.active
+	row.award = s.acquisition.active
+	row.error = host.last_error
+	if s.room.room_id == "P21":
+		var fight := s.encounters[0]
+		row.warning = fight.arena.drop_warning
+		row.sealed = fight.arena.screen_seal.collision_layer != 0
+		row.cleared = fight.arena.cleared
+		row.confirm_hint = fight.hint.visible
+		if fight.boss:
+			var boss := fight.boss.encounter as BellstriderEncounter
+			var core := boss.motor.to_global(boss.core_offset())
+			row.boss = {"mode":boss.mode,"phase":boss.stage_phase,"hp":boss.health.current,
+				"x":boss.motor.position.x,"y":boss.motor.position.y,"core":[core.x,core.y],
+				"vulnerable":boss.accepts_combat_damage(),"defeated":fight.boss.defeated()}
+		return
+	var hoist := s.room.element_runtime.nodes.tuning_hoist as WorldMovingPlatform
+	row.hoist = hoist.motion_running
+	row.deck = [hoist.position.x,hoist.position.y]
+	row.charging = runtime.phase == &"intro_pulse"
+	row.skill_cd = runtime.skill_cooldown
+	row.waves = []
+	for projectile in shot.get_projectiles():
+		if projectile.tide_wave == null: continue
+		var front := projectile.tide_wave.front
+		row.waves.append({"id":projectile.shot_id,"x":projectile.global_position.x,
+			"y":projectile.global_position.y,"dx":projectile.direction.x,"dy":projectile.direction.y,
+			"width":front[0].distance_to(front[-1]) if not front.is_empty() else 0.0})
