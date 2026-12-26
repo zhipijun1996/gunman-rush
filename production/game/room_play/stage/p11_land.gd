@@ -1,5 +1,5 @@
 extends Node2D
-## One static colour study for both views. Only the outlined flat edges of
+## The original study keeps framing the nest even when hidden. Only the flat edges of
 ## the leaves are solid from above. Keep the nest clear around the two spike beds.
 const INK := Color("163a42")
 const LEAF := Color("b5e774")
@@ -8,7 +8,7 @@ var session: OrdinaryRoomSession
 var rows: Dictionary
 var leaves: Dictionary
 
-static func install(visit: OrdinaryRoomSession, platforms: Dictionary) -> void:
+static func install(visit: OrdinaryRoomSession, platforms: Dictionary) -> Node2D:
 	var land = new()
 	land.name = "Meadow"
 	land.session = visit
@@ -19,6 +19,7 @@ static func install(visit: OrdinaryRoomSession, platforms: Dictionary) -> void:
 	visit.add_child(land)
 	for node: CanvasItem in [visit.room.get_node_or_null("TerrainComposer"), visit.get_node_or_null("PassageScenery")]:
 		if node: node.hide()
+	return land
 
 func _physics_process(_delta: float) -> void:
 	var camera := session.camera

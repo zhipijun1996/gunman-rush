@@ -25,7 +25,10 @@ class CatalogTest(unittest.TestCase):
                                              assembly="production/game/room_play/stage/p10.gd"))
         self.assertEqual(index["P11"], dict(source="production/rooms/world/P11.json", entry="d013",
                                              view="formal", alternate="geometry",
-                                             assembly="production/game/room_play/stage/p11.gd"))
+                                             assembly="production/game/room_play/stage/p11.gd",
+                                             scenery="production/game/room_play/stage/p11_land.gd",
+                                             art="production/game/room_play/views/nest_dawn/room.gd"))
+        self.assertNotIn("art", index["P18"])
         self.assertEqual(index["P13"], dict(source="production/rooms/world/P13.json", entry="d018",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p13.gd",
@@ -61,6 +64,12 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P12"]["art"], "production/game/room_play/views/clockheart/room.gd")
         self.assertEqual(index["P05"]["entry"], "right")
         self.assertEqual(index["P05"]["view"], "plain")
+
+    def test_world_view_does_not_shadow_other_registries(self):
+        self.assertEqual(catalog.world_art(), {"P11": "nest_dawn/room.gd"})
+        for key in ("P04", "P22", "P08", "P16", "missing"):
+            with patch.object(catalog, "constant", return_value={key: "nest_dawn/room.gd"}):
+                self.assertRaisesRegex(ValueError, "invalid world view", catalog.world_art)
 
     def test_reward_room_preloads_cannot_silently_swap_identities(self):
         studies = catalog.constant(catalog.TREASURE_VIEW, "STUDIES")

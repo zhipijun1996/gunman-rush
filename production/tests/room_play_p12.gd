@@ -76,9 +76,9 @@ func edges() -> void:
 	host.select(true)
 	if await cross_ring(-1,"d013","P11",750):
 		var meadow := host.active.get_node("Meadow") as CanvasItem
-		check(not host.active_doc.has("play") and host.plane.is_visible_in_tree()
-			and meadow.is_visible_in_tree() and meadow.z_index > host.plane.z_index,
-			"d013 retains the live meadow above the geometry layer")
+		check(not host.active_doc.has("play") and host.plane == null
+			and meadow.is_visible_in_tree() and not host.active.room.get_node("PlayScenery").visible,
+			"d013 retains the original meadow in study mode")
 		if await mill_trip() and await cross_ring(1,"d013","P12",1550):
 			check(host.active_doc.has("play") and host.active.room.get_node("PlayGeometry").visible,
 				"d013 restores the compact room in geometry view")

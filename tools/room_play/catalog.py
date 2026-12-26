@@ -16,6 +16,7 @@ ROOMS = Path("production/rooms/play")
 HOST = Path("production/game/room_play")
 VIEWS = HOST / "views"
 TREASURE_VIEW = VIEWS / "treasure_view.gd"
+WORLD_VIEW = VIEWS / "world_view.gd"
 WORLD = Path("production/rooms/world")
 PLAINS = Path("production/rooms/plains")
 STAGE = HOST / "stage"
@@ -34,11 +35,11 @@ STAGED = {
     "P18": ["room_play_p18"],
     "P09": ["room_play_p09", "room_play_p09_seams"],
     "P10": ["room_play_p10"],
-    "P11": ["room_play_p11", "room_play_p11_hopper", "room_play_p11_coin"],
+    "P11": ["room_play_p11", "room_play_p11_views", "room_play_p11_hopper", "room_play_p11_coin"],
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", "P09", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P09", "P11", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
 # The ordinary room loads its encounter from the bound world document.
 # No per-room assembly is installed by WorldGameHost for this room.
 ORDINARY = {"P22"}
@@ -93,6 +94,8 @@ def assembly(key):
 
 
 def scenery(key):
+    if key == "P11":
+        return STAGE / "p11_land.gd"
     return VIEWS / (key.lower() + ".gd")
 
 
@@ -105,6 +108,24 @@ def treasure_art():
         if key not in studies or script != "treasures/" + studies[key]:
             raise ValueError(f"{key}: mismatched reward room artwork")
     return finished
+
+
+def world_art():
+    """Only native stages without their own finished-art selector can opt in."""
+    finished = constant(WORLD_VIEW, "FINISHED")
+    invalid = finished.keys() - (STAGED.keys() - {"P08", *REWARD_APPROACHES})
+    if invalid:
+        raise ValueError(f"invalid world view registration: {sorted(invalid)}")
+    return finished
+
+
+def art_paths(rooms):
+    art = constant(VIEWS / "setup.gd", "ART")
+    if rooms.keys() & REWARD_APPROACHES.keys():
+        art.update(treasure_art())
+    if rooms.keys() & STAGED.keys():
+        art.update(world_art())
+    return art
 
 
 def require(path):
@@ -165,14 +186,13 @@ def documents():
     if missing:
         raise ValueError(f"missing registered room sources: {sorted(missing)}")
     treasure_art()
+    world_art()
     return dict(sorted(rooms.items()))
 
 
 def registry(rooms):
     entries = constant(STAGE / "host.gd", "ENTRIES")
-    art = constant(VIEWS / "setup.gd", "ART")
-    if rooms.keys() & REWARD_APPROACHES.keys():
-        art.update(treasure_art())
+    art = art_paths(rooms)
     index = {}
     for key, room in rooms.items():
         entry = entries[key] if key in entries else next(iter(room["entrance"]))

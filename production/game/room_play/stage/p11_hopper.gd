@@ -104,6 +104,7 @@ class Reaction extends EnemyAttackBehavior:
 		# Immunity consumes this event, including a retry after takeoff. Don't
 		# submit it or award an accepted-hit refill for a deflection.
 		blocked_hits[event] = true
+		if pose.art: pose.art.deflect(context)
 		if state == &"telegraph" and kicking(): return false
 		attack_origin = actor.motor.global_position
 		var direction: Vector2 = context.get("hit_direction",Vector2.ZERO)
@@ -184,9 +185,23 @@ class Reaction extends EnemyAttackBehavior:
 
 
 class Pose extends Node2D:
+	const Art = preload("../views/dawn_hopper/hopper.gd")
+	var art: Art
 	var reaction: Reaction
+	var dawn := false
+
+	func use_dawn(enabled: bool) -> void:
+		dawn = enabled
+		if not art and not reaction.actor.health.terminal:
+			art = Art.new()
+			art.z_index = z_index
+			art.bind(reaction)
+			get_parent().add_child(art)
+		if art: art.select(enabled)
+		queue_redraw()
 
 	func _draw() -> void:
+		if dawn: return
 		var r := reaction
 		var air := r.state == &"attack"
 		var coil := r.state == &"telegraph"

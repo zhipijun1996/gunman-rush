@@ -9,6 +9,7 @@ const TownView = preload("../views/p08.gd")
 const Approach = preload("p09.gd")
 const ApproachView = preload("../views/p09.gd")
 const TreasureView = preload("../views/treasure_view.gd")
+const WorldView = preload("../views/world_view.gd")
 const Mill = preload("p10.gd")
 const MillView = preload("p10_view.gd")
 const Herd = preload("p11.gd")
@@ -36,6 +37,7 @@ var recoil_guard := false
 var town_view: TownView
 var approach_view: ApproachView
 var treasure_view: TreasureView
+var world_view: WorldView
 var town_return := false
 var scripted := false
 var events := []
@@ -253,6 +255,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	town_view = null
 	approach_view = null
 	treasure_view = null
+	world_view = null
 	if id == "P08":
 		town_return = town_return or returning
 		active.set_meta(&"town_return",town_return)
@@ -266,7 +269,10 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	elif id == "P09":
 		Approach.attach(active)
 	elif id == "P11":
-		Herd.attach(active)
+		world_view = WorldView.new()
+		var study := Herd.attach(active,world_view.art_selected)
+		world_view.attach(active,study,{"world":true,"visible":true,"nocache":nocache,
+			"view":"geometry" if geometry else ""})
 	elif id == "P16":
 		Well.attach(active)
 	elif id == "P17":
@@ -286,7 +292,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		treasure_view.name = "TreasureView"
 		active.add_child(treasure_view)
 		treasure_view.attach(active)
-	elif not active_doc.has("play"):
+	elif not active_doc.has("play") and not world_view:
 		plane = Geometry.new()
 		plane.attach(active)
 		if RETURN_VIEWS.has(id):
@@ -330,6 +336,7 @@ func select(value: bool) -> void:
 	if tide_view: tide_view.visible = not value
 	if return_view: return_view.select(value)
 	if treasure_view: treasure_view.select(value)
+	if world_view: world_view.select(value)
 	if town_view: town_view.select(value)
 	if approach_view: approach_view.select(value)
 	if mill_view: mill_view.select(value)

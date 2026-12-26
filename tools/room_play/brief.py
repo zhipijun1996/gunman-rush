@@ -88,11 +88,15 @@ def components(room, details, art):
         if key == "P18":
             paths.add(STAGE / "p11_hopper.gd")
         if key == "P11":
-            paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob("p11*.gd"))
+            # Only the nest opts into the new skin. The reaction itself is
+            # also used by P18, whose hopper retains the original study.
+            paths.update(view_layers(STAGE / "p11_hopper.gd"))
         if key in catalog.REWARD_APPROACHES:
             paths.add(catalog.TREASURE_VIEW)
-            if key in art:
-                paths.update(view_layers(VIEWS / art[key]))
+        elif key in art:
+            paths.add(catalog.WORLD_VIEW)
+        if key in art:
+            paths.update(view_layers(VIEWS / art[key]))
         if key == "P08":
             paths.update(DAWN_SHARED)
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob("p08_*.gd"))
@@ -230,9 +234,7 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
         raise ValueError("specify a technical role and changed files after selection")
     files = set(map(checked, changed))
     details = catalog.constant(VIEWS / "setup.gd", "DETAILS")
-    art = catalog.constant(VIEWS / "setup.gd", "ART")
-    if rooms.keys() & catalog.REWARD_APPROACHES.keys():
-        art.update(catalog.treasure_art())
+    art = catalog.art_paths(rooms)
     slots = {key: components(room, details, art) for key, room in rooms.items()}
     impact, shared = {}, []
     for path in sorted(files):
@@ -265,7 +267,9 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
                 reuse[key] = sorted(map(str, (slots[key] - {document}) | {STAGE / "geometry.gd"}))
                 continue
             files.add(assembly)
-            reuse[key] = [str(assembly), str(STAGE / "geometry.gd")]
+            reuse[key] = [str(assembly)]
+            if catalog.WORLD_VIEW not in slots[key]:
+                reuse[key].append(str(STAGE / "geometry.gd"))
             if key in catalog.STAGED:
                 if key in catalog.STAGED_SCENERY:
                     files.add(catalog.scenery(key))

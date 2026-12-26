@@ -117,12 +117,22 @@ func framed(point: Vector2) -> bool:
 	var span := s.camera.get_viewport_rect().size/s.camera.zoom
 	return Rect2(s.camera.get_screen_center_position()-span*.5,span).has_point(point)
 
+func verify_rim(id: String) -> void:
+	var marker: RoomWaymarker = s.room.recovery_markers[id]
+	var revision := s.state.revision
+	for geometry in [true,false]:
+		host.select(geometry)
+		check(s.room.recovery_markers[id] == marker and marker.selected and marker.is_visible_in_tree()
+			and marker.self_modulate.a == float(geometry) and s.state.revision == revision,
+			"F6 retains the selected return point "+id)
+
 func nest_from_west() -> void:
 	await visit("d012")
 	await stand(1150,549)
 	await drive([[30,"R"]])
 	check(s.recovery.selected.get("id") == "west_rim" and framed(Vector2(1416,830)),
 		"west approach sees the low pair and registers its rim")
+	verify_rim("west_rim")
 	await drive([[56,"R"]])
 	check(host.terrain_return != null and s.controller.actor_resources.health.current == 4,
 		"running off the west leaf reaches the narrow spike bed")
@@ -151,6 +161,7 @@ func nest_from_east() -> void:
 	await drive([[48,""]])
 	check(s.recovery.selected.get("id") == "east_rim" and framed(Vector2(1986,744)),
 		"east rim shows the step guard")
+	verify_rim("east_rim")
 	await drive([[47,"LJ"],[21,"L"]])
 	check(framed(Vector2(1720,974)) and framed(Vector2(1674,782)),"both the spikes and core in view")
 	await drive([[20,"LJ"],[50,""]])

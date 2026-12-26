@@ -72,7 +72,7 @@ static func _shelf(rows: Dictionary, id: String, rect: Array) -> void:
 	rows[id] = {"id":id,"definition_id":"platform.timber","definition_version":1,
 		"properties":{"rect":rect,"one_way":true,"illustrated":true,"appearance":"scenery"}}
 
-static func attach(session: OrdinaryRoomSession) -> void:
+static func attach(session: OrdinaryRoomSession, art_selected: Signal) -> Node2D:
 	var shelf_rects := []
 	for box: Array in LEAVES.values(): shelf_rects.append(FixedWorldProvider.rect(box))
 	for node in session.room.get_children():
@@ -85,7 +85,7 @@ static func attach(session: OrdinaryRoomSession) -> void:
 			# The last 16 px of each door sill allow arrival from below.
 			# They are not a drop target over the room boundary.
 			node.remove_from_group(&"one_way_platform")
-	Land.install(session,LEAVES)
+	var study := Land.install(session,LEAVES)
 	Hopper.attach(session,"hopper_east",Vector2(2959,716),224)
 	Hopper.attach(session,"hopper_field",Vector2(2418,660),224)
 	Hopper.attach(session,"hopper_crown",Vector2(646,424),224,150)
@@ -95,7 +95,17 @@ static func attach(session: OrdinaryRoomSession) -> void:
 	Hopper.attach(session,"hopper_east_core",Vector2(1674,782),264,28)
 	Hopper.attach(session,"hopper_east_leaf",Vector2(1868,974),186,48)
 	Hopper.attach(session,"hopper_east_step",Vector2(1986,744),206,42)
+	for actor: EnemyActor in session.room.enemies.values():
+		var reaction := actor.attack_behavior as Hopper.Reaction
+		art_selected.connect(reaction.pose.use_dawn)
+	# The finished stones read the live marker positions and selected lights.
+	# Suppress only the native stamps, and restore their exact tint on F6.
+	for marker: RoomWaymarker in session.room.recovery_markers.values():
+		var tint := marker.self_modulate
+		art_selected.connect(func(enabled: bool):
+			marker.self_modulate = Color(tint,0.0) if enabled else tint)
 	Coin.install(session)
+	return study
 
 static func _gate(gates: Dictionary, id: String, at: Vector2) -> bool:
 	var spawn: Variant = gates.get(id,{}).get("spawn")

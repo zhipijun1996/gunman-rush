@@ -196,18 +196,35 @@ class BriefTest(unittest.TestCase):
 
     def test_p11_trial_checks_hopper_coin_and_live_tower_seam(self):
         inputs = [brief.WORLD / "P11.json", brief.STAGE / "p11.gd",
-                  brief.STAGE / "p11_hopper.gd", brief.STAGE / "p11_coin.gd"]
+                  brief.STAGE / "p11_hopper.gd", brief.STAGE / "p11_coin.gd",
+                  brief.STAGE / "p11_land.gd", brief.catalog.WORLD_VIEW,
+                  brief.VIEWS / "nest_dawn/room.gd"]
         for file in inputs:
             plan = self.plan("integration", file)
             shared = file.name == "p11_hopper.gd"
             self.assertEqual(plan["rooms"], ["P11", "P18"] if shared else ["P11"])
+            self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P11"])
             if shared:
                 self.assertIn("res://tests/room_play_p18.gd", [cmd[-1] for cmd in plan["checks"]])
             self.assertTrue(set(map(str, inputs)) <= set(plan["read"]))
             self.assertFalse(plan["missing_replay"])
             checks = [cmd[-1] for cmd in plan["checks"]]
-            for name in ("room_play_p11", "room_play_p11_hopper", "room_play_p11_coin", "room_play_p12"):
+            for name in ("room_play_p11", "room_play_p11_views", "room_play_p11_hopper",
+                         "room_play_p11_coin", "room_play_p10", "room_play_p12"):
                 self.assertEqual(checks.count(f"res://tests/{name}.gd"), 1)
+
+    def test_nest_layers_and_opt_in_hopper_skin(self):
+        for folder in ("nest_dawn", "dawn_hopper"):
+            layers = set((brief.ROOT / brief.VIEWS / folder).rglob("*.gd"))
+            self.assertTrue(layers)
+            files = {path.relative_to(brief.ROOT) for path in layers}
+            for path in files:
+                plan = self.plan("integration", path)
+                self.assertEqual(plan["rooms"], ["P11"])
+                self.assertTrue(set(map(str, files)) <= set(plan["read"]))
+        workshop = self.plan("integration", brief.STAGE / "p18.gd")
+        self.assertIn(str(brief.STAGE / "p11_hopper.gd"), workshop["read"])
+        self.assertNotIn(str(brief.catalog.WORLD_VIEW), workshop["read"])
 
     def test_tower_checks_apply_to_stage_and_silhouette(self):
         receiver = brief.WORLD / "receivers/Z01.json"
@@ -230,11 +247,12 @@ class BriefTest(unittest.TestCase):
 
     def test_causeway_and_all_approaches(self):
         folder = brief.ROOT / brief.VIEWS / "causeway_dawn"
+        nest = brief.view_layers(brief.VIEWS / "nest_dawn/room.gd")
         layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd"}
         layers.update("causeway_dawn/" + path.name for path in folder.glob("*.gd"))
         for name in sorted(layers):
             plan = self.plan("integration", brief.VIEWS / name)
-            self.assertEqual(plan["rooms"], ["P04"])
+            self.assertEqual(plan["rooms"], ["P04", "P11"] if brief.VIEWS / name in nest else ["P04"])
             self.assertTrue({"views/" + layer for layer in layers} <= set(plan["reuse"]["P04"]))
             self.assertIn("res://tests/room_play_p17.gd", [cmd[-1] for cmd in plan["checks"]])
         for key in ("P03", "P04", "P05", "P17"):
@@ -275,7 +293,7 @@ class BriefTest(unittest.TestCase):
             self.assertIsNone(plan["replay"])
 
     def test_shared_plains_art_follows_both_users_and_source(self):
-        finished = brief.catalog.treasure_art()
+        finished = brief.catalog.treasure_art() | brief.catalog.world_art()
         for name in ("paint", "vista", "light", "wind"):
             with self.subTest(name=name):
                 view = brief.PLAINS / "p06/visual" / (name + ".gd")
@@ -291,7 +309,8 @@ class BriefTest(unittest.TestCase):
         for test in ("room_play_world_parts", "room_play_world", "room_play_world_seams"):
             self.assertIn(f"res://tests/{test}.gd", [cmd[-1] for cmd in plan["checks"]])
         shore = brief.DAWN / "shore.gd"
-        extra = {key for key, script in brief.catalog.treasure_art().items()
+        finished = brief.catalog.treasure_art() | brief.catalog.world_art()
+        extra = {key for key, script in finished.items()
                  if shore in brief.view_layers(brief.VIEWS / script)}
         self.assertIn("P16", extra)
         self.assertEqual(self.plan("engineer", shore)["rooms"],
