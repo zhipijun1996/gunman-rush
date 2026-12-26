@@ -25,7 +25,8 @@
 | PLAINS-REWARDS | P16、P20、P17 灰盒与《晨潮》正式美术已通过 | PLAINS-P08 | done | [奖励房](worklines/plains_rewards/scope.md) |
 | PLAINS-P08 | 小镇动态灰盒和《晨潮》正式美术已通过 | PLAINS-P12 | done | [小镇记录](worklines/plains_p08/scope.md) |
 | PLAINS-P12 | 世界钟心塔灰盒与正式美术已通过 | PLAINS-M126-128 | done | [审核记录](worklines/plains_p12/scope.md) · [创作复盘](worklines/plains_p12/lessons.md) |
-| PLAINS-RETURN | P14、P13、P15 回程与区域过渡 | PLAINS-HARBOR | review | [三房交接](worklines/plains_return/scope.md) |
+| PLAINS-DAWN | 风铃平原全区正式美术与复核 | PLAINS-RETURN | in_progress | [全区交付](worklines/plains_dawn/scope.md) |
+| PLAINS-RETURN | P14、P13、P15 回程与区域过渡 | PLAINS-HARBOR | done | [三房交接](worklines/plains_return/scope.md) |
 | PLAINS-HARBOR | P09 工城与回镇岔口 | PLAINS-TIDE | done | [灰盒通过](worklines/plains_harbor/scope.md) |
 | PLAINS-TIDE | P21 首领战与 P18 共鸣脉冲试招 | PLAINS-FIELD10 | done | [第二轮灰盒通过](worklines/plains_tide/scope.md) |
 | PLAINS-FIELD10 | P10 首访探索与钩索回访动态灰盒 | PLAINS-FIELD11 | done | [灰盒通过](worklines/plains_p10/scope.md) |
