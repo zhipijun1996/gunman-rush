@@ -2,6 +2,8 @@ extends "res://tests/room_play_p08.gd"
 ## Real stage slot. Touch from the street, existing controller replay for
 ## the tower ascent, touch again for the inspection, cellar and entire fight.
 const Replay = preload("res://game/room_play/replay.gd")
+const Study = preload("res://game/room_play/views/p21.gd")
+const Belfry = preload("res://game/room_play/views/belfry_dawn/room.gd")
 const WON := "encounter_P21_clear"
 const INCOME := "income:enc_P21"
 
@@ -81,6 +83,46 @@ func decks_match(battle: bool) -> bool:
 		elif rect != rig.open[i]: return false
 	return true
 
+func switch_yard(label: String) -> bool:
+	var stage := host as Stage
+	var s := stage.active
+	var fight := s.encounters[0]
+	var view := stage.world_view as Stage.YardView
+	var study := view.study as Study
+	var dawn := view.finished as Belfry
+	var saved := s.state.value.duplicate(true)
+	var before := [s.state.revision,s.player.position,s.player.velocity,fight.hint.visible,
+		fight.arena.screen_seal.collision_layer,study.rig.decks.duplicate(),study.echo,dawn.resonance.echo]
+	var original := stage.geometry
+	var intact := true
+	for grey in [not original,original]:
+		stage.select(grey)
+		intact = intact and study.is_visible_in_tree() == grey and dawn.is_visible_in_tree() != grey \
+			and view.patrol.is_visible_in_tree() != grey and not stage.plane.is_visible_in_tree() \
+			and study.confirmed == s.state.has(WON) and dawn.resonance.confirmed == study.confirmed \
+			and dawn.gallery.rig == study.rig and dawn.sealed == study.rig.folded and decks_match(study.rig.folded)
+		if fight.hint.visible:
+			var text := fight.hint.get_global_transform_with_canvas() * Rect2(Vector2.ZERO,fight.hint.size)
+			var controls := s.touch_controls
+			if grey: intact = intact and fight.hint.global_position == fight.position + Vector2(-125,-68)
+			elif controls.enabled: intact = intact and text.end.y < controls.right_center.y - controls.radius
+		if fight.boss:
+			var native := study.boss.motor.get_node("Presentation") as BellstriderPresentation
+			intact = intact and native.body.is_visible_in_tree() == grey and study.boss == view.patrol.boss
+			for bone: Bone2D in study.bone_layers:
+				intact = intact and bone.z_index == study.bone_layers[bone] + (-9 if grey else 0)
+			if fight.arena.cleared and study.clearing >= .95:
+				intact = intact and is_equal_approx(fight.boss.modulate.a,float(not grey))
+			for piece in fight.boss.get_children():
+				if piece is BossProjectile or piece is PlainsBossEffects:
+					intact = intact and piece.visible == grey
+		else:
+			intact = intact and not view.patrol.boss and not view.patrol.pose.is_empty() \
+				and not view.patrol.cues.visible and not view.patrol.is_physics_processing()
+	return proof(intact and saved == s.state.value and before == [s.state.revision,s.player.position,
+		s.player.velocity,fight.hint.visible,fight.arena.screen_seal.collision_layer,study.rig.decks,
+		study.echo,dawn.resonance.echo],"same visit through F6 at "+label)
+
 # Two independent direct starts. Walk underneath and jump through the actual
 # one-way shape after the gates seat, then leave both sticks untouched.
 func hold_perch(west: bool) -> bool:
@@ -99,16 +141,20 @@ func hold_perch(west: bool) -> bool:
 	var hp := s.controller.actor_resources.health.current
 	var locked := false
 	var hit := false
+	var switched := false
 	if reached:
 		for frame in 420:
 			await physics_frame
 			if boss.mode == &"lob_lock" and (at+Vector2.DOWN*18).distance_to(boss.locked_point)<5:
 				locked = true
+			if locked and not switched and boss.mode == &"lob":
+				switched = switch_yard("bell in flight above "+str(at))
+				if not switched: break
 			if s.controller.actor_resources.health.current < hp:
 				hit = locked and boss.mode == &"lob" and decks_match(true)
 				print("P21 hold ",at," lock ",boss.locked_point," health ",hp," -> ",s.controller.actor_resources.health.current)
 				break
-	var ok := proof(reached and hit,"short deck "+str(at)+" receives a real locked bell")
+	var ok := proof(reached and switched and hit,"short deck "+str(at)+" receives a real locked bell")
 	await stop_host()
 	return ok
 
@@ -130,6 +176,10 @@ func victory() -> bool:
 	var s := host.active
 	var fight := s.encounters[0]
 	var boss := fight.boss.encounter as BellstriderEncounter
+	var overlay := (host as Stage).world_view as Stage.YardView
+	var heal := s.touch_controls.healing_button
+	var original_touch := s.touch_controls.material
+	var covered := false
 	var wallet: int = s.services.ledger().gold
 	if not await enter_yard(): return false
 	var warned := false
@@ -149,6 +199,17 @@ func victory() -> bool:
 		warned = warned or fight.arena.drop_warning > 0
 		sealed = sealed or fight.arena.screen_seal.collision_layer == 1
 		phase_two = phase_two or boss.stage_phase == 2
+		if s.touch_controls.material == overlay.labels.reveal:
+			var center := boss.motor.get_global_transform_with_canvas() * boss.core_offset()
+			var revealed: Vector2 = overlay.labels.reveal.get_shader_parameter("bell")
+			stable = stable and center.distance_to(revealed) < .01 and s.touch_controls.healing_button == heal
+			if not covered and heal.has_point(center) and not s.focus_heal.available():
+				# The inactive button still owns its finger where the bell shows through.
+				touch.finger(touch.USE,center,true)
+				if not switch_yard("west bell behind healing control"): return false
+				covered = s.touch_controls._captures.get(touch.USE) == &"heal" and s.touch_controls.material == overlay.labels.reveal
+				touch.lift(touch.USE)
+				if not proof(covered,"same heal contact after switching"): return false
 		if boss.health.terminal: break
 		var gap := boss.motor.position.x - s.player.position.x
 		var side := signf(-gap)
@@ -185,10 +246,13 @@ func victory() -> bool:
 	print("P21 hits ",boss._accepted_hits," total ",boss._accepted_damage," health ",s.controller.actor_resources.health.current)
 	if not proof(boss._accepted_hits == 40 and boss._accepted_damage == 200
 		and boss.health.capacity == 200 and not s.state.has(WON),"40 upper bell hits before settlement"): return false
+	if not proof(covered and s.touch_controls.material == original_touch,"healing paint restored at shutdown"): return false
+	if not switch_yard("final hit"): return false
 	var original := load("res://resources/bosses/bellstrider.tres") as BellstriderDefinition
 	if not proof(original.health_definition.max_health == 40 and original != boss.definition,"shared campaign unchanged"): return false
 	await ticks(145)
 	if not proof(decks_match(false) and fight.arena.cleared and not s.state.has(WON) and s.services.ledger().gold == wallet,"release before confirmation"): return false
+	if not switch_yard("released wreck"): return false
 	if await side("P18","d401",1) or not proof(host.last_error == "passage_requirements_unmet" and host.active == s,"d401 refused before confirmation"): return false
 	touch.move(0)
 	if not await walk(fight.position.x) or not await stand(557): return false
@@ -198,9 +262,11 @@ func victory() -> bool:
 	await ticks(12)
 	host.storage.blocked = false
 	if not proof(s.state.error == "write_blocked" and not s.state.has(WON) and not s.state.value.receipts.has(INCOME) and s.services.ledger().gold == wallet and FileAccess.get_file_as_bytes(slot)==old,"failed purse is atomic"): return false
+	if not proof(fight.hint.is_visible_in_tree(),"offer remains visible after refused write") or not switch_yard("blocked receipt"): return false
 	touch.interact()
 	await ticks(30)
 	if not proof(s.state.has(WON) and s.state.value.receipts.has(INCOME) and s.services.ledger().gold == wallet+45,"retry confirms 45 once"): return false
+	if not switch_yard("committed eastward response"): return false
 	if not await walk(1310) or not await stand(557): return false
 	return proof(await side("P18","d401",1) and await stand(437),"d401 to workshop")
 
@@ -213,4 +279,5 @@ func revisit() -> bool:
 	if not proof(host.active.room.room_id == "P18" and not host.active.state.has("intro_active_skill"),"reopen before claim"): return false
 	if not await side("P21","d401",-1) or not await stand(557): return false
 	var fight := host.active.encounters[0]
+	if not switch_yard("return from workshop"): return false
 	return proof(decks_match(false) and fight.arena.cleared and not fight.boss and host.active.services.ledger().gold == gold and MetaSaveService.canonical_json(host.active.state.value.receipts[INCOME]) == receipt,"cleared return without second purse")

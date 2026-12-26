@@ -31,7 +31,7 @@ REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 RETURN_ROOMS = {"P13", "P14", "P15"}
 STAGED = {
     **{key: [f"room_play_{key.lower()}"] for key in RETURN_ROOMS},
-    "P21": ["room_play_p21"],
+    "P21": ["room_play_p21", "room_play_p21_views"],
     "P18": ["room_play_p18"],
     "P09": ["room_play_p09", "room_play_p09_seams"],
     "P10": ["room_play_p10", "room_play_p10_views"],

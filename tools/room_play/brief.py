@@ -92,6 +92,9 @@ def components(room, details, art):
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
         if key == "P18":
             paths.add(STAGE / "p11_hopper.gd")
+        if key == "P21":
+            # The patrol observes the native encounter alongside the belfry.
+            paths.update(view_layers(VIEWS / "p21_view.gd"))
         if key == "P10":
             # The moving rig observes the same clock as the retained study.
             paths.update(view_layers(catalog.scenery(key)))

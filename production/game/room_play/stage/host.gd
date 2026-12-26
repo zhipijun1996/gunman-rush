@@ -17,6 +17,7 @@ const Herd = preload("p11.gd")
 const Well = preload("p16.gd")
 const Niche = preload("p17.gd")
 const Yard = preload("p21.gd")
+const YardView = preload("../views/p21_view.gd")
 const Workshop = preload("p18.gd")
 const TIDE_VIEWS := {"P21":preload("../views/p21.gd"),"P18":preload("../views/p18.gd")}
 const RETURN_ROOMS := {"P13":preload("p13.gd"),"P14":preload("p14.gd"),"P15":preload("p15.gd")}
@@ -319,13 +320,17 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 			active.add_child(approach_view)
 			approach_view.attach(active)
 		elif TIDE_VIEWS.has(id):
-			# Keep the live machinery and actors in both modes. Only the
-			# static landscape is replaced by the room-specific drawing.
+			# Both Tide rooms keep their original dynamic drawings. The yard
+			# uses its illustrated study for F6 and leaves the debug plane hidden.
 			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
 			tide_view = TIDE_VIEWS[id].new()
 			tide_view.z_index = -11
 			active.add_child(tide_view)
 			tide_view.attach(active)
+			if id == "P21":
+				world_view = YardView.new()
+				world_view.attach(active,tide_view,{"world":true,"visible":true,"nocache":nocache,
+					"view":"geometry" if geometry else ""})
 	select(geometry)
 	if scripted:
 		for adapter in ["KeyboardMouseAdapter","GamepadAdapter"]:
@@ -342,14 +347,14 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 
 func select(value: bool) -> void:
 	geometry = value
-	if tide_view: tide_view.visible = not value
+	if tide_view and not world_view: tide_view.visible = not value
 	if return_view: return_view.select(value)
 	if treasure_view: treasure_view.select(value)
 	if world_view: world_view.select(value)
 	if town_view: town_view.select(value)
 	if approach_view: approach_view.select(value)
-	# Both P08 views draw the street and share the native indoor scenery.
-	if plane: plane.select(value and town_view == null)
+	# The street and yard each paint their own study over the same bodies.
+	if plane: plane.select(value and town_view == null and not world_view is YardView)
 	elif active_doc.has("play"): Visit.Views.select(active.room,value)
 
 func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vector2) -> Vector2:
