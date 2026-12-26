@@ -11,6 +11,7 @@ var sail: Sprite2D
 var stone := preload("mason.gd").new()
 var air := preload("wheat.gd").new()
 var frame := Rect2()
+var follow := Rect2()
 var clock := 0
 var last := -1
 var atlas := false
@@ -47,7 +48,8 @@ func setup(data: Dictionary, options: Dictionary) -> void:
 	visibility_changed.connect(_refresh)
 
 func _refresh() -> void:
-	if is_visible_in_tree(): _process(0.)
+	if is_visible_in_tree() and follow.has_area():
+		_update_layers(follow)
 
 func observe(_room, player, _controller, _data) -> void:
 	air.hero = player
@@ -56,8 +58,10 @@ func _physics_process(_delta: float) -> void:
 	clock += 1
 
 func _process(_delta: float) -> void:
-	if is_visible_in_tree():
-		_update_layers(get_canvas_transform().affine_inverse()*get_viewport_rect())
+	# Keep the same unpaused framing in both views. The acquisition zoom
+	# moves the canvas while scenery is frozen, including during F6.
+	follow = get_canvas_transform().affine_inverse()*get_viewport_rect()
+	_refresh()
 
 func _update_layers(rect: Rect2) -> void:
 	if last==clock and rect==frame: return
