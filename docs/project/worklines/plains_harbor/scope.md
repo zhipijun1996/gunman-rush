@@ -31,4 +31,6 @@
 
 [同版灰盒凭据](p09-r1.json) · [设计、实测与重录资料](grey-r1.zip)
 
-本轮止于 `await_user`。用户验收与正式美术许可分别保留，P21 与 P18 的批准不覆盖 P09。恢复时在源版检出的根目录按仓库相对路径解压，先核 `build/harbor/r1/source.sha256`，重录说明见 `build/harbor/film/README.md`。归档不含存档或大媒体原件。
+用户已[批准 P09 首版动态灰盒](p09-r1-approved.json)。批准对应送审指纹 `eea49b0a7871`，本房队列已完成。正式美术仍为 `blocked`，右口 d220 与 G01 的跨房落地待工城接入后复测。
+
+同版凭据与压缩包保留送审时的 `await_user` 快照。恢复时在源版检出的根目录按仓库相对路径解压，先核 `build/harbor/r1/source.sha256`，重录说明见 `build/harbor/film/README.md`。归档不含存档或大媒体原件。
