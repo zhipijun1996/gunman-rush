@@ -268,9 +268,18 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		RETURN_ROOMS[id].attach(active)
 	elif id == "P09":
 		Approach.attach(active)
-	elif id == "P11":
+	elif id in ["P10","P11"]:
 		world_view = WorldView.new()
-		var study := Herd.attach(active,world_view.art_selected)
+		var study: Node2D
+		if id == "P10":
+			Mill.attach(active)
+			mill_view = MillView.new()
+			mill_view.name = "MillView"
+			active.add_child(mill_view)
+			mill_view.attach(active,world_view.art_selected)
+			study = mill_view
+		else:
+			study = Herd.attach(active,world_view.art_selected)
 		world_view.attach(active,study,{"world":true,"visible":true,"nocache":nocache,
 			"view":"geometry" if geometry else ""})
 	elif id == "P16":
@@ -281,13 +290,7 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 		Yard.attach(active)
 	elif id == "P18":
 		Workshop.attach(active)
-	if id == "P10":
-		Mill.attach(active)
-		mill_view = MillView.new()
-		mill_view.name = "MillView"
-		active.add_child(mill_view)
-		mill_view.attach(active)
-	elif TreasureView.STUDIES.has(id):
+	if TreasureView.STUDIES.has(id):
 		treasure_view = TreasureView.new()
 		treasure_view.name = "TreasureView"
 		active.add_child(treasure_view)
@@ -339,7 +342,6 @@ func select(value: bool) -> void:
 	if world_view: world_view.select(value)
 	if town_view: town_view.select(value)
 	if approach_view: approach_view.select(value)
-	if mill_view: mill_view.select(value)
 	# Both P08 views draw the street and share the native indoor scenery.
 	if plane: plane.select(value and town_view == null)
 	elif active_doc.has("play"): Visit.Views.select(active.room,value)

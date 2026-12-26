@@ -1,5 +1,5 @@
 extends Node2D
-## A single flat study for both stage modes. All poses come from the visit.
+## The study keeps the framing and cue clocks for both views of this visit.
 const Plan = preload("p10.gd")
 const Framing = preload("p10_camera.gd")
 const ROCK := Color("243f46")
@@ -13,6 +13,7 @@ const MINT := Color("58ead5")
 var session: OrdinaryRoomSession
 var rig: Node
 var ink := Node2D.new()
+var motion := preload("../views/weigh_rig/rig.gd").new()
 var age := 0.0
 var pickup := 1.0
 var hint := -1.0
@@ -21,7 +22,7 @@ var landing := Vector2.ZERO
 var claimed := false
 var grounded := false
 
-func attach(s: OrdinaryRoomSession) -> void:
+func attach(s: OrdinaryRoomSession, art_selected: Signal) -> void:
 	session = s
 	rig = s.get_node("P10Rig")
 	claimed = rig.claimed
@@ -40,9 +41,15 @@ func attach(s: OrdinaryRoomSession) -> void:
 	var framing := Framing.new()
 	add_child(framing)
 	framing.attach(s,rig)
+	motion.name = "MillMotion"
+	s.room.add_child(motion)
+	motion.attach(self)
+	art_selected.connect(_select_art)
 
-func select(_geometry: bool) -> void:
-	visible = true
+func _select_art(enabled: bool) -> void:
+	motion.visible = enabled
+	# Switching while paused can precede the next clock update.
+	(motion if enabled else ink).queue_redraw()
 
 func _process(delta: float) -> void:
 	age += delta
@@ -60,7 +67,7 @@ func _process(delta: float) -> void:
 	if hint >= 0: hint += delta
 	elif not session.state.has("H") and p.position.distance_to(Vector2(745,1814)) < 234:
 		hint = 0
-	ink.queue_redraw()
+	(ink if visible else motion).queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(-640,-640,2680,4280),Color("345758"))

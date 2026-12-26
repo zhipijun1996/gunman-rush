@@ -45,6 +45,8 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 **P12 塔外。** 初访用 bottom，回访用 right W D。参数 W、D 分别模拟壁攀和二段跳，游戏中仍按原键位操作。默认视图为《晨潮》钟塔。F6 在同一现场切换正式美术与已审核动态灰盒。沿用宿主的 `view=geometry` 参数可直接从灰盒进入。进入 Z01 后从前厅原地互动返回。独立体验从 P12 启动，保持同一局，避免 F5 清空内存档。详见[实走样本](../../../tools/room_play/p12/README.md)。
 
+**P10 风车竖井。** 从蚱蜢巢一侧无钩首访用 `P10 d012`，回访带钩索用 `P10 d012 H`。踩住一侧升降板，另一侧就会升起。西岸的容量扣需靠近后主动领取。下行可穿过右板落在腰台，等摆锤让出通路。默认体验《晨潮》美术，成画待验收。F6 可在升降和挂钩时切回原灰盒。详见[首访、下行与登顶回放](../../../tools/room_play/p10/README.md)。
+
 **P11 下沉蚱蜢巢。** 从塔侧进入用 `P11 d013`，从风车侧进入用 `P11 d012`。默认体验《晨潮》美术，成画待验收。F6 同时切换场景与九只蚱蜢的画法。两岸的守岸石读取原复位标记的点亮状态。切回灰盒时，旧标记会显示相同的亮灯状态。镜头继续跟随，跳跃、受伤和取币进度都保留。
 
 **P11 巢穴版存档。** 旧翼兽版的试玩槽如果含 P11 当前房或房间缓存，地形签名不再匹配。保留旧槽，先按上方命令不带 slot 体验，需要留档时用空槽。默认战役不变。
@@ -53,7 +55,7 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 P04 双孔桥默认展示《晨潮》美术，成画待验收。上层有四个原地旋转的刺轮，三段地刺贴合桥面。浅色拱与桥墩可穿，深色桥身按轮廓碰撞。金色格栅可以下穿。
 
-A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P11、P12 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
+A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P10、P11、P12 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
 
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
@@ -61,7 +63,7 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 | P13 | d017 通 P03，d018 通 P14，d019 通 P15 | [原房](../world/P13.json)、[试玩装配](../../game/room_play/stage/p13.gd)与[灰盒视图](../../game/room_play/views/p13.gd) |
 | P14 | d018 通 P13，d221 暂止于本侧，双向查 W | [原房](../world/P14.json)、[试玩装配](../../game/room_play/stage/p14.gd)与[灰盒视图](../../game/room_play/views/p14.gd) |
 | P15 | d019 通 P13，d225 暂止于本侧 | [原房](../world/P15.json)、[试玩装配](../../game/room_play/stage/p15.gd)与[灰盒视图](../../game/room_play/views/p15.gd) |
-| P10 | 配重升降板动态灰盒。d012 通 P11，d014 通 P06，d595 通 P22，双向查 H | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd) |
+| P10 | 配重升降板。d012 通 P11，d014 通 P06，d595 通 P22，双向查 H | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd)、[竖井布景](../../game/room_play/views/weigh_dawn/room.gd)、[机关表现](../../game/room_play/views/weigh_rig/rig.gd)与[动态灰盒](../../game/room_play/stage/p10_view.gd) |
 | P22 | 底口 d595 通 P10。可选守风者战，胜后另领 B28 | [世界文档](../world/P22.json)与[原生首领](../../game/content/world_native_boss.gd) |
 | P11 | 下沉蚱蜢巢。d013 通 P12，d012 通 P10。[回放](../../../tools/room_play/p11/README.md) | [原房](../world/P11.json)、[试玩装配](../../game/room_play/stage/p11.gd)、[正式美术](../../game/room_play/views/nest_dawn/room.gd)与[巢穴灰盒](../../game/room_play/stage/p11_land.gd) |
 | P12 | d246 可主动进入 Z01 前厅并返回。西口 d013 通 P11，d016 通 P08 | [房源](P12.json)、[正式美术](../../game/room_play/views/clockheart/room.gd)与[塔外灰盒](../../game/room_play/views/p12.gd) |
@@ -95,9 +97,11 @@ A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键
 
 P08 使用 [Stage](../../game/room_play/stage/host.gd) 的原生房间路径。进入街道、屋内或恢复进度时创建一次 `TownView`，由 `Finished` 与 `Study` 观察同一个会话。升降台、门闩、炉旁休息和在场角色的判定都由原逻辑提供。此处不叠加通用几何着色层。切换时不重进房、不关闭菜单或重置居民。两间室内保留底图。核对 [P08 专项测试](../../tests/room_play_p08.gd) 和[原速回放脚本](../../../tools/room_play/p08/README.md)。[独立布景](#在同一灰盒上挂独立布景)的 `ART` 登记方法用于 JSON 试玩房。
 
-## 原生巢穴双视图
+## 原生竖井与巢穴双视图
 
-P11 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。F6 保留 `Meadow` 的物理帧回调，`art_selected` 只通知本次装配明确接入的对象。P18 共用蚱蜢行为，仍使用原画法。见[双视图实测](../../tests/room_play_p11_views.gd)。
+P10 和 P11 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
+
+P10 的 `MillView` 在两种画面下都保留原跟随镜头和提示时钟。`MillMotion` 读取同一套 `P10Rig` 的配重、摆锤与领取状态。见[竖井切换与重入实测](../../tests/room_play_p10_views.gd)。P11 的 `Meadow` 保留物理帧回调。P18 共用蚱蜢行为，仍使用原画法。见[巢穴双视图实测](../../tests/room_play_p11_views.gd)。
 
 ## 在同一灰盒上挂独立布景
 

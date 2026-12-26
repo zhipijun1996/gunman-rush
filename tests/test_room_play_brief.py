@@ -163,13 +163,18 @@ class BriefTest(unittest.TestCase):
                 self.assertIn("res://tests/room_play_p15.gd", tests)
 
     def test_shaft_routes_include_neighbour_checks_in_both_directions(self):
-        files = [brief.WORLD / "P10.json", brief.STAGE / "p10.gd",
-                 brief.STAGE / "p10_view.gd", brief.STAGE / "p10_camera.gd"]
-        for file in files:
+        files = {brief.WORLD / "P10.json", brief.STAGE / "p10.gd",
+                 brief.STAGE / "p10_view.gd", brief.STAGE / "p10_camera.gd",
+                 brief.VIEWS / "weigh_dawn/room.gd", brief.VIEWS / "weigh_rig/rig.gd"}
+        for folder in ("weigh_dawn", "weigh_rig"):
+            files.update(path.relative_to(brief.ROOT) for path in (brief.ROOT / brief.VIEWS / folder).rglob("*.gd"))
+        for file in sorted(files):
             plan = self.plan("integration", file)
             self.assertEqual(plan["rooms"], ["P10", "P22"] if file == brief.STAGE / "p10.gd" else ["P10"])
             self.assertTrue(set(map(str, files)) <= set(plan["read"]))
-            for suite in ("room_play_p10", "room_play_p11", "plains_p06", "room_play_p22"):
+            self.assertIn(str(brief.catalog.WORLD_VIEW), plan["read"])
+            self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P10"])
+            for suite in ("room_play_p10", "room_play_p10_views", "room_play_p11", "plains_p06", "room_play_p22"):
                 self.assertEqual([cmd[-1] for cmd in plan["checks"]].count(f"res://tests/{suite}.gd"), 1)
         for neighbour in ("P06", "P11", "P22"):
             plan = self.plan("integration", brief.WORLD / f"{neighbour}.json")
@@ -202,7 +207,10 @@ class BriefTest(unittest.TestCase):
         for file in inputs:
             plan = self.plan("integration", file)
             shared = file.name == "p11_hopper.gd"
-            self.assertEqual(plan["rooms"], ["P11", "P18"] if shared else ["P11"])
+            expected = ["P11", "P18"] if shared else ["P11"]
+            if file == brief.catalog.WORLD_VIEW:
+                expected = ["P10", "P11"]
+            self.assertEqual(plan["rooms"], expected)
             self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P11"])
             if shared:
                 self.assertIn("res://tests/room_play_p18.gd", [cmd[-1] for cmd in plan["checks"]])
@@ -286,7 +294,7 @@ class BriefTest(unittest.TestCase):
             self.assertNotIn(str(brief.LIB / "encounters.gd"), plan["read"])
             expected = {"room_play_stage", "room_play_world", "plains_"+key.lower(), test}
             if key == "P06":
-                expected.update({"room_play_world_seams", "room_play_p10"})
+                expected.update({"room_play_world_seams", "room_play_p10", "room_play_p10_views"})
             self.assertEqual({cmd[-1] for cmd in plan["checks"] if cmd[0] == "godot"},
                              {f"res://tests/{name}.gd" for name in expected})
             self.assertFalse(plan["missing_replay"])

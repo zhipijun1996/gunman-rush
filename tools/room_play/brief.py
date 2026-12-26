@@ -87,6 +87,9 @@ def components(room, details, art):
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
         if key == "P18":
             paths.add(STAGE / "p11_hopper.gd")
+        if key == "P10":
+            # The moving rig observes the same clock as the retained study.
+            paths.update(view_layers(catalog.scenery(key)))
         if key == "P11":
             # Only the nest opts into the new skin. The reaction itself is
             # also used by P18, whose hopper retains the original study.

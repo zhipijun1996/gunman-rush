@@ -34,12 +34,12 @@ STAGED = {
     "P21": ["room_play_p21"],
     "P18": ["room_play_p18"],
     "P09": ["room_play_p09", "room_play_p09_seams"],
-    "P10": ["room_play_p10"],
+    "P10": ["room_play_p10", "room_play_p10_views"],
     "P11": ["room_play_p11", "room_play_p11_views", "room_play_p11_hopper", "room_play_p11_coin"],
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", "P09", "P11", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P09", "P10", "P11", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
 # The ordinary room loads its encounter from the bound world document.
 # No per-room assembly is installed by WorldGameHost for this room.
 ORDINARY = {"P22"}
@@ -94,6 +94,8 @@ def assembly(key):
 
 
 def scenery(key):
+    if key == "P10":
+        return STAGE / "p10_view.gd"
     if key == "P11":
         return STAGE / "p11_land.gd"
     return VIEWS / (key.lower() + ".gd")
