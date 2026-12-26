@@ -27,3 +27,9 @@ godot --headless --fixed-fps 60 --path production --script res://game/room_play/
 | return.keys | P18 d401 | 未领招退回战场再折返，避免重复战斗与结算 |
 
 专项回归使用 production 中的 tests/tide_wave.gd、tests/room_play_p21.gd 和 tests/room_play_p18.gd。P21 测试从小镇实走获取进入许可，P18 测试可读取其送出的抵达槽另测存档恢复和失败回滚。
+
+## 二阶段对照
+
+同一 P21 d400 起点换用 `second.keys`，共 1496 步。主片持续命中，巡航机换阶段时即被打倒。这份输入留下两次抛射的时间，玩家分别避开后再打倒。补片为第 500 至 1219 步的连续原速画面。两条路线都在确认时结算 45 金币并进入 P18。
+
+若录制带调律台领取的片段，需要让录制节点在游戏树暂停期间继续处理渲染。送审包内的 `build/tide/film/continuous.gd` 设置 `record.process_mode = Node.PROCESS_MODE_ALWAYS`，没有跳过领取画面。
