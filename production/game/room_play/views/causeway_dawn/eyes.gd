@@ -18,16 +18,26 @@ func _normal(curve: Array,t: float) -> Vector2:
 
 func _draw() -> void:
 	rng.seed = 4587
-	var top := PackedVector2Array([Vector2(591,326),Vector2(724,326)])
-	for i in range(1,33):
-		top.append(Vector2(724,326).bezier_interpolate(Vector2(781,373),Vector2(848,363),Vector2(907,302),i/32.))
-	top.append_array([Vector2(1066,302),Vector2(1184,354),Vector2(1650,354),Vector2(1773,328)])
-	var wall := top.duplicate()
+	# The wheel hangs in open sky. Let the western crown show between
+	# two worn spandrels, well below the three playable metal treads.
+	var wall := PackedVector2Array([
+		Vector2(605,402),Vector2(612,389),Vector2(625,383),Vector2(642,379),
+		Vector2(654,381),Vector2(661,387),Vector2(670,388),Vector2(679,403),
+		Vector2(693,408),Vector2(702,420),Vector2(713,426)
+	])
+	for i in range(8,32):
+		var t := i/48.
+		wall.append(_arch(WEST,t)+_normal(WEST,t)*15.)
+	wall.append_array([Vector2(1004,366),Vector2(1014,359),Vector2(1026,361),
+			Vector2(1033,352),Vector2(1045,350),Vector2(1055,342),Vector2(1065,342)])
+	var top := PackedVector2Array([Vector2(1073,336),Vector2(1184,354),
+			Vector2(1650,354),Vector2(1773,328)])
+	wall.append_array(top)
 	for i in range(1,23):
 		wall.append(top[-1].bezier_interpolate(Vector2(1662,378),Vector2(1638,423),Vector2(1615,500),i/22.))
 	for curve in [EAST,WEST]:
 		for i in range(48,-1,-1): wall.append(_arch(curve,i/48.))
-	wall.append_array([Vector2(605,500),Vector2(605,360)])
+	wall.append(Vector2(605,500))
 	p(wall,MOSS)
 	var tones := PackedColorArray()
 	for v in wall:
@@ -51,15 +61,10 @@ func _draw() -> void:
 			if i==0: ledge[i].x += j*.5
 		line(ledge,"526476",6.0)
 		if j==9: line(ledge,"c5b398",2)
-	for i in range(1,33):
-		if i%5==1: l(top[i],top[i]+Vector2(-4,16),DUSK,1.5)
-	beam(Vector2(605,366),Vector2(605,459),4,SAND)
-	# Old hinge recess over the first eye, in line with the low grate.
-	p([Vector2(916,310),Vector2(968,310),Vector2(957,385),Vector2(927,385)],"566878")
-	p([Vector2(923,316),Vector2(962,316),Vector2(952,377),Vector2(930,377)],SAND)
-	line([Vector2(921,315),Vector2(928,379),Vector2(953,379)],DAWN,2)
-	p([Vector2(931,329),Vector2(956,329),Vector2(950,367),Vector2(938,360)],MOSS)
-	line([Vector2(924,316),Vector2(968,316)],DUSK,11)
+	# A short, cool bevel turns around the rose, never along the gap.
+	line([wall[0],wall[1],wall[2],wall[3],wall[4]],"748587",3)
+	beam(wall[1],wall[3],1.6,"baa990")
+	beam(Vector2(606,404),Vector2(605,459),3,SAND)
 	_vault(WEST,23,23.)
 	_vault(EAST,17,20.)
 	# The eastern spring dies into the battered, projecting end of the road.
@@ -86,8 +91,10 @@ func _vault(curve: Array,count: int,depth: float) -> void:
 		inner.append(q)
 		outer.append(q+_normal(curve,t)*depth)
 	line(inner,"4e6378",7)
-	line(outer,"445f74",6)
-	line(outer,"c2afa0",2)
+	var exposed := curve==WEST
+	if not exposed:
+		line(outer,"445f74",6)
+		line(outer,"c2afa0",2)
 	for i in count:
 		var a := i/float(count)
 		var b := (i+1)/float(count)
@@ -108,7 +115,10 @@ func _vault(curve: Array,count: int,depth: float) -> void:
 		draw_polygon([u,s,e,v],[blue,fill,fill,blue])
 		line([s,u,v],SLATE,1.55)
 		beam(s.lerp(u,.15),u.lerp(v,.24),2.4,SAND)
-		l(s,e,mix(MOSS,DAWN,glow_at),2.25)
+		if exposed and a<.68:
+			beam(s,e,1.8,mix(MOSS,"b1b39f",glow_at))
+		else:
+			l(s,e,mix(MOSS,DAWN,glow_at),2.25)
 		l(u+j*3,v+k*3,SAND,2)
 		for scratch in 5:
 			var at: Vector2 = u.lerp(v,r(.09,.85))+n*r(4,h-1)
@@ -224,7 +234,7 @@ func _cap(y: float,w: float,h: float) -> void:
 		beam(seam+Vector2(1,0),seam+Vector2(-1,9),1.5,"d4b69e")
 
 func _runoff() -> void:
-	for pair in [[609,345,7,114],[680,354,15,54],[991,325,18,22],
+	for pair in [[611,397,7,67],[654,395,15,28],[1035,353,18,22],
 			[1068,369,10,18],[1140,387,13,34],[1558,387,11,27],[1612,393,17,45]]:
 		var anchor := Vector2(pair[0],pair[1])
 		for i in pair[2]:
@@ -232,7 +242,7 @@ func _runoff() -> void:
 			var tail := q+Vector2(r(-9,3),r(7,pair[3]))
 			beam(q,tail,r(.7,4),pick(["3e667757","c49e782b","3977795b","bea88a3a"]))
 			slash(q,q.lerp(tail,.52),.82,"adb18b63")
-	for origin in [Vector2(688,360),Vector2(1124,385),Vector2(1616,387)]:
+	for origin in [Vector2(682,413),Vector2(1124,385),Vector2(1616,387)]:
 		var q: Vector2 = origin
 		for i in 5:
 			var tip := q+Vector2(r(-5,6),r(4,8))
