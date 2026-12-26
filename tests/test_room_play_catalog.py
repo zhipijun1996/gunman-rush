@@ -13,7 +13,10 @@ class CatalogTest(unittest.TestCase):
         index = catalog.registry(catalog.documents())
         self.assertEqual(sorted(index), [f"P{i:02}" for i in range(1, 23)])
         self.assertEqual(index["P22"], dict(source="production/rooms/world/P22.json", entry="d595",
-                                             view="formal", alternate="geometry", flags=["H"]))
+                                             view="formal", alternate="geometry", flags=["H"],
+                                             scenery="production/game/room_play/views/p22.gd",
+                                             art="production/game/room_play/views/crest_dawn/room.gd"))
+        self.assertEqual(catalog.registry({"P22": catalog.documents()["P22"]})["P22"], index["P22"])
         self.assertIsNone(catalog.assembly("P22"))
         self.assertEqual(index["P07"], dict(source="production/rooms/world/P07.json", entry="d006",
                                              view="formal", alternate="geometry"))
@@ -68,8 +71,9 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P05"]["view"], "plain")
 
     def test_world_view_does_not_shadow_other_registries(self):
-        self.assertEqual(catalog.world_art(), {"P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd"})
-        for key in ("P04", "P22", "P08", "P16", "missing"):
+        self.assertEqual(catalog.world_art(), {"P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd",
+                                               "P22": "crest_dawn/room.gd"})
+        for key in ("P04", "P07", "P08", "P16", "missing"):
             with patch.object(catalog, "constant", return_value={key: "nest_dawn/room.gd"}):
                 self.assertRaisesRegex(ValueError, "invalid world view", catalog.world_art)
 

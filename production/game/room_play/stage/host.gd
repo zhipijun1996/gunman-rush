@@ -10,6 +10,7 @@ const Approach = preload("p09.gd")
 const ApproachView = preload("../views/p09.gd")
 const TreasureView = preload("../views/treasure_view.gd")
 const WorldView = preload("../views/world_view.gd")
+const CrestView = preload("../views/p22.gd")
 const Mill = preload("p10.gd")
 const MillView = preload("p10_view.gd")
 const Herd = preload("p11.gd")
@@ -298,7 +299,12 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 	elif not active_doc.has("play") and not world_view:
 		plane = Geometry.new()
 		plane.attach(active)
-		if RETURN_VIEWS.has(id):
+		if id == "P22":
+			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
+			world_view = CrestView.new()
+			world_view.attach(active,plane,{"world":true,"visible":true,"nocache":nocache,
+				"view":"geometry" if geometry else ""})
+		elif RETURN_VIEWS.has(id):
 			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
 			return_view = RETURN_VIEWS[id].new()
 			return_view.name = "ReturnView"

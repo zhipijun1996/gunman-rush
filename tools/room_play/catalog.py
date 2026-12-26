@@ -39,14 +39,14 @@ STAGED = {
     "P08": ["room_play_p08_layout", "room_play_p08", "room_play_p08_seams"],
     **{key: [f"room_play_{key.lower()}"] for key in REWARD_APPROACHES},
 }
-STAGED_SCENERY = {"P08", "P09", "P10", "P11", "P21", "P18", *RETURN_ROOMS, *REWARD_APPROACHES}
+STAGED_SCENERY = {"P08", "P09", "P10", "P11", "P21", "P18", "P22", *RETURN_ROOMS, *REWARD_APPROACHES}
 # The ordinary room loads its encounter from the bound world document.
 # No per-room assembly is installed by WorldGameHost for this room.
 ORDINARY = {"P22"}
 NATIVE = {
     "P06": ["plains_p06", "plains_p06_coins"],
     "P07": ["plains_p07", "plains_p07_retry"],
-    "P22": ["room_play_p22", "plains_p10", "plains_windkeeper", "plains_windkeeper_retry", "world_encounters"],
+    "P22": ["room_play_p22", "room_play_p22_views", "plains_p10", "plains_windkeeper", "plains_windkeeper_retry", "world_encounters"],
     **STAGED,
 }
 
@@ -113,9 +113,9 @@ def treasure_art():
 
 
 def world_art():
-    """Only native stages without their own finished-art selector can opt in."""
+    """Only bound world visits without their own finished-art selector can opt in."""
     finished = constant(WORLD_VIEW, "FINISHED")
-    invalid = finished.keys() - (STAGED.keys() - {"P08", *REWARD_APPROACHES})
+    invalid = finished.keys() - ((STAGED.keys() | ORDINARY) - {"P08", *REWARD_APPROACHES})
     if invalid:
         raise ValueError(f"invalid world view registration: {sorted(invalid)}")
     return finished
@@ -125,7 +125,7 @@ def art_paths(rooms):
     art = constant(VIEWS / "setup.gd", "ART")
     if rooms.keys() & REWARD_APPROACHES.keys():
         art.update(treasure_art())
-    if rooms.keys() & STAGED.keys():
+    if rooms.keys() & (STAGED.keys() | ORDINARY):
         art.update(world_art())
     return art
 

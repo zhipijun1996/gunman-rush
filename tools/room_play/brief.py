@@ -58,8 +58,12 @@ def view_layers(scene):
         if path in layers:
             continue
         layers.add(checked(path))
+        # A selector points to multiple unrelated rooms. Only follow the
+        # registered artwork for the current visit in components().
+        if path == catalog.WORLD_VIEW:
+            continue
         code = (ROOT / path).read_text()
-        for name in re.findall(r'(?:extends\s+|preload\(\s*)["\']([^"\']+\.gd)["\']', code):
+        for name in re.findall(r'(?:extends\s+|preload\(\s*)["\']([^"\']+\.gd(?:shader)?)["\']', code):
             asset = (Path("production") / name[6:] if name.startswith("res://") else path.parent / name)
             local = Path(os.path.normpath(asset))
             if local.is_relative_to(VIEWS) or local.is_relative_to(PLAINS / "p06/visual"):
@@ -78,6 +82,7 @@ def components(room, details, art):
             # CrestVisit inherits Mill.Visit for the isolated return loadout.
             paths.add(STAGE / "p10.gd")
             paths.update(COURT)
+            paths.update(view_layers(catalog.scenery(key)))
             paths.update(p.relative_to(ROOT) for p in (ROOT / WINDKEEPER).glob("windkeeper_pressure*.gd"))
         if key in catalog.STAGED_SCENERY:
             paths.add(catalog.scenery(key))

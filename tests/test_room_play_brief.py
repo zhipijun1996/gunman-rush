@@ -172,7 +172,8 @@ class BriefTest(unittest.TestCase):
             files.update(path.relative_to(brief.ROOT) for path in (brief.ROOT / brief.VIEWS / folder).rglob("*.gd"))
         for file in sorted(files):
             plan = self.plan("integration", file)
-            self.assertEqual(plan["rooms"], ["P10", "P22"] if file == brief.STAGE / "p10.gd" else ["P10"])
+            shared_crown = file in (brief.STAGE / "p10.gd", brief.VIEWS / "weigh_dawn/vane.gd")
+            self.assertEqual(plan["rooms"], ["P10", "P22"] if shared_crown else ["P10"])
             self.assertTrue(set(map(str, files | shared)) <= set(plan["read"]))
             self.assertNotIn(str(brief.VIEWS / "causeway_dawn/blades.gd"), plan["read"])
             self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P10"])
@@ -185,17 +186,27 @@ class BriefTest(unittest.TestCase):
     def test_ordinary_court_uses_bound_document_and_pressure_boss(self):
         files = [brief.WORLD / "P22.json", brief.WINDKEEPER / "windkeeper_pressure_encounter.gd",
                  brief.WINDKEEPER / "windcourt_floor.gd", Path("production/scenes/bosses/windkeeper_pressure.tscn"),
-                 Path("production/resources/bosses/windkeeper_storm.tres")]
+                 Path("production/resources/bosses/windkeeper_storm.tres"), brief.VIEWS / "p22.gd",
+                 brief.VIEWS / "crest_dawn/room.gd", brief.VIEWS / "keeper_dawn/room.gd",
+                 brief.VIEWS / "keeper_dawn/dawn.gdshader"]
+        # Any new court layer must be reachable through the two entry points.
+        files.extend(path.relative_to(brief.ROOT)
+                     for folder in ("crest_dawn", "keeper_dawn")
+                     for path in (brief.ROOT / brief.VIEWS / folder).rglob("*")
+                     if path.suffix in {".gd", ".gdshader"} and path.relative_to(brief.ROOT) not in files)
         for file in files:
             plan = self.plan("integration", file)
             self.assertEqual(plan["rooms"], ["P22"])
             self.assertTrue(set(map(str, files)) <= set(plan["read"]))
             self.assertIn(str(brief.WORLD / "world_game_host.gd"), plan["read"])
+            self.assertIn(str(brief.catalog.WORLD_VIEW), plan["read"])
+            self.assertNotIn(str(brief.VIEWS / "nest_dawn/room.gd"), plan["read"])
+            self.assertNotIn(str(brief.VIEWS / "weigh_dawn/room.gd"), plan["read"])
             self.assertIn(str(brief.STAGE / "p10.gd"), plan["read"])
             self.assertIn("production/rooms/ordinary_room_session.gd", plan["read"])
             self.assertFalse(plan["missing_replay"])
             checks = [cmd[-1] for cmd in plan["checks"]]
-            for name in ("room_play_p10", "room_play_p22", "plains_p10", "plains_windkeeper",
+            for name in ("room_play_p10", "room_play_p22", "room_play_p22_views", "plains_p10", "plains_windkeeper",
                          "plains_windkeeper_retry", "world_encounters"):
                 self.assertEqual(checks.count(f"res://tests/{name}.gd"), 1)
         for shared in (brief.WORLD / "world_game_host.gd", brief.WINDKEEPER / "windkeeper_encounter.gd"):
@@ -211,7 +222,7 @@ class BriefTest(unittest.TestCase):
             shared = file.name == "p11_hopper.gd"
             expected = ["P11", "P18"] if shared else ["P11"]
             if file == brief.catalog.WORLD_VIEW:
-                expected = ["P10", "P11"]
+                expected = ["P10", "P11", "P22"]
             self.assertEqual(plan["rooms"], expected)
             self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P11"])
             if shared:
@@ -257,8 +268,8 @@ class BriefTest(unittest.TestCase):
 
     def test_causeway_and_all_approaches(self):
         folder = brief.ROOT / brief.VIEWS / "causeway_dawn"
-        # The mill wheat uses the stroke batcher. Only the nest also borrows the blades.
-        shared = {"causeway_dawn/strokes.gd": ["P04", "P10", "P11"],
+        # The mill wheat and summit wind use the stroke batcher. Only the nest also borrows the blades.
+        shared = {"causeway_dawn/strokes.gd": ["P04", "P10", "P11", "P22"],
                   "causeway_dawn/blades.gd": ["P04", "P11"]}
         layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd", *shared}
         layers.update("causeway_dawn/" + path.name for path in folder.glob("*.gd"))

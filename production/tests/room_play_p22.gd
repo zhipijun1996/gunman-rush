@@ -4,6 +4,7 @@ extends "res://tests/plains_windkeeper.gd"
 const Stage = preload("res://game/room_play/stage/host.gd")
 const WON := "encounter_P22_clear"
 const SPRING := "wr20_equipment_B28"
+var viewed := {}
 var profile := "crest_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 
 func open_stage(id: String, edge: String, memory: Stage.Retry = null, disk := false) -> bool:
@@ -118,18 +119,51 @@ func switch_views() -> bool:
 	var stage := host as Stage
 	var s := stage.active
 	var plane := stage.plane
+	var view := stage.world_view as Stage.CrestView
 	var revision := s.state.revision
 	var bodies := plane._ground_bodies()
-	var state := [boss.mode,boss.health.current,fight.arena.drop_warning,fight.arena.screen_seal.collision_layer]
-	var native := plane.scenery.keys().filter(func(piece): return piece.is_visible_in_tree())
+	var native := boss.motor.get_node("Presentation") as WindkeeperPressurePresentation
+	var bed := boss.get_children().filter(func(n): return n is Stage.CrestView.Bed).front() as Stage.CrestView.Bed
+	var state := [boss.rig_pose(),boss.health.current,fight.arena.drop_warning,fight.arena.screen_seal.collision_layer,
+		bed.growth,bed.contact.enabled,bed.art.visible,s.room.hazards.duplicate()]
+	var old := plane.scenery.keys()
 	stage.select(true)
-	var flat := plane.is_visible_in_tree() and not native.is_empty() and native.all(func(piece): return not piece.visible)
+	var flat := plane.is_visible_in_tree() and not view.finished.is_visible_in_tree() and not old.is_empty() \
+		and old.all(func(piece): return not piece.visible) and native.body.is_visible_in_tree() \
+		and not view.keeper.is_visible_in_tree() and bed.art.is_visible_in_tree() == bed.art.visible
 	stage.select(false)
-	return proof(flat and not plane.visible and native.all(func(piece): return piece.is_visible_in_tree())
+	return proof(flat and not plane.visible and view.finished.is_visible_in_tree() and old.all(func(piece): return not piece.visible)
+		and not native.body.is_visible_in_tree() and view.keeper.is_visible_in_tree() and not bed.art.is_visible_in_tree()
 		and stage.active == s and s.state.revision == revision and not bodies.is_empty() and bodies == plane._ground_bodies()
 		and boss == s.encounters[0].boss.encounter and s.camera.is_current()
-		and state == [boss.mode,boss.health.current,fight.arena.drop_warning,fight.arena.screen_seal.collision_layer],
-		"F6 restores native layers and preserves combat")
+		and state == [boss.rig_pose(),boss.health.current,fight.arena.drop_warning,fight.arena.screen_seal.collision_layer,
+			bed.growth,bed.contact.enabled,bed.art.visible,s.room.hazards],
+		"F6 swaps only the summit, guardian and thorn paint at "+str(boss.mode))
+
+func visible_duel() -> bool:
+	if not super.visible_duel(): return false
+	var key := str(boss.stage_phase)
+	if boss.thorns_ready():
+		key = "warning" if host.active.room.hazards.is_empty() else "live"
+	if boss.stage_phase == 3 and not viewed.has("3"): key = "3"
+	if not viewed.has(key):
+		viewed[key] = true
+		return switch_views()
+	return true
+
+func quiet_views(claimed: bool) -> bool:
+	var stage := host as Stage
+	var s := stage.active
+	var view := stage.world_view as Stage.CrestView
+	var marker: Node2D = s.content_sites.markers[SPRING]
+	var revision := s.state.revision
+	for geometry in [true,false]:
+		stage.select(geometry)
+		if not proof(view.keeper == null and view.finished.is_visible_in_tree() != geometry
+			and stage.plane.is_visible_in_tree() == geometry and s.encounters[0].boss == null
+			and marker.is_visible_in_tree() != claimed and s.state.revision == revision,
+			"F6 after victory keeps the quiet court and single spring"): return false
+	return true
 
 func accept() -> bool:
 	await use_chest()
@@ -174,7 +208,9 @@ func clear_court() -> bool:
 	if not proof(not old.is_empty() and FileAccess.get_file_as_bytes(slot) == old
 		and s.controller.actor_resources.health.current == 7 and s.state.value.inventory.attack_rank == 1,"reload charged rank-one return"): return false
 	if not await approach_bell() or not await accept(): return false
-	if not proof(await battle() and took_perch,"touch combat spans thorn warning and live floor"): return false
+	if not proof(await battle() and took_perch and viewed.has("warning") and viewed.has("live") and viewed.has("3"),
+		"touch combat spans thorn warning and live floor"): return false
+	if not switch_views(): return false
 	old = FileAccess.get_file_as_bytes(slot)
 	s.state.storage.blocked = true
 	for frame in 300:
@@ -198,6 +234,7 @@ func collect() -> bool:
 	var s := host.active
 	if not proof(s.encounters[0].boss == null and s.encounters[0].arena.cleared and not s.state.value.receipts.has(SPRING),
 			"unclaimed return without a second battle"): return false
+	if not quiet_views(false): return false
 	if not await climb_court() or not await walk(114) or not await jump(114,1610): return false
 	var old := FileAccess.get_file_as_bytes(slot)
 	s.state.storage.blocked = true
@@ -210,13 +247,15 @@ func collect() -> bool:
 	touch.tap(menu.dismiss.get_global_rect().get_center())
 	await ticks(8)
 	await use_chest()
-	if s.acquisition.active: await s.acquisition.finished
+	if not proof(s.acquisition.active and paused,"native spring presentation"): return false
+	if not quiet_views(true): return false
+	await s.acquisition.finished
 	if not proof(s.state.value.receipts.has(SPRING) and not s.services.active("B28")
 		and int(s.services.ledger().owned.get("B28",0)) == 1,"one deliberate B28 pickup"): return false
 	if not await descend_court() or not await side("P10","d595",1) or not await stand(170): return false
 	if not await ascend() or not await restart(): return false
 	s = host.active
-	return proof(s.encounters[0].boss == null and s.state.has(WON) and s.state.value.receipts.has(SPRING)
+	return quiet_views(true) and proof(s.encounters[0].boss == null and s.state.has(WON) and s.state.value.receipts.has(SPRING)
 		and not s.services.active("B28") and int(s.services.ledger().owned.get("B28",0)) == 1
 		and not s.content_sites.markers[SPRING].visible,"F5 after round trip preserves a single unequipped spring")
 
