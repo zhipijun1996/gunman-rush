@@ -25,6 +25,7 @@
 | PLAINS-REWARDS | P16、P20、P17 灰盒与《晨潮》正式美术已通过 | PLAINS-P08 | done | [奖励房](worklines/plains_rewards/scope.md) |
 | PLAINS-P08 | 小镇动态灰盒和《晨潮》正式美术已通过 | PLAINS-P12 | done | [小镇记录](worklines/plains_p08/scope.md) |
 | PLAINS-P12 | 世界钟心塔灰盒与正式美术已通过 | PLAINS-M126-128 | done | [审核记录](worklines/plains_p12/scope.md) · [创作复盘](worklines/plains_p12/lessons.md) |
+| PLAINS-FIELD10 | P10 首访探索与钩索回访设计 | PLAINS-FIELD11 | review | [设计交接](worklines/plains_p10/scope.md) |
 | PLAINS-FIELD11 | P11 v2 下沉蚱蜢巢穴灰盒已通过，西口待 P10 联验 | PLAINS-P04 | done | [区域化接续](worklines/plains_p11/scope.md) |
 | PLAINS-P04 | P04 双孔桥与固定轴刺轮动态灰盒已通过 | PLAINS-M120, PLAINS-M126-128 | done | [单房接续](worklines/plains_p04/scope.md) · [灰盒验收](grey_gate.md) |
 | PLAINS-M129-1213 | M12.9–M12.13 · 七房统一入口、d330 和 d005、五房《晨潮》美术及灰盒验收，待用户审核 | PLAINS-M126-128 | review | [交接](worklines/plains_m12/production.md) · [灰盒验收](grey_gate.md) |

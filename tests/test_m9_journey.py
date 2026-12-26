@@ -1,5 +1,8 @@
 """M9.1 review regressions, independent of Godot and the old planning ledger."""
 import copy
+import hashlib
+import json
+import zipfile
 from pathlib import Path
 import sys
 import unittest
@@ -37,24 +40,39 @@ class JourneyReview(unittest.TestCase):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
+    def test_p10_design_review_is_not_playable_approval(self):
+        current = status(self.data)
+        self.assertEqual(current['current'], 'P10')
+        self.assertFalse(current['construction'])
+        self.assertEqual(current['stage'], 'design_review')
+        self.assertEqual(current['scope'], 'P10 首访探索与钩索回访设计')
+        self.assertIn('无钩索', room_packet(self.data, 'P10')['detail'])
+        self.assertTrue(current['handoff'].endswith('/plains_p10/scope.md'))
+        with zipfile.ZipFile((ROOT / current['handoff']).with_name('design-kit.zip')) as kit:
+            manifest = json.loads(kit.read('build/field10/page/final4b/manifest.json'))
+            self.assertEqual(manifest['layout.svg']['windows'], manifest['return.svg']['windows'])
+            for name, digest in manifest.pop('files').items():
+                raw = kit.read('build/field10/page/final4b/site/' + name)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
+            for source, view in manifest.items():
+                raw = kit.read('build/field10/v4/' + source)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), view['svg_sha256'])
+            self.assertEqual(kit.read('build/field10/v2/probe.json'), kit.read('build/field10/v4/probe.json'))
+
     def test_p11_v2_approved_grey_defers_art(self):
         current = status(self.data)
-        self.assertEqual(current['current'], 'P11')
-        self.assertFalse(current['construction'])
-        self.assertEqual(current['stage'], 'complete')
+        self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒通过')
         self.assertEqual(room_packet(self.data, 'P08')['status'], '灰盒与美术已通过')
-        self.assertEqual(current['scope'], 'P11 v2 蚱蜢巢穴动态灰盒')
-        folder = (ROOT / current['handoff']).parent
+        folder = ROOT / 'docs/project/worklines/plains_p11'
         approval = read(folder / 'v2-approved.json')
         build = read(folder / 'grey-v2.json')
         self.assertEqual(approval['fingerprint'], build['fingerprint'])
         self.assertEqual(approval['decision'], 'approve_grey')
         self.assertEqual(build['user'], approval['decision'])
-        self.assertEqual(build['stage'], current['stage'])
+        self.assertEqual(build['stage'], 'complete')
         self.assertEqual(build['art'], 'blocked')
         self.assertEqual(build['pending_interfaces'], {'d012': 'P10'})
         self.assertIn('先完成剩余灰盒再统一做美术', current['state'])
-        self.assertTrue(current['handoff'].endswith('/plains_p11/scope.md'))
         packet = room_packet(self.data, 'P04')
         self.assertEqual(packet['status'], '灰盒通过')
         self.assertEqual(room_packet(self.data, 'P12')['status'], '灰盒与美术已通过')
@@ -67,7 +85,7 @@ class JourneyReview(unittest.TestCase):
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
         self.assertEqual(status(self.data)['version'], 'M14')
-        self.assertIsNone(status(self.data)['next_review'])
+        self.assertEqual(status(self.data)['next_review'], 'P10 设计稿')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])

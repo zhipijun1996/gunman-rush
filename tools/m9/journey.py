@@ -19,8 +19,8 @@ M12_REVIEWED = 'c546406e79a5728f855f72f2b9abc9fec8e98eac4e425553d9cc7dba14ec3277
 M12_WEST = '78e4ea95527307b4106f29987fb1b9eea7f4091e79f2a8e946dd6e9d1abdddd4'
 STATE = ('P01 04、P02 西下 d009 修订、P03、P05 01、P19 02 灰盒通过。'
          'M12.8 已通过。M12.13 七房统一入口、两处接缝与五房《晨潮》美术待用户审核。未全区连通。'
-         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口待 P10 联验。不替换默认战役。')
-HANDOFF = 'docs/project/worklines/plains_p11/scope.md'
+         'P04 v4 和 v3 局修已退回，双孔桥动态灰盒已通过。P12 灰盒与《晨潮》美术已通过用户审核，P08 小镇美术已通过，P16、P20、P17 灰盒与正式美术已通过。先完成剩余灰盒再统一做美术，P11 v2 蚱蜢巢穴灰盒已通过，西口待 P10 联验。当前 P10 设计优先无钩索首访。不替换默认战役。')
+HANDOFF = 'docs/project/worklines/plains_p10/scope.md'
 TRIAL = {
     'P01': '《晨潮》待审，d001 通 P02。d223 未接森林。',
     'P02': '《晨潮》待审，d001 通 P01、d002 通 P03、d330 通 P19、d009 通 P16。',
@@ -145,9 +145,9 @@ def status(data):
     require(sha256(archive.read_bytes()).hexdigest() == M12_REVIEWED, 'P03 灰盒获批的 M12.0 原版送审包已变')
     patch = archive.with_name('p02-west.zip')
     require(sha256(patch.read_bytes()).hexdigest() == M12_WEST, 'P02 灰盒获批的西下增量已变')
-    return dict(version='M14', region_approved='M9.1', current='P11', next_review=None, state=STATE,
+    return dict(version='M14', region_approved='M9.1', current='P10', next_review='P10 设计稿', state=STATE,
                 opening=reviewed_opening(), handoff=HANDOFF,
-                construction=False, stage='complete', scope='P11 v2 蚱蜢巢穴动态灰盒', sha256=key,
+                construction=False, stage='design_review', scope='P10 首访探索与钩索回访设计', sha256=key,
                 rooms=len(data['world']['rooms']), routes=len(data['plan']['routes']),
                 stages=len(data['plan']['stages']))
 
@@ -179,6 +179,8 @@ def room_packet(data, rid):
         state, detail = '灰盒与美术已通过', TRIAL[rid]
     elif rid == 'P08':
         state, detail = '灰盒与美术已通过', '连战后第一次进镇。关注小镇氛围、空间、街坊和剧情，兼顾重访。'
+    elif rid == 'P10':
+        state, detail = '设计稿待审', '无钩索的首次探索优先。首访能辨出钩索回访的去路，登顶与接缝待实测。'
     elif rid == 'P11':
         state, detail = '灰盒通过', '从塔底出发，下沉蚱蜢巢穴，高低平台和地刺配合。可选下探取一枚 5 金币，基础能力双向通行。'
     elif rid == 'P12':

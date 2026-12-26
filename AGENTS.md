@@ -1,4 +1,6 @@
-# Gunman Rush 开发入口
+# Gunman Rush
+
+游戏技能只用仓库 `.agents/skills/`，禁用账号版。
 
 **子 Agent** 只读包内流程、技能、输入和写集。盲审只看脱敏玩家材料和首遇说明。禁读历史、未获派同轮作品或其他专业全文。缺信息只报缺口与用途。不改旁支、不提交、不再委派。
 
@@ -20,4 +22,4 @@
 
 - [任务表](docs/project/tasks.md)记进度，`docs/project/worklines/` 记录结果和下一步。以最终交付件维护正文、Definition 和[消费者](docs/project/module_map.md)。
 - 正式工程 `production/`，根工程复玩冻结平原。按[内容通道](docs/data/world/content_channel.md)核边界，落脚与镜头实机验证。PlayerMotor 管运动，各系统提交伤害、掉落、存档，视听只观察已接受事件。保留稳定实例 ID、带类型端口、同次状态提交、几何与外观分工。
-- [房间奖励](docs/project/rewards.md)复用收集要素或金币，标 `rewards: true`。按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)投递 worker.read，不加载同名账号版。按需跑 tools/ check_ordinary_rooms.py、check_content_channel.py、check_docs.py。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。
+- [房间奖励](docs/project/rewards.md)复用收集要素或金币，标 `rewards: true`。按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)投递 worker.read。按需跑 tools/ check_ordinary_rooms.py、check_content_channel.py、check_docs.py。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。
