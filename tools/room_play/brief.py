@@ -17,9 +17,10 @@ from tools.room_play import catalog, replay
 from tools.room_play.catalog import BRANCHES, HOST, NATIVE, PLAINS, ROOMS, STAGE, VIEWS, WORLD, documents
 
 LIB = HOST / "library"
-BELL = {LIB / "bell.gd", LIB / "bell_art.gd"}
+BELL = {LIB / "bell.gd", LIB / "bell_art.gd", LIB / "bell_plumage.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
 DAWN = VIEWS / "dawn"
+CANAL_GRAIN = DAWN / "canal_grain.gd"
 CLOCKHEART = VIEWS / "clockheart"
 DAWN_SHARED = {PLAINS / "p06/visual" / name for name in
                ("paint.gd", "vista.gd", "light.gd", "wind.gd")}
@@ -156,6 +157,7 @@ def components(room, details, art):
     if room["view"] == "canal":
         # The guide chick uses the shared brush even without an adult sentry.
         paths.update(BELL)
+        paths.update(view_layers(CANAL_GRAIN))
     detail = details.get(room["view"])
     if detail:
         paths.add(VIEWS / detail)
@@ -261,7 +263,7 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             shared.append(str(path))
         impact[str(path)] = users or list(rooms)
     affected = set(rooms) if expand else set().union(*impact.values())
-    if role in ("enemy", "engineer") and (WATERSIDE in files or files & BELL):
+    if role in ("enemy", "engineer") and files & (BELL | {WATERSIDE, CANAL_GRAIN}):
         files.update(BELL)
         if any(WATERSIDE in slots[key] for key in affected):
             files.add(WATERSIDE)

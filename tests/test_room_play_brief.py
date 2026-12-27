@@ -23,6 +23,7 @@ class BriefTest(unittest.TestCase):
         self.assertIn("library/interruptible_sentry.gd", plan["reuse"]["P02"])
         self.assertEqual(set(plan["read"][2:]), {str(view), str(brief.ROOMS / "P02.json"),
                                                 str(brief.LIB / "bell.gd"), str(brief.LIB / "bell_art.gd"),
+                                                str(brief.LIB / "bell_plumage.gd"),
                                                 str(brief.DAWN / "room.gd")})
         selected = replay.select(self.cases, plan["replay"].split("-q ")[1].split())
         expected = {name for name, c in self.cases.items() if c.args[0] == "P02"}
@@ -35,6 +36,14 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(counts["selected"]["chars"], len(body))
         self.assertEqual(counts["selected"]["utf8_bytes"], len(body.encode()))
         self.assertLess(counts["selected"]["chars"], counts["full"]["chars"])
+
+    def test_canal_grain_uses_the_guide_layer_without_other_dawn_rooms(self):
+        paint = brief.DAWN / "canal_grain.gd"
+        plan = self.plan("engineer", paint)
+        self.assertEqual(plan["rooms"], ["P02"])
+        self.assertIn(str(brief.WATERSIDE), plan["read"])
+        self.assertIn("views/dawn/canal_grain.gd", plan["reuse"]["P02"])
+        self.assertIn("views/causeway_dawn/strokes.gd", plan["reuse"]["P02"])
 
     def test_role_and_expansion(self):
         sentry = brief.LIB / "interruptible_sentry.gd"
@@ -87,6 +96,9 @@ class BriefTest(unittest.TestCase):
         self.assertIn(str(brief.VIEWS / "waterside.gd"), plan["read"])
         self.assertIn(str(brief.LIB / "bell.gd"), plan["read"])
         self.assertNotIn("views/waterside.gd", plan["reuse"]["P03"])
+        self.assertNotIn("views/dawn/canal_grain.gd", plan["reuse"]["P03"])
+        plume = brief.packet("engineer", [brief.LIB / "bell_plumage.gd"], rooms, self.cases)
+        self.assertEqual(plume["rooms"], ["P02", "P03"])
         view = brief.packet("engineer", [brief.VIEWS / "waterside.gd"], rooms, self.cases)
         self.assertEqual(view["rooms"], ["P02"])
 
@@ -380,8 +392,8 @@ class BriefTest(unittest.TestCase):
 
     def test_causeway_and_all_approaches(self):
         folder = brief.ROOT / brief.VIEWS / "causeway_dawn"
-        # The freight gate shares the stroke batcher. The nest also borrows the blades.
-        shared = {"causeway_dawn/strokes.gd": ["P04", "P09", "P10", "P11", "P13", "P14", "P15", "P18", "P21", "P22"],
+        # Canal grain and the freight gate share the stroke batcher. The nest also borrows the blades.
+        shared = {"causeway_dawn/strokes.gd": ["P02", "P04", "P09", "P10", "P11", "P13", "P14", "P15", "P18", "P21", "P22"],
                   "causeway_dawn/blades.gd": ["P04", "P11"]}
         layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd", *shared}
         layers.update("causeway_dawn/" + path.name for path in folder.glob("*.gd"))

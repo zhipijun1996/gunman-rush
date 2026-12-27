@@ -118,6 +118,8 @@ P18 的[切景挂接](../../game/room_play/views/p18_view.gd)让两套画面共�
 
 [视图入口](../../game/room_play/views/setup.gd) 的 `ART` 按房号选择布景脚本，与 JSON 的 `view` 分开。五房共用 [dawn/room.gd](../../game/room_play/views/dawn/room.gd)，由 `Landscapes` 分派各房远景，共用地表、受光、空气和角色观察。未登记房可用 `Scenery`。P06、P07 仍由原版装配负责。只有获准制作后才登记作品。
 
+P02 的[水岸细节](../../game/room_play/views/waterside.gd)跟随本次 `PlayScenery` 的可见性，在原位切换[麦穗与麦袋](../../game/room_play/views/dawn/canal_grain.gd)和[幼鸟与成鸟](../../game/room_play/library/bell_art.gd)的画笔。两种视图共用教学动作、鸣铃、瞄准与遮井的时钟。F6 切回灰盒或未挂《晨潮》时沿用原画笔。
+
 [《晨潮》的 `observe`](../../game/room_play/views/dawn/room.gd) 仅在 P19 挂接[井下踏板视图](../../game/room_play/views/dawn/cistern_latch.gd)，读取[原机关](../../game/room_play/library/latch_step.gd)的开盖状态和横档行程，F6 原地切回灰盒时横档照常展开。
 
 1. 在 `views/` 下实现独立的 `Node2D` 脚本。在 `ART` 字典中加入 `"房号":preload("相对路径.gd")`。多房可指向同一脚本。保持原房号、数据、`view` 和组件标识。
