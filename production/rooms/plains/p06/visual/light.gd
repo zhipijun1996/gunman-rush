@@ -19,6 +19,7 @@ var shade: Node2D
 var blade: Texture2D
 var spill: Texture2D
 var veil: Texture2D
+var _shafts := preload("faces.gd").new()
 
 func _add(r):
 	base.append(Vector3(r[0],r[0]+r[2],r[1]))
@@ -145,7 +146,7 @@ func _spot(n: Node2D, p: Vector2, radius: Vector2, c: Color):
 func _sky():
 	var t: float = state.time
 	# Atmospheric depth behind the playing surface, with a cooler valley floor.
-	air.draw_polygon([Vector2(-100,580),Vector2(3050,580),Vector2(3050,1750),Vector2(-100,1750)],
+	_shafts.quad([Vector2(-100,580),Vector2(3050,580),Vector2(3050,1750),Vector2(-100,1750)],
 		[Color(INK,0),Color(INK,0),Color("6ca9ac36"),Color("6ca9ac36")])
 	# Narrow clearings between moving clouds. Feather the ends, leave a sharp lit edge.
 	for i in range(-13,14):
@@ -161,7 +162,7 @@ func _sky():
 			var v = b + width*offset
 			var c = Color(SUN,mag)
 			var end = Color(SUN,0)
-			air.draw_polygon([u,u+.14*n,v+n,v],[c,c,end,end])
+			_shafts.quad([u,u+.14*n,v+n,v],[c,c,end,end])
 	# Slant shafts that pass above each bank.
 	for i in 16:
 		var x = i*235.-280.+38*sin(i*17.-.57*t)
@@ -172,8 +173,9 @@ func _sky():
 		var mid = top.lerp(end,.44)
 		var lit = Color(SUN,.079+.038*cos(t*.66+4.2*i))
 		var dim = Color(SUN,0.)
-		air.draw_polygon([top-h*.5,top+h*.5,mid+h,mid-h],[dim,dim,lit,dim])
-		air.draw_polygon([mid-h,mid+h,end+h*2,end-h*2],[dim,lit,dim,dim])
+		_shafts.quad([top-h*.5,top+h*.5,mid+h,mid-h],[dim,dim,lit,dim])
+		_shafts.quad([mid-h,mid+h,end+h*2,end-h*2],[dim,lit,dim,dim])
+	_shafts.submit(air)
 
 func _shadows():
 	for xf in shadows:

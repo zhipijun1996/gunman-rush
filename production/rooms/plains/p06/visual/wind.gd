@@ -29,6 +29,7 @@ var last_wave := {}
 var bell_states := {}
 var strikes := {}
 var home := false
+var _faces := preload("faces.gd").new()
 
 func _setup(g: Dictionary) -> void:
 	rng.seed = 3542
@@ -155,17 +156,20 @@ func present(s: Dictionary) -> void:
 	queue_redraw()
 
 func _glow(p: Vector2, size: float, col: Color) -> void:
+	_faces.submit(self)
 	draw_texture_rect(halo,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false,col)
 
 func _petal(p: Vector2, delta: Vector2, w: float, c: Color) -> void:
 	if delta.length_squared() < .04 or w < .035: return
 	if w<.68 or delta.length_squared()<4.:
+		_faces.submit(self)
 		draw_line(p,p+delta,c,maxf(.48,w*1.17),true)
 		return
 	var mid := p+delta*.46
 	var n := delta.orthogonal().normalized()*w
-	draw_colored_polygon([p,mid+n, p+delta,mid-.46*n],c)
+	_faces.fill([p,mid+n, p+delta,mid-.46*n],c)
 	if w>1.32:
+		_faces.submit(self)
 		draw_line(p,mid+n*.78,Color(CREAM,c.a*.64),.76,true)
 
 func _meadow() -> void:
@@ -192,7 +196,7 @@ func _meadow() -> void:
 		var tip := p+Vector2(-.39-1.20*gust+sway+push*1.36,-1.29+gust*.58+press*.57)*h
 		var mid := Vector2(p.x+(-.19+push*.45)*h, lerpf(p.y,tip.y,.55))
 		var c := STEM if tuft.seed<.5 else REED
-		draw_colored_polygon([p-Vector2(1.6,0),mid-Vector2(.68,0),tip,mid+Vector2(1.12,0),p+Vector2(.8,0)],c)
+		_faces.fill([p-Vector2(1.6,0),mid-Vector2(.68,0),tip,mid+Vector2(1.12,0),p+Vector2(.8,0)],c)
 		if tuft.pink>.46:
 			var color := CORAL.lerp(PEACH,tuft.seed).lerp(CREAM, gust*gust*.85)
 			_petal(tip,Vector2(-.57,-.22+sway+.27*gust)*h,h*.118,color)
@@ -258,6 +262,7 @@ func _draw() -> void:
 	_meadow()
 	_lift()
 	_air()
+	_faces.submit(self)
 	for hit in strikes.values(): _strike(hit)
 	for item in bursts:
 		var age: float = t-item.born
@@ -277,3 +282,4 @@ func _draw() -> void:
 			var turn := sin(item.spin+age*9)
 			var dir := Vector2(item.v).normalized().lerp(Vector2.LEFT,smoothstep(.08,.61,age)).rotated(turn*.63)
 			_petal(p,dir*h,h*(.19+.12*turn),c)
+	_faces.submit(self)

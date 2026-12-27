@@ -18,6 +18,7 @@ const BANKS := [
 	preload("bank3.png"), preload("bank4.png")
 ]
 var s: Dictionary
+var _bank := preload("faces.gd").new()
 
 static func _travel(state: Dictionary) -> Vector2:
 	if state.atlas: return Vector2.ZERO
@@ -94,8 +95,9 @@ func _grass(j: int) -> void:
 		var tint := Color.WHITE.lerp(Color("d5dcff"),.19-wind*.36)
 		if n>start:
 			var u := n/125.
-			draw_polygon([previous,v,here+Vector2(0,h),here+Vector2(-24,h)],
-				[old_color,tint,Color.WHITE,Color.WHITE],
-				[Vector2(u-.008,0),Vector2(u,0),Vector2(u,1),Vector2(u-.008,1)],BANKS[j])
+			_bank.quad([previous,v,here+Vector2(0,h),here+Vector2(-24,h)],
+				[old_color,tint,Color.WHITE,Color.WHITE])
+			_bank.uv.append_array([Vector2(u-.008,0),Vector2(u,0),Vector2(u,1),Vector2(u-.008,1)])
 		previous = v
 		old_color = tint
+	_bank.submit(self,BANKS[j].get_rid())

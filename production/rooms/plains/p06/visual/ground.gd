@@ -3,6 +3,11 @@ extends "paint.gd"
 
 var flags: Array[Vector2] = []
 var cables: Array = []
+var _blades := preload("faces.gd").new()
+
+func beam(a,b,w,c):
+	var n: Vector2 = (a-b).normalized().orthogonal()*w
+	_blades.triangle(a-n,a+n,b,co(c))
 
 func _draw() -> void:
 	rng.seed = 3119
@@ -85,6 +90,7 @@ func terrain():
 					for k in int(abs(a.y-b.y)/5):
 						var q=a.lerp(b,r(0,1))
 						beam(q,q+Vector2(-dir*r(4,23),r(-21,4)),r(1,6),pick([WET,TIDE,ROCK]))
+					_blades.submit(self)
 				if b.x>a.x and b.y==a.y: garden(a,b)
 		elif j in [0,1,10]:
 			var a=pts[0]
@@ -197,6 +203,7 @@ func garden(a,b):
 		var h=r(12,34)+sin(i*.042)*7
 		beam(q,q+Vector2(-r(1,11),h),r(2,8),pick([TIDE,TIDE,ROCK,WET]))
 		beam(q,q+Vector2(-r(1,9),h*.5),r(2,7),pick(["247165","337d67","18505a"]))
+	_blades.submit(self)
 	for i in range(0,w,33):
 		var q=a+Vector2(i+r(-8,8),0)
 		tuft(q,r(26,48),r(.21,.44))
@@ -206,6 +213,7 @@ func garden(a,b):
 	for i in range(0,w,3):
 		var q=a+Vector2(i+r(-1.4,1.4),0)
 		beam(q+Vector2(0,r(1,5)),q+Vector2(-r(-3,10),r(5,14)),r(.8,2.4),pick(["ff8279","b35569","ffbc84","ffe89c"]))
+	_blades.submit(self)
 
 func tuft(a,w,scale):
 	var sz=Vector2(w*1.04+scale*21,scale*45)*r(.82,1.03)

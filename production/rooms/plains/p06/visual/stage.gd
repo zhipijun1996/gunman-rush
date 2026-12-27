@@ -1,6 +1,7 @@
 extends "paint.gd"
 ## The cached surface remains behind sail shadows. Moving parts sample the room.
 const Ground = preload("ground.gd")
+const Paint = preload("paint.gd")
 const Wind = preload("wind.gd")
 const AIR = "6efde3"
 
@@ -13,6 +14,8 @@ var _release_tick := -60
 var _wing := 0.0
 var _mother: Transform2D
 var _flight := 0.0
+var _birds: Paint
+var _fixed_pose := []
 
 func present(geom: Dictionary, state: Dictionary) -> void:
 	g = geom
@@ -27,8 +30,27 @@ func present(geom: Dictionary, state: Dictionary) -> void:
 				radial.set_pixel(x,y,Color(1,1,1,pow(maxf(0.,1.-a),2.45)))
 		halo = ImageTexture.create_from_image(radial)
 		_cache_ground()
+		_birds = Paint.new()
+		_birds.halo = halo
+		_birds.draw.connect(creatures)
+		add_child(_birds)
 	_pose_birds()
-	queue_redraw()
+	if _fixed_pose.is_empty() or _fixed_pose != _hardware_pose():
+		queue_redraw()
+	else:
+		_birds.queue_redraw()
+
+# Keep the original vector commands for stationary machinery, including
+# the anti-aliased chain links. A visible moving part always draws live.
+func _hardware_pose() -> Array:
+	if s.atlas or s.phase == "rising" or s.bridge in [1,2]: return []
+	var window: Rect2 = s.view.grow(60)
+	for a in flags:
+		if window.has_point(a): return []
+	for side in ["L","R"]:
+		if s[side].state == 1 or visible_at(pt(g[side].bell),230): return []
+	return [s.view,s.deck,s.phase,s.bridge,s.shortcut,s.latch,
+		s.L.state,s.L.hoist,s.R.state,s.R.hoist]
 
 func _cache_ground() -> void:
 	# Two 2360 x 2720 targets stay within the 4096 WebGL texture limit.
@@ -65,9 +87,11 @@ func visible_at(a: Vector2, margin := 90) -> bool:
 
 func _draw() -> void:
 	if s.is_empty(): return
+	_fixed_pose = _hardware_pose()
 	pennants()
 	machines()
-	creatures()
+	# A room atlas can also request a draw outside present().
+	_birds.queue_redraw()
 
 func pennants():
 	var dyes=["cd5264","f8d786","30736e"]
@@ -270,34 +294,34 @@ func _beat_wing() -> void:
 		uv.append(point/texture.get_size())
 		var feather := (point-Vector2(706,308))*.153
 		points.append(shoulder+feather.rotated(-1.48*_wing)*(1.+.33*_wing))
-	draw_colored_polygon(points,Color.WHITE,uv,texture)
+	_birds.draw_colored_polygon(points,Color.WHITE,uv,texture)
 
 func creatures():
 	var flying=_flight<1. and s.phase=="joining"
 	var chick=(s.deck.position+Vector2(39,0)).lerp(NEST+Vector2(-14,-9),_flight)+Vector2(0,-sin(_flight*PI)*105)
 	if visible_at(NEST,130):
-		glow(NEST+Vector2(0,-26),68,"ffcb82",.33)
-		sprite("props/meadow",Rect2(20,644,612,284),Rect2(NEST-Vector2(75,46),Vector2(150,66)),Color("cdc9e3"))
-		draw_set_transform_matrix(_mother)
+		_birds.glow(NEST+Vector2(0,-26),68,"ffcb82",.33)
+		_birds.sprite("props/meadow",Rect2(20,644,612,284),Rect2(NEST-Vector2(75,46),Vector2(150,66)),Color("cdc9e3"))
+		_birds.draw_set_transform_matrix(_mother)
 		var h=sin(t*3.)*1.05
-		sprite("crest",Rect2(530,91,575,359),Rect2(-25,-53-h,88,55+h))
+		_birds.sprite("crest",Rect2(530,91,575,359),Rect2(-25,-53-h,88,55+h))
 		_beat_wing()
-		reset()
+		_birds.reset()
 	if visible_at(chick,70):
-		if not flying: oval(chick,12,2.5,"251438bd")
+		if not flying: _birds.oval(chick,12,2.5,"251438bd")
 		var angle=sin(t*2.3)*.036
 		var h=sin(t*3.)*1.05
 		if flying: angle=-.32*cos(PI*_flight)*(1.-smoothstep(.80,1.,_flight))
 		angle -= .12*smoothstep(.90,1.,_flight)
-		place(chick.x,chick.y,angle)
+		_birds.place(chick.x,chick.y,angle)
 		var bounds=Rect2(-18,-30+h,34,31-h)
 		for n in [Vector2.LEFT,Vector2.RIGHT,Vector2.DOWN,Vector2.UP]:
-			sprite("crest",Rect2(1178,168,302,280),Rect2(bounds.position+n*1.1,bounds.size),Color("120e22"))
-		sprite("crest",Rect2(1178,168,302,280),bounds)
+			_birds.sprite("crest",Rect2(1178,168,302,280),Rect2(bounds.position+n*1.1,bounds.size),Color("120e22"))
+		_birds.sprite("crest",Rect2(1178,168,302,280),bounds)
 		if flying:
 			var y=sin(t*24)*14
 			for i in 3:
 				var target=Vector2(-24+4*i,-18+4*i+y)
-				slash(Vector2(-1,-13),target,4,DEEP)
-				slash(Vector2(-3,-13),target+Vector2(2,1),2.6,"7ac3b2")
-		reset()
+				_birds.slash(Vector2(-1,-13),target,4,DEEP)
+				_birds.slash(Vector2(-3,-13),target+Vector2(2,1),2.6,"7ac3b2")
+		_birds.reset()
