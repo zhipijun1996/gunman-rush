@@ -56,7 +56,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(index["P15"], dict(source="production/rooms/world/P15.json", entry="d019",
                                              view="formal", alternate="geometry",
                                              assembly="production/game/room_play/stage/p15.gd",
-                                             scenery="production/game/room_play/views/p15.gd"))
+                                             scenery="production/game/room_play/views/p15.gd",
+                                             art="production/game/room_play/views/spore_dawn/room.gd"))
         self.assertEqual(index["P12"]["source"], "production/rooms/play/P12.json")
         self.assertEqual(index["P12"]["entry"], "bottom")
         self.assertEqual(index["P08"]["view"], "formal")
@@ -87,6 +88,7 @@ class CatalogTest(unittest.TestCase):
                                                "P10": "weigh_dawn/room.gd", "P11": "nest_dawn/room.gd",
                                                "P13": "loam_dawn/room.gd",
                                                "P14": "glean_dawn/room.gd",
+                                               "P15": "spore_dawn/room.gd",
                                                "P18": "hollow_dawn/room.gd",
                                                "P21": "belfry_dawn/room.gd",
                                                "P22": "crest_dawn/room.gd"})

@@ -216,6 +216,22 @@ class BriefTest(unittest.TestCase):
             for suite in ("room_play_p14", "room_play_p14_views", "room_play_p13"):
                 self.assertEqual(checks.count(f"res://tests/{suite}.gd"), 1)
 
+    def test_canopy_art_includes_the_gills_and_original_study(self):
+        files = {brief.WORLD / "P15.json", brief.STAGE / "p15.gd", brief.VIEWS / "p15.gd",
+                 brief.VIEWS / "spore_dawn/room.gd", brief.VIEWS / "gill_dawn/canopy.gd"}
+        files.update(p.relative_to(brief.ROOT) for p in (brief.ROOT / brief.VIEWS).glob("p15_*.gd"))
+        for folder in ("spore_dawn", "gill_dawn"):
+            files.update(p.relative_to(brief.ROOT) for p in (brief.ROOT / brief.VIEWS / folder).rglob("*")
+                         if p.suffix in {".gd", ".gdshader"})
+        shared = {brief.catalog.WORLD_VIEW, brief.VIEWS / "p14_ink.gd"}
+        for path in files:
+            plan = self.plan("engineer", path)
+            self.assertEqual(plan["rooms"], ["P15"], path)
+            self.assertTrue(set(map(str, files | shared)) <= set(plan["read"]), path)
+            checks = [cmd[-1] for cmd in plan["checks"]]
+            for suite in ("room_play_p15", "room_play_p15_views", "room_play_p13", "room_play_p13_views"):
+                self.assertEqual(checks.count(f"res://tests/{suite}.gd"), 1)
+
     def test_return_passages_check_both_sides(self):
         for key in ("P03", "P13", "P14", "P15"):
             plan = self.plan("integration", brief.catalog.source(self.rooms[key]))
@@ -227,6 +243,7 @@ class BriefTest(unittest.TestCase):
                 self.assertIn("res://tests/room_play_p14.gd", tests)
                 self.assertIn("res://tests/room_play_p14_views.gd", tests)
                 self.assertIn("res://tests/room_play_p15.gd", tests)
+                self.assertIn("res://tests/room_play_p15_views.gd", tests)
 
     def test_shaft_routes_include_neighbour_checks_in_both_directions(self):
         files = {brief.WORLD / "P10.json", brief.STAGE / "p10.gd",
@@ -288,7 +305,7 @@ class BriefTest(unittest.TestCase):
             shared = file.name == "p11_hopper.gd"
             expected = ["P11", "P18"] if shared else ["P11"]
             if file == brief.catalog.WORLD_VIEW:
-                expected = ["P09", "P10", "P11", "P13", "P14", "P18", "P21", "P22"]
+                expected = ["P09", "P10", "P11", "P13", "P14", "P15", "P18", "P21", "P22"]
             self.assertEqual(plan["rooms"], expected)
             self.assertNotIn(str(brief.STAGE / "geometry.gd"), plan["reuse"]["P11"])
             if shared:
@@ -350,7 +367,7 @@ class BriefTest(unittest.TestCase):
     def test_causeway_and_all_approaches(self):
         folder = brief.ROOT / brief.VIEWS / "causeway_dawn"
         # The freight gate shares the stroke batcher. The nest also borrows the blades.
-        shared = {"causeway_dawn/strokes.gd": ["P04", "P09", "P10", "P11", "P13", "P14", "P18", "P21", "P22"],
+        shared = {"causeway_dawn/strokes.gd": ["P04", "P09", "P10", "P11", "P13", "P14", "P15", "P18", "P21", "P22"],
                   "causeway_dawn/blades.gd": ["P04", "P11"]}
         layers = {"causeway.gd", "causeway_veil.gd", "causeway_dawn/room.gd", *shared}
         layers.update("causeway_dawn/" + path.name for path in folder.glob("*.gd"))

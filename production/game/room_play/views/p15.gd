@@ -12,13 +12,18 @@ func attach(s: OrdinaryRoomSession) -> void:
 	horizon.show_behind_parent = true
 	add_child(horizon)
 	add_child(ground)
+	visibility_changed.connect(_refresh)
+	_refresh()
 
 func select(geometry: bool) -> void:
 	visible = not geometry
 
 func _process(delta: float) -> void:
 	time += delta
-	if not visible: return
+	_refresh()
+
+func _refresh() -> void:
+	if not is_visible_in_tree(): return
 	horizon.position = Vector2((player.position.x-950)*.047,(player.position.y-500)*.054)
 	queue_redraw()
 
