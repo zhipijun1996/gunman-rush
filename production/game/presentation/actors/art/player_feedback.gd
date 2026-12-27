@@ -243,9 +243,10 @@ func _health_changed(result: ActorResourceResult) -> void:
 	# RunEnd owns terminal cleanup, so no particle callback survives the actor.
 	if not result.snapshot.terminal:
 		GameAudio.cue(self, &"hurt")
-		_emit(global_position, Vector2.UP, 18, Color("ff9c85"), 0.32, 125.0)
+		# Both formal bodies draw the entire hit, including the detached flecks.
+		if PlayerPresentationRuntime.current_body(_controller.motor) == null:
+			_emit(global_position, Vector2.UP, 18, Color("ff9c85"), 0.32, 125.0)
 
 func _segment_returned() -> void:
 	_session = _controller.session_id
 	clear()
-	_emit(global_position, Vector2.UP, 14, Color("ff9c85"), 0.30, 95.0)

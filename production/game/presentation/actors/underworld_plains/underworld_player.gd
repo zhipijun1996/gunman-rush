@@ -13,6 +13,8 @@ var _landing_remaining := 0.0
 var _build: Dictionary = {}
 var feedback: DamageFeedbackDefinition = preload("res://game/combat/damage/feedback.tres")
 var _damage_flash_remaining := 0.0
+var _impact := preload("res://game/presentation/actors/art/player_hurt.gd").new()
+var _fatal_impact := false
 var _hurt_origin := Vector2.ZERO
 var _accepted_hurt_count := 0
 var _return_fade_remaining := 0.0
@@ -30,6 +32,7 @@ func _ready() -> void:
 		_frames_by_state[state].append(frame)
 	controller.landed.connect(_accepted_landing)
 	controller.segment_returned.connect(_segment_returned)
+	motor.repositioned.connect(_clear_impact)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _accepted_landing() -> void:
@@ -62,7 +65,11 @@ func _segment_returned() -> void:
 func _health_changed(result: ActorResourceResult) -> void:
 	super._health_changed(result)
 	if result == null or result.status != ActorResourceResult.Status.APPLIED or result.operation != &"damage" or result.amount_applied >= 0: return
-	if result.snapshot.terminal:
+	var camera := get_viewport().get_camera_2d() as WorldCamera
+	_impact.quiet = PixelVfx.reduced(self) or (camera != null and camera.reduced_effects)
+	_hurt_origin = motor.global_position
+	_fatal_impact = result.snapshot.terminal
+	if _fatal_impact:
 		_damage_flash_remaining = 0.0
 		animation_state = "death"
 		_state_age = 0.0
@@ -73,15 +80,33 @@ func _health_changed(result: ActorResourceResult) -> void:
 	_state_age = 0.0
 	frame_index = 0
 	_damage_flash_remaining = feedback.flash_seconds
-	_hurt_origin = motor.global_position
 	_accepted_hurt_count += 1
+
+func _clear_impact() -> void:
+	_damage_flash_remaining = 0
+	_fatal_impact = false
+	queue_redraw()
+
+func _notification(what: int) -> void:
+	# The accepted terrain-return sequence explicitly keeps its body running.
+	if what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_PAUSED and process_mode != PROCESS_MODE_ALWAYS):
+		_clear_impact()
+
+func _draw_impact() -> void:
+	if _dead:
+		if _fatal_impact:
+			_impact.draw(self, to_local(_hurt_origin), _death_age / feedback.death_body_seconds, true)
+	elif _damage_flash_remaining > 0:
+		_impact.draw(self, to_local(_hurt_origin), 1.0 - _damage_flash_remaining / feedback.flash_seconds, false)
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	_damage_flash_remaining = maxf(0, _damage_flash_remaining-delta)
+	if _damage_flash_remaining > 0:
+		_damage_flash_remaining = maxf(0, _damage_flash_remaining - delta / maxf(Engine.time_scale, .001))
+	if _fatal_impact and (not _dead or _death_age >= feedback.death_body_seconds):
+		_fatal_impact = false
 	_return_fade_remaining = maxf(0, _return_fade_remaining-delta)
-	var flash_on := _damage_flash_remaining > 0 and int((feedback.flash_seconds-_damage_flash_remaining)*feedback.flash_frequency)%2 == 0
-	modulate = Color(1,.78,.62,.72) if flash_on and not _dead else Color.WHITE
+	modulate = Color.WHITE
 	if _return_fade_remaining > 0: modulate.a *= lerpf(.25,1.0,1-_return_fade_remaining/feedback.return_transition_seconds)
 	if _build.is_empty(): return
 	_landing_remaining = maxf(0.0, _landing_remaining-delta)
@@ -158,7 +183,11 @@ func draw_body_frame(atlas: Texture2D, target: Rect2, source: Rect2) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
 	var flight := motor.stair_support
 	if not is_instance_valid(flight) or not motor.grounded_contact() or animation_state not in ["idle", "run"]:
-		draw_texture_rect_region(atlas, target, source)
+		var tint := Color.WHITE
+		if animation_state == "hurt" and _damage_flash_remaining > 0 and not _impact.quiet:
+			# One flush on the fabric, never on the gun, guide or terrain.
+			tint = Color(1.65,.43,.41).lerp(Color.WHITE, smoothstep(.02,.24,feedback.flash_seconds-_damage_flash_remaining))
+		draw_texture_rect_region(atlas, target, source, tint)
 	else:
 		# The top half of the native cell, including coat, stays rigid. Only
 		# the original trouser/boot pixels below the knees change reach.
@@ -186,6 +215,7 @@ func draw_body_frame(atlas: Texture2D, target: Rect2, source: Rect2) -> void:
 
 func _draw() -> void:
 	if _build.is_empty() or not _frames_by_state.has(animation_state): return
+	_draw_impact()
 	var frame: Dictionary = _frames_by_state[animation_state][frame_index]
 	var coords: Array = frame.rect
 	var rect := Rect2(coords[0],coords[1],coords[2],coords[3])
@@ -198,15 +228,6 @@ func _draw() -> void:
 	else:
 		draw_body_frame(RUN_SHEET if frame.atlas=="run_sheet.png" else STATES_SHEET, target, rect)
 	if _dead or authored_pose.resting: return
-	# Bounded generated-body hit burst. World-anchored origin is relocated only by
-	# the accepted segment_returned event, never stretched across the teleport.
-	if _hurt_remaining > 0:
-		var age := feedback.hurt_seconds-_hurt_remaining
-		var origin := to_local(_hurt_origin)
-		for i: int in 8:
-			var direction := Vector2.from_angle(i*TAU/8+.2)
-			var point := origin+direction*(5+age*65)
-			draw_line(point,point+direction*3,Color("ead8a3",1-age/feedback.hurt_seconds),2,false)
 	if not controller.shoot_ability.enabled:return
 	var anchor := motor.get_node("CourierVisual") as CourierVisual
 	var muzzle := to_local(anchor.visible_muzzle_position())

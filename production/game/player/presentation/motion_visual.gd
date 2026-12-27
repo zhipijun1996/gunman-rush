@@ -143,6 +143,7 @@ func _draw() -> void:
 		super._draw()
 		return
 	if _build.is_empty() or _clips.is_empty(): return
+	_draw_impact()
 	var render_state := "land" if _heavy_recovery>0 and animation_state in ["idle","land"] else animation_state
 	displayed_state = render_state
 	if render_state in ["idle", "fall"] and not _dead:
@@ -168,12 +169,6 @@ func _draw() -> void:
 		draw_body_frame(RUN_SHEET if entry.atlas == "run_sheet.png" else STATES_SHEET, target, Rect2(r[0],r[1],r[2],r[3]))
 	if _dead: return
 	# Preserve the actual formal upper-body and grapple anchor, without setters.
-	if _hurt_remaining > 0:
-		var age := feedback.hurt_seconds - _hurt_remaining
-		for i: int in 8:
-			var direction := Vector2.from_angle(i * TAU / 8 + .2)
-			var point := to_local(_hurt_origin) + direction * (5 + age * 65)
-			draw_line(point,point + direction * 3,Color("ead8a3",1 - age / feedback.hurt_seconds),2,false)
 	for item: Dictionary in _dust:
 		var age := float(item.age)
 		var ratio := age / float(item.duration)
