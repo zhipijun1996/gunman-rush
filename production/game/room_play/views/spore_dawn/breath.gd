@@ -30,7 +30,9 @@ func sample(rect: Rect2, seconds: float) -> void:
 		for actor in insects:
 			if is_instance_valid(actor) and actor.is_visible_in_tree() and actor.position.y<283:
 				actors.append(actor.position)
-	queue_redraw()
+	# On reveal the room samples us before visibility reaches the roots.
+	# Let CanvasItem queue both layers in tree order as they become visible.
+	if is_visible_in_tree(): queue_redraw()
 
 func _draw() -> void:
 	_dew()
