@@ -166,6 +166,17 @@ class MissionTest(unittest.TestCase):
                 status = queue.cmd('status')
                 self.assertEqual((status['stage'], status['brief']), ('layout', brief))
 
+    def test_return_itinerary_is_opt_in_and_scoped(self):
+        for room, key in [('P14', 'from_factory'), ('P13', 'homeward'), ('P15', 'to_caverns')]:
+            with self.subTest(room=room):
+                self.assertFalse(plan(VISIT, room=room)['brief'])
+                contract = dict(VISIT, experience=key)
+                projected = plan(contract, room=room)
+                self.assertIn('怪物', projected['brief'])
+                self.assertNotIn(room, projected['brief'])
+                with self.assertRaisesRegex(ValueError, '不匹配'):
+                    plan(contract, room='P11')
+
     def test_reject_unreviewed_experience(self):
         for value in (None, False, 1, {}, ['seek'], '', 'seek\nSECRET', 'SECRET'):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'experience'):

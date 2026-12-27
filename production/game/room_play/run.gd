@@ -19,6 +19,7 @@ var next_room: Array
 var server := ""
 var stopped := false
 var retry_held := false
+var retry_pending := false
 
 func _initialize() -> void:
 	call_deferred("_start")
@@ -57,7 +58,7 @@ func _prepare(args: Array) -> void:
 	next_room = []
 	stopped = false
 	visits = {}
-	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","D","discovered","world","legacy"]
+	var scripted: bool = args.size() > 3 and not "=" in args[2] and args[2] not in ["W","D","H","Q","discovered","world","legacy"]
 	if scripted:
 		replay = Replay.new()
 		var error := replay.setup(args[2],args[3])
@@ -66,7 +67,8 @@ func _prepare(args: Array) -> void:
 	var flags := args.slice(4 if scripted else 2)
 	options = {"visible":not scripted or "capture" in flags, "replay":scripted,
 		"chain":not scripted or "chain" in flags, "nocache":"nocache" in flags}
-	carry = {"W":"W" in flags, "D":"D" in flags, "discovered":"discovered" in flags}
+	carry = {"W":"W" in flags, "D":"D" in flags, "H":"H" in flags, "Q":"Q" in flags,
+		"discovered":"discovered" in flags}
 	for arg: String in flags:
 		var pair := arg.split("=",true,1)
 		if pair.size() != 2: continue
@@ -81,6 +83,8 @@ func _prepare(args: Array) -> void:
 			"from": options.from = maxi(0,int(pair[1]))
 	if options.get("view","") not in ["","geometry"]:
 		return _fail("Unknown view")
+	if (carry.H or carry.Q) and (options.has("slot") or "legacy" in flags):
+		return _fail("H and Q require a world run without a save slot")
 	if "legacy" in flags and ("world" in flags or options.has("slot") or Stage.ENTRIES.has(id) or Stage.RECEIVERS.has(id) or id == "P12"):
 		return _fail("Legacy inputs require a compact room without a world slot")
 	if "legacy" not in flags:
@@ -114,24 +118,28 @@ func _arrive(id: String, entry: String) -> bool:
 	stopped = false
 	return true
 
-func _launch(id: String, entry: String) -> bool:
+func _launch(id: String, entry: String, memory: Stage.Retry = null) -> bool:
 	if stage:
 		root.remove_child(stage)
 		stage.queue_free()
 	seed(86)
 	stage = Stage.new()
+	stage.storage = memory
 	stage.start_room = id
 	stage.start_edge = entry
 	stage.slot = options.get("slot","")
 	stage.wall_climb = carry.get("W",false)
 	stage.double_jump = carry.get("D",false)
+	stage.grapple = carry.H
+	stage.recoil_guard = carry.Q
 	stage.nocache = options.nocache
 	stage.scripted = options.replay
 	stage.geometry = options.get("view") == "geometry"
 	stage.boundary.connect(func(edge):
-		if replay and stage.active.room.room_id == "P12":
+		var room := stage.active.room.room_id
+		if replay and (Stage.RETURN_ROOMS.has(room) or room in ["P12","P09"]):
 			stage.boundary_edge = edge
-			stage.process_mode = Node.PROCESS_MODE_DISABLED
+			_freeze()
 		else: _stop("已到试玩边界  "+edge))
 	root.add_child(stage)
 	current_scene = stage
@@ -154,9 +162,13 @@ func _toggle() -> void:
 func _drive() -> void:
 	if not replay:
 		var retry := Input.is_key_pressed(KEY_F5)
-		if retry and not retry_held and not paused:
+		if retry and not retry_held and not paused: retry_pending = true
+		# A landing probe still awaits physics frames on the old host.
+		# Restart only after the crossing has committed or rolled back.
+		if retry_pending and not paused and (not stage or not stage.crossing):
+			retry_pending = false
 			if stage:
-				if not _launch(stage.active.room.room_id,stage.active.state.value.entry): return
+				if not _launch(stage.active.room.room_id,stage.active.state.value.entry,stage.retry_memory()): return
 			else:
 				next_room = [visit.data.id, visit.entry]
 		retry_held = retry
@@ -219,17 +231,20 @@ func _observe() -> void:
 		else:
 			_stop("已到试玩边界  "+visit.passage)
 
-func _stop(message: String) -> void:
-	if replay:
-		_fail("Chain ended before input: "+message)
-		return
-	stopped = true
-	# The overlay freezes this instance until F5 replaces it. Actors and
+func _freeze() -> void:
+	# The boundary freezes this instance until F5 replaces it. Actors and
 	# projectiles with their own pausable mode must stop with their bodies.
 	for node in current_scene.find_children("*","",true,false):
 		if node.process_mode == Node.PROCESS_MODE_PAUSABLE:
 			node.process_mode = Node.PROCESS_MODE_INHERIT
 	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+
+func _stop(message: String) -> void:
+	if replay:
+		_fail("Chain ended before input: "+message)
+		return
+	stopped = true
+	_freeze()
 	var overlay := CanvasLayer.new()
 	overlay.layer = 20
 	current_scene.add_child(overlay)

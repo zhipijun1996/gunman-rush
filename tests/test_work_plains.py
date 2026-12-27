@@ -85,7 +85,14 @@ class Plains(unittest.TestCase):
                     messages.append(msg)
                     for clause in cards['hard']:
                         self.assertIn(clause, msg['硬职责'].values())
-                    if cards['soft']:
+                    if room == 'P09':
+                        self.assertEqual(set(msg['硬职责']), {'东行', '回镇'})
+                        self.assertIn('齿轮工城', msg['硬职责']['东行'])
+                        self.assertIn('主动开闩', msg['硬职责']['回镇'])
+                        self.assertEqual(msg['房间意图'], brief.card(room)[1])
+                        self.assertNotIn('升板', text)
+                        self.assertNotIn('草捆', text)
+                    elif cards['soft']:
                         self.assertEqual(msg['房间意图'], cards['soft'])
                     else:
                         self.assertNotIn('房间意图', msg)
@@ -194,7 +201,17 @@ class Plains(unittest.TestCase):
             self.assertNotIn('轮廓', msg['空间与动作'])
             self.assertIn('可用系统', msg)
 
+    def test_crossroads_duties_reach_rework_and_shape_is_bound(self):
+        self._round_trip(brief.card('P09')[0])
+
     def test_soft_only_reaches_rework_and_shape_is_bound(self):
+        # Retain the soft-only fixture from before the border commission.
+        old = next(row for row in dispatch.load(brief.CARDS) if row['id'] == 'P09')
+        self.assertEqual(old['hard'], [])
+        with patch.object(brief, 'card', return_value=({}, old['soft'], False)):
+            self._round_trip({})
+
+    def _round_trip(self, duties):
         sp = fixture.SpatialReview()
         self.addCleanup(sp.doCleanups)
         sp.setUp()
@@ -212,7 +229,10 @@ class Plains(unittest.TestCase):
             facts = dispatch.load(sp.group / role / 'facts.json')
             self.assertTrue(facts['轮廓'])
             self.assertEqual(facts['房间意图'], brief.card('P09')[1])
-            self.assertNotIn('硬职责', facts)
+            if duties:
+                self.assertEqual(facts['硬职责'], duties)
+            else:
+                self.assertNotIn('硬职责', facts)
         sp.cmd('advise', sp.file('a'), sp.file('b'))
         sp.base.distill()
         self.assertIn(brief.card('P09')[1], (sp.group / 'author.md').read_text())

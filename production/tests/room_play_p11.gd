@@ -59,16 +59,17 @@ func stand(x: float, floor_y: float) -> void:
 func grounded(y: float) -> bool:
 	return s.player.grounded_contact() and absf(s.player.position.y+18-y)<1
 
-func crossing(axis: float, destination: String, floor_y: float) -> void:
+func crossing(axis: float, edge: String, destination: String, floor_y: float) -> void:
 	var attempts := host.passage_attempts
 	s.controller.router.set_source_axis(Replay.SOURCE,axis,true)
 	for i in 120:
 		await physics_frame
 		if host.passage_attempts > attempts and not host.crossing: break
 	s = host.active
-	check(not host.crossing and host.last_error.is_empty() and s.room.room_id == destination
-		and s.state.value.entry == "d013" and grounded(floor_y),"d013 landing in "+destination)
-	check(s.camera.is_current() and s.controller.active and s.state.has("gun"),"live session at d013")
+	check(outside.is_empty() and host.passage_attempts == attempts+1 and not host.crossing
+		and host.last_error.is_empty() and s.room.room_id == destination
+		and s.state.value.entry == edge and grounded(floor_y),edge+" landing in "+destination)
+	check(s.camera.is_current() and s.controller.active and s.state.has("gun"),"live session at "+edge)
 
 func seams() -> void:
 	await visit("d013")
@@ -76,16 +77,18 @@ func seams() -> void:
 	await drive([[48,"D"]])
 	check(grounded(768),"east sill cannot drop into the bank")
 	host.select(true)
-	await crossing(1,"P12",1568)
-	await crossing(-1,"P11",768)
-	check(host.has_room("P11") and not host.has_room("P10") and s.room.has_node("Coin11"),"trial boundary")
+	await crossing(1,"d013","P12",1568)
+	await crossing(-1,"d013","P11",768)
+	check(s.room.has_node("Coin11"),"coin restored on east return")
 	host.select(false)
 	await visit("d012")
 	check(grounded(518),"west sill")
 	await drive([[48,"D"]])
 	check(grounded(518),"west sill cannot drop into the bank")
-	await drive([[18,"L"]])
-	check(outside == "d012" and s.room.room_id == "P11","west boundary")
+	await crossing(-1,"d012","P10",2018)
+	check(s.has_node("P10Rig") and not s.state.has("H"),"mill active without grapple")
+	await crossing(1,"d012","P11",518)
+	check(s.room.enemies.size() == 9 and s.room.has_node("Coin11"),"herd and coin restored on west return")
 
 func hoppers() -> void:
 	await visit("d013")
@@ -114,12 +117,22 @@ func framed(point: Vector2) -> bool:
 	var span := s.camera.get_viewport_rect().size/s.camera.zoom
 	return Rect2(s.camera.get_screen_center_position()-span*.5,span).has_point(point)
 
+func verify_rim(id: String) -> void:
+	var marker: RoomWaymarker = s.room.recovery_markers[id]
+	var revision := s.state.revision
+	for geometry in [true,false]:
+		host.select(geometry)
+		check(s.room.recovery_markers[id] == marker and marker.selected and marker.is_visible_in_tree()
+			and marker.self_modulate.a == float(geometry) and s.state.revision == revision,
+			"F6 retains the selected return point "+id)
+
 func nest_from_west() -> void:
 	await visit("d012")
 	await stand(1150,549)
 	await drive([[30,"R"]])
 	check(s.recovery.selected.get("id") == "west_rim" and framed(Vector2(1416,830)),
 		"west approach sees the low pair and registers its rim")
+	verify_rim("west_rim")
 	await drive([[56,"R"]])
 	check(host.terrain_return != null and s.controller.actor_resources.health.current == 4,
 		"running off the west leaf reaches the narrow spike bed")
@@ -148,6 +161,7 @@ func nest_from_east() -> void:
 	await drive([[48,""]])
 	check(s.recovery.selected.get("id") == "east_rim" and framed(Vector2(1986,744)),
 		"east rim shows the step guard")
+	verify_rim("east_rim")
 	await drive([[47,"LJ"],[21,"L"]])
 	check(framed(Vector2(1720,974)) and framed(Vector2(1674,782)),"both the spikes and core in view")
 	await drive([[20,"LJ"],[50,""]])

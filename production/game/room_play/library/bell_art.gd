@@ -1,6 +1,8 @@
 extends Node2D
 ## Shared brushwork and sound for the young guide and adult sentry.
+const Plumage = preload("bell_plumage.gd")
 var t := -1
+var dawn := false
 var bell: AudioStreamPlayer
 static var sound: AudioStreamWAV
 
@@ -62,6 +64,7 @@ func bird(pos:Vector2,side:float,young:bool,flap:bool,charge:float,ruffled:bool,
 	polygon([Vector2(-10,-11),Vector2(-31,-14),Vector2(-23,-17),Vector2(-29,-23),Vector2(-6,-20)],"30384b")
 	draw_circle(Vector2(0,-17),16,ink)
 	draw_circle(Vector2(0,-17),14,plum)
+	if dawn: Plumage.coat(self,young)
 	var crest:=Vector2(5,-24)
 	if rest: crest+=Vector2(5,8)
 	if ruffled: crest+=Vector2(sin(t*1.3)*3,3)
@@ -69,6 +72,7 @@ func bird(pos:Vector2,side:float,young:bool,flap:bool,charge:float,ruffled:bool,
 		draw_line(crest+Vector2(-2,-2),crest+Vector2(-12+i*6,-12-3*(i%2)),ink,5,true)
 	draw_circle(crest,12,ink)
 	draw_circle(crest,10,wing)
+	if dawn: Plumage.face(self,crest,young,side)
 	draw_circle(crest+Vector2(4,-2),5,ink)
 	draw_circle(crest+Vector2(5,-3),2,Color.WHITE)
 	polygon([crest+Vector2(9,-1),crest+Vector2(22,3),crest+Vector2(9,6)],"572e2c")
@@ -85,9 +89,11 @@ func bird(pos:Vector2,side:float,young:bool,flap:bool,charge:float,ruffled:bool,
 	draw_line(w,Vector2(-6,-16),ink,16,true)
 	draw_line(w,Vector2(-6,-16),wing,12,true)
 	draw_line(w+Vector2(0,-2),Vector2(-8,-17),Color("ffd67f"),2,true)
+	if dawn: Plumage.flights(self,w,young)
 	var b:=Vector2(-15,-24+sin(t*.17)*2)
 	draw_circle(b,7,ink)
 	draw_circle(b,5.4,Color("f9b447"))
+	if dawn: Plumage.brass(self,b,side)
 	draw_line(b-Vector2(6,-2),b+Vector2(6,2),ink,2)
 	draw_circle(b+Vector2(-1,-2),2,Color("ffffbb"))
 	draw_set_transform(Vector2.ZERO)

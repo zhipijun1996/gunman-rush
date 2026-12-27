@@ -8,7 +8,9 @@ var opened := 0.0
 func setup(lab: FixedWorldRoom, _player, _ctrl, data: Dictionary) -> void:
 	room = lab
 	shaft = FixedWorldProvider.rect(data.discover)
-	z_index = 5
+	# Hide the shaft in either view, with the embroidery one layer above us.
+	# The courier must remain visible even if discovery cannot be saved.
+	z_index = -2
 	opened = 1.0 if room.get_meta("discovered", false) else 0.0
 
 func _physics_process(delta: float) -> void:

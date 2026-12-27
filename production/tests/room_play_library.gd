@@ -244,6 +244,7 @@ func test_bells(id: String, pair: bool) -> void:
 			var key := String(node.attack.source_id)
 			skins[key] = node
 			node.draw.connect(func(): rendered[key] = true)
+			check(not node.dawn,"unmounted scenery enabled the finished sentry " + id + key)
 			check(node.is_visible_in_tree() and node.adult == room.enemies[key],"visible owner " + id + key)
 			if id == "P02":
 				check(node.get_parent() == scenery and node.get_index() < scenery.foreground.get_index(),"behind muzzle flash")

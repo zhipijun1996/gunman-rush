@@ -81,7 +81,7 @@ func _moving() -> void:
 
 func _live_bodies() -> Array[StaticBody2D]:
 	var bodies: Array[StaticBody2D] = []
-	if session.room.room_id == "P08":
+	if session.room.room_id in ["P08","P09"]:
 		# Includes nested stair treads, the shortcut grille, and local gates.
 		for body: StaticBody2D in session.find_children("*","StaticBody2D",true,false):
 			if not body.has_meta(&"world_ground") and not body.has_meta(&"world_ground_polygon"):

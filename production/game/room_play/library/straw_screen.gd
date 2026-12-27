@@ -3,6 +3,10 @@ extends Node2D
 ## Coordinates below are in the artist's 20 x 160 shutter template.
 const ORIGIN := Vector2(932,844)
 const KNOT := Vector2(934,978)
+const Dawn = preload("../views/dawn/room.gd")
+const Porch = preload("../views/dawn/porch.gd")
+var porch_selected := false
+var _target_lit := false
 var gun: Vector2
 var shutter_body: BreakableTerrain
 const INK := Color("192e40")
@@ -54,6 +58,11 @@ func setup(owner_room: FixedWorldRoom, ctrl: PlayerController, device: Breakable
 	add_child(art)
 	art.z_index=-1
 	art.draw.connect(fixed_scenery)
+	if room.room_id == "P01":
+		var dawn := room.get_node_or_null("PlayScenery") as Dawn
+		if dawn:
+			dawn.visibility_changed.connect(_select_porch.bind(dawn))
+			_select_porch(dawn)
 	effects=Node2D.new()
 	add_child(effects)
 	effects.z_index=9
@@ -62,6 +71,14 @@ func setup(owner_room: FixedWorldRoom, ctrl: PlayerController, device: Breakable
 	add_child(caption)
 	caption.z_index=8
 	caption.draw.connect(lesson)
+
+func _select_porch(dawn: Dawn) -> void:
+	# F6 can also switch during the paused pickup. Refresh both canvases
+	# immediately, without waiting for another physics tick.
+	porch_selected = dawn.visible
+	texture_filter = dawn.texture_filter if porch_selected else TEXTURE_FILTER_PARENT_NODE
+	art.queue_redraw()
+	queue_redraw()
 
 func _sync_shutter() -> void:
 	if shutter_body.hp[0] == 0 and age < 0:
@@ -138,7 +155,7 @@ func wash(layer:Node2D,r:Rect2,a:Color,b:Color):
 	var q:=r.end
 	layer.draw_polygon(PackedVector2Array([p,Vector2(q.x,p.y),q,Vector2(p.x,q.y)]),PackedColorArray([a,a,b,b]))
 
-func fixed_scenery():
+func _study_loft():
 	# A thick stack of bundled fodder resting on the beam. Cool shadow below.
 	wash(art,Rect2(696,844,239,160),Color("30364b"),Color("746859"))
 	for i in 10:
@@ -199,6 +216,10 @@ func fixed_scenery():
 		art.draw_line(p+Vector2(side,-13),p+Vector2(side*4,-13),LIGHT,3,true)
 	art.draw_rect(Rect2(770,999,40,5),Color("734b37"))
 	art.draw_rect(Rect2(770,999,40,1.5),GOLD)
+
+func fixed_scenery():
+	if porch_selected: Porch.fixed(art)
+	else: _study_loft()
 	for j in 5:
 		var p:=Vector2(1421,854+32*j)
 		art.draw_line(p,p+Vector2(118-8*j,0),Color("48585b"),2,true)
@@ -234,6 +255,7 @@ func _draw():
 	for x in [1142,1161,1177,1409,1433,1454,1470,1570,1731,1751,1777,1802]: stalks(x,810,22+11*cos(x),true)
 	for x in [2002,2018,2031,2056,2136,2153,2178]: stalks(x,742,26+11*sin(x),true)
 	for x in [1862,1882,1899,1950,1983,2027,2064,2097,2133,2154,2169,2186,2210,2250,2268,2296]: stalks(x,936,37+17*cos(x),false)
+	if porch_selected: Porch.shaft(self,elapsed)
 	var f:=smoothstep(0,.28,age)
 	var c:=Color("ffefad")
 	var a:=Vector2(1054,682)
@@ -242,7 +264,10 @@ func _draw():
 		draw_polygon(PackedVector2Array([Vector2(944,845),Vector2(1034,845),Vector2(1004,1004),Vector2(918-159*f,1004)]),PackedColorArray([Color(c,.31*f),Color(c,.14*f),Color(c,.08*f),Color(c,.22*f)]))
 		draw_line(Vector2(940-167*f,1004),Vector2(1130,1004),Color(c,.75*f),4,true)
 		draw_line(Vector2(1140,810),Vector2(1140+280*f,810),Color(c,.95*f),4,true)
-	if not ability.enabled:
+	# The gun is committed while the acquisition close-up holds this canvas.
+	# A paused F6 redraw must retain its pickup glow and unlit target.
+	if not get_tree().paused: _target_lit = ability.enabled
+	if not _target_lit:
 		var pulse:=.5+.5*sin(elapsed*4)
 		draw_circle(gun,41+pulse*5,Color(1,.77,.35,.08))
 		draw_circle(gun,32,Color(1,.83,.38,.14))
@@ -266,15 +291,18 @@ func shutter(f:float):
 			draw_line(Vector2(x,844),Vector2(x,stop),Color("ecbb6e"),2,true)
 		draw_line(Vector2(929,stop),Vector2(955,stop),LIGHT,3,true)
 	var center:=Vector2(942,834)
-	draw_circle(center,12+f*7,INK,true,-1,true)
-	draw_circle(center,9+f*7,Color("a86e46"),true,-1,true)
-	for i in 3: draw_arc(center,3+2*i+f*3*i,0,TAU,28,Color("ffd17c"),1.6,true)
+	if porch_selected:
+		Porch.wheel(self,f)
+	else:
+		draw_circle(center,12+f*7,INK,true,-1,true)
+		draw_circle(center,9+f*7,Color("a86e46"),true,-1,true)
+		for i in 3: draw_arc(center,3+2*i+f*3*i,0,TAU,28,Color("ffd17c"),1.6,true)
 	if age>=0:
 		for j in [-1,1]:
 			var p:=center+Vector2(j*12,7)
 			draw_polyline(PackedVector2Array([p,p+Vector2(j*4,12),p+Vector2(3*sin(elapsed*2.6),20+j*4)]),Color("e2b376"),2.6,true)
 		return
-	var wave:=.5+.5*cos(elapsed*6.5) if ability.enabled else 0.0
+	var wave:=.5+.5*cos(elapsed*6.5) if _target_lit else 0.0
 	draw_line(Vector2(911,1002),Vector2(971,1002),LIGHT,3,true)
 	draw_circle(KNOT,22+6*wave,Color(1,.72,.17,.09+.25*wave),true,-1,true)
 	draw_circle(KNOT,20,INK,true,-1,true)
@@ -282,8 +310,8 @@ func shutter(f:float):
 		draw_arc(KNOT+Vector2(j*6,-j*4),9,0,TAU,24,Color("f0be79"),5,true)
 		draw_line(KNOT+Vector2(j*4,4),KNOT+Vector2(j*11,18),LIGHT,3,true)
 	draw_circle(KNOT,13,INK,true,-1,true)
-	draw_circle(KNOT,11,Color("ff5422") if ability.enabled else Color("c05c32"),true,-1,true)
-	draw_arc(KNOT,11,0,TAU,24,LIGHT if ability.enabled else Color("edbf7e"),2,true)
+	draw_circle(KNOT,11,Color("ff5422") if _target_lit else Color("c05c32"),true,-1,true)
+	draw_arc(KNOT,11,0,TAU,24,LIGHT if _target_lit else Color("edbf7e"),2,true)
 	draw_circle(KNOT,3.2+2.5*wave,LIGHT,true,-1,true)
 
 func star(p:Vector2,r:float,c:Color):

@@ -1,5 +1,8 @@
 """M9.1 review regressions, independent of Godot and the old planning ledger."""
 import copy
+import hashlib
+import json
+import zipfile
 from pathlib import Path
 import sys
 import unittest
@@ -37,24 +40,79 @@ class JourneyReview(unittest.TestCase):
             with patch('tools.m9.journey.' + key, '0' * 64):
                 self.assertRaises(ValueError, room_packet, self.data, 'P02')
 
+    def test_p10_preserved_during_return_trial(self):
+        current = status(self.data)
+        self.assertEqual(current['current'], '风铃平原全区美术')
+        self.assertFalse(current['construction'])
+        self.assertEqual(current['stage'], 'art_review')
+        self.assertEqual(current['scope'], 'P01–P22 统一试玩')
+        self.assertIn('无钩索', room_packet(self.data, 'P10')['detail'])
+        self.assertTrue(current['handoff'].endswith('/plains_dawn/scope.md'))
+        with zipfile.ZipFile(ROOT / 'docs/project/worklines/plains_p10/design-kit.zip') as kit:
+            manifest = json.loads(kit.read('build/field10/page/final4b/manifest.json'))
+            self.assertEqual(manifest['layout.svg']['windows'], manifest['return.svg']['windows'])
+            for name, digest in manifest.pop('files').items():
+                raw = kit.read('build/field10/page/final4b/site/' + name)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
+            for source, view in manifest.items():
+                raw = kit.read('build/field10/v4/' + source)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), view['svg_sha256'])
+            self.assertEqual(kit.read('build/field10/v2/probe.json'), kit.read('build/field10/v4/probe.json'))
+
+    def test_p10_preserves_trial_runs_and_unfinished_top(self):
+        folder = ROOT / 'docs/project/worklines/plains_p10'
+        self.assertEqual(read(folder / 'r1-approved.json')['decision'], 'approve_grey')
+        proof = read(folder / 'grey-r1.json')
+        self.assertEqual(proof['pending_interfaces'], {'d595': 'P22'})
+        self.assertEqual(proof['stage'], 'await_user')
+        self.assertEqual(proof['art'], 'blocked')
+        self.assertEqual(proof['production'], 'pass')
+        self.assertEqual(set(proof['checks'].values()), {'pass'})
+        with zipfile.ZipFile(folder / 'grey-r1.zip') as kit:
+            self.assertEqual(kit.read('build/ten/r1/id').decode(), proof['fingerprint'])
+            for name, (start, end, take) in {
+                'first': ('P11', 'P06', True), 'quick': ('P10', 'P06', False),
+                'back': ('P06', 'P11', False), 'ascent': ('P10', 'P10', False),
+            }.items():
+                raw = kit.read(f'build/ten/r1/{name}.capture.json')
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), proof['movies'][name]['log'])
+                rows = json.loads(raw)
+                self.assertEqual((rows[0]['room'], rows[-1]['room']), (start, end))
+                self.assertEqual(any(row.get('claimed') for row in rows), take)
+                self.assertTrue(all(row['hp'] == 5 and row['t'] == i for i, row in enumerate(rows)))
+                self.assertEqual(any(row.get('H') for row in rows), name == 'ascent')
+                if name == 'ascent':
+                    self.assertEqual(rows[-1]['exit'], 'd595')
+                    hooks = dict.fromkeys(row['hook'] for row in rows if row.get('hook'))
+                    self.assertEqual(list(hooks), [f'ring_{i}' for i in range(1, 6)])
+                else:
+                    self.assertFalse(any(row.get('hook') for row in rows))
+                path = f'tools/room_play/p10/{name}.keys'
+                self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), proof['replay'][path])
+
+    def test_dawn_presentation_does_not_sign_off_the_art(self):
+        current = status(self.data)
+        self.assertIn('新做 10 间、精修 5 间、保留 7 间，待用户审核', current['state'])
+        self.assertEqual({key for key, row in TRIAL.items() if '待审' in row},
+                         {f'P{i:02}' for i in (1, 2, 3, 4, 5, 9, 10, 11, 13, 14, 15, 18, 19, 21, 22)})
+        for key, trial in TRIAL.items():
+            if '待审' in trial:
+                self.assertNotIn('美术已通过', room_packet(self.data, key)['status'])
+
     def test_p11_v2_approved_grey_defers_art(self):
         current = status(self.data)
-        self.assertEqual(current['current'], 'P11')
-        self.assertFalse(current['construction'])
-        self.assertEqual(current['stage'], 'complete')
+        self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒通过')
         self.assertEqual(room_packet(self.data, 'P08')['status'], '灰盒与美术已通过')
-        self.assertEqual(current['scope'], 'P11 v2 蚱蜢巢穴动态灰盒')
-        folder = (ROOT / current['handoff']).parent
+        folder = ROOT / 'docs/project/worklines/plains_p11'
         approval = read(folder / 'v2-approved.json')
         build = read(folder / 'grey-v2.json')
         self.assertEqual(approval['fingerprint'], build['fingerprint'])
         self.assertEqual(approval['decision'], 'approve_grey')
         self.assertEqual(build['user'], approval['decision'])
-        self.assertEqual(build['stage'], current['stage'])
+        self.assertEqual(build['stage'], 'complete')
         self.assertEqual(build['art'], 'blocked')
         self.assertEqual(build['pending_interfaces'], {'d012': 'P10'})
         self.assertIn('先完成剩余灰盒再统一做美术', current['state'])
-        self.assertTrue(current['handoff'].endswith('/plains_p11/scope.md'))
         packet = room_packet(self.data, 'P04')
         self.assertEqual(packet['status'], '灰盒通过')
         self.assertEqual(room_packet(self.data, 'P12')['status'], '灰盒与美术已通过')
@@ -66,8 +124,8 @@ class JourneyReview(unittest.TestCase):
     def test_previous_review_and_approved_atlas_are_preserved(self):
         self.assertEqual(status(self.data)['region_approved'], 'M9.1')
         self.assertEqual(room_packet(self.data, 'P02')['status'], '灰盒通过')
-        self.assertEqual(status(self.data)['version'], 'M14')
-        self.assertIsNone(status(self.data)['next_review'])
+        self.assertEqual(status(self.data)['version'], 'M17')
+        self.assertEqual(status(self.data)['next_review'], '《晨潮》全区画面与实机镜头')
         self.assertIn('右下 d330', room_packet(self.data, 'P02')['detail'])
         self.assertIn('右跳避让', room_packet(self.data, 'P03')['detail'])
         self.assertIn('防高处绕入', room_packet(self.data, 'P03')['detail'])
@@ -105,13 +163,27 @@ class JourneyReview(unittest.TestCase):
         self.assertIn('d007 通 P08', TRIAL['P07'])
         self.assertIn('d016 通 P12', TRIAL['P08'])
         self.assertIn('d007 通 P07', TRIAL['P08'])
-        self.assertIn('d400 未接 P21', TRIAL['P08'])
-        self.assertIn('d008 未接 P09', TRIAL['P08'])
+        self.assertIn('d400 通 P21', TRIAL['P08'])
+        self.assertIn('d008 从 P09 开栓后双向', TRIAL['P08'])
         self.assertIn('d005 通 P06', TRIAL['P05'])
         self.assertIn('d005 通 P05', TRIAL['P06'])
         self.assertIn('d013 通 P12', room_packet(self.data, 'P11')['trial'])
         self.assertIn('d013 通 P11', TRIAL['P12'])
-        self.assertIn('P10 待接', TRIAL['P11'])
+        self.assertIn('d012 通 P10', TRIAL['P11'])
+        self.assertIn('d014 通 P10', TRIAL['P06'])
+        self.assertIn('d595 通 P22', TRIAL['P10'])
+        self.assertEqual(room_packet(self.data, 'P10')['status'], '灰盒通过')
+        for room in ('P21', 'P18', 'P09'):
+            self.assertEqual(room_packet(self.data, room)['status'], '灰盒通过')
+        self.assertIn('d011 领招后通 P09', TRIAL['P18'])
+        for room in ('P14', 'P13', 'P15'):
+            self.assertEqual(room_packet(self.data, room)['status'], '灰盒通过')
+        for left, edge, right in [('P03', 'd017', 'P13'), ('P13', 'd018', 'P14'), ('P13', 'd019', 'P15')]:
+            self.assertIn(f'{edge} 通 {right}', TRIAL[left])
+            self.assertIn(f'{edge} 通 {left}', TRIAL[right])
+        self.assertIn('d595 通 P10', TRIAL['P22'])
+        self.assertEqual(room_packet(self.data, 'P22')['status'], '原生挑战接入')
+        self.assertEqual(set(TRIAL), {f'P{i:02}' for i in range(1, 23)})
         self.assertIn('蚱蜢巢穴', room_packet(self.data, 'P11')['detail'])
         self.assertIn('d003 通 P04', TRIAL['P03'])
         self.assertIn('d004 通 P04', TRIAL['P05'])

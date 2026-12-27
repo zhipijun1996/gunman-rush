@@ -1,12 +1,33 @@
 extends Node2D
+const Dawn = preload("dawn/room.gd")
+const Reeds = preload("dawn/terrace_reeds.gd")
+const Finch = preload("../library/finch.gd")
+var dawn := false
+var hero: Node2D
+var bounds: Rect2
 var ledges=[]
 var room:Node2D
 var t:float
-func setup(lab,_player,_controller,data):
+func setup(lab,player,_controller,data):
 	room=lab
 	z_index=-4
 	ledges=data.ledges
 	set_process(lab.get_meta("capture"))
+	var backdrop := room.get_node_or_null("PlayScenery") as Dawn
+	if backdrop and data.id == "P03":
+		hero = player
+		bounds = FixedWorldProvider.rect(data.bounds)
+		backdrop.visibility_changed.connect(_select_brush.bind(backdrop))
+		_select_brush(backdrop)
+
+func _select_brush(backdrop: Dawn) -> void:
+	# F6 also works while paused. Refresh all three canvases on this draw.
+	dawn = backdrop.visible
+	queue_redraw()
+	for node in room.get_children():
+		if node is Finch:
+			node.dawn = dawn
+			node.queue_redraw()
 
 func _process(_dt):
 	t=float(room.get_meta("tick"))/60
@@ -34,6 +55,10 @@ func plume(p:Vector2,side,f):
 
 func _draw():
 	var field=get_canvas_transform().affine_inverse()*get_viewport_rect()
+	if dawn:
+		# Before the first tick the canvas may still frame the previous room.
+		Reeds.paint(self,t,ledges,bounds if t <= 0 else field,hero)
+		return
 	for a in ledges:
 		if a[1]<field.position.y-40 or a[1]>field.end.y+50:continue
 		var side=-1 if int(a[1]) in [2158,2038,1560,1000,808,445,330] else 1

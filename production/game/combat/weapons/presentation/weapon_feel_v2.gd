@@ -1,6 +1,7 @@
 class_name PlayerWeaponFeelV2
 extends PlayerWeaponFeel
 ## V2 only: actual damage receipts, producer-scoped audio and optional draw leaf.
+const TideVisual = preload("tide_wave_visual.gd")
 var renderer: PlayerWeaponVfxV2
 var _previous_renderer: CanvasItem
 var _previous_audio: Callable
@@ -48,7 +49,9 @@ func _shot(axis: Vector2, serial: int) -> void:
 	var drew_muzzle := false
 	for projectile: PlayerProjectile in controller.shoot_ability._projectiles:
 		if is_instance_valid(projectile) and projectile.shot_id==serial:
-			if projectile.art_kind == &"bullet" and not drew_muzzle and not UnderworldProjectileVisual.enabled(projectile):
+			if projectile.tide_wave != null:
+				_effect(&"wave_launch", controller.shoot_ability.last_muzzle, axis, .25)
+			elif projectile.art_kind == &"bullet" and not drew_muzzle and not UnderworldProjectileVisual.enabled(projectile):
 				_effect(&"muzzle", controller.shoot_ability.last_muzzle, axis, .13)
 				drew_muzzle = true
 			projectile.terrain_impacted.connect(_wall.bind(projectile))
@@ -57,7 +60,10 @@ func _shot(axis: Vector2, serial: int) -> void:
 func _contact(point: Vector2, axis: Vector2, projectile: PlayerProjectile, mode: int) -> void:
 	if not enabled_candidate or projectile.art_kind==&"ice": return
 	# Contact spark alone never claims HP loss; only the receipt plays enemy-hit.
-	_effect(&"contact",point,-axis,profile.contact_seconds,10 if mode==WeaponDefinition.Mode.MACHINE else 14)
+	if projectile.tide_wave != null:
+		_effect(&"wave_contact", point, axis, .32)
+	else:
+		_effect(&"contact",point,-axis,profile.contact_seconds,10 if mode==WeaponDefinition.Mode.MACHINE else 14)
 	# Formal projectiles already emit this contact at their swept collision.
 	# Keep the receipt/cap/lifetime here without stamping the same art twice.
 	if not effects.is_empty(): effects[-1]["formal_contact"]=UnderworldProjectileVisual.enabled(projectile)
@@ -144,7 +150,11 @@ func _draw() -> void:
 	for fx: Dictionary in effects:
 		var p := float(fx.age)/float(fx.life)
 		var center := to_local(fx.point)
-		if fx.kind == &"muzzle":
+		if fx.kind == &"wave_launch":
+			TideVisual.launch(self, center, fx.axis, p)
+		elif fx.kind == &"wave_contact":
+			TideVisual.contact(self, center, fx.axis, p)
+		elif fx.kind == &"muzzle":
 			# The barrel moves immediately under recoil. Attach the ignition to
 			# its displayed tip, then leave the fading gas at the shot origin.
 			var anchor := controller.motor.get_node("CourierVisual") as CourierVisual

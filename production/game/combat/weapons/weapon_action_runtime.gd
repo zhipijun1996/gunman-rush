@@ -4,6 +4,8 @@ extends Node2D
 const PULSE: WeaponDefinition=preload("res://resources/weapons/pulse_gun.tres")
 const ICE: WeaponDefinition=preload("res://resources/weapons/pulse_ice.tres")
 var intro_pulse_owned:=false
+## Opt-in per controller, independent of the earned skill and save data.
+var tide_wave_enabled := false
 var shared_skill_owned:=false
 var _beam_ticks:=0
 signal blast_fired(point: Vector2)
@@ -105,6 +107,18 @@ func skill_definition() -> WeaponDefinition:
 	if definition().tier==3: return definition()
 	if shared_skill_owned: return ICE
 	return PULSE if intro_pulse_owned else null
+
+func touch_skill_direction() -> Vector2:
+	var router := actor().router
+	if not tide_wave_enabled or skill_definition() != PULSE or not router.aim_direction.is_zero_approx():
+		return router.skill_direction()
+	# Read at the touch edge. By the next physics tick the aim finger may be up.
+	var move := router.sample_axes()
+	if not is_zero_approx(move): return Vector2(signf(move), 0)
+	var body := PlayerPresentationRuntime.current_body(actor().motor)
+	if body != null: return Vector2(body.facing, 0)
+	var anchor := actor().motor.get_node("CourierVisual") as CourierVisual
+	return Vector2(anchor.facing, 0)
 
 func begin(direction_value: Vector2, grounded: bool, skill: bool = false) -> bool:
 	var def := definition()

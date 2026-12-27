@@ -35,6 +35,7 @@ var _hook_offset := Vector2.ZERO
 var _hook_direction := Vector2.ZERO
 var _aim_owner: StringName = &"attack"
 var _right_suppressed := false
+var _wave_consumed_release := false
 var radius := 90.0
 var jump_radius := 64.0
 var jump_hit_radius := 76.0
@@ -267,6 +268,7 @@ func handle_touch(event: InputEvent) -> bool:
 				else:
 					right_center = event.position
 					_right_suppressed = false
+					_wave_consumed_release = false
 				_update_stick(region, event.position)
 			queue_redraw()
 			return true
@@ -280,7 +282,12 @@ func handle_touch(event: InputEvent) -> bool:
 				# finger later must not also produce a normal shot.
 				if _captures.values().has(&"right"): _right_suppressed = true
 			elif region==&"skill":
-				router.request_action(&"weapon_skill",router.skill_direction())
+				var runtime := session.controller.shoot_ability.behavior()
+				router.request_action(&"weapon_skill", runtime.touch_skill_direction())
+				# Consume the release even across deadzone crossings. The held stick
+				# still updates aim for the next cast while this one stays locked.
+				if runtime.tide_wave_enabled and runtime.skill_definition() == WeaponActionRuntime.PULSE and _captures.values().has(&"right"):
+					_wave_consumed_release = true
 			elif region == &"hook":
 				_update_stick(&"hook", event.position)
 				if router.grapple_available and not _hook_direction.is_zero_approx():
@@ -293,11 +300,12 @@ func handle_touch(event: InputEvent) -> bool:
 				router.set_jump_held(&"touch", false)
 			elif region == &"right":
 				_update_stick(region, event.position)
-				if not _direction.is_zero_approx() and not _right_suppressed and _aim_owner == &"attack":
+				if not _direction.is_zero_approx() and not _right_suppressed and not _wave_consumed_release and _aim_owner == &"attack":
 					router.primary_release(_direction)
 				_direction = Vector2.ZERO
 				_right_offset = Vector2.ZERO
 				_right_suppressed = false
+				_wave_consumed_release = false
 				_restore_other_aim(&"right")
 				right_center = _right_idle
 			elif region == &"left":
@@ -386,6 +394,7 @@ func _device_changed(source: StringName) -> void:
 	_right_offset = Vector2.ZERO
 	_hook_offset = Vector2.ZERO
 	_right_suppressed = false
+	_wave_consumed_release = false
 	_aim_owner = &"attack"
 	router.aim_mode = &"attack"
 	router.cancel_actions_for(&"shoot_release")
@@ -424,6 +433,7 @@ func _cancel(_reason: String) -> void:
 	_hook_direction = Vector2.ZERO
 	_hook_offset = Vector2.ZERO
 	_right_suppressed = false
+	_wave_consumed_release = false
 	_aim_owner = &"attack"
 	_vertical_ready = true
 	update_layout()

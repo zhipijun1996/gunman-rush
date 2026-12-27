@@ -17,7 +17,14 @@ HISTORY = {
     'return': '已接触获得能力后折返',
 }
 MODES = {'solo': 1, 'duo': 2, 'studio': 4}
+# Only attached by an explicit visit contract. Keep the original open briefs usable.
+RETURN_VISITS = {
+    'from_factory': ('P14', '从右侧齿轮工城回到熟悉的开阔草原，主要用沿途景象让人感到这种变化，路上遇到一些怪物。'),
+    'homeward': ('P13', '从右侧回到草原，左行是回家的老路，向下是继续探索的路。用整房景物让人认得方向，路上遇到一些怪物。'),
+    'to_caverns': ('P15', '从上方草原走向下方蕈灯地穴，让沿途的景象勾起继续深入的期待，遇见一些怪物，回望仍认得归路。'),
+}
 EXPERIENCES = {
+    **{key: text for key, (_, text) in RETURN_VISITS.items()},
     'company': '从哪头进来，即使不搭乘也要在穿越时看懂风铃平原生灵带来的危险，利用高低空间主动应对，愿意靠近的人能凭一枪把戒备变成借力，认出何时能站稳、分开后它去了哪里，真正随它走过一段再择机跃离，亲手拿到一枚可错过的金币。',
     'seek': '让玩家在探索整间房时，通过观察和简单的挑战有所收获。',
     'fork': '让玩家在探索整间房时，凭观察发现两条走法不同的路。每条路上都有简单的挑战，各通向一份收获。',
@@ -102,7 +109,9 @@ def plan(contract, *, room=None):
     result = program(contract.get('mission', {}), room=room)
     if 'experience' in contract:
         key = contract['experience']
-        require(isinstance(key, str) and key in EXPERIENCES, 'experience 只接受 seek、fork、company')
+        require(isinstance(key, str) and key in EXPERIENCES, '未知的 experience 体验委托')
+        if key in RETURN_VISITS:
+            require(room == RETURN_VISITS[key][0], '回程委托与房间不匹配')
         result['experience'] = key
         result['brief'] = EXPERIENCES[key]
     return result

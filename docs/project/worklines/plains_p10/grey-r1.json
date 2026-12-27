@@ -1,0 +1,76 @@
+{
+  "room": "P10",
+  "version": "r1",
+  "fingerprint": "1f9afebe214811abc327166424611e62703365abd62bfcb62733205cbad4f843",
+  "stage": "await_user",
+  "production": "pass",
+  "art": "blocked",
+  "pending_interfaces": {
+    "d595": "P22"
+  },
+  "user": "pending",
+  "movies": {
+    "first": {
+      "steps": 1381,
+      "source": "P11",
+      "target": "P06",
+      "take": true,
+      "video": "2a894fcd465ccb7cbb76797734afde2ec2ff3adb16560605ae4a324e3da0868d",
+      "log": "279a7d100a0856e5e867d0ecf3e4186e31ac5b82318964ff47034bed36793960"
+    },
+    "quick": {
+      "steps": 615,
+      "source": "P10",
+      "target": "P06",
+      "take": false,
+      "video": "8f4ac3d6a75675e9d2c97c8f1a1b5e781ac6ab38a5631600191607b9bb944caf",
+      "log": "24855a98e3c15d824bfe0e40745b0dfb936128664889d545fea8a6351b72f927"
+    },
+    "back": {
+      "steps": 827,
+      "source": "P06",
+      "target": "P11",
+      "take": false,
+      "video": "b67b78ecbbf5e2e5846437ab18e3311c11bd3289a661f04089f830656aeff3da",
+      "log": "3de4e0aa2ce12018385527b2db976642b6487d973614d863467c36e7f9979647"
+    },
+    "ascent": {
+      "steps": 1135,
+      "source": "P10",
+      "target": "P10",
+      "take": false,
+      "video": "8bd5940ef6fe77d192128520a747e4fe65bd4e328da204eae960a88ee7643e4f",
+      "log": "9b56565ab7d1e5d85da57f91cf18b46b8864f096b8b46f101f64d92f1843cbed"
+    }
+  },
+  "panorama": "1e9b1c2faa2f98959a74bec32ccc8c7dde67cd437c9568bb25a618e1b6ba6e05",
+  "checks": {
+    "art_review": "pass",
+    "gameplay_review": "pass",
+    "quality": "pass",
+    "director": "pass",
+    "duty": "pass"
+  },
+  "replay": {
+    "tools/room_play/p10/ascent.keys": "5797996209623f45a6f942130e7a7969bdc73e6656d5c451dc4e1ddbb0908434",
+    "tools/room_play/p10/back.keys": "bd8584cad2d6b060d4f50da37bf7ebe5f0850868296ab0f15f05da15a0c05c56",
+    "tools/room_play/p10/first.keys": "3622ae2750ca6b32852cbb132ff3e7e004aeabc6ca8a9279b3ba5bf79bf36672",
+    "tools/room_play/p10/quick.keys": "4492cb148e27f029fd491fd1e80ead69ba9f748a3d0b9e17e153d49253d40153"
+  },
+  "sources": {
+    "production/game/room_play/replay.gd": "7f38fc27868868c9ce52d6496723a9814c12bc426bc2bd1eb224464d2d652082",
+    "production/game/room_play/run.gd": "93832556df2fb694dc97742f1113e37a15c2f54fc9a11a9b92b4f1a70b6e1b99",
+    "production/game/room_play/stage/host.gd": "83fd999d48235c872974b3653f483186bca952a3636b0f389da8c49176fc51a7",
+    "production/game/room_play/stage/p10.gd": "88c9101b2d6f492e93185f5a3ba88ea3dbdc45d26b4a9a08bce07084ff154fa1",
+    "production/game/room_play/stage/p10_camera.gd": "4c82ec6a6d9bc514847ec44bbaff9e124636f7bdcfadae0604e7698156108dcf",
+    "production/game/room_play/stage/p10_view.gd": "af0c2c49eaabea17d127b228f4c4541ec43f1406470fed925ee17e178a007e18",
+    "production/game/room_play/stage/record.gd": "155c55953142e9360e0efdd953e3e795048ad189946dd7bfdebf4887fda800cf",
+    "production/rooms/world/P06.json": "b419df9f080228ce06b683a5120220f30438ebdce13a907b9699061d21b8fd29",
+    "production/rooms/world/P10.json": "e3ad4deb9fcd973d8acbb3c7eaa1348ee453c36110f061d9453fd1a421e7546d",
+    "production/rooms/world/P11.json": "44319c5c287207e300f1f73d399908fe16d171aef99316e966283a63065c1c2e",
+    "tools/room_play/p10/ascent.keys": "5797996209623f45a6f942130e7a7969bdc73e6656d5c451dc4e1ddbb0908434",
+    "tools/room_play/p10/back.keys": "bd8584cad2d6b060d4f50da37bf7ebe5f0850868296ab0f15f05da15a0c05c56",
+    "tools/room_play/p10/first.keys": "3622ae2750ca6b32852cbb132ff3e7e004aeabc6ca8a9279b3ba5bf79bf36672",
+    "tools/room_play/p10/quick.keys": "4492cb148e27f029fd491fd1e80ead69ba9f748a3d0b9e17e153d49253d40153"
+  }
+}

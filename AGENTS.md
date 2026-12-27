@@ -1,4 +1,6 @@
-# Gunman Rush 开发入口
+# Gunman Rush
+
+游戏技能只用仓库 `.agents/skills/`，禁用账号版。
 
 **子 Agent** 只读包内流程、技能、输入和写集。盲审只看脱敏玩家材料和首遇说明。禁读历史、未获派同轮作品或其他专业全文。缺信息只报缺口与用途。不改旁支、不提交、不再委派。
 
@@ -6,7 +8,7 @@
 
 **区域**按[创意与期待](docs/project/idea_selection.md)征集，用户选定授权才[深化](docs/project/region_creation.md)。跨区或全局分歧才派 global_director。同区沿用 region_director，职责可空。region_review 另开独审。核 clock-world-explorer 锁包轮廓、开口和进度。区域方向、重大变更和最终里程碑由用户确认。
 
-**风铃平原**先取 `python3 tools/m9/journey.py status`。灰盒通过 [P04](docs/project/worklines/plains_p04/scope.md)、[P11 v2](docs/project/worklines/plains_p11/scope.md)（西口待 P10 联验）。剩余灰盒全过再做美术。[P16/17/20](docs/project/worklines/plains_rewards/scope.md)灰盒、美术通过。[M12.13](docs/project/worklines/plains_m12/production.md)待审，禁换默认战役。合流后按[房源](docs/project/worklines/plains_m12/routing.md)派工。暂停新机制，跨区备选未授权。
+**风铃平原**先取 `python3 tools/m9/journey.py status`。统一试玩 22 间[正式美术](docs/project/worklines/plains_dawn/scope.md)已通过，P22 沿用原生牧风者。逐房验收见任务表。[M12.13](docs/project/worklines/plains_m12/production.md)待审，禁换默认战役。合流后按[房源](docs/project/worklines/plains_m12/routing.md)派工。暂停新机制，跨区备选未授权。
 
 **整房**依用户期待或明确自由授权，按[单房队列](docs/project/room_queue.md)逐房同深度顺排，按需定案数。自由房不预设，体验房保感受，关键房保场所与叙事。首稿与初选 director 分人新开，只收专用匿名包，禁发区域稿、旧例、房名或原始 work_room 输出。盲测与复评按[材料隔离](docs/project/panel.md)。
 
@@ -20,4 +22,4 @@
 
 - [任务表](docs/project/tasks.md)记进度，`docs/project/worklines/` 记录结果和下一步。以最终交付件维护正文、Definition 和[消费者](docs/project/module_map.md)。
 - 正式工程 `production/`，根工程复玩冻结平原。按[内容通道](docs/data/world/content_channel.md)核边界，落脚与镜头实机验证。PlayerMotor 管运动，各系统提交伤害、掉落、存档，视听只观察已接受事件。保留稳定实例 ID、带类型端口、同次状态提交、几何与外观分工。
-- [房间奖励](docs/project/rewards.md)复用收集要素或金币，标 `rewards: true`。按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)投递 worker.read，不加载同名账号版。按需跑 tools/ check_ordinary_rooms.py、check_content_channel.py、check_docs.py。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。
+- [房间奖励](docs/project/rewards.md)复用收集要素或金币，标 `rewards: true`。按[制作方法](docs/bible/room_authoring.md#接续与阶段验收)投递 worker.read。按需跑 tools/ check_ordinary_rooms.py、check_content_channel.py、check_docs.py。单房用 `python3 tools/room_review/room_production.py check 房号 --stage delivery`，冻结版用 `python3 tools/ci.py`。

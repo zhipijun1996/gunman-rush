@@ -1,6 +1,8 @@
 extends "../library/bell_art.gd"
 const Bell = preload("../library/bell.gd")
 const Brush = preload("../library/bell_art.gd")
+const Dawn = preload("dawn/room.gd")
+var grain_art := preload("dawn/canal_grain.gd").new()
 var foreground: Brush
 
 const SHORE := preload("res://rooms/plains/dawn/basalt.png")
@@ -49,6 +51,22 @@ func setup(lab,p,ctrl,_data):
 	foreground = Brush.new()
 	add_child(foreground)
 	foreground.draw.connect(func(): foreground.flash(muzzle,aim,t-shot_at))
+
+	# The actors also serve the study. Switch only their paint, including
+	# when the first draw happens before the next physics tick.
+	var backdrop := room.get_node_or_null("PlayScenery") as Dawn
+	if backdrop and _data.id == "P02":
+		backdrop.visibility_changed.connect(_select_brush.bind(backdrop))
+		_select_brush(backdrop)
+
+func _select_brush(backdrop: Dawn) -> void:
+	dawn = backdrop.visible
+	queue_redraw()
+	art.queue_redraw() # The leaf cover also changes depth while the room is paused.
+	for node in get_children():
+		if node is Bell:
+			node.dawn = dawn
+			node.queue_redraw()
 
 func phase(next:String):
 	mode=next
@@ -134,11 +152,11 @@ func warning_knot(x:int,dir:int):
 	for i in [-1,1]:
 		draw_line(top+Vector2(0,12),top+Vector2(i*4,17+(i+1)*2),Color("744333"),2.5,true)
 
-func ear_bag():
+func ear_bag(field: Rect2):
 	warning_knot(1680,-1)
 	warning_knot(1950,1)
 	for x in [1385,1963]:
-		draw_sack(x)
+		draw_sack(x, field)
 	for j in 6:
 		var p:=fposmod(t+12*j,135.)/119.
 		if p<1.:
@@ -147,7 +165,23 @@ func ear_bag():
 	snag(1934,825,1)
 	snag(1422,825,-1)
 
-func draw_sack(x:float):
+func draw_sack(x: float, field: Rect2) -> void:
+	if dawn:
+		if field.grow(50).has_point(Vector2(x,Y+40)):
+			grain_art.sack(self, x, Y, t)
+	else:
+		_study_sack(x)
+	if x>1500: return
+	for i in 7:
+		var u:=fposmod(t+11*i,125)/97.
+		if u>1: continue
+		var left_x:=1371-63*sin(u*1.8)+8*sin(u*11+i)
+		var pos:=Vector2(left_x,755+312*u*u)
+		husk(pos,1.6+u*5+i,clampf((1.-u)*15,0.,1.))
+		if u>.925:
+			draw_circle(Vector2(left_x,1067),6,Color(1,1,.54,.6*sin((u-.925)*PI/.075)))
+
+func _study_sack(x: float) -> void:
 	for side in [-1,1]:
 		var start:=Vector2(x+side*34,Y+8)
 		draw_line(start,Vector2(x+side*10,723),Color("553831"),3.1,true)
@@ -159,15 +193,6 @@ func draw_sack(x:float):
 	grain(Vector2(x,741),.4)
 	for i in 3:
 		grain(Vector2(x-6+i*6,719-i*2),-.45+i*.51)
-	if x>1500: return
-	for i in 7:
-		var u:=fposmod(t+11*i,125)/97.
-		if u>1: continue
-		var left_x:=1371-63*sin(u*1.8)+8*sin(u*11+i)
-		var pos:=Vector2(left_x,755+312*u*u)
-		husk(pos,1.6+u*5+i,clampf((1.-u)*15,0.,1.))
-		if u>.925:
-			draw_circle(Vector2(left_x,1067),6,Color(1,1,.54,.6*sin((u-.925)*PI/.075)))
 
 func chevron(x:float,y:float,h:float,opacity:float):
 	for j in 2:
@@ -323,16 +348,19 @@ func _visible_field() -> Rect2:
 func _draw():
 	var field := _visible_field()
 	if field.position.x<740:
-		for i in 64:
-			var p:=Vector2(247+i*7,Y)
-			var v:=Vector2(8+4*sin(t*.061+.1*i),-8-11*absf(sin(41*i)))
-			if i>=26 and i<=30: v.x=-v.x*1.4
-			draw_line(p,p+v,Color("709046"),1.7)
-			draw_line(p+.69*v,p+v,Color("fff3ab"),2.4)
+		if dawn:
+			grain_art.meadow(self, field, Y, t, player.position)
+		else:
+			for i in 64:
+				var p:=Vector2(247+i*7,Y)
+				var v:=Vector2(8+4*sin(t*.061+.1*i),-8-11*absf(sin(41*i)))
+				if i>=26 and i<=30: v.x=-v.x*1.4
+				draw_line(p,p+v,Color("709046"),1.7)
+				draw_line(p+.69*v,p+v,Color("fff3ab"),2.4)
 		low_slope()
 		lesson()
 	if field.end.x>1275:
-		ear_bag()
+		ear_bag(field)
 		if field.end.y>810: underpass()
 	if mode=="jump":
 		if age>=21:
@@ -350,6 +378,9 @@ func _draw():
 func veil():
 	var field := _visible_field()
 	if field.position.x>610 or field.end.y<1150: return
+	# Open leaves hang below the bank, behind the boots. Keep the study
+	# and the unopened cover on their original foreground layer.
+	art.z_index = 0 if dawn and open>0 else 14
 	# Keep the closed leaves low against the grass and hide the shaft edges.
 	if open<1.:
 		# Continue the bank's grain across the concealed shaft and carry
@@ -358,6 +389,9 @@ func veil():
 		for pair in [[1266,611,44],[1310,0,101]]:
 			var uv := Rect2(Vector2(349,pair[1])*k,Vector2(102,pair[2])*k)
 			art.draw_texture_rect_region(SHORE,Rect2(349,pair[0],102,pair[2]),uv,Color(Color.WHITE,1.-open))
+	if dawn and open>0:
+		grain_art.bank(art, open, t)
+		return
 	for dir in [-1,1]:
 		for i in 23:
 			var stem:=Vector2(400+dir*(52+(i*13)%45),1278+i*2.6)

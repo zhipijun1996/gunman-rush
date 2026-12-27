@@ -1,6 +1,7 @@
 class_name PlayerWeaponFeelProjectile
 extends Node2D
 ## A leaf on the real swept projectile. Original leaf survives for exact OFF.
+const TideVisual = preload("tide_wave_visual.gd")
 var projectile: PlayerProjectile
 var previous: CanvasItem
 var previous_visible := true
@@ -25,6 +26,9 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	if not active or not is_instance_valid(projectile): return
+	if projectile.tide_wave != null:
+		TideVisual.paint(self, projectile)
+		return
 	if projectile.art_kind==&"ice":
 		UnderworldProjectileVisual.paint(self,projectile.direction,projectile.radius,projectile._age,projectile.trail,&"ice",true,true)
 		return

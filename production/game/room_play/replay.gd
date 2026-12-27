@@ -33,7 +33,18 @@ func drive(router: InputRouter, active: bool) -> void:
 	if not edge: return
 	if "D" in keys: router.request_action(&"drop_through")
 	if "E" in keys: router.request_action(&"interact")
-	if "F" in keys:
+	# A tap releases E / right mouse on the first tick. Aim is relative
+	# to the hook origin, just like KeyboardMouseAdapter.world_hook_direction.
+	if "H" in keys and router.grapple_available:
+		var aim := Vector2(command[2],command[3]) if command.size() >= 4 else Vector2.UP
+		router.cancel_actions_for(&"shoot_release")
+		router.set_aim(SOURCE,aim,false)
+		router.request_action(&"grapple",aim)
+	elif "S" in keys:
+		var dir := Vector2(command[2],command[3]) if command.size() >= 4 else Vector2.RIGHT
+		router.set_aim(SOURCE,dir,false)
+		router.request_action(&"weapon_skill",dir)
+	elif "F" in keys:
 		var dir := Vector2(command[2],command[3]) if command.size() >= 4 else Vector2.DOWN
 		router.set_aim(SOURCE,dir,false)
 		router.primary_release(dir)

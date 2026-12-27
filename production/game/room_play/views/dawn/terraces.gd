@@ -14,14 +14,29 @@ func landscape() -> void:
 	wash(Rect2(-20,1480,1450,1412),Color("40678a00"),Color("3e818eae"))
 	rays(sun,1570,.091)
 	_terraces()
+	_low_sunlight()
 	for door in g.sides: _post(door)
 	streamers(Vector2(145,465),Vector2(714,127),112,70)
 	streamers(Vector2(730,835),Vector2(1212,671),108,65)
 	streamers(Vector2(143,1461),Vector2(705,1396),92,63)
 	streamers(Vector2(396,2312),Vector2(736,2203),102,42)
 
+# The last pink bank across the canal catches the west opening. Its light
+# falls across the near paddy and dies before the first climb.
+func _low_sunlight() -> void:
+	if not view.intersects(Rect2(0,1890,720,580)): return
+	place(74,2159,.19)
+	draw_texture_rect(halo,Rect2(-710,-252,1420,504),false,Color("ff90a274"))
+	draw_texture_rect(halo,Rect2(-423,-74,1040,230),false,Color("ffb7a74a"))
+	draw_texture_rect(halo,Rect2(-356,-33,820,111),false,Color("ffd9bb43"))
+	reset()
+
 func _terraces() -> void:
 	var drift := travel*Vector2(.09,.142)
+	# Cull whole bank segments with enough overhang for the longest ripple.
+	var start := maxi(0,floori((view.position.x+162-drift.x-36)/21.))
+	var stop := mini(84,ceili((view.end.x+162-drift.x+36)/21.)+1)
+	if stop-start<2: return
 	for j in 8:
 		var y := 1444+j*153+drift.y
 		if y<view.position.y-247 or y>view.end.y+94: continue
@@ -29,10 +44,10 @@ func _terraces() -> void:
 		var opacity := .14+.022*j
 		var ridge := Color(Color("2c5269"),opacity)
 		var light := Color(Color("ffcd94"),opacity+.14)
-		for i in 84:
+		for i in range(start,stop):
 			var x := i*21-162+drift.x
 			var a := Vector2(x,y+46*sin(x*.006+j*1.3)+36*cos(x*.009-j*.57))
-			if i:
+			if i>start:
 				var b := points[-1]
 				var d := Vector2(0,98)
 				var blank := Color(ridge,0)

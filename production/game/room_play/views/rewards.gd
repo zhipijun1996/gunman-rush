@@ -14,6 +14,14 @@ func setup_rewards(data: Dictionary) -> void:
 		coin_amount = data.coin_amount
 	if get_parent().get_meta("gear") == 0 and data.has("gear"): gear = FixedWorldProvider.point(data.gear)
 
+# WorldParts has published the receipt before acquisition pauses the scene.
+# Remove just the gear. The standalone camera still animates its own pickup.
+func refresh_gear(_revision: int) -> void:
+	if gear == Vector2.ZERO or not get_parent().get_meta("gear"): return
+	gear_taken = int(get_parent().get_meta("tick"))
+	gear = Vector2.ZERO
+	queue_redraw()
+
 func _process(_delta: float) -> void:
 	tick = int(get_parent().get_meta("tick"))
 	if get_parent().get_meta("gear") > 0 and gear_taken < 0: gear_taken = tick

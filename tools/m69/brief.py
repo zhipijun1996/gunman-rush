@@ -54,6 +54,11 @@ def card(room):
     if kind == '开放' and soft:
         raise ValueError('开放房不能预填体验')
     duties = {f'职责{i}': text for i, text in enumerate(hard, 1)}
+    if room == 'P09':
+        # Current border commission. Preserve destinations, leave the route and reveal open.
+        duties.update(东行='右口即将进入齿轮工城。让玩家从整房的环境变化中对前方产生期待。',
+                      回镇='左上口回小镇，值得主动探索。由本侧主动开闩后双向通行。')
+        soft = '让整片空间都值得走或看，玩家可以自己决定继续向东还是先回镇休息。'
     if room == 'P22':
         # The two shutters of the former arena are not two exterior doors.
         duties.update(封场='战中临时封闭房内战场，不能穿过或绕开。',

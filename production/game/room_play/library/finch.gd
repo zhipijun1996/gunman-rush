@@ -1,13 +1,25 @@
 extends Node2D
 ## Optional skin. Read the same target and warning time as the live attack.
 const Dive = preload("fixed_dive.gd")
+const Plumage = preload("finch_dawn.gd")
 var attack: Dive
+var dawn := false
+var defeat_at := -1
 const BELL = preload("res://assets/audio/ambience_v1/plains_chime_a.wav")
 
 func setup(behavior: Dive) -> void:
 	attack = behavior
 	z_index = -2
 	attack.chime.connect(ring)
+	attack.actor.defeated.connect(func(_actor): defeat_at = get_parent().get_meta("tick"))
+
+func paint_tick() -> int:
+	# The room runs during arrivals while the diver waits. Keep the original
+	# study clock, but read the live flight for the finished warning and wings.
+	if not dawn: return get_parent().get_meta("tick")
+	if defeat_at < 0: return attack.tick
+	# A defeated actor stops ticking. Let only its last hit rays finish.
+	return attack.tick + int(get_parent().get_meta("tick")) - defeat_at
 
 func _physics_process(_delta: float) -> void:
 	queue_redraw()
@@ -25,7 +37,7 @@ func patch(a,c):
 	draw_colored_polygon(PackedVector2Array(a),Color(c))
 
 func _draw():
-	var tick: int = get_parent().get_meta("tick")
+	var tick := paint_tick()
 	var b := attack
 	var p:Vector2=b.actor.motor.position
 	var age:int=tick-b.since
@@ -65,6 +77,10 @@ func _draw():
 	if swift:
 		for i in 4:
 			draw_line(Vector2(-16,6*i-10),Vector2(-44-8*(i%2),6*i-10),Color("fffbccbf"),2)
+	if dawn:
+		Plumage.paint(self,tick,b)
+		draw_set_transform(Vector2.ZERO)
+		return
 	patch([Vector2(-8,-2),Vector2(-35,-7),Vector2(-28,0),Vector2(-36,6),Vector2(-8,9)],ink)
 	draw_circle(Vector2.ZERO,18,Color(ink))
 	draw_circle(Vector2.ZERO,16,Color(coat))

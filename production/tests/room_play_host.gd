@@ -30,6 +30,34 @@ func walk(code: Key, target: String) -> void:
 	await frames(2)
 	check(visit.data.id == target,"Expected "+target+" after walking from previous seam")
 
+func forest_latch() -> void:
+	# Only the legacy forest-side arrival can operate d223.
+	options.view = ""
+	next_room = ["P01","left"]
+	await frames(4)
+	var gate := visit.parts.west
+	var wall := gate.wall
+	press(KEY_D,true)
+	await frames(63)
+	press(KEY_D,false)
+	await frames(4)
+	check(gate.at_latch() and gate.arch.visible and wall.collision_layer==1,"reach the closed forest gate")
+	press(KEY_UP,true)
+	await frames(10)
+	press(KEY_UP,false)
+	press(KEY_F6,true)
+	await frames(2)
+	press(KEY_F6,false)
+	check(not gate.arch.visible and gate.lift>0 and gate.lift<gate.CLEAR and wall.position.y==902-gate.lift
+		and wall.collision_layer==1,"study follows a moving locked gate")
+	await frames(2)
+	press(KEY_F6,true)
+	await frames(2)
+	press(KEY_F6,false)
+	await frames(16)
+	check(visit.parts.west==gate and gate.wall==wall and gate.arch.visible and gate.lift==gate.CLEAR
+		and wall.collision_layer==0,"same gate finishes rising in the painted view")
+
 func _start() -> void:
 	_prepare(["P02","left","legacy","hp=3","energy=77","ammo=1","coins=5","gear=1","W","discovered"])
 	await frames(3)
@@ -70,5 +98,6 @@ func _start() -> void:
 	press(KEY_F5,false)
 	await frames(2)
 	check(not stopped and visit.entry == "p04" and visit.player.is_on_floor(),"Failed to retry at boundary")
+	await forest_latch()
 	print("room_play_host: %d checks, %d failures" % [checks,failures])
 	quit(int(failures > 0))

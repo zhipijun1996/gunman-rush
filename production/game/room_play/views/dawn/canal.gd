@@ -9,6 +9,7 @@ func landscape() -> void:
 	mill(2287,691,.33,.59,Vector2(.19,.27))
 	mill(1543,683,.21,.48,Vector2(.19,.27))
 	field(1,Vector2(-112,538),Vector2(1,.92))
+	_east_hollow()
 	field(3,Vector2(-134,661),Vector2(1.02,.82))
 	rays(sun,860,.107)
 	wash(Rect2(-30,660,2830,470),Color("62a4af00"),Color("619a9e"))
@@ -36,6 +37,28 @@ func landscape() -> void:
 		glow(Vector2(well[1],well[2]),93,"e7ffc8",.36)
 	streamers(Vector2(22,257),Vector2(983,25),166,94)
 	streamers(Vector2(1469,-8),Vector2(2399,332),123,77)
+
+# A little of the blue valley air gathers against the last rise. Track
+# the middle bank so the haze slips behind the closer pink heads.
+func _east_hollow() -> void:
+	var drift: Vector2 = travel*Dawn.PARALLAX[1]
+	if view.end.x<1670+drift.x or view.end.y<593+drift.y or view.position.y>1000+drift.y: return
+	var crest := [736.,720.,716.,700.,683.,656.,624.,603.,594.,603.,628.,676.]
+	var depths := [0.,42.,104.,247.]
+	var tint := [Color("45949e00"),Color("39869756"),Color("397b91ad"),Color("669ba600")]
+	for i in range(1,crest.size()):
+		var a := drift+Vector2(1570+100*i,crest[i-1])
+		var b := drift+Vector2(1670+100*i,crest[i])
+		if a.x>view.end.x or b.x<view.position.x: continue
+		var near := smoothstep(1670,2480,a.x-drift.x)
+		var far := smoothstep(1670,2480,b.x-drift.x)
+		for j in range(1,depths.size()):
+			var u: Vector2 = Vector2.DOWN*depths[j-1]
+			var v: Vector2 = Vector2.DOWN*depths[j]
+			var top: Color = tint[j-1]
+			var foot: Color = tint[j]
+			draw_polygon([a+u,b+u,b+v,a+v],[Color(top,top.a*near),Color(top,top.a*far),
+					Color(foot,foot.a*far),Color(foot,foot.a*near)])
 
 func _spokes(at: Vector2,radius: float) -> void:
 	at += travel*Vector2(.052,.068)

@@ -237,11 +237,17 @@ class GreyGate(unittest.TestCase):
         self.assertEqual(self.cmd('art')['art'], 'allowed')
 
 
-    def test_town_review_binds_actual_trial_layout_and_both_neighbours(self):
+    def test_town_review_binds_actual_trial_layout_and_current_neighbours(self):
         town = gate.production.interfaces("P08")
-        self.assertEqual(town["connected"], {"d007": "P07", "d016": "P12"})
-        self.assertEqual(town["pending"], {"d008": "P09", "d400": "P21"})
-        for key in ["P07", "P08", "P12"]:
+        self.assertEqual(town["connected"], {"d007": "P07", "d016": "P12", "d008": "P09", "d400": "P21"})
+        self.assertEqual(town["pending"], {})
+        crossroads = gate.production.interfaces("P09")
+        self.assertEqual(crossroads["connected"], {"d008": "P08", "d011": "P18"})
+        self.assertEqual(crossroads["pending"], {"d220": "G01"})
+        self.assertEqual(gate.production.interfaces("P18")["connected"]["d011"], "P09")
+        for key in ["P08", "P09", "P18"]:
+            self.assertIn("production/game/room_play/stage/p09.gd", gate.production.interfaces(key)["sources"])
+        for key in ["P07", "P08", "P09", "P12", "P21"]:
             self.assertIn("production/game/room_play/stage/p08.gd",
                           gate.production.interfaces(key)["sources"])
         self.assertIn("production/rooms/world/P08.json", town["sources"])
@@ -279,8 +285,8 @@ class GreyGate(unittest.TestCase):
         from copy import deepcopy
         self.version = self.sp.solo()
         scope = self.cmd('status')['interfaces']
-        self.assertEqual(scope['connected'], {'d005': 'P05', 'd006': 'P07'})
-        self.assertEqual(scope['pending'], {'d014': 'P10', 'd224': 'F16'})
+        self.assertEqual(scope['connected'], {'d005': 'P05', 'd006': 'P07', 'd014': 'P10'})
+        self.assertEqual(scope['pending'], {'d224': 'F16'})
         row = self.sp.production_row(self.version)
         with self.assertRaises(ValueError):
             self.cmd('production', **row)
@@ -289,7 +295,7 @@ class GreyGate(unittest.TestCase):
         self.sp.pass_duties(self.version)
         with self.assertRaisesRegex(ValueError, '接缝'):
             self.sp.report(self.version, 'director')
-        for path in [('art', 'depth'), ('pending', 'd014'), ('seams', 'd005'), ('seams', 'd006', 'out'),
+        for path in [('art', 'depth'), ('pending', 'd224'), ('seams', 'd014'), ('seams', 'd005'), ('seams', 'd006', 'out'),
                      *(('seams', 'd005', 'back', key) for key in
                        ('offset', 'passage', 'landing', 'readability', 'trace', 'video', 'segment'))]:
             bad = deepcopy(row)
@@ -302,7 +308,7 @@ class GreyGate(unittest.TestCase):
         copied = deepcopy(row['seams'])
         copied['d005']['back'] = copied['d005']['out']
         for bad in (dict(fingerprint='old'), dict(basis='frames'), dict(reviewer='author'), dict(seams=copied),
-                    dict(seams=dict(row['seams'], d014=row['seams']['d005']))):
+                    dict(seams=dict(row['seams'], d224=row['seams']['d005']))):
             with self.assertRaises(ValueError):
                 self.cmd('production', **(row | bad))
         self.cmd('production', **row)

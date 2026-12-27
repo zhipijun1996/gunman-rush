@@ -2,6 +2,7 @@ class_name BellstriderEncounter
 extends WindkeeperEncounter
 ## Encounter-owned clock, immutable selected groups, and shared articulated rig.
 ## Damage statistics observe accepted Health transactions and never choose states.
+var pressure_high_ground := false
 var pattern_index := 0  # Completed groups, retained for existing observers.
 var locked_point := Vector2.ZERO
 var volley := 0
@@ -476,6 +477,10 @@ func selection_weights() -> Dictionary:
 	var high := elevation >= _config().elevated_height
 	var near := dx < _config().near_distance
 	var camping := _camp_age >= _config().camping_seconds
+	# Only committed perches qualify. A jump across the same height still
+	# gets the regular choice. Never redirect a warning already in progress.
+	if pressure_high_ground and camping and high and _target is CharacterBody2D and _target.is_on_floor():
+		return {&"roll": 0.0, &"ring": 0.0, &"lob": 1.0}
 	var weights := {
 		&"roll": 3.6 if dx > _config().near_distance else 1.0,
 		&"ring": 3.8 if near and not high else 1.0,

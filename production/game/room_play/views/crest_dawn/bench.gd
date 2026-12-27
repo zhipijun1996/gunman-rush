@@ -1,0 +1,55 @@
+extends "res://rooms/plains/p06/visual/paint.gd"
+## A spindle seat on the sheltered side. Its two copper terminals line
+## up with the actual contact arcs of the native station.
+const INK := Color("212039")
+const RUST := Color("93504a")
+const SUNSET := Color("f7ad6a")
+const HONEY := Color("ffe9a3")
+const WOOD := Color("35616a")
+
+func _draw() -> void:
+	var seat := Vector2(0,5)
+	oval(Vector2(0,17),28,2.,Color("1e1b3d79"))
+	for side in [-1.,1.]:
+		draw_set_transform(Vector2.ZERO,0,Vector2(side,1))
+		var a := Vector2(16,-22)
+		var b := Vector2(18,14)
+		var heel := Vector2(21,17)
+		line([a,b,heel],INK,6.5)
+		line([a,b,heel],RUST,3.2)
+		beam(a+Vector2(1,0),b+Vector2(1,0),1.,SUNSET)
+		l(Vector2(14,17),Vector2(23,17),INK,2.7)
+		var rail := PackedVector2Array()
+		for i in 13:
+			var t := i/12.
+			rail.append(Vector2(0,-31).bezier_interpolate(Vector2(7,-28),Vector2(11,-22),a,t))
+		line(rail,INK,5.2)
+		line(rail,RUST,3.3)
+		line(rail,HONEY,1.2)
+		dot(a,5.1,INK)
+		dot(a,3.8,SUNSET)
+		dot(a,2.7,WOOD)
+		dot(a,1.4,HONEY)
+		for k in 3:
+			var toe := Vector2(4+k*4,4)
+			var edge := Vector2(1+k*6,-28+4*k)
+			l(toe,edge,INK,3.)
+			l(toe,edge,WOOD,1.68)
+			beam(edge,toe.lerp(edge,.33),1.,SUNSET)
+		var arm := Vector2(23,-4)
+		line([Vector2(17,2),arm,arm+Vector2(-1,-4)],INK,4.1)
+		l(arm,Vector2(17,2),SUNSET,1.92)
+		l(arm+Vector2(-5,-3),arm+Vector2(3,-3),INK,4.2)
+		l(arm+Vector2(-5,-4),arm+Vector2(3,-4),HONEY,1.21)
+	reset()
+	p([Vector2(-23,1),Vector2(23,1),Vector2(21,8),Vector2(-21,8)],INK)
+	l(seat+Vector2(-22,-2),seat+Vector2(22,-2),RUST,3.4)
+	l(seat+Vector2(-22,-3),seat+Vector2(22,-3),HONEY,1.57)
+	for i in 5:
+		var q := Vector2((i-2)*8,5)
+		beam(q,q+Vector2(6,-1),.73,SUNSET)
+	var mark := Vector2(0,-28)
+	dot(mark,6.2,INK)
+	dot(mark,4.9,RUST)
+	ring(mark,4.,HONEY,.96)
+	p([mark-Vector2(0,3.6),mark+Vector2(2,0),mark+Vector2(0,3.6),mark-Vector2(2,0)],HONEY)
