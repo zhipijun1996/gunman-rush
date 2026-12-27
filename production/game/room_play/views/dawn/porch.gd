@@ -2,6 +2,7 @@ extends RefCounted
 ## P01 hayloft. Everything is drawn in the straw screen's local coordinates.
 ## The posts and the back of the gun rack are on the far side of the path.
 const Dawn = preload("room.gd")
+const Faces = preload("res://rooms/plains/p06/visual/faces.gd")
 const Wind = preload("res://rooms/plains/p06/visual/wind.gd")
 const MEADOW = preload("res://rooms/plains/dawn/props/meadow.png")
 const DARK := Color("17223a")
@@ -12,6 +13,9 @@ const BACK := Rect2(696,844,240,160)
 
 var pen: Node2D
 var rng := RandomNumberGenerator.new()
+var straw_points := PackedVector2Array()
+var straw_colors := PackedColorArray()
+var straw_indices := PackedInt32Array()
 
 static func fixed(art: Node2D) -> void:
 	var mill := new()
@@ -41,6 +45,7 @@ func _glow(p: Vector2, size: Vector2, tint: Color) -> void:
 
 # Short tapered strokes split the long grain at the end of a cut.
 func _grain(x: float, y: float, w: float, h: float, count: int, horizontal := false) -> void:
+	var splinters := Faces.new()
 	var along := Vector2.RIGHT if horizontal else Vector2.DOWN
 	var across := Vector2.DOWN if horizontal else Vector2.RIGHT
 	var height := w if horizontal else h
@@ -50,7 +55,8 @@ func _grain(x: float, y: float, w: float, h: float, count: int, horizontal := fa
 		var a := Vector2(x,y)+along*_r(0,height-len)+across*_r(1,width-1)
 		var b := a+along*len+across*_r(-1.3,1.3)
 		var c := a.lerp(b,_r(.08,.65))+across*_r(.35,1.4)
-		pen.draw_colored_polygon([a,b,c],Color("ffe9ad2c") if i%3==0 else Color("1616314c"))
+		splinters.triangle(a,b,c,Color("ffe9ad2c") if i%3==0 else Color("1616314c"))
+	splinters.submit(pen)
 
 func _rivet(p: Vector2, size: float) -> void:
 	pen.draw_circle(p+Vector2(-.4,.9),size+1,DARK,true,-1,true)
@@ -224,8 +230,45 @@ static func shaft(art: Node2D, elapsed: float) -> void:
 		light.append(Color(SKY,bright*(.52+.29*cos(elapsed*2+i))))
 	if not dust.is_empty(): art.draw_multiline_colors(dust,light,1,true)
 
-# Individual sheaves are tied at the waist, then staggered as a stack. Batch
-# all the pale loose ends separately to keep the silhouettes frayed.
+# Keep the soft square caps and the solid core of the 1 and 2.5 px strokes.
+# Sharing eight vertices avoids eighteen separately tracked triangles per stalk.
+func _stroke(i: int, a: Vector2, b: Vector2, c: Color, half_core: float, fringe: float) -> void:
+	var along := (b-a).normalized()
+	var side := along.orthogonal()
+	var d := side*half_core
+	var q := side*(half_core+fringe)
+	var e := along*fringe
+	straw_points[i] = a+d
+	straw_points[i+1] = b+d
+	straw_points[i+2] = b-d
+	straw_points[i+3] = a-d
+	straw_points[i+4] = a+q-e
+	straw_points[i+5] = b+q+e
+	straw_points[i+6] = b-q+e
+	straw_points[i+7] = a-q-e
+	var clear := Color(c,0)
+	straw_colors[i] = c
+	straw_colors[i+1] = c
+	straw_colors[i+2] = c
+	straw_colors[i+3] = c
+	straw_colors[i+4] = clear
+	straw_colors[i+5] = clear
+	straw_colors[i+6] = clear
+	straw_colors[i+7] = clear
+
+func _bundle(vertices: int) -> void:
+	straw_points.resize(vertices)
+	straw_colors.resize(vertices)
+	# One index pattern serves the solid face, then each of its four sides.
+	var strokes := vertices/8
+	for i in range(straw_indices.size()/30,strokes):
+		for k in [0,1,2,0,2,3, 0,4,5,0,5,1, 1,5,6,1,6,2,
+				2,6,7,2,7,3, 3,7,4,3,4,0]:
+			straw_indices.append(8*i+k)
+	var indices := straw_indices.slice(0,strokes*30)
+	RenderingServer.canvas_item_add_triangle_array(pen.get_canvas_item(),indices,straw_points,straw_colors)
+
+# Individual sheaves are tied at the waist, then staggered as a stack.
 func _sheaf(x: float, y: float, w: float, h: float) -> void:
 	var bow := _r(-4,4)
 	var tie := y+h*_r(.39,.64)
@@ -235,25 +278,28 @@ func _sheaf(x: float, y: float, w: float, h: float) -> void:
 	var r := x+w-3+bow*.4
 	pen.draw_polygon([Vector2(x+2,y),Vector2(x+w-2,y),Vector2(r,tie),Vector2(x+w,y+h),
 			Vector2(x,y+h),Vector2(l,tie)],[umber,umber,umber,straw,straw,umber])
-	var stems := PackedVector2Array()
-	var hues := PackedColorArray()
-	var tips := PackedVector2Array()
-	var glow := PackedColorArray()
+	# Reserve two segments per stem. All pale tips follow the stems, in
+	# original paint order, with room for one extra highlight per tip.
+	var stem := 0
+	var tip := floori(w*.5)*16
+	straw_points.resize(tip*2)
+	straw_colors.resize(tip*2)
 	for i in range(1,floori(w),2):
 		var p := Vector2(x+i+_r(-3,3),y+h+_r(-5,4))
 		var a := Vector2(x+w*.5+bow+(i-w*.5)*.7,tie)
 		var b := Vector2(x+i+_r(-3,3),y+_r(-4,4))
 		var grain := umber.lerp(straw,_r(0,1))
-		stems.append_array([p,a,a,b])
-		hues.append(grain)
-		hues.append(grain.darkened(.19))
-		tips.append_array([p,p.lerp(a,_r(.09,.49))])
-		glow.append(Color("fff19d").lerp(straw,_r(.1,.8)))
+		_stroke(stem,p,a,grain,.625,1.25)
+		_stroke(stem+8,a,b,grain.darkened(.19),.625,1.25)
+		stem+=16
+		var end := p.lerp(a,_r(.09,.49))
+		var glow := Color("fff19d").lerp(straw,_r(.1,.8))
+		_stroke(tip,p,end,glow,.25,.625)
+		tip+=8
 		if i%5==0:
-			tips.append_array([b,a])
-			glow.append(Color("fcc37892"))
-	pen.draw_multiline_colors(stems,hues,2.5,true)
-	pen.draw_multiline_colors(tips,glow,1,true)
+			_stroke(tip,b,a,Color("fcc37892"),.25,.625)
+			tip+=8
+	_bundle(tip)
 	var arch := [Vector2(x,tie-1),Vector2(x+w*.5+bow,tie+1),Vector2(x+w,tie-2)]
 	pen.draw_polyline(arch,Color("4a3238"),4.3,true)
 	pen.draw_polyline(arch,Color("c08056"),1.35,true)
