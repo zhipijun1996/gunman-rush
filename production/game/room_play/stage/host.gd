@@ -422,10 +422,10 @@ func transfer(edge: String, destination: String) -> void:
 	# A refused passage keeps the ordinary rollback and input lock.
 	if not has_room(destination):
 		# Use ordinary rollback to each usable shoulder at unfinished exits.
-		if edge == "d010":
+		if edge == "d010" or request_new_game.is_valid():
 			await super.transfer(edge,destination)
 			if last_error == "passage_destination_missing":
-				notice.text = "已到试玩边界。沿井内横档可原路返回。"
+				notice.text = "已到试玩边界。可原路返回。"
 			return
 		var state := active.state.value
 		if catalog.passage_access(active.room.room_id,edge,state.flags,state.services.equipped).matches:

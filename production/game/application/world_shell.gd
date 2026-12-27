@@ -6,7 +6,7 @@ signal page_changed(value: StringName)
 signal world_started(host: WorldGameHost)
 signal world_closed
 
-const WORLD := preload("res://rooms/world/world.tscn")
+const WORLD := preload("res://game/room_play/stage/host.gd")
 const BACKDROP := preload("res://game/presentation/ui/demo_ui_01/title_backdrop.gd")
 const SCROLL_TOUCH := preload("res://game/presentation/ui/menu_scroll_touch_adapter.gd")
 const CLOCK := preload("res://game/presentation/ui/demo_ui_01/clockwork_theme.gd")
@@ -36,8 +36,9 @@ class FreshSlot extends PlayableWorldSave:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if storage == null:
-		storage = PlayableWorldSave.new()
-		storage.configure_world()
+		var profile := WORLD.Profile.new()
+		profile.configure_plains("local")
+		storage = profile
 	var layer := CanvasLayer.new()
 	layer.layer = 105
 	add_child(layer)
@@ -215,7 +216,9 @@ func continue_game() -> void:
 func _start(fresh: bool) -> void:
 	if _starting_world: return
 	_starting_world = true
-	var candidate := WORLD.instantiate() as WorldGameHost
+	var candidate := WORLD.new()
+	candidate.name = "World"
+	candidate.start_edge = "wake"
 	candidate.process_mode = Node.PROCESS_MODE_PAUSABLE
 	candidate.request_new_game = request_new_game
 	candidate.storage = FreshSlot.new() if fresh else storage
