@@ -154,6 +154,7 @@ func install(session: OrdinaryRoomSession, rows: Array, bounds: Rect2, snapshots
 			if not actor.health.terminal:
 				if not attack.restore_region_state(saved): return "invalid phase " + row.uid
 			EnemyPresentationBinding.synchronize(actor)
+		attack.bind_body()
 		room.enemies[row.uid] = actor
 		if attack is Dive:
 			actor.set_meta("fixed_dive", true)

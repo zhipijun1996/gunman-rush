@@ -1,4 +1,4 @@
-extends EnemyAttackBehavior
+extends "bird_contact.gd"
 ## Horizontal sentry. Face the player until aim locks, recoil on firing.
 ## A committed nonlethal hit interrupts the warning even during hit stun.
 const DEFAULTS := {
@@ -27,6 +27,16 @@ func prepare(owner_actor: EnemyActor, params: Dictionary, _bounds: Rect2) -> voi
 
 func bind_hits() -> void:
 	actor.damageable.damaged.connect(_struck)
+
+# Inside the outer ink of the breast and head. Exclude the bell, tail,
+# throat glow and flapping wing. Recovery lowers the bird on its feet.
+func _overlaps_body(start: Vector2, finish: Vector2, half: Vector2) -> bool:
+	var resting := state == &"recovery"
+	var breast := Vector2(0, 4 if resting else -1)
+	if super(start - breast, finish - breast, half): return true
+	var head := Vector2(10, 5) if resting else Vector2(5, -5 if state == &"ruffled" else -8)
+	head.x *= actor.brain.direction
+	return _swept_disc(start - head, finish - head, half, 10)
 
 func _struck(_context: Dictionary) -> void:
 	if actor.health.terminal: return

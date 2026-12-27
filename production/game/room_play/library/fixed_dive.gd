@@ -1,6 +1,6 @@
-extends EnemyAttackBehavior
+extends "bird_contact.gd"
 ## A diver guards a fixed landing, visible together with its target before
-## the dip. Only the swept beak submits contact, once per committed flight.
+## the dip. In addition to its body, the swept beak can hit once per flight.
 signal chime(pitch: float)
 const DEFAULTS := {
 	"range":240.0, "above":75.0, "below":166.0, "dip_speed":400.0,
@@ -79,7 +79,13 @@ func _can_engage() -> bool:
 	return absf(offset.x) < actor.definition.activation_range and offset.y - 24 >= -tuning.above \
 		and offset.y - 24 <= tuning.below and view.has_point(actor.motor.position) and view.has_point(attack_goal)
 
+func _repositioned() -> void:
+	super()
+	previous = controller.motor.position
+
 func _sweep(start: Vector2, end: Vector2) -> void:
+	if _protected(controller.motor.global_position): return
+	if controller.traversal != null and controller.traversal.protects_contact(actor.motor): return
 	var offset := Vector2(face * 25, 0)
 	var a := start + offset - previous
 	var b := end + offset - controller.motor.position
