@@ -28,10 +28,11 @@ def icon(name):
     return f'<svg class="i i-{name}" aria-hidden="true"><use href="#ic-{name}"/></svg>'
 
 
-def fmt(seconds, precise=False):
+def fmt(seconds):
     ms = round(seconds * 1000)
-    stamp = f"{ms // 60000:02}:{ms // 1000 % 60:02}"
-    return stamp + (f".{ms % 1000:03}" if precise else "")
+    if ms < 60000:
+        return f"{ms / 1000:.3f}".rstrip("0").rstrip(".") + " 秒"
+    return f"{ms // 60000:02}:{ms // 1000 % 60:02}.{ms % 1000:03}"
 
 
 def links(filename, word):
@@ -76,30 +77,56 @@ def pictures(room, kind):
             + "".join(picture(room, pic, i, kind) for i, pic in enumerate(pics)) + '</div>' + strip + '</section>')
 
 
-def clip(part, movies, compact=False):
+def sample_note(room, data):
+    # A report can occur in multiple plan entries with different captions.
+    windows = {}
+    for part in room["clips"]:
+        source = data["takes"][part["take"]]["report"]
+        windows.setdefault(source, []).append(data["films"][part["file"]])
+    if not windows:
+        return ""
+    sources = {data["takes"][s["take"]]["report"] for s in room["samples"]}
+    if not sources <= windows.keys():
+        return '<p class="sample-note">跟拍另含其他场次的画面</p>'
+    for sample in room["samples"]:
+        source = data["takes"][sample["take"]]["report"]
+        if not any(f["from_tick"] <= sample["tick"] < f["until_tick"] for f in windows[source]):
+            return '<p class="sample-note">同局跟拍，含短片之外的画面</p>'
+    return ""
+
+
+def clip(part, movies, compact=False, number=0, revisit=False):
     movie = movies[part["file"]]
     lead = (part["tick"] - movie["from_tick"]) / 60
     seconds = part["frame"] / 30
     if part["neighbor"]:
-        location = f'从 {part["neighbor"]} 进入'
+        location = f'从 {part["neighbor"]} {"返回" if revisit else "进入"}'
     elif part["side"]:
         location = f'{part["side"]} 侧起录'
     else:
-        location = "片首已在房内" if part["tick"] else "本房起录"
+        location = "房内起始" if part["tick"] else "本房起录"
     note = escape(part["caption"])
-    title = (note + " · " if note else "") + location
-    stamp = fmt(lead, True)
+    label = f"第 {number} 段" if number else ""
+    if revisit and not number:
+        label = "同段"
+    title = " · ".join(filter(None, (label, note, location)))
+    stamp = fmt(lead)
+    duration = fmt(movie["frames"] / 30)
     file = part["file"]
     href = f"{file}#t={seconds:.6f}"
     size = f"{movie['bytes']/1_000_000:.1f} MB"
     if compact:
         return (f'<a class="watch" data-film="{file}" data-start="{seconds:.8f}" data-title="从头播放" '
                 f'data-size="{size}" data-bytes="{movie["bytes"]}" href="{href}">'
-                f'{icon("play")}看实录 <small>· {movie["frames"]/30:.1f} 秒</small></a>{links(file, "原片")}')
+                f'{icon("play")}看实录 <small>· {duration} · 无声</small></a>{links(file, "原片")}')
+    timing = f"入房 {stamp}" if lead else f"共 {duration}"
+    if not revisit:
+        timing += f" · 共 {duration}" if lead else f" · {size}"
+    restart = f"入房 {stamp}" if lead else "片首"
     return f"""<div class="clip">
-<a class="play" data-film="{file}" data-start="{seconds:.8f}" data-title="{location} · {stamp}" data-part="{title}" data-size="{size}" data-bytes="{movie['bytes']}" href="{href}">
-{icon("play")}<span>{title}<small>{stamp} <i>/</i> {fmt(movie['frames']/30)} · {size}</small></span></a>
-{links(href,"原片")}</div>"""
+<a class="play" data-film="{file}" data-start="{seconds:.8f}" data-title="{restart}" data-part="{title}" data-size="{size}" data-bytes="{movie['bytes']}" href="{href}">
+{icon("play")}<span>{title}<small>{timing}</small></span></a>
+{"" if revisit else links(file,"原片")}</div>"""
 
 
 def article(data, index, group):
@@ -109,21 +136,30 @@ def article(data, index, group):
     prev, nxt = rooms[index - 1]["id"], rooms[(index+1) % len(rooms)]["id"]
     movies = data["films"]
     shots = room["clips"]
+    excerpt = any(movies[p["file"]].get("excerpt") for p in shots)
     if shots:
-        count = f"<small>· {len(shots)} 段</small>" if len(shots) > 1 else ""
-        clips = "".join(clip(p, movies) for p in shots)
+        # Preserve all chapter targets in manifest order. A return is not a second file.
+        files = list(dict.fromkeys(p["file"] for p in shots))
+        count = f"<small>· {len(files)} 段</small>" if len(files) > 1 else ""
+        seen = set()
+        clips = ""
+        for part in shots:
+            file = part["file"]
+            number = files.index(file) + 1 if len(files) > 1 else 0
+            clips += clip(part, movies, number=number, revisit=file in seen)
+            seen.add(file)
         first = shots[0]
         play = (f'<a class="watch" data-first href="{first["file"]}#t={first["frame"]/30:.6f}">'
-                + icon("play") + f'看实录{count}</a>')
+                + icon("play") + f'看{"精选" if excerpt else "实录"}{count}</a>')
     else:
         clips = '<p class="empty">本次预览未附实录</p>'
         play = '<span class="empty">暂无实录</span>'
     stage = "本轮新作" if room["new"] else "原作复看"
     single = len(rooms) == 1
-    compact = single and len(shots) == 1 and not shots[0]["tick"] and not shots[0]["caption"]
+    compact = single and not excerpt and len(shots) == 1 and not shots[0]["tick"] and not shots[0]["caption"]
     edition = "单间预览" if single else f'{stage}<b>{group:02}</b>'
     film_rows = "" if compact else f"""<section class="movies">
-<div class="subhead"><h3>{icon("play")}原速实录</h3><span>30 帧 / 秒 · 无声</span></div>
+<div class="subhead"><h3>{icon("play")}原速{"精选" if excerpt else "实录"}</h3><span>30 帧 / 秒 · 无声</span></div>
 {clips}</section>"""
     if single:
         dock = clip(shots[0], movies, True) if compact else play
@@ -137,7 +173,7 @@ def article(data, index, group):
 <div class="layout">
 {pictures(room,"maps")}
 <div class="right">
-{pictures(room,"samples")}
+{pictures(room,"samples")}{sample_note(room, data)}
 {film_rows}</div></div>
 <nav class="dock" aria-label="{'实录' if single else '房间导航'}"><div>{dock}</div></nav>
 </article>"""
@@ -205,7 +241,7 @@ def render(data):
 <div class="screen"><video playsinline muted controls preload="none"></video>
 <div id="notice"><span role="status"></span><progress max="1"></progress>
 <button id="retry">再试一次</button></div></div>
-<div class="line tools"><button id="restart" aria-label="回到本房起点">{icon("restart")}<span id="timecode"></span></button>{links("#","原片")}</div>
+<div class="line tools"><button id="begin" hidden>片首</button><button id="restart" aria-label="回到本房起点">{icon("restart")}<span id="timecode"></span></button>{links("#","原片")}</div>
 </dialog>
 <script>{(HERE/"folio.js").read_text()}</script>
 </body></html>

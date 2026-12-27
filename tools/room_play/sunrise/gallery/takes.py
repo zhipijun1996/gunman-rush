@@ -245,6 +245,8 @@ def append_clips(root, files, report, rows, take, rooms, movies, entry):
                 files[ref] = source_file(root, report, name)
                 movies[ref] = dict(size=report["size"], from_tick=a, until_tick=b, frames=clip["frames"],
                                    bytes=clip["bytes"], sha256=sha)
+                if a or b < len(rows):
+                    movies[ref]["excerpt"] = True
             movie = movies[ref]
             insist(movie["sha256"] == sha and movie["from_tick"] == a and movie["until_tick"] == b, "同片时码不一")
             neighbor = rows[start - 1]["room"] if start and rows[start - 1]["room"] != rid else ""

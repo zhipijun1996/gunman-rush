@@ -111,7 +111,7 @@ h2 span { color: var(--sun); font: 600 14px/1.2 system-ui, sans-serif; letter-sp
 .play>.i { border-radius: 50%; color: var(--sun); border: 1px solid #eac48766; width: 34px; height: 34px; padding: 8px }
 .clip small { display: block; color: var(--faint); font-size: 12px; margin-top: 4px }
 .clip .external { flex-shrink: 0 }
-.clip i { font-style: normal; margin-inline: 2px }
+.sample-note { margin: 7px 0; color: var(--faint); font-size: 12px }
 .dock { position: fixed; z-index: 2; inset: auto 0 0; padding: 10px var(--side) calc(10px + var(--safe)); background: #11242afb; border-top: var(--line) }
 .dock div { margin-inline: auto; justify-content: space-between; max-width: 540px }
 .dock a { font-weight: 500; font-size: 15px; gap: 4px }
@@ -168,7 +168,8 @@ video { display: block; position: absolute; width: 100%; height: 100%; object-fi
 #notice { display: grid; gap: 16px; place-items: center; position: relative; text-align: center; font-size: 14px; padding: 18px; background: #050d10cc }
 #notice progress { height: 5px; width: 172px; accent-color: var(--sun) }
 #retry { color: var(--sun); font-size: 15px }
-#restart { padding-left: 7px; color: var(--sun); font-size: 12px }
+#restart, #begin { padding-inline: 6px; color: var(--sun); font-size: 12px }
+#begin { min-width: 44px }
 #restore { display: none }
 .immersive .line { display: none }
 .immersive #stage { position: absolute; inset: 0; background: #050d10 }
@@ -187,7 +188,7 @@ video { display: block; position: absolute; width: 100%; height: 100%; object-fi
   .edition b { font-size: 14px }
   .play { font-size: 13px; gap: 8px }
   .clip small { font-size: 11px }
-  .clip i { margin-inline: 0 }
+  #cinema .external { padding-inline: 4px }
   .play>.i { width: 27px; height: 27px; padding: 6px }
   .dock a { font-size: 14px }
   .line b { font-size: 13px }

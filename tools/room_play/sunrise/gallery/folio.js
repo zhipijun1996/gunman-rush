@@ -293,6 +293,8 @@
     const src = cfg.film;
     const start = Number(cfg.start);
     setLinks(cinema, anchor);
+    one(".external", cinema).href = src;
+    one("#begin").hidden = !start;
     const owner = anchor.closest("article");
     const entries = all("[data-film]", owner);
     const heading = one("#movie-name");
@@ -301,7 +303,7 @@
     chapters.hidden = !heading.hidden;
     if (!chapters.hidden) {
       chapters.replaceChildren(...entries.map((a, i) =>
-        new Option(owner.id + " · " + (i+1) + "/" + entries.length + " · " + a.dataset.part, String(i))));
+        new Option(owner.id + " · " + a.dataset.part, String(i))));
       chapters.selectedIndex = entries.indexOf(anchor);
       chapters.onchange = () => playFilm(entries[chapters.selectedIndex]);
     }
@@ -377,12 +379,14 @@
     request.send();
   }
   retry.onclick = () => { release(); playFilm(film); };
-  one("#restart").onclick = () => {
+  function replay(start) {
     if (video.readyState >= 1) {
-      video.currentTime = Number(film.dataset.start);
+      video.currentTime = start;
       video.play().catch(() => {});
     }
-  };
+  }
+  one("#begin").onclick = () => replay(0);
+  one("#restart").onclick = () => replay(Number(film.dataset.start));
   window.addEventListener("pagehide", () => { hide(); release(); });
   if (light.showModal) {
     document.addEventListener("click", e => {

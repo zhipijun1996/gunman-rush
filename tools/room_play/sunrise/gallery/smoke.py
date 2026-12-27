@@ -48,7 +48,7 @@ def run(site, url, browser, screens):
     rooms = data["rooms"]
     first = rooms[0]
     clips = [(room["id"], i, m) for room in rooms for i, m in enumerate(room["clips"])]
-    film = next((it for it in clips if it[1] == 0 and it[2]["neighbor"] and it[2]["frame"] > 0), clips[0] if clips else None)
+    film = next((it for it in clips if it[2]["neighbor"] and it[2]["frame"] > 0), clips[0] if clips else None)
     errors, requests = [], []
     settings = dict(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, locale="zh-CN")
     context = browser.new_context(**settings)
@@ -172,6 +172,10 @@ def run(site, url, browser, screens):
         p.locator("#retry").tap()
         result["played"] = dict(room=rid, frame=part["frame"], observed=watch(part), retry=True)
         assert p.locator("video").evaluate("(v) => v.src.startsWith('blob:')")
+        assert p.locator("#cinema .external").get_attribute("href").endswith(part["file"])
+        if part["frame"]:
+            p.locator("#begin").tap()
+            watch(dict(frame=0))
         p.locator("#restart").tap()
         watch(part)
         snap("movie")
