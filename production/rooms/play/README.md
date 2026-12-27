@@ -1,5 +1,7 @@
 # 同一入口试玩与切景
 
+风铃平原 P01 至 P22 已有正式画面。按 F6 在原位切换美术与灰盒。见[本轮范围与复核](../../../docs/project/worklines/plains_dawn/scope.md)和[实机采集方式](../../../tools/room_play/sunrise/README.md)。本入口独立于默认战役，新画面等用户验收。
+
 在仓库根目录配合 Godot 4.7.2 使用。新检出先运行 `godot --headless --path production --import`。
 
 ```sh

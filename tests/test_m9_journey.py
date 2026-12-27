@@ -90,6 +90,15 @@ class JourneyReview(unittest.TestCase):
                 path = f'tools/room_play/p10/{name}.keys'
                 self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), proof['replay'][path])
 
+    def test_dawn_presentation_does_not_sign_off_the_art(self):
+        current = status(self.data)
+        self.assertIn('新做 10 间、精修 5 间、保留 7 间，待用户审核', current['state'])
+        self.assertEqual({key for key, row in TRIAL.items() if '待审' in row},
+                         {f'P{i:02}' for i in (1, 2, 3, 4, 5, 9, 10, 11, 13, 14, 15, 18, 19, 21, 22)})
+        for key, trial in TRIAL.items():
+            if '待审' in trial:
+                self.assertNotIn('美术已通过', room_packet(self.data, key)['status'])
+
     def test_p11_v2_approved_grey_defers_art(self):
         current = status(self.data)
         self.assertEqual(room_packet(self.data, 'P11')['status'], '灰盒通过')
