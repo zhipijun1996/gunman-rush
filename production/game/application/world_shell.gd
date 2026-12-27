@@ -24,6 +24,8 @@ var _map_from_pause := false
 var _focus_history := {}
 var _buttons: Array[Button] = []
 var _starting_world := false
+var _android_window: Window
+var _android_size: Vector2i
 
 # Prepare a real fresh room before replacing a real save. Nothing in this
 # temporary slot can reach disk. A rejected write leaves the old slot usable.
@@ -35,6 +37,7 @@ class FreshSlot extends PlayableWorldSave:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("android"): _bind_android_canvas()
 	if storage == null:
 		var profile := WORLD.Profile.new()
 		profile.configure_plains("local")
@@ -50,6 +53,19 @@ func _ready() -> void:
 	PlayableWorldAudio.mount(self)
 	preload("res://game/platform/input/world_shell_input.gd").mount(self)
 	show_title()
+
+# Keep the existing aspect fit, safe-area transform and input mapping. A wider
+# window alone can just mean larger side bars, not a larger drawing surface.
+func _bind_android_canvas() -> void:
+	_android_window = get_window()
+	_fit_android_canvas()
+
+func _fit_android_canvas() -> void:
+	_android_size = _android_window.size
+	var design := _android_window.content_scale_size
+	var larger := _android_size.x > design.x and _android_size.y > design.y
+	var mode := Window.CONTENT_SCALE_MODE_VIEWPORT if larger else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if _android_window.content_scale_mode != mode: _android_window.content_scale_mode = mode
 
 func _clear(next: StringName) -> void:
 	_frame_fit = Callable()
@@ -128,6 +144,8 @@ func _layout_frame(margin: MarginContainer, scroll: ScrollContainer, width: floa
 	scroll.custom_minimum_size = Vector2(clampf(safe.size.x-2*side-48,100,width),clampf(safe.size.y-2*top-54,100,620))
 
 func _process(_delta: float) -> void:
+	# Viewport.size_changed stays quiet when only the outer window resizes.
+	if _android_window and _android_window.size != _android_size: _fit_android_canvas()
 	if _frame_fit.is_valid() and (OS.has_feature("android") or OS.has_feature("ios")):
 		if _frame_safe != DemoUiModalMetrics.safe_rect(get_viewport()):
 			_frame_fit.call()
