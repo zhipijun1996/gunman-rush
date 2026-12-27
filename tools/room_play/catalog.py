@@ -30,7 +30,7 @@ REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 # Native world documents with a trial assembly in the play host.
 RETURN_ROOMS = {"P13", "P14", "P15"}
 STAGED = {
-    "P13": ["room_play_p13"],
+    "P13": ["room_play_p13", "room_play_p13_views"],
     "P14": ["room_play_p14", "room_play_p14_views"],
     "P15": ["room_play_p15"],
     "P21": ["room_play_p21", "room_play_p21_views"],

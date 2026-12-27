@@ -16,13 +16,18 @@ func attach(s: OrdinaryRoomSession) -> void:
 		layer.show_behind_parent = true
 		add_child(layer)
 	add_child(ground)
+	visibility_changed.connect(_refresh)
+	_refresh()
 
 func select(geometry: bool) -> void:
 	visible = not geometry
 
 func _process(delta: float) -> void:
 	time += delta
-	if not visible: return
+	_refresh()
+
+func _refresh() -> void:
+	if not is_visible_in_tree(): return
 	horizon.position.x = (clampf(player.position.x,400,1350)-875)*.16
 	farm.time = time
 	if player.position.y<1090: farm.queue_redraw()
