@@ -135,6 +135,8 @@ def components(room, details, art):
             paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
             if room["id"] == "P01":
                 paths.add(DAWN / "porch.gd")
+                if room.get("shortcut") == "d223":
+                    paths.add(DAWN / "western_jamb.gd")
             if room["id"] == "P19":
                 paths.add(DAWN / "cistern_latch.gd")
         if room["id"] == "P04":

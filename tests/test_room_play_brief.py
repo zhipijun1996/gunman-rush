@@ -60,6 +60,12 @@ class BriefTest(unittest.TestCase):
         self.assertTrue(plan["replay"].endswith(" one chain"))
         self.assertIn("res://tests/room_play_world_parts.gd", [cmd[-1] for cmd in plan["checks"]])
 
+    def test_forest_gate_art_uses_only_the_opening_shortcut(self):
+        plan = self.plan("engineer", brief.DAWN / "western_jamb.gd")
+        self.assertEqual(plan["rooms"], ["P01"])
+        self.assertIn("library/forest_shortcut.gd", plan["reuse"]["P01"])
+        self.assertIn("res://tests/room_play_host.gd", [cmd[-1] for cmd in plan["checks"]])
+
     def test_changes_union_and_shared_code(self):
         plan = self.plan("engineer", brief.LIB / "straw_screen.gd", brief.LIB / "finch.gd")
         self.assertEqual(plan["rooms"], ["P01", "P03"])

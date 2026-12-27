@@ -2,6 +2,9 @@ extends Node2D
 # V45 seam x=0. F08's 90px handle offset and 54px inner face are measured
 # from that seam. On the plains the visible jamb is inset by 30px.
 signal notice(event: String)
+const Dawn = preload("../views/dawn/room.gd")
+const Jamb = preload("../views/dawn/western_jamb.gd")
+var arch: Node2D
 const LATCH := Vector2(-90,942)
 const CLEAR := 116
 const FLAG := "forest_slope_return_open"
@@ -34,6 +37,7 @@ func install_closed(host: OrdinaryRoomSession) -> void:
 	room = host.room
 	actor = host.player
 	_jamb()
+	_bind_art()
 
 func setup(owner_room: FixedWorldRoom, owner_session: OrdinaryRoomSession, locked: WorldContentCatalog, entry: String, file: String):
 	room = owner_room
@@ -53,6 +57,7 @@ func _jamb() -> void:
 
 func bind_actor():
 	actor = session.player
+	_bind_art()
 	session.controller.interact_requested.connect(interact)
 	if not session.state.value.has("flags"): session.state.value.flags=[]
 	if room.get_meta("entry")=="wake" or path.is_empty() or not FileAccess.file_exists(path): return
@@ -100,6 +105,7 @@ func pose():
 	lift=roundi(CLEAR*smoothstep(.18,1.0,travel))
 	wall.position.y=902-lift
 	wall.collision_layer=0 if travel>=1 else 1
+	if arch: arch.queue_redraw()
 
 func _physics_process(delta: float):
 	if catalog == null:
@@ -117,13 +123,36 @@ func _physics_process(delta: float):
 		notice.emit("d223_west")
 	queue_redraw()
 
-func slab(x:float,y:float,w:float,h:float,c:String):
-	if h>0 and w>0: draw_rect(Rect2(x,y,w,h),Color(c))
+# In the legacy host the gate precedes PlayScenery, so bind after the
+# actor arrives. The world host installs its closed gate at that same stage.
+func _bind_art() -> void:
+	if room.room_id != "P01": return
+	var dawn := room.get_node_or_null("PlayScenery") as Dawn
+	if not dawn: return
+	arch = Node2D.new()
+	arch.show_behind_parent = true
+	arch.texture_filter = dawn.texture_filter
+	arch.draw.connect(_paint_arch)
+	add_child(arch)
+	dawn.visibility_changed.connect(_select_art.bind(dawn))
+	_select_art(dawn)
 
-func form(v: Array,c: String):
+func _select_art(dawn: Dawn) -> void:
+	arch.visible = dawn.visible
+	if arch.visible: arch.queue_redraw()
+	queue_redraw()
+
+func _paint_arch() -> void:
+	_forest(arch)
+	Jamb.paint(arch,lift,travel)
+
+func slab(x:float,y:float,w:float,h:float,c:String, pen:Node2D=self):
+	if h>0 and w>0: pen.draw_rect(Rect2(x,y,w,h),Color(c))
+
+func form(v: Array,c: String, pen:Node2D=self):
 	var p := PackedVector2Array()
 	for i in range(0,v.size(),2): p.append(Vector2(v[i],v[i+1]))
-	draw_colored_polygon(p,Color(c))
+	pen.draw_colored_polygon(p,Color(c))
 
 func caption(x:int, y:int, message:String):
 	var font := EquipmentMenu.UI_FONT
@@ -133,19 +162,21 @@ func caption(x:int, y:int, message:String):
 	slab(x-7,y-19,width+14,1,"6d938c")
 	draw_string(font,Vector2(x,y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("d0e5d6"))
 
-func _draw():
+func _forest(pen: Node2D) -> void:
 	# A cool, shaded arrival strip, never a second playable room.
-	slab(-640,625,640,335,"799a8e")
+	slab(-640,625,640,335,"799a8e",pen)
 	for i in range(9):
 		var x: int = -640+i*73
-		form([x,625,x+49,625,x+25,802,x+34,941,x+53,960,x-17,960,x+3,926,x+8,785],"668776")
-		form([x+18,812,x+72,737,x+59,768,x+13,853],"668776")
+		form([x,625,x+49,625,x+25,802,x+34,941,x+53,960,x-17,960,x+3,926,x+8,785],"668776",pen)
+		form([x+18,812,x+72,737,x+59,768,x+13,853],"668776",pen)
 	for x in [-563,-374,-262,-115]:
-		form([x-26,625,x+24,625,x+19,796,x+30,938,x+60,960,x-28,960,x,919,x-4,749],"455e56")
-		form([x,889,x-52,799,x,848],"455e56")
-	slab(-640,960,640,15,"344a47")
-	slab(-640,960,640,4,"a7b885")
-	slab(-85,844,86,116,"213e42")
+		form([x-26,625,x+24,625,x+19,796,x+30,938,x+60,960,x-28,960,x,919,x-4,749],"455e56",pen)
+		form([x,889,x-52,799,x,848],"455e56",pen)
+	slab(-640,960,640,15,"344a47",pen)
+	slab(-640,960,640,4,"a7b885",pen)
+	slab(-85,844,86,116,"213e42",pen)
+
+func _study() -> void:
 	# Recess close to the player stays walkable up to the jamb.
 	slab(0,625,138,335-lift,"324b55")
 	form([138,625,175,625,175,960-lift,138,960-lift],"49636b")
@@ -201,6 +232,13 @@ func _draw():
 		form([x-3,y,x+3,y,x+7,y+19,x-7,y+19],"7ca69b")
 		slab(x-7,y+16,14,4,"b7c7a1")
 		slab(x-1,y+20,2,9,"b7c7a1")
+
+func _draw():
+	if arch and arch.visible:
+		Jamb.chimes(self,room.get_meta("tick",0))
+	else:
+		_forest(self)
+		_study()
 	# Only the forest face has a working lever.
 	slab(-99,878,37,82,"223537")
 	slab(-96,880,30,76,"735a46")

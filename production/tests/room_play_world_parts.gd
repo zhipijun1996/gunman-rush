@@ -70,7 +70,8 @@ func opening() -> void:
 	var lesson := lessons[0] as Straw
 	check(lesson.porch_selected and lesson.actor==s.player and lesson.shutter_body==s.parts.parts.shutter,"loft on live lesson")
 	check(s.opening.waking and not s.controller.active and not s.controller.shoot_ability.enabled,"unarmed wake")
-	check(s.parts.parts.west.wall.collision_layer==1 and not s.state.has("forest_slope_return_open"),"west locked")
+	var gate := s.parts.parts.west
+	check(gate.arch.visible and gate.wall.collision_layer==1 and not s.state.has("forest_slope_return_open"),"west locked")
 	await frames(130)
 	check(s.controller.active and s.state.has("p01_awake") and s.state.value.receipts.has("p01_wake"),"wake receipt")
 	await stand(Vector2(790,986))
@@ -84,6 +85,7 @@ func opening() -> void:
 	await frames(2)
 	check(paused and not lesson.porch_selected and lesson.art.is_visible_in_tree() and not lesson._target_lit,
 		"study keeps the unlit target during pickup")
+	check(not gate.arch.visible and gate.wall.collision_layer==1,"study keeps the west gate shut")
 	await frames(118)
 	check(s.controller.active and s.controller.shoot_ability.enabled,"gun enabled")
 	check(lesson._target_lit,"target lights when the lesson resumes")
@@ -91,6 +93,7 @@ func opening() -> void:
 	await frames(12)
 	var progress := lesson.age
 	host.select(false)
+	check(gate.arch.visible and gate==s.parts.parts.west and gate.lift==0,"west gate unchanged on F6")
 	check(lesson.porch_selected and lesson.age==progress and progress>0 and progress<.28,"F6 during live roll-up")
 	check(lesson.actor==s.player and lesson.shutter_body==s.parts.parts.shutter and lesson.effects.is_visible_in_tree(),
 		"same straw, sparks and actor after F6")
@@ -100,6 +103,15 @@ func opening() -> void:
 	check(not is_instance_valid(lesson),"old lesson released on reload")
 	check(s.opening==null and s.state.has("gun") and s.state.value.receipts.has("p01_take_sidearm"),"reload sidearm")
 	check(s.parts.parts.shutter.hp[0]==1,"attempt screen reset")
+	await open("P01","left","P01West")
+	gate = s.parts.parts.west
+	check(s.player.position.distance_to(Vector2(92,942))<1 and gate.arch.visible,"arrived inside the west recess")
+	s.controller.router.set_move_axis(-1)
+	await frames(26)
+	s.controller.router.set_move_axis(0)
+	await use()
+	check(absf(s.player.position.x-42)<1 and gate.wall.collision_layer==1 and gate.lift==0
+		and not s.state.has("forest_slope_return_open"),"plains side cannot release d223")
 
 func discovery() -> void:
 	await open("P02","left")
