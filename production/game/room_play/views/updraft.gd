@@ -1,10 +1,33 @@
 extends Node2D
-## Accent the two upward columns without obscuring the native wind particles.
+## The original ribbons stay behind either wind brush.
+const Dawn = preload("dawn/room.gd")
+
+class Field extends WorldEnvironmentZone:
+	var dawn := false
+
+	func select(scenery: CanvasItem) -> void:
+		dawn = scenery.visible
+		queue_redraw() # F6 can arrive while the field clock is paused.
+
+	func draw_wind() -> void:
+		if not dawn:
+			super.draw_wind()
+			return
+		preload("dawn/eddy.gd").paint(self,bounds,field_time)
+		var source := Vector2(bounds.get_center().x,bounds.end.y)
+		MechanismRegionArt.stamp(self,"mount",source,Vector2(26,22))
+		MechanismRegionArt.stamp(self,"finial",source+Vector2.UP*5,Vector2(18,18))
+
 var zone: WorldEnvironmentZone
 
 func _ready() -> void:
 	zone = get_parent()
 	show_behind_parent = true
+	if zone is Field:
+		var scenery := zone.get_parent().get_node_or_null("PlayScenery") as Dawn
+		if scenery:
+			scenery.visibility_changed.connect(zone.select.bind(scenery))
+			zone.select(scenery)
 
 func _process(_delta: float) -> void:
 	queue_redraw()

@@ -22,6 +22,8 @@ FINCH = {LIB / "finch.gd", LIB / "finch_dawn.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
 DAWN = VIEWS / "dawn"
 CANAL_GRAIN = DAWN / "canal_grain.gd"
+UPDRAFT = VIEWS / "updraft.gd"
+EDDY = DAWN / "eddy.gd"
 TERRACE_REEDS = DAWN / "terrace_reeds.gd"
 TERRACE_PAINT = FINCH | {VIEWS / "plumes.gd", TERRACE_REEDS}
 CLOCKHEART = VIEWS / "clockheart"
@@ -152,7 +154,9 @@ def components(room, details, art):
         if (row["id"] == "zone.environment" and params.get("mode", "wind") == "wind"
                 and params.get("wind_pattern", "directional") == "directional"
                 and params.get("wind_direction", [0, -1]) == [0, -1]):
-            paths.add(VIEWS / "updraft.gd")
+            paths.add(UPDRAFT)
+            if room["id"] == "P05" and art.get("P05") == "dawn/room.gd":
+                paths.add(EDDY)
     if "gun" in room:
         paths.update([LIB / "sidearm_pickup.gd", LIB / "world_opening.gd"])
     if "shortcut" in room:
@@ -318,6 +322,8 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
             files.update(enemy_parts(rooms[key]))
         elif role == "engineer" and rooms[key].get("devices"):
             files.update([LIB / "setup.gd", LIB / "devices.gd"])
+            if EDDY in choices:
+                files.update([UPDRAFT, EDDY])
         elif role == "system_review":
             files.update([STAGE / "host.gd", STAGE / "source.gd", STAGE / "session.gd",
                           HOST / "world_parts.gd", WORLD / "world_game_host.gd",

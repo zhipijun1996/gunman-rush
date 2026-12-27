@@ -428,6 +428,18 @@ class BriefTest(unittest.TestCase):
                 self.assertIn("library/devices.gd", plan["reuse"][key])
                 self.assertIsNone(plan["replay"])
 
+    def test_eddy_only_replaces_p05_vertical_wind(self):
+        rooms = deepcopy(self.rooms)
+        rooms["P01"]["devices"] = deepcopy(rooms["P05"]["devices"])
+        brush = brief.DAWN / "eddy.gd"
+        plan = brief.packet("engineer", [brush], rooms, self.cases)
+        self.assertEqual(plan["rooms"], ["P05"])
+        self.assertIn(str(brief.VIEWS / "updraft.gd"), plan["read"])
+        self.assertIn("res://tests/room_play_p05_views.gd", [cmd[-1] for cmd in plan["checks"]])
+        for device in rooms["P05"]["devices"]:
+            device["params"]["wind_direction"] = [1, 0]
+        self.assertEqual(brief.packet("engineer", [brush], rooms, self.cases)["shared_or_unknown"], [str(brush)])
+
     def test_branches_and_vertical_seam(self):
         for path, key in [(brief.VIEWS / "updraft.gd", "P05"), (brief.DAWN / "cistern_latch.gd", "P19"),
                           (brief.LIB / "patrol_dive.gd", "P19"), (brief.LIB / "latch_step.gd", "P19")]:

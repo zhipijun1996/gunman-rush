@@ -1,6 +1,7 @@
 extends RefCounted
 ## Convert compact placements to the same registered schema-3 rows used by
 ## ordinary rooms. The standard codec constructs and validates them off-tree.
+const Updraft = preload("../views/updraft.gd")
 const SUPPORTED := [
 	"hazard.periodic_emitter", "zone.environment", "hazard.spikes", "hazard.gear", "hazard.retracting_spikes",
 	"traversal.launcher", "traversal.rising_bubble", "platform.windchime_dandelion",
@@ -85,8 +86,9 @@ static func install(session: OrdinaryRoomSession, doc: Dictionary, nodes: Dictio
 		var art := WorldSpikeArt.new()
 		art.setup(room)
 		room.add_child(art)
+	var paint_wind: bool = room.room_id == "P05" and room.get_meta("capture",false)
 	for zone: Dictionary in room.environment_zones:
-		var fixture := WorldEnvironmentZone.new()
+		var fixture: WorldEnvironmentZone = Updraft.Field.new() if paint_wind else WorldEnvironmentZone.new()
 		fixture.services = session.services
 		fixture.controller = session.controller
 		fixture.policy = session.policy
@@ -96,7 +98,7 @@ static func install(session: OrdinaryRoomSession, doc: Dictionary, nodes: Dictio
 			if key != "id": fixture.set(key,WorldRoomDocument.decode(fixture.get(key),zone[key]))
 		room.add_child(fixture)
 		if room.get_meta("capture",false) and fixture.mode == "wind" and fixture.wind_pattern == "directional" and fixture.wind_direction == Vector2.UP:
-			fixture.add_child(preload("../views/updraft.gd").new())
+			fixture.add_child(Updraft.new())
 		nodes[zone.id] = fixture
 	return ""
 

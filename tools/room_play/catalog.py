@@ -24,7 +24,8 @@ BINDINGS = Path("production/config/imported_world/bindings.json")
 # Base scenery without an additional DETAILS observer.
 BASE_VIEWS = {"plain", "meadow"}
 BRANCHES = {"P05", "P19"}
-ROOM_TESTS = {"P03": "room_play_p03_views", "P04": "room_play_p04", "P12": "room_play_p12"}
+ROOM_TESTS = {"P03": "room_play_p03_views", "P04": "room_play_p04",
+              "P05": "room_play_p05_views", "P12": "room_play_p12"}
 # Each reward room's suite also exercises the passage from its approach.
 REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 # Native world documents with a trial assembly in the play host.
