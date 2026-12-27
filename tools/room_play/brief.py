@@ -88,9 +88,11 @@ def components(room, details, art):
             paths.add(catalog.scenery(key))
         if key in {"P09", "P10", "P11", "P18", "P21", *catalog.RETURN_ROOMS}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / STAGE).glob(f"{key.lower()}_*.gd"))
-        if key in {"P09", "P21", "P18", *catalog.RETURN_ROOMS}:
+        if key in catalog.RETURN_ROOMS:
+            # All three colour studies inherit the original P14 brush.
+            paths.update(view_layers(catalog.scenery(key)))
+        elif key in {"P09", "P21", "P18"}:
             paths.update(p.relative_to(ROOT) for p in (ROOT / VIEWS).glob(f"{key.lower()}_*.gd"))
-        if key in {"P09", "P18", "P21"}:
             # These visits mount a second observer alongside PlayScenery.
             paths.update(view_layers(VIEWS / f"{key.lower()}_view.gd"))
         if key == "P10":

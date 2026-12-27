@@ -5,6 +5,7 @@ const FINISHED := {
 	"P09":preload("quay_dawn/room.gd"),
 	"P10":preload("weigh_dawn/room.gd"),
 	"P11":preload("nest_dawn/room.gd"),
+	"P14":preload("glean_dawn/room.gd"),
 	"P18":preload("hollow_dawn/room.gd"),
 	"P21":preload("belfry_dawn/room.gd"),
 	"P22":preload("crest_dawn/room.gd"),

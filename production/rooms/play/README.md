@@ -44,7 +44,7 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 **P13 回程岔路灰盒。** 默认从右侧 d018 进入，回访带爬墙可加 `W`。西口 d017 接 P03 东侧，两侧通行均不要求爬墙，P03 的齿轮 TG02 仍需爬墙能力。下口 d019 接 P15。F5 保留本局已提交进度，含经 d017 进入的 P03。详见 [P13 测试](../../tests/room_play_p13.gd)。
 
-**P14 旧货闸灰盒。** 从工城回平原用 `P14 d221 W`，录制用 `P14 d221 keys.json trace.json world capture W`。仅新建内存试玩可模拟爬墙能力。已有槽按已存进度恢复，新槽不赠 W。默认从 d018 进入，无 W 可试探右口并折返。F6 原地切换通用几何，F5 重读本局已提交进度。详见 [P14 测试](../../tests/room_play_p14.gd)。
+**P14 旧货闸。** 从工城回平原用 `P14 d221 W`，录制用 `P14 d221 keys.json trace.json world capture W`。仅新建内存试玩可模拟爬墙能力。已有槽按已存进度恢复，新槽不赠 W。默认从 d018 进入，无 W 可试探右口并折返。有 W 时右口仍止于试玩边界，G05 尚未接入。默认体验《晨潮》美术，成画待验收。F6 原地切回彩色动态灰盒，也可用 `P14 d018 view=geometry` 从灰盒开始。F5 重读本局已提交进度。详见[通行与拾币测试](../../tests/room_play_p14.gd)和[切景测试](../../tests/room_play_p14_views.gd)。
 
 **P15 地穴入口灰盒。** 默认从上口 d019 进入，和 P13 下口双向无锁。录制带爬墙能力的回访用 `P15 d019 keys.json trace.json world capture W`。从下口反探用 `P15 d225`，不附赠爬墙能力。M01 尚未接入，越过下口止于试玩边界。详见 [P15 测试](../../tests/room_play_p15.gd)。
 
@@ -60,13 +60,13 @@ godot --path production --script res://game/room_play/run.gd -- P15 d225
 
 P04 双孔桥默认展示《晨潮》美术，成画待验收。上层有四个原地旋转的刺轮，三段地刺贴合桥面。浅色拱与桥墩可穿，深色桥身按轮廓碰撞。金色格栅可以下穿。
 
-A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P09、P10、P11、P12、P18、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
+A/D 移动，空格跳，下加跳穿单向板，W 或 ↑ 互动，鼠标左键瞄准、松开发射。F6 原地切换默认视图和备用视图，P04、P08、P09、P10、P11、P12、P14、P18、P21、P22 及三间奖励房保留通过审核的动态灰盒。加 `view=geometry` 可从备用视图启动。F5 重启宿主，纯内存从当前入口重新开始，有槽时重读存档。
 
 | 房间 | 实际连通 | 来源 |
 | --- | --- | --- |
 | P01、P02、P03、P19 | P01↔P02 用 d001，P02↔P03 用 d002，P02↔P19 用 d330 | 本目录同一份 JSON 加《晨潮》布景 |
 | P13 | d017 通 P03，d018 通 P14，d019 通 P15 | [原房](../world/P13.json)、[试玩装配](../../game/room_play/stage/p13.gd)与[灰盒视图](../../game/room_play/views/p13.gd) |
-| P14 | d018 通 P13，d221 暂止于本侧，双向查 W | [原房](../world/P14.json)、[试玩装配](../../game/room_play/stage/p14.gd)与[灰盒视图](../../game/room_play/views/p14.gd) |
+| P14 | d018 通 P13，d221 暂止于本侧，双向查 W | [原房](../world/P14.json)、[试玩装配](../../game/room_play/stage/p14.gd)、[场景](../../game/room_play/views/glean_dawn/room.gd)、[双轮与风](../../game/room_play/views/rotor_dawn/room.gd)和[动态灰盒](../../game/room_play/views/p14.gd) |
 | P15 | d019 通 P13，d225 暂止于本侧 | [原房](../world/P15.json)、[试玩装配](../../game/room_play/stage/p15.gd)与[灰盒视图](../../game/room_play/views/p15.gd) |
 | P10 | 配重升降板。d012 通 P11，d014 通 P06，d595 通 P22，双向查 H | [原房](../world/P10.json)、[试玩装配](../../game/room_play/stage/p10.gd)、[竖井布景](../../game/room_play/views/weigh_dawn/room.gd)、[机关表现](../../game/room_play/views/weigh_rig/rig.gd)与[动态灰盒](../../game/room_play/stage/p10_view.gd) |
 | P22 | 底口 d595 通 P10。可选牧风者战，胜后另领 B28 | [世界文档](../world/P22.json)、[原生首领](../../game/content/world_native_boss.gd)、[切景挂接](../../game/room_play/views/p22.gd)、[风车顶](../../game/room_play/views/crest_dawn/room.gd)与[守护者](../../game/room_play/views/keeper_dawn/room.gd) |
@@ -104,7 +104,7 @@ P08 使用 [Stage](../../game/room_play/stage/host.gd) 的原生房间路径。�
 
 ## 原生房间双视图
 
-P09、P10、P11、P18、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
+P09、P10、P11、P14、P18、P21 和 P22 在[原生视图入口](../../game/room_play/views/world_view.gd)的 `FINISHED` 登记正式布景。装配只生成一次地形和演员，把原灰盒与当前会话交给视图入口。`setup` 读取本次装配后的文档副本，`observe` 绑定同一房间和玩家。整图拍摄使用 `room/PlayScenery._update_layers(bounds)`。`art_selected` 只通知本次装配明确接入的对象。
 
 P09 的[切景挂接](../../game/room_play/views/p09_view.gd)让两套画面共用轮盘、载板、踏片、草捆和门闩。原灰盒在隐藏时仍记录草捆落槽和送达时刻，`MillSound` 始终跟随同一轮盘。可用[连续回放](../../../tools/room_play/harbor/README.md)核对搭轮回镇、抢桥送草和返回试招房。
 

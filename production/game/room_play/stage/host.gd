@@ -314,6 +314,14 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 			return_view.z_index = -11
 			active.add_child(return_view)
 			return_view.attach(active)
+			if WorldView.FINISHED.has(id):
+				var options := {"world":true,"visible":true,"nocache":nocache,
+					"view":"geometry" if geometry else ""}
+				if id == "P14":
+					var state := active.state.value
+					options.freight_open = catalog.passage_access(id,"d221",state.flags,state.services.equipped).matches
+				world_view = WorldView.new()
+				world_view.attach(active,return_view,options)
 		elif id == "P09":
 			for piece: CanvasItem in plane.scenery: plane.scenery[piece] = false
 			approach_view = ApproachView.new()
@@ -350,12 +358,12 @@ func enter_room(id: String, edge: String, prepared: Dictionary = {}, received :=
 
 func select(value: bool) -> void:
 	geometry = value
-	if return_view: return_view.select(value)
+	if return_view and not world_view: return_view.select(value)
 	if treasure_view: treasure_view.select(value)
 	if world_view: world_view.select(value)
 	if town_view: town_view.select(value)
-	# These colour studies paint their own surfaces over the same bodies.
-	if plane: plane.select(value and town_view == null and tide_view == null and approach_view == null)
+	# A colour study paints its own surfaces. P22 uses the plane itself.
+	if plane: plane.select(value and not town_view and (not world_view or world_view.study == plane))
 	elif active_doc.has("play"): Visit.Views.select(active.room,value)
 
 func map_crossing(source_gate: Dictionary, receiving: Dictionary, current: Vector2) -> Vector2:

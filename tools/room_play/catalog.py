@@ -30,7 +30,9 @@ REWARD_APPROACHES = {"P16": "P02", "P17": "P04", "P20": "P19"}
 # Native world documents with a trial assembly in the play host.
 RETURN_ROOMS = {"P13", "P14", "P15"}
 STAGED = {
-    **{key: [f"room_play_{key.lower()}"] for key in RETURN_ROOMS},
+    "P13": ["room_play_p13"],
+    "P14": ["room_play_p14", "room_play_p14_views"],
+    "P15": ["room_play_p15"],
     "P21": ["room_play_p21", "room_play_p21_views"],
     "P18": ["room_play_p18", "room_play_p18_views"],
     "P09": ["room_play_p09", "room_play_p09_views", "room_play_p09_seams"],
