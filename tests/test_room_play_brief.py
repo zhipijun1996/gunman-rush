@@ -387,7 +387,7 @@ class BriefTest(unittest.TestCase):
                 self.assertIsNone(plan["replay"])
 
     def test_branches_and_vertical_seam(self):
-        for path, key in [(brief.VIEWS / "updraft.gd", "P05"),
+        for path, key in [(brief.VIEWS / "updraft.gd", "P05"), (brief.DAWN / "cistern_latch.gd", "P19"),
                           (brief.LIB / "patrol_dive.gd", "P19"), (brief.LIB / "latch_step.gd", "P19")]:
             plan = self.plan("integration", path, out="path with spaces")
             self.assertEqual(plan["rooms"], [key])
@@ -443,6 +443,7 @@ class BriefTest(unittest.TestCase):
         rooms["P01"]["devices"] = rooms["P05"]["devices"]
         rooms["P01"]["latch"] = rooms["P19"]["latch"]
         for path, ids in [(brief.LIB / "latch_step.gd", ["P01", "P19"]),
+                          (brief.DAWN / "cistern_latch.gd", ["P19"]),
                           (brief.VIEWS / "updraft.gd", ["P01", "P05"])]:
             plan = brief.packet("engineer", [path], rooms, self.cases)
             self.assertEqual(plan["rooms"], ids)

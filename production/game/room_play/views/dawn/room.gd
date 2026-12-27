@@ -9,6 +9,7 @@ const Landscapes = {
 	"P19": preload("cistern.gd"),
 }
 const Light = preload("res://rooms/plains/p06/visual/light.gd")
+const Latch = preload("../../library/latch_step.gd")
 static var halo: Texture2D
 static var veil: Texture2D
 var vista: Node2D
@@ -43,8 +44,27 @@ func setup(data: Dictionary, options: Dictionary) -> void:
 	air.view = shore.bounds
 	if not atlas and not options.get("nocache",false): _cache()
 
-func observe(_room, player, _controller, _data) -> void:
+func observe(room, player, _controller, data) -> void:
 	air.hero = player
+	if data.id != "P19": return
+	# Both hosts put the original latch in the room. F6 switches only its
+	# paint, leaving the gate's own open/closed child visibility intact.
+	for latch in room.get_children():
+		if not latch is Latch: continue
+		var art := preload("cistern_latch.gd").new()
+		art.name = "CisternLatch"
+		add_child(art)
+		move_child(art,air.get_index())
+		art.setup(latch,halo)
+		# The shore roots its grass one pixel below the plate's base.
+		var plate := Rect2(latch.plate.position-latch.plate.plate_size*.5,latch.plate.plate_size).grow(2)
+		air.stems = air.stems.filter(func(s: Vector3): return not plate.has_point(Vector2(s.x,s.y)))
+		var select_study := func():
+			for item in [latch,latch.plate,latch.lid]:
+				item.visible = not visible
+		visibility_changed.connect(select_study)
+		select_study.call()
+		return
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree(): return

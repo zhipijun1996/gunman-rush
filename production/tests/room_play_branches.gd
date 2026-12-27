@@ -79,8 +79,18 @@ func test_hurt() -> void:
 	await restart()
 	check(visit.resources_at_exit().hp == 5 and not visit.parts.latch.lid.active,"hurt retry")
 
+func check_latch_view(art: Node2D, geometry: bool) -> void:
+	var latch := visit.parts.latch
+	check(art.is_visible_in_tree() != geometry and art.latch == latch,"cistern observer")
+	check(latch.is_visible_in_tree() == geometry and latch.plate.is_visible_in_tree() == geometry
+		and latch.lid.hardware.is_visible_in_tree() == geometry,"native linkage visibility")
+	check(latch.lid.visual.is_visible_in_tree() == (geometry and not latch.lid.active),"native lid visibility")
+
 func test_latch() -> void:
 	await start_at("P19","bottom")
+	var latch := visit.parts.latch
+	var art := visit.room.get_node("PlayScenery/CisternLatch") as Node2D
+	check_latch_view(art,false)
 	await frames(21)
 	await hold(KEY_SPACE,34)
 	press(KEY_D,true)
@@ -101,11 +111,19 @@ func test_latch() -> void:
 	await frames(13)
 	press(KEY_A,false)
 	await frames(7)
-	var latch := visit.parts.latch
 	check(latch.plate.sent_occupied and latch.lid.active and latch.lid.body.collision_layer == 0,"loaded plate opens lid")
 	check(latch.travel > 0 and latch.travel < 1 and latch.step.collision_layer == 0,"no support while deploying")
-	await frames(53)
-	check(latch.step.collision_layer == 1,"extended step")
+	var travel := latch.travel
+	var step := latch.step
+	await hold(KEY_F6,2)
+	check_latch_view(art,true)
+	check(latch.travel > travel and latch.step.collision_layer == 0,"deployment continues in geometry")
+	await frames(5)
+	await hold(KEY_F6,1)
+	check_latch_view(art,false)
+	check(latch.travel < 1 and latch.step.collision_layer == 0,"F6 does not finish deployment")
+	await frames(45)
+	check(latch.step == step and step.collision_layer == 1,"extended original step")
 	press(KEY_D,true)
 	await hold(KEY_SPACE,36)
 	press(KEY_D,false)
@@ -116,7 +134,13 @@ func test_latch() -> void:
 	await hold(KEY_SPACE,12)
 	press(KEY_S,false)
 	check(visit.player.position.y > 620,"drop through deployed step")
+	await hold(KEY_F6,1)
 	await restart()
+	check(not is_instance_valid(art),"old latch view survived retry")
+	art = visit.room.get_node("PlayScenery/CisternLatch")
+	check_latch_view(art,true)
+	await hold(KEY_F6,1)
+	check_latch_view(art,false)
 	check(not visit.parts.latch.lid.active and not visit.parts.latch.step.collision_layer,"retry resets lid and step")
 	press(KEY_S,true)
 	await hold(KEY_SPACE,18)
