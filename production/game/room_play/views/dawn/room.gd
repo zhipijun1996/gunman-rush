@@ -46,6 +46,7 @@ func setup(data: Dictionary, options: Dictionary) -> void:
 
 func observe(room, player, _controller, data) -> void:
 	air.hero = player
+	visibility_changed.connect(_reveal)
 	if data.id != "P19": return
 	# Both hosts put the original latch in the room. F6 switches only its
 	# paint, leaving the gate's own open/closed child visibility intact.
@@ -65,6 +66,12 @@ func observe(room, player, _controller, data) -> void:
 		visibility_changed.connect(select_study)
 		select_study.call()
 		return
+
+func _reveal() -> void:
+	# The study may have moved since the last visible frame. While paused
+	# no regular process callback will sample the new camera and room tick.
+	if not atlas and is_visible_in_tree() and get_tree().paused:
+		_process(0.)
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree(): return

@@ -45,6 +45,22 @@ class BriefTest(unittest.TestCase):
         self.assertIn("views/dawn/canal_grain.gd", plan["reuse"]["P02"])
         self.assertIn("views/causeway_dawn/strokes.gd", plan["reuse"]["P02"])
 
+    def test_terrace_brushes_follow_their_live_layers_and_keep_the_opening_replay(self):
+        reeds = brief.DAWN / "terrace_reeds.gd"
+        plumage = brief.LIB / "finch_dawn.gd"
+        layers = {reeds, plumage, brief.VIEWS / "plumes.gd", brief.LIB / "finch.gd"}
+        for path in layers:
+            plan = self.plan("engineer", path)
+            self.assertEqual(plan["rooms"], ["P03"])
+            self.assertTrue(set(map(str, layers)) <= set(plan["read"]))
+            self.assertIn("res://tests/room_play_p03_views.gd", [cmd[-1] for cmd in plan["checks"]])
+            self.assertIn("three.return", plan["replay"])
+        rooms = deepcopy(self.rooms)
+        rooms["P01"]["enemies"] = rooms["P03"].pop("enemies")
+        self.assertEqual(brief.packet("enemy", [plumage], rooms, self.cases)["rooms"], ["P01"])
+        self.assertEqual(brief.packet("engineer", [reeds], rooms, self.cases)["rooms"], ["P03"])
+        self.assertEqual(brief.packet("engineer", [reeds], self.rooms, {})["missing_replay"], ["P03"])
+
     def test_role_and_expansion(self):
         sentry = brief.LIB / "interruptible_sentry.gd"
         extra = brief.HOST / "session.gd"
@@ -451,6 +467,9 @@ class BriefTest(unittest.TestCase):
                                  sorted({"P01", "P02", "P03", "P04", "P05", "P06", "P08", "P12", "P19"} | extra))
 
     def test_dawn_and_world_regressions_follow_consumers(self):
+        dawn = self.plan("integration", brief.DAWN / "room.gd")
+        self.assertEqual(dawn["rooms"], ["P01", "P02", "P03", "P05", "P19"])
+        self.assertIn("res://tests/room_play_dawn_reveal.gd", [cmd[-1] for cmd in dawn["checks"]])
         plan = self.plan("integration", brief.DAWN / "windworks.gd")
         self.assertEqual(plan["rooms"], ["P05"])
         for test in ("room_play_world_parts", "room_play_world", "room_play_world_seams"):

@@ -18,9 +18,12 @@ from tools.room_play.catalog import BRANCHES, HOST, NATIVE, PLAINS, ROOMS, STAGE
 
 LIB = HOST / "library"
 BELL = {LIB / "bell.gd", LIB / "bell_art.gd", LIB / "bell_plumage.gd"}
+FINCH = {LIB / "finch.gd", LIB / "finch_dawn.gd"}
 WATERSIDE = VIEWS / "waterside.gd"
 DAWN = VIEWS / "dawn"
 CANAL_GRAIN = DAWN / "canal_grain.gd"
+TERRACE_REEDS = DAWN / "terrace_reeds.gd"
+TERRACE_PAINT = FINCH | {VIEWS / "plumes.gd", TERRACE_REEDS}
 CLOCKHEART = VIEWS / "clockheart"
 DAWN_SHARED = {PLAINS / "p06/visual" / name for name in
                ("paint.gd", "vista.gd", "light.gd", "wind.gd")}
@@ -46,7 +49,7 @@ def enemy_parts(room):
         if row.get("variant") == "interruptible":
             yield LIB / "interruptible_sentry.gd"
         if row.get("skin") == "finch":
-            yield LIB / "finch.gd"
+            yield from FINCH
         if row.get("skin") == "bell":
             yield from BELL
 
@@ -158,6 +161,8 @@ def components(room, details, art):
         # The guide chick uses the shared brush even without an adult sentry.
         paths.update(BELL)
         paths.update(view_layers(CANAL_GRAIN))
+    if room["view"] == "terraces":
+        paths.update(view_layers(TERRACE_REEDS))
     detail = details.get(room["view"])
     if detail:
         paths.add(VIEWS / detail)
@@ -217,7 +222,7 @@ def checks(affected, opening, out):
         result.append(shlex.split(opening))
         tests.append("room_play_host")
     if opening or affected & BRANCHES:
-        tests.extend(["room_play_library", "room_play_art"])
+        tests.extend(["room_play_library", "room_play_art", "room_play_dawn_reveal"])
     if affected & BRANCHES:
         result.append(["python3", "tools/room_play/branch_replay.py", str(out)])
     if affected & (BRANCHES | {"P02"}):
@@ -267,6 +272,9 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
         files.update(BELL)
         if any(WATERSIDE in slots[key] for key in affected):
             files.add(WATERSIDE)
+    if role in ("enemy", "engineer") and files & TERRACE_PAINT:
+        for key in affected:
+            files.update(slots[key] & TERRACE_PAINT)
     files.update(map(checked, extra))
     reuse = {}
     for key in sorted(affected):
@@ -333,7 +341,8 @@ def packet(role, changed, rooms, cases, extra=(), expand=False, out="build/room_
     if selected and len(selected) == len(cases):
         selected = ["all"]
     command = "python3 tools/room_play/replay.py --server --confirm -q " + " ".join(selected) if selected else None
-    covered.update(BRANCHES, NATIVE, catalog.ROOM_TESTS)
+    # A view test does not replace a missing opening replay.
+    covered.update(BRANCHES, NATIVE, catalog.ROOM_TESTS.keys() - set(replay.ROOMS.values()))
     return dict(role=role, skill=route["skill"], read=read, sha256=fingerprint.hexdigest(),
                 impact=impact, shared_or_unknown=shared, rooms=sorted(affected), reuse=reuse,
                 replay=command, checks=checks(affected, command, out),

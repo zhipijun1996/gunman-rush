@@ -120,6 +120,8 @@ P18 的[切景挂接](../../game/room_play/views/p18_view.gd)让两套画面共�
 
 P02 的[水岸细节](../../game/room_play/views/waterside.gd)跟随本次 `PlayScenery` 的可见性，在原位切换[麦穗与麦袋](../../game/room_play/views/dawn/canal_grain.gd)和[幼鸟与成鸟](../../game/room_play/library/bell_art.gd)的画笔。两种视图共用教学动作、鸣铃、瞄准与遮井的时钟。F6 切回灰盒或未挂《晨潮》时沿用原画笔。
 
+P03 从谷底用 `P03 d002`，从侧口用 `P03 d017`。[梯田细节](../../game/room_play/views/plumes.gd)随 F6 同步切换[白穗与风铃](../../game/room_play/views/dawn/terrace_reeds.gd)和[两只俯冲鸟](../../game/room_play/library/finch_dawn.gd)。预警、鸣铃和命中反馈由原实例驱动。见[预警中暂停切景与侧口重入测试](../../tests/room_play_p03_views.gd)。
+
 [《晨潮》的 `observe`](../../game/room_play/views/dawn/room.gd) 仅在 P19 挂接[井下踏板视图](../../game/room_play/views/dawn/cistern_latch.gd)，读取[原机关](../../game/room_play/library/latch_step.gd)的开盖状态和横档行程，F6 原地切回灰盒时横档照常展开。
 
 1. 在 `views/` 下实现独立的 `Node2D` 脚本。在 `ART` 字典中加入 `"房号":preload("相对路径.gd")`。多房可指向同一脚本。保持原房号、数据、`view` 和组件标识。
