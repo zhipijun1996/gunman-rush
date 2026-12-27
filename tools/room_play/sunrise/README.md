@@ -119,3 +119,24 @@ python3 -B tools/room_play/sunrise/film.py --verify region/counter
 ### 手机交付的编码选择
 
 单条和批次都可传 `--preset slow --crf 18`。仍以 1280×720、原速、30 帧、逐帧校验输出。默认保留 `veryfast` 和 17。批量设置写入主回执与每条影片报告，续跑须保持相同参数。不同房间的实际容量取决于画面与运动，成包前用[手机页工具](gallery/README.md)按实际影片复算。
+
+## 全区原速精选
+
+审核画面时可用 [highlights.py](highlights.py) 缩短影片。此模式保留全部 26 路的 43,889 步状态验证、397 张同刻抽样与 22 张整房图。每间都有一段连续的实机镜头，23 个区内连接均至少拍到一次。各条录像是独立选段，片外跟拍可从同局按步号定位。若要整条长片，仍按上节的完整计划运行。
+
+从仓库根目录运行。先设定有空间的输出路径，再生成新计划。计划文件与批次目录必须用新名称。
+
+```bash
+export SUNRISE_ROOT="$HOME/plains-capture"
+mkdir -p "$SUNRISE_ROOT"
+sun=tools/room_play/sunrise
+plan="$SUNRISE_ROOT/region-highlights.json"
+rev=$(git rev-parse HEAD)
+python3 -B "$sun/highlights.py" "$plan"
+python3 -B "$sun/journey.py" --check --plan "$plan" --revision "$rev"
+python3 -B "$sun/journey.py" region-shots --plan "$plan" --revision "$rev" --preset slow --crf 18
+```
+
+生成器只改 `journey.json` 各项的 `clips`，每个区间按 60 Hz 原始物理步左闭右开，偶步起，单独输出一段原速影片。保留完整按键、所有来向、旗标、起点、物理步数、过门、状态摘要、397 张原样帧及 22 张原整图。避免命令行 `--clip`，它会筛掉区间外的图。生成器核对选段不越过原录范围、完整包含所拍转场、每间主房至少连续 3 秒及所有内部接边。影片内容与像素质量仍由正式实录和复验确认。
+
+保持生成的计划原路径与内容，保留批次的 source.lock、source.sha256、plan.json、checks.sha256、DONE 和逐路证据。若失败且版本、输入、参数和锁均未变，使用同一条正式采集命令，改批次名并追加 `--retry-from region-shots`。重试到新目录。更换来源时重新锁版和采集。
