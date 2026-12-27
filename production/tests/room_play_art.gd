@@ -71,11 +71,12 @@ func check_canal() -> void:
 	await process_frame
 	var painted := {}
 	guide.draw.connect(func(): painted.guide = guide.dawn, CONNECT_ONE_SHOT)
+	guide.art.draw.connect(func(): painted.cover = guide.dawn, CONNECT_ONE_SHOT)
 	bird.draw.connect(func(): painted.bird = bird.dawn, CONNECT_ONE_SHOT)
 	_toggle()
 	await process_frame
 	await process_frame
-	check(painted == {"guide":false,"bird":false}, "study switch waited for a physics redraw")
+	check(painted == {"guide":false,"cover":false,"bird":false}, "study switch waited for a physics redraw")
 	if not _arrive("P02","p16"): return
 	guide = canal()
 	if not guide: return

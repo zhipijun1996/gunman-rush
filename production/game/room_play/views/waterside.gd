@@ -62,6 +62,7 @@ func setup(lab,p,ctrl,_data):
 func _select_brush(backdrop: Dawn) -> void:
 	dawn = backdrop.visible
 	queue_redraw()
+	art.queue_redraw() # The leaf cover also changes depth while the room is paused.
 	for node in get_children():
 		if node is Bell:
 			node.dawn = dawn
