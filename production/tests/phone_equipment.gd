@@ -177,6 +177,50 @@ func swipe(bag: EquipmentMenu,direction: int) -> void:
 	await ticks(4)
 	check(old == bag.selected,"swipe retains selection")
 
+func interrupted_touches(bag: EquipmentMenu) -> void:
+	var revision := bag.session.state.revision
+	var list := bag.list
+	for pair in [[Node.NOTIFICATION_APPLICATION_FOCUS_OUT,Node.NOTIFICATION_APPLICATION_FOCUS_IN],
+			[Node.NOTIFICATION_APPLICATION_PAUSED,Node.NOTIFICATION_APPLICATION_RESUMED]]:
+		var old := bag.selected
+		var target := 1 if old == list.get_item_metadata(0) else 0
+		var row := list.get_global_transform_with_canvas()*list.get_item_rect(target,true).get_center()
+		var canceled := InputEventScreenTouch.new()
+		canceled.index = 7
+		canceled.position = row
+		canceled.canceled = true
+		touch.finger(7,row,true)
+		root.push_input(canceled,true)
+		check(bag.selected == old and bag._list_finger == -1,"canceled press does not select")
+		touch.finger(7,row,true)
+		bag.propagate_notification(pair[0])
+		bag.propagate_notification(pair[1])
+		# Finger 7's old release may arrive after a different finger starts.
+		touch.finger(0,row,true)
+		touch.lift(7)
+		check(bag.selected == old,"late release does not select")
+		touch.lift(0)
+		check(bag.selected == list.get_item_metadata(target),"new finger selects after interruption")
+		var center := list.get_global_rect().get_center()
+		touch.finger(0,center,true)
+		touch.drag(0,center-Vector2(0,80))
+		touch.lift(0)
+		check(list.get_v_scroll_bar().value > 0 and bag.selected == list.get_item_metadata(target),"new finger scrolls list")
+		list.get_v_scroll_bar().value = 0
+		bag.detail.text = "scroll test\n".repeat(24)
+		await ticks(4)
+		center = bag._detail_scroll.get_global_rect().get_center()
+		touch.finger(7,center,true)
+		bag.propagate_notification(pair[0])
+		bag.propagate_notification(pair[1])
+		touch.finger(0,center,true)
+		touch.drag(0,center-Vector2(0,60))
+		touch.lift(0)
+		touch.lift(7)
+		check(bag._detail_scroll.scroll_vertical > 0,"new finger scrolls details after interruption")
+		bag.show_detail()
+	check(bag.panel.visible and paused and revision == bag.session.state.revision,"interruption never applies equipment")
+
 func limits() -> bool:
 	var s := shell.world.active
 	await walk(504)
@@ -189,6 +233,7 @@ func limits() -> bool:
 	await ticks(8)
 	var bag := s.equipment_menu
 	if not check(bag.mode == "rest" and bag.panel.visible,"up gesture opens same station menu"): return false
+	await interrupted_touches(bag)
 	await swipe(bag,-1)
 	if not await select_row(bag,"B01"): return false
 	var saved := FileAccess.get_file_as_bytes(slot.path)

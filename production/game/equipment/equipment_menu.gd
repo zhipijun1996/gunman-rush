@@ -28,6 +28,7 @@ var selected := ""
 var quote := 0
 var _return_menu := Callable()
 var _detail_scroll := ScrollContainer.new()
+var _detail_touch := SCROLL_TOUCH.new()
 var _slots := HBoxContainer.new()
 var _list_finger := -1
 var _list_start := Vector2.ZERO
@@ -118,9 +119,8 @@ func _ready() -> void:
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_scroll.add_child(detail)
-	var touch := SCROLL_TOUCH.new()
-	touch.scroll = _detail_scroll
-	_detail_scroll.add_child(touch)
+	_detail_touch.scroll = _detail_scroll
+	_detail_scroll.add_child(_detail_touch)
 	layout.add_child(hint)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation",16)
@@ -159,6 +159,16 @@ func _process(_delta: float) -> void:
 	if nearby == station.visible: return
 	station.visible = nearby
 	if nearby: _fit()
+
+# Mobile suspension may omit both the release and the canceled touch.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_cancel_touches()
+
+func _cancel_touches() -> void:
+	_list_finger = -1
+	_dragged = false
+	_detail_touch.cancel()
 
 # ItemList's native pointer selection happens on press. Wait for lift on a
 # touchscreen so a vertical swipe can browse a full bag without changing gear.
@@ -228,7 +238,7 @@ func back() -> void:
 func close() -> void:
 	if not panel.visible: return
 	_return_menu = Callable()
-	_list_finger = -1
+	_cancel_touches()
 	panel.hide()
 	shade.hide()
 	get_tree().paused = false
