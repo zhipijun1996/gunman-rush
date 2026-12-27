@@ -1,9 +1,12 @@
 """Godot can exit successfully despite a render or script error."""
+from argparse import Namespace
 from pathlib import Path
+from unittest.mock import patch
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.room_play.sunrise import film
 from tools.room_play.sunrise.film import check_engine_log
 
 
@@ -27,6 +30,37 @@ class EngineLogTests(unittest.TestCase):
                         '\x1b[31mERROR:\x1b[0m passage_requirements_unmet'):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, r'live/godot\.log:2:'):
                 check_engine_log('live/godot.log', self.header + message + '\n' + 'OBS 625\n' * 200)
+
+
+
+class ScheduleTests(unittest.TestCase):
+    def plan(self, *, stills=False, samples='none', custom=False, tick=3):
+        room = 'P09' if custom else 'P01'
+        args = Namespace(clip=[], stills=stills, samples=samples, maps=f'{room}:{tick}',
+                         long_edge=4000, atlas={room} if custom else set())
+        rows = [dict(room=room, crossing=False, paused=t >= 2) for t in range(8)]
+        with patch.multiple(film, args=args, total=len(rows), rows=rows, route=[room], create=True):
+            return film.schedule()
+
+    def test_wide_draw_cannot_leak_into_the_next_frozen_frame(self):
+        for options in [{}, dict(stills=True, samples='6')]:
+            with self.subTest(**options):
+                plan, other, frames = self.plan(**options)
+                self.assertNotIn(3, frames)
+                self.assertIn(6, frames)
+                self.assertFalse(plan['maps'])
+                self.assertEqual(other['3']['room'], 'P01')
+
+    def test_atlas_only_and_restorable_draws_stay_local(self):
+        for options in [dict(stills=True), dict(custom=True)]:
+            with self.subTest(**options):
+                plan, other, _ = self.plan(**options)
+                self.assertIn('3', plan['maps'])
+                self.assertFalse(other)
+        plan, other, frames = self.plan(custom=True, tick=4)
+        self.assertTrue(other['4']['custom'])
+        self.assertIn(4, frames)
+        self.assertFalse(plan['maps'])
 
 
 if __name__ == '__main__':

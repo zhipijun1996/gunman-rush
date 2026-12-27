@@ -163,7 +163,11 @@ def schedule():
         if name in names: name = f'{room.lower()}-{t:06}.png'
         names.add(name)
         wide = dict(name=name,room=room,atlas=room in atlas,custom=room in args.atlas)
-        group = extra if wide['atlas'] and t in (video|samples) else maps
+        # Legacy widening changes scenery state that may stay frozen while paused.
+        # Keep those map draws out of the follow pass, even between video frames.
+        separate = wide['atlas'] and (t in video or t in samples or
+                                      (not wide['custom'] and bool(video or samples)))
+        group = extra if separate else maps
         group[str(t)] = wide
     requested = {m['room'] for m in [*maps.values(), *extra.values()]}
     require(args.atlas<=requested,('Missing --maps target for --atlas',args.atlas-requested))
