@@ -52,6 +52,14 @@ class BriefTest(unittest.TestCase):
             self.assertRaises(ValueError, self.plan, role, sentry)
         self.assertRaises(ValueError, self.plan, "engineer", Path("production/../AGENTS.md"))
 
+    def test_waking_loft_uses_only_the_opening_lesson(self):
+        plan = self.plan("engineer", brief.DAWN / "porch.gd")
+        self.assertEqual(plan["rooms"], ["P01"])
+        self.assertIn("library/straw_screen.gd", plan["reuse"]["P01"])
+        self.assertNotIn("views/dawn/canal.gd", plan["reuse"]["P01"])
+        self.assertTrue(plan["replay"].endswith(" one chain"))
+        self.assertIn("res://tests/room_play_world_parts.gd", [cmd[-1] for cmd in plan["checks"]])
+
     def test_changes_union_and_shared_code(self):
         plan = self.plan("engineer", brief.LIB / "straw_screen.gd", brief.LIB / "finch.gd")
         self.assertEqual(plan["rooms"], ["P01", "P03"])

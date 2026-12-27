@@ -3,6 +3,7 @@ extends SceneTree
 ## interactions. Crossings and route replay are covered by the host suite.
 const Host = preload("res://game/room_play/stage/host.gd")
 const Visit = preload("res://game/room_play/stage/session.gd")
+const Straw = preload("res://game/room_play/library/straw_screen.gd")
 const RewardView = preload("res://game/room_play/views/rewards.gd")
 var host: Host
 var s: Visit
@@ -63,6 +64,11 @@ func damage(uid: String, amount: int) -> void:
 
 func opening() -> void:
 	await open("P01","wake")
+	var lessons := s.room.get_children().filter(func(node): return node is Straw)
+	check(lessons.size()==1,"one straw lesson")
+	if lessons.size()!=1: return
+	var lesson := lessons[0] as Straw
+	check(lesson.porch_selected and lesson.actor==s.player and lesson.shutter_body==s.parts.parts.shutter,"loft on live lesson")
 	check(s.opening.waking and not s.controller.active and not s.controller.shoot_ability.enabled,"unarmed wake")
 	check(s.parts.parts.west.wall.collision_layer==1 and not s.state.has("forest_slope_return_open"),"west locked")
 	await frames(130)
@@ -74,12 +80,24 @@ func opening() -> void:
 	s.state.storage.blocked = false
 	await use(true)
 	check(s.state.has("gun") and s.acquisition.active and not host.events.has("shot"),"gun and no same-frame shot")
-	await frames(120)
+	host.select(true)
+	await frames(2)
+	check(paused and not lesson.porch_selected and lesson.art.is_visible_in_tree() and not lesson._target_lit,
+		"study keeps the unlit target during pickup")
+	await frames(118)
 	check(s.controller.active and s.controller.shoot_ability.enabled,"gun enabled")
+	check(lesson._target_lit,"target lights when the lesson resumes")
 	s.controller.router.request_action(&"shoot_release",Vector2.RIGHT)
-	await frames(30)
+	await frames(12)
+	var progress := lesson.age
+	host.select(false)
+	check(lesson.porch_selected and lesson.age==progress and progress>0 and progress<.28,"F6 during live roll-up")
+	check(lesson.actor==s.player and lesson.shutter_body==s.parts.parts.shutter and lesson.effects.is_visible_in_tree(),
+		"same straw, sparks and actor after F6")
+	await frames(18)
 	check(host.events.count("shot")==1 and s.parts.parts.shutter.hp[0]==0,"live shot opens straw")
 	await open("P01","wake")
+	check(not is_instance_valid(lesson),"old lesson released on reload")
 	check(s.opening==null and s.state.has("gun") and s.state.value.receipts.has("p01_take_sidearm"),"reload sidearm")
 	check(s.parts.parts.shutter.hp[0]==1,"attempt screen reset")
 

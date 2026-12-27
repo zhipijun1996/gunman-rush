@@ -133,6 +133,8 @@ def components(room, details, art):
         if scene == DAWN / "room.gd":
             landscape = catalog.constant(scene, "Landscapes")[room["id"]]
             paths.update(DAWN / name for name in (landscape, "shore.gd", "air.gd", "vista.gd"))
+            if room["id"] == "P01":
+                paths.add(DAWN / "porch.gd")
             if room["id"] == "P19":
                 paths.add(DAWN / "cistern_latch.gd")
         if room["id"] == "P04":
