@@ -3,14 +3,25 @@ extends "pigment.gd"
 ## the dawn under the hill, never share the straight silhouette of a sill.
 const MOTHER := Vector2(843,599)
 var deep := true
+var planes: Array[RID] = []
+
+func _exit_tree() -> void:
+	for item in planes: RenderingServer.free_rid(item)
+	planes.clear()
 
 func _draw() -> void:
-	rng.seed = 660 if deep else 1022
+	if planes.is_empty():
+		rng.seed = 660 if deep else 1022
+		if deep: _hollow()
+		else: _choir()
 	if deep:
-		_hollow()
+		light(Vector2(932,572),Vector2(722,490),Color("a9cfd489"))
+		light(Vector2(798,986),Vector2(296,279),Color("80ecea77"))
+		light(Vector2(1655,337),Vector2(214,315),Color("ffddb780"))
+		light(Vector2(270,570),Vector2(241,193),Color("bc96c442"))
 	else:
-		_choir()
-	flush()
+		light(Vector2(1629,373),Vector2(246,338),Color("fee3bc70"))
+		light(Vector2(780,994),Vector2(225,302),Color("9bf4e788"))
 
 func _hollow() -> void:
 	# Forest swaying away, behind the mist. Some crowns are visible only
@@ -22,10 +33,6 @@ func _hollow() -> void:
 		[735,755,41,.06,.35],[844,808,73,.13,.24],[975,756,56,-.29,.22],
 		[1036,776,99,-.27,.39],[737,917,52,.13,.36],[809,954,27,-.24,.44]]:
 		_tree(Vector2(spec[0],spec[1]),spec[2],spec[3],spec[4],false)
-	light(Vector2(932,572),Vector2(722,490),Color("a9cfd489"))
-	light(Vector2(798,986),Vector2(296,279),Color("80ecea77"))
-	light(Vector2(1655,337),Vector2(214,315),Color("ffddb780"))
-	light(Vector2(270,570),Vector2(241,193),Color("bc96c442"))
 
 func _choir() -> void:
 	_tree(Vector2(400,545),117,.32,.66,true)
@@ -36,11 +43,22 @@ func _choir() -> void:
 	_tree(MOTHER,178,-.17,.91,true)
 	_tree(Vector2(680,920),69,-.23,.63,true)
 	_tree(Vector2(1016,850),69,.18,.43,true)
-	light(Vector2(1629,373),Vector2(246,338),Color("fee3bc70"))
-	light(Vector2(780,994),Vector2(225,302),Color("9bf4e788"))
+
+# Keep the two glows and the stem separately cullable in their original
+# draw order, behind the mist. All three inherit this layer's parallax.
+func _layer() -> RID:
+	var item := RenderingServer.canvas_item_create()
+	RenderingServer.canvas_item_set_parent(item,get_canvas_item())
+	RenderingServer.canvas_item_set_draw_index(item,planes.size())
+	RenderingServer.canvas_item_set_draw_behind_parent(item,true)
+	RenderingServer.canvas_item_set_default_texture_filter(item,RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+	planes.append(item)
+	return item
+
+func _glow(at: Vector2, radius: Vector2, tint: Color) -> void:
+	halo.draw_rect(_layer(),Rect2(at-radius,radius*2),false,tint)
 
 func _tree(center: Vector2, radius: float, angle: float, opacity: float, rich: bool) -> void:
-	flush()
 	var warm := center.x>1200
 	var heather := Color("86577f") if warm else Color("6863a1")
 	var moss := Color("396783") if warm else Color("31587a")
@@ -51,8 +69,10 @@ func _tree(center: Vector2, radius: float, angle: float, opacity: float, rich: b
 	var height := rng.randf_range(.39,.82)
 	if center==MOTHER: height = .65
 	var asym := rng.randf_range(-.21,.28)
-	light(center,Vector2(1.81,1.36)*radius,Color(glisten,opacity*.58))
-	draw_set_transform(center,angle,Vector2.ONE*radius)
+	_glow(center,Vector2(1.81,1.36)*radius,Color(glisten,opacity*.58))
+	var item := _layer()
+	var pose := Transform2D(angle,Vector2.ONE*radius,0,center)
+	RenderingServer.canvas_item_add_set_transform(item,pose)
 	var fan := Vector2(asym*.5,.11)
 	_stem(fan,moss,sea,opacity,angle,rich)
 	var count := 81 if rich else 37
@@ -131,9 +151,15 @@ func _tree(center: Vector2, radius: float, angle: float, opacity: float, rich: b
 			mark(to,end,.005,Color(sea,opacity*.44))
 			fleck(end,.007,.013,Color(sea,opacity*.78),-angle)
 		previous = to
-	flush()
-	reset()
-	light(center+Vector2(0,radius*.13),Vector2(1.04,.62)*radius,Color(sea,opacity*.33))
+	# Measure the tilted stalk once. Rotating its local bounding box instead
+	# would include large empty corners well beyond the edge of the crown.
+	var crop := Rect2(center,Vector2.ZERO)
+	for point in pose*batch.vertices:
+		crop = crop.expand(point)
+	RenderingServer.canvas_item_set_custom_rect(item,true,crop.grow(2))
+	RenderingServer.canvas_item_add_triangle_array(item,batch.indices,batch.vertices,batch.colors)
+	batch = Strokes.new()
+	_glow(center+Vector2(0,radius*.13),Vector2(1.04,.62)*radius,Color(sea,opacity*.33))
 
 func _stem(at: Vector2, moss: Color, glow_ink: Color, opacity: float, angle: float, rich: bool) -> void:
 	var foot := at+Vector2(sin(angle)*4.,cos(angle)*4.)
