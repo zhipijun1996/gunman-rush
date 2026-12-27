@@ -151,3 +151,41 @@ func sack(brush: Node2D, x: float, y: float, tick: int) -> void:
 	brush.draw_circle(Vector2(-8,1),2.97,INK,true,-1,true)
 	brush.draw_circle(Vector2(-8,0),2.05,LIGHT,true,-1,true)
 	brush.draw_set_transform(Vector2.ZERO)
+
+# At the well the leaves tuck under the two lips of the bank. Start on
+# the old closed silhouette, then let the loose ends trail down the cut.
+func bank(brush: Node2D, parted: float, tick: int) -> void:
+	var ease := smoothstep(0.,1.,parted)
+	for side in [-1,1]:
+		for i in 23:
+			var old := Vector2(400+side*(52+(i*13)%45),1273+i*.46)
+			var bend: float = i*5.3+side+tick*.046
+			var closed := Vector2(-side*(77+3*cos(bend)),-21+7*sin(i*4.48))
+			var seed: float = i*8.21+side*5.4
+			var rim := i<14
+			var setback := (i*17)%35 if rim else (i*11)%6
+			var height := 1272.+2*sin(seed) if rim else 1277.+(i-14)*7.3
+			var root := old.lerp(Vector2(400+side*(48+setback),height),ease)
+			var gust := Wind.field(root.x,root.y,tick/60.)
+			var drift: float = -side*(6+6*sin(seed)) if rim else -side*(6+4*cos(seed))
+			var fall := Vector2(drift-4*gust,14+8*cos(seed)+4*gust)
+			var span := closed.lerp(fall,ease)
+			var knee := Vector2(0,-2+sin(bend)).lerp(Vector2(-side*4,2*sin(seed)),ease)
+			var wide := Vector2(0,5).lerp(Vector2(side*(1.6+1.1*gust),.7),ease)
+			var green := Color(["324e47","4f7952","75934e","98ac51","476d47"][i%5])
+			var leaf := green.lerp(Color(["193445","255361","306d68","426960","214658"][i%5]),ease)
+			var light := leaf.lerp(Color("a9c57d"),.25+gust*.17)
+			_fold(root,span,knee,wide,leaf,light)
+	marks.finish(brush)
+
+func _fold(root: Vector2, span: Vector2, knee: Vector2, width: Vector2, shade: Color, light: Color) -> void:
+	var a := root
+	var rib := Vector2(0,2)
+	for j in range(1,5):
+		var u := j*.25
+		var b := root+span*u+knee*(4*u*(1-u))
+		var rim := width*sin(PI*u)
+		marks.face([a-rib,a,b,b-rim],[shade,light,light,shade])
+		marks.face([a,a+rib,b+rim,b],[light,shade.darkened(.24),shade,light])
+		a = b
+		rib = rim

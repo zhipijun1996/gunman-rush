@@ -377,6 +377,9 @@ func _draw():
 func veil():
 	var field := _visible_field()
 	if field.position.x>610 or field.end.y<1150: return
+	# Open leaves hang below the bank, behind the boots. Keep the study
+	# and the unopened cover on their original foreground layer.
+	art.z_index = 0 if dawn and open>0 else 14
 	# Keep the closed leaves low against the grass and hide the shaft edges.
 	if open<1.:
 		# Continue the bank's grain across the concealed shaft and carry
@@ -385,6 +388,9 @@ func veil():
 		for pair in [[1266,611,44],[1310,0,101]]:
 			var uv := Rect2(Vector2(349,pair[1])*k,Vector2(102,pair[2])*k)
 			art.draw_texture_rect_region(SHORE,Rect2(349,pair[0],102,pair[2]),uv,Color(Color.WHITE,1.-open))
+	if dawn and open>0:
+		grain_art.bank(art, open, t)
+		return
 	for dir in [-1,1]:
 		for i in 23:
 			var stem:=Vector2(400+dir*(52+(i*13)%45),1278+i*2.6)
