@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('SUNRISE_ROOT','/dev/shm/dawn22')).expanduser().resolve()
 ROOM = Path('tools/room_play')
 GAME = Path('production')
-ATLAS = {'P01','P02','P03','P04','P05','P06','P07','P12','P13','P19'}
+ATLAS = {'P01','P02','P03','P04','P05','P06','P07','P12','P13','P16','P17','P19','P20'}
 
 def require(ok, detail):
     if not ok: raise ValueError(detail)

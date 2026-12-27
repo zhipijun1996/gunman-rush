@@ -1,6 +1,7 @@
 extends Node
 ## The controller, WorldGameHost, HUD, camera and trace belong to the stock runner.
 ## This extra node only schedules draws and observes their rendered textures.
+const TREASURE_VISTAS := {"P16":"basin", "P17":"hollow", "P20":"valley"}
 var host
 var plan: Dictionary
 var folder: String
@@ -74,6 +75,22 @@ func _process(_delta: float) -> void:
 		"width":panel.size.x,"height":panel.size.y,"atlas":wide.atlas}))
 
 func _widen(room: String, bounds: Rect2, window: Window) -> void:
+	# Treasure rooms draw the distant landscape and air under the session.
+	# Their normal view rectangles would crop those layers to the player's camera.
+	if TREASURE_VISTAS.has(room):
+		var finished = host.active.get_node_or_null("TreasureView/Finished")
+		if not finished or not finished.is_visible_in_tree():
+			return _fail(room+" requires a visible TreasureView/Finished")
+		var vista = finished.get(TREASURE_VISTAS[room])
+		var air = finished.get("air")
+		if not vista or not air:
+			return _fail(room+" requires its landscape and air layers")
+		vista.travel = Vector2.ZERO
+		vista.view = bounds
+		air.view = bounds
+		vista.queue_redraw()
+		air.queue_redraw()
+		return
 	if room == "P13": window.content_scale_size = Vector2i(2560,1440)
 	var factor := window.get_visible_rect().size / bounds.size
 	window.canvas_transform = Transform2D(0,factor,0,-bounds.position*factor)

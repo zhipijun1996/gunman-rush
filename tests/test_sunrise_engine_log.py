@@ -34,13 +34,25 @@ class EngineLogTests(unittest.TestCase):
 
 
 class ScheduleTests(unittest.TestCase):
-    def plan(self, *, stills=False, samples='none', custom=False, tick=3):
-        room = 'P09' if custom else 'P01'
+    def plan(self, *, stills=False, samples='none', custom=False, tick=3, room=None):
+        room = room or ('P09' if custom else 'P01')
         args = Namespace(clip=[], stills=stills, samples=samples, maps=f'{room}:{tick}',
                          long_edge=4000, atlas={room} if custom else set())
         rows = [dict(room=room, crossing=False, paused=t >= 2) for t in range(8)]
         with patch.multiple(film, args=args, total=len(rows), rows=rows, route=[room], create=True):
             return film.schedule()
+
+    def test_treasure_maps_keep_the_follow_schedule(self):
+        for room in ('P16', 'P17', 'P20'):
+            for stills in (False, True):
+                with self.subTest(room=room, stills=stills):
+                    plan, other, frames = self.plan(room=room, stills=stills, samples='1,6')
+                    self.assertFalse(plan['maps'])
+                    self.assertEqual(other['3'], dict(name=room.lower()+'.png', room=room,
+                                                      atlas=True, custom=False))
+                    self.assertEqual(plan['samples'], {'1': room, '6': room})
+                    self.assertEqual(plan['clips'], [] if stills else [[0, 8]])
+                    self.assertEqual(frames, {1, 6} if stills else {0, 1, 2, 4, 6})
 
     def test_wide_draw_cannot_leak_into_the_next_frozen_frame(self):
         for options in [{}, dict(stills=True, samples='6')]:
