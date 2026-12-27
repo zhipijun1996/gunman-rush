@@ -273,14 +273,19 @@ func open_pause() -> void:
 
 func _pause_menu() -> void:
 	_clear(&"pause")
-	_frame("片刻停驻","钟摆停下，旅途仍在。")
+	var bag := world.active.equipment_menu
+	_frame("片刻停驻","充电站旁可直接装卸装备" if bag.at_station() else "到充电站旁可以装卸装备")
 	_button("Resume","继续探索",resume_world,true)
 	_button("Map","世界地图",_open_pause_map)
-	_button("Equipment","背包与装配",func(): resume_world(); world.active.equipment_menu.open("select")).disabled = world.active.acquisition.active
+	_button("Equipment",bag.pause_label(),_open_pause_equipment).disabled = world.active.acquisition.active
 	_button("Settings","设定",open_settings)
 	_button("Help","操作说明",open_help)
 	_button("SaveAndTitle","保存并返回标题",return_title)
 	_focus("Resume")
+
+func _open_pause_equipment() -> void:
+	resume_world()
+	world.active.equipment_menu.open("select","",open_pause)
 
 func _open_pause_map() -> void:
 	_clear(&"map")
@@ -340,7 +345,7 @@ func handle_back() -> void:
 		&"play":
 			if world.route_map.visible:
 				world.route_map.close()
-			elif world.active.equipment_menu.panel.visible: world.active.equipment_menu.close()
+			elif world.active.equipment_menu.panel.visible: world.active.equipment_menu.back()
 			elif world.active.content_sites != null and is_instance_valid(world.active.content_sites.menu) and world.active.content_sites.menu.visible_panel(): world.active.content_sites.menu.close()
 			elif world.active.sign_reader != null and world.active.sign_reader.reading: world.active.sign_reader.close()
 			else: open_pause()

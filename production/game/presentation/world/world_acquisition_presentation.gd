@@ -79,6 +79,8 @@ static func show_for(session: OrdinaryRoomSession,kind: StringName,item_id: Stri
 	var title := item_title(kind,item_id,display_name)
 	if kind == &"ability" and item_id == WorldContentSites.INTRO_PULSE:
 		title += "\n瞄准右下练习铃，%s。" % session.controller.router.weapon_skill_prompt("脉冲")
+	if kind == &"equipment" and session.services.ledger().owned.get(item_id) == 1 and not session.services.active(item_id):
+		title += "\n负荷 %d · 到充电站旁装上" % EquipmentCatalog.item(item_id).load
 	view.make_caption(title)
 	view.present(0.0)
 	GameAudio.cue_acquisition(view)
