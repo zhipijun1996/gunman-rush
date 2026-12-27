@@ -11,6 +11,8 @@ from takes import ROOMS, allowed_frame, batch_proof, insist, load, match_batch, 
 
 # Map-less companion films may deliberately cover more than one room.
 COMPANIONS = {
+    "ridge07": (["P06", "P07", "P08"], "坡口与镇口"),
+    "back21": (["P21", "P08"], "开通后往返"),
     "under04": (["P04"], "桥下"),
     "counter": (["P11"], "守岸"),
     "climb10": (["P10", "P22"], "登塔"),
