@@ -2,6 +2,9 @@ extends Node2D
 ## Optional skin. Read the same target and warning time as the live attack.
 const Dive = preload("fixed_dive.gd")
 const Plumage = preload("finch_dawn.gd")
+const Cel = preload("avian_cel.gd")
+var cel := Cel.new()
+var plume := Plumage.new()
 var attack: Dive
 var dawn := false
 var defeat_at := -1
@@ -9,6 +12,8 @@ const BELL = preload("res://assets/audio/ambience_v1/plains_chime_a.wav")
 
 func setup(behavior: Dive) -> void:
 	attack = behavior
+	cel.bind(self, attack.actor, &"diver")
+	cel.add_child(plume)
 	z_index = -2
 	attack.chime.connect(ring)
 	attack.actor.defeated.connect(func(_actor): defeat_at = get_parent().get_meta("tick"))
@@ -45,14 +50,23 @@ func _draw():
 	var alert:bool=b.state=="ready"
 	var swift:bool=b.state=="strike"
 	var rest:bool=b.state=="rest"
-	draw_set_transform(b.attack_goal)
-	draw_line(Vector2(0,24),Vector2(0,5),Color("3f6053"),3)
-	for i in 6:
-		var d=Vector2.from_angle(i*TAU/6)
-		draw_circle(d*6,5,Color("a03540"))
-		draw_circle(d*5,4,Color("f45137"))
-	draw_circle(Vector2.ZERO,4,Color("ffef87"))
-	draw_set_transform(Vector2.ZERO)
+	if dawn and tick > 0:
+		var view := (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(72.)
+		if not view.has_point(p) and not view.has_point(b.attack_goal):
+			cel.hide()
+			return
+	if not dawn or b.state == &"down": cel.hide()
+	if dawn:
+		Plumage.flower(self, b.attack_goal, tick)
+	else:
+		draw_set_transform(b.attack_goal)
+		draw_line(Vector2(0,24),Vector2(0,5),Color("3f6053"),3)
+		for i in 6:
+			var d=Vector2.from_angle(i*TAU/6)
+			draw_circle(d*6,5,Color("a03540"))
+			draw_circle(d*5,4,Color("f45137"))
+		draw_circle(Vector2.ZERO,4,Color("ffef87"))
+		draw_set_transform(Vector2.ZERO)
 	if alert or swift:
 		draw_line(b.attack_goal,p,Color("a6003099"),3,true)
 		for i in 14:
@@ -78,7 +92,7 @@ func _draw():
 		for i in 4:
 			draw_line(Vector2(-16,6*i-10),Vector2(-44-8*(i%2),6*i-10),Color("fffbccbf"),2)
 	if dawn:
-		Plumage.paint(self,tick,b)
+		plume.paint_dive(self,cel,tick,b,face)
 		draw_set_transform(Vector2.ZERO)
 		return
 	patch([Vector2(-8,-2),Vector2(-35,-7),Vector2(-28,0),Vector2(-36,6),Vector2(-8,9)],ink)

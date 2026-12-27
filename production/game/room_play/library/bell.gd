@@ -2,6 +2,8 @@ extends "bell_art.gd"
 ## A live skin for one sentry. It follows its own attack even when several
 ## sentries share a room, independently of the room's scenery or camera.
 const Sentry = preload("interruptible_sentry.gd")
+const Cel = preload("avian_cel.gd")
+var plumage := Cel.new()
 var adult: EnemyActor
 var attack: Sentry
 var room: FixedWorldRoom
@@ -16,6 +18,7 @@ func setup(behavior: Sentry, owner_room: FixedWorldRoom) -> void:
 	room = owner_room
 	z_index = -3
 	install_chime()
+	plumage.bind(self, adult, &"ground_fan_sentry")
 	adult.damageable.damaged.connect(func(_hit): hurt_at = t)
 	adult.defeated.connect(func(_actor): defeat_at = room.get_meta("tick"))
 
@@ -43,10 +46,22 @@ func lock_progress() -> float:
 
 func _draw() -> void:
 	if not is_instance_valid(adult): return
+	if dawn and t > 0:
+		var view := (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(110.)
+		if not view.has_point(adult.motor.position):
+			plumage.hide()
+			return
+	var fall := t - defeat_at
+	var falling := adult.health.terminal and fall >= 0 and fall < 23
+	if dawn and (not adult.health.terminal or falling):
+		Plumage.perch(self, plumage, attack, t, charge_progress(), fall / 23. if falling else -1.)
+	else:
+		plumage.hide()
 	if not adult.health.terminal:
 		var a := attack
 		var state:=a.state
-		bird(adult.motor.position+Vector2(0,16),adult.brain.direction,false,state==&"attack",charge_progress(),state==&"ruffled",state==&"recovery")
+		if not dawn:
+			bird(adult.motor.position+Vector2(0,16),adult.brain.direction,false,state==&"attack",charge_progress(),state==&"ruffled",state==&"recovery")
 		if lock_progress() >= 0:
 			var u := lock_progress()
 			var tip:=adult.motor.position+a.locked_direction*23+Vector2(0,-4)
@@ -59,7 +74,7 @@ func _draw() -> void:
 			for i in 3:
 				var u:=fposmod(a.state_time/a.tuning.interruption+i*.3,1.)
 				feather(adult.motor.position+Vector2((i-1)*u*37,-12-35*sin(u*PI)),u*6+i)
-	if adult.health.terminal and t-defeat_at>=0 and t-defeat_at<23:
+	if not dawn and falling:
 		bird(adult.motor.position+Vector2(0,16),adult.brain.direction,false,false,0.,true,false,(t-defeat_at)/23.)
 	if t-hurt_at<28:
 		for i in 12:
