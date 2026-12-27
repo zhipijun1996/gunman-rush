@@ -154,7 +154,15 @@ func form(v: Array,c: String, pen:Node2D=self):
 	for i in range(0,v.size(),2): p.append(Vector2(v[i],v[i+1]))
 	pen.draw_colored_polygon(p,Color(c))
 
-func caption(x:int, y:int, message:String):
+# Beside the chimes, clear of a jump from the step. As the camera drops
+# into the hollow, keep the plate below the two HUD rows. The legacy
+# camera crops wide views vertically and only has hearts at the far left.
+func _plains_caption() -> Vector2:
+	var inset := Vector2(144,12) if catalog else Vector2(0,128)
+	var edge := get_global_transform_with_canvas().affine_inverse() * (get_viewport_rect().position + inset)
+	return Vector2(maxf(176,edge.x)+8,maxf(714,edge.y)+20)
+
+func caption(x:float, y:float, message:String):
 	var font := EquipmentMenu.UI_FONT
 	var size := 16
 	var width := font.get_string_size(message,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
@@ -250,4 +258,5 @@ func _draw():
 		if at_latch():
 			caption(-188,822,"上划重试" if failed else "上划开闩")
 		elif session.state.value.room=="P01" and actor.position.x<360:
-			caption(104,809,"从森林侧开闩")
+			var anchor := _plains_caption()
+			caption(anchor.x,anchor.y,"从森林侧开闩")

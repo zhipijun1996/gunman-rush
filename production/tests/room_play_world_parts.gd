@@ -112,6 +112,13 @@ func opening() -> void:
 	await use()
 	check(absf(s.player.position.x-42)<1 and gate.wall.collision_layer==1 and gate.lift==0
 		and not s.state.has("forest_slope_return_open"),"plains side cannot release d223")
+	# The low camera in the hollow used to put the west sign behind resonance.
+	await stand(Vector2(344,1078))
+	await frames(90)
+	var plate := Rect2(gate._plains_caption()-Vector2(8,20),Vector2(112,28))
+	var screen := gate.get_global_transform_with_canvas()*plate
+	check(gate.get_viewport_rect().encloses(screen)
+		and not host.game_hud.rows.get_global_rect().grow(8).intersects(screen),"west sign clears HUD in hollow")
 
 func discovery() -> void:
 	await open("P02","left")
