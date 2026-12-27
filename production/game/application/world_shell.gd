@@ -10,6 +10,7 @@ const WORLD := preload("res://game/room_play/stage/host.gd")
 const BACKDROP := preload("res://game/presentation/ui/demo_ui_01/title_backdrop.gd")
 const SCROLL_TOUCH := preload("res://game/presentation/ui/menu_scroll_touch_adapter.gd")
 const CLOCK := preload("res://game/presentation/ui/demo_ui_01/clockwork_theme.gd")
+const PLAY_FRAMES := preload("res://game/application/android_play_frames.gd")
 var world: WorldGameHost
 var storage: PlayableWorldSave
 var page: StringName
@@ -26,6 +27,7 @@ var _buttons: Array[Button] = []
 var _starting_world := false
 var _android_window: Window
 var _android_size: Vector2i
+var _play_frames: PLAY_FRAMES
 
 # Prepare a real fresh room before replacing a real save. Nothing in this
 # temporary slot can reach disk. A rejected write leaves the old slot usable.
@@ -59,6 +61,16 @@ func _ready() -> void:
 func _bind_android_canvas() -> void:
 	_android_window = get_window()
 	_fit_android_canvas()
+	_play_frames = PLAY_FRAMES.new()
+	RenderingServer.frame_post_draw.connect(_record_play_frame)
+
+func _record_play_frame() -> void:
+	if page != &"play" or world == null or get_tree().paused or world.crossing \
+			or world.active.acquisition.active or not world.active.controller.active \
+			or not world.active.controller.router.has_application_focus:
+		_play_frames.interrupt()
+		return
+	_play_frames.draw(Time.get_ticks_usec())
 
 func _fit_android_canvas() -> void:
 	_android_size = _android_window.size
@@ -278,6 +290,11 @@ func _save_new_world(candidate: WorldGameHost) -> bool:
 	return false
 
 func _settings_for_room(_id: String) -> void:
+	if _play_frames:
+		_play_frames.reset()
+		# The router also cancels on pause and app suspension, even when
+		# no frames are drawn between leaving the game and coming back.
+		world.active.controller.router.cancelled.connect(_play_frames.interrupt.unbind(1))
 	WorldSettings.current().apply_session(world.active)
 
 func open_pause() -> void:
@@ -293,6 +310,10 @@ func _pause_menu() -> void:
 	_clear(&"pause")
 	var bag := world.active.equipment_menu
 	_frame("片刻停驻","充电站旁可直接装卸装备" if bag.at_station() else "到充电站旁可以装卸装备")
+	if _play_frames:
+		var stats := CLOCK.label(_play_frames.summary(world.active.room.room_id),18,CLOCK.MUTED)
+		stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		menu.add_child(stats)
 	_button("Resume","继续探索",resume_world,true)
 	_button("Map","世界地图",_open_pause_map)
 	_button("Equipment",bag.pause_label(),_open_pause_equipment).disabled = world.active.acquisition.active
